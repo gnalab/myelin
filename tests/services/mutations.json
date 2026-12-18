@@ -1,0 +1,135 @@
+{
+ "stop-is-crash": [
+  [
+   "lib/Supervised.qml",
+   "const requested = proc.stopping;",
+   "const requested = false;"
+  ]
+ ],
+ "failstart-retried": [
+  [
+   "lib/Supervised.qml",
+   "            if (proc.running || !retryFailedStart)\n",
+   "            if (proc.running)\n"
+  ]
+ ],
+ "no-reset-on-want": [
+  [
+   "lib/Supervised.qml",
+   "    function restart(): void {\n        proc.failures = 0;",
+   "    function restart(): void {"
+  ]
+ ],
+ "no-glue-split": [
+  [
+   "lib/Supervised.qml",
+   "                for (const l of text.split(\"\\n\"))\n                    root.line(l);",
+   "                root.line(text);"
+  ]
+ ],
+ "no-delay": [
+  [
+   "lib/Supervised.qml",
+   "retry.interval = backoff[Math.min(proc.failures, backoff.length) - 1];",
+   "retry.interval = 0;"
+  ]
+ ],
+ "no-reset-after": [
+  [
+   "lib/Supervised.qml",
+   "> resetAfter) {\n            proc.failures = 0;",
+   "> resetAfter) {"
+  ]
+ ],
+ "retries-off-by-one": [
+  [
+   "lib/Supervised.qml",
+   "proc.failures > retries",
+   "proc.failures >= retries"
+  ]
+ ],
+ "start-twice-at-creation": [
+  [
+   "lib/Supervised.qml",
+   "    // Also at creation when `wanted` starts out true",
+   "    Component.onCompleted: if (wanted)\n        start()\n    // Also at creation when `wanted` starts out true"
+  ]
+ ],
+ "no-start-on-want": [
+  [
+   "lib/Supervised.qml",
+   "        if (wanted) {\n            restart();",
+   "        if (wanted) {"
+  ]
+ ],
+ "no-start-after-stop": [
+  [
+   "lib/Supervised.qml",
+   "            if (wanted)\n                start();\n            return;",
+   "            return;"
+  ]
+ ],
+ "no-retrying-signal": [
+  [
+   "lib/Supervised.qml",
+   "            root.retrying();\n",
+   ""
+  ]
+ ],
+ "lasterror-kept": [
+  [
+   "lib/Supervised.qml",
+   "        lastError = \"\";\n        proc.began = false;",
+   "        proc.began = false;"
+  ]
+ ],
+ "no-guard-ended": [
+  [
+   "lib/Supervised.qml",
+   "        ended();\n        if (proc.running)\n            return;\n",
+   "        ended();\n"
+  ]
+ ],
+ "no-guard-failedstart": [
+  [
+   "lib/Supervised.qml",
+   "if (proc.running || !retryFailedStart)",
+   "if (!retryFailedStart)"
+  ]
+ ],
+ "no-guard-crashed": [
+  [
+   "lib/Supervised.qml",
+   "            crashed(proc.failures);\n            if (proc.running)\n                return;\n",
+   "            crashed(proc.failures);\n"
+  ]
+ ],
+ "job-no-again": [
+  [
+   "lib/Job.qml",
+   "            proc.again = true;",
+   "            {}"
+  ]
+ ],
+ "job-no-minus-one": [
+  [
+   "lib/Job.qml",
+   "began ? proc.code : -1",
+   "proc.code"
+  ]
+ ],
+ "job-busy-flicker": [
+  [
+   "lib/Job.qml",
+   "        if (!again) {\n            busy = false;\n",
+   "        busy = false;\n        if (!again) {\n"
+  ]
+ ],
+ "spectrum-linear": [
+  [
+   "services/Spectrum.qml",
+   "Math.sqrt(Math.min(1, Number(v) / range))",
+   "Math.min(1, Number(v) / range)"
+  ]
+ ]
+}

@@ -2,7 +2,9 @@
 """Mutations of a suite: tests/<suite>/mutations.json, an object
   { "<name>": [[<file>, <old>, <new>, <count>], ...], ... }
 <file> is a path in the shell folder (shell/ in the repo, share/myelin in the
-package: "services/Settings.qml"), <old> must be in it exactly <count> times
+package: "services/Settings.qml"), or a repo path outside shell/
+("nix/modules/gen.py") for a suite that copies those files as the repo lays
+them out; <old> must be in it exactly <count> times
 (default 1; the fourth item may be left out), each replaced by <new>. A
 mutation is a bug the suite must catch: run with it, the suite must fail.
 
@@ -40,7 +42,7 @@ def main():
         table = load(sys.argv[2])
         paths = sys.argv[3:]
         for name, edits in table.items():
-            if not paths or any("shell/" + e[0] in paths for e in edits):
+            if not paths or any("shell/" + e[0] in paths or e[0] in paths for e in edits):
                 print(name)
     elif cmd == "apply":
         table = load(sys.argv[2])

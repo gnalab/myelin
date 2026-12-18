@@ -1,0 +1,84 @@
+{
+ "gen-missing": [
+  [
+   "nix/modules/gen.py",
+   "        for i, m in enumerate(mains):\n",
+   "        for i, m in enumerate(mains[1:]):\n"
+  ]
+ ],
+ "gen-unbound": [
+  [
+   "nix/modules/gen.py",
+   "f\"        active: Settings.moduleOn({json.dumps(m)})\",",
+   "\"        active: true\","
+  ]
+ ],
+ "gen-nomains": [
+  [
+   "nix/modules/gen.py",
+   "    if not mains:\n        lines.append(\"Scope {}\")",
+   "    if True:\n        lines.append(\"Scope {}\")"
+  ]
+ ],
+ "gen-gate-dropped": [
+  [
+   "nix/modules/gen.py",
+   "f\"        model: Settings.moduleOn({json.dumps(m)}) ? 1 : 0\",",
+   "\"        model: 1\","
+  ]
+ ],
+ "gen-gate-wrong": [
+  [
+   "nix/modules/gen.py",
+   "f\"        model: Settings.moduleOn({json.dumps(m)}) ? 1 : 0\",",
+   "f\"        model: Settings.moduleOn({json.dumps(panels[i - 1][0] if i else m)}) ? 1 : 0\","
+  ]
+ ],
+ "gen-gate-nested": [
+  [
+   "nix/modules/gen.py",
+   "            \"    Repeater {\",\n            f\"        model: Settings.moduleOn({json.dumps(m)}) ? 1 : 0\",\n            \"\",\n            f\"        M_{m}.{view} {{\",\n            f\"            id: v{i}\",\n            f\"            viewId: {json.dumps(name)}\",\n            f\"            active: root.current === v{i}\",\n            \"        }\",\n            \"    }\",\n",
+   "            \"    Item {\",\n            \"    Repeater {\",\n            f\"        model: Settings.moduleOn({json.dumps(m)}) ? 1 : 0\",\n            \"\",\n            f\"        M_{m}.{view} {{\",\n            f\"            id: v{i}\",\n            f\"            viewId: {json.dumps(name)}\",\n            f\"            active: root.current === v{i}\",\n            \"        }\",\n            \"    }\",\n            \"    }\",\n"
+  ]
+ ],
+ "gen-nottrue": [
+  [
+   "services/Settings.qml",
+   "        return valueAt(key) === true;\n",
+   "        return valueAt(key) !== false;\n"
+  ]
+ ],
+ "moduleon-any": [
+  [
+   "services/Settings.qml",
+   "        return m !== undefined && isOn(m.enableKey);\n",
+   "        return true;\n"
+  ]
+ ],
+ "shell-first": [
+  [
+   "shell.qml",
+   "\n    // Each module's runtime Scope (its Main.qml), while the module is on\n    // (generated/Mains.qml). New children go after it: a hot reload matches\n    // children by position (LockScreen stays first).\n    Mains {}\n",
+   "\n"
+  ],
+  [
+   "shell.qml",
+   "ShellRoot {\n    id: root\n",
+   "ShellRoot {\n    id: root\n\n    Mains {}\n"
+  ]
+ ],
+ "shell-none": [
+  [
+   "shell.qml",
+   "\n    // Each module's runtime Scope (its Main.qml), while the module is on\n    // (generated/Mains.qml). New children go after it: a hot reload matches\n    // children by position (LockScreen stays first).\n    Mains {}\n",
+   "\n"
+  ]
+ ],
+ "nowarn-filter": [
+  [
+   "island/IslandBody.qml",
+   "if (IslandState.enabled(id) && !(id in panels))",
+   "if (!(id in panels))"
+  ]
+ ]
+}

@@ -1,0 +1,12 @@
+10	start dconf-read-accent-color 1 cfg=other
+10	start dconf-read-color-scheme 1 cfg=other
+10	start dconf-watch 1 cfg=other
+14	accent purple
+14	scheme prefer-light
+516	accent green
+517	scheme default
+1019	accent -
+1531	start dconf-read-color-scheme 2 cfg=other
+1532	start dconf-read-accent-color 2 cfg=other
+1535	scheme prefer-dark
+2501	act end

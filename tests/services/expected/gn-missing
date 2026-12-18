@@ -1,0 +1,5 @@
+1	failstart dconf
+1	failstart dconf
+1	failstart dconf
+1	warn gnome theme: dconf could not be started (not on PATH?); using dark and blue
+1502	act end

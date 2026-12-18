@@ -2040,7 +2040,8 @@ T=$(cd "$(dirname "$0")/.." && pwd)
 ```
 
 and ends with `summary`. A `# needs: gallery` line in it has `run.sh` build the gallery's offscreen
-config too (`G`). Suite-only fakes go in `tests/<name>/fakes/`. Work run at once goes through
+config too (`G`); a `# needs: alone` line runs it after the other suites, on its own (its timings
+hold only then), and its mutations 3 at once beside an unmutated control run. Suite-only fakes go in `tests/<name>/fakes/`. Work run at once goes through
 `job <name> <command>` (or `( BGJOBS=; ... ) & track <name>` for a block): `summary` waits for each and
 fails one that exited non-zero, since its asserts are lost. A shell started by hand runs as
 `(inhome ... ) &`, so `$!` is the shell itself. Nothing may outlive the run: a process with the work
@@ -2051,12 +2052,21 @@ The result protocol: every assert is one line in `$OUT/result.txt`, `PASS <name>
 non-zero on any `FAIL` or when no assert ran. A QML test uses `tests/lib/Runner.qml`: a list of
 steps (`ok`, `check`, `waitFor`, `hold`, `find`, `run`), each assert a `PASS`/`FAIL` line in the
 log, then `DONE <passed> <failed>`; `runqml` stops the shell at `DONE` or at its timeout, and
-`qmllog` turns the log into results. A log line that isn't an assert fails the run when it matches
+`qmllog` turns the log into results (`DONE_RE` changes the line it stops at, `QS_ARGS` adds
+arguments to quickshell, `TEST_PATH` replaces the PATH the launcher puts first; `poll <secs> <command>`
+retries a check until it holds). A log line that isn't an assert fails the run when it matches
 the fail list in `tests/lib/report.sh` (QML errors, binding loops, the shell's own warnings) and not
-the suite's `ALLOW` pattern.
+the suite's `ALLOW` pattern. The fail list is shared with the boot checks
+(`nix/boot-check/shellenv.sh`, which also sets the shell's environment).
+
+The suites: `settings` (the settings engine, keys, docs and their generator), `selftest` (the
+lib itself, and a PAM login and a private D-Bus in the sandbox), `core` (the start-up tool check,
+`lib/`), `lifecycle` (modules on, off and switched at run time: what exists, what is created,
+the generated `Mains.qml`), `services` (`lib/`'s Job and Supervised, cava and dconf over the fakes,
+against `expected/` event logs within 250 ms).
 
 `tests/<name>/mutations.json` lists the suite's mutations: `{ "<name>": [[file, old, new, count?], ...] }`,
-`file` relative to `shell/`, `old` found exactly `count` (default 1) times. `--mutations` applies
+`file` relative to `shell/` (or the repo, for `nix/`), `old` found exactly `count` (default 1) times. `--mutations` applies
 each one to the suite's copies of the shell (`MUT=<name>`) and reports it caught, `MISSED`,
 `NOT APPLIED` (its text gone) or `load error` (the config no longer loads: the mutation is broken,
 not caught). A mutation targets logic the suite asserts; one that changes no outcome is no test.

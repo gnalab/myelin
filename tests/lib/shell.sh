@@ -11,21 +11,25 @@
 #                       into the gallery shell before its last brace
 #   testlib <cfg>       lib/Runner.qml into <cfg>/testlib (import qs.testlib)
 #   launch <cfg> <log> [VAR=value...]   starts a shell in home $H; QS_PID
+#                       ($QS_ARGS: more quickshell options, e.g. --log-times)
 #   wait_ready          until the log says "Configuration Loaded" and `ipc show` answers
+#   poll <secs> <command...>  until the command succeeds (every 0.1 s)
 #   ipc <args...>       `ipc -p <cfg> <args>` against the last launched shell
 #   settings <json>     writes the user's settings.json and reloads it over IPC
 #   stop                ends the last launched shell (and waits for it)
 #   runqml <cfg> <log> <timeout s> [VAR=value...]   a Runner test to its DONE
+#                       (or to a line matching $DONE_RE)
 # Every copy gets the mutation $MUT (mut.py), where its files are.
 
 # The package's launcher with the fakes first on PATH: it prefixes the
 # package's own tools (packaging/myelin.in), which would shadow a fake of the
-# same name, so the copy puts $TPATH's fakes back in front just before exec.
-# Written anew on every run (sourcing this file), whole (a rename), before
-# any shell starts.
+# same name, so the copy puts $TPATH's fakes back in front just before exec;
+# TEST_PATH (an inhome assignment) is the whole PATH instead, the package's
+# tools left out (a test of a missing tool). Written anew on every run
+# (sourcing this file), whole (a rename), before any shell starts.
 launcher() {
-  sed -e "s|^exec |PATH=\"$FAKEBIN\${EXTRA_FAKES:+:\$EXTRA_FAKES}:\$PATH\"; export PATH\nexec |" "$P/bin/myelin" > "$W/myelin.t"
-  grep -q "^PATH=\"$FAKEBIN" "$W/myelin.t" || { echo "shell.sh: no exec line in $P/bin/myelin" >&2; exit 2; }
+  sed -e "s|^exec |PATH=\"\${TEST_PATH:-$FAKEBIN\${EXTRA_FAKES:+:\$EXTRA_FAKES}:\$PATH}\"; export PATH\nexec |" "$P/bin/myelin" > "$W/myelin.t"
+  grep -q "^PATH=\"\${TEST_PATH:-$FAKEBIN" "$W/myelin.t" || { echo "shell.sh: no exec line in $P/bin/myelin" >&2; exit 2; }
   chmod +x "$W/myelin.t"
   mv "$W/myelin.t" "$W/myelin"
   QS=$W/myelin
@@ -62,7 +66,7 @@ pkgcopy() {
 }
 
 cfgcopy() {
-  : "${G:?cfgcopy needs G, the gallery's offscreen config (run.sh builds it for a suite that says so)}"
+  : "${G:?cfgcopy needs G, the offscreen config of the gallery (run.sh builds it for a suite that says so)}"
   rm -rf "${1:?}"
   cp -r "$G" "$1"
   chmod -R u+w "$1"
@@ -91,7 +95,9 @@ testlib() {
 launch() {
   CFG=$1 LOG=$2
   shift 2
-  (inhome "$@" "$QS" -p "$CFG") > "$LOG" 2>&1 &
+  # (QS_ARGS: options, split on purpose)
+  # shellcheck disable=SC2086
+  (inhome "$@" "$QS" ${QS_ARGS:-} -p "$CFG") > "$LOG" 2>&1 &
   QS_PID=$!
 }
 
@@ -118,8 +124,22 @@ wait_ready() {
   done
 }
 
+poll() {
+  secs=$1
+  shift
+  i=0
+  until "$@"; do
+    i=$((i + 1))
+    [ "$i" -lt $((secs * 10)) ] || return 1
+    sleep 0.1
+  done
+}
+
+# (replaced whole: the shell watches the file, and could read a half-written
+# one as broken JSON)
 settings() {
-  printf '%s\n' "$1" > "$H/config/myelin/settings.json"
+  printf '%s\n' "$1" > "$H/config/myelin/settings.json.t"
+  mv "$H/config/myelin/settings.json.t" "$H/config/myelin/settings.json"
   ipc call settings reload > /dev/null
 }
 
@@ -138,7 +158,7 @@ runqml() {
   launch "$cfg" "$log" "$@"
   i=0
   while kill -0 "$QS_PID" 2> /dev/null; do
-    grep -q 'DONE [0-9]* [0-9]*$' "$log" 2> /dev/null && break
+    grep -qE "${DONE_RE:-DONE [0-9]+ [0-9]+\$}" "$log" 2> /dev/null && break
     i=$((i + 1))
     [ "$i" -lt $((secs * 10)) ] || { echo "TIMEOUT after ${secs} s" >> "$log"; break; }
     sleep 0.1

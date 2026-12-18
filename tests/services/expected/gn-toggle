@@ -1,0 +1,15 @@
+11	start dconf-read-color-scheme 1 cfg=other
+12	start dconf-read-accent-color 1 cfg=other
+13	start dconf-watch 1 cfg=other
+15	scheme prefer-dark
+16	accent blue
+1002	act toggle
+1012	start dconf-read-accent-color 2 cfg=other
+1012	start dconf-read-color-scheme 2 cfg=other
+1012	start dconf-watch 2 cfg=other
+12002	act kill dconf-watch
+12008	warn gnome theme: dconf watch stopped; retrying every 10 s (changes made meanwhile show on the next try)
+22018	start dconf-read-color-scheme 3 cfg=other
+22019	start dconf-read-accent-color 3 cfg=other
+22019	start dconf-watch 3 cfg=other
+23002	act end

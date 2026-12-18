@@ -1,0 +1,10 @@
+301	act want 1
+312	start cava 1 cfg=cache
+2627	start cava 2 cfg=cache
+2934	warn spectrum: cava stopped, the synth stays hidden: boom2
+4001	act want 0
+4501	act want 1
+4511	start cava 3 cfg=cache
+6826	start cava 4 cfg=cache
+7132	warn spectrum: cava stopped, the synth stays hidden: boom4
+8001	act end

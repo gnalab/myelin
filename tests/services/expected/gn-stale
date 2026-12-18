@@ -1,0 +1,13 @@
+12	start dconf-read-accent-color 1 cfg=other
+12	start dconf-read-color-scheme 1 cfg=other
+12	start dconf-watch 1 cfg=other
+16	accent blue
+16	scheme prefer-dark
+1002	act theme x
+1502	act rm dconf
+2002	act theme gnome
+2003	failstart dconf
+2003	failstart dconf
+2003	failstart dconf
+2003	warn gnome theme: dconf could not be started (not on PATH?); using dark and blue
+13002	act end

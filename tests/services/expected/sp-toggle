@@ -1,0 +1,15 @@
+301	act want 1
+311	start cava 1 cfg=cache
+315	bars 0.55,0.55
+1201	act rewant
+1201	bars -
+1211	start cava 2 cfg=cache
+1217	bars 0.55,0.55
+2217	bars -
+2501	act want 0
+3502	act want 1
+3512	start cava 3 cfg=cache
+3517	bars 0.55,0.55
+4501	act want 0
+4501	bars -
+5001	act end

@@ -1,0 +1,9 @@
+10	start dconf-read-accent-color 1 cfg=other
+10	start dconf-read-color-scheme 1 cfg=other
+11	start dconf-watch 1 cfg=other
+317	warn gnome theme: dconf read failed (exit code 1); unread keys count as unset (dark, blue)
+526	start dconf-read-accent-color 2 cfg=other
+526	start dconf-read-color-scheme 2 cfg=other
+844	start dconf-read-color-scheme 3 cfg=other
+845	start dconf-read-accent-color 3 cfg=other
+2001	act end

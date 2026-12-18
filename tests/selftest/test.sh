@@ -111,7 +111,7 @@ secrets() {
 }
 
 fakes() {
-  expect "fakes: the launcher puts the fakes first" "$(grep -c "^PATH=\"$FAKEBIN" "$QS")" 1
+  expect "fakes: the launcher puts the fakes first" "$(grep -c "^PATH=\"\${TEST_PATH:-$FAKEBIN" "$QS")" 1
   for f in "$FAKEBIN"/*; do
     [ -L "$f" ] && continue
     line=$(head -n 1 "$f")

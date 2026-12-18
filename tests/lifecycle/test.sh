@@ -1,0 +1,381 @@
+#!/bin/sh
+# The lifecycle suite: modules on and off, at start and at run time, in the
+# real shell (an offscreen copy of the installed one, probes.py's log lines
+# in it, generated/ made anew by the repo's gen.py) driven over its IPC.
+#   gate     sound, media, network, wallpaper, display, power, launcher,
+#            clipboard and tray off at start: none of their singletons is
+#            created, their states don't open, no state files, no tray
+#            target; on at run time each is created once and opens; off
+#            again the singletons stay (never recreated), the targets and the
+#            clipboard watcher go
+#   notify   the notifications module on a private D-Bus: off at start no
+#            singleton, target or bus name; on at run time its server owns
+#            the name and a notification peeks; off at run time the peek
+#            ends, the server goes; the dnd IPC and notifications.dnd.duration
+#   none, on, off, flip, dup   the probe modules (probe/, probe_noen/):
+#            generated/Mains.qml as mains.py writes it, ShellRoot's children
+#            (children.py), the targets (targets.py); on: the probe's
+#            Main.qml created once with its window, gone when off, back when
+#            on, a hot reload of it answers anew, its view listed and opened;
+#            off: never created; flip: off and on in one turn; dup: a target
+#            declared twice warns "will not be used"
+# Run by tests/run.sh (or alone: sh tests/lifecycle/test.sh). Phases: $PHASES
+# (default all). notify needs DBUS, NSSW and GLIB (run.sh builds them).
+T=$(cd "$(dirname "$0")/.." && pwd)
+S=$T/lifecycle
+. "$T/lib/env.sh" lifecycle
+. "$T/lib/shell.sh"
+. "$T/lib/report.sh"
+. "$T/fakes/nss.sh"
+. "$T/fakes/dbus.sh"
+# The warnings a refused state gives (the module is off) are what this suite
+# provokes; offscreen wl-paste fails (no Wayland): the clipboard watcher's
+# restarts
+ALLOW='island: [a-z]+ is off \([a-z]+\.enable\)|clipboard: '
+trap cleanup EXIT
+: > "$OUT/result.txt"
+PHASES=${PHASES:-gate notify none on off flip dup}
+
+# The repo's gen.py (and what it reads), mutated with the copies
+GENR=$W/gen
+rm -rf "$GENR"
+mkdir -p "$GENR/nix" "$GENR/packaging"
+cp -r "$R/nix/modules" "$GENR/nix/modules"
+cp "$R/packaging/deps.json" "$GENR/packaging/deps.json"
+chmod -R u+w "$GENR"
+mutate "$GENR"
+
+# lifecopy <out> <variant>: the copy, the probes, generated/ anew
+lifecopy() {
+  shellcopy "$1"
+  chmod -R u+w "$1"
+  "$PY" -B "$S/probes.py" "$1" "$2" || exit 2
+  "$PY" -B "$GENR/nix/modules/gen.py" --deps "$GENR/packaging/deps.json" "$1" > /dev/null || exit 2
+  [ "$2" != dup ] || "$PY" -B "$S/probes.py" "$1" dup-target || exit 2
+}
+
+mode() { ipc call island mode; }
+count() { grep -c "PROBE created $1\$" "$LOG"; }
+has_target() { ipc show | grep -q "^target $1\$"; }
+# The conditions poll waits for
+mode_is() { [ "$(mode)" = "$1" ]; }
+mode_not() { [ "$(mode)" != "$1" ]; }
+no_target() { ! has_target "$1"; }
+log_has() { grep -q -- "$1" "$LOG"; }
+log_count() { [ "$(grep -c -- "$1" "$LOG")" = "$2" ]; }
+state_has() { ipc call probelog state | grep -q -- "$1"; }
+ping_is() { [ "$(ipc call probe ping)" = "$1" ]; }
+lastwatch() { grep 'PROBE watch ' "$LOG" | tail -n 1 | sed 's/.*PROBE watch //'; }
+lastwatch_is() { [ "$(lastwatch)" = "$1" ]; }
+# check <name> <got> <want>
+check() { expect "$PH: $1" "$2" "$3"; }
+# open_refused <state>: opening it leaves the island in another mode
+open_refused() {
+  ipc call island open "$1" > /dev/null
+  sleep 0.3
+  m=$(mode)
+  if [ "$m" != "$1" ]; then pass "$PH: $2: $1 refused"; else fail "$PH: $2: $1 refused" "mode $m"; fi
+  ipc call island close > /dev/null
+}
+# opens <state>: opening it shows it
+opens() {
+  ipc call island open "$1" > /dev/null
+  poll 5 mode_is "$1"
+  check "$2: $1 opens" "$(mode)" "$1"
+  ipc call island close > /dev/null
+  poll 5 mode_not "$1"
+}
+# setsettings <json>: the user's settings, applied (the reload answers once
+# the new values are in)
+setsettings() { settings "$1"; }
+
+OFF='"sound": { "enable": false }, "media": { "enable": false }, "network": { "enable": false }, "wallpaper": { "enable": false }, "display": { "enable": false }, "power": { "enable": false }, "launcher": { "enable": false }, "clipboard": { "enable": false }, "tray": { "enable": false }'
+without() { echo "$OFF" | sed "s/\"$1\": { \"enable\": false }, //; s/, \"$1\": { \"enable\": false }//"; }
+
+gate() {
+  PH=gate
+  CFG=$W/cfg-gate
+  lifecopy "$CFG" none
+  newhome "$W/h-gate"
+  echo "{ $OFF }" > "$H/config/myelin/settings.json"
+  launch "$CFG" "$OUT/gate.log"
+  wait_ready >> "$OUT/result.txt" || { stop; return; }
+  st=$H/state/myelin
+  ipc call island open bar > /dev/null
+  sleep 0.5
+  ipc call island close > /dev/null
+  for s in sound power launcher clipboard tray; do open_refused "$s" "off at start"; done
+  check "off at start: no clipboard file or folder" "$(ls "$RT/myelin" "$st" 2> /dev/null | grep -i clipboard)" ""
+  check "off at start: no tray IPC target" "$(has_target tray && echo there)" ""
+  for s in Audio Media Network Wallpapers Brightness Power Apps Calculator Clipboard Tray; do
+    check "off at start: $s never created" "$(count $s)" 0
+  done
+  check "off at start: no wallpaper state file" "$(ls "$st" 2> /dev/null | grep -c '^wallpaper.json$')" 0
+  check "off at start: no launcher usage or history file" "$(ls "$st" 2> /dev/null | grep -c '^launcher-')" 0
+  check "off at start: no PipeWire line in the log" "$(grep -ci pipewire "$LOG")" 0
+  # sound on at run time: its view reads Audio
+  s=$(without sound)
+  setsettings "{ $s }"
+  poll 5 log_has 'PROBE created Audio$'
+  opens sound "sound on at run time"
+  check "sound on at run time: Audio created once" "$(count Audio)" 1
+  check "sound on: Wallpapers still never created" "$(count Wallpapers)" 0
+  # wallpaper on at run time: created, its state file made
+  setsettings "{ $(echo "$s" | sed 's/, "wallpaper": { "enable": false }//') }"
+  poll 5 test -e "$st/wallpaper.json"
+  check "wallpaper on at run time: Wallpapers created once" "$(count Wallpapers)" 1
+  check "wallpaper on at run time: state file made" "$(ls "$st" 2> /dev/null | grep -c '^wallpaper.json$')" 1
+  # power on at run time
+  setsettings "{ $(without power) }"
+  poll 5 log_has 'PROBE created Power$'
+  opens power "power on at run time"
+  check "power on at run time: Power created once" "$(count Power)" 1
+  check "power on: Apps still never created" "$(count Apps)" 0
+  # launcher on at run time: Apps, and AppUsage's usage file
+  setsettings "{ $(without launcher) }"
+  poll 5 test -e "$st/launcher-usage.json"
+  opens launcher "launcher on at run time"
+  check "launcher on at run time: Apps created once" "$(count Apps)" 1
+  check "launcher on at run time: usage file made" "$(ls "$st" 2> /dev/null | grep -c '^launcher-usage.json$')" 1
+  # clipboard on at run time: Clipboard, its watcher, its lists
+  lists() { grep -c 'PROBE list$' "$LOG"; }
+  setsettings "{ $(without clipboard) }"
+  poll 5 lastwatch_is on
+  check "clipboard on at run time: Clipboard created once" "$(count Clipboard)" 1
+  check "clipboard on at run time: watch on" "$(lastwatch)" on
+  opens clipboard "clipboard on at run time"
+  check "clipboard on at run time: its lists read" "$([ "$(lists)" -gt 0 ] && echo yes)" yes
+  # tray on at run time: its bar part and list read Tray; its target comes
+  check "clipboard on: Tray still never created" "$(count Tray)" 0
+  setsettings "{ $(without tray) }"
+  poll 5 has_target tray
+  check "tray on at run time: Tray created once" "$(count Tray)" 1
+  check "tray on at run time: the tray IPC target" "$(has_target tray && echo there)" there
+  opens tray "tray on at run time"
+  # all off again
+  setsettings "{ $OFF }"
+  poll 5 no_target tray
+  check "tray off at run time: no tray IPC target" "$(has_target tray && echo there)" ""
+  for s in sound launcher clipboard; do open_refused "$s" "all off again"; done
+  for s in Audio Wallpapers Apps Clipboard Tray; do
+    check "all off again: $s kept, not recreated" "$(count $s)" 1
+  done
+  check "clipboard off at run time: watch off" "$(lastwatch)" off
+  # a history moved while off reads no list and makes no database
+  before=$(lists)
+  setsettings "{ $(echo "$OFF" | sed 's/"clipboard": { "enable": false }/"clipboard": { "enable": false, "history": "persistent" }/') }"
+  sleep 0.5
+  check "clipboard off: a history change reads no list" "$(lists)" "$before"
+  check "clipboard off: no persistent database made" "$(ls "$st" 2> /dev/null | grep -c '^clipboard.db$')" 0
+  setsettings '{}'
+  poll 5 lastwatch_is on
+  check "all on: watch on again" "$(lastwatch)" on
+  for s in Audio Wallpapers Tray Clipboard; do check "all on: $s still once" "$(count $s)" 1; done
+  stop
+  problems gate "$LOG"
+}
+
+notify() {
+  PH=notify
+  : "${GLIB:?the notify phase needs GLIB, the bin output of the glib package}"
+  CFG=$W/cfg-notify
+  lifecopy "$CFG" none
+  newhome "$W/h-notify"
+  nss_setup "$W/nss-notify"
+  dbus_start "$RT/bus" || { fail "notify: dbus-daemon starts" ""; return; }
+  # (offscreen the pointer is over the island: hovering would open the bar
+  # once a peek ends)
+  NH='"island": { "hover": { "open": false } }'
+  printf '{ "notifications": { "enable": false }, %s }\n' "$NH" > "$H/config/myelin/settings.json"
+  # shellcheck disable=SC2086
+  launch "$CFG" "$OUT/notify.log" $NSS_ENV DBUS_SESSION_BUS_ADDRESS="$BUS"
+  wait_ready >> "$OUT/result.txt" || { stop; dbus_stop; return; }
+  gd() { DBUS_SESSION_BUS_ADDRESS=$BUS "$TO" 5 "$GLIB/bin/gdbus" "$@" 2>&1 | head -n 1; }
+  owner() { gd call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.GetNameOwner org.freedesktop.Notifications; }
+  notify_send() { gd call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications --method org.freedesktop.Notifications.Notify app 0 "" "$1" body '[]' '{}' -- -1; }
+  ntarget() { has_target notifications && echo there; }
+  check "off at start: Notifications never created" "$(count Notifications)" 0
+  check "off at start: no notifications IPC target" "$(ntarget)" ""
+  check "off at start: nobody owns org.freedesktop.Notifications" "$(owner | grep -c NameHasNoOwner)" 1
+  open_refused notifications "off at start"
+  # on at run time
+  setsettings "{ $NH }"
+  poll 5 log_has 'PROBE server up$'
+  poll 5 has_target notifications
+  check "on at run time: the IPC target" "$(ntarget)" there
+  check "on at run time: Notifications created once" "$(count Notifications)" 1
+  check "on at run time: its server up once" "$(grep -c 'PROBE server up$' "$LOG")" 1
+  check "on at run time: the shell owns the name" "$(owner | grep -c "^('")" 1
+  notify_send "first one" > /dev/null
+  poll 5 mode_is peek
+  check "on: a notification peeks" "$(mode)" peek
+  check "on: dndStatus answers" "$(ipc call notifications dndStatus)" off
+  # off at run time while it peeks
+  setsettings "{ \"notifications\": { \"enable\": false }, $NH }"
+  poll 5 log_has 'PROBE server down$'
+  poll 5 mode_is rest
+  check "off at run time: the peek ends" "$(mode)" rest
+  check "off at run time: no IPC target" "$(ntarget)" ""
+  check "off at run time: the server down" "$(grep -c 'PROBE server down$' "$LOG")" 1
+  notify_send "while off" > /dev/null
+  sleep 0.5
+  check "off at run time: a notification doesn't peek" "$(mode)" rest
+  # on again
+  setsettings "{ $NH }"
+  poll 5 log_count 'PROBE server up$' 2
+  check "on again: server up again" "$(grep -c 'PROBE server up$' "$LOG")" 2
+  check "on again: the singleton kept" "$(count Notifications)" 1
+  notify_send "again" > /dev/null
+  poll 5 mode_is peek
+  check "on again: a notification peeks" "$(mode)" peek
+  # IPC dnd: on for notifications.dnd.duration minutes (0: until turned off)
+  ipc call notifications dnd > /dev/null
+  check "IPC dnd, duration 0: on until turned off" "$(ipc call notifications dndStatus)" on
+  ipc call notifications dnd > /dev/null
+  check "IPC dnd again: off" "$(ipc call notifications dndStatus)" off
+  setsettings "{ \"notifications\": { \"dnd\": { \"duration\": 60 } }, $NH }"
+  ipc call notifications dnd > /dev/null
+  st=$(ipc call notifications dndStatus)
+  hit=no
+  for d in 59 60 61; do [ "$st" = "$(date -d "+$d min" '+on until %Y-%m-%d %H:%M')" ] && hit=yes; done
+  check "IPC dnd with dnd.duration 60: on until in an hour [$st]" "$hit" yes
+  ipc call notifications dnd > /dev/null
+  check "IPC dnd with a duration, again: off" "$(ipc call notifications dndStatus)" off
+  setsettings "{ $NH }"
+  hf=$H/state/myelin/notifications.json
+  poll 5 grep -q 'first one' "$hf"
+  check "the history has the one before" "$(grep -c 'first one' "$hf" 2> /dev/null)" 1
+  check "dropped while off: not in the history" "$(grep -c 'while off' "$hf" 2> /dev/null)" 0
+  stop
+  dbus_stop
+  problems notify "$LOG"
+}
+
+# The probe modules: one variant per shell
+probes() {
+  v=$1 PH=$1
+  CFG=$W/cfg-$v
+  case $v in none) lifecopy "$CFG" none ;; dup) lifecopy "$CFG" dup ;; *) lifecopy "$CFG" probe ;; esac
+  newhome "$W/h-$v"
+  case $v in
+  off) echo '{ "probe": { "enable": false }, "vpn": { "enable": true } }' > "$H/config/myelin/settings.json" ;;
+  *) echo '{ "vpn": { "enable": true } }' > "$H/config/myelin/settings.json" ;;
+  esac
+  CORE=$("$PY" -B "$S/targets.py" "$CFG" probe probe_noen)
+  PROBED=$(echo "$CORE probe" | tr ' ' '\n' | grep . | sort | tr '\n' ' ')
+  if [ "$v" != dup ]; then
+    "$PY" -B "$S/mains.py" "$CFG" > "$W/mains-$v.qml"
+    check "generated/Mains.qml as expected" "$(diff "$W/mains-$v.qml" "$CFG/generated/Mains.qml" | head -n 5 | tr '\n' '|')" ""
+  fi
+  kids=$("$PY" -B "$S/children.py" "$CFG/shell.qml")
+  rc=$?
+  check "ShellRoot: LockScreen first, Mains among the children [$kids]" "$rc" 0
+  launch "$CFG" "$OUT/$v.log"
+  wait_ready >> "$OUT/result.txt" || { stop; return; }
+  targets() { ipc show | sed -n 's/^target \([^ ]*\).*/\1/p' | sort | tr '\n' ' '; }
+  state() { ipc call probelog state; }
+  nostate="created=0 alive=0 windows=0 pings=0 modes=0 noen=0"
+  # bar then rest: two mode changes, seen by the probe's Connections
+  barrest() {
+    ipc call island open bar > /dev/null
+    poll 5 mode_is bar
+    ipc call island close > /dev/null
+    poll 5 mode_is rest
+  }
+  case $v in
+  none)
+    check "targets: the core's only" "$(targets)" "$CORE"
+    check "nothing created" "$(state)" "$nostate"
+    check "views: no probe" "$(ipc call island views | grep -c '^probe')" 0 ;;
+  off)
+    check "targets: no probe (probe.enable false)" "$(targets)" "$CORE"
+    check "Main never created" "$(state)" "$nostate"
+    ipc call probelog fire > /dev/null
+    barrest
+    check "no Connections fire" "$(state)" "$nostate"
+    open_refused probe "off" ;;
+  on)
+    check "targets: probe, not probe_noen's" "$(targets)" "$PROBED"
+    check "probe ping" "$(ipc call probe ping)" pong
+    check "noen ping refused" "$(ipc call noen ping)" "Target not found."
+    poll 5 state_has windows=1
+    check "created once, one window" "$(state)" "created=1 alive=1 windows=1 pings=0 modes=0 noen=0"
+    # its view: listed in its group, in order, and it opens
+    views=$(ipc call island views)
+    check "views: the probe in connect" "$(printf '%s\n' "$views" | grep -c "^probe$(printf '\t')Probe$(printf '\t')connect$(printf '\t')on$")" 1
+    check "views: network, probe, vpn in a row" "$(printf '%s\n' "$views" | cut -f1 | grep -A2 '^network$' | tr '\n' ' ')" "network probe vpn "
+    opens probe "its view"
+    check "the network module's target (on by default)" "$(has_target bluetooth && echo there)" there
+    ipc call probelog fire > /dev/null
+    before=$(state)
+    barrest
+    check "Connections fire (fired; then the modes bar, rest and the open/close before)" "$(state | sed 's/ modes=[0-9]*//')" "created=1 alive=1 windows=1 pings=1 noen=0"
+    m1=$(state | sed 's/.*modes=\([0-9]*\).*/\1/')
+    check "the mode changes counted" "$([ "$m1" -gt "$(echo "$before" | sed 's/.*modes=\([0-9]*\).*/\1/')" ] && echo yes)" yes
+    setsettings '{ "probe": { "enable": false }, "vpn": { "enable": true } }'
+    poll 10 no_target probe
+    poll 5 state_has 'alive=0 windows=0'
+    check "off: destroyed, window gone" "$(state | sed "s/ modes=$m1//")" "created=1 alive=0 windows=0 pings=1 noen=0"
+    check "off: probe ping refused" "$(ipc call probe ping)" "Target not found."
+    ipc call probelog fire > /dev/null
+    barrest
+    check "off: Connections stopped" "$(state)" "created=1 alive=0 windows=0 pings=1 modes=$m1 noen=0"
+    setsettings '{ "probe": { "enable": true }, "vpn": { "enable": true } }'
+    poll 10 has_target probe
+    poll 5 state_has 'alive=1 windows=1'
+    check "on again: probe ping" "$(ipc call probe ping)" pong
+    check "on again: created anew, one window" "$(state | cut -d' ' -f1-3)" "created=2 alive=1 windows=1"
+    ipc call probelog fire > /dev/null
+    check "on again: Connections fire" "$(state | cut -d' ' -f4)" "pings=2"
+    # A hot reload of Main.qml, edited in place
+    "$PY" -B - "$CFG/modules/probe/Main.qml" << 'EOF'
+import sys
+p = sys.argv[1]
+with open(p, "r+") as f:
+    s = f.read()
+    assert s.count('return "pong";') == 1
+    f.seek(0)
+    f.write(s.replace('return "pong";', 'return "pong2";'))
+    f.truncate()
+EOF
+    poll 20 ping_is pong2
+    check "hot reload: the new Main.qml answers" "$(ipc call probe ping)" pong2
+    check "hot reload: targets" "$(targets)" "$PROBED"
+    poll 5 state_has 'alive=1 windows=1'
+    check "hot reload: one runtime, one window" "$(state | cut -d' ' -f2-3)" "alive=1 windows=1"
+    check "hot reload: probe_noen still never created" "$(state | cut -d' ' -f6)" "noen=0" ;;
+  flip)
+    poll 5 state_has windows=1
+    check "boot: probe on" "$(state)" "created=1 alive=1 windows=1 pings=0 modes=0 noen=0"
+    ipc call probelog flip > /dev/null
+    poll 5 state_has 'created=2 alive=1 windows=1'
+    check "flip: probe ping after off and on in one turn" "$(ipc call probe ping)" pong
+    check "flip: one runtime" "$(state | cut -d' ' -f1-3)" "created=2 alive=1 windows=1" ;;
+  dup)
+    poll 5 log_has 'will not be used'
+    check "the duplicate target warns" "$(grep -c 'Handler was registered but will not be used' "$LOG")" 1 ;;
+  esac
+  stop
+  case $v in
+  on | off | flip)
+    check "probe_noen warned (it reached Settings)" \
+      "$(grep -q 'module probe_noen: its prefixes leave out its name, so it has no probe_noen.enable' "$LOG" && echo yes)" yes ;;
+  esac
+  # dup: its warning is the point; flip: off and on in one turn registers
+  # the new handler before the old one is gone (a warning, yet it answers)
+  # shellcheck disable=SC2030,SC2031
+  case $v in
+  dup | flip) (ALLOW="$ALLOW|will not be used|module probe_noen: " && problems "$v" "$LOG") ;;
+  *) (ALLOW="$ALLOW|module probe_noen: " && problems "$v" "$LOG") ;;
+  esac
+}
+
+for ph in $PHASES; do
+  case $ph in
+  gate) job gate gate ;;
+  notify) job notify notify ;;
+  none | on | off | flip | dup) job "$ph" probes "$ph" ;;
+  *) fail "lifecycle: phase $ph" "no such phase" ;;
+  esac
+done
+summary

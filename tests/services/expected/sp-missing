@@ -1,0 +1,5 @@
+301	act want 1
+302	failstart cava
+2302	failstart cava
+2302	warn spectrum: cava stopped, the synth stays hidden
+3501	act end

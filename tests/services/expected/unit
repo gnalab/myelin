@@ -1,0 +1,118 @@
+10	start pcr 1 cfg=other
+11	start pcb 1 cfg=other
+110	start pgl 1 cfg=other
+111	start pre 1 cfg=other
+111	start prs 1 cfg=other
+111	start pw 1 cfg=other
+113	failstart nonexistent-f6b
+114	failstart nonexistent-f6a
+114	failstart nonexistent-f6c
+114	failstart nonexistent-f6d
+114	failstart nonexistent-f6d
+114	j-missing finished -1 "" "" busy=false
+114	p-glue errorLine ""
+114	p-glue errorLine "e1"
+114	p-glue errorLine "e2"
+114	p-glue line ""
+114	p-glue line "a"
+114	p-glue line "b"
+114	p-nostart ended
+114	p-nostart failedStart
+114	p-nostart-retry failedStart
+114	p-re-failed failedStart
+115	p-re-failed failedStart
+123	start jn 1 cfg=other
+123	start pc 1 cfg=other
+123	start pg 1 cfg=other
+123	start prc 1 cfg=other
+123	start prst 1 cfg=other
+127	j-normal finished 3 "out\n" "err\n"
+167	p-wait crashed
+167	p-wait ended
+179	p-clip crashed 1
+179	p-clip ended
+179	p-giveup crashed 1
+179	warn probe: pc stopped; restarting
+201	j-coalesce busy=true
+211	start jc 1 cfg=other
+211	start pdyn 1 cfg=other
+211	start pdynb 1 cfg=other
+227	start pre 2 cfg=other
+229	p-re-crashed crashed 1
+238	start prc 2 cfg=other
+279	p-clip retrying
+289	start pc 2 cfg=other
+289	start pg 2 cfg=other
+310	start jh 1 cfg=other
+314	failstart nonexistent-f6c
+314	p-nostart-retry failedStart
+314	p-nostart-retry retrying
+317	p-glue crashed lastError="e2"
+333	p-re-ended crashed 1
+345	p-clip crashed 2
+345	p-clip ended
+345	p-re-crashed crashed 1
+345	p-re-crashed gaveUp
+347	p-giveup crashed 2
+347	p-giveup gaveUp
+401	p-re-stop ended
+411	start prst 2 cfg=other
+415	p-re-failed retrying
+416	failstart nonexistent-f6d
+416	p-re-failed failedStart
+416	p-re-failed gaveUp
+417	p-dyn crashed
+418	p-dyn-bind crashed
+501	p-create-bind ended
+502	p-create ended
+516	failstart nonexistent-f6c
+516	p-nostart-retry failedStart
+516	p-nostart-retry gaveUp
+516	p-nostart-retry retrying
+517	j-coalesce finished 0
+517	j-handler finished 0
+526	start jc 2 cfg=other
+526	start jh 2 cfg=other
+545	p-clip retrying
+555	start pc 3 cfg=other
+601	p-restart ended
+611	p-clip crashed 3
+611	p-clip ended
+611	start prs 2 cfg=other
+617	p-re-stop crashed 1
+617	p-re-stop ended
+626	start pgl 2 cfg=other
+633	p-re-ended retrying
+643	start pre 3 cfg=other
+717	p-dyn retrying
+718	p-dyn-bind retrying
+726	start pdyn 2 cfg=other
+727	start pdynb 2 cfg=other
+732	p-glue crashed lastError=""
+732	p-glue gaveUp lastError=""
+735	j-handler finished 0
+810	start pw 2 cfg=other
+835	j-coalesce busy=false
+835	j-coalesce finished 0
+917	p-re-stop retrying
+927	start prst 3 cfg=other
+1011	p-clip retrying
+1021	start pc 4 cfg=other
+1077	p-clip crashed 4
+1077	p-clip ended
+1111	start pg 3 cfg=other
+1169	p-giveup crashed 1
+1279	start pg 4 cfg=other
+1337	p-giveup crashed 2
+1337	p-giveup gaveUp
+1501	p-re-stop ended
+1501	p-restart ended
+1501	p-wait ended
+1877	p-clip retrying
+1886	start pc 5 cfg=other
+3092	p-clip crashed 1
+3092	p-clip ended
+3092	warn probe: pc stopped; restarting
+3192	p-clip retrying
+3202	start pc 6 cfg=other
+4001	p-clip ended

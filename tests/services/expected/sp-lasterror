@@ -1,0 +1,5 @@
+301	act want 1
+311	start cava 1 cfg=cache
+2628	start cava 2 cfg=cache
+2934	warn spectrum: cava stopped, the synth stays hidden
+3500	act end

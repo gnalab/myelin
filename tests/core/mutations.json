@@ -1,0 +1,212 @@
+{
+ "tools-runfallback": [
+  [
+   "services/Launch.qml",
+   "Tools.checked ? Tools.path(\"systemd-run\") : \"systemd-run\"",
+   "Tools.path(\"systemd-run\")"
+  ]
+ ],
+ "tools-catearly": [
+  [
+   "services/Launch.qml",
+   "readonly property string systemdCat: Tools.path(\"systemd-cat\")",
+   "readonly property string systemdCat: Tools.checked ? Tools.path(\"systemd-cat\") : \"systemd-cat\""
+  ]
+ ],
+ "tools-envbare": [
+  [
+   "services/Launch.qml",
+   "Tools.path(\"env\") || \"env\"",
+   "Tools.path(\"env\")"
+  ]
+ ],
+ "tools-sleepbare": [
+  [
+   "services/Launch.qml",
+   "Tools.path(\"sleep\") || \"sleep\"",
+   "\"sleep\""
+  ]
+ ],
+ "tools-qalcopt": [
+  [
+   "modules/launcher/Calculator.qml",
+   "Tools.path(\"qalc\") !== \"\"",
+   "Tools.available(\"qalc\")"
+  ]
+ ],
+ "tools-nmcliopt": [
+  [
+   "modules/network/Network.qml",
+   "Tools.path(\"nmcli\") !== \"\"",
+   "Tools.available(\"nmcli\")"
+  ]
+ ],
+ "lib-amp": [
+  [
+   "lib/Markup.qml",
+   "            amp: \"&\",\n",
+   ""
+  ]
+ ],
+ "lib-nbsp-nbsp": [
+  [
+   "lib/Markup.qml",
+   "            nbsp: \" \"",
+   "            nbsp: \"\\u00a0\""
+  ]
+ ],
+ "lib-nbsp-gone": [
+  [
+   "lib/Markup.qml",
+   ",\n            nbsp: \" \"",
+   ""
+  ]
+ ],
+ "lib-apos": [
+  [
+   "lib/Markup.qml",
+   "            apos: \"'\",\n",
+   ""
+  ]
+ ],
+ "lib-case": [
+  [
+   "lib/Markup.qml",
+   "[a-z]+);/gi",
+   "[a-z]+);/g"
+  ]
+ ],
+ "lib-proto": [
+  [
+   "lib/Markup.qml",
+   "Object.prototype.hasOwnProperty.call(root.named, name) ? root.named[name] : m",
+   "root.named[name] ?? m"
+  ]
+ ],
+ "lib-zero": [
+  [
+   "lib/Markup.qml",
+   "code > 0 &&",
+   "code >= 0 &&"
+  ]
+ ],
+ "lib-max": [
+  [
+   "lib/Markup.qml",
+   "code <= 0x10ffff",
+   "code < 0x10ffff"
+  ]
+ ],
+ "lib-hex": [
+  [
+   "lib/Markup.qml",
+   "parseInt(c.substring(2), 16)",
+   "parseInt(c.substring(2), 10)"
+  ]
+ ],
+ "lib-upperx": [
+  [
+   "lib/Markup.qml",
+   "c[1] === \"x\" || c[1] === \"X\"",
+   "c[1] === \"x\""
+  ]
+ ],
+ "lib-collapse": [
+  [
+   "lib/Markup.qml",
+   ".replace(/\\s+/g, \" \").trim()",
+   ".trim()"
+  ]
+ ],
+ "lib-plaintags": [
+  [
+   "lib/Markup.qml",
+   "return decode(markup.replace(/<[^>]*>/g, \"\"))",
+   "return decode(markup)"
+  ]
+ ],
+ "lib-decodefirst": [
+  [
+   "lib/Markup.qml",
+   "decode(markup.replace(/<[^>]*>/g, \"\"))",
+   "decode(markup).replace(/<[^>]*>/g, \"\")"
+  ]
+ ],
+ "lib-br": [
+  [
+   "lib/Markup.qml",
+   "<br\\s*\\/?>|",
+   ""
+  ]
+ ],
+ "lib-brcase": [
+  [
+   "lib/Markup.qml",
+   "|<\\/div>/gi, \"\\n\")",
+   "|<\\/div>/g, \"\\n\")"
+  ]
+ ],
+ "lib-splitfirst": [
+  [
+   "lib/Markup.qml",
+   "return text.split(\"\\n\").map(line => line.trim())",
+   "return text.split(\"\\n\").map(line => line)"
+  ]
+ ],
+ "lib-gt": [
+  [
+   "lib/Markup.qml",
+   ".replace(/>/g, \"&gt;\")",
+   ""
+  ]
+ ],
+ "lib-order": [
+  [
+   "lib/Markup.qml",
+   "text.replace(/&/g, \"&amp;\").replace(/</g, \"&lt;\")",
+   "text.replace(/</g, \"&lt;\").replace(/&/g, \"&amp;\")"
+  ]
+ ],
+ "lib-floor": [
+  [
+   "lib/Format.qml",
+   "Math.round(fraction * 100)",
+   "Math.floor(fraction * 100)"
+  ]
+ ],
+ "lib-tofixed": [
+  [
+   "lib/Format.qml",
+   "Math.round(fraction * 100) + \"%\"",
+   "(fraction * 100).toFixed(0) + \"%\""
+  ]
+ ],
+ "lib-onespace": [
+  [
+   "lib/Log.qml",
+   "let keys = warned.get(tag);\n        if (keys === undefined) {\n            keys = new Set();\n            warned.set(tag, keys);",
+   "let keys = warned.get(\"\");\n        if (keys === undefined) {\n            keys = new Set();\n            warned.set(\"\", keys);"
+  ]
+ ],
+ "lib-joined": [
+  [
+   "lib/Log.qml",
+   "let keys = warned.get(tag);\n        if (keys === undefined) {\n            keys = new Set();\n            warned.set(tag, keys);",
+   "key = tag + \"-\" + key;\n        let keys = warned.get(\"\");\n        if (keys === undefined) {\n            keys = new Set();\n            warned.set(\"\", keys);"
+  ]
+ ],
+ "lib-object": [
+  [
+   "lib/Log.qml",
+   "if (keys.has(key))\n            return;\n        keys.add(key);",
+   "if (keys.obj === undefined)\n            keys.obj = ({});\n        if (keys.obj[key])\n            return;\n        keys.obj[key] = true;"
+  ]
+ ],
+ "lib-notag": [
+  [
+   "lib/Log.qml",
+   "console.warn(tag + \":\", text);",
+   "console.warn(text);"
+  ]
+ ]
+}
