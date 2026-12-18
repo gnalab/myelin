@@ -105,16 +105,16 @@ engine() {
   testlib "$CFG"
   cp "$S/engine.qml" "$CFG/shell.qml"
   for c in $ENGINE; do
-    (
+    ( BGJOBS=
       newhome "$W/h-$c"
       setup "$c" "$H"
       L=$OUT/engine-$c.log
       runqml "$CFG" "$L" 30 CASE="$c"
       qmllog "engine/$c" "$L"
       loglines "$c" "$L" "$H"
-    ) &
+    ) & track "engine/$c"
   done
-  wait
+  bgwait
 }
 
 ipcphase() {
@@ -244,7 +244,7 @@ docs() {
   }
   gen() { # <dir> <args...>
     dd=$1; shift
-    inhome "$PY" -B "$dd/gen/docs.py" --quickshell "$W/myelin" "$@"
+    (inhome "$PY" -B "$dd/gen/docs.py" --quickshell "$W/myelin" "$@")
   }
   sub() { # <file> <old> <new>: exactly once
     "$PY" -B - "$@" <<'EOF'
@@ -283,23 +283,23 @@ assert d["problems"] == [], d["problems"]
 assert d["modules"] == sorted(os.listdir(sys.argv[2])), d["modules"]
 assert d["defaults"]["island"]["closeDelay"] == 3000
 EOF
-  (
+  ( BGJOBS=
     # In the Keys (a quickshell run each)
     dcopy "$D/doc-missing"; sub "$D/doc-missing/shell/$CS" '            label: "Main monitor"
             doc: "the monitor' '            label: "Main monitor"
             hint: "the monitor'
     must_fail doc-missing "key island.output has no doc" --check $(A doc-missing)
-  ) &
-  (
+  ) & track "docs/doc-missing"
+  ( BGJOBS=
     dcopy "$D/label-missing"; sub "$D/label-missing/shell/$CS" 'label: "Main monitor"' 'hint: "Main monitor"'
     must_fail label-missing "key island.output has no label" --check $(A label-missing)
-  ) &
-  (
+  ) & track "docs/label-missing"
+  ( BGJOBS=
     dcopy "$D/no-step"; sub "$D/no-step/shell/$CS" '            value: 3000
             step: 100' '            value: 3000'
     must_fail no-step "key island.closeDelay is a number without \`integer\` or \`step\`" --check $(A no-step)
-  ) &
-  (
+  ) & track "docs/no-step"
+  ( BGJOBS=
     dcopy "$D/doc-changed"; sub "$D/doc-changed/shell/$CS" 'doc: "row highlight and hover."' 'doc: "row highlight."'
     must_fail doc-changed "is not what the Keys say" --check $(A doc-changed)
     # Write mode writes what the check wants
@@ -307,14 +307,14 @@ EOF
     must_pass doc-changed --check $(A doc-changed)
     expect "docs: write puts the new doc in README.md" \
       "$(grep -cF -- '- `palette.selection`: row highlight.' "$D/doc-changed/README.md")" 1
-  ) &
-  (
+  ) & track "docs/doc-changed"
+  ( BGJOBS=
     dcopy "$D/default-changed"; sub "$D/default-changed/shell/$CS" '            value: 3000
             step: 100' '            value: 3001
             step: 100'
     must_fail default-changed '"closeDelay": 3001' --check $(A default-changed)
-  ) &
-  (
+  ) & track "docs/default-changed"
+  ( BGJOBS=
     # A module added: its keys go into the modules block, its derived
     # enable first, with no README text of its own; a key without a doc fails
     dcopy "$D/module"
@@ -345,7 +345,7 @@ EOF
     done
     sub "$D/module/shell/modules/probe/Module.qml" 'doc: "seconds between two reads."' 'hint: "x"'
     must_fail module "key probe.interval has no doc" --check $(A module)
-  ) &
+  ) & track "docs/module"
   # In the README (each on the saved dump: no quickshell)
   rd() { # <name> <old> <new> <want>
     dcopy "$D/$1"; sub "$D/$1/README.md" "$2" "$3"
@@ -392,19 +392,18 @@ json.dump(d, open(sys.argv[2], "w"))
 EOF
   dcopy "$D/dump-problems"
   must_fail dump-problems "the keys break the settings rules" --check --dump "$D/dump-problem.json" --readme "$D/dump-problems/README.md"
-  wait
+  bgwait
 }
 
 for ph in $PHASES; do
   case $ph in
-  engine) engine & ;;
-  ipc) ipcphase & ;;
-  stepper) stepper & ;;
-  cases) cases & ;;
-  probe) probe & ;;
-  docs) docs & ;;
+  engine) job engine engine ;;
+  ipc) job ipc ipcphase ;;
+  stepper) job stepper stepper ;;
+  cases) job cases cases ;;
+  probe) job probe probe ;;
+  docs) job docs docs ;;
   *) fail "settings: phase $ph" "no such phase" ;;
   esac
 done
-wait
 summary

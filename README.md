@@ -2015,7 +2015,8 @@ and the flake check `gallery-scenarios` runs its checks (listed at the top of `e
 
 `tests/` holds the test suites. Each runs the package's shell offscreen, with its own XDG folders,
 no session or system bus, and the fakes of `tests/fakes/` first on its PATH, then asserts what it
-does. `nix flake check` runs the settings suite in the build sandbox (`tests-settings`).
+does. `nix flake check` runs the settings suite and the test lib's own (`selftest`) in the build
+sandbox (`tests-settings`).
 
 ```sh
 sh tests/run.sh                            # every suite at once, then a summary (non-zero on a failure)
@@ -2039,7 +2040,11 @@ T=$(cd "$(dirname "$0")/.." && pwd)
 ```
 
 and ends with `summary`. A `# needs: gallery` line in it has `run.sh` build the gallery's offscreen
-config too (`G`). Suite-only fakes go in `tests/<name>/fakes/`.
+config too (`G`). Suite-only fakes go in `tests/<name>/fakes/`. Work run at once goes through
+`job <name> <command>` (or `( BGJOBS=; ... ) & track <name>` for a block): `summary` waits for each and
+fails one that exited non-zero, since its asserts are lost. A shell started by hand runs as
+`(inhome ... ) &`, so `$!` is the shell itself. Nothing may outlive the run: a process with the work
+folder in its arguments at `summary` (or at the end of `run.sh`) is a failure.
 
 The result protocol: every assert is one line in `$OUT/result.txt`, `PASS <name>` or
 `FAIL <name> :: <detail>`; the last line says `<suite>: <n> pass, <n> fail`; the exit status is

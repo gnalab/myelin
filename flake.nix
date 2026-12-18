@@ -148,7 +148,10 @@
             pkgs.python3
             pkgs.dbus
             pkgs.nss_wrapper
-            pkgs.inotify-tools
+            pkgs.git
+            pkgs.findutils
+            pkgs.coreutils
+            pkgs.procps
           ];
           text = ''
             if [ ! -e flake.nix ] || [ ! -e tests/run.sh ]; then
@@ -772,7 +775,9 @@
         # runs it) in the build sandbox, over the package: the settings
         # engine (layers, overrides.json, issues, entries), its IPC, the
         # Stepper, every case against tests/settings/golden.txt, the module
-        # key rules, the key reference's generator
+        # key rules, the key reference's generator; and the test lib's own
+        # suite (tests/selftest) it stands on, PAM and a private D-Bus in the
+        # sandbox included
         tests-settings =
           let
             src = pkgs.lib.fileset.toSource {
@@ -787,10 +792,18 @@
               ];
             };
           in
-          pkgs.runCommand "myelin-tests-settings" { nativeBuildInputs = [ pkgs.python3 ]; } ''
-            P=${myelinOf pkgs} W=$TMPDIR/tests sh ${src}/tests/run.sh settings
-            touch $out
-          '';
+          pkgs.runCommand "myelin-tests-settings"
+            {
+              nativeBuildInputs = [
+                pkgs.python3
+                pkgs.procps
+              ];
+            }
+            ''
+              P=${myelinOf pkgs} DBUS=${pkgs.dbus} NSSW=${pkgs.nss_wrapper} W=$TMPDIR/tests \
+                sh ${src}/tests/run.sh selftest settings
+              touch $out
+            '';
       });
 
       # programs.myelin.enable: the package plus a systemd user service;

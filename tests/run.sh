@@ -1,6 +1,8 @@
 #!/bin/sh
 # sh tests/run.sh [options] [suite...]: the test suites (tests/<suite>/test.sh),
-# all at once, then a summary; exits non-zero when any suite fails.
+# all at once, then a summary; exits non-zero when any suite fails or a
+# process the run started (one with the work folder in its arguments) still
+# runs at the end.
 #   suite...      only these (default: every folder of tests/ with a test.sh)
 #   --mutations   then each suite's mutations (tests/<suite>/mutations.json),
 #                 -j at once: every one must make its suite fail ("caught")
@@ -11,8 +13,9 @@
 #   -j N          mutations at once (default 6)
 # Builds the package (and the gallery's offscreen config, for a suite whose
 # test.sh says "# needs: gallery") once and hands the store paths to the
-# suites (P, G); P and G set from outside are used as they are (the flake
-# check's tests-* derivations do). Work folder: $W, else a new one under
+# suites (P, G; DBUS and NSSW, the dbus and nss_wrapper packages, too); ones
+# set from outside are used as they are (the flake check's tests-*
+# derivations do). Work folder: $W, else a new one under
 # ${TMPDIR:-/tmp}, printed at the end (logs per suite in <suite>/out/).
 T=$(cd "$(dirname "$0")" && pwd)
 R=$(cd "$T/.." && pwd)
@@ -36,7 +39,7 @@ if [ "${1:-}" = --mutant ]; then
   elif grep -q '^FAIL [^ ]*: LOAD ' "$MW/out/result.txt"; then
     echo "$s $m: load error ($(grep -c '^FAIL [^ ]*: LOAD ' "$MW/out/result.txt") of its configs didn't load; see $MW/out)"
   else
-    echo "$s $m: caught (${fails:-0} fail)"
+    echo "$s $m: caught (${fails:-0} fail)$(grep -q "^FAIL $s: left running" "$MW/out/result.txt" && echo ', left a shell running')"
   fi
   exit 0
 fi
@@ -70,7 +73,11 @@ for s in $SUITES; do
     G=${G:-$(nix build "path:$R#gallery.configOffscreen" --no-link --print-out-paths)} || exit 1
   fi
 done
-export P G R RUNW UPDATE
+# dbus and nss_wrapper for the suites that start a private bus or need a
+# passwd entry (fakes/dbus.sh, nss.sh), from the flake's nixpkgs
+DBUS=${DBUS:-$(nix build --inputs-from "path:$R" "nixpkgs#dbus.out" --no-link --print-out-paths)} || exit 1
+NSSW=${NSSW:-$(nix build --inputs-from "path:$R" "nixpkgs#nss_wrapper.out" --no-link --print-out-paths)} || exit 1
+export P G R RUNW UPDATE DBUS NSSW
 
 now() { date +%s; }
 t0=$(now)
@@ -96,8 +103,10 @@ echo "suites: $(($(now) - t0)) s, $( [ "$failed" = 0 ] && echo ok || echo FAILED
 if [ -n "$MUTATIONS" ]; then
   if [ "$failed" != 0 ]; then
     echo "mutations: not run (a suite fails without them)"
-    exit 1
+    MUTATIONS=
   fi
+fi
+if [ -n "$MUTATIONS" ]; then
   CH=
   if [ -n "$CHANGED" ]; then
     base=$(git -C "$R" merge-base main HEAD) || exit 1
@@ -116,5 +125,15 @@ if [ -n "$MUTATIONS" ]; then
   caught=$(grep -c ': caught' "$RUNW/mutations.txt")
   echo "mutations: $caught of $n caught, $(($(now) - t1)) s (all: $RUNW/mutations.txt)"
   [ "$caught" = "$n" ] || failed=1
+fi
+# Nothing a run started may outlive it: a process with the work folder in its
+# arguments is a shell a test didn't stop (each suite checks its own too)
+left=$(pgrep -f "$RUNW/")
+if [ -n "$left" ]; then
+  for pid in $left; do
+    echo "FAIL left running: $(tr '\0' ' ' < "/proc/$pid/cmdline" 2> /dev/null | cut -c 1-200)"
+    kill "$pid" 2> /dev/null
+  done
+  failed=1
 fi
 [ "$failed" = 0 ]

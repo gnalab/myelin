@@ -25,11 +25,22 @@ FAKES=$T/fakes
 # The tools the scripts need with no PATH of their own (`env -i`): absolute
 TO=$(command -v timeout)
 PY=$(command -v python3)
+# The fake tools of this run: a copy of fakes/bin (links kept) whose python
+# ones start this python3 (`#!/usr/bin/env` is missing in the build sandbox)
+FAKEBIN=$W/fakebin
+rm -rf "$FAKEBIN"
+cp -RP "$FAKES/bin" "$FAKEBIN"
+# (writable: a copy out of the store keeps its read-only modes)
+chmod -R u+w "$FAKEBIN"
+for f in "$FAKEBIN"/*; do
+  [ -L "$f" ] || ! head -n 1 "$f" | grep -q '^#!/usr/bin/env -S python3' ||
+    { sed "1s|^#!/usr/bin/env -S python3|#!$PY|" "$f" > "$f.t" && chmod +x "$f.t" && mv "$f.t" "$f"; }
+done
 # PATH of every shell a test starts: the fakes first, then the folders of
 # sh, coreutils and python3 (a test's Process runs `sh -c`, cat, stat, ...; the
 # python fakes)
-TPATH=$FAKES/bin:$(dirname "$(command -v sh)"):$(dirname "$(command -v cat)"):$(dirname "$PY")
-export R T W OUT P MUT FAKES TO PY TPATH SUITE
+TPATH=$FAKEBIN:$(dirname "$(command -v sh)"):$(dirname "$(command -v cat)"):$(dirname "$PY")
+export R T W OUT P MUT FAKES FAKEBIN TO PY TPATH SUITE
 
 # newhome <dir>: a fresh home for one shell: home, config, xdg (system
 # settings), state, cache, data; RT, its XDG_RUNTIME_DIR, short (an IPC
@@ -43,16 +54,15 @@ newhome() {
   H=$1
 }
 
-# inhome [VAR=value...] <command> [args...]: runs the command in home $H
-# (after newhome) with nothing of the caller's environment: offscreen,
-# software renderer, no reload popup, no D-Bus, the fakes first on PATH; the
-# extra assignments go last (they win)
+# ( inhome [VAR=value...] <command> [args...] ): becomes the command (exec:
+# always call it in a subshell), in home $H (after newhome) with nothing of
+# the caller's environment: nix/boot-check/shellenv.sh's (offscreen, software
+# renderer, no D-Bus), no reload popup, H, the fakes first on PATH; the extra
+# assignments go last (they win). Every step execs, so a background
+# `( inhome ... ) &`'s $! is the command's own pid.
 inhome() {
-  env -i HOME="$H/home" XDG_CONFIG_HOME="$H/config" XDG_CONFIG_DIRS="$H/xdg" XDG_STATE_HOME="$H/state" \
-    XDG_CACHE_HOME="$H/cache" XDG_DATA_HOME="$H/data" XDG_RUNTIME_DIR="$RT" QT_QPA_PLATFORM=offscreen \
-    QT_QUICK_BACKEND=software LC_ALL=C.UTF-8 NO_COLOR=1 QS_NO_RELOAD_POPUP=1 \
-    DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent \
-    PATH="$TPATH" H="$H" "$@"
+  exec env -i PATH="$TPATH" sh -c '. "$1"; shell_env "$2" "$3"; shift 3; exec env "$@"' \
+    inhome "$R/nix/boot-check/shellenv.sh" "$H" "$RT" PATH="$TPATH" H="$H" QS_NO_RELOAD_POPUP=1 "$@"
 }
 
 # cleanup: the runtime folders of this run (call on exit)

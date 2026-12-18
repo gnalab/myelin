@@ -5,9 +5,9 @@
 # (nix/boot-check/offscreen.py), the user's settings file only when one is
 # given, no D-Bus and no Wayland. Once the config is loaded and the IPC
 # answers, each IPC call must give its fixed answer; then the shell is
-# stopped. Fails on a log line with TypeError, ReferenceError, "island: " (a
-# registry or view problem), "settings: " (a settings problem) or "will not
-# be used" (an IPC target declared twice). Runs in the build sandbox.
+# stopped. Fails on a log line matching SHELL_FAILS (boot-check/shellenv.sh:
+# QML errors, "island: ", "settings: ", "will not be used"). Runs in the build
+# sandbox.
 {
   pkgs,
   # The check's name
@@ -34,12 +34,9 @@ let
 in
 pkgs.runCommand name { nativeBuildInputs = [ pkgs.python3 ]; } ''
   # Every folder quickshell or the shell touches lives in the build's TMPDIR
-  # (XDG_RUNTIME_DIR short: the IPC socket's path has at most 108 bytes)
-  export HOME=$TMPDIR/home XDG_CONFIG_HOME=$TMPDIR/config XDG_CONFIG_DIRS=$TMPDIR/xdg \
-    XDG_STATE_HOME=$TMPDIR/state XDG_CACHE_HOME=$TMPDIR/cache XDG_DATA_HOME=$TMPDIR/data \
-    XDG_RUNTIME_DIR=$TMPDIR/r QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software LC_ALL=C.UTF-8 \
-    NO_COLOR=1 DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent \
-    DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent
+  # (boot-check/shellenv.sh, as the tests have it)
+  . ${./boot-check/shellenv.sh}
+  shell_env "$TMPDIR" "$TMPDIR/r"
   mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$XDG_CONFIG_DIRS" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" \
     "$XDG_DATA_HOME" "$XDG_RUNTIME_DIR"
   chmod 700 "$XDG_RUNTIME_DIR"
@@ -91,7 +88,7 @@ pkgs.runCommand name { nativeBuildInputs = [ pkgs.python3 ]; } ''
   if ! diff -u ${expected} got > why; then
     fail "the IPC answers differ (- expected, + got):"
   fi
-  if grep -E 'TypeError|ReferenceError| island: | settings: |will not be used' boot.log > why; then
+  if grep -E "$SHELL_FAILS" boot.log > why; then
     fail "the log has problems:"
   fi
   cp boot.log $out

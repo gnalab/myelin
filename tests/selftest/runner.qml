@@ -1,0 +1,68 @@
+// The Runner (lib/Runner.qml) itself: asserts, waitFor, hold, find, run, and
+// DONE. MODE=hang: a step that waits past the shell's timeout (runqml must
+// stop it and report no DONE).
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+import qs.testlib
+
+ShellRoot {
+    id: root
+
+    property int ticks: 0
+    property var last: null
+    readonly property string mode: Quickshell.env("MODE") ?? ""
+
+    Item {
+        id: tree
+
+        Item {
+            objectName: "leaf"
+            property int depth: 2
+        }
+    }
+
+    Timer {
+        interval: 20
+        running: true
+        repeat: true
+        onTriggered: root.ticks++
+    }
+
+    IpcHandler {
+        target: "probe"
+
+        function ping(): string {
+            return "pong";
+        }
+    }
+
+    Runner {
+        id: t
+
+        prefix: "runner: "
+        steps: root.mode === "hang" ? [() => t.waitFor(() => false, 600000, "nothing")] : [
+            () => {
+                t.ok("ok", true);
+                t.check("check", {a: [1, 2]}, {a: [1, 2]});
+                t.check("find by objectName", t.find(tree, "leaf")?.depth, 2);
+                t.check("find by test", t.findAll(tree, x => x.depth === 2).length, 1);
+                return t.waitFor(() => root.ticks >= 3, 5000, "three ticks");
+            },
+            () => {
+                t.ok("waitFor waited", root.ticks >= 3, root.ticks);
+                root.ticks = 0;
+                return t.hold(200);
+            },
+            () => {
+                t.ok("hold held", root.ticks >= 5, root.ticks);
+                root.last = t.run("printf 'out'; printf 'err' >&2; exit 3");
+                return t.waitFor(() => root.last.done, 5000, "the command");
+            },
+            () => {
+                t.check("run", [root.last.code, root.last.out, root.last.err], [3, "out", "err"]);
+            }
+        ]
+    }
+}

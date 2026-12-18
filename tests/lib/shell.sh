@@ -14,19 +14,20 @@
 #   wait_ready          until the log says "Configuration Loaded" and `ipc show` answers
 #   ipc <args...>       `ipc -p <cfg> <args>` against the last launched shell
 #   settings <json>     writes the user's settings.json and reloads it over IPC
-#   stop                ends the last launched shell
+#   stop                ends the last launched shell (and waits for it)
 #   runqml <cfg> <log> <timeout s> [VAR=value...]   a Runner test to its DONE
 # Every copy gets the mutation $MUT (mut.py), where its files are.
 
 # The package's launcher with the fakes first on PATH: it prefixes the
 # package's own tools (packaging/myelin.in), which would shadow a fake of the
-# same name, so the copy puts $TPATH's fakes back in front just before exec
+# same name, so the copy puts $TPATH's fakes back in front just before exec.
+# Written anew on every run (sourcing this file), whole (a rename), before
+# any shell starts.
 launcher() {
-  if [ ! -x "$W/myelin" ]; then
-    sed -e "s|^exec |PATH=\"$FAKES/bin\${EXTRA_FAKES:+:\$EXTRA_FAKES}:\$PATH\"; export PATH\nexec |" "$P/bin/myelin" > "$W/myelin"
-    grep -q "^PATH=\"$FAKES/bin" "$W/myelin" || { echo "shell.sh: no exec line in $P/bin/myelin" >&2; exit 2; }
-    chmod +x "$W/myelin"
-  fi
+  sed -e "s|^exec |PATH=\"$FAKEBIN\${EXTRA_FAKES:+:\$EXTRA_FAKES}:\$PATH\"; export PATH\nexec |" "$P/bin/myelin" > "$W/myelin.t"
+  grep -q "^PATH=\"$FAKEBIN" "$W/myelin.t" || { echo "shell.sh: no exec line in $P/bin/myelin" >&2; exit 2; }
+  chmod +x "$W/myelin.t"
+  mv "$W/myelin.t" "$W/myelin"
   QS=$W/myelin
 }
 
@@ -79,21 +80,23 @@ EOF
   mutate "$1"
 }
 
+# (copies out of the store keep their read-only modes: made writable)
 testlib() {
   mkdir -p "$1/testlib"
   cp "$T/lib/Runner.qml" "$1/testlib/Runner.qml"
+  chmod u+w "$1/testlib/Runner.qml"
 }
 
+# (QS_PID is quickshell's own pid: inhome execs it)
 launch() {
   CFG=$1 LOG=$2
   shift 2
-  launcher
-  inhome "$@" "$QS" -p "$CFG" > "$LOG" 2>&1 &
+  (inhome "$@" "$QS" -p "$CFG") > "$LOG" 2>&1 &
   QS_PID=$!
 }
 
 ipc() {
-  inhome "$TO" 10 "$QS" ipc -p "$CFG" "$@" 2>&1
+  (inhome "$TO" 10 "$QS" ipc -p "$CFG" "$@") 2>&1
 }
 
 # Up to 60 s, every 0.1 s: the shell's config loaded and its IPC answering
