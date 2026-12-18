@@ -30,7 +30,7 @@ PHASES=${PHASES:-engine ipc stepper cases probe docs}
 
 # The engine's cases, and the files each lays out in home $2
 ENGINE="none first delete bad off usertrue sysoff fileonly unknown broken brokenstart notobject denied shadow later
-  set back undo debounce own external atomic refuse brokenset offset resetunknown savefail mkdirfail quiet entries issues"
+  set back undo debounce own external loaded atomic refuse brokenset offset resetunknown savefail mkdirfail quiet entries issues"
 setup() {
   st=$2/state/myelin u=$2/config/myelin sy=$2/xdg/myelin
   case $1 in

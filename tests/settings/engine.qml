@@ -158,6 +158,10 @@ ShellRoot {
                             step: 11
                         }
                     });
+                    // Broken past the read after the change settles (300 ms
+                    // on): that one warns (test.sh: once)
+                    return t.hold(800);
+                }, () => {
                     // Replaced whole too: an in-place write can be read
                     // empty first (another "not valid JSON")
                     t.run(`printf '{"sound":{"step":13}}' > "${ov}.t" && mv "${ov}.t" "${ov}"`);
@@ -350,6 +354,29 @@ ShellRoot {
                         }
                     });
                 }],
+            // In-place writes in a row, each over 64 KiB (a read can start
+            // before the write ends): each one ends at its value with no
+            // problem left. Without the read after a change settles, a read
+            // that starts mid-write keeps half the text ("not valid JSON")
+            // and the rest of the write starts no new read: the value stays
+            // the old one.
+            loaded: (() => {
+                    const rounds = [31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46];
+                    const steps = [() => {
+                            eq("set", Settings.setOverride("sound.step", 10), "");
+                            return saved(1);
+                        }];
+                    for (const v of rounds)
+                        steps.push(() => {
+                            t.run(`printf '{"sound":{"step":%d}%80000s}' ${v} '' > "${ov}"`);
+                            return t.waitFor(() => Settings.valueAt("sound.step") === v, 3000, `write ${v} seen`);
+                        });
+                    steps.push(() => {
+                        eq("ends at the last write", Settings.valueAt("sound.step"), rounds[rounds.length - 1]);
+                        eq("no problem left", Settings.overridesProblem, "");
+                    });
+                    return steps;
+                })(),
             // An own save replaces the file (atomic: a new inode)
             atomic: [() => cap({
                         ino0: `stat -c %i "${ov}"`

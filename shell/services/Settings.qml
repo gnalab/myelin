@@ -150,7 +150,8 @@ Singleton {
     // The state folder was made (0700) before the first write
     property bool folderMade: false
     // The texts of overrides.json this shell holds already: the last one it
-    // took from the file and those it wrote since. A read of one of them is
+    // took from the file and those it wrote since (none after a read of one
+    // that isn't a settings object). A read of one of them is
     // its own save or a stale one (the watch's read of an older save can
     // arrive after a newer save): it merges nothing.
     property var knownTexts: []
@@ -519,14 +520,16 @@ Singleton {
     }
 
     // The text of a file as a settings object, or null (with a warning) when
-    // it isn't one
-    function parse(text: string, name: string): var {
+    // it isn't one. `quiet`: no warning for text that isn't JSON, read while
+    // a change settles (the read after it warns if it still isn't)
+    function parse(text: string, name: string, quiet: bool): var {
         let parsed;
         try {
             parsed = JSON.parse(text);
         } catch (e) {
             // Also an empty file, which an editor may leave for a moment while saving
-            console.warn(`settings: ${name} is not valid JSON (${e.message}); keeping its last good settings`);
+            if (!quiet)
+                console.warn(`settings: ${name} is not valid JSON (${e.message}); keeping its last good settings`);
             return null;
         }
         if (kind(parsed) !== "object") {
@@ -551,8 +554,9 @@ Singleton {
     }
 
     // Stores `text` as the user's layer; false when it isn't a settings object
-    function readUser(text: string): bool {
-        const parsed = parse(text, path);
+    // (`quiet`: see parse)
+    function readUser(text: string, quiet: bool): bool {
+        const parsed = parse(text, path, quiet);
         if (parsed === null)
             return false;
         file = parsed;
@@ -560,21 +564,22 @@ Singleton {
     }
 
     // Stores `text` as the system file at `p`'s layer; null: the file is
-    // missing
-    function readSystem(p: string, text: var): void {
-        const parsed = text === null ? {} : parse(text, p);
+    // missing. False when it isn't a settings object (`quiet`: see parse)
+    function readSystem(p: string, text: var, quiet: bool): bool {
+        const parsed = text === null ? {} : parse(text, p, quiet);
         if (parsed === null)
-            return;
+            return false;
         const files = Object.assign({}, systemFiles);
         files[p] = parsed;
         systemFiles = files;
         schedule();
+        return true;
     }
 
     // Stores `text` as the overrides layer; false when it isn't a settings
-    // object (overridesProblem: the last good parse stays)
-    function readOverrides(text: string): bool {
-        const parsed = parse(text, overridesPath);
+    // object (overridesProblem: the last good parse stays; `quiet`: see parse)
+    function readOverrides(text: string, quiet: bool): bool {
+        const parsed = parse(text, overridesPath, quiet);
         if (parsed === null) {
             let problem = "is not valid JSON";
             try {
@@ -593,13 +598,18 @@ Singleton {
     // A text the shell holds already (knownTexts) merges nothing, and so does
     // a read while a write is under way: the write lands after it and wins
     // (taking the read would leave the shell holding other values than the
-    // file).
-    function takeOverrides(text: string): void {
+    // file). A text that isn't a settings object is known to none: the next
+    // read of it warns again, and a fixed file is taken whatever it holds.
+    function takeOverrides(text: string, quiet: bool): void {
         if (saving || knownTexts.includes(text))
             return;
-        knownTexts = [text];
         const before = JSON.stringify(overrides);
-        if (readOverrides(text) && JSON.stringify(overrides) !== before)
+        if (!readOverrides(text, quiet)) {
+            knownTexts = [];
+            return;
+        }
+        knownTexts = [text];
+        if (JSON.stringify(overrides) !== before)
             scheduleOverrides();
     }
 
@@ -799,22 +809,68 @@ Singleton {
         return x !== undefined && !review(nest(key, x)).some(p => p.key === key && p.text !== undefined);
     }
 
-    FileView {
-        id: view
+    // A watched settings file, read again once a change has settled.
+    // quickshell 0.3.2's FileView can lose a change: a read that starts
+    // while an editor is still writing gets half the text, and the change
+    // that completes it starts no new read while that one runs; the shell
+    // would keep the half-read state (overrides.json "not valid JSON", every
+    // set refused) until the next change. The second read, 300 ms after the
+    // last change, hands over nothing when it finds what the first one took.
+    component SettingsFile: FileView {
+        id: settingsFile
 
-        path: root.path
-        // The first read (below) blocks, so the first frame already has the
-        // file's values and the main output does not switch after start.
+        // A change is settling: a read now is quiet about text that isn't
+        // JSON (the second read warns if it still isn't)
+        readonly property bool settling: recheck.running
+        // The second read is the next one
+        property bool rechecking: false
+        // What the last read handed over: its text, or its error code
+        property var taken: undefined
+        property Timer recheck: Timer {
+            interval: 300
+            onTriggered: {
+                settingsFile.rechecking = true;
+                settingsFile.reload();
+            }
+        }
+
+        // Whether a read (its text or error code) is news: not when the
+        // second read finds what the last one handed over
+        function news(read: var): bool {
+            const again = rechecking && read === taken;
+            rechecking = false;
+            return !again;
+        }
+
         blockLoading: true
         watchChanges: true
         printErrors: false
-        onFileChanged: reload()
+        onFileChanged: {
+            rechecking = false;
+            reload();
+            recheck.restart();
+        }
+    }
+
+    SettingsFile {
+        id: view
+
+        path: root.path
+        // The first read blocks (SettingsFile), so the first frame already
+        // has the file's values and the main output does not switch after
+        // start.
         onLoaded: {
-            if (root.readUser(text()))
+            const t = text();
+            if (news(t) && root.readUser(t, settling)) {
+                taken = t;
                 root.schedule();
+            }
         }
         // Missing or deleted file: no user layer, without a warning
-        onLoadFailed: {
+        onLoadFailed: error => {
+            if (!news(error))
+                return;
+            taken = error;
             root.file = {};
             root.schedule();
         }
@@ -826,30 +882,38 @@ Singleton {
 
         model: root.systemPaths
 
-        FileView {
+        SettingsFile {
             required property string modelData
 
             path: modelData
-            blockLoading: true
-            watchChanges: true
-            printErrors: false
-            onFileChanged: reload()
-            onLoaded: root.readSystem(modelData, text())
-            onLoadFailed: root.readSystem(modelData, null)
+            onLoaded: {
+                const t = text();
+                if (news(t) && root.readSystem(modelData, t, settling))
+                    taken = t;
+            }
+            onLoadFailed: error => {
+                if (news(error) && root.readSystem(modelData, null, false))
+                    taken = error;
+            }
         }
     }
 
-    // overrides.json, read like the files
-    FileView {
+    // overrides.json, read like the files (knownTexts makes a second read
+    // of the same text a no-op)
+    SettingsFile {
         id: overridesView
 
         path: root.overridesPath
-        blockLoading: true
-        watchChanges: true
-        printErrors: false
-        onFileChanged: reload()
-        onLoaded: root.takeOverrides(text())
-        onLoadFailed: error => root.overridesFailed(error)
+        onLoaded: {
+            rechecking = false;
+            root.takeOverrides(text(), settling);
+        }
+        onLoadFailed: error => {
+            if (!news(error))
+                return;
+            taken = error;
+            root.overridesFailed(error);
+        }
         onSaved: {
             root.saving = false;
             root.saveError = "";

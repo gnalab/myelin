@@ -28,8 +28,8 @@
  "overrides-noblock": [
   [
    "services/Settings.qml",
-   "        path: root.overridesPath\n        blockLoading: true",
-   "        path: root.overridesPath\n        blockLoading: false"
+   "        path: root.overridesPath\n",
+   "        path: root.overridesPath\n        blockLoading: false\n"
   ]
  ],
  "overrides-shadow": [
@@ -119,8 +119,8 @@
  "overrides-noatomic": [
   [
    "services/Settings.qml",
-   "        onLoaded: root.takeOverrides(text())",
-   "        atomicWrites: false\n        onLoaded: root.takeOverrides(text())"
+   "        path: root.overridesPath\n",
+   "        path: root.overridesPath\n        atomicWrites: false\n"
   ]
  ],
  "overrides-noumask": [
@@ -513,6 +513,13 @@
    "services/Settings.qml",
    "dock.sections.length > 0 ? dock.sections : Views.sections",
    "Views.sections"
+  ]
+ ],
+ "recheck-gone": [
+  [
+   "services/Settings.qml",
+   "            recheck.restart();\n",
+   ""
   ]
  ]
 }
