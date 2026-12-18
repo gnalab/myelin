@@ -2011,6 +2011,51 @@ written once, as the `looks` table at the top of `scenarios.json`: a scenario's 
 variant per look, `<name>@<look>`, right after it. The build expands them (`nix/gallery/expand.py`),
 and the flake check `gallery-scenarios` runs its checks (listed at the top of `expand.py`).
 
+### Testing
+
+`tests/` holds the test suites. Each runs the package's shell offscreen, with its own XDG folders,
+no session or system bus, and the fakes of `tests/fakes/` first on its PATH, then asserts what it
+does. `nix flake check` runs the settings suite in the build sandbox (`tests-settings`).
+
+```sh
+sh tests/run.sh                            # every suite at once, then a summary (non-zero on a failure)
+sh tests/run.sh settings                   # one suite
+sh tests/run.sh --mutations settings       # then every mutation of the suite: each must make it fail
+sh tests/run.sh --changed                  # the suites, then the mutations of the files changed since main
+sh tests/run.sh --update settings          # rewrite the suite's golden files (review the diff)
+nix run .#tests -- settings                # the same, with the tools the suites need
+```
+
+The work folder (logs per suite) goes to `$TMPDIR`, printed at the end; `W=<dir>` picks it.
+
+A suite is a folder `tests/<name>/` with a `test.sh`. `run.sh` runs it as `sh tests/<name>/test.sh`
+with `P` (the package), `W` (its work folder, outside the repo) and `OUT` set; it starts with
+
+```sh
+T=$(cd "$(dirname "$0")/.." && pwd)
+. "$T/lib/env.sh" <name>      # folders, the package, the shell's environment (inhome)
+. "$T/lib/shell.sh"           # config copies, launch, ipc, runqml, the launcher with the fakes
+. "$T/lib/report.sh"          # pass, fail, expect, qmllog, summary
+```
+
+and ends with `summary`. A `# needs: gallery` line in it has `run.sh` build the gallery's offscreen
+config too (`G`). Suite-only fakes go in `tests/<name>/fakes/`.
+
+The result protocol: every assert is one line in `$OUT/result.txt`, `PASS <name>` or
+`FAIL <name> :: <detail>`; the last line says `<suite>: <n> pass, <n> fail`; the exit status is
+non-zero on any `FAIL` or when no assert ran. A QML test uses `tests/lib/Runner.qml`: a list of
+steps (`ok`, `check`, `waitFor`, `hold`, `find`, `run`), each assert a `PASS`/`FAIL` line in the
+log, then `DONE <passed> <failed>`; `runqml` stops the shell at `DONE` or at its timeout, and
+`qmllog` turns the log into results. A log line that isn't an assert fails the run when it matches
+the fail list in `tests/lib/report.sh` (QML errors, binding loops, the shell's own warnings) and not
+the suite's `ALLOW` pattern.
+
+`tests/<name>/mutations.json` lists the suite's mutations: `{ "<name>": [[file, old, new, count?], ...] }`,
+`file` relative to `shell/`, `old` found exactly `count` (default 1) times. `--mutations` applies
+each one to the suite's copies of the shell (`MUT=<name>`) and reports it caught, `MISSED`,
+`NOT APPLIED` (its text gone) or `load error` (the config no longer loads: the mutation is broken,
+not caught). A mutation targets logic the suite asserts; one that changes no outcome is no test.
+
 ### Colour roles
 
 Views and widgets name colours only by role (`shell/theme/Theme.qml`), never by palette key or as

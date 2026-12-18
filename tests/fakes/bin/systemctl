@@ -1,0 +1,19 @@
+#!/usr/bin/env -S python3 -I
+# systemctl for the tests: argv to $FAKE/calls.log; `is-active [--user]
+# -- <units>` answers from $FAKE/units.json ({ unit: word }, default
+# inactive) and exits 3 when one isn't active
+import json, os, sys
+F = os.environ["FAKE"]
+args = sys.argv[1:]
+with open(os.path.join(F, "calls.log"), "a") as f:
+    f.write(" ".join(["systemctl"] + args) + "\n")
+try:
+    words = json.load(open(os.path.join(F, "units.json")))
+except (OSError, ValueError):
+    words = {}
+if "is-active" not in args:
+    sys.exit(1)
+units = args[args.index("--") + 1:] if "--" in args else args[args.index("is-active") + 1:]
+out = [words.get(u, "inactive") for u in units]
+print("\n".join(out))
+sys.exit(0 if all(w == "active" for w in out) else 3)

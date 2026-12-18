@@ -1,0 +1,5 @@
+#!/bin/sh
+# env for the programs the launcher starts (never on the shell's own PATH:
+# a suite puts launched/ first on theirs): fails (99), so a command the
+# launcher runs is seen to fail by its failure watch
+exit 99

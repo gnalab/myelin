@@ -1,0 +1,1726 @@
+## defaults
+default palette.background = "#0c0c12"
+default palette.surface = "#1c1e27"
+default palette.selection = "#323947"
+default palette.muted = "#3f4757"
+default palette.text = "#a5b6cf"
+default palette.textBright = "#e6e8ee"
+default palette.accent = "#8aa2ff"
+default palette.urgent = "#ff6b7a"
+default palette.green = "#95d3af"
+default palette.yellow = "#f1d8a5"
+default palette.magenta = "#c79bf0"
+default palette.cyan = "#98d3ee"
+default fonts.ui = "Adwaita Sans"
+default fonts.mono = "Adwaita Mono"
+default fonts.size = 12
+default theme.source = "gnome"
+default theme.mode = "auto"
+default theme.labels = "heading"
+default island.output = ""
+default island.hover.open = true
+default island.hover.delay = 120
+default island.hover.leave = 350
+default island.closeDelay = 3000
+default island.separator = "hairline"
+default island.shadow = true
+default island.opacity = 0.97
+default island.radius = 1
+default island.scale = 1.15
+default island.motion = "full"
+default island.speed = 1
+default island.fullscreen.hide = true
+default peek.hold.level = 1200
+default peek.hold.status = 1500
+default peek.level = true
+default peek.status = true
+default peek.notifications = true
+default peek.fullscreen = "quiet"
+default peek.fullscreenWait = 300
+default peek.whileOpen = "history"
+default peek.collapse = 3
+default peek.click = "action"
+default bar.left = ["workspaces"]
+default bar.center = ["clock"]
+default bar.right = ["layout","tray","battery"]
+default bar.synth = true
+default bar.caption = true
+default bar.battery = "auto"
+default bar.layout = "auto"
+default workspaces.empty = true
+default clock.time = "HH:mm"
+default clock.date = "ddd d MMM"
+default clock.bar = "{time} · {date}"
+default dock.sections = []
+default dock.badges = true
+default dock.media = "always"
+default battery.low = 15
+default lock.background = "color"
+default lock.input = "field"
+default lock.clock = true
+default lock.beforeSleep = true
+default lock.logindUnlock = true
+default lock.pam.directory = ""
+default lock.pam.service = "myelin"
+default idle.lock = 900
+default idle.monitorsOff = 1200
+default idle.dim = 0
+default idle.dimOpacity = 0.6
+default idle.suspend = 0
+default idle.inhibitWhenPlaying = false
+default settings.enable = true
+default settings.overrides = true
+default clipboard.enable = true
+default clipboard.watch = true
+default clipboard.history = "session"
+default clipboard.max = 100
+default clipboard.images = true
+default clipboard.maxImages = 50
+default clipboard.onPick = "paste"
+default clipboard.pasteKeys = "shift-insert"
+default clipboard.terminals = ["Alacritty","kitty","foot","footclient","org.wezfurlong.wezterm","com.mitchellh.ghostty","org.gnome.Console","org.gnome.Ptyxis","org.kde.konsole","konsole","xterm","st","st-256color","com.raggesilver.BlackBox","rio"]
+default clipboard.pasteDelay = 100
+default display.enable = true
+default display.step = 5
+default display.min = 1
+default display.ddc = true
+default display.keys = "focused"
+default display.exponent = 4
+default launcher.enable = true
+default launcher.terminal = "xdg-terminal-exec"
+default launcher.calculator = "prefix"
+default launcher.qalc = true
+default launcher.run = true
+default launcher.tab = "mode"
+default launcher.rows = 8
+default launcher.frecency = 14
+default launcher.history = 20
+default launcher.shiftEnter = "workspace"
+default launcher.escape = "clear"
+default media.enable = true
+default media.players = 3
+default media.ignore = []
+default network.enable = true
+default network.rows = 3.5
+default network.rowsFixed = true
+default bluetooth.enable = true
+default bluetooth.agent = true
+default notifications.enable = true
+default notifications.popups = "queue"
+default notifications.respectAppTimeout = true
+default notifications.timeout.low = 2500
+default notifications.timeout.normal = 5000
+default notifications.stickyNormal = "cap"
+default notifications.repeekOnUpdate = "summary"
+default notifications.dedupeWindow = 3000
+default notifications.clickOpens = [{"app":"niri","summary":"Screenshot captured","open":"clipboard"}]
+default notifications.dnd.allowCritical = true
+default notifications.dnd.duration = 0
+default notifications.dnd.steps = [60,180]
+default notifications.dnd.morning = ""
+default notifications.history.keep = "dismissed"
+default notifications.history.persist = true
+default notifications.history.max = 200
+default notifications.history.maxAgeDays = 7
+default notifications.history.group = true
+default notifications.history.criticalFirst = false
+default notifications.history.click = "select"
+default power.enable = true
+default power.actions = ["awake","lock","sleep","restart","shutdown","logout"]
+default power.confirm = "hold"
+default server.enable = false
+default server.sources = [{"kind":"local"}]
+default server.metrics = ["uptime","cpu","disk"]
+default server.background = 60
+default sound.enable = true
+default sound.step = 5
+default sound.max = 100
+default sound.mic = true
+default tray.enable = true
+default tray.hide = []
+default bar.tray.tint = "accent"
+default bar.tray.max = 6
+default vpn.enable = false
+default vpn.sources = []
+default vpn.rows = 6
+default vpn.exitNodes = "city"
+default vpn.command.name = "VPN"
+default vpn.command.status = []
+default vpn.command.interval = 5
+default vpn.command.up = []
+default vpn.command.down = []
+default vpn.command.killSwitch = []
+default wallpaper.enable = true
+default wallpaper.folder = "~/Pictures/Wallpapers"
+default wallpaper.default = ""
+default wallpaper.fill = "cover"
+default wallpaper.color = "#000000"
+default wallpaper.transition = 400
+default wallpaper.confirm = false
+default wallpaper.preview = true
+default wallpaper.openOn = "all"
+default wallpaper.rotate = "off"
+default wallpaper.interval = 30
+default wallpaper.perScreen = true
+## empty
+user {}
+## good
+user {"palette":{"accent":"#ff8800"},"island":{"output":"DP-1","closeDelay":5000,"hover":{"open":false},"separator":"groove","scale":1},"peek":{"hold":{"level":1500,"status":2000},"status":false,"whileOpen":"after","click":"panel"},"theme":{"source":"palette","mode":"auto","labels":"caps"},"bar":{"right":["layout","tray","battery"],"battery":"always","layout":"off","tray":{"tint":"color","max":0}},"workspaces":{"empty":false},"tray":{"hide":[]},"fonts":{"size":13,"ui":"JetBrains Mono","mono":"JetBrains Mono"},"dock":{"sections":[{"name":"find","items":["launcher","clipboard"]},{"name":"system","items":["power"]}]},"launcher":{"frecency":7,"rows":6,"history":0,"shiftEnter":"run","escape":"close","terminal":"\"my term\" -e"},"notifications":{"clickOpens":[{"app":"niri","open":"clipboard"}],"history":{"max":50}},"clipboard":{"max":50,"pasteKeys":"shift-insert"},"display":{"step":10,"ddc":false,"min":5,"keys":"all","exponent":1},"battery":{"low":20},"wallpaper":{"folder":"~/Walls"}}
+value palette.accent = "#ff8800"
+value fonts.ui = "JetBrains Mono"
+value fonts.mono = "JetBrains Mono"
+value fonts.size = 13
+value theme.source = "palette"
+value theme.labels = "caps"
+value island.output = "DP-1"
+value island.hover.open = false
+value island.closeDelay = 5000
+value island.separator = "groove"
+value island.scale = 1
+value peek.hold.level = 1500
+value peek.hold.status = 2000
+value peek.status = false
+value peek.whileOpen = "after"
+value peek.click = "panel"
+value bar.battery = "always"
+value bar.layout = "off"
+value workspaces.empty = false
+value dock.sections = [{"name": "find", "items": ["launcher", "clipboard"]}, {"name": "system", "items": ["power"]}]
+value battery.low = 20
+value clipboard.max = 50
+value display.step = 10
+value display.min = 5
+value display.ddc = false
+value display.keys = "all"
+value display.exponent = 1
+value launcher.terminal = "\"my term\" -e"
+value launcher.rows = 6
+value launcher.frecency = 7
+value launcher.history = 0
+value launcher.shiftEnter = "run"
+value launcher.escape = "close"
+value notifications.clickOpens = [{"app": "niri", "open": "clipboard"}]
+value notifications.history.max = 50
+value bar.tray.tint = "color"
+value bar.tray.max = 0
+value wallpaper.folder = "~/Walls"
+dock [{"name": "find", "items": ["launcher", "clipboard"]}, {"name": "system", "items": ["power"]}]
+## bad
+user {"bar":{"left":"clock","battery":"sometimes","tray":{"tint":"grey","max":2.5}},"colours":{"accent":"#ff8800"},"island":{"hover":{"delay":-1},"opacity":0.5,"scale":2},"palette":{"accent":"not a colour"},"theme":{"source":"wallpaper","mode":"dim","labels":"small"},"peek":{"fullscreen":"loud"},"launcher":{"frecency":0,"rows":0.5,"history":2.5,"shiftEnter":"tab","escape":"back","terminal":"foot -e 'sh"},"clipboard":{"max":0,"pasteKeys":"insert"},"display":{"step":0},"battery":{"low":0.15}}
+log settings: unknown key colours, ignored (in $H/config/myelin/settings.json)
+log settings: palette.accent is not a colour: not a colour; using the default (in $H/config/myelin/settings.json)
+log settings: theme.source should be one of "gnome", "palette", not "wallpaper"; using the default (in $H/config/myelin/settings.json)
+log settings: theme.mode should be one of "auto", "dark", "light", not "dim"; using the default (in $H/config/myelin/settings.json)
+log settings: theme.labels should be one of "heading", "caps", not "small"; using the default (in $H/config/myelin/settings.json)
+log settings: island.hover.delay should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+log settings: island.opacity should be at least 0.8, not 0.5; using the default (in $H/config/myelin/settings.json)
+log settings: island.scale should be at most 1.5, not 2; using the default (in $H/config/myelin/settings.json)
+log settings: peek.fullscreen should be one of "quiet", "all", "none", not "loud"; using the default (in $H/config/myelin/settings.json)
+log settings: bar.left should be array, not string; using the default (in $H/config/myelin/settings.json)
+log settings: bar.battery should be one of "auto", "always", "off", not "sometimes"; using the default (in $H/config/myelin/settings.json)
+log settings: bar.tray.tint should be one of "accent", "mono", "color", not "grey"; using the default (in $H/config/myelin/settings.json)
+log settings: bar.tray.max should be a whole number, not 2.5; using the default (in $H/config/myelin/settings.json)
+log settings: battery.low should be a whole number, not 0.15; using the default (in $H/config/myelin/settings.json)
+log settings: clipboard.max should be at least 1, not 0; using the default (in $H/config/myelin/settings.json)
+log settings: clipboard.pasteKeys should be one of "shift-insert", "auto", "ctrl-v", "ctrl-shift-v", not "insert"; using the default (in $H/config/myelin/settings.json)
+log settings: display.step should be at least 1, not 0; using the default (in $H/config/myelin/settings.json)
+log settings: launcher.terminal should look like a command, its quotes closed (e.g. foot -e), not "foot -e 'sh"; using the default (in $H/config/myelin/settings.json)
+log settings: launcher.rows should be at least 1, not 0.5; using the default (in $H/config/myelin/settings.json)
+log settings: launcher.frecency should be at least 1, not 0; using the default (in $H/config/myelin/settings.json)
+log settings: launcher.history should be a whole number, not 2.5; using the default (in $H/config/myelin/settings.json)
+log settings: launcher.shiftEnter should be one of "workspace", "run", not "tab"; using the default (in $H/config/myelin/settings.json)
+log settings: launcher.escape should be one of "clear", "close", not "back"; using the default (in $H/config/myelin/settings.json)
+problem unknown key colours
+problem palette.accent is not a colour: not a colour
+problem theme.source should be one of "gnome", "palette", not "wallpaper"
+problem theme.mode should be one of "auto", "dark", "light", not "dim"
+problem theme.labels should be one of "heading", "caps", not "small"
+problem island.hover.delay should be at least 0, not -1
+problem island.opacity should be at least 0.8, not 0.5
+problem island.scale should be at most 1.5, not 2
+problem peek.fullscreen should be one of "quiet", "all", "none", not "loud"
+problem bar.left should be array, not string
+problem bar.battery should be one of "auto", "always", "off", not "sometimes"
+problem bar.tray.tint should be one of "accent", "mono", "color", not "grey"
+problem bar.tray.max should be a whole number, not 2.5
+problem battery.low should be a whole number, not 0.15
+problem clipboard.max should be at least 1, not 0
+problem clipboard.pasteKeys should be one of "shift-insert", "auto", "ctrl-v", "ctrl-shift-v", not "insert"
+problem display.step should be at least 1, not 0
+problem launcher.terminal should look like a command, its quotes closed (e.g. foot -e), not "foot -e 'sh"
+problem launcher.rows should be at least 1, not 0.5
+problem launcher.frecency should be at least 1, not 0
+problem launcher.history should be a whole number, not 2.5
+problem launcher.shiftEnter should be one of "workspace", "run", not "tab"
+problem launcher.escape should be one of "clear", "close", not "back"
+## not-an-object
+user [1]
+log settings: $H/config/myelin/settings.json should hold an object, not array; keeping its last good settings
+problem should hold an object, not array
+## theme-mode
+user {"theme":{"source":"palette","mode":"dark"}}
+log settings: theme.mode "dark" has no effect with theme.source "palette" (the palette's own colours are used)
+value theme.source = "palette"
+value theme.mode = "dark"
+## unknown-keys
+user {"nope":1,"island":{"nope":{"a":1}},"bar":{"tray":{"x":1}}}
+log settings: unknown key nope, ignored (in $H/config/myelin/settings.json)
+log settings: unknown key island.nope, ignored (in $H/config/myelin/settings.json)
+log settings: unknown key bar.tray.x, ignored (in $H/config/myelin/settings.json)
+problem unknown key nope
+problem unknown key island.nope
+problem unknown key bar.tray.x
+## kind-object-for-value
+user {"island":{"closeDelay":{"a":1}},"palette":5}
+log settings: palette should be object, not number; using the default (in $H/config/myelin/settings.json)
+log settings: island.closeDelay should be number, not object; using the default (in $H/config/myelin/settings.json)
+problem palette should be object, not number
+problem island.closeDelay should be number, not object
+## ids-good
+user {"bar":{"left":[],"center":["clock","clock"],"right":["battery"]}}
+value bar.left = []
+value bar.center = ["clock", "clock"]
+value bar.right = ["battery"]
+## ids-unknown
+user {"bar":{"right":["layout","gone","battery","gone"],"left":["gone"]}}
+log settings: unknown name "gone" in bar.left, left out (known: workspaces, clock, layout, battery, tray) (in $H/config/myelin/settings.json)
+log settings: unknown name "gone" in bar.right, left out (known: workspaces, clock, layout, battery, tray) (in $H/config/myelin/settings.json)
+warning unknown name "gone" in bar.left, left out (known: workspaces, clock, layout, battery, tray)
+warning unknown name "gone" in bar.right, left out (known: workspaces, clock, layout, battery, tray)
+value bar.left = []
+value bar.right = ["layout", "battery"]
+## ids-kind
+user {"bar":{"left":[5,"ghost"]}}
+log settings: bar.left should hold only string values, not number; using the default (in $H/config/myelin/settings.json)
+problem bar.left should hold only string values, not number
+## ids-layers
+user {"bar":{"left":["clock","ghost"]}}
+system {"bar":{"right":["gone","tray"]}}
+log settings: unknown name "gone" in bar.right, left out (known: workspaces, clock, layout, battery, tray) (in $H/xdg/myelin/settings.json)
+log settings: unknown name "ghost" in bar.left, left out (known: workspaces, clock, layout, battery, tray) (in $H/config/myelin/settings.json)
+warning unknown name "ghost" in bar.left, left out (known: workspaces, clock, layout, battery, tray)
+value bar.left = ["clock"]
+value bar.right = ["tray"]
+## sections
+user {"dock":{"sections":[{"name":"find","items":["launcher","ghost"]},{"name":"gone","items":["nothing"]}]}}
+log settings: unknown name "ghost" in dock.sections, left out (known: launcher, clipboard, network, vpn, server, sound, media, display, wallpaper, notifications, settings, power, tray) (in $H/config/myelin/settings.json)
+log settings: unknown name "nothing" in dock.sections, left out (known: launcher, clipboard, network, vpn, server, sound, media, display, wallpaper, notifications, settings, power, tray) (in $H/config/myelin/settings.json)
+warning unknown name "ghost" in dock.sections, left out (known: launcher, clipboard, network, vpn, server, sound, media, display, wallpaper, notifications, settings, power, tray)
+warning unknown name "nothing" in dock.sections, left out (known: launcher, clipboard, network, vpn, server, sound, media, display, wallpaper, notifications, settings, power, tray)
+value dock.sections = [{"name": "find", "items": ["launcher"]}, {"name": "gone", "items": []}]
+dock [{"name": "find", "items": ["launcher"]}, {"name": "gone", "items": []}]
+## sections-dup
+user {"dock":{"sections":[{"name":"a","items":["power","ghost"]},{"name":"b","items":["power"]}]}}
+log settings: dock.sections lists power twice; using the default (in $H/config/myelin/settings.json)
+problem dock.sections lists power twice
+## sections-nonstring
+user {"dock":{"sections":[{"name":"a","items":["power",5]}]}}
+log settings: dock.sections item 1: needs items, a list of view names; using the default (in $H/config/myelin/settings.json)
+problem dock.sections item 1: needs items, a list of view names
+## sections-badkey
+user {"dock":{"sections":[{"name":"a","items":["power"],"x":1}]}}
+log settings: dock.sections item 1: unknown key x; using the default (in $H/config/myelin/settings.json)
+problem dock.sections item 1: unknown key x
+## sections-noitems
+user {"dock":{"sections":[{"name":"a"}]}}
+log settings: dock.sections item 1: needs items, a list of view names; using the default (in $H/config/myelin/settings.json)
+problem dock.sections item 1: needs items, a list of view names
+## sections-noname
+user {"dock":{"sections":[{"items":["power"]}]}}
+log settings: dock.sections item 1: needs name, a string; using the default (in $H/config/myelin/settings.json)
+problem dock.sections item 1: needs name, a string
+## sections-empty
+user {"dock":{"sections":[]}}
+## click-good
+user {"notifications":{"clickOpens":[{"summary":"x","open":"sound"},{"app":"a","summary":"b","open":"power"}]}}
+value notifications.clickOpens = [{"summary": "x", "open": "sound"}, {"app": "a", "summary": "b", "open": "power"}]
+## click-none
+user {"notifications":{"clickOpens":[]}}
+value notifications.clickOpens = []
+## click-badkey
+user {"notifications":{"clickOpens":[{"app":"a","open":"x","y":1}]}}
+log settings: notifications.clickOpens item 1: unknown key y; using the default (in $H/config/myelin/settings.json)
+problem notifications.clickOpens item 1: unknown key y
+## click-emptyapp
+user {"notifications":{"clickOpens":[{"app":"","open":"x"}]}}
+log settings: notifications.clickOpens item 1: app should be a non-empty string; using the default (in $H/config/myelin/settings.json)
+problem notifications.clickOpens item 1: app should be a non-empty string
+## click-numsummary
+user {"notifications":{"clickOpens":[{"summary":3,"open":"x"}]}}
+log settings: notifications.clickOpens item 1: summary should be a non-empty string; using the default (in $H/config/myelin/settings.json)
+problem notifications.clickOpens item 1: summary should be a non-empty string
+## click-nomatch
+user {"notifications":{"clickOpens":[{"open":"x"}]}}
+log settings: notifications.clickOpens item 1: needs app or summary; using the default (in $H/config/myelin/settings.json)
+problem notifications.clickOpens item 1: needs app or summary
+## click-noopen
+user {"notifications":{"clickOpens":[{"app":"a"}]}}
+log settings: notifications.clickOpens item 1: needs open, a state name; using the default (in $H/config/myelin/settings.json)
+problem notifications.clickOpens item 1: needs open, a state name
+## click-emptyopen
+user {"notifications":{"clickOpens":[{"app":"a","open":""}]}}
+log settings: notifications.clickOpens item 1: needs open, a state name; using the default (in $H/config/myelin/settings.json)
+problem notifications.clickOpens item 1: needs open, a state name
+## click-second-bad
+user {"notifications":{"clickOpens":[{"app":"a","open":"x"},{"app":"b"}]}}
+log settings: notifications.clickOpens item 2: needs open, a state name; using the default (in $H/config/myelin/settings.json)
+problem notifications.clickOpens item 2: needs open, a state name
+## click-string
+user {"notifications":{"clickOpens":["x"]}}
+log settings: notifications.clickOpens should hold only object values, not string; using the default (in $H/config/myelin/settings.json)
+problem notifications.clickOpens should hold only object values, not string
+## dnd-steps
+user {"notifications":{"dnd":{"steps":[15,60]}}}
+value notifications.dnd.steps = [15, 60]
+## dnd-steps-bad
+user {"notifications":{"dnd":{"steps":[15,0.5]}}}
+log settings: notifications.dnd.steps item 2: should be a whole number of minutes, at least 1; using the default (in $H/config/myelin/settings.json)
+problem notifications.dnd.steps item 2: should be a whole number of minutes, at least 1
+## dnd-morning-edges
+user {"notifications":{"dnd":{"morning":"23:59"}}}
+value notifications.dnd.morning = "23:59"
+## dnd-morning-midnight
+user {"notifications":{"dnd":{"morning":"00:00"}}}
+value notifications.dnd.morning = "00:00"
+## dnd-morning-off
+user {"notifications":{"dnd":{"morning":""}}}
+## dnd-morning-24
+user {"notifications":{"dnd":{"morning":"24:00"}}}
+log settings: notifications.dnd.morning should look like HH:MM or empty, not "24:00"; using the default (in $H/config/myelin/settings.json)
+problem notifications.dnd.morning should look like HH:MM or empty, not "24:00"
+## dnd-morning-short
+user {"notifications":{"dnd":{"morning":"8:00"}}}
+log settings: notifications.dnd.morning should look like HH:MM or empty, not "8:00"; using the default (in $H/config/myelin/settings.json)
+problem notifications.dnd.morning should look like HH:MM or empty, not "8:00"
+## terminal-forms
+user {"launcher":{"terminal":"foot -e 'a b' \"c\\\"d\""}}
+value launcher.terminal = "foot -e 'a b' \"c\\\"d\""
+## terminal-blank
+user {"launcher":{"terminal":"  "}}
+log settings: launcher.terminal should look like a command, its quotes closed (e.g. foot -e), not "  "; using the default (in $H/config/myelin/settings.json)
+problem launcher.terminal should look like a command, its quotes closed (e.g. foot -e), not "  "
+## terminal-open-quote
+user {"launcher":{"terminal":"foot \"x"}}
+log settings: launcher.terminal should look like a command, its quotes closed (e.g. foot -e), not "foot "x"; using the default (in $H/config/myelin/settings.json)
+problem launcher.terminal should look like a command, its quotes closed (e.g. foot -e), not "foot "x"
+## folder-home
+user {"wallpaper":{"folder":"~"}}
+value wallpaper.folder = "~"
+## folder-abs
+user {"wallpaper":{"folder":"/srv/walls"}}
+value wallpaper.folder = "/srv/walls"
+## folder-rel
+user {"wallpaper":{"folder":"Pictures"}}
+log settings: wallpaper.folder should look like an absolute path or ~/…, not "Pictures"; using the default (in $H/config/myelin/settings.json)
+problem wallpaper.folder should look like an absolute path or ~/…, not "Pictures"
+## folder-tilde-user
+user {"wallpaper":{"folder":"~x"}}
+log settings: wallpaper.folder should look like an absolute path or ~/…, not "~x"; using the default (in $H/config/myelin/settings.json)
+problem wallpaper.folder should look like an absolute path or ~/…, not "~x"
+## pam-forms
+user {"lock":{"pam":{"directory":"/etc/pam.d","service":"login"}}}
+value lock.pam.directory = "/etc/pam.d"
+value lock.pam.service = "login"
+## pam-relative
+user {"lock":{"pam":{"directory":"etc/pam.d"}}}
+log settings: lock.pam.directory should look like an absolute path or "", not "etc/pam.d"; using the default (in $H/config/myelin/settings.json)
+problem lock.pam.directory should look like an absolute path or "", not "etc/pam.d"
+## pam-slash
+user {"lock":{"pam":{"service":"a/b"}}}
+log settings: lock.pam.service should look like a file name, not "a/b"; using the default (in $H/config/myelin/settings.json)
+problem lock.pam.service should look like a file name, not "a/b"
+## clock-empty
+user {"clock":{"time":"","date":""}}
+log settings: clock.time should look like a Qt time format (e.g. HH:mm), not ""; using the default (in $H/config/myelin/settings.json)
+log settings: clock.date should look like a Qt date format (e.g. ddd d MMM), not ""; using the default (in $H/config/myelin/settings.json)
+problem clock.time should look like a Qt time format (e.g. HH:mm), not ""
+problem clock.date should look like a Qt date format (e.g. ddd d MMM), not ""
+## clock-format
+user {"clock":{"time":"h:mm:ss AP"}}
+value clock.time = "h:mm:ss AP"
+## colours
+user {"palette":{"accent":"#abc","green":"transparent","cyan":"#80ff0000","text":"red"}}
+value palette.text = "red"
+value palette.accent = "#abc"
+value palette.green = "transparent"
+value palette.cyan = "#80ff0000"
+## colours-bad
+user {"palette":{"background":"#12","cyan":"blue-ish","text":""}}
+log settings: palette.background is not a colour: #12; using the default (in $H/config/myelin/settings.json)
+log settings: palette.text is not a colour: ; using the default (in $H/config/myelin/settings.json)
+log settings: palette.cyan is not a colour: blue-ish; using the default (in $H/config/myelin/settings.json)
+problem palette.background is not a colour: #12
+problem palette.text is not a colour: 
+problem palette.cyan is not a colour: blue-ish
+## tray-hide
+user {"tray":{"hide":["a","B"]}}
+value tray.hide = ["a", "B"]
+## tray-hide-kind
+user {"tray":{"hide":[1]}}
+log settings: tray.hide should hold only string values, not number; using the default (in $H/config/myelin/settings.json)
+problem tray.hide should hold only string values, not number
+## power-actions
+user {"power":{"actions":["lock","ghost","lock"]}}
+value power.actions = ["lock", "ghost", "lock"]
+## power-actions-none
+user {"power":{"actions":[]}}
+value power.actions = []
+## vpn-sources
+user {"vpn":{"sources":["nm","command"]}}
+value vpn.sources = ["nm", "command"]
+## vpn-sources-unknown
+user {"vpn":{"sources":["nm","wg"]}}
+log settings: vpn.sources item 2: unknown source "wg" (one of "nm", "tailscale", "command"); using the default (in $H/config/myelin/settings.json)
+problem vpn.sources item 2: unknown source "wg" (one of "nm", "tailscale", "command")
+## vpn-sources-twice
+user {"vpn":{"sources":["nm","nm"]}}
+log settings: vpn.sources names a source twice; using the default (in $H/config/myelin/settings.json)
+problem vpn.sources names a source twice
+## server-metrics
+user {"server":{"metrics":["cpu","disk"]}}
+value server.metrics = ["cpu", "disk"]
+## server-metrics-unknown
+user {"server":{"metrics":["cpu","gpu"]}}
+log settings: server.metrics item 2: unknown metric "gpu" (one of "uptime", "cpu", "mem", "disk", "load"); using the default (in $H/config/myelin/settings.json)
+problem server.metrics item 2: unknown metric "gpu" (one of "uptime", "cpu", "mem", "disk", "load")
+## server-metrics-twice
+user {"server":{"metrics":["cpu","cpu"]}}
+log settings: server.metrics names a metric twice; using the default (in $H/config/myelin/settings.json)
+problem server.metrics names a metric twice
+## server-sources-kinds
+user {"server":{"sources":[{"kind":"local","mount":"/"},{"kind":"command","command":["x"]},{"kind":"node","url":"https://n.example"}]}}
+value server.sources = [{"kind": "local", "mount": "/"}, {"kind": "command", "command": ["x"]}, {"kind": "node", "url": "https://n.example"}]
+## server-sources-nokind
+user {"server":{"sources":[{"url":"https://n.example"}]}}
+log settings: server.sources item 1: needs kind, one of "local", "prometheus", "node", "glances", "kuma", "command"; using the default (in $H/config/myelin/settings.json)
+problem server.sources item 1: needs kind, one of "local", "prometheus", "node", "glances", "kuma", "command"
+## server-sources-password
+user {"server":{"sources":[{"kind":"node","url":"https://n.example","password":"x"}]}}
+log settings: server.sources item 1: password: put it in a file: passwordFile/tokenFile; using the default (in $H/config/myelin/settings.json)
+problem server.sources item 1: password: put it in a file: passwordFile/tokenFile
+## server-sources-badkey
+user {"server":{"sources":[{"kind":"local","url":"https://n.example"}]}}
+log settings: server.sources item 1: unknown key url for kind "local"; using the default (in $H/config/myelin/settings.json)
+problem server.sources item 1: unknown key url for kind "local"
+## server-sources-nourl
+user {"server":{"sources":[{"kind":"prometheus"}]}}
+log settings: server.sources item 1: needs url, http:// or https://; using the default (in $H/config/myelin/settings.json)
+problem server.sources item 1: needs url, http:// or https://
+## server-sources-userinurl
+user {"server":{"sources":[{"kind":"node","url":"https://u:p@n.example"}]}}
+log settings: server.sources item 1: url: no user or password in it (user, passwordFile); using the default (in $H/config/myelin/settings.json)
+problem server.sources item 1: url: no user or password in it (user, passwordFile)
+## server-sources-http-secret
+user {"server":{"sources":[{"kind":"node","url":"http://n.example","tokenFile":"/run/t"}]}}
+log settings: server.sources item 1: passwordFile/tokenFile need an https:// url (or a loopback one); using the default (in $H/config/myelin/settings.json)
+problem server.sources item 1: passwordFile/tokenFile need an https:// url (or a loopback one)
+## server-sources-http-loopback
+user {"server":{"sources":[{"kind":"node","url":"http://localhost:9100","tokenFile":"/run/t"}]}}
+value server.sources = [{"kind": "node", "url": "http://localhost:9100", "tokenFile": "/run/t"}]
+## server-sources-user-nopass
+user {"server":{"sources":[{"kind":"node","url":"https://n.example","user":"u"}]}}
+log settings: server.sources item 1: user needs passwordFile; using the default (in $H/config/myelin/settings.json)
+problem server.sources item 1: user needs passwordFile
+## server-sources-both-secrets
+user {"server":{"sources":[{"kind":"node","url":"https://n.example","passwordFile":"/a","tokenFile":"/b"}]}}
+log settings: server.sources item 1: passwordFile or tokenFile, not both; using the default (in $H/config/myelin/settings.json)
+problem server.sources item 1: passwordFile or tokenFile, not both
+## server-sources-relative-file
+user {"server":{"sources":[{"kind":"node","url":"https://n.example","tokenFile":"t"}]}}
+log settings: server.sources item 1: tokenFile should be an absolute path or start with ~/; using the default (in $H/config/myelin/settings.json)
+problem server.sources item 1: tokenFile should be an absolute path or start with ~/
+## server-sources-kuma
+user {"server":{"sources":[{"kind":"kuma","url":"https://k.example","slug":"a b"}]}}
+log settings: server.sources item 1: needs slug, the status page's name in its URL; using the default (in $H/config/myelin/settings.json)
+problem server.sources item 1: needs slug, the status page's name in its URL
+## media-ignore
+user {"media":{"ignore":["firefox"],"players":2}}
+value media.players = 2
+value media.ignore = ["firefox"]
+## layers
+user {"clipboard":{"max":30}}
+system {"clipboard":{"max":90,"maxImages":7},"island":{"closeDelay":4000}}
+value island.closeDelay = 4000
+value clipboard.max = 30
+value clipboard.maxImages = 7
+## layers-bad-system
+user {"island":{"closeDelay":4000}}
+system {"island":{"closeDelay":-5},"nope":1}
+log settings: unknown key nope, ignored (in $H/xdg/myelin/settings.json)
+log settings: island.closeDelay should be at least 0, not -5; using the default (in $H/xdg/myelin/settings.json)
+value island.closeDelay = 4000
+## layers-bad-user-over-system
+user {"island":{"closeDelay":-5}}
+system {"island":{"closeDelay":4000}}
+log settings: island.closeDelay should be at least 0, not -5; using the system settings or the default (in $H/config/myelin/settings.json)
+problem island.closeDelay should be at least 0, not -5
+value island.closeDelay = 4000
+## layers-system-off-user-on
+user {"settings":{"overrides":true}}
+system {"settings":{"overrides":false}}
+## kinds-bad
+user {"palette":{"background":5,"surface":5,"selection":5,"muted":5,"text":5,"textBright":5,"accent":5,"urgent":5,"green":5,"yellow":5,"magenta":5,"cyan":5},"fonts":{"ui":5,"mono":5,"size":"x"},"theme":{"source":5,"mode":5,"labels":5},"island":{"output":5,"hover":{"open":"x","delay":"x","leave":"x"},"closeDelay":"x","separator":5,"shadow":"x","opacity":"x","radius":"x","scale":"x","motion":5,"speed":"x","fullscreen":{"hide":"x"}},"peek":{"hold":{"level":"x","status":"x"},"level":"x","status":"x","notifications":"x","fullscreen":5,"fullscreenWait":"x","whileOpen":5,"collapse":"x","click":5},"bar":{"left":"x","center":"x","right":"x","synth":"x","caption":"x","battery":5,"layout":5,"tray":{"tint":5,"max":"x"}},"workspaces":{"empty":"x"},"clock":{"time":5,"date":5,"bar":5},"dock":{"sections":"x","badges":"x","media":5},"battery":{"low":"x"},"lock":{"background":5,"input":5,"clock":"x","beforeSleep":"x","logindUnlock":"x","pam":{"directory":5,"service":5}},"idle":{"lock":"x","monitorsOff":"x","dim":"x","dimOpacity":"x","suspend":"x","inhibitWhenPlaying":"x"},"settings":{"enable":"x","overrides":"x"},"clipboard":{"enable":"x","watch":"x","history":5,"max":"x","images":"x","maxImages":"x","onPick":5,"pasteKeys":5,"terminals":"x","pasteDelay":"x"},"display":{"enable":"x","step":"x","min":"x","ddc":"x","keys":5,"exponent":"x"},"launcher":{"enable":"x","terminal":5,"calculator":5,"qalc":"x","run":"x","tab":5,"rows":"x","frecency":"x","history":"x","shiftEnter":5,"escape":5},"media":{"enable":"x","players":"x","ignore":"x"},"network":{"enable":"x","rows":"x","rowsFixed":"x"},"bluetooth":{"enable":"x","agent":"x"},"notifications":{"enable":"x","popups":5,"respectAppTimeout":"x","timeout":{"low":"x","normal":"x"},"stickyNormal":5,"repeekOnUpdate":5,"dedupeWindow":"x","clickOpens":"x","dnd":{"allowCritical":"x","duration":"x","steps":"x","morning":5},"history":{"keep":5,"persist":"x","max":"x","maxAgeDays":"x","group":"x","criticalFirst":"x","click":5}},"power":{"enable":"x","actions":"x","confirm":5},"server":{"enable":"x","sources":"x","metrics":"x","background":"x"},"sound":{"enable":"x","step":"x","max":"x","mic":"x"},"tray":{"enable":"x","hide":"x"},"vpn":{"enable":"x","sources":"x","rows":"x","exitNodes":5,"command":{"name":5,"status":"x","interval":"x","up":"x","down":"x","killSwitch":"x"}},"wallpaper":{"enable":"x","folder":5,"default":5,"fill":5,"color":5,"transition":"x","confirm":"x","preview":"x","openOn":5,"rotate":5,"interval":"x","perScreen":"x"}}
+log settings: palette.background should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: palette.surface should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: palette.selection should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: palette.muted should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: palette.text should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: palette.textBright should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: palette.accent should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: palette.urgent should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: palette.green should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: palette.yellow should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: palette.magenta should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: palette.cyan should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: fonts.ui should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: fonts.mono should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: fonts.size should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: theme.source should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: theme.mode should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: theme.labels should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: island.output should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: island.hover.open should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: island.hover.delay should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: island.hover.leave should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: island.closeDelay should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: island.separator should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: island.shadow should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: island.opacity should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: island.radius should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: island.scale should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: island.motion should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: island.speed should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: island.fullscreen.hide should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: peek.hold.level should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: peek.hold.status should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: peek.level should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: peek.status should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: peek.notifications should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: peek.fullscreen should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: peek.fullscreenWait should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: peek.whileOpen should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: peek.collapse should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: peek.click should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: bar.left should be array, not string; using the default (in $H/config/myelin/settings.json)
+log settings: bar.center should be array, not string; using the default (in $H/config/myelin/settings.json)
+log settings: bar.right should be array, not string; using the default (in $H/config/myelin/settings.json)
+log settings: bar.synth should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: bar.caption should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: bar.battery should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: bar.layout should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: bar.tray.tint should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: bar.tray.max should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: workspaces.empty should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: clock.time should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: clock.date should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: clock.bar should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: dock.sections should be array, not string; using the default (in $H/config/myelin/settings.json)
+log settings: dock.badges should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: dock.media should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: battery.low should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: lock.background should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: lock.input should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: lock.clock should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: lock.beforeSleep should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: lock.logindUnlock should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: lock.pam.directory should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: lock.pam.service should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: idle.lock should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: idle.monitorsOff should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: idle.dim should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: idle.dimOpacity should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: idle.suspend should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: idle.inhibitWhenPlaying should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: settings.enable should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: settings.overrides should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: clipboard.enable should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: clipboard.watch should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: clipboard.history should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: clipboard.max should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: clipboard.images should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: clipboard.maxImages should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: clipboard.onPick should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: clipboard.pasteKeys should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: clipboard.terminals should be array, not string; using the default (in $H/config/myelin/settings.json)
+log settings: clipboard.pasteDelay should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: display.enable should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: display.step should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: display.min should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: display.ddc should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: display.keys should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: display.exponent should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: launcher.enable should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: launcher.terminal should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: launcher.calculator should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: launcher.qalc should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: launcher.run should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: launcher.tab should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: launcher.rows should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: launcher.frecency should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: launcher.history should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: launcher.shiftEnter should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: launcher.escape should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: media.enable should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: media.players should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: media.ignore should be array, not string; using the default (in $H/config/myelin/settings.json)
+log settings: network.enable should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: network.rows should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: network.rowsFixed should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: bluetooth.enable should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: bluetooth.agent should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: notifications.enable should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: notifications.popups should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: notifications.respectAppTimeout should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: notifications.timeout.low should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: notifications.timeout.normal should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: notifications.stickyNormal should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: notifications.repeekOnUpdate should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: notifications.dedupeWindow should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: notifications.clickOpens should be array, not string; using the default (in $H/config/myelin/settings.json)
+log settings: notifications.dnd.allowCritical should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: notifications.dnd.duration should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: notifications.dnd.steps should be array, not string; using the default (in $H/config/myelin/settings.json)
+log settings: notifications.dnd.morning should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: notifications.history.keep should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: notifications.history.persist should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: notifications.history.max should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: notifications.history.maxAgeDays should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: notifications.history.group should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: notifications.history.criticalFirst should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: notifications.history.click should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: power.enable should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: power.actions should be array, not string; using the default (in $H/config/myelin/settings.json)
+log settings: power.confirm should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: server.enable should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: server.sources should be array, not string; using the default (in $H/config/myelin/settings.json)
+log settings: server.metrics should be array, not string; using the default (in $H/config/myelin/settings.json)
+log settings: server.background should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: sound.enable should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: sound.step should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: sound.max should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: sound.mic should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: tray.enable should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: tray.hide should be array, not string; using the default (in $H/config/myelin/settings.json)
+log settings: vpn.enable should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: vpn.sources should be array, not string; using the default (in $H/config/myelin/settings.json)
+log settings: vpn.rows should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: vpn.exitNodes should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: vpn.command.name should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: vpn.command.status should be array, not string; using the default (in $H/config/myelin/settings.json)
+log settings: vpn.command.interval should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: vpn.command.up should be array, not string; using the default (in $H/config/myelin/settings.json)
+log settings: vpn.command.down should be array, not string; using the default (in $H/config/myelin/settings.json)
+log settings: vpn.command.killSwitch should be array, not string; using the default (in $H/config/myelin/settings.json)
+log settings: wallpaper.enable should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: wallpaper.folder should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: wallpaper.default should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: wallpaper.fill should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: wallpaper.color should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: wallpaper.transition should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: wallpaper.confirm should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: wallpaper.preview should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+log settings: wallpaper.openOn should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: wallpaper.rotate should be string, not number; using the default (in $H/config/myelin/settings.json)
+log settings: wallpaper.interval should be number, not string; using the default (in $H/config/myelin/settings.json)
+log settings: wallpaper.perScreen should be boolean, not string; using the default (in $H/config/myelin/settings.json)
+problem palette.background should be string, not number
+problem palette.surface should be string, not number
+problem palette.selection should be string, not number
+problem palette.muted should be string, not number
+problem palette.text should be string, not number
+problem palette.textBright should be string, not number
+problem palette.accent should be string, not number
+problem palette.urgent should be string, not number
+problem palette.green should be string, not number
+problem palette.yellow should be string, not number
+problem palette.magenta should be string, not number
+problem palette.cyan should be string, not number
+problem fonts.ui should be string, not number
+problem fonts.mono should be string, not number
+problem fonts.size should be number, not string
+problem theme.source should be string, not number
+problem theme.mode should be string, not number
+problem theme.labels should be string, not number
+problem island.output should be string, not number
+problem island.hover.open should be boolean, not string
+problem island.hover.delay should be number, not string
+problem island.hover.leave should be number, not string
+problem island.closeDelay should be number, not string
+problem island.separator should be string, not number
+problem island.shadow should be boolean, not string
+problem island.opacity should be number, not string
+problem island.radius should be number, not string
+problem island.scale should be number, not string
+problem island.motion should be string, not number
+problem island.speed should be number, not string
+problem island.fullscreen.hide should be boolean, not string
+problem peek.hold.level should be number, not string
+problem peek.hold.status should be number, not string
+problem peek.level should be boolean, not string
+problem peek.status should be boolean, not string
+problem peek.notifications should be boolean, not string
+problem peek.fullscreen should be string, not number
+problem peek.fullscreenWait should be number, not string
+problem peek.whileOpen should be string, not number
+problem peek.collapse should be number, not string
+problem peek.click should be string, not number
+problem bar.left should be array, not string
+problem bar.center should be array, not string
+problem bar.right should be array, not string
+problem bar.synth should be boolean, not string
+problem bar.caption should be boolean, not string
+problem bar.battery should be string, not number
+problem bar.layout should be string, not number
+problem bar.tray.tint should be string, not number
+problem bar.tray.max should be number, not string
+problem workspaces.empty should be boolean, not string
+problem clock.time should be string, not number
+problem clock.date should be string, not number
+problem clock.bar should be string, not number
+problem dock.sections should be array, not string
+problem dock.badges should be boolean, not string
+problem dock.media should be string, not number
+problem battery.low should be number, not string
+problem lock.background should be string, not number
+problem lock.input should be string, not number
+problem lock.clock should be boolean, not string
+problem lock.beforeSleep should be boolean, not string
+problem lock.logindUnlock should be boolean, not string
+problem lock.pam.directory should be string, not number
+problem lock.pam.service should be string, not number
+problem idle.lock should be number, not string
+problem idle.monitorsOff should be number, not string
+problem idle.dim should be number, not string
+problem idle.dimOpacity should be number, not string
+problem idle.suspend should be number, not string
+problem idle.inhibitWhenPlaying should be boolean, not string
+problem settings.enable should be boolean, not string
+problem settings.overrides should be boolean, not string
+problem clipboard.enable should be boolean, not string
+problem clipboard.watch should be boolean, not string
+problem clipboard.history should be string, not number
+problem clipboard.max should be number, not string
+problem clipboard.images should be boolean, not string
+problem clipboard.maxImages should be number, not string
+problem clipboard.onPick should be string, not number
+problem clipboard.pasteKeys should be string, not number
+problem clipboard.terminals should be array, not string
+problem clipboard.pasteDelay should be number, not string
+problem display.enable should be boolean, not string
+problem display.step should be number, not string
+problem display.min should be number, not string
+problem display.ddc should be boolean, not string
+problem display.keys should be string, not number
+problem display.exponent should be number, not string
+problem launcher.enable should be boolean, not string
+problem launcher.terminal should be string, not number
+problem launcher.calculator should be string, not number
+problem launcher.qalc should be boolean, not string
+problem launcher.run should be boolean, not string
+problem launcher.tab should be string, not number
+problem launcher.rows should be number, not string
+problem launcher.frecency should be number, not string
+problem launcher.history should be number, not string
+problem launcher.shiftEnter should be string, not number
+problem launcher.escape should be string, not number
+problem media.enable should be boolean, not string
+problem media.players should be number, not string
+problem media.ignore should be array, not string
+problem network.enable should be boolean, not string
+problem network.rows should be number, not string
+problem network.rowsFixed should be boolean, not string
+problem bluetooth.enable should be boolean, not string
+problem bluetooth.agent should be boolean, not string
+problem notifications.enable should be boolean, not string
+problem notifications.popups should be string, not number
+problem notifications.respectAppTimeout should be boolean, not string
+problem notifications.timeout.low should be number, not string
+problem notifications.timeout.normal should be number, not string
+problem notifications.stickyNormal should be string, not number
+problem notifications.repeekOnUpdate should be string, not number
+problem notifications.dedupeWindow should be number, not string
+problem notifications.clickOpens should be array, not string
+problem notifications.dnd.allowCritical should be boolean, not string
+problem notifications.dnd.duration should be number, not string
+problem notifications.dnd.steps should be array, not string
+problem notifications.dnd.morning should be string, not number
+problem notifications.history.keep should be string, not number
+problem notifications.history.persist should be boolean, not string
+problem notifications.history.max should be number, not string
+problem notifications.history.maxAgeDays should be number, not string
+problem notifications.history.group should be boolean, not string
+problem notifications.history.criticalFirst should be boolean, not string
+problem notifications.history.click should be string, not number
+problem power.enable should be boolean, not string
+problem power.actions should be array, not string
+problem power.confirm should be string, not number
+problem server.enable should be boolean, not string
+problem server.sources should be array, not string
+problem server.metrics should be array, not string
+problem server.background should be number, not string
+problem sound.enable should be boolean, not string
+problem sound.step should be number, not string
+problem sound.max should be number, not string
+problem sound.mic should be boolean, not string
+problem tray.enable should be boolean, not string
+problem tray.hide should be array, not string
+problem vpn.enable should be boolean, not string
+problem vpn.sources should be array, not string
+problem vpn.rows should be number, not string
+problem vpn.exitNodes should be string, not number
+problem vpn.command.name should be string, not number
+problem vpn.command.status should be array, not string
+problem vpn.command.interval should be number, not string
+problem vpn.command.up should be array, not string
+problem vpn.command.down should be array, not string
+problem vpn.command.killSwitch should be array, not string
+problem wallpaper.enable should be boolean, not string
+problem wallpaper.folder should be string, not number
+problem wallpaper.default should be string, not number
+problem wallpaper.fill should be string, not number
+problem wallpaper.color should be string, not number
+problem wallpaper.transition should be number, not string
+problem wallpaper.confirm should be boolean, not string
+problem wallpaper.preview should be boolean, not string
+problem wallpaper.openOn should be string, not number
+problem wallpaper.rotate should be string, not number
+problem wallpaper.interval should be number, not string
+problem wallpaper.perScreen should be boolean, not string
+## defaults-set
+user {"palette":{"background":"#0c0c12","surface":"#1c1e27","selection":"#323947","muted":"#3f4757","text":"#a5b6cf","textBright":"#e6e8ee","accent":"#8aa2ff","urgent":"#ff6b7a","green":"#95d3af","yellow":"#f1d8a5","magenta":"#c79bf0","cyan":"#98d3ee"},"fonts":{"ui":"Adwaita Sans","mono":"Adwaita Mono","size":12},"theme":{"source":"gnome","mode":"auto","labels":"heading"},"island":{"output":"","hover":{"open":true,"delay":120,"leave":350},"closeDelay":3000,"separator":"hairline","shadow":true,"opacity":0.97,"radius":1,"scale":1.15,"motion":"full","speed":1,"fullscreen":{"hide":true}},"peek":{"hold":{"level":1200,"status":1500},"level":true,"status":true,"notifications":true,"fullscreen":"quiet","fullscreenWait":300,"whileOpen":"history","collapse":3,"click":"action"},"bar":{"left":["workspaces"],"center":["clock"],"right":["layout","tray","battery"],"synth":true,"caption":true,"battery":"auto","layout":"auto","tray":{"tint":"accent","max":6}},"workspaces":{"empty":true},"clock":{"time":"HH:mm","date":"ddd d MMM","bar":"{time} · {date}"},"dock":{"sections":[],"badges":true,"media":"always"},"battery":{"low":15},"lock":{"background":"color","input":"field","clock":true,"beforeSleep":true,"logindUnlock":true,"pam":{"directory":"","service":"myelin"}},"idle":{"lock":900,"monitorsOff":1200,"dim":0,"dimOpacity":0.6,"suspend":0,"inhibitWhenPlaying":false},"settings":{"enable":true,"overrides":true},"clipboard":{"enable":true,"watch":true,"history":"session","max":100,"images":true,"maxImages":50,"onPick":"paste","pasteKeys":"shift-insert","terminals":["Alacritty","kitty","foot","footclient","org.wezfurlong.wezterm","com.mitchellh.ghostty","org.gnome.Console","org.gnome.Ptyxis","org.kde.konsole","konsole","xterm","st","st-256color","com.raggesilver.BlackBox","rio"],"pasteDelay":100},"display":{"enable":true,"step":5,"min":1,"ddc":true,"keys":"focused","exponent":4},"launcher":{"enable":true,"terminal":"xdg-terminal-exec","calculator":"prefix","qalc":true,"run":true,"tab":"mode","rows":8,"frecency":14,"history":20,"shiftEnter":"workspace","escape":"clear"},"media":{"enable":true,"players":3,"ignore":[]},"network":{"enable":true,"rows":3.5,"rowsFixed":true},"bluetooth":{"enable":true,"agent":true},"notifications":{"enable":true,"popups":"queue","respectAppTimeout":true,"timeout":{"low":2500,"normal":5000},"stickyNormal":"cap","repeekOnUpdate":"summary","dedupeWindow":3000,"clickOpens":[{"app":"niri","summary":"Screenshot captured","open":"clipboard"}],"dnd":{"allowCritical":true,"duration":0,"steps":[60,180],"morning":""},"history":{"keep":"dismissed","persist":true,"max":200,"maxAgeDays":7,"group":true,"criticalFirst":false,"click":"select"}},"power":{"enable":true,"actions":["awake","lock","sleep","restart","shutdown","logout"],"confirm":"hold"},"server":{"enable":false,"sources":[{"kind":"local"}],"metrics":["uptime","cpu","disk"],"background":60},"sound":{"enable":true,"step":5,"max":100,"mic":true},"tray":{"enable":true,"hide":[]},"vpn":{"enable":false,"sources":[],"rows":6,"exitNodes":"city","command":{"name":"VPN","status":[],"interval":5,"up":[],"down":[],"killSwitch":[]}},"wallpaper":{"enable":true,"folder":"~/Pictures/Wallpapers","default":"","fill":"cover","color":"#000000","transition":400,"confirm":false,"preview":true,"openOn":"all","rotate":"off","interval":30,"perScreen":true}}
+## rule palette.background: not a colour
+user {"palette":{"background":"nope"}}
+log settings: palette.background is not a colour: nope; using the default (in $H/config/myelin/settings.json)
+problem palette.background is not a colour: nope
+## rule palette.surface: not a colour
+user {"palette":{"surface":"nope"}}
+log settings: palette.surface is not a colour: nope; using the default (in $H/config/myelin/settings.json)
+problem palette.surface is not a colour: nope
+## rule palette.selection: not a colour
+user {"palette":{"selection":"nope"}}
+log settings: palette.selection is not a colour: nope; using the default (in $H/config/myelin/settings.json)
+problem palette.selection is not a colour: nope
+## rule palette.muted: not a colour
+user {"palette":{"muted":"nope"}}
+log settings: palette.muted is not a colour: nope; using the default (in $H/config/myelin/settings.json)
+problem palette.muted is not a colour: nope
+## rule palette.text: not a colour
+user {"palette":{"text":"nope"}}
+log settings: palette.text is not a colour: nope; using the default (in $H/config/myelin/settings.json)
+problem palette.text is not a colour: nope
+## rule palette.textBright: not a colour
+user {"palette":{"textBright":"nope"}}
+log settings: palette.textBright is not a colour: nope; using the default (in $H/config/myelin/settings.json)
+problem palette.textBright is not a colour: nope
+## rule palette.accent: not a colour
+user {"palette":{"accent":"nope"}}
+log settings: palette.accent is not a colour: nope; using the default (in $H/config/myelin/settings.json)
+problem palette.accent is not a colour: nope
+## rule palette.urgent: not a colour
+user {"palette":{"urgent":"nope"}}
+log settings: palette.urgent is not a colour: nope; using the default (in $H/config/myelin/settings.json)
+problem palette.urgent is not a colour: nope
+## rule palette.green: not a colour
+user {"palette":{"green":"nope"}}
+log settings: palette.green is not a colour: nope; using the default (in $H/config/myelin/settings.json)
+problem palette.green is not a colour: nope
+## rule palette.yellow: not a colour
+user {"palette":{"yellow":"nope"}}
+log settings: palette.yellow is not a colour: nope; using the default (in $H/config/myelin/settings.json)
+problem palette.yellow is not a colour: nope
+## rule palette.magenta: not a colour
+user {"palette":{"magenta":"nope"}}
+log settings: palette.magenta is not a colour: nope; using the default (in $H/config/myelin/settings.json)
+problem palette.magenta is not a colour: nope
+## rule palette.cyan: not a colour
+user {"palette":{"cyan":"nope"}}
+log settings: palette.cyan is not a colour: nope; using the default (in $H/config/myelin/settings.json)
+problem palette.cyan is not a colour: nope
+## rule fonts.size: below min
+user {"fonts":{"size":7}}
+log settings: fonts.size should be at least 8, not 7; using the default (in $H/config/myelin/settings.json)
+problem fonts.size should be at least 8, not 7
+## rule fonts.size: at min
+user {"fonts":{"size":8}}
+value fonts.size = 8
+## rule fonts.size: above max
+user {"fonts":{"size":25}}
+log settings: fonts.size should be at most 24, not 25; using the default (in $H/config/myelin/settings.json)
+problem fonts.size should be at most 24, not 25
+## rule fonts.size: at max
+user {"fonts":{"size":24}}
+value fonts.size = 24
+## rule fonts.size: fraction
+user {"fonts":{"size":8.5}}
+log settings: fonts.size should be a whole number, not 8.5; using the default (in $H/config/myelin/settings.json)
+problem fonts.size should be a whole number, not 8.5
+## rule theme.source: not one of
+user {"theme":{"source":"x-nope"}}
+log settings: theme.source should be one of "gnome", "palette", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem theme.source should be one of "gnome", "palette", not "x-nope"
+## rule theme.mode: not one of
+user {"theme":{"mode":"x-nope"}}
+log settings: theme.mode should be one of "auto", "dark", "light", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem theme.mode should be one of "auto", "dark", "light", not "x-nope"
+## rule theme.labels: not one of
+user {"theme":{"labels":"x-nope"}}
+log settings: theme.labels should be one of "heading", "caps", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem theme.labels should be one of "heading", "caps", not "x-nope"
+## rule island.hover.delay: below min
+user {"island":{"hover":{"delay":-1}}}
+log settings: island.hover.delay should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem island.hover.delay should be at least 0, not -1
+## rule island.hover.delay: at min
+user {"island":{"hover":{"delay":0}}}
+value island.hover.delay = 0
+## rule island.hover.delay: fraction
+user {"island":{"hover":{"delay":0.5}}}
+log settings: island.hover.delay should be a whole number, not 0.5; using the default (in $H/config/myelin/settings.json)
+problem island.hover.delay should be a whole number, not 0.5
+## rule island.hover.leave: below min
+user {"island":{"hover":{"leave":-1}}}
+log settings: island.hover.leave should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem island.hover.leave should be at least 0, not -1
+## rule island.hover.leave: at min
+user {"island":{"hover":{"leave":0}}}
+value island.hover.leave = 0
+## rule island.hover.leave: fraction
+user {"island":{"hover":{"leave":0.5}}}
+log settings: island.hover.leave should be a whole number, not 0.5; using the default (in $H/config/myelin/settings.json)
+problem island.hover.leave should be a whole number, not 0.5
+## rule island.closeDelay: below min
+user {"island":{"closeDelay":-1}}
+log settings: island.closeDelay should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem island.closeDelay should be at least 0, not -1
+## rule island.closeDelay: at min
+user {"island":{"closeDelay":0}}
+value island.closeDelay = 0
+## rule island.separator: not one of
+user {"island":{"separator":"x-nope"}}
+log settings: island.separator should be one of "hairline", "groove", "auto", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem island.separator should be one of "hairline", "groove", "auto", not "x-nope"
+## rule island.opacity: below min
+user {"island":{"opacity":-0.19999999999999996}}
+log settings: island.opacity should be at least 0.8, not -0.19999999999999996; using the default (in $H/config/myelin/settings.json)
+problem island.opacity should be at least 0.8, not -0.19999999999999996
+## rule island.opacity: at min
+user {"island":{"opacity":0.8}}
+value island.opacity = 0.8
+## rule island.opacity: above max
+user {"island":{"opacity":2}}
+log settings: island.opacity should be at most 1, not 2; using the default (in $H/config/myelin/settings.json)
+problem island.opacity should be at most 1, not 2
+## rule island.opacity: at max
+user {"island":{"opacity":1}}
+value island.opacity = 1
+## rule island.radius: below min
+user {"island":{"radius":-1}}
+log settings: island.radius should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem island.radius should be at least 0, not -1
+## rule island.radius: at min
+user {"island":{"radius":0}}
+value island.radius = 0
+## rule island.radius: above max
+user {"island":{"radius":2.5}}
+log settings: island.radius should be at most 1.5, not 2.5; using the default (in $H/config/myelin/settings.json)
+problem island.radius should be at most 1.5, not 2.5
+## rule island.radius: at max
+user {"island":{"radius":1.5}}
+value island.radius = 1.5
+## rule island.scale: below min
+user {"island":{"scale":-0.19999999999999996}}
+log settings: island.scale should be at least 0.8, not -0.19999999999999996; using the default (in $H/config/myelin/settings.json)
+problem island.scale should be at least 0.8, not -0.19999999999999996
+## rule island.scale: at min
+user {"island":{"scale":0.8}}
+value island.scale = 0.8
+## rule island.scale: above max
+user {"island":{"scale":2.5}}
+log settings: island.scale should be at most 1.5, not 2.5; using the default (in $H/config/myelin/settings.json)
+problem island.scale should be at most 1.5, not 2.5
+## rule island.scale: at max
+user {"island":{"scale":1.5}}
+value island.scale = 1.5
+## rule island.motion: not one of
+user {"island":{"motion":"x-nope"}}
+log settings: island.motion should be one of "full", "reduced", "off", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem island.motion should be one of "full", "reduced", "off", not "x-nope"
+## rule island.speed: below min
+user {"island":{"speed":-0.5}}
+log settings: island.speed should be at least 0.5, not -0.5; using the default (in $H/config/myelin/settings.json)
+problem island.speed should be at least 0.5, not -0.5
+## rule island.speed: at min
+user {"island":{"speed":0.5}}
+value island.speed = 0.5
+## rule island.speed: above max
+user {"island":{"speed":3}}
+log settings: island.speed should be at most 2, not 3; using the default (in $H/config/myelin/settings.json)
+problem island.speed should be at most 2, not 3
+## rule island.speed: at max
+user {"island":{"speed":2}}
+value island.speed = 2
+## rule peek.hold.level: below min
+user {"peek":{"hold":{"level":-1}}}
+log settings: peek.hold.level should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem peek.hold.level should be at least 0, not -1
+## rule peek.hold.level: at min
+user {"peek":{"hold":{"level":0}}}
+value peek.hold.level = 0
+## rule peek.hold.status: below min
+user {"peek":{"hold":{"status":-1}}}
+log settings: peek.hold.status should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem peek.hold.status should be at least 0, not -1
+## rule peek.hold.status: at min
+user {"peek":{"hold":{"status":0}}}
+value peek.hold.status = 0
+## rule peek.fullscreen: not one of
+user {"peek":{"fullscreen":"x-nope"}}
+log settings: peek.fullscreen should be one of "quiet", "all", "none", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem peek.fullscreen should be one of "quiet", "all", "none", not "x-nope"
+## rule peek.fullscreenWait: below min
+user {"peek":{"fullscreenWait":-1}}
+log settings: peek.fullscreenWait should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem peek.fullscreenWait should be at least 0, not -1
+## rule peek.fullscreenWait: at min
+user {"peek":{"fullscreenWait":0}}
+value peek.fullscreenWait = 0
+## rule peek.fullscreenWait: fraction
+user {"peek":{"fullscreenWait":0.5}}
+log settings: peek.fullscreenWait should be a whole number, not 0.5; using the default (in $H/config/myelin/settings.json)
+problem peek.fullscreenWait should be a whole number, not 0.5
+## rule peek.whileOpen: not one of
+user {"peek":{"whileOpen":"x-nope"}}
+log settings: peek.whileOpen should be one of "history", "after", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem peek.whileOpen should be one of "history", "after", not "x-nope"
+## rule peek.collapse: below min
+user {"peek":{"collapse":-1}}
+log settings: peek.collapse should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem peek.collapse should be at least 0, not -1
+## rule peek.collapse: at min
+user {"peek":{"collapse":0}}
+value peek.collapse = 0
+## rule peek.collapse: fraction
+user {"peek":{"collapse":0.5}}
+log settings: peek.collapse should be a whole number, not 0.5; using the default (in $H/config/myelin/settings.json)
+problem peek.collapse should be a whole number, not 0.5
+## rule peek.click: not one of
+user {"peek":{"click":"x-nope"}}
+log settings: peek.click should be one of "action", "panel", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem peek.click should be one of "action", "panel", not "x-nope"
+## rule bar.left: an item not string
+user {"bar":{"left":[5]}}
+log settings: bar.left should hold only string values, not number; using the default (in $H/config/myelin/settings.json)
+problem bar.left should hold only string values, not number
+## rule bar.left: an unknown name
+user {"bar":{"left":["ghost"]}}
+log settings: unknown name "ghost" in bar.left, left out (known: workspaces, clock, layout, battery, tray) (in $H/config/myelin/settings.json)
+warning unknown name "ghost" in bar.left, left out (known: workspaces, clock, layout, battery, tray)
+value bar.left = []
+## rule bar.center: an item not string
+user {"bar":{"center":[5]}}
+log settings: bar.center should hold only string values, not number; using the default (in $H/config/myelin/settings.json)
+problem bar.center should hold only string values, not number
+## rule bar.center: an unknown name
+user {"bar":{"center":["ghost"]}}
+log settings: unknown name "ghost" in bar.center, left out (known: workspaces, clock, layout, battery, tray) (in $H/config/myelin/settings.json)
+warning unknown name "ghost" in bar.center, left out (known: workspaces, clock, layout, battery, tray)
+value bar.center = []
+## rule bar.right: an item not string
+user {"bar":{"right":[5]}}
+log settings: bar.right should hold only string values, not number; using the default (in $H/config/myelin/settings.json)
+problem bar.right should hold only string values, not number
+## rule bar.right: an unknown name
+user {"bar":{"right":["ghost"]}}
+log settings: unknown name "ghost" in bar.right, left out (known: workspaces, clock, layout, battery, tray) (in $H/config/myelin/settings.json)
+warning unknown name "ghost" in bar.right, left out (known: workspaces, clock, layout, battery, tray)
+value bar.right = []
+## rule bar.battery: not one of
+user {"bar":{"battery":"x-nope"}}
+log settings: bar.battery should be one of "auto", "always", "off", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem bar.battery should be one of "auto", "always", "off", not "x-nope"
+## rule bar.layout: not one of
+user {"bar":{"layout":"x-nope"}}
+log settings: bar.layout should be one of "auto", "off", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem bar.layout should be one of "auto", "off", not "x-nope"
+## rule clock.time: not its pattern ("")
+user {"clock":{"time":""}}
+log settings: clock.time should look like a Qt time format (e.g. HH:mm), not ""; using the default (in $H/config/myelin/settings.json)
+problem clock.time should look like a Qt time format (e.g. HH:mm), not ""
+## rule clock.date: not its pattern ("")
+user {"clock":{"date":""}}
+log settings: clock.date should look like a Qt date format (e.g. ddd d MMM), not ""; using the default (in $H/config/myelin/settings.json)
+problem clock.date should look like a Qt date format (e.g. ddd d MMM), not ""
+## rule dock.sections: an item not object
+user {"dock":{"sections":[5]}}
+log settings: dock.sections should hold only object values, not number; using the default (in $H/config/myelin/settings.json)
+problem dock.sections should hold only object values, not number
+## rule dock.media: not one of
+user {"dock":{"media":"x-nope"}}
+log settings: dock.media should be one of "always", "auto", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem dock.media should be one of "always", "auto", not "x-nope"
+## rule battery.low: below min
+user {"battery":{"low":-1}}
+log settings: battery.low should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem battery.low should be at least 0, not -1
+## rule battery.low: at min
+user {"battery":{"low":0}}
+value battery.low = 0
+## rule battery.low: above max
+user {"battery":{"low":101}}
+log settings: battery.low should be at most 100, not 101; using the default (in $H/config/myelin/settings.json)
+problem battery.low should be at most 100, not 101
+## rule battery.low: at max
+user {"battery":{"low":100}}
+value battery.low = 100
+## rule battery.low: fraction
+user {"battery":{"low":0.5}}
+log settings: battery.low should be a whole number, not 0.5; using the default (in $H/config/myelin/settings.json)
+problem battery.low should be a whole number, not 0.5
+## rule lock.background: not one of
+user {"lock":{"background":"x-nope"}}
+log settings: lock.background should be one of "color", "wallpaper", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem lock.background should be one of "color", "wallpaper", not "x-nope"
+## rule lock.input: not one of
+user {"lock":{"input":"x-nope"}}
+log settings: lock.input should be one of "field", "ring", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem lock.input should be one of "field", "ring", not "x-nope"
+## rule lock.pam.directory: not its pattern ("relative/x")
+user {"lock":{"pam":{"directory":"relative/x"}}}
+log settings: lock.pam.directory should look like an absolute path or "", not "relative/x"; using the default (in $H/config/myelin/settings.json)
+problem lock.pam.directory should look like an absolute path or "", not "relative/x"
+## rule lock.pam.service: not its pattern ("")
+user {"lock":{"pam":{"service":""}}}
+log settings: lock.pam.service should look like a file name, not ""; using the default (in $H/config/myelin/settings.json)
+problem lock.pam.service should look like a file name, not ""
+## rule idle.lock: below min
+user {"idle":{"lock":-1}}
+log settings: idle.lock should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem idle.lock should be at least 0, not -1
+## rule idle.lock: at min
+user {"idle":{"lock":0}}
+value idle.lock = 0
+## rule idle.lock: above max
+user {"idle":{"lock":2000001}}
+log settings: idle.lock should be at most 2000000, not 2000001; using the default (in $H/config/myelin/settings.json)
+problem idle.lock should be at most 2000000, not 2000001
+## rule idle.lock: at max
+user {"idle":{"lock":2000000}}
+value idle.lock = 2000000
+## rule idle.lock: fraction
+user {"idle":{"lock":0.5}}
+log settings: idle.lock should be a whole number, not 0.5; using the default (in $H/config/myelin/settings.json)
+problem idle.lock should be a whole number, not 0.5
+## rule idle.monitorsOff: below min
+user {"idle":{"monitorsOff":-1}}
+log settings: idle.monitorsOff should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem idle.monitorsOff should be at least 0, not -1
+## rule idle.monitorsOff: at min
+user {"idle":{"monitorsOff":0}}
+value idle.monitorsOff = 0
+## rule idle.monitorsOff: above max
+user {"idle":{"monitorsOff":2000001}}
+log settings: idle.monitorsOff should be at most 2000000, not 2000001; using the default (in $H/config/myelin/settings.json)
+problem idle.monitorsOff should be at most 2000000, not 2000001
+## rule idle.monitorsOff: at max
+user {"idle":{"monitorsOff":2000000}}
+value idle.monitorsOff = 2000000
+## rule idle.monitorsOff: fraction
+user {"idle":{"monitorsOff":0.5}}
+log settings: idle.monitorsOff should be a whole number, not 0.5; using the default (in $H/config/myelin/settings.json)
+problem idle.monitorsOff should be a whole number, not 0.5
+## rule idle.dim: below min
+user {"idle":{"dim":-1}}
+log settings: idle.dim should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem idle.dim should be at least 0, not -1
+## rule idle.dim: at min
+user {"idle":{"dim":0}}
+## rule idle.dim: above max
+user {"idle":{"dim":2000001}}
+log settings: idle.dim should be at most 2000000, not 2000001; using the default (in $H/config/myelin/settings.json)
+problem idle.dim should be at most 2000000, not 2000001
+## rule idle.dim: at max
+user {"idle":{"dim":2000000}}
+value idle.dim = 2000000
+## rule idle.dim: fraction
+user {"idle":{"dim":0.5}}
+log settings: idle.dim should be a whole number, not 0.5; using the default (in $H/config/myelin/settings.json)
+problem idle.dim should be a whole number, not 0.5
+## rule idle.dimOpacity: below min
+user {"idle":{"dimOpacity":-1}}
+log settings: idle.dimOpacity should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem idle.dimOpacity should be at least 0, not -1
+## rule idle.dimOpacity: at min
+user {"idle":{"dimOpacity":0}}
+value idle.dimOpacity = 0
+## rule idle.dimOpacity: above max
+user {"idle":{"dimOpacity":2}}
+log settings: idle.dimOpacity should be at most 1, not 2; using the default (in $H/config/myelin/settings.json)
+problem idle.dimOpacity should be at most 1, not 2
+## rule idle.dimOpacity: at max
+user {"idle":{"dimOpacity":1}}
+value idle.dimOpacity = 1
+## rule idle.suspend: below min
+user {"idle":{"suspend":-1}}
+log settings: idle.suspend should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem idle.suspend should be at least 0, not -1
+## rule idle.suspend: at min
+user {"idle":{"suspend":0}}
+## rule idle.suspend: above max
+user {"idle":{"suspend":2000001}}
+log settings: idle.suspend should be at most 2000000, not 2000001; using the default (in $H/config/myelin/settings.json)
+problem idle.suspend should be at most 2000000, not 2000001
+## rule idle.suspend: at max
+user {"idle":{"suspend":2000000}}
+value idle.suspend = 2000000
+## rule idle.suspend: fraction
+user {"idle":{"suspend":0.5}}
+log settings: idle.suspend should be a whole number, not 0.5; using the default (in $H/config/myelin/settings.json)
+problem idle.suspend should be a whole number, not 0.5
+## rule clipboard.history: not one of
+user {"clipboard":{"history":"x-nope"}}
+log settings: clipboard.history should be one of "session", "persistent", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem clipboard.history should be one of "session", "persistent", not "x-nope"
+## rule clipboard.max: below min
+user {"clipboard":{"max":0}}
+log settings: clipboard.max should be at least 1, not 0; using the default (in $H/config/myelin/settings.json)
+problem clipboard.max should be at least 1, not 0
+## rule clipboard.max: at min
+user {"clipboard":{"max":1}}
+value clipboard.max = 1
+## rule clipboard.max: fraction
+user {"clipboard":{"max":1.5}}
+log settings: clipboard.max should be a whole number, not 1.5; using the default (in $H/config/myelin/settings.json)
+problem clipboard.max should be a whole number, not 1.5
+## rule clipboard.maxImages: below min
+user {"clipboard":{"maxImages":-1}}
+log settings: clipboard.maxImages should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem clipboard.maxImages should be at least 0, not -1
+## rule clipboard.maxImages: at min
+user {"clipboard":{"maxImages":0}}
+value clipboard.maxImages = 0
+## rule clipboard.maxImages: fraction
+user {"clipboard":{"maxImages":0.5}}
+log settings: clipboard.maxImages should be a whole number, not 0.5; using the default (in $H/config/myelin/settings.json)
+problem clipboard.maxImages should be a whole number, not 0.5
+## rule clipboard.onPick: not one of
+user {"clipboard":{"onPick":"x-nope"}}
+log settings: clipboard.onPick should be one of "paste", "copy", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem clipboard.onPick should be one of "paste", "copy", not "x-nope"
+## rule clipboard.pasteKeys: not one of
+user {"clipboard":{"pasteKeys":"x-nope"}}
+log settings: clipboard.pasteKeys should be one of "shift-insert", "auto", "ctrl-v", "ctrl-shift-v", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem clipboard.pasteKeys should be one of "shift-insert", "auto", "ctrl-v", "ctrl-shift-v", not "x-nope"
+## rule clipboard.terminals: an item not string
+user {"clipboard":{"terminals":[5]}}
+log settings: clipboard.terminals should hold only string values, not number; using the default (in $H/config/myelin/settings.json)
+problem clipboard.terminals should hold only string values, not number
+## rule clipboard.pasteDelay: below min
+user {"clipboard":{"pasteDelay":-1}}
+log settings: clipboard.pasteDelay should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem clipboard.pasteDelay should be at least 0, not -1
+## rule clipboard.pasteDelay: at min
+user {"clipboard":{"pasteDelay":0}}
+value clipboard.pasteDelay = 0
+## rule clipboard.pasteDelay: above max
+user {"clipboard":{"pasteDelay":2001}}
+log settings: clipboard.pasteDelay should be at most 2000, not 2001; using the default (in $H/config/myelin/settings.json)
+problem clipboard.pasteDelay should be at most 2000, not 2001
+## rule clipboard.pasteDelay: at max
+user {"clipboard":{"pasteDelay":2000}}
+value clipboard.pasteDelay = 2000
+## rule clipboard.pasteDelay: fraction
+user {"clipboard":{"pasteDelay":0.5}}
+log settings: clipboard.pasteDelay should be a whole number, not 0.5; using the default (in $H/config/myelin/settings.json)
+problem clipboard.pasteDelay should be a whole number, not 0.5
+## rule display.step: below min
+user {"display":{"step":0}}
+log settings: display.step should be at least 1, not 0; using the default (in $H/config/myelin/settings.json)
+problem display.step should be at least 1, not 0
+## rule display.step: at min
+user {"display":{"step":1}}
+value display.step = 1
+## rule display.step: above max
+user {"display":{"step":51}}
+log settings: display.step should be at most 50, not 51; using the default (in $H/config/myelin/settings.json)
+problem display.step should be at most 50, not 51
+## rule display.step: at max
+user {"display":{"step":50}}
+value display.step = 50
+## rule display.step: fraction
+user {"display":{"step":1.5}}
+log settings: display.step should be a whole number, not 1.5; using the default (in $H/config/myelin/settings.json)
+problem display.step should be a whole number, not 1.5
+## rule display.min: below min
+user {"display":{"min":-1}}
+log settings: display.min should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem display.min should be at least 0, not -1
+## rule display.min: at min
+user {"display":{"min":0}}
+value display.min = 0
+## rule display.min: above max
+user {"display":{"min":101}}
+log settings: display.min should be at most 100, not 101; using the default (in $H/config/myelin/settings.json)
+problem display.min should be at most 100, not 101
+## rule display.min: at max
+user {"display":{"min":100}}
+value display.min = 100
+## rule display.min: fraction
+user {"display":{"min":0.5}}
+log settings: display.min should be a whole number, not 0.5; using the default (in $H/config/myelin/settings.json)
+problem display.min should be a whole number, not 0.5
+## rule display.keys: not one of
+user {"display":{"keys":"x-nope"}}
+log settings: display.keys should be one of "all", "focused", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem display.keys should be one of "all", "focused", not "x-nope"
+## rule display.exponent: below min
+user {"display":{"exponent":0}}
+log settings: display.exponent should be at least 1, not 0; using the default (in $H/config/myelin/settings.json)
+problem display.exponent should be at least 1, not 0
+## rule display.exponent: at min
+user {"display":{"exponent":1}}
+value display.exponent = 1
+## rule display.exponent: above max
+user {"display":{"exponent":11}}
+log settings: display.exponent should be at most 10, not 11; using the default (in $H/config/myelin/settings.json)
+problem display.exponent should be at most 10, not 11
+## rule display.exponent: at max
+user {"display":{"exponent":10}}
+value display.exponent = 10
+## rule launcher.terminal: not its pattern ("")
+user {"launcher":{"terminal":""}}
+log settings: launcher.terminal should look like a command, its quotes closed (e.g. foot -e), not ""; using the default (in $H/config/myelin/settings.json)
+problem launcher.terminal should look like a command, its quotes closed (e.g. foot -e), not ""
+## rule launcher.calculator: not one of
+user {"launcher":{"calculator":"x-nope"}}
+log settings: launcher.calculator should be one of "prefix", "auto", "off", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem launcher.calculator should be one of "prefix", "auto", "off", not "x-nope"
+## rule launcher.tab: not one of
+user {"launcher":{"tab":"x-nope"}}
+log settings: launcher.tab should be one of "mode", "next", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem launcher.tab should be one of "mode", "next", not "x-nope"
+## rule launcher.rows: below min
+user {"launcher":{"rows":0}}
+log settings: launcher.rows should be at least 1, not 0; using the default (in $H/config/myelin/settings.json)
+problem launcher.rows should be at least 1, not 0
+## rule launcher.rows: at min
+user {"launcher":{"rows":1}}
+value launcher.rows = 1
+## rule launcher.rows: fraction
+user {"launcher":{"rows":1.5}}
+log settings: launcher.rows should be a whole number, not 1.5; using the default (in $H/config/myelin/settings.json)
+problem launcher.rows should be a whole number, not 1.5
+## rule launcher.frecency: below min
+user {"launcher":{"frecency":0}}
+log settings: launcher.frecency should be at least 1, not 0; using the default (in $H/config/myelin/settings.json)
+problem launcher.frecency should be at least 1, not 0
+## rule launcher.frecency: at min
+user {"launcher":{"frecency":1}}
+value launcher.frecency = 1
+## rule launcher.history: below min
+user {"launcher":{"history":-1}}
+log settings: launcher.history should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem launcher.history should be at least 0, not -1
+## rule launcher.history: at min
+user {"launcher":{"history":0}}
+value launcher.history = 0
+## rule launcher.history: fraction
+user {"launcher":{"history":0.5}}
+log settings: launcher.history should be a whole number, not 0.5; using the default (in $H/config/myelin/settings.json)
+problem launcher.history should be a whole number, not 0.5
+## rule launcher.shiftEnter: not one of
+user {"launcher":{"shiftEnter":"x-nope"}}
+log settings: launcher.shiftEnter should be one of "workspace", "run", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem launcher.shiftEnter should be one of "workspace", "run", not "x-nope"
+## rule launcher.escape: not one of
+user {"launcher":{"escape":"x-nope"}}
+log settings: launcher.escape should be one of "clear", "close", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem launcher.escape should be one of "clear", "close", not "x-nope"
+## rule media.players: below min
+user {"media":{"players":0}}
+log settings: media.players should be at least 1, not 0; using the default (in $H/config/myelin/settings.json)
+problem media.players should be at least 1, not 0
+## rule media.players: at min
+user {"media":{"players":1}}
+value media.players = 1
+## rule media.players: above max
+user {"media":{"players":21}}
+log settings: media.players should be at most 20, not 21; using the default (in $H/config/myelin/settings.json)
+problem media.players should be at most 20, not 21
+## rule media.players: at max
+user {"media":{"players":20}}
+value media.players = 20
+## rule media.players: fraction
+user {"media":{"players":1.5}}
+log settings: media.players should be a whole number, not 1.5; using the default (in $H/config/myelin/settings.json)
+problem media.players should be a whole number, not 1.5
+## rule media.ignore: an item not string
+user {"media":{"ignore":[5]}}
+log settings: media.ignore should hold only string values, not number; using the default (in $H/config/myelin/settings.json)
+problem media.ignore should hold only string values, not number
+## rule network.rows: below min
+user {"network":{"rows":0}}
+log settings: network.rows should be at least 1, not 0; using the default (in $H/config/myelin/settings.json)
+problem network.rows should be at least 1, not 0
+## rule network.rows: at min
+user {"network":{"rows":1}}
+value network.rows = 1
+## rule notifications.popups: not one of
+user {"notifications":{"popups":"x-nope"}}
+log settings: notifications.popups should be one of "queue", "replace", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem notifications.popups should be one of "queue", "replace", not "x-nope"
+## rule notifications.timeout.low: below min
+user {"notifications":{"timeout":{"low":-1}}}
+log settings: notifications.timeout.low should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem notifications.timeout.low should be at least 0, not -1
+## rule notifications.timeout.low: at min
+user {"notifications":{"timeout":{"low":0}}}
+value notifications.timeout.low = 0
+## rule notifications.timeout.normal: below min
+user {"notifications":{"timeout":{"normal":-1}}}
+log settings: notifications.timeout.normal should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem notifications.timeout.normal should be at least 0, not -1
+## rule notifications.timeout.normal: at min
+user {"notifications":{"timeout":{"normal":0}}}
+value notifications.timeout.normal = 0
+## rule notifications.stickyNormal: not one of
+user {"notifications":{"stickyNormal":"x-nope"}}
+log settings: notifications.stickyNormal should be one of "cap", "stay", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem notifications.stickyNormal should be one of "cap", "stay", not "x-nope"
+## rule notifications.repeekOnUpdate: not one of
+user {"notifications":{"repeekOnUpdate":"x-nope"}}
+log settings: notifications.repeekOnUpdate should be one of "summary", "always", "never", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem notifications.repeekOnUpdate should be one of "summary", "always", "never", not "x-nope"
+## rule notifications.dedupeWindow: below min
+user {"notifications":{"dedupeWindow":-1}}
+log settings: notifications.dedupeWindow should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem notifications.dedupeWindow should be at least 0, not -1
+## rule notifications.dedupeWindow: at min
+user {"notifications":{"dedupeWindow":0}}
+value notifications.dedupeWindow = 0
+## rule notifications.clickOpens: an item not object
+user {"notifications":{"clickOpens":[5]}}
+log settings: notifications.clickOpens should hold only object values, not number; using the default (in $H/config/myelin/settings.json)
+problem notifications.clickOpens should hold only object values, not number
+## rule notifications.dnd.duration: below min
+user {"notifications":{"dnd":{"duration":-1}}}
+log settings: notifications.dnd.duration should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem notifications.dnd.duration should be at least 0, not -1
+## rule notifications.dnd.duration: at min
+user {"notifications":{"dnd":{"duration":0}}}
+## rule notifications.dnd.duration: fraction
+user {"notifications":{"dnd":{"duration":0.5}}}
+log settings: notifications.dnd.duration should be a whole number, not 0.5; using the default (in $H/config/myelin/settings.json)
+problem notifications.dnd.duration should be a whole number, not 0.5
+## rule notifications.dnd.steps: an item not number
+user {"notifications":{"dnd":{"steps":["x"]}}}
+log settings: notifications.dnd.steps should hold only number values, not string; using the default (in $H/config/myelin/settings.json)
+problem notifications.dnd.steps should hold only number values, not string
+## rule notifications.dnd.morning: not its pattern ("relative/x")
+user {"notifications":{"dnd":{"morning":"relative/x"}}}
+log settings: notifications.dnd.morning should look like HH:MM or empty, not "relative/x"; using the default (in $H/config/myelin/settings.json)
+problem notifications.dnd.morning should look like HH:MM or empty, not "relative/x"
+## rule notifications.history.keep: not one of
+user {"notifications":{"history":{"keep":"x-nope"}}}
+log settings: notifications.history.keep should be one of "dismissed", "timeout", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem notifications.history.keep should be one of "dismissed", "timeout", not "x-nope"
+## rule notifications.history.max: below min
+user {"notifications":{"history":{"max":0}}}
+log settings: notifications.history.max should be at least 1, not 0; using the default (in $H/config/myelin/settings.json)
+problem notifications.history.max should be at least 1, not 0
+## rule notifications.history.max: at min
+user {"notifications":{"history":{"max":1}}}
+value notifications.history.max = 1
+## rule notifications.history.max: fraction
+user {"notifications":{"history":{"max":1.5}}}
+log settings: notifications.history.max should be a whole number, not 1.5; using the default (in $H/config/myelin/settings.json)
+problem notifications.history.max should be a whole number, not 1.5
+## rule notifications.history.maxAgeDays: below min
+user {"notifications":{"history":{"maxAgeDays":-1}}}
+log settings: notifications.history.maxAgeDays should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem notifications.history.maxAgeDays should be at least 0, not -1
+## rule notifications.history.maxAgeDays: at min
+user {"notifications":{"history":{"maxAgeDays":0}}}
+value notifications.history.maxAgeDays = 0
+## rule notifications.history.click: not one of
+user {"notifications":{"history":{"click":"x-nope"}}}
+log settings: notifications.history.click should be one of "select", "action", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem notifications.history.click should be one of "select", "action", not "x-nope"
+## rule power.actions: an item not string
+user {"power":{"actions":[5]}}
+log settings: power.actions should hold only string values, not number; using the default (in $H/config/myelin/settings.json)
+problem power.actions should hold only string values, not number
+## rule power.confirm: not one of
+user {"power":{"confirm":"x-nope"}}
+log settings: power.confirm should be one of "hold", "twice", "off", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem power.confirm should be one of "hold", "twice", "off", not "x-nope"
+## rule server.sources: an item not object
+user {"server":{"sources":[5]}}
+log settings: server.sources should hold only object values, not number; using the default (in $H/config/myelin/settings.json)
+problem server.sources should hold only object values, not number
+## rule server.metrics: an item not string
+user {"server":{"metrics":[5]}}
+log settings: server.metrics should hold only string values, not number; using the default (in $H/config/myelin/settings.json)
+problem server.metrics should hold only string values, not number
+## rule server.background: below min
+user {"server":{"background":-1}}
+log settings: server.background should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem server.background should be at least 0, not -1
+## rule server.background: at min
+user {"server":{"background":0}}
+value server.background = 0
+## rule server.background: fraction
+user {"server":{"background":0.5}}
+log settings: server.background should be a whole number, not 0.5; using the default (in $H/config/myelin/settings.json)
+problem server.background should be a whole number, not 0.5
+## rule sound.step: below min
+user {"sound":{"step":0}}
+log settings: sound.step should be at least 1, not 0; using the default (in $H/config/myelin/settings.json)
+problem sound.step should be at least 1, not 0
+## rule sound.step: at min
+user {"sound":{"step":1}}
+value sound.step = 1
+## rule sound.step: above max
+user {"sound":{"step":51}}
+log settings: sound.step should be at most 50, not 51; using the default (in $H/config/myelin/settings.json)
+problem sound.step should be at most 50, not 51
+## rule sound.step: at max
+user {"sound":{"step":50}}
+value sound.step = 50
+## rule sound.step: fraction
+user {"sound":{"step":1.5}}
+log settings: sound.step should be a whole number, not 1.5; using the default (in $H/config/myelin/settings.json)
+problem sound.step should be a whole number, not 1.5
+## rule sound.max: below min
+user {"sound":{"max":99}}
+log settings: sound.max should be at least 100, not 99; using the default (in $H/config/myelin/settings.json)
+problem sound.max should be at least 100, not 99
+## rule sound.max: at min
+user {"sound":{"max":100}}
+## rule sound.max: above max
+user {"sound":{"max":151}}
+log settings: sound.max should be at most 150, not 151; using the default (in $H/config/myelin/settings.json)
+problem sound.max should be at most 150, not 151
+## rule sound.max: at max
+user {"sound":{"max":150}}
+value sound.max = 150
+## rule sound.max: fraction
+user {"sound":{"max":100.5}}
+log settings: sound.max should be a whole number, not 100.5; using the default (in $H/config/myelin/settings.json)
+problem sound.max should be a whole number, not 100.5
+## rule tray.hide: an item not string
+user {"tray":{"hide":[5]}}
+log settings: tray.hide should hold only string values, not number; using the default (in $H/config/myelin/settings.json)
+problem tray.hide should hold only string values, not number
+## rule bar.tray.tint: not one of
+user {"bar":{"tray":{"tint":"x-nope"}}}
+log settings: bar.tray.tint should be one of "accent", "mono", "color", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem bar.tray.tint should be one of "accent", "mono", "color", not "x-nope"
+## rule bar.tray.max: below min
+user {"bar":{"tray":{"max":-1}}}
+log settings: bar.tray.max should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem bar.tray.max should be at least 0, not -1
+## rule bar.tray.max: at min
+user {"bar":{"tray":{"max":0}}}
+value bar.tray.max = 0
+## rule bar.tray.max: fraction
+user {"bar":{"tray":{"max":0.5}}}
+log settings: bar.tray.max should be a whole number, not 0.5; using the default (in $H/config/myelin/settings.json)
+problem bar.tray.max should be a whole number, not 0.5
+## rule vpn.sources: an item not string
+user {"vpn":{"sources":[5]}}
+log settings: vpn.sources should hold only string values, not number; using the default (in $H/config/myelin/settings.json)
+problem vpn.sources should hold only string values, not number
+## rule vpn.rows: below min
+user {"vpn":{"rows":0}}
+log settings: vpn.rows should be at least 1, not 0; using the default (in $H/config/myelin/settings.json)
+problem vpn.rows should be at least 1, not 0
+## rule vpn.rows: at min
+user {"vpn":{"rows":1}}
+value vpn.rows = 1
+## rule vpn.rows: fraction
+user {"vpn":{"rows":1.5}}
+log settings: vpn.rows should be a whole number, not 1.5; using the default (in $H/config/myelin/settings.json)
+problem vpn.rows should be a whole number, not 1.5
+## rule vpn.exitNodes: not one of
+user {"vpn":{"exitNodes":"x-nope"}}
+log settings: vpn.exitNodes should be one of "city", "all", "own", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem vpn.exitNodes should be one of "city", "all", "own", not "x-nope"
+## rule vpn.command.status: an item not string
+user {"vpn":{"command":{"status":[5]}}}
+log settings: vpn.command.status should hold only string values, not number; using the default (in $H/config/myelin/settings.json)
+problem vpn.command.status should hold only string values, not number
+## rule vpn.command.interval: below min
+user {"vpn":{"command":{"interval":-1}}}
+log settings: vpn.command.interval should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem vpn.command.interval should be at least 0, not -1
+## rule vpn.command.interval: at min
+user {"vpn":{"command":{"interval":0}}}
+value vpn.command.interval = 0
+## rule vpn.command.interval: fraction
+user {"vpn":{"command":{"interval":0.5}}}
+log settings: vpn.command.interval should be a whole number, not 0.5; using the default (in $H/config/myelin/settings.json)
+problem vpn.command.interval should be a whole number, not 0.5
+## rule vpn.command.up: an item not string
+user {"vpn":{"command":{"up":[5]}}}
+log settings: vpn.command.up should hold only string values, not number; using the default (in $H/config/myelin/settings.json)
+problem vpn.command.up should hold only string values, not number
+## rule vpn.command.down: an item not string
+user {"vpn":{"command":{"down":[5]}}}
+log settings: vpn.command.down should hold only string values, not number; using the default (in $H/config/myelin/settings.json)
+problem vpn.command.down should hold only string values, not number
+## rule vpn.command.killSwitch: an item not string
+user {"vpn":{"command":{"killSwitch":[5]}}}
+log settings: vpn.command.killSwitch should hold only string values, not number; using the default (in $H/config/myelin/settings.json)
+problem vpn.command.killSwitch should hold only string values, not number
+## rule wallpaper.folder: not its pattern ("")
+user {"wallpaper":{"folder":""}}
+log settings: wallpaper.folder should look like an absolute path or ~/…, not ""; using the default (in $H/config/myelin/settings.json)
+problem wallpaper.folder should look like an absolute path or ~/…, not ""
+## rule wallpaper.fill: not one of
+user {"wallpaper":{"fill":"x-nope"}}
+log settings: wallpaper.fill should be one of "cover", "contain", "center", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem wallpaper.fill should be one of "cover", "contain", "center", not "x-nope"
+## rule wallpaper.color: not a colour
+user {"wallpaper":{"color":"nope"}}
+log settings: wallpaper.color is not a colour: nope; using the default (in $H/config/myelin/settings.json)
+problem wallpaper.color is not a colour: nope
+## rule wallpaper.transition: below min
+user {"wallpaper":{"transition":-1}}
+log settings: wallpaper.transition should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
+problem wallpaper.transition should be at least 0, not -1
+## rule wallpaper.transition: at min
+user {"wallpaper":{"transition":0}}
+value wallpaper.transition = 0
+## rule wallpaper.transition: above max
+user {"wallpaper":{"transition":5001}}
+log settings: wallpaper.transition should be at most 5000, not 5001; using the default (in $H/config/myelin/settings.json)
+problem wallpaper.transition should be at most 5000, not 5001
+## rule wallpaper.transition: at max
+user {"wallpaper":{"transition":5000}}
+value wallpaper.transition = 5000
+## rule wallpaper.transition: fraction
+user {"wallpaper":{"transition":0.5}}
+log settings: wallpaper.transition should be a whole number, not 0.5; using the default (in $H/config/myelin/settings.json)
+problem wallpaper.transition should be a whole number, not 0.5
+## rule wallpaper.openOn: not one of
+user {"wallpaper":{"openOn":"x-nope"}}
+log settings: wallpaper.openOn should be one of "all", "island", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem wallpaper.openOn should be one of "all", "island", not "x-nope"
+## rule wallpaper.rotate: not one of
+user {"wallpaper":{"rotate":"x-nope"}}
+log settings: wallpaper.rotate should be one of "off", "timed", "login", not "x-nope"; using the default (in $H/config/myelin/settings.json)
+problem wallpaper.rotate should be one of "off", "timed", "login", not "x-nope"
+## rule wallpaper.interval: below min
+user {"wallpaper":{"interval":0}}
+log settings: wallpaper.interval should be at least 1, not 0; using the default (in $H/config/myelin/settings.json)
+problem wallpaper.interval should be at least 1, not 0
+## rule wallpaper.interval: at min
+user {"wallpaper":{"interval":1}}
+value wallpaper.interval = 1
+## rule wallpaper.interval: above max
+user {"wallpaper":{"interval":10081}}
+log settings: wallpaper.interval should be at most 10080, not 10081; using the default (in $H/config/myelin/settings.json)
+problem wallpaper.interval should be at most 10080, not 10081
+## rule wallpaper.interval: at max
+user {"wallpaper":{"interval":10080}}
+value wallpaper.interval = 10080

@@ -1,0 +1,14 @@
+#!/bin/sh
+# zenity for the tests (the network module's CA file chooser): its arguments
+# and GDK_DEBUG/GTK_USE_PORTAL to $FAKE/zenity.log; the folder of its
+# --filename says what it does: /t/cancel/ exit 1, /t/fail/ exit 2 with a
+# line on stderr, /t/empty/ exit 0 and nothing, /t/hang/ runs until stopped;
+# else it answers "/etc/ssl/my ca.pem"
+{ printf 'arg %s\n' "$@"; echo "env GDK_DEBUG=$GDK_DEBUG"; echo "env GTK_USE_PORTAL=$GTK_USE_PORTAL"; echo ---; } >> "$FAKE/zenity.log"
+case "$*" in
+  *--filename=/t/cancel/*) sleep 0.4; exit 1 ;;
+  *--filename=/t/fail/*) sleep 0.4; echo "zenity: broken" >&2; exit 2 ;;
+  *--filename=/t/empty/*) sleep 0.4; exit 0 ;;
+  *--filename=/t/hang/*) exec sleep 30 ;;
+  *) sleep 0.4; echo "/etc/ssl/my ca.pem"; exit 0 ;;
+esac

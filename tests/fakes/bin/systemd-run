@@ -1,0 +1,5 @@
+#!/bin/sh
+# systemd-run for the tests: drops the options up to "--" and runs the rest
+while [ $# -gt 0 ] && [ "$1" != "--" ]; do shift; done
+[ "$1" = "--" ] && shift
+exec "$@"

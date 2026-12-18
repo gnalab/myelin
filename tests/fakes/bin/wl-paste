@@ -1,0 +1,23 @@
+#!/bin/sh
+# wl-paste for the tests: --list-types prints $FAKE_TYPES; --type prints the
+# file $FAKE_DATA, or without it the clipboard the fake wl-copy kept in
+# $CLIPSTATE when its type matches (else fails like wl-paste); every call is
+# logged to $WLLOG
+echo "wl-paste $*" >>"${WLLOG:-/dev/null}"
+case "$*" in
+--list-types)
+    printf '%s\n' "$FAKE_TYPES"
+    # $FAKE_HINT_FLAG existing: a password manager's offer arrived meanwhile
+    [ -n "${FAKE_HINT_FLAG:-}" ] && [ -e "$FAKE_HINT_FLAG" ] && echo x-kde-passwordManagerHint
+    ;;
+*--type*)
+    [ -n "${FAKE_DATA:-}" ] && exec cat "$FAKE_DATA"
+    for a in "$@"; do type=$a; done
+    if [ -n "${CLIPSTATE:-}" ] && [ -e "$CLIPSTATE/clipboard" ] && [ "$(cat "$CLIPSTATE/clipboard.type")" = "$type" ]; then
+        exec cat "$CLIPSTATE/clipboard"
+    fi
+    echo "No suitable type of content copied" >&2
+    exit 1
+    ;;
+--watch*) exit 0 ;;
+esac

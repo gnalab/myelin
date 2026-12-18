@@ -1,0 +1,25 @@
+#!/bin/sh
+# Fake cava, dconf and `fake <plan>`: logs "<epoch ms> start <plan> <run> cfg=<cache|other>" to
+# $FAKEDIR/fake.log, then evals line <run> of its plan file (the last line repeats).
+# Plans: cava -> cava.plan; dconf read <dir>/<key> -> dconf-read-<key>.plan;
+# dconf watch -> dconf-watch.plan; fake <name> -> <name>.plan.
+# Writes its pid to <plan>.pid (an `exec` in the plan keeps that pid).
+n=$(basename "$0")
+case "$n" in
+dconf)
+    if [ "$1" = read ]; then p="dconf-read-${2##*/}"; else p="dconf-$1"; fi ;;
+fake) p=$1 ;;
+*) p=$n ;;
+esac
+plan=$FAKEDIR/$p.plan
+c=$(($(cat "$plan.n" 2>/dev/null || echo 0) + 1))
+echo "$c" > "$plan.n"
+case "$XDG_CONFIG_HOME" in
+"$XDG_CACHE_HOME"/*) cfg=cache ;;
+*) cfg=other ;;
+esac
+echo "$(date +%s%3N) start $p $c cfg=$cfg" >> "$FAKEDIR/fake.log"
+echo $$ > "$plan.pid"
+line=$(sed -n "${c}p" "$plan")
+[ -n "$line" ] || line=$(tail -n 1 "$plan")
+eval "$line"

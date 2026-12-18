@@ -1,0 +1,121 @@
+#!/usr/bin/env -S python3 -I
+# tailscale for the tests. argv to $FAKE/calls.log (never a login link).
+# State in $FAKE/ts.json: { mode, exit, url, denied, flags }. mode: running
+# (2 own exit nodes + 40 Mullvad ones in 25 cities), starting, stopped,
+# needslogin (AuthURL: url), machineauth, daemon (every call fails to reach
+# tailscaled), missing (exits 127). exit: the exit node's IP. denied: set,
+# up and down are refused (no operator). flags: a bare up demands the
+# user's non-default flags. `up` with any flag exits 1 with that complaint.
+# A login's up (mode needslogin) puts $FAKE/ts.url's link in the state and
+# waits for the mode to turn running. `debug watch-ipn` prints a line
+# whenever ts.json changes and ticks $FAKE/ts-alive.
+import json, os, sys, time
+F = os.environ["FAKE"]
+args = sys.argv[1:]
+with open(os.path.join(F, "calls.log"), "a") as f:
+    f.write(" ".join(["tailscale"] + args) + "\n")
+def load():
+    try:
+        return json.load(open(os.path.join(F, "ts.json")))
+    except (OSError, ValueError):
+        return {"mode": "running"}
+def save(st):
+    tmp = os.path.join(F, "ts.json.tmp")
+    json.dump(st, open(tmp, "w"))
+    os.replace(tmp, os.path.join(F, "ts.json"))
+st = load()
+mode = st.get("mode", "running")
+if mode == "missing":
+    sys.exit(127)
+if mode == "daemon":
+    print("failed to connect to local tailscaled; it doesn't appear to be running (sudo systemctl start tailscaled ?)", file=sys.stderr)
+    sys.exit(1)
+CITIES = [("Australia", "AU", "Sydney"), ("Austria", "AT", "Vienna"), ("Belgium", "BE", "Brussels"), ("Brazil", "BR", "Sao Paulo"),
+          ("Canada", "CA", "Toronto"), ("Canada", "CA", "Vancouver"), ("Czechia", "CZ", "Prague"), ("Denmark", "DK", "Copenhagen"),
+          ("Finland", "FI", "Helsinki"), ("France", "FR", "Paris"), ("Germany", "DE", "Berlin"), ("Germany", "DE", "Frankfurt"),
+          ("Italy", "IT", "Milan"), ("Japan", "JP", "Tokyo"), ("Netherlands", "NL", "Amsterdam"), ("Norway", "NO", "Oslo"),
+          ("Poland", "PL", "Warsaw"), ("Spain", "ES", "Madrid"), ("Sweden", "SE", "Stockholm"), ("Sweden", "SE", "Gothenburg"),
+          ("Switzerland", "CH", "Zurich"), ("UK", "GB", "London"), ("USA", "US", "New York"), ("USA", "US", "Chicago"), ("USA", "US", "Los Angeles")]
+def peers():
+    out = {}
+    def add(key, ip, host, loc=None, online=True, os_="linux"):
+        p = {"ID": "n" + key, "HostName": host, "DNSName": host + ".ts.net.", "OS": os_, "TailscaleIPs": [ip, "fd7a::" + key],
+             "Online": online, "ExitNodeOption": True, "ExitNode": st.get("exit") == ip}
+        if loc:
+            p["Location"] = loc
+        out["nodekey:" + key] = p
+    add("own1", "100.64.0.2", "homeserver")
+    add("own2", "100.64.0.3", "pi", online=False)
+    n = 0
+    for i, (country, code, city) in enumerate(CITIES):
+        for j in range(2 if i < 15 else 1):
+            n += 1
+            # the second node of a city has the higher priority, except in Paris where it is offline
+            add(f"m{n}", f"100.90.0.{n}", f"{code.lower()}-{city[:3].lower()}-wg-{j + 1:03}",
+                {"Country": country, "CountryCode": code, "City": city, "CityCode": city[:3].upper(), "Priority": 10 + j * 10},
+                online=not (city == "Paris" and j == 1))
+    # a peer that isn't an exit node
+    out["nodekey:laptop"] = {"ID": "nlaptop", "HostName": "laptop", "TailscaleIPs": ["100.64.0.9"], "Online": True, "ExitNodeOption": False}
+    return out
+BS = {"running": "Running", "starting": "Starting", "stopped": "Stopped", "needslogin": "NeedsLogin", "machineauth": "NeedsMachineAuth"}
+if args == ["status", "--json"]:
+    s = {"Version": "1.106.5", "BackendState": BS.get(mode, "NoState"), "AuthURL": st.get("url", "") if mode == "needslogin" else "",
+         "TailscaleIPs": ["100.64.0.1"], "Self": {"HostName": "desk"}, "CurrentTailnet": {"Name": "example.org", "MagicDNSSuffix": "ts.net"},
+         "Peer": peers() if mode in ("running", "starting") else None}
+    ex = next((p for p in (s["Peer"] or {}).values() if p.get("ExitNode")), None)
+    if ex:
+        s["ExitNodeStatus"] = {"ID": ex["ID"], "Online": ex["Online"], "TailscaleIPs": ex["TailscaleIPs"]}
+    if mode == "badjson":
+        print("{not json")
+        sys.exit(0)
+    print(json.dumps(s, indent=2))
+    sys.exit(0)
+if args[:2] == ["debug", "watch-ipn"]:
+    last = None
+    while True:
+        try:
+            cur = open(os.path.join(F, "ts.json")).read()
+        except OSError:
+            cur = ""
+        if last is not None and cur != last:
+            print(json.dumps({"State": 6, "Prefs": {"AuthKey": "tok-XYZ"}}), flush=True)
+        last = cur
+        with open(os.path.join(F, "ts-alive"), "a") as f:
+            f.write("x")
+        time.sleep(0.2)
+def denied():
+    if st.get("denied"):
+        print("Access denied: prefs write access denied", file=sys.stderr)
+        sys.exit(1)
+print("TOKEN=leak123", file=sys.stderr)
+if args[:1] == ["up"]:
+    if len(args) > 1 or st.get("flags"):
+        print("Error: changing settings via 'tailscale up' requires mentioning all\nnon-default flags. To proceed, either re-run your command with --reset or\nuse the command below to explicitly mention the current value of\nall non-default settings:\n\n\ttailscale up --advertise-routes=10.0.0.0/24", file=sys.stderr)
+        sys.exit(1)
+    denied()
+    if mode == "needslogin":
+        url = open(os.path.join(F, "ts.url")).read().strip()
+        st["url"] = url
+        save(st)
+        print(f"\nTo authenticate, visit:\n\n\t{url}\n", file=sys.stderr, flush=True)
+        for _ in range(100):
+            time.sleep(0.1)
+            if load().get("mode") == "running":
+                print("Success.", file=sys.stderr)
+                sys.exit(0)
+        sys.exit(1)
+    st["mode"] = "running"
+    save(st)
+    sys.exit(0)
+if args == ["down"]:
+    denied()
+    st["mode"] = "stopped"
+    save(st)
+    sys.exit(0)
+if args[:1] == ["set"] and len(args) == 2 and args[1].startswith("--exit-node="):
+    denied()
+    st["exit"] = args[1].split("=", 1)[1]
+    save(st)
+    sys.exit(0)
+print("fake tailscale: unknown call", file=sys.stderr)
+sys.exit(2)

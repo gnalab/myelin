@@ -1,0 +1,13 @@
+#!/bin/sh
+# Fake busctl for the tests: logind's Session.SetBrightness
+# (`call ... SetBrightness ssu <kind> <name> <value>`) writes the value into
+# the fake sysfs ($MYELIN_SYSFS), as the kernel would.
+for v; do :; done
+case " $* " in
+  *" SetBrightness ssu backlight "*)
+    shift 7; d=$MYELIN_SYSFS/class/backlight/$1
+    echo "$v" > "$d/brightness"; echo "$v" > "$d/actual_brightness" ;;
+  *" SetBrightness ssu leds "*)
+    shift 7; echo "$v" > "$MYELIN_SYSFS/class/leds/$1/brightness" ;;
+  *) exit 1 ;;
+esac

@@ -1,0 +1,10 @@
+#!/bin/sh
+# df for the tests: argv to $FAKE/calls.log; $FAKE/df.mode: ok (default;
+# 61% of 100 GB used), missing (127), fail (1)
+echo "df $*" >> "$FAKE/calls.log"
+case "$(cat "$FAKE/df.mode" 2>/dev/null)" in
+  missing) exit 127 ;;
+  fail) echo "df: no such file" >&2; exit 1 ;;
+esac
+echo "Filesystem 1-blocks Used Available Capacity Mounted on"
+echo "/dev/sda1 100000000000 61000000000 39000000000 61% ${3:-/}"

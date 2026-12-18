@@ -1,0 +1,4 @@
+#!/bin/sh
+# xdg-open for the tests: the link to $FAKE/opened (not calls.log, whose
+# argv lines the secret check greps)
+printf '%s\n' "$*" >> "$FAKE/opened"

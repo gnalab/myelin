@@ -1,0 +1,4 @@
+#!/bin/sh
+# pw-metadata for the tests: its arguments to $FAKE/calls.log (the sound
+# service sets the default sink's target through it); does nothing else
+echo "pw-metadata $*" >> "$FAKE/calls.log"

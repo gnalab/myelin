@@ -1,0 +1,146 @@
+# tests/lib/shell.sh: sourced after env.sh. Configs to run and the shells
+# that run them.
+#   launcher            $W/myelin: the package's launcher with the fakes first
+#   shellcopy <out>     the installed shell, offscreen (nix/boot-check/offscreen.py)
+#   pkgcopy <out>       a writable copy of the installed shell (share/myelin)
+#   lightcopy <out> [shell dir]  the settings check's light config (Settings,
+#                       the registry, the manifests: nix/settings-check/config.sh)
+#                       of the installed shell, or of a copy made before
+#   cfgcopy <out> <qml> [splice]  the gallery's offscreen config ($G) with
+#                       <qml> as shell.qml, or with "splice": <qml>'s block cut
+#                       into the gallery shell before its last brace
+#   testlib <cfg>       lib/Runner.qml into <cfg>/testlib (import qs.testlib)
+#   launch <cfg> <log> [VAR=value...]   starts a shell in home $H; QS_PID
+#   wait_ready          until the log says "Configuration Loaded" and `ipc show` answers
+#   ipc <args...>       `ipc -p <cfg> <args>` against the last launched shell
+#   settings <json>     writes the user's settings.json and reloads it over IPC
+#   stop                ends the last launched shell
+#   runqml <cfg> <log> <timeout s> [VAR=value...]   a Runner test to its DONE
+# Every copy gets the mutation $MUT (mut.py), where its files are.
+
+# The package's launcher with the fakes first on PATH: it prefixes the
+# package's own tools (packaging/myelin.in), which would shadow a fake of the
+# same name, so the copy puts $TPATH's fakes back in front just before exec
+launcher() {
+  if [ ! -x "$W/myelin" ]; then
+    sed -e "s|^exec |PATH=\"$FAKES/bin\${EXTRA_FAKES:+:\$EXTRA_FAKES}:\$PATH\"; export PATH\nexec |" "$P/bin/myelin" > "$W/myelin"
+    grep -q "^PATH=\"$FAKES/bin" "$W/myelin" || { echo "shell.sh: no exec line in $P/bin/myelin" >&2; exit 2; }
+    chmod +x "$W/myelin"
+  fi
+  QS=$W/myelin
+}
+
+# mutate <dir>: the mutation $MUT on a copy (a no-op without MUT); records
+# what it applied in $W/mut-applied
+mutate() {
+  [ -n "${MUT:-}" ] || return 0
+  "$PY" -B "$T/lib/mut.py" apply "$T/$SUITE/mutations.json" "$MUT" "$1" >> "$W/mut-applied" || exit 3
+}
+
+shellcopy() {
+  rm -rf "${1:?}"
+  "$PY" -B "$R/nix/boot-check/offscreen.py" "$P/share/myelin" "$1" || exit 2
+  mutate "$1"
+}
+
+# (a light config of another folder than the package's is made of a copy
+# the suite mutated already)
+lightcopy() {
+  rm -rf "${1:?}"
+  sh "$R/nix/settings-check/config.sh" "${2:-$P/share/myelin}" "$1" > /dev/null || exit 2
+  chmod -R u+w "$1"
+  [ -n "${2:-}" ] || mutate "$1"
+}
+
+# pkgcopy <out>: a plain copy of the installed shell (writable), mutated
+pkgcopy() {
+  rm -rf "${1:?}"
+  cp -r "$P/share/myelin" "$1"
+  chmod -R u+w "$1"
+  mutate "$1"
+}
+
+cfgcopy() {
+  : "${G:?cfgcopy needs G, the gallery's offscreen config (run.sh builds it for a suite that says so)}"
+  rm -rf "${1:?}"
+  cp -r "$G" "$1"
+  chmod -R u+w "$1"
+  if [ "${3:-}" = splice ]; then
+    "$PY" -B - "$1/shell.qml" "$2" <<'EOF' || exit 2
+import sys
+p, test = sys.argv[1:3]
+s = open(p).read()
+i = s.rstrip().rfind("}")
+open(p, "w").write(s[:i] + open(test).read() + "\n}\n")
+EOF
+  else
+    cp "$2" "$1/shell.qml"
+  fi
+  mutate "$1"
+}
+
+testlib() {
+  mkdir -p "$1/testlib"
+  cp "$T/lib/Runner.qml" "$1/testlib/Runner.qml"
+}
+
+launch() {
+  CFG=$1 LOG=$2
+  shift 2
+  launcher
+  inhome "$@" "$QS" -p "$CFG" > "$LOG" 2>&1 &
+  QS_PID=$!
+}
+
+ipc() {
+  inhome "$TO" 10 "$QS" ipc -p "$CFG" "$@" 2>&1
+}
+
+# Up to 60 s, every 0.1 s: the shell's config loaded and its IPC answering
+# (a shell that quit fails at once)
+wait_ready() {
+  i=0
+  until grep -q 'Configuration Loaded' "$LOG" && ipc show 2> /dev/null | grep -q '^target '; do
+    if ! kill -0 "$QS_PID" 2> /dev/null; then
+      if grep -q 'Configuration Loaded' "$LOG"; then
+        echo "FAIL $SUITE: the shell quit before it was ready (see $LOG)"
+      else
+        echo "FAIL $SUITE: LOAD the config did not load (see $LOG)"
+      fi
+      return 1
+    fi
+    i=$((i + 1))
+    [ "$i" -lt 600 ] || { echo "FAIL $SUITE: the shell was not ready after 60 s (see $LOG)"; return 1; }
+    sleep 0.1
+  done
+}
+
+settings() {
+  printf '%s\n' "$1" > "$H/config/myelin/settings.json"
+  ipc call settings reload > /dev/null
+}
+
+stop() {
+  kill "$QS_PID" 2> /dev/null
+  wait "$QS_PID" 2> /dev/null
+  return 0
+}
+
+# A Runner test (lib/Runner.qml) in <cfg>, run until its DONE line, its
+# timeout or its exit, whichever comes first; the shell is stopped then
+# (never left to Qt.quit). A missing DONE is reported by report.sh.
+runqml() {
+  cfg=$1 log=$2 secs=$3
+  shift 3
+  launch "$cfg" "$log" "$@"
+  i=0
+  while kill -0 "$QS_PID" 2> /dev/null; do
+    grep -q 'DONE [0-9]* [0-9]*$' "$log" 2> /dev/null && break
+    i=$((i + 1))
+    [ "$i" -lt $((secs * 10)) ] || { echo "TIMEOUT after ${secs} s" >> "$log"; break; }
+    sleep 0.1
+  done
+  stop
+}
+
+launcher

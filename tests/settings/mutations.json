@@ -1,0 +1,518 @@
+{
+ "overrides-order": [
+  [
+   "services/Settings.qml",
+   "below = mergeLayer(v, file, path, under, true, found);",
+   "below = mergeLayer(merge(v, overrides, \"\", []), file, path, under, true, found);"
+  ],
+  [
+   "services/Settings.qml",
+   "const layer = withoutFileOnly(overrides, warn);",
+   "const layer = {};"
+  ]
+ ],
+ "overrides-fileonly": [
+  [
+   "services/Settings.qml",
+   "for (const key of schema.fileOnly) {",
+   "for (const key of []) {"
+  ]
+ ],
+ "overrides-onfromover": [
+  [
+   "services/Settings.qml",
+   "if (!below.settings.overrides) {",
+   "if (!(overrides.settings?.overrides ?? below.settings.overrides)) {"
+  ]
+ ],
+ "overrides-noblock": [
+  [
+   "services/Settings.qml",
+   "        path: root.overridesPath\n        blockLoading: true",
+   "        path: root.overridesPath\n        blockLoading: false"
+  ]
+ ],
+ "overrides-shadow": [
+  [
+   "services/Settings.qml",
+   "(holdsIn(file, k) || systemOf(k) !== \"\")",
+   "holdsIn(file, k)"
+  ]
+ ],
+ "overrides-missing": [
+  [
+   "services/Settings.qml",
+   "        knownTexts = [];\n        if (Object.keys(overrides).length > 0) {",
+   "        knownTexts = [];\n        if (false) {"
+  ]
+ ],
+ "overrides-broken": [
+  [
+   "services/Settings.qml",
+   "            overridesProblem = problem;\n            return false;",
+   "            overridesProblem = problem;\n            overrides = {};\n            return false;"
+  ]
+ ],
+ "overrides-reload": [
+  [
+   "services/Settings.qml",
+   "            v.reload();\n        overridesView.reload();",
+   "            v.reload();"
+  ]
+ ],
+ "overrides-offwarn": [
+  [
+   "services/Settings.qml",
+   "if (warn && Object.keys(overrides).length > 0)",
+   "if (false)"
+  ]
+ ],
+ "overrides-sysof": [
+  [
+   "services/Settings.qml",
+   "for (let i = paths.length - 1; i >= 0; i--) {",
+   "for (let i = 0; i < 0; i++) {"
+  ]
+ ],
+ "overrides-noprune": [
+  [
+   "services/Settings.qml",
+   "commit(edited(overrides, key, same ? undefined : value));",
+   "commit(edited(overrides, key, value));"
+  ]
+ ],
+ "overrides-nodebounce": [
+  [
+   "services/Settings.qml",
+   "        applyOverrides(false);\n        saveTimer.restart();",
+   "        applyOverrides(false);\n        flush();"
+  ]
+ ],
+ "overrides-noownskip": [
+  [
+   "services/Settings.qml",
+   "if (saving || knownTexts.includes(text))",
+   "if (saving)"
+  ]
+ ],
+ "overrides-nosavingskip": [
+  [
+   "services/Settings.qml",
+   "if (saving || knownTexts.includes(text))",
+   "if (knownTexts.includes(text))"
+  ]
+ ],
+ "overrides-nobroken": [
+  [
+   "services/Settings.qml",
+   "            return `${key} is a list: edit it in the settings file`;\n        if (overridesBroken)",
+   "            return `${key} is a list: edit it in the settings file`;\n        if (false)"
+  ]
+ ],
+ "overrides-novet": [
+  [
+   "services/Settings.qml",
+   "return p === undefined ? \"\" : `${key} ${p.text}`;",
+   "return \"\";"
+  ]
+ ],
+ "overrides-noatomic": [
+  [
+   "services/Settings.qml",
+   "        onLoaded: root.takeOverrides(text())",
+   "        atomicWrites: false\n        onLoaded: root.takeOverrides(text())"
+  ]
+ ],
+ "overrides-noumask": [
+  [
+   "services/Settings.qml",
+   "'umask 077; mkdir -p \"$1\"'",
+   "'mkdir -p \"$1\"'"
+  ]
+ ],
+ "overrides-nowatch": [
+  [
+   "services/Settings.qml",
+   "            if (!root.watching) {",
+   "            if (false) {"
+  ]
+ ],
+ "overrides-nofolderwait": [
+  [
+   "services/Settings.qml",
+   "        if (!folderMade) {\n            mkdir.running = true;\n            return;\n        }",
+   "        if (!folderMade)\n            mkdir.running = true;"
+  ]
+ ],
+ "overrides-nofileonly": [
+  [
+   "services/Settings.qml",
+   "        if (schema.fileOnly.includes(key))\n            return `${key} is read from the settings files only`;",
+   ""
+  ]
+ ],
+ "overrides-textstring": [
+  [
+   "services/Settings.qml",
+   "        if (kind(defaultAt(key)) === \"string\" && kind(v) !== \"string\")\n            v = text;",
+   ""
+  ]
+ ],
+ "overrides-saveerror": [
+  [
+   "services/Settings.qml",
+   "            root.saveError = `${root.overridesPath}: ${FileViewError.toString(error)}`;",
+   ""
+  ]
+ ],
+ "stepper-round": [
+  [
+   "lib/Steps.qml",
+   "const v = Number((value + steps * step).toFixed(dot < 0 ? 0 : s.length - dot - 1));",
+   "const v = value + steps * step;"
+  ]
+ ],
+ "stepper-clamp": [
+  [
+   "lib/Steps.qml",
+   "        return Math.max(min, Math.min(max, v));\n    }\n\n    // `v` in whole",
+   "        return v;\n    }\n\n    // `v` in whole"
+  ]
+ ],
+ "stepper-norelease": [
+  [
+   "controls/Stepper.qml",
+   "            if (!held) {\n                repeat.stop();\n                return;\n            }",
+   "            if (!held)\n                return;"
+  ]
+ ],
+ "stepper-disable": [
+  [
+   "controls/Stepper.qml",
+   "enabled: steps < 0 ? !root.atMin : !root.atMax",
+   "enabled: true"
+  ]
+ ],
+ "stepper-keys": [
+  [
+   "controls/Stepper.qml",
+   "    Keys.onRightPressed: {\n        ring.keyUsed();\n        stepBy(1);\n    }",
+   ""
+  ]
+ ],
+ "stepper-ring": [
+  [
+   "controls/Stepper.qml",
+   "            ring.pointerUsed();\n            root.stepBy(steps);",
+   "            root.stepBy(steps);"
+  ]
+ ],
+ "overrides-undo": [
+  [
+   "services/Settings.qml",
+   "        if (text === overridesView.text())\n            return;\n",
+   ""
+  ]
+ ],
+ "issues-noissues": [
+  [
+   "services/Settings.qml",
+   "            if (p.unknown)\n                continue;\n            if (p.name === undefined)",
+   "            continue;\n            if (p.name === undefined)"
+  ]
+ ],
+ "issues-noclear": [
+  [
+   "services/Settings.qml",
+   "delete into[key];",
+   "{}"
+  ]
+ ],
+ "issues-nonames": [
+  [
+   "services/Settings.qml",
+   "into[p.key].names.push(p.name);",
+   "{}"
+  ]
+ ],
+ "issues-fileissues": [
+  [
+   "services/Settings.qml",
+   "const found = Object.assign({}, fileIssues);",
+   "const found = {};"
+  ]
+ ],
+ "entries-label": [
+  [
+   "services/Settings.qml",
+   "label: panel?.title || m.name.charAt(0).toUpperCase() + m.name.slice(1),",
+   "label: \"\","
+  ]
+ ],
+ "entries-step": [
+  [
+   "services/Settings.qml",
+   "step: k.step ?? 0,",
+   "step: 0,"
+  ]
+ ],
+ "entries-module": [
+  [
+   "services/Settings.qml",
+   "            module = m.name;\n",
+   ""
+  ]
+ ],
+ "overrides-denied": [
+  [
+   "services/Settings.qml",
+   "error === FileViewError.PermissionDenied ? \"can't be read: permission denied\" : ",
+   ""
+  ]
+ ],
+ "overrides-notobject": [
+  [
+   "services/Settings.qml",
+   "                problem = \"doesn't hold a settings object\";\n",
+   ""
+  ]
+ ],
+ "schema-among-off": [
+  [
+   "services/Settings.qml",
+   "if (typeof x !== \"string\" || set.includes(x))",
+   "if (true)"
+  ]
+ ],
+ "schema-dedupe-off": [
+  [
+   "services/Settings.qml",
+   "if (!out.dropped.includes(x))\n                        out.dropped.push(x);",
+   "out.dropped.push(x);"
+  ]
+ ],
+ "schema-field-off": [
+  [
+   "services/Settings.qml",
+   "const f = rule.field;",
+   "const f = undefined;"
+  ]
+ ],
+ "schema-soft-as-hard": [
+  [
+   "services/Settings.qml",
+   "return review(obj).filter(p => p.name === undefined)",
+   "return review(obj).filter(p => true)"
+  ]
+ ],
+ "schema-owner-off": [
+  [
+   "services/Settings.qml",
+   "else if (!roots.includes(root))",
+   "else if (false)"
+  ]
+ ],
+ "schema-claim-core-off": [
+  [
+   "services/Settings.qml",
+   "claim(p, coreWords.includes(p));",
+   "claim(p, false);"
+  ]
+ ],
+ "schema-claim-shared-off": [
+  [
+   "services/Settings.qml",
+   "else if (owner[root] !== undefined)",
+   "else if (false)"
+  ]
+ ],
+ "schema-enable-off": [
+  [
+   "services/Settings.qml",
+   "else if (!own || typeof own.value !== \"boolean\") {\n                const panel",
+   "else if (false) {\n                const panel"
+  ]
+ ],
+ "schema-default-vet-off": [
+  [
+   "services/Settings.qml",
+   "if (r.problem !== \"\" || r.dropped.length > 0) {\n                say(",
+   "if (false) {\n                say("
+  ]
+ ],
+ "schema-clash-off": [
+  [
+   "services/Settings.qml",
+   "else if (kind(o[words[i]]) !== \"object\") {",
+   "else if (false) {"
+  ]
+ ],
+ "schema-drop-text-off": [
+  [
+   "services/Settings.qml",
+   "p.name !== undefined ? `settings: ${dropText(p)} (in ${name})` : ",
+   ""
+  ]
+ ],
+ "schema-problems-warn-off": [
+  [
+   "services/Settings.qml",
+   "console.warn(`settings: ${p}`);",
+   "void (`settings: ${p}`);"
+  ]
+ ],
+ "keys-default-changed": [
+  [
+   "registry/CoreSettings.qml",
+   "key: \"island.closeDelay\"\n            value: 3000",
+   "key: \"island.closeDelay\"\n            value: 3001"
+  ]
+ ],
+ "keys-default-changed-list": [
+  [
+   "registry/BarParts.qml",
+   "name: \"battery\"\n            zone: \"right\"\n            order: 30",
+   "name: \"battery\"\n            zone: \"right\"\n            order: 5"
+  ]
+ ],
+ "keys-rule-dropped": [
+  [
+   "registry/CoreSettings.qml",
+   "value: 0.97\n            step: 0.01\n            min: 0.8\n",
+   "value: 0.97\n            step: 0.01\n"
+  ]
+ ],
+ "keys-oneof-changed": [
+  [
+   "registry/CoreSettings.qml",
+   "oneOf: [\"hairline\", \"groove\", \"auto\"]",
+   "oneOf: [\"hairline\", \"groove\", \"auto\", \"line\"]"
+  ]
+ ],
+ "keys-pattern-changed": [
+  [
+   "modules/notifications/Module.qml",
+   "pattern: /^(([01][0-9]|2[0-3]):[0-5][0-9])?$/",
+   "pattern: /^(([01][0-9]|2[0-4]):[0-5][0-9])?$/"
+  ]
+ ],
+ "keys-integer-dropped": [
+  [
+   "registry/CoreSettings.qml",
+   "key: \"peek.collapse\"\n            value: 3\n            min: 0\n            integer: true",
+   "key: \"peek.collapse\"\n            value: 3\n            min: 0"
+  ]
+ ],
+ "keys-order-swapped": [
+  [
+   "registry/CoreSettings.qml",
+   "        Key {\n            key: \"island.shadow\"",
+   "        Key {\n            key: \"island.shadowX\""
+  ]
+ ],
+ "keys-palette-colour-off": [
+  [
+   "registry/CoreSettings.qml",
+   "value: \"#1c1e27\"\n            color: true",
+   "value: \"#1c1e27\""
+  ]
+ ],
+ "keys-field-dropped": [
+  [
+   "registry/CoreSettings.qml",
+   "field: \"items\"",
+   "hint: \"items\""
+  ]
+ ],
+ "schema-nonempty-dropped": [
+  [
+   "services/Settings.qml",
+   "if (out.problem === \"\" && rule.nonEmpty && items.length === 0)",
+   "if (false)"
+  ]
+ ],
+ "keys-each-dropped": [
+  [
+   "modules/notifications/Module.qml",
+   "if (r.app === undefined && r.summary === undefined)",
+   "if (false)"
+  ]
+ ],
+ "keys-whole-dropped": [
+  [
+   "registry/CoreSettings.qml",
+   "return `lists ${id} twice`;",
+   "return \"\";"
+  ]
+ ],
+ "schema-core-bar-claim-off": [
+  [
+   "services/Settings.qml",
+   "claim(\"bar.\" + part.name, coreBar.includes(part.name) || coreBarParts.includes(part.name));",
+   "claim(\"bar.\" + part.name, false);"
+  ]
+ ],
+ "schema-rule-among-off": [
+  [
+   "services/Settings.qml",
+   "\"element\", \"hint\", \"among\", \"field\"]",
+   "\"element\", \"hint\", \"field\"]"
+  ]
+ ],
+ "schema-rule-field-off": [
+  [
+   "services/Settings.qml",
+   "\"element\", \"hint\", \"among\", \"field\"]",
+   "\"element\", \"hint\", \"among\"]"
+  ]
+ ],
+ "schema-rule-oneof-off": [
+  [
+   "services/Settings.qml",
+   "rule.oneOf = Array.from(k.oneOf);",
+   "void 0;"
+  ]
+ ],
+ "schema-module-rules-off": [
+  [
+   "services/Settings.qml",
+   "rules[k.key] = rule;",
+   "void 0;"
+  ]
+ ],
+ "schema-among-string-off": [
+  [
+   "services/Settings.qml",
+   "rule.among && !rule.field ? \"string\" : ",
+   ""
+  ]
+ ],
+ "schema-holds-refused": [
+  [
+   "services/Settings.qml",
+   "return x !== undefined && !review(",
+   "return x !== undefined && true || !review("
+  ]
+ ],
+ "schema-holds-missing": [
+  [
+   "services/Settings.qml",
+   "return x !== undefined && !review(",
+   "return !review("
+  ]
+ ],
+ "schema-holds-names-count": [
+  [
+   "services/Settings.qml",
+   "some(p => p.key === key && p.text !== undefined)",
+   "some(p => p.key === key)"
+  ]
+ ],
+ "schema-dock-sections-groups": [
+  [
+   "services/Settings.qml",
+   "dock.sections.length > 0 ? dock.sections : Views.sections",
+   "Views.sections"
+  ]
+ ]
+}

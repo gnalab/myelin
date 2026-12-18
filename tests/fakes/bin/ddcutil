@@ -1,0 +1,18 @@
+#!/bin/sh
+# Fake ddcutil for the tests: one monitor on bus 5 (DP-1, "LG HDR 4K")
+# while $FAKE_DDC_DIR/present exists; getvcp reads cur, setvcp takes 0.6 s
+# and writes cur. Every call is logged to $FAKE_DDC_DIR/calls.
+D=$FAKE_DDC_DIR
+echo "$*" >> "$D/calls"
+case " $* " in
+  *" detect "*)
+    [ -e "$D/present" ] && printf 'Display 1\n   I2C bus:  /dev/i2c-5\n   DRM connector:           card0-DP-1\n   Monitor:                 GSM:LG HDR 4K:123\n'
+    exit 0 ;;
+  *" getvcp "*)
+    echo "VCP 10 C $(cat "$D/cur") 100" ;;
+  *" setvcp "*)
+    for v; do :; done
+    sleep 0.6
+    echo "$v" > "$D/cur" ;;
+esac
+exit 0

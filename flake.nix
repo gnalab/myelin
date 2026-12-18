@@ -139,6 +139,25 @@
             "python3 nix/settings-check/docs.py --quickshell ${
               pkgs.lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.default
             }";
+        # `nix run .#tests -- [options] [suite...]` in the repo: tests/run.sh
+        # with the tools the suites need (the package itself it builds from
+        # the repo's files, untracked ones too)
+        tests = pkgs.writeShellApplication {
+          name = "myelin-tests";
+          runtimeInputs = [
+            pkgs.python3
+            pkgs.dbus
+            pkgs.nss_wrapper
+            pkgs.inotify-tools
+          ];
+          text = ''
+            if [ ! -e flake.nix ] || [ ! -e tests/run.sh ]; then
+              echo "Run this in the myelin repo." >&2
+              exit 1
+            fi
+            DBUS=${pkgs.dbus} NSSW=${pkgs.nss_wrapper} exec sh tests/run.sh "$@"
+          '';
+        };
       });
 
       devShells = forAllSystems (pkgs: {
@@ -749,6 +768,29 @@
             "launcher.terminal should look like a command, its quotes closed (e.g. foot -e), not \"foot -e 'sh\""
           ];
         };
+        # The settings suite (tests/settings, as `sh tests/run.sh settings`
+        # runs it) in the build sandbox, over the package: the settings
+        # engine (layers, overrides.json, issues, entries), its IPC, the
+        # Stepper, every case against tests/settings/golden.txt, the module
+        # key rules, the key reference's generator
+        tests-settings =
+          let
+            src = pkgs.lib.fileset.toSource {
+              root = ./.;
+              fileset = pkgs.lib.fileset.unions [
+                ./tests
+                ./nix/settings-check
+                ./nix/modules
+                ./nix/boot-check
+                ./packaging/deps.json
+                ./README.md
+              ];
+            };
+          in
+          pkgs.runCommand "myelin-tests-settings" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+            P=${myelinOf pkgs} W=$TMPDIR/tests sh ${src}/tests/run.sh settings
+            touch $out
+          '';
       });
 
       # programs.myelin.enable: the package plus a systemd user service;
