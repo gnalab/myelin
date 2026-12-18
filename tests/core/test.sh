@@ -4,8 +4,9 @@
 #            copy of the installed shell with tools.qml as shell.qml, its
 #            PATH coreutils, sh, the package's tools minus cava and systemd,
 #            and a fake nmcli; then the whole shell with the package's tools
-#            minus cava: exactly one "tools:" warning, naming cava and the
-#            synth; and with all of them: no warning for any
+#            (packaging/deps.json's, the fake dconf first) minus cava: of
+#            them only cava warned about, naming the synth; and with all of
+#            them: no warning for any
 #   lib      lib/ (Format, Markup, Log) against the outputs of the functions
 #            it took over (lib.qml over cases.js and expected.js), and
 #            Log.warnOnce's lines: each tag and key's first, once, in order
@@ -26,6 +27,25 @@ TOOLS=$(sed -n "s/^prefix PATH '\([^']*\)'\$/\1/p" "$P/bin/myelin")
 [ -n "$TOOLS" ] || { fail "core: the launcher's tools" "no prefix PATH line in $P/bin/myelin"; summary; exit 1; }
 NOCAVA=$(echo "$TOOLS" | tr ':' '\n' | grep -v -- '-cava-' | tr '\n' ':')
 BASE=$(dirname "$(command -v sh)"):$(dirname "$(command -v cat)")
+# The entries of packaging/deps.json whose commands come with the package and
+# are checked at start (kind tool, source package, check not false): the
+# names the start-up check's warnings end with ("(optional, <id>)")
+PKGTOOLS=$("$PY" -B -c '
+import json, sys
+deps = json.load(open(sys.argv[1]))["deps"]
+print(" ".join(d["id"] for d in deps if d.get("kind") == "tool" and d.get("source") == "package" and d.get("check") is not False))
+' "$R/packaging/deps.json")
+# The fake dconf before the package's: GnomeTheme runs `dconf watch`, which
+# would wait on the user's D-Bus (fakes/bin/fake: reads answer nothing, the
+# watch waits)
+mkdir -p "$W/dconf" "$W/dconf-plans"
+ln -sf "$FAKEBIN/dconf" "$W/dconf/dconf"
+echo 'exec sleep 600' > "$W/dconf-plans/dconf-watch.plan"
+TOOLS=$W/dconf:$TOOLS
+NOCAVA=$W/dconf:$NOCAVA
+[ -n "$PKGTOOLS" ] || fail "core: the package's tools" "none in packaging/deps.json"
+# warned <log>: the entries the start-up check warned about, one per line
+warned() { sed -n 's/.*tools: .* not found on PATH ([a-z]*, \([^)]*\)).*/\1/p' "$1" | sort; }
 
 tools() {
   CFG=$W/cfg-tools
@@ -45,7 +65,7 @@ EOF
   printf '#!/bin/sh\nexit 0\n' > "$W/nmcli/nmcli"
   chmod +x "$W/nmcli/nmcli"
   newhome "$W/h-tools"
-  runqml "$CFG" "$OUT/tools.log" 30 TEST_PATH="$NOCAVA$BASE:$W/nmcli"
+  runqml "$CFG" "$OUT/tools.log" 30 TEST_PATH="$NOCAVA$BASE:$W/nmcli" FAKEDIR="$W/dconf-plans"
   qmllog tools "$OUT/tools.log"
 }
 
@@ -55,7 +75,7 @@ whole() {
   CFG=$W/cfg-$1
   shellcopy "$CFG"
   newhome "$W/h-$1"
-  launch "$CFG" "$OUT/$1.log" TEST_PATH="$2"
+  launch "$CFG" "$OUT/$1.log" TEST_PATH="$2" FAKEDIR="$W/dconf-plans"
   wait_ready >> "$OUT/result.txt" || { stop; return 1; }
   # The look-up runs once at start (a Process per tool): its warnings come
   # within a moment
@@ -66,17 +86,16 @@ whole() {
 
 nocava() {
   whole nocava "$NOCAVA$BASE" || return
-  n=$(grep 'tools:' "$LOG" | grep -c cava)
-  s=$(grep 'tools:' "$LOG" | grep cava | grep -c synth)
-  expect "tools: without cava, one warning names it" "$n" 1
-  expect "tools: without cava, the warning names the synth" "$s" 1
+  expect "tools: without cava, of the package's tools only cava is warned about" \
+    "$(warned "$LOG" | grep -xF "$(echo "$PKGTOOLS" | tr ' ' '\n')" | tr '\n' ' ')" "cava "
+  expect "tools: without cava, the warning names the synth" "$(grep 'tools: cava not found' "$LOG" | grep -c synth)" 1
   (ALLOW='tools: ' && problems nocava "$LOG")
 }
 
 full() {
   whole full "$TOOLS:$BASE" || return
-  expect "tools: with the package's tools, no warning for one of them" \
-    "$(grep 'tools:' "$LOG" | grep -cE 'cava|qalc|cliphist|wl-copy|wl-paste|wtype|timeout|env|sleep|grep|ddcutil|dconf')" 0
+  expect "tools: with the package's tools, no warning for one of them ($PKGTOOLS)" \
+    "$(warned "$LOG" | grep -xF "$(echo "$PKGTOOLS" | tr ' ' '\n')" | tr '\n' ' ')" ""
   (ALLOW='tools: ' && problems full "$LOG")
 }
 

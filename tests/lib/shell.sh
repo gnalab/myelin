@@ -16,7 +16,7 @@
 #   poll <secs> <command...>  until the command succeeds (every 0.1 s)
 #   ipc <args...>       `ipc -p <cfg> <args>` against the last launched shell
 #   settings <json>     writes the user's settings.json and reloads it over IPC
-#   stop                ends the last launched shell (and waits for it)
+#   stop                ends the last launched shell and its processes (and waits)
 #   runqml <cfg> <log> <timeout s> [VAR=value...]   a Runner test to its DONE
 #                       (or to a line matching $DONE_RE)
 # Every copy gets the mutation $MUT (mut.py), where its files are.
@@ -101,6 +101,7 @@ launch() {
   QS_PID=$!
 }
 
+
 ipc() {
   (inhome "$TO" 10 "$QS" ipc -p "$CFG" "$@") 2>&1
 }
@@ -143,10 +144,24 @@ settings() {
   ipc call settings reload > /dev/null
 }
 
+# stop: ends the last launched shell and what it started (a killed shell
+# leaves its processes running, the tools it watches included)
 stop() {
+  kill -STOP "$QS_PID" 2> /dev/null
+  below=$(below "$QS_PID")
   kill "$QS_PID" 2> /dev/null
+  kill -CONT "$QS_PID" 2> /dev/null
   wait "$QS_PID" 2> /dev/null
+  # shellcheck disable=SC2086
+  [ -z "$below" ] || kill $below 2> /dev/null
   return 0
+}
+
+# below <pid>: the pids of the processes under <pid>, at any depth
+below() {
+  sed -n 's/^\([0-9]*\) (.*) [A-Za-z] \([0-9]*\) .*/\2 \1/p' /proc/[0-9]*/stat 2> /dev/null |
+    awk -v top="$1" '{ kids[$1] = kids[$1] " " $2 }
+      END { n = split(kids[top], q, " "); for (i = 1; i <= n; i++) { print q[i]; m = split(kids[q[i]], r, " "); for (j = 1; j <= m; j++) q[++n] = r[j] } }'
 }
 
 # A Runner test (lib/Runner.qml) in <cfg>, run until its DONE line, its

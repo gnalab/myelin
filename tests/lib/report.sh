@@ -9,6 +9,7 @@
 #     (a suite's allow-list: an extended regex, e.g. the warnings it provokes).
 # (the boot check's list: nix/boot-check/shellenv.sh)
 . "$R/nix/boot-check/shellenv.sh"
+. "$T/lib/strays.sh"
 FAILS=$SHELL_FAILS
 ALLOW=${ALLOW:-}
 
@@ -78,14 +79,10 @@ EOF
   BGJOBS=
 }
 
-# leftovers: a FAIL for every process still running with the work folder in
-# its arguments (a shell a test didn't stop), which it then ends
+# leftovers: a FAIL for every process of this suite still running (strays.sh),
+# which it then ends
 leftovers() {
-  command -v pgrep > /dev/null || { fail "$SUITE: leftovers" "no pgrep on PATH"; return; }
-  for pid in $(pgrep -f "$W/"); do
-    fail "$SUITE: left running" "$(tr '\0' ' ' < "/proc/$pid/cmdline" 2> /dev/null | cut -c 1-200)"
-    kill "$pid" 2> /dev/null
-  done
+  endstrays "$W" | while IFS= read -r line; do fail "$SUITE: left running" "$line"; done
 }
 
 # summary: the counts, the FAIL lines; non-zero on any FAIL or no assert

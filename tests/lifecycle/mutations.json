@@ -55,18 +55,6 @@
    "        return true;\n"
   ]
  ],
- "shell-first": [
-  [
-   "shell.qml",
-   "\n    // Each module's runtime Scope (its Main.qml), while the module is on\n    // (generated/Mains.qml). New children go after it: a hot reload matches\n    // children by position (LockScreen stays first).\n    Mains {}\n",
-   "\n"
-  ],
-  [
-   "shell.qml",
-   "ShellRoot {\n    id: root\n",
-   "ShellRoot {\n    id: root\n\n    Mains {}\n"
-  ]
- ],
  "shell-none": [
   [
    "shell.qml",

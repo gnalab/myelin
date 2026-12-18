@@ -2041,11 +2041,14 @@ T=$(cd "$(dirname "$0")/.." && pwd)
 
 and ends with `summary`. A `# needs: gallery` line in it has `run.sh` build the gallery's offscreen
 config too (`G`); a `# needs: alone` line runs it after the other suites, on its own (its timings
-hold only then), and its mutations 3 at once beside an unmutated control run. Suite-only fakes go in `tests/<name>/fakes/`. Work run at once goes through
+hold only then), and its mutations two at a time, each pair beside an unmutated control run (a pair
+whose control fails counts as suspect, not caught). Suite-only fakes go in `tests/<name>/fakes/`. Work run at once goes through
 `job <name> <command>` (or `( BGJOBS=; ... ) & track <name>` for a block): `summary` waits for each and
 fails one that exited non-zero, since its asserts are lost. A shell started by hand runs as
-`(inhome ... ) &`, so `$!` is the shell itself. Nothing may outlive the run: a process with the work
-folder in its arguments at `summary` (or at the end of `run.sh`) is a failure.
+`(inhome ... ) &`, so `$!` is the shell itself; `stop` ends it and every process under it (a
+killed shell leaves its tools running). Nothing may outlive the run: a process with the work folder
+in its arguments, or with its `H` or `HOME` in it (what a shell started, whatever it execs), at
+`summary` (or at the end of `run.sh`) is a failure (`tests/lib/strays.sh`).
 
 The result protocol: every assert is one line in `$OUT/result.txt`, `PASS <name>` or
 `FAIL <name> :: <detail>`; the last line says `<suite>: <n> pass, <n> fail`; the exit status is
@@ -2062,7 +2065,7 @@ the suite's `ALLOW` pattern. The fail list is shared with the boot checks
 The suites: `settings` (the settings engine, keys, docs and their generator), `selftest` (the
 lib itself, and a PAM login and a private D-Bus in the sandbox), `core` (the start-up tool check,
 `lib/`), `lifecycle` (modules on, off and switched at run time: what exists, what is created,
-the generated `Mains.qml`), `services` (`lib/`'s Job and Supervised, cava and dconf over the fakes,
+the IPC targets each answers with), `services` (`lib/`'s Job and Supervised, cava and dconf over the fakes,
 against `expected/` event logs within 250 ms).
 
 `tests/<name>/mutations.json` lists the suite's mutations: `{ "<name>": [[file, old, new, count?], ...] }`,

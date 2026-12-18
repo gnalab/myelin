@@ -151,6 +151,9 @@
             pkgs.git
             pkgs.findutils
             pkgs.coreutils
+            pkgs.gnugrep
+            pkgs.gnused
+            pkgs.gawk
             pkgs.procps
           ];
           text = ''

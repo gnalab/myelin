@@ -13,8 +13,9 @@
 #            the name and a notification peeks; off at run time the peek
 #            ends, the server goes; the dnd IPC and notifications.dnd.duration
 #   none, on, off, flip, dup   the probe modules (probe/, probe_noen/):
-#            generated/Mains.qml as mains.py writes it, ShellRoot's children
-#            (children.py), the targets (targets.py); on: the probe's
+#            the targets (targets.py: every module on by default answers
+#            with its Main.qml's, so each Main is in generated/Mains.qml and
+#            created); on: the probe's
 #            Main.qml created once with its window, gone when off, back when
 #            on, a hot reload of it answers anew, its view listed and opened;
 #            off: never created; flip: off and on in one turn; dup: a target
@@ -263,13 +264,6 @@ probes() {
   esac
   CORE=$("$PY" -B "$S/targets.py" "$CFG" probe probe_noen)
   PROBED=$(echo "$CORE probe" | tr ' ' '\n' | grep . | sort | tr '\n' ' ')
-  if [ "$v" != dup ]; then
-    "$PY" -B "$S/mains.py" "$CFG" > "$W/mains-$v.qml"
-    check "generated/Mains.qml as expected" "$(diff "$W/mains-$v.qml" "$CFG/generated/Mains.qml" | head -n 5 | tr '\n' '|')" ""
-  fi
-  kids=$("$PY" -B "$S/children.py" "$CFG/shell.qml")
-  rc=$?
-  check "ShellRoot: LockScreen first, Mains among the children [$kids]" "$rc" 0
   launch "$CFG" "$OUT/$v.log"
   wait_ready >> "$OUT/result.txt" || { stop; return; }
   targets() { ipc show | sed -n 's/^target \([^ ]*\).*/\1/p' | sort | tr '\n' ' '; }

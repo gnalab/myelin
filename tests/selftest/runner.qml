@@ -1,6 +1,7 @@
 // The Runner (lib/Runner.qml) itself: asserts, waitFor, hold, find, run, and
 // DONE. MODE=hang: a step that waits past the shell's timeout (runqml must
-// stop it and report no DONE).
+// stop it and report no DONE), and a tool started that runs on (stop must
+// end it too).
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -28,6 +29,11 @@ ShellRoot {
         running: true
         repeat: true
         onTriggered: root.ticks++
+    }
+
+    Process {
+        running: root.mode === "hang"
+        command: ["sleep", "600"]
     }
 
     IpcHandler {

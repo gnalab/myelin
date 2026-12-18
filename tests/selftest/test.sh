@@ -1,7 +1,10 @@
 #!/bin/sh
 # The test lib itself (tests/lib): what every suite relies on.
-#   stop     a launched shell's pid is quickshell's own; after stop it is gone
-#            and nothing runs with the config in its arguments
+#   stop     a launched shell's pid is quickshell's own; after stop it is gone,
+#            and so is the tool it started, and nothing runs with the config
+#            in its arguments
+#   strays   a process that left the run (its parent gone, nothing of the
+#            work folder in its arguments) is found by its H and ended
 #   runner   lib/Runner.qml's asserts, waitFor, hold, find, run and DONE
 #            (runner.qml); a test that never ends is stopped at runqml's
 #            timeout and reported as no DONE
@@ -58,6 +61,7 @@ stopcheck() {
   launch "$CFG" "$OUT/stop.log" MODE=hang
   wait_ready >> "$OUT/result.txt" || { stop; return; }
   expect "stop: ipc answers" "$(ipc call probe ping)" pong
+  expect "stop: the shell started its tool" "$(for p in $(below "$QS_PID"); do tr '\0' ' ' < "/proc/$p/cmdline"; done | sed 's|^/[^ ]*/||')" "sleep 600 "
   args=$(tr '\0' ' ' < "/proc/$QS_PID/cmdline")
   case $args in
   *"-p $CFG"*) pass "stop: QS_PID runs the config" ;;
@@ -66,6 +70,20 @@ stopcheck() {
   stop
   if kill -0 "$QS_PID" 2> /dev/null; then fail "stop: the pid is gone" "pid $QS_PID still runs"; else pass "stop: the pid is gone"; fi
   expect "stop: nothing runs the config" "$(pgrep -f -- "-p $CFG" | tr '\n' ' ')" ""
+  expect "stop: nothing runs from its home (its tool ended too)" "$(strays "$H")" ""
+}
+
+hasstrays() { [ -n "$(strays "$1")" ]; }
+gone() { ! kill -0 "$1" 2> /dev/null; }
+straycheck() {
+  # Started and left: its parent (the subshell) ends at once
+  (env H="$W/stray/h" HOME="$W/stray/h/home" sleep 600 > /dev/null 2>&1 &)
+  poll 5 hasstrays "$W/stray"
+  p=$(strays "$W/stray")
+  expect "strays: found by its H" "$(tr '\0' ' ' < "/proc/$p/cmdline" 2> /dev/null)" "sleep 600 "
+  expect "strays: endstrays names it" "$(endstrays "$W/stray")" "sleep 600 "
+  poll 5 gone "$p"
+  expect "strays: ended" "$(strays "$W/stray")" ""
 }
 
 runner() {
@@ -154,5 +172,5 @@ buscheck() {
   qmllog bus "$OUT/bus.log"
 }
 
-for ph in stopcheck runner jobcheck secrets fakes pamcheck buscheck; do job "$ph" "$ph"; done
+for ph in stopcheck straycheck runner jobcheck secrets fakes pamcheck buscheck; do job "$ph" "$ph"; done
 summary
