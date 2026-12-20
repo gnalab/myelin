@@ -4,7 +4,7 @@
 Source: myelin
 Section: x11
 Priority: optional
-Maintainer: KannyeEast <maintainer@example.invalid>
+Maintainer: gnalab <maintainer@example.invalid>
 Build-Depends:
  debhelper-compat (= 13),
  xz-utils,
@@ -18,7 +18,7 @@ Build-Depends:
  libwayland-dev,
  libxkbcommon-dev
 Standards-Version: 4.7.2
-Homepage: https://github.com/KannyeEast/myelin
+Homepage: https://github.com/gnalab/myelin
 Rules-Requires-Root: no
 
 Package: myelin

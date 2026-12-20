@@ -8,12 +8,12 @@
     "name": "myelin",
     "summary": "Dynamic-Island-style desktop shell for niri and Hyprland",
     "description": "A desktop shell built with Quickshell: one island at the top of the screen that is the bar, the notifications, the launcher, the clipboard history, the panels for sound, network, Bluetooth, display and power, and the lock screen.",
-    "homepage": "https://github.com/KannyeEast/myelin",
+    "homepage": "https://github.com/gnalab/myelin",
     "tarball": "{homepage}/archive/v{version}.tar.gz",
     "vcs": "{homepage}.git",
     "license": "GPL-3.0-only AND ISC AND MIT AND OFL-1.1",
-    "copyright": "2026 KannyeEast",
-    "maintainer": "KannyeEast <maintainer@example.invalid>"
+    "copyright": "2026 gnalab",
+    "maintainer": "gnalab <maintainer@example.invalid>"
   },
   "deps": [
     {
