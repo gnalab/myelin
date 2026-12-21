@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Services.Notifications
 import Quickshell.Services.Pam
 
 import Myelin.Keyboard
@@ -21,8 +22,15 @@ import Myelin.Logind
 // real state back (`active`: the shell holds the session lock; `secure`: the
 // compositor covered every output). When the real lock ends while the wish
 // is still on (the compositor ended it, another locker holds the session, a
-// lock surface failed), the wish follows reality and one retry runs a second
-// later. Uses the plugin's Logind (Myelin.Logind) and Keyboard
+// lock surface failed), the wish follows reality, a check that runs ends,
+// and the lock is taken again a second later, then every 5 s for as long as
+// it fails: it never gives up. The first loss of such a streak is logged;
+// the second is logged too and posts a critical notification, "Couldn't lock
+// the screen" (Bus.notify: none without the notifications module); later
+// ones say nothing. The streak ends when a lock is secure, or with unlock()
+// (logind's Unlock, if lock.logindUnlock lets it), which stops the retries.
+// A retry only ever takes the lock: it never unlocks and never skips the
+// password. Uses the plugin's Logind (Myelin.Logind) and Keyboard
 // (Myelin.Keyboard, Caps Lock); nothing else does.
 //
 // The password lives only in `buffer` (shared by every monitor's surface,
@@ -83,8 +91,9 @@ Singleton {
     property bool answered: false
     // PAM accepted (or logind asked) before the lock was secure
     property bool unlockPending: false
-    // The one retry after a lost lock is used up
-    property bool retried: false
+    // The lock was lost this many times in a row (0: not lost, or the
+    // streak ended: secure, or unlock())
+    property int losses: 0
     // Sleep waits for the lock: release the delay once it is secure
     property bool releaseOnSecure: false
     // PAM services that were missing, warned about once each
@@ -97,7 +106,6 @@ Singleton {
 
     // Locks the session; nothing when it is locked already
     function lock(): void {
-        retried = false;
         acquire();
     }
 
@@ -125,17 +133,29 @@ Singleton {
             lost("could not take the session lock");
     }
 
-    // The real lock is gone (or never came) while it was wanted
+    // The real lock is gone (or never came) while it was wanted: taken
+    // again by the retry (a second, then every 5 s), never given up
     function lost(why: string): void {
-        console.warn("lock:", why);
         cancelUnlock();
+        // A check that runs belongs to the lock that is gone: its success
+        // would end the retries (unlock())
+        if (pam.active)
+            resetInput();
         wanted = false;
-        if (!retried) {
-            retried = true;
-            retry.restart();
-        } else {
-            console.warn("lock: gave up; the session is not locked");
+        losses++;
+        if (losses === 1) {
+            console.warn(`lock: ${why}; trying again in a second`);
+        } else if (losses === 2) {
+            console.warn(`lock: ${why} again; the session is not locked, trying every ${retry.later / 1000} s until it is`);
+            Bus.notify({
+                appName: "Lock",
+                icon: "system-lock-screen",
+                summary: "Couldn't lock the screen",
+                body: `The session is not locked. Trying again every ${retry.later / 1000} s.`,
+                urgency: NotificationUrgency.Critical
+            });
         }
+        retry.restart();
     }
 
     // A hot reload found the session locked by the previous generation
@@ -153,10 +173,14 @@ Singleton {
         secure = isActive && isSecure;
     }
 
-    // Only for PAM's success and logind's Unlock: never on a failure
+    // Only for PAM's success and logind's Unlock: never on a failure. While
+    // the lock is lost (not active) it unlocks nothing; it ends the retries
     function unlock(): void {
-        if (!active)
+        if (!active) {
+            retry.stop();
+            losses = 0;
             return;
+        }
         if (!secure) {
             unlockPending = true;
             return;
@@ -183,7 +207,9 @@ Singleton {
     onSecureChanged: {
         if (!secure)
             return;
-        retried = false;
+        // Locked: a streak of losses ends
+        retry.stop();
+        losses = 0;
         logind.setLockedHint(true);
         if (releaseOnSecure) {
             releaseOnSecure = false;
@@ -459,10 +485,14 @@ Singleton {
         }
     }
 
+    // Takes a lost lock again: a second after the first loss, `later` ms
+    // after each further one
     Timer {
         id: retry
 
-        interval: 1000
+        readonly property int later: 5000
+
+        interval: root.losses > 1 ? later : 1000
         onTriggered: {
             if (!root.active)
                 root.acquire();

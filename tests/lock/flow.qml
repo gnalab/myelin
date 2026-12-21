@@ -4,7 +4,7 @@
 // leave (accepted: the curtains come up under the lock, the unlock waits for
 // the fill, the curtains go after their fade), a lock() during the fill,
 // the unlock that waits for secure, the lock the compositor ends (the wish
-// follows, one retry locks again).
+// follows, the retry locks again).
 import QtQuick
 import Quickshell
 
@@ -142,7 +142,7 @@ ShellRoot {
                 t.ok("secure: the pending unlock went", !Lock.active && !Lock.wanted, root.st());
                 return t.waitFor(() => !lockScreen.leaving, 5000, "the curtains' end");
             },
-            // The compositor ends the lock: the wish follows, one retry
+            // The compositor ends the lock: the wish follows, the retry
             // a second later locks again
             () => {
                 FakeCtl.secureDelay = 0;

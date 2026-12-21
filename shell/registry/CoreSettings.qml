@@ -616,7 +616,7 @@ Singleton {
             key: "lock.logindUnlock"
             value: true
             label: "Unlock from logind"
-            doc: "logind's Unlock (`loginctl unlock-session(s)`) unlocks."
+            doc: "logind's Unlock (`loginctl unlock-session(s)`) unlocks, and ends the tries to take a lost lock again."
         },
         Key {
             key: "lock.checkTimeout"

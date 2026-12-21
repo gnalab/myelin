@@ -1121,7 +1121,9 @@ height, tab position and rise); the lip is clamped to the header, so the outline
   confirmed it) back. Quickshell 0.3.2 signals the end of a lock only through secureStateChanged, while the
   lock object still exists, so that report is read a moment later; an acquire failure sends nothing, so the
   report also runs right after every change of the wish. When the real lock ends while wanted (compositor
-  `finished`, another locker, a surface that failed), the wish follows and one retry runs after a second.
+  `finished`, another locker, a surface that failed), the wish follows, a running check ends, and the lock is
+  taken again after a second, then every 5 s, never given up (owner, 2026-12-21); the second loss in a row
+  posts "Couldn't lock the screen" (Bus.notify), a secure lock or an unlock() ends the streak.
   Unlock only on PAM success or logind's Unlock (`lock.logindUnlock`), and only once secure (smithay kills a
   client that unlocks before; a success before that waits). Nothing unlocks on an error. No IPC unlock.
 - Hot reload: the new WlSessionLock keeps the old lock only if its own `locked` is true when it reloads, and

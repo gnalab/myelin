@@ -1,8 +1,10 @@
 // The Lock service (services/Lock.qml) on its own: the real singleton, a
 // stand-in for LockScreen that reports the wish back as the real lock
 // (report(wanted, secureNow): `secureNow` false is a compositor that hasn't
-// covered every output yet), PAM through the test services of $PAMDIR
-// (fakes/pam.sh). Its rest timer runs 400 ms in this copy (test.sh), the
+// covered every output yet; `refuse` a compositor that refuses the lock),
+// PAM through the test services of $PAMDIR (fakes/pam.sh), a notifications
+// provider that keeps what Lock posts. Its rest timer runs 400 ms in this
+// copy (test.sh), the retry after a second loss 500 ms (not 5 s), the
 // check's give-up (lock.checkTimeout) 1 s where a step sets it. Never prints
 // the buffer or the password; ARGV gets every process's arguments and
 // environment while a check runs (test.sh looks for the password in it).
@@ -25,11 +27,26 @@ ShellRoot {
     // Run (once, a moment later) when the state turns "success"
     property var onSuccess: null
     property real at: 0
+    // Locks the compositor refuses before it takes one (-1: every one)
+    property int refuse: 0
+    // When the wish turned on (each a try to take the lock)
+    property var tries: []
+    // The summaries of what Lock posted (Bus.notify)
+    property var posts: []
 
     Connections {
         target: Lock
 
         function onWantedChanged(): void {
+            if (Lock.wanted)
+                root.tries = root.tries.concat([Date.now()]);
+            if (Lock.wanted && root.refuse !== 0) {
+                if (root.refuse > 0)
+                    root.refuse--;
+                // Refused: the lock never comes
+                Lock.report(false, false);
+                return;
+            }
             Lock.report(Lock.wanted, root.secureNow);
         }
         function onActiveChanged(): void {
@@ -80,6 +97,27 @@ ShellRoot {
     }
     function locked(): bool {
         return Lock.wanted && Lock.active;
+    }
+    // The ms between the tries
+    function gaps(): var {
+        return root.tries.slice(1).map((x, i) => x - root.tries[i]);
+    }
+    // Locked anew by a compositor that refuses `n` locks first
+    function refused(n: int): void {
+        root.posts = [];
+        root.refuse = n;
+        root.tries = [];
+        root.relock(true);
+    }
+
+    NotifySink {
+        id: sink
+
+        function post(d: var): void {
+            root.posts = root.posts.concat([d.summary]);
+        }
+
+        Component.onCompleted: Bus.notifications = sink
     }
     function typeAndSubmit(): void {
         Lock.wake();
@@ -272,6 +310,51 @@ ShellRoot {
                 return t.waitFor(() => root.locked(), 5000, "the retry");
             },
             () => t.ok("lock lost at rest: retried, locked", root.locked(), root.st()),
+            // A compositor that refuses the lock 3 times: tried again a
+            // second after the first refusal, then every 500 ms here (5 s),
+            // locked in the end; one notification, at the second refusal
+            () => {
+                root.refused(3);
+                t.ok("refused: not locked, not wanted until the retry", !Lock.active && !Lock.wanted && Lock.losses === 1 && root.posts.length === 0, root.st());
+                return t.waitFor(() => root.locked() && Lock.secure, 10000, "the lock after 3 refusals");
+            },
+            () => {
+                t.ok("refused 3 times: locked in the end, the streak ended", root.locked() && Lock.secure && Lock.losses === 0 && root.tries.length === 4, [root.tries.length, root.st()]);
+                t.check("refused 3 times: one notification", JSON.stringify(root.posts), JSON.stringify(["Couldn't lock the screen"]));
+                const g = root.gaps();
+                t.ok("refused: a second after the first refusal, 500 ms after each later one", g[0] >= 900 && g[1] >= 450 && g[2] >= 450, g);
+                return t.hold(1200);
+            },
+            () => t.ok("refused 3 times: still locked, no try since", root.locked() && Lock.state === "idle" && root.tries.length === 4, [root.tries.length, root.st()]),
+            // Refused once: the retry locks, nothing posted
+            () => {
+                root.refused(1);
+                return t.waitFor(() => root.locked() && Lock.secure, 5000, "the lock after 1 refusal");
+            },
+            () => t.ok("refused once: locked, no notification", root.locked() && root.posts.length === 0, [root.posts, root.st()]),
+            // Refused forever: tries on (no busy loop), one notification,
+            // nothing to check a password against; unlock() ends the tries
+            () => {
+                root.refused(-1);
+                root.typeAndSubmit();
+                t.ok("refused: Enter checks nothing (not locked)", Lock.state !== "verifying" && Lock.checking === 0, root.st());
+                return t.hold(2600);
+            },
+            () => {
+                const n = root.tries.length;
+                t.ok("refused forever: tried on, every 500 ms at most", n >= 3 && n <= 6, [n, root.gaps()]);
+                t.check("refused forever: one notification", root.posts.length, 1);
+                t.ok("refused forever: never locked, no unlock waiting", !Lock.active && !Lock.unlockPending && Lock.losses === n, root.st());
+                Lock.unlock();
+                root.tries = [];
+                return t.hold(1200);
+            },
+            () => {
+                t.ok("unlock() while lost: the tries end", root.tries.length === 0 && Lock.losses === 0 && !Lock.wanted, [root.tries.length, root.st()]);
+                root.refuse = 0;
+                Lock.lock();
+                t.ok("lock() after: locked", root.locked(), root.st());
+            },
             // leaveDelay 0: at once
             () => {
                 Lock.leaveDelay = 0;
@@ -280,6 +363,28 @@ ShellRoot {
                 return t.waitFor(() => !Lock.wanted, 10000, "the unlock");
             },
             () => t.ok("leaveDelay 0: unlocked, no success state", !Lock.active && root.successAt === 0, root.st()),
+            // The lock lost during a check (slow: accepts after 2 s): the
+            // check ends with it; its success can't end the tries
+            () => {
+                root.service("slow");
+                root.refused(0);
+                root.typeAndSubmit();
+                return t.hold(1300);
+            },
+            () => {
+                t.ok("lost during a check: verifying", Lock.state === "verifying", root.st());
+                root.refuse = -1;
+                root.tries = [];
+                Lock.report(false, false);
+                t.ok("lost during a check: the check ended", Lock.state !== "verifying" && Lock.checking === 0, root.st());
+                return t.hold(2500);
+            },
+            () => {
+                t.ok("lost during a check: still trying", root.tries.length >= 2 && Lock.losses >= 2 && !Lock.active, [root.tries.length, root.st()]);
+                root.refuse = 0;
+                return t.waitFor(() => root.locked() && Lock.secure, 5000, "the lock");
+            },
+            () => t.ok("lost during a check: locked in the end", root.locked() && Lock.state === "idle", root.st()),
             // The keyboard (the plugin, offscreen): no Caps Lock
             () => t.check("capsLock false offscreen", Lock.capsLock, false)
         ]

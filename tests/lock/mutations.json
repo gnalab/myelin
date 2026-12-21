@@ -65,15 +65,64 @@
  "lock-lost-no-cancel": [
   [
    "services/Lock.qml",
-   "        console.warn(\"lock:\", why);\n        cancelUnlock();\n",
-   "        console.warn(\"lock:\", why);\n"
+   "    function lost(why: string): void {\n        cancelUnlock();\n",
+   "    function lost(why: string): void {\n"
   ]
  ],
  "lock-no-retry": [
   [
    "services/Lock.qml",
-   "            retried = true;\n            retry.restart();\n",
-   "            retried = true;\n"
+   "        retry.restart();\n    }\n\n    // A hot reload",
+   "    }\n\n    // A hot reload"
+  ]
+ ],
+ "lock-retry-stops-after-2": [
+  [
+   "services/Lock.qml",
+   "        retry.restart();\n    }\n\n    // A hot reload",
+   "        if (losses < 2)\n            retry.restart();\n    }\n\n    // A hot reload"
+  ]
+ ],
+ "lock-retry-fast": [
+  [
+   "services/Lock.qml",
+   "        interval: root.losses > 1 ? later : 1000\n",
+   "        interval: root.losses > 1 ? 10 : 1000\n"
+  ]
+ ],
+ "lock-no-notice": [
+  [
+   "services/Lock.qml",
+   "            Bus.notify({\n",
+   "            ({\n"
+  ]
+ ],
+ "lock-notice-repeats": [
+  [
+   "services/Lock.qml",
+   "        } else if (losses === 2) {\n",
+   "        } else if (losses >= 2) {\n"
+  ]
+ ],
+ "lock-unlock-keeps-retrying": [
+  [
+   "services/Lock.qml",
+   "        if (!active) {\n            retry.stop();\n            losses = 0;\n            return;\n        }\n",
+   "        if (!active)\n            return;\n"
+  ]
+ ],
+ "lock-secure-keeps-streak": [
+  [
+   "services/Lock.qml",
+   "        retry.stop();\n        losses = 0;\n        logind.setLockedHint(true);",
+   "        logind.setLockedHint(true);"
+  ]
+ ],
+ "lock-lost-keeps-check": [
+  [
+   "services/Lock.qml",
+   "        if (pam.active)\n            resetInput();\n        wanted = false;\n        losses++;\n",
+   "        wanted = false;\n        losses++;\n"
   ]
  ],
  "lock-wrong-unlocks": [

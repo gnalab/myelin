@@ -1030,8 +1030,11 @@ asks the session's locker), the idle stage (see Idle), and the system going to s
 is up; logind waits at most `InhibitDelayMaxSec`, 5 s). What unlocks: the password, and logind's
 Unlock (`loginctl unlock-session`, `loginctl unlock-sessions`; only you and root can send it;
 `lock.logindUnlock: false` ignores it). Nothing else, no IPC: an error, a crash or a refused lock
-never unlocks. If the compositor ends the lock on its own (another locker holds the session, a
-surface failed), the log says so and myelin tries once more a second later.
+never unlocks. If the compositor ends or refuses the lock (another locker holds the session, a
+surface failed), the log says so and myelin takes it again a second later, then every 5 s until it
+holds; it never gives up. When the second try fails too, a critical notification says "Couldn't lock
+the screen" (with the notifications module on); later tries log nothing. A check that was running
+ends with the lock. Only logind's Unlock (as above) stops the tries; nothing in them unlocks.
 
 niri (`loginctl lock-session` reaches myelin through logind; `myelin ipc call lock lock` works too):
 
@@ -1638,7 +1641,8 @@ own `FONTCONFIG_FILE` loses it inside the shell; apps the launcher starts get it
 - `lock.clock`: the clock and date, at rest and above the field or the ring; `false` goes straight
   to the prompt.
 - `lock.beforeSleep`: lock before the system sleeps (see Lock).
-- `lock.logindUnlock`: logind's Unlock (`loginctl unlock-session(s)`) unlocks.
+- `lock.logindUnlock`: logind's Unlock (`loginctl unlock-session(s)`) unlocks, and ends the tries to
+  take a lost lock again.
 - `lock.checkTimeout`: seconds the lock screen waits for PAM after it sent the password (or after
   PAM's last message) before it gives the check up: "Couldn't check the password, try again", and
   the next Enter starts a new check. It never unlocks. 0: waits as long as PAM takes (a fingerprint

@@ -7,9 +7,12 @@
 #            lock() during the delay, the unlock that waits for secure
 #            cancelled by lock() and by sleep, sleep during the delay
 #            (secure or not), the lock lost during the delay or at rest
-#            (one retry locks again); the password in no log, file of the
-#            home (state, cache, config) or process's arguments or
-#            environment (lib/secrets.sh)
+#            (the retry locks again), a compositor that refuses the lock
+#            a few times or for good (tried on, never given up, one
+#            notification and one log line per streak; unlock() ends the
+#            tries), the lock lost during a check; the password in no log,
+#            file of the home (state, cache, config) or process's
+#            arguments or environment (lib/secrets.sh)
 #   giveup   a check PAM never answers (giveup.qml, the "hang" service):
 #            given up after lock.checkTimeout, still locked, the next Enter
 #            checks anew; 0 waits; the password in no log or file
@@ -64,8 +67,16 @@ service() {
   lockcopy "$CFG" service.qml
   # The rest after 400 ms, not 30 s
   edit "$CFG/services/Lock.qml" '        interval: 30000' '        interval: 400'
+  # The retry after a second loss after 500 ms, not 5 s
+  edit "$CFG/services/Lock.qml" '        readonly property int later: 5000' '        readonly property int later: 500'
   newhome "$W/h-service"
   pamrun service 90
+  # Each streak of losses logs its first, and its second (with the
+  # notification), never more: 6 streaks, 3 of them with a second loss
+  expect "service: a lost lock's first try again logged once per streak" \
+    "$(grep -c 'qml: lock: .*; trying again in a second$' "$OUT/service.log")" 6
+  expect "service: a lost lock's second loss logged once per streak" \
+    "$(grep -c 'qml: lock: .* again; the session is not locked, trying every 0.5 s until it is$' "$OUT/service.log")" 3
   secret_check "service: the password" "$SECRET" "$OUT/service.log" "$OUT/service-argv.txt" "$H"
 }
 
