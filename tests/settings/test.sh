@@ -30,7 +30,7 @@ PHASES=${PHASES:-engine ipc stepper cases probe docs}
 
 # The engine's cases, and the files each lays out in home $2
 ENGINE="none first delete bad off usertrue sysoff fileonly unknown broken brokenstart notobject denied shadow later
-  set back undo debounce own external loaded atomic refuse brokenset offset resetunknown savefail mkdirfail quiet entries issues"
+  set back undo debounce own external loaded recheck atomic refuse brokenset offset resetunknown savefail mkdirfail quiet entries issues"
 setup() {
   st=$2/state/myelin u=$2/config/myelin sy=$2/xdg/myelin
   case $1 in
@@ -49,6 +49,7 @@ setup() {
   fileonly) mkdir -p "$st"; printf '{"settings":{"enable":false,"overrides":false},"sound":{"step":8}}' > "$st/overrides.json" ;;
   unknown|resetunknown) mkdir -p "$st"; printf '{"ghost":{"x":1},"sound":{"step":8}}' > "$st/overrides.json" ;;
   broken) mkdir -p "$st"; printf '{"sound":{"step":11}}' > "$st/overrides.json" ;;
+  recheck) mkdir -p "$st"; printf '{"sound":{"step":21}}' > "$st/overrides.json" ;;
   brokenstart|brokenset) mkdir -p "$st"; printf '{"sound":' > "$st/overrides.json" ;;
   notobject) mkdir -p "$st"; printf '[1]' > "$st/overrides.json" ;;
   shadow) mkdir -p "$st"; printf '{"sound":{"max":120}}' > "$u/settings.json"
@@ -104,6 +105,7 @@ engine() {
   lightcopy "$CFG"
   testlib "$CFG"
   cp "$S/engine.qml" "$CFG/shell.qml"
+  cp "$S/noevent.py" "$CFG/"
   for c in $ENGINE; do
     ( BGJOBS=
       newhome "$W/h-$c"

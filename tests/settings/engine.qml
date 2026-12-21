@@ -27,6 +27,7 @@ ShellRoot {
     property int saves: 0
     // The last run()s, by name
     property var got: ({})
+    property var noevent: null
 
     Connections {
         target: Settings
@@ -377,6 +378,20 @@ ShellRoot {
                     });
                     return steps;
                 })(),
+            // A change only the read after a change settles finds
+            // (noevent.py: one watched write, then an mmap edit after the
+            // shell read it): without that read the first text stays
+            recheck: [() => {
+                    eq("start", Settings.valueAt("sound.step"), 21);
+                    // (no change of the start still settling)
+                    return t.hold(800);
+                }, () => {
+                    root.noevent = t.run(`python3 -B "${Quickshell.shellDir}/noevent.py" "${ov}" '{"sound":{"step":22}}' 22 23`);
+                    return t.waitFor(() => root.noevent.done, 15000, "noevent.py");
+                }, () => {
+                    eq("noevent.py", [root.noevent.code, root.noevent.err], [0, ""]);
+                    return t.waitFor(() => Settings.valueAt("sound.step") === 23, 3000, "the unwatched change seen");
+                }, () => eq("the second read took it", Settings.valueAt("sound.step"), 23)],
             // An own save replaces the file (atomic: a new inode)
             atomic: [() => cap({
                         ino0: `stat -c %i "${ov}"`
