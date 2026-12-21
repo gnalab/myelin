@@ -4,7 +4,9 @@
 // check ends after a second: the prompt says so, still locked, nothing
 // unlocks later; the next Enter starts a new check (it ends the same way);
 // with "ok" the next one unlocks. With 0 it waits as long as PAM takes
-// (Escape ends it). The default is 15 s.
+// (Escape ends it). The default is 15 s. A check ends with
+// the input when the lock is lost (the retry's prompt takes a new one) and
+// when the system goes to sleep (a "slow" check would accept after it).
 import QtQuick
 import Quickshell
 
@@ -121,7 +123,36 @@ ShellRoot {
                 // (the hang script ends within a second of its PAM process)
                 return t.hold(1500);
             },
-            () => t.ok("0: still locked", root.locked(), root.st())
+            () => {
+                t.ok("0: still locked", root.locked(), root.st());
+                // The lock lost while a check hangs: the retry's prompt
+                // starts a new check
+                root.service("hang", 0);
+                root.typeAndSubmit();
+                t.ok("lost: verifying", Lock.state === "verifying", root.st());
+                Lock.report(false, false);
+                return t.waitFor(() => root.locked(), 5000, "the retry");
+            },
+            () => {
+                t.ok("lost: retried, at rest, nothing checking", Lock.state === "idle" && Lock.checking === 0, root.st());
+                root.service("ok", 0);
+                root.typeAndSubmit();
+                t.ok("lost: the next Enter checks anew", Lock.state === "verifying", root.st());
+                return t.waitFor(() => !Lock.wanted, 10000, "the unlock");
+            },
+            () => {
+                t.ok("lost: the new check unlocked", !Lock.active, root.st());
+                // The system sleeps while a check runs that would accept:
+                // it ends, nothing unlocks after the wake-up
+                root.service("slow", 0);
+                Lock.lock();
+                root.typeAndSubmit();
+                Lock.sleeping(true);
+                t.ok("sleep: the check ended, locked", Lock.state !== "verifying" && root.locked(), root.st());
+                Lock.sleeping(false);
+                return t.hold(3000);
+            },
+            () => t.ok("sleep: still locked after the check's time", root.locked() && !root.seen.includes("success"), [root.seen, root.st()])
         ]
     }
 }

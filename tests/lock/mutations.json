@@ -292,5 +292,19 @@
    "        if (checkTimeout > 0)\n            checkTimer.restart();",
    "        if (true)\n            checkTimer.restart();"
   ]
+ ],
+ "reset-keeps-check": [
+  [
+   "services/Lock.qml",
+   "        if (pam.active)\n            pam.abort();\n        answered = false;\n        buffer = \"\";\n",
+   "        buffer = \"\";\n"
+  ]
+ ],
+ "sleep-keeps-check": [
+  [
+   "services/Lock.qml",
+   "        cancelUnlock();\n        if (pam.active)\n            resetInput();\n",
+   "        cancelUnlock();\n"
+  ]
  ]
 }

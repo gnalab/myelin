@@ -193,7 +193,12 @@ Singleton {
             unlock();
     }
 
+    // Everything typed and a check that runs end (a check left running
+    // could still accept later, with nothing on screen)
     function resetInput(): void {
+        if (pam.active)
+            pam.abort();
+        answered = false;
         buffer = "";
         answer = "";
         state = "idle";
@@ -400,9 +405,11 @@ Singleton {
             logind.takeSleepDelay();
             return;
         }
-        // An unlock waiting now would run during the sleep: the machine
-        // would wake up unlocked
+        // An unlock waiting now would run during the sleep, a check that
+        // runs could accept after it: the machine would wake up unlocked
         cancelUnlock();
+        if (pam.active)
+            resetInput();
         if (secure) {
             logind.releaseSleepDelay();
             return;
