@@ -2016,7 +2016,7 @@ and the flake check `gallery-scenarios` runs its checks (listed at the top of `e
 `tests/` holds the test suites. Each runs the package's shell offscreen, with its own XDG folders,
 no session or system bus, and the fakes of `tests/fakes/` first on its PATH, then asserts what it
 does. `nix flake check` runs the settings suite and the test lib's own (`selftest`) in the build
-sandbox (`tests-settings`).
+sandbox (`tests-settings`), and the lock suite's fail-closed phases (`tests-lock`).
 
 ```sh
 sh tests/run.sh                            # every suite at once, then a summary (non-zero on a failure)
@@ -2068,7 +2068,11 @@ The suites: `settings` (the settings engine, keys, docs and their generator), `s
 lib itself, and a PAM login and a private D-Bus in the sandbox), `core` (the start-up tool check,
 `lib/`), `lifecycle` (modules on, off and switched at run time: what exists, what is created,
 the IPC targets each answers with), `services` (`lib/`'s Job and Supervised, cava and dconf over the fakes,
-against `expected/` event logs within 250 ms).
+against `expected/` event logs within 250 ms), `lock` (the Lock service and the lock screen over a fake
+session lock and test PAM services: nothing but the password unlocks, a lock(), sleep or a lost lock
+during the leave delay cancels the unlock, no unlock over IPC, the password in no log, file or
+process's arguments; the plugin's Keyboard offscreen; the idle dim and its countdown peek; the side
+strip and workspace stepping).
 
 `tests/<name>/mutations.json` lists the suite's mutations: `{ "<name>": [[file, old, new, count?], ...] }`,
 `file` relative to `shell/` (or the repo, for `nix/`), `old` found exactly `count` (default 1) times. `--mutations` applies

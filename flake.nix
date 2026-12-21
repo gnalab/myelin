@@ -807,6 +807,33 @@
                 sh ${src}/tests/run.sh selftest settings
               touch $out
             '';
+        # The lock suite's fail-closed phases (tests/lock: service, flow, ipc)
+        # in the build sandbox, over the package: nothing but the password
+        # unlocks, no lock() or sleep during the leave delay lets it through,
+        # a lost lock is taken again, no unlock over IPC, the password in no
+        # log, file or process's arguments
+        tests-lock =
+          let
+            src = pkgs.lib.fileset.toSource {
+              root = ./.;
+              fileset = pkgs.lib.fileset.unions [
+                ./tests
+                ./nix/boot-check
+              ];
+            };
+          in
+          pkgs.runCommand "myelin-tests-lock"
+            {
+              nativeBuildInputs = [
+                pkgs.python3
+                pkgs.procps
+              ];
+            }
+            ''
+              P=${myelinOf pkgs} DBUS=${pkgs.dbus} NSSW=${pkgs.nss_wrapper} GLIB=${pkgs.glib.bin} W=$TMPDIR/tests \
+                PHASES="service flow ipc" sh ${src}/tests/run.sh lock
+              touch $out
+            '';
       });
 
       # programs.myelin.enable: the package plus a systemd user service;

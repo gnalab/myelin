@@ -1,0 +1,268 @@
+{
+ "lock-success-direct": [
+  [
+   "services/Lock.qml",
+   "            if (leaveDelay > 0) {",
+   "            if (false) {"
+  ]
+ ],
+ "lock-no-secure-guard": [
+  [
+   "services/Lock.qml",
+   "        if (!secure) {\n            unlockPending = true;",
+   "        if (false) {\n            unlockPending = true;"
+  ]
+ ],
+ "lock-input-verifying": [
+  [
+   "services/Lock.qml",
+   "if (text === buffer || state === \"verifying\" || state === \"success\")",
+   "if (text === buffer || state === \"success\")"
+  ]
+ ],
+ "lock-input-success": [
+  [
+   "services/Lock.qml",
+   "if (text === buffer || state === \"verifying\" || state === \"success\")",
+   "if (text === buffer || state === \"verifying\")"
+  ]
+ ],
+ "lock-rest-verifying": [
+  [
+   "services/Lock.qml",
+   "if (root.state === \"verifying\" || root.state === \"success\" || pam.active)",
+   "if (root.state === \"success\")"
+  ]
+ ],
+ "lock-clear-success": [
+  [
+   "services/Lock.qml",
+   "    function clear(): void {\n        if (state === \"success\")\n            return;\n",
+   "    function clear(): void {\n"
+  ]
+ ],
+ "lock-cancel-flag": [
+  [
+   "services/Lock.qml",
+   "const waiting = unlockPending || state === \"success\";",
+   "const waiting = false;"
+  ]
+ ],
+ "lock-acquire-no-cancel": [
+  [
+   "services/Lock.qml",
+   "        cancelUnlock();\n        if (active)\n",
+   "        if (active)\n"
+  ]
+ ],
+ "lock-sleep-no-cancel": [
+  [
+   "services/Lock.qml",
+   "        // would wake up unlocked\n        cancelUnlock();\n",
+   "        // would wake up unlocked\n"
+  ]
+ ],
+ "lock-lost-no-cancel": [
+  [
+   "services/Lock.qml",
+   "        console.warn(\"lock:\", why);\n        cancelUnlock();\n",
+   "        console.warn(\"lock:\", why);\n"
+  ]
+ ],
+ "lock-no-retry": [
+  [
+   "services/Lock.qml",
+   "            retried = true;\n            retry.restart();\n",
+   "            retried = true;\n"
+  ]
+ ],
+ "lock-wrong-unlocks": [
+  [
+   "services/Lock.qml",
+   "        if (result === PamResult.Success) {",
+   "        if (true) {"
+  ]
+ ],
+ "lock-no-wake-input": [
+  [
+   "services/Lock.qml",
+   "        if (text !== \"\")\n            wake();\n",
+   "        if (text !== \"\") {}\n"
+  ]
+ ],
+ "lock-checking": [
+  [
+   "services/Lock.qml",
+   "        checking = buffer.length;\n",
+   "        checking = 0;\n"
+  ]
+ ],
+ "lock-log-input": [
+  [
+   "services/Lock.qml",
+   "        lastBackspace = text.length < buffer.length;\n",
+   "        console.info(\"typed\", text);\n        lastBackspace = text.length < buffer.length;\n"
+  ]
+ ],
+ "lock-reset-prompt": [
+  [
+   "services/Lock.qml",
+   "        prompt = false;\n        checking = 0;\n",
+   "        checking = 0;\n"
+  ]
+ ],
+ "lock-pending-direct": [
+  [
+   "services/Lock.qml",
+   "        onTriggered: root.unlock()\n",
+   "        onTriggered: root.wanted = false\n"
+  ]
+ ],
+ "lock-ipc-unlock": [
+  [
+   "shell.qml",
+   "        function isLocked(): bool {",
+   "        function unlock(): void {\n            Lock.unlock();\n        }\n        function isLocked(): bool {"
+  ]
+ ],
+ "leave-no-delay": [
+  [
+   "lock/LockScreen.qml",
+   "        value: Theme.lockLeaveFill\n",
+   "        value: 0\n"
+  ]
+ ],
+ "leave-no-curtain": [
+  [
+   "lock/LockScreen.qml",
+   "                leaveEnd.stop();\n                root.leaving = true;",
+   "                leaveEnd.stop();"
+  ]
+ ],
+ "leave-cancel-keeps": [
+  [
+   "lock/LockScreen.qml",
+   "                // A lock() during the fill cancelled the success\n                root.leaving = false;",
+   "                // A lock() during the fill cancelled the success"
+  ]
+ ],
+ "leave-end-never": [
+  [
+   "lock/LockScreen.qml",
+   "            if (!Lock.active && root.leaving)\n                leaveEnd.restart();",
+   "            if (false)\n                leaveEnd.restart();"
+  ]
+ ],
+ "idle-model-dimmed": [
+  [
+   "lock/IdleDim.qml",
+   "        model: root.shown ? Quickshell.screens : []",
+   "        model: Idle.dimmed ? Quickshell.screens : []"
+  ]
+ ],
+ "idle-lift-slow": [
+  [
+   "lock/IdleDim.qml",
+   "        interval: Theme.idleLiftDuration",
+   "        interval: Theme.idleDimDuration"
+  ]
+ ],
+ "idle-lift-anim-slow": [
+  [
+   "lock/DimWindow.qml",
+   "        to: 0\n        duration: Theme.idleLiftDuration",
+   "        to: 0\n        duration: Theme.idleDimDuration"
+  ]
+ ],
+ "idle-redim-nostop": [
+  [
+   "lock/IdleDim.qml",
+   "                lift.stop();\n",
+   ""
+  ]
+ ],
+ "idle-no-retarget": [
+  [
+   "lock/DimWindow.qml",
+   "    onDimmedChanged: follow()\n",
+   ""
+  ]
+ ],
+ "countdown-no-hole": [
+  [
+   "lock/IdleDim.qml",
+   "            hole: modelData.name === root.mainOutput ? root.hole : Qt.rect(0, 0, 0, 0)\n",
+   ""
+  ]
+ ],
+ "countdown-swap": [
+  [
+   "island/IdleCountdown.qml",
+   "            if (root.showing)\n                IslandState.updatePeek(\"idle\", data);\n            else\n                Peeks.statusFor(\"idle\", data, 0);",
+   "            Peeks.statusFor(\"idle\", data, 0);"
+  ]
+ ],
+ "countdown-hold-status": [
+  [
+   "island/IdleCountdown.qml",
+   "                Peeks.statusFor(\"idle\", data, 0);",
+   "                Peeks.status(\"idle\", data);"
+  ]
+ ],
+ "countdown-no-close": [
+  [
+   "island/IdleCountdown.qml",
+   "            if (!Idle.dimmed && root.showing)\n                IslandState.closeWith(\"dismissed\");",
+   ""
+  ]
+ ],
+ "countdown-update-noop": [
+  [
+   "island/IslandState.qml",
+   "        peekData = data;\n        restartPeek();",
+   "        restartPeek();"
+  ]
+ ],
+ "side-visible-screen": [
+  [
+   "island/SideStrip.qml",
+   "Compositor.fullscreenOn(root.output))",
+   "root.screen && Compositor.fullscreenOn(root.screen.name))"
+  ]
+ ],
+ "side-dots-screen": [
+  [
+   "island/SideStrip.qml",
+   "            output: root.output\n",
+   "            output: root.screen ? root.screen.name : \"\"\n"
+  ]
+ ],
+ "side-no-gap": [
+  [
+   "island/SideStrip.qml",
+   "            interval: Theme.workspaceScrollGap\n",
+   "            interval: 0\n"
+  ]
+ ],
+ "side-step-output": [
+  [
+   "services/Compositor.qml",
+   "        const all = workspacesOn(output);\n        const i = all.findIndex",
+   "        const all = workspaces;\n        const i = all.findIndex"
+  ]
+ ],
+ "side-step-ends": [
+  [
+   "services/Compositor.qml",
+   "        if (i >= 0 && j >= 0 && j < all.length)\n            focusWorkspace(all[j].id);",
+   "        if (i >= 0 && j >= 0)\n            focusWorkspace(all[Math.min(j, all.length - 1)].id);"
+  ]
+ ],
+ "side-click-nearest": [
+  [
+   "island/SideStrip.qml",
+   "                    Compositor.focusWorkspace(dots.workspaces[i].id);",
+   "                    Compositor.focusWorkspace(dots.workspaces[0].id);"
+  ]
+ ]
+}

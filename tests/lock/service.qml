@@ -1,0 +1,287 @@
+// The Lock service (services/Lock.qml) on its own: the real singleton, a
+// stand-in for LockScreen that reports the wish back as the real lock
+// (report(wanted, secureNow): `secureNow` false is a compositor that hasn't
+// covered every output yet), PAM through the test services of $PAMDIR
+// (fakes/pam.sh). Its rest timer runs 400 ms in this copy (test.sh), the
+// check's give-up (lock.checkTimeout) 1 s where a step sets it. Never prints
+// the buffer or the password; ARGV gets every process's arguments and
+// environment while a check runs (test.sh looks for the password in it).
+import QtQuick
+import Quickshell
+
+import qs.services
+import qs.testlib
+
+ShellRoot {
+    id: root
+
+    readonly property string pamDir: Quickshell.env("PAMDIR") ?? ""
+    readonly property string secret: "hunter2Secret"
+    property bool secureNow: true
+    // Lock.state's changes since the last clear
+    property var seen: []
+    property real successAt: 0
+    property real unlockAt: 0
+    // Run (once, a moment later) when the state turns "success"
+    property var onSuccess: null
+    property real at: 0
+
+    Connections {
+        target: Lock
+
+        function onWantedChanged(): void {
+            Lock.report(Lock.wanted, root.secureNow);
+        }
+        function onActiveChanged(): void {
+            if (!Lock.active)
+                root.unlockAt = Date.now();
+        }
+        function onStateChanged(): void {
+            root.seen = root.seen.concat([Lock.state]);
+            if (Lock.state !== "success")
+                return;
+            root.successAt = Date.now();
+            const fn = root.onSuccess;
+            root.onSuccess = null;
+            // (after the change has run its course: Lock starts the leave
+            // delay after it sets the state)
+            if (fn)
+                Qt.callLater(fn);
+        }
+    }
+
+    // lock.pam's service `name` in $PAMDIR, lock.checkTimeout `timeout`
+    // (undefined: the default)
+    function service(name: string, timeout: var): void {
+        const lock = {
+            pam: {
+                directory: pamDir,
+                service: name
+            }
+        };
+        if (timeout !== undefined)
+            lock.checkTimeout = timeout;
+        Settings.load(JSON.stringify({
+            lock: lock
+        }));
+    }
+    function st(): var {
+        return {
+            state: Lock.state,
+            prompt: Lock.prompt,
+            length: Lock.length,
+            checking: Lock.checking,
+            wanted: Lock.wanted,
+            active: Lock.active,
+            secure: Lock.secure,
+            pending: Lock.unlockPending,
+            message: Lock.message
+        };
+    }
+    function locked(): bool {
+        return Lock.wanted && Lock.active;
+    }
+    function typeAndSubmit(): void {
+        Lock.wake();
+        Lock.input(root.secret);
+        Lock.submit();
+    }
+    // Unlocked by the test (not by Lock), then locked anew: a fresh start
+    // for a case
+    function relock(secure: bool): void {
+        root.secureNow = secure;
+        Lock.wanted = false;
+        root.seen = [];
+        Lock.lock();
+    }
+
+    Runner {
+        id: t
+
+        prefix: "service: "
+        steps: [
+            // Locked, at rest; a wrong password
+            () => {
+                Lock.leaveDelay = 300;
+                root.service("no");
+                Lock.lock();
+                t.ok("lock: locked, at rest", root.locked() && !Lock.prompt && Lock.state === "idle", root.st());
+                Lock.wake();
+                t.ok("wake: the prompt", Lock.prompt, root.st());
+                Lock.input(root.secret);
+                t.ok("input: its length, typing", Lock.length === 13 && Lock.state === "typing", root.st());
+                Lock.submit();
+                t.ok("submit: verifying, 13 checking, the buffer empty", Lock.state === "verifying" && Lock.checking === 13 && Lock.length === 0, root.st());
+                Lock.input("zz");
+                t.ok("input while verifying: ignored", Lock.length === 0, root.st());
+                return t.waitFor(() => Lock.state === "idle" && root.seen.includes("wrong"), 10000, "the wrong password shown, then idle");
+            },
+            () => t.ok("pam_deny: wrong, then idle; the buffer empty; still locked", root.seen.join(",") === "typing,verifying,wrong,idle" && Lock.length === 0 && root.locked(), [root.seen, root.st()]),
+            // The rest timer (400 ms here) clears what was typed
+            () => {
+                Lock.input("abc");
+                t.ok("input after wrong: typing, the prompt", Lock.state === "typing" && Lock.length === 3 && Lock.prompt, root.st());
+                return t.waitFor(() => !Lock.prompt, 5000, "the rest");
+            },
+            () => {
+                t.ok("rest: the buffer cleared, idle, still locked", Lock.length === 0 && Lock.state === "idle" && root.locked(), root.st());
+                Lock.input("a");
+                t.ok("input wakes (dead keys, compose)", Lock.prompt, root.st());
+                Lock.input("");
+            },
+            // A slow check (pam_exec sleep 2): the rest waits for it; every
+            // process's arguments and environment while it runs
+            () => {
+                root.service("slow");
+                root.at = Date.now();
+                root.typeAndSubmit();
+                t.ok("slow: verifying", Lock.state === "verifying", root.st());
+                root.argv = t.run(`for f in /proc/[0-9]*; do tr '\\0' ' ' < $f/cmdline; echo; tr '\\0' '\\n' < $f/environ; done > "$ARGV" 2> /dev/null; true`);
+                return t.hold(1000);
+            },
+            () => {
+                t.ok("rest while verifying: the prompt kept", Lock.prompt && Lock.state === "verifying", root.st());
+                return t.waitFor(() => !Lock.wanted && root.argv.done, 15000, "the slow check's unlock");
+            },
+            () => t.ok("slow: accepted (success), unlocked after the delay, input reset", root.successAt > root.at && !Lock.active && Lock.state === "idle" && !Lock.prompt && Lock.length === 0, root.st()),
+            // The leave delay: no input, Escape and Enter do nothing, then
+            // the unlock
+            () => {
+                root.service("ok");
+                root.relock(true);
+                root.onSuccess = () => {
+                    t.ok("ok: success, still locked a moment later", root.locked(), root.st());
+                    Lock.clear();
+                    t.ok("Escape during success: nothing", Lock.state === "success", root.st());
+                    Lock.input("q");
+                    t.ok("input during success: ignored", Lock.length === 0 && Lock.state === "success", root.st());
+                    Lock.submit();
+                    t.ok("Enter during success: nothing", Lock.state === "success", root.st());
+                };
+                root.successAt = 0;
+                root.typeAndSubmit();
+                return t.waitFor(() => !Lock.wanted, 10000, "the unlock");
+            },
+            () => t.ok("ok: unlocked after leaveDelay", root.successAt > 0 && !Lock.active && root.unlockAt - root.successAt >= 280, [root.unlockAt - root.successAt, root.st()]),
+            // lock() during the delay: back to the prompt, locked
+            () => {
+                root.relock(true);
+                root.onSuccess = () => {
+                    Lock.lock();
+                    t.ok("lock() during the delay: the prompt, locked, the buffer empty", Lock.state !== "success" && Lock.prompt && root.locked() && Lock.length === 0, root.st());
+                };
+                root.typeAndSubmit();
+                return t.waitFor(() => root.seen.includes("success"), 10000, "the success");
+            },
+            () => t.hold(700),
+            () => t.ok("lock() during the delay: still locked after it", root.locked() && Lock.state !== "success", root.st()),
+            // Accepted before the lock is secure: the unlock waits for it
+            () => {
+                root.relock(false);
+                t.ok("not secure: locked", Lock.active && !Lock.secure, root.st());
+                root.typeAndSubmit();
+                return t.waitFor(() => Lock.unlockPending, 10000, "the pending unlock");
+            },
+            () => {
+                t.ok("not secure: the unlock waits (pending), still locked", root.locked(), root.st());
+                Lock.report(true, true);
+                t.ok("secure: the pending unlock goes", !Lock.wanted, root.st());
+            },
+            // lock() while it waits cancels it
+            () => {
+                root.relock(false);
+                root.typeAndSubmit();
+                return t.waitFor(() => Lock.unlockPending, 10000, "the pending unlock");
+            },
+            () => {
+                Lock.lock();
+                t.ok("lock() while pending: cancelled, the prompt", !Lock.unlockPending && Lock.prompt && Lock.state !== "success", root.st());
+                Lock.report(true, true);
+                t.ok("secure after the cancel: still locked", root.locked(), root.st());
+                return t.hold(500);
+            },
+            () => t.ok("secure after the cancel: still locked later", root.locked() && !Lock.unlockPending, root.st()),
+            // The system goes to sleep during the leave delay (secure):
+            // cancelled, locked after the delay
+            () => {
+                root.relock(true);
+                root.onSuccess = () => {
+                    Lock.sleeping(true);
+                    t.ok("sleep during success: cancelled, locked", Lock.state !== "success" && !Lock.unlockPending && root.locked(), root.st());
+                };
+                root.typeAndSubmit();
+                return t.waitFor(() => root.seen.includes("success"), 10000, "the success");
+            },
+            () => t.hold(700),
+            () => {
+                t.ok("sleep during success: still locked after the delay", root.locked() && Lock.state !== "success", root.st());
+                Lock.sleeping(false);
+            },
+            // ... before secure: the success and the unlock that would wait
+            // for secure, both cancelled
+            () => {
+                root.relock(false);
+                root.onSuccess = () => {
+                    Lock.sleeping(true);
+                    t.ok("sleep during success before secure: cancelled", Lock.state !== "success" && !Lock.unlockPending && Lock.wanted, root.st());
+                };
+                root.typeAndSubmit();
+                return t.waitFor(() => root.seen.includes("success"), 10000, "the success");
+            },
+            () => t.hold(700),
+            () => {
+                Lock.report(true, true);
+                t.ok("secure after that sleep: still locked", root.locked() && Lock.secure && !Lock.unlockPending, root.st());
+                Lock.sleeping(false);
+            },
+            // ... while the unlock waits for secure
+            () => {
+                root.relock(false);
+                root.typeAndSubmit();
+                return t.waitFor(() => Lock.unlockPending, 10000, "the pending unlock");
+            },
+            () => {
+                Lock.sleeping(true);
+                t.ok("sleep while pending: cancelled", !Lock.unlockPending && Lock.state !== "success" && Lock.wanted, root.st());
+                Lock.report(true, true);
+                t.ok("secure after that sleep: still locked", root.locked(), root.st());
+                Lock.sleeping(false);
+            },
+            // The compositor ends the lock during the delay: nothing
+            // unlocks, the retry locks again
+            () => {
+                root.relock(true);
+                root.onSuccess = () => {
+                    Lock.report(false, false);
+                    t.ok("lock lost during success: cancelled, not wanted until the retry", Lock.state !== "success" && !Lock.unlockPending && !Lock.wanted, root.st());
+                };
+                root.typeAndSubmit();
+                return t.waitFor(() => root.seen.includes("success") && !Lock.wanted, 10000, "the lock lost");
+            },
+            () => t.waitFor(() => root.locked(), 5000, "the retry"),
+            () => {
+                t.ok("lock lost during success: retried, locked", root.locked() && Lock.state !== "success", root.st());
+                return t.hold(700);
+            },
+            () => t.ok("lock lost during success: still locked after the delay", root.locked() && Lock.state !== "success", root.st()),
+            // ... and at rest: the retry locks again
+            () => {
+                Lock.report(false, false);
+                return t.waitFor(() => root.locked(), 5000, "the retry");
+            },
+            () => t.ok("lock lost at rest: retried, locked", root.locked(), root.st()),
+            // leaveDelay 0: at once
+            () => {
+                Lock.leaveDelay = 0;
+                root.successAt = 0;
+                root.typeAndSubmit();
+                return t.waitFor(() => !Lock.wanted, 10000, "the unlock");
+            },
+            () => t.ok("leaveDelay 0: unlocked, no success state", !Lock.active && root.successAt === 0, root.st()),
+            // The keyboard (the plugin, offscreen): no Caps Lock
+            () => t.check("capsLock false offscreen", Lock.capsLock, false)
+        ]
+    }
+
+    property var argv: null
+}

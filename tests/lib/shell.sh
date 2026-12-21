@@ -10,6 +10,8 @@
 #                       <qml> as shell.qml, or with "splice": <qml>'s block cut
 #                       into the gallery shell before its last brace
 #   testlib <cfg>       lib/Runner.qml into <cfg>/testlib (import qs.testlib)
+#   edit <file> <old> <new>   a test's own change of a copy: <old> exactly
+#                       once, else the setup fails (exit 2)
 #   launch <cfg> <log> [VAR=value...]   starts a shell in home $H; QS_PID
 #                       ($QS_ARGS: more quickshell options, e.g. --log-times);
 #                       first waits for a shell slot (slot_take)
@@ -94,6 +96,17 @@ testlib() {
   mkdir -p "$1/testlib"
   cp "$T/lib/Runner.qml" "$1/testlib/Runner.qml"
   chmod u+w "$1/testlib/Runner.qml"
+}
+
+edit() {
+  "$PY" -B - "$@" << 'EOF' || exit 2
+import sys
+p, old, new = sys.argv[1:4]
+s = open(p).read()
+if s.count(old) != 1:
+    sys.exit(f"edit: {p} has {s.count(old)} matches (want 1) of {old[:80]!r}")
+open(p, "w").write(s.replace(old, new))
+EOF
 }
 
 # (QS_PID is quickshell's own pid: inhome execs it. The time a shell waits
