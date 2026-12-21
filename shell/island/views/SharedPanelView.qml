@@ -17,6 +17,12 @@ import qs.patterns
 // the other sections scroll under it, in the panel's body. It tells each
 // section whether the panel is the open one (panelActive) and when it
 // opens and closes.
+//
+// Its keys are its sections' (PanelSection.keys), each group under its
+// section's title when more than one section has keys; Tab and Shift+Tab
+// move the keyboard to the next or previous section's `focusTarget`
+// (round from the last to the first), F1 shows the key help. It takes the
+// keyboard when it opens, so its keys and its sections' reach it.
 PanelView {
     id: root
 
@@ -42,6 +48,8 @@ PanelView {
     // the body; the Dividers over it)
     readonly property Item headArea: head
     readonly property Item bodyArea: body
+    // The shown sections the keyboard goes to (Tab), in order
+    readonly property var stops: shown.filter(s => s.focusTarget !== null)
     // A Divider's height, for the layout: never shown, in no layout (and
     // so not in the body)
     readonly property Divider rule: Divider {}
@@ -67,6 +75,52 @@ PanelView {
         };
     }
 
+    // The stop holding the keyboard (-1: none)
+    function stopAt(): int {
+        for (let item = Window.activeFocusItem; item !== null; item = item.parent) {
+            const at = stops.indexOf(item);
+            if (at >= 0)
+                return at;
+        }
+        return -1;
+    }
+
+    // Tab and Shift+Tab without Ctrl: the next or previous stop; the rest
+    // (Ctrl+Tab, Esc) goes on to the island
+    function press(event: var): bool {
+        if (helpKey(event, false))
+            return true;
+        const tab = event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab;
+        if (!tab || event.modifiers & Qt.ControlModifier || stops.length === 0)
+            return false;
+        const step = event.key === Qt.Key_Backtab || event.modifiers & Qt.ShiftModifier ? -1 : 1;
+        const at = stopAt();
+        const next = at < 0 ? (step > 0 ? 0 : stops.length - 1) : (at + step + stops.length) % stops.length;
+        stops[next].focusTarget.forceActiveFocus(Qt.TabFocusReason);
+        return true;
+    }
+
+    keys: {
+        const keyed = shown.filter(s => s.keys.length > 0);
+        const titled = keyed.length > 1;
+        const rows = stops.length > 1 ? [
+            {
+                keys: "Tab · Shift+Tab",
+                text: "The next or previous section"
+            }
+        ] : [];
+        for (const s of keyed)
+            rows.push(...(titled && s.title !== "" ? [
+                    {
+                        title: s.title
+                    }
+                ] : []), ...s.keys);
+        return rows;
+    }
+    Keys.onPressed: event => {
+        event.accepted = root.press(event);
+    }
+
     // Each section in its place: the pinned lead in the header, the others
     // in the body; the lead marked, the absent ones hidden
     function arrange(): void {
@@ -89,6 +143,10 @@ PanelView {
     onShownChanged: Qt.callLater(arrange)
     onLeadPinnedChanged: Qt.callLater(arrange)
     onActiveChanged: {
+        if (active) {
+            hideHelp();
+            forceActiveFocus();
+        }
         for (const s of all) {
             if (active)
                 s.opened();

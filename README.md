@@ -2161,13 +2161,16 @@ loads those two without `lib/`), `shell/controls/` (module `qs.controls`:
 `Button` with `kind` primary / secondary / danger, `IconButton`, `Segmented`, `Chip`, `Switch`,
 `Slider`, `Stepper` (a number with − and +, its unit, held to repeat), `Field`, `Tile`, `FocusRing`: the ring a control shows while it has the keyboard focus), `shell/patterns/` (`qs.patterns`: `ItemRow` with its slots lead,
 title, subtitle (mono for a key path), tag, trailing and actions and a mark (a dot before the title), `LevelRow`, `Section`, `EmptyState`,
-`ScrollFade`, `HoverSelect`, `KeyHelp`: a panel's keys, one line each, from one list the panel
-declares; it opens on F1 or `?` and closes on any key by itself; `ListBox`: a panel's list of rows,
+`ScrollFade`, `HoverSelect`, `KeyHelp`: a panel's keys, one line each, from the `keys` list the
+panel declares; it opens on F1 or `?` and closes on any key by itself; `ListBox`: a panel's list of rows,
 as tall as its rows up to the room left for it and an optional row count (never under `minRows`),
 cut through a row's middle, then it scrolls under a `ScrollFade` with a scroll bar in the lane
 beside it (`ScrollLane`)), the island's shell (`shell/island/`; `PanelView` is the base of every
 panel: a header, one body that scrolls past the panel's maximum (its lists share the room, or
-unfold into it) and a footer; `ListPanel` one with a search field over one list of rows, the body's
+unfold into it) and a footer, and the key help as a page in place of the body and the footer (F1,
+or `?` where the panel types nothing: its `keys`, then the keys every panel shares, Esc, Ctrl+Tab
+and F1; `showHelp()`, `helpShown`); a shared panel joins its sections' keys under their titles,
+and Tab and Shift+Tab move between its sections; `ListPanel` one with a search field over one list of rows, the body's
 one list (`bodyList`, which takes the room the rest of the body leaves): the keys that move the
 selection and Esc on the field; `MenuLayer` the island's menu, a `Menu` over the panel that
 `IslandState.openMenu({ anchorItem, entries, current, onPick, source })` opens: its start on the

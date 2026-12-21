@@ -34,7 +34,8 @@ import qs.widgets
 // commands run before (Recent), Enter runs the selected one. Esc empties
 // the field, on an empty one closes (island.escape "close": closes at
 // once); in an app's actions it goes back first. F1, or "?" on the empty
-// app search, shows the keys (KeyHelp, from `keyList`); any key closes it.
+// app search, shows the keys (PanelView's key help, from `keys`); any key
+// closes it.
 ListPanel {
     id: root
 
@@ -101,9 +102,6 @@ ListPanel {
 
     // The calculator's Shift+Enter: the row flashes, the island stays
     property bool keepAfterFlash: false
-
-    // The key help shows in place of the rows
-    property alias helpOpen: help.open
 
     // The keys and what they do in the app search, an app's actions, the
     // calculator and the command mode ("": nothing there; no `actions`: as
@@ -183,28 +181,17 @@ ListPanel {
                 actions: "Back to the apps",
                 calc: esc,
                 run: esc
-            },
-            {
-                keys: "F1 · ?",
-                apps: "These keys",
-                actions: "",
-                calc: "",
-                run: ""
-            },
-            {
-                keys: "F1",
-                apps: "",
-                actions: "These keys",
-                calc: "These keys",
-                run: "These keys"
             }
         ];
     }
     readonly property string helpMode: actionsOf ? "actions" : current
-    readonly property var helpRows: keyList.map(k => ({
+    // The current mode's keys, for the key help; "?" opens it in the app
+    // search only
+    keys: keyList.map(k => ({
                 keys: k.keys,
                 text: k[helpMode] ?? k.apps
             })).filter(r => r.text !== "")
+    helpQuestion: helpMode === "apps"
 
     // The top row's look: its text, muted (no result yet, or none), a qalc
     // answer, and the result Enter copies ("" for none)
@@ -324,11 +311,11 @@ ListPanel {
     // move the selection there. In an app's actions they stay with the
     // search field and move like Down/Up. Ctrl+Tab is the island's (the next
     // panel).
-    function keys(event: var): bool {
+    function ownKeys(event: var): bool {
         // A key queued behind a typed "=" or "$" acts on the switched mode
         switchOnText();
         // F1, or "?" on the empty app search: the key help
-        if (help.keys(event, current === "apps" && !actionsOf && query === ""))
+        if (helpKey(event, current === "apps" && !actionsOf && query === ""))
             return true;
         if (config.tab !== "mode" || actionsOf !== null || event.modifiers & Qt.ControlModifier)
             return false;
@@ -385,13 +372,13 @@ ListPanel {
             actionsOf = null;
             actionItems = [];
             saved = null;
-            helpOpen = false;
+            hideHelp();
             mode = "apps";
             search.reset();
         }
     }
     onQueryChanged: {
-        helpOpen = false;
+        hideHelp();
         Qt.callLater(switchOnText);
     }
     onRowsChanged: {
@@ -417,24 +404,18 @@ ListPanel {
         chip: root.actionsOf ? root.actionsOf.name : ""
         backOnLeft: root.actionsOf !== null
         backOnEmpty: root.actionsOf !== null || root.current !== "apps"
-        keyFilter: event => root.keys(event)
+        keyFilter: event => root.ownKeys(event)
         onAccepted: root.activate(root.rows[root.selected], false)
         onShiftAccepted: root.shiftActivate()
         onForward: root.openActions(root.rows[root.selected])
         onBack: root.back()
     }
 
-    KeyHelp {
-        id: help
-
-        rows: root.helpRows
-    }
-
     // The calculation or the command: one row over the list
     ItemRow {
         id: topRow
 
-        visible: root.topKind !== "" && !root.helpOpen
+        visible: root.topKind !== ""
         // Muted (no result yet, or none): nothing to take, no selection fill
         selected: root.selected === 0 && !muted
         muted: root.calcResult === "" && root.topKind !== "run"
@@ -473,12 +454,12 @@ ListPanel {
     Section {
         id: listLabel
 
-        visible: !root.helpOpen && root.listRows.length > 0 && (root.topKind === "auto" || root.recentShown)
+        visible: root.listRows.length > 0 && (root.topKind === "auto" || root.recentShown)
         title: root.recentShown ? "Recent" : "Apps"
     }
 
     EmptyState {
-        visible: !root.helpOpen && root.listRows.length === 0 && root.topKind === "" && root.current === "apps" && root.query.trim() !== ""
+        visible: root.listRows.length === 0 && root.topKind === "" && root.current === "apps" && root.query.trim() !== ""
         text: root.actionsOf ? "No actions match" : "No apps match"
     }
 
@@ -489,7 +470,7 @@ ListPanel {
 
         values: root.listRows
         maxRows: root.config.rows
-        visible: count > 0 && !root.helpOpen
+        visible: count > 0
 
         HoverSelect {
             listView: list

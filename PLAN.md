@@ -295,7 +295,8 @@ decided.
   Views compose and set no colours, sizes or animations of their own (every size is a Theme
   token). Controls grab their own press (TapHandler WithinBounds), so rows
   don't check where a click landed. KeyHelp lists a panel's keys (F1, `?`) from one list the panel
-  declares, which also follows the settings that change the keys. Keyboard focus shows as the accent
+  declares (PanelView `keys`, the shared Esc, Ctrl+Tab and F1 after them), which also follows the
+  settings that change the keys; PanelView shows it as a page in place of the body and the footer. Keyboard focus shows as the accent
   ring (`FocusRing`) only when it came from the keys; Slider (Left and Right) and Chip (Enter, Space) take
   it; a view gives it to them.
 - **One view registry (design).** `shell/registry/Views.qml` lists the island's views (id, title,
@@ -878,11 +879,12 @@ height, tab position and rise); the lip is clamped to the header, so the outline
   it goes back first, with the key help showing it closes the help first. `island.escape: "close"`
   is the earlier close-at-once. The island's own rule (a click pressed before a close is dropped)
   is untouched: the launcher's Esc closes through `IslandState.close()` like any other.
-- Key help: F1 anywhere, `?` only on the empty app search (elsewhere it is text), shows KeyHelp in
-  place of the rows; any key closes it (one that types goes on into the field). KeyHelp holds the
-  rule (`open`, `keys(event, questionOpens)`); the view says where `?` opens it. The rows come from
-  the view's one `keyList` (a line per key with what it does in each mode, following
-  `launcher.shiftEnter`, `island.escape`, `launcher.tab` and the modes turned on).
+- Key help: F1 anywhere, `?` only on the empty app search (elsewhere it is text), shows the panel's
+  key help in place of the rows; any key closes it (one that types goes on into the field). KeyHelp
+  holds the rule (`open`, `keys(event, questionOpens)`, through PanelView's `helpKey`); the view says
+  where `?` opens it. The rows come from the view's one `keyList` (a line per key with what it does
+  in each mode, following `launcher.shiftEnter`, `island.escape`, `launcher.tab` and the modes
+  turned on), the current mode's as PanelView's `keys`.
 - Shift+Enter (owner 2026-12-12, the design's): on an app or an action it opens it on a new empty
   workspace. The order is close() (its restoreFocus sends the focus back to the monitor the island
   was opened from) -> `Compositor.focusEmptyWorkspace()` -> launch: niri fixes a new window's output
@@ -1013,7 +1015,7 @@ height, tab position and rise); the lip is clamped to the header, so the outline
   the text. Esc follows `island.escape` (one setting for every search field, read by ListPanel; the
   rule and its key help text are ListPanel's `clearOrClose` and `escText`): empties the field, on an
   empty one closes.
-  F1, or `?` on the empty field, shows KeyHelp from the view's one `keyList` (following
+  F1, or `?` on the empty field, shows the key help from the view's one `keys` list (following
   `clipboard.onPick` and `island.escape`); any key closes it, and only a printable character
   without Ctrl or Alt goes on into the field (Delete, Alt+P and the arrows never reach the hidden
   rows).

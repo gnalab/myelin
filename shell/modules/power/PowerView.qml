@@ -31,8 +31,8 @@ import qs.widgets
 // (whose own Left and Right pick), Down back to the tile it came from;
 // Enter uses the focused tile; L locks at once; 1 2 3 pick the shown
 // profiles by place. Nothing is focused on opening. F1 or "?" shows the
-// keys (KeyHelp, from `keyList`); any key closes it. Esc and the rest go on
-// to the island. Closing ends a hold and an Again.
+// keys (PanelView's key help, from `keys`); any key closes it. Esc and the
+// rest go on to the island. Closing ends a hold and an Again.
 PanelView {
     id: root
 
@@ -76,12 +76,9 @@ PanelView {
     property string armedId: ""
     // The tile Down goes back to from the profile switcher
     property int lastTile: 0
-    // The key help shows in place of the panel
-    property alias helpOpen: help.open
-
     // The keys and what they do; the key help lists them. Read with press()
     // and release() below, which it describes.
-    readonly property var keyList: {
+    keys: {
         const tiles = Power.actions.length > 0;
         const asking = Power.actions.filter(a => a.asks).map(a => a.label).join(", ");
         const rows = [];
@@ -109,17 +106,9 @@ PanelView {
                 keys: profiles.map((p, i) => String(i + 1)).join(" "),
                 text: "Pick a profile"
             });
-        return rows.concat([
-            {
-                keys: "Esc",
-                text: "Close"
-            },
-            {
-                keys: "F1 · ?",
-                text: "These keys"
-            }
-        ]);
+        return rows;
     }
+    helpQuestion: true
 
     // Whatever changes under a hold or an Again ends it: tiles made anew
     // may never report their release
@@ -145,7 +134,7 @@ PanelView {
 
     // Opening: the key help closed, nothing focused, the keys here
     function opened(): void {
-        help.open = false;
+        hideHelp();
         lastTile = 0;
         dropFocus();
     }
@@ -155,7 +144,7 @@ PanelView {
         for (const t of tileItems())
             t.focus = false;
         switcher.focus = false;
-        keys.forceActiveFocus();
+        root.forceActiveFocus();
     }
 
     // No hold, nothing armed
@@ -241,12 +230,12 @@ PanelView {
         Power.run(id);
     }
 
-    // The view's keys (keyList); the rest goes on to the island. With the
+    // The view's keys (`keys`); the rest goes on to the island. With the
     // key help open any key only closes it.
     function press(event: var): bool {
-        const helpWasOpen = help.open;
-        if (help.keys(event, true) || helpWasOpen) {
-            if (help.open) {
+        const helpWasOpen = helpShown;
+        if (helpKey(event, true) || helpWasOpen) {
+            if (helpShown) {
                 reset();
                 dropFocus();
             }
@@ -338,18 +327,18 @@ PanelView {
         onTriggered: root.armedId = ""
     }
 
-    // Holds the keys while no tile or the switcher has them
-    FocusScope {
-        id: keys
+    // The view holds the keys while no tile or the switcher has them (the
+    // tiles' and the switcher's keys come up to it too)
+    Keys.onPressed: event => {
+        event.accepted = root.press(event);
+    }
+    Keys.onReleased: event => {
+        event.accepted = root.release(event);
+    }
 
+    FocusScope {
         Layout.fillWidth: true
         implicitHeight: content.implicitHeight
-        Keys.onPressed: event => {
-            event.accepted = root.press(event);
-        }
-        Keys.onReleased: event => {
-            event.accepted = root.release(event);
-        }
 
         ColumnLayout {
             id: content
@@ -360,7 +349,7 @@ PanelView {
             // The battery line over the profiles
             ColumnLayout {
                 Layout.fillWidth: true
-                visible: (Battery.present || Power.profilesAvailable) && !root.helpOpen
+                visible: Battery.present || Power.profilesAvailable
                 spacing: Theme.gap
 
                 RowLayout {
@@ -409,7 +398,7 @@ PanelView {
             // The tiles power.actions names; none, no row
             RowLayout {
                 Layout.fillWidth: true
-                visible: Power.actions.length > 0 && !root.helpOpen
+                visible: Power.actions.length > 0
                 spacing: Theme.gap
 
                 Repeater {
@@ -448,12 +437,6 @@ PanelView {
                         }
                     }
                 }
-            }
-
-            KeyHelp {
-                id: help
-
-                rows: root.keyList
             }
         }
     }

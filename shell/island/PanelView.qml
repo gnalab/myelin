@@ -21,6 +21,17 @@ import qs.theme
 // minimum the content stays at the top and an EmptyState in it fills the
 // free room (EmptyState.extra), its lines in the middle.
 //
+// `keys` are the panel's keys, KeyHelp's rows; the key help lists them
+// with the keys every panel shares after them (Esc, Ctrl+Tab, F1; a row of
+// the view's own with the same keys says what that key does here instead)
+// in place of the body and the footer, under the header (a search field
+// stays: typing closes the help and goes on into it), and scrolls past the
+// panel's maximum. The view hands each key to helpKey() before it acts on
+// it: F1 opens the key help, so does `?` where the view says it types
+// nothing (`helpQuestion` says whether `?` can, for its row); while it
+// shows any key closes it. showHelp() opens it, hideHelp() closes it;
+// `helpShown` says it shows.
+//
 // The shares, the fold and the free room are measured once the body's
 // layout settles (measure()), from heights that don't depend on them: the
 // body less its lists and its EmptyStates' extra room, and the lists'
@@ -53,6 +64,31 @@ IslandView {
     // Between the header and the body (a shared panel's pinned lead brings a
     // Divider of its own instead)
     property real headerGap: Theme.bodyGap
+    // The panel's keys: { keys, text } each, or { title } over a group of
+    // them (KeyHelp's rows)
+    property var keys: []
+    // `?` opens the key help too (somewhere the view types nothing), for
+    // the F1 row
+    property bool helpQuestion: false
+    // The keys every panel shares, after the view's own
+    readonly property var sharedKeys: [
+        {
+            keys: "Esc",
+            text: "Close"
+        },
+        {
+            keys: "Ctrl+Tab",
+            text: "The next panel"
+        },
+        {
+            keys: helpQuestion ? "F1 · ?" : "F1",
+            text: "These keys"
+        }
+    ]
+    // What the key help lists: the view's keys, then the shared ones it
+    // doesn't list itself
+    readonly property var helpRows: keys.concat(sharedKeys.filter(s => !keys.some(k => k.keys === s.keys)))
+    readonly property bool helpShown: help.open
 
     // The header's and the footer's room, their gap to the body included;
     // none while the item is hidden (by its view: its slot's layout skips it)
@@ -62,8 +98,9 @@ IslandView {
     readonly property real footerRoom: footerSlot.implicitHeight > 0 ? footerSlot.implicitHeight + Theme.bodyGap : 0
     // The most the body may take
     readonly property real bodyRoom: Theme.panelMaxHeight - 2 * padding - headerRoom - footerRoom
-    // As tall as the content wants (its lists as they are now)
-    readonly property real naturalHeight: 2 * padding + headerRoom + body.contentHeight + footerRoom
+    // As tall as the content wants (its lists as they are now; the key help
+    // in place of the body and the footer)
+    readonly property real naturalHeight: 2 * padding + headerRoom + (help.open ? helpBox.contentHeight : body.contentHeight + footerRoom)
     // The content is taller than the maximum: the body scrolls
     readonly property bool atMax: naturalHeight > Theme.panelMaxHeight + 0.5
     readonly property ScrollBox bodyScroll: body
@@ -77,6 +114,21 @@ IslandView {
     width: parent ? parent.width : 0
     visible: opacity > 0 || measuring
     implicitHeight: Math.max(Theme.panelMinHeight, Math.min(naturalHeight, Theme.panelMaxHeight))
+
+    function showHelp(): void {
+        help.open = true;
+    }
+
+    function hideHelp(): void {
+        help.open = false;
+    }
+
+    // A key the view got, before it acts on it; true when the key help took
+    // it (KeyHelp.keys): F1, `?` with `question` (the view types nothing
+    // now), any key while the help shows
+    function helpKey(event: var, question: bool): bool {
+        return help.keys(event, question);
+    }
 
     // The pieces under `item` (its children, depth first) that are `kind`;
     // not inside a list (its rows) or inside another piece of that kind
@@ -97,6 +149,9 @@ IslandView {
     // The lists' shares, their fold and the free room, from the body's
     // layout as it is now (settled first)
     function measure(): void {
+        // The body is hidden under the key help: measured once it is back
+        if (help.open)
+            return;
         body.settle();
         measuring = true;
         const lists = (bodyList ? [bodyList] : piecesIn(body, "ListBox")).filter(l => l.visible);
@@ -144,6 +199,10 @@ IslandView {
 
     Component.onCompleted: remeasure()
     onBodyRoomChanged: remeasure()
+    onHelpShownChanged: {
+        helpBox.contentY = 0;
+        remeasure();
+    }
 
     Connections {
         target: Theme
@@ -172,6 +231,7 @@ IslandView {
         room: root.bodyRoom
         lane: root.padding
         spacing: Theme.panelGap
+        visible: !help.open
 
         onContentHeightChanged: root.remeasure()
     }
@@ -183,6 +243,25 @@ IslandView {
         y: body.y + body.height + Theme.bodyGap
         width: root.width - 2 * root.padding
         spacing: 0
+        visible: !help.open
         data: root.footer !== null ? [root.footer] : []
+    }
+
+    // The key help, in place of the body and the footer
+    ScrollBox {
+        id: helpBox
+
+        x: root.padding
+        y: root.padding + root.headerRoom
+        width: root.width - 2 * root.padding
+        room: root.bodyRoom + root.footerRoom
+        lane: root.padding
+        visible: help.open
+
+        KeyHelp {
+            id: help
+
+            rows: root.helpRows
+        }
     }
 }

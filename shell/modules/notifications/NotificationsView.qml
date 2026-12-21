@@ -55,7 +55,8 @@ import "History.js" as History
 // closed group opens the group); one dismissed passes it to the next entry
 // (the last: the one before), a group the user closes to the group's first.
 // Only a key, a click or a peek click scrolls the list to the selection.
-// F1 or "?" shows the keys (KeyHelp, from `keyList`); any key closes it.
+// F1 or "?" shows the keys (PanelView's key help, from `keys`); any key
+// closes it.
 // Esc and the rest go on to the island. No text field: the view takes the
 // focus inside the island's focus scope while it is active.
 PanelView {
@@ -85,9 +86,6 @@ PanelView {
     property var openGroups: ({})
     // The muted apps' list is open; closed each time the view opens
     property bool mutedOpen: false
-    // The key help shows in place of the list
-    property alias helpOpen: help.open
-
     readonly property bool grouped: Settings.values.notifications.history.group
     readonly property bool criticalFirst: Settings.values.notifications.history.criticalFirst
     // The muted apps' row lines up with the cards' content
@@ -119,7 +117,7 @@ PanelView {
 
     // The keys and what they do; the key help lists them. Read with press()
     // below, which it describes.
-    readonly property var keyList: [
+    keys: [
         {
             keys: "↑ ↓",
             text: "Move the selection"
@@ -145,16 +143,9 @@ PanelView {
         {
             keys: "m",
             text: "Mute its app"
-        },
-        {
-            keys: "Esc",
-            text: "Close"
-        },
-        {
-            keys: "F1 · ?",
-            text: "These keys"
         }
     ])
+    helpQuestion: true
 
     onActiveChanged: {
         if (active)
@@ -186,7 +177,7 @@ PanelView {
     // Opening: help and muted list closed, the first entry selected (the
     // list at the top) or the one a peek click asked for, the keyboard here
     function opened(): void {
-        help.open = false;
+        hideHelp();
         mutedOpen = false;
         fillShown = false;
         selectAt(0);
@@ -339,12 +330,12 @@ PanelView {
             activate(e);
     }
 
-    // The view's keys (keyList), each bringing the selection into view and
+    // The view's keys (`keys`), each bringing the selection into view and
     // showing its fill; the rest goes on to the island. With the key help
     // open any key only closes it.
     function press(event: var): bool {
-        const helpWasOpen = help.open;
-        if (help.keys(event, true) || helpWasOpen)
+        const helpWasOpen = helpShown;
+        if (helpKey(event, true) || helpWasOpen)
             return true;
         // Only a move (moveBy) shows the entries past the selection
         revealAhead = false;
@@ -665,7 +656,6 @@ PanelView {
         id: scroll
 
         Layout.fillWidth: true
-        visible: !root.helpOpen
         Layout.preferredHeight: Math.min(contentHeight, Theme.panelMaxHeight - 2 * root.padding)
         clip: true
         contentHeight: list.implicitHeight
@@ -902,11 +892,5 @@ PanelView {
                 }
             }
         }
-    }
-
-    KeyHelp {
-        id: help
-
-        rows: root.keyList
     }
 }

@@ -178,5 +178,110 @@
    "x: lane > 0 ? edge + Math.round((lane - width) / 2) : edge - width",
    "x: edge - width"
   ]
+ ],
+ "frame-help-shared-dropped": [
+  [
+   "island/PanelView.qml",
+   "readonly property var helpRows: keys.concat(sharedKeys.filter(s => !keys.some(k => k.keys === s.keys)))",
+   "readonly property var helpRows: keys"
+  ]
+ ],
+ "frame-help-shared-twice": [
+  [
+   "island/PanelView.qml",
+   "readonly property var helpRows: keys.concat(sharedKeys.filter(s => !keys.some(k => k.keys === s.keys)))",
+   "readonly property var helpRows: keys.concat(sharedKeys)"
+  ]
+ ],
+ "frame-help-question-row": [
+  [
+   "island/PanelView.qml",
+   "keys: helpQuestion ? \"F1 · ?\" : \"F1\"",
+   "keys: \"F1\""
+  ]
+ ],
+ "frame-help-body-shown": [
+  [
+   "island/PanelView.qml",
+   "        spacing: Theme.panelGap\n        visible: !help.open\n",
+   "        spacing: Theme.panelGap\n"
+  ]
+ ],
+ "frame-help-height-body": [
+  [
+   "island/PanelView.qml",
+   "(help.open ? helpBox.contentHeight : body.contentHeight + footerRoom)",
+   "(body.contentHeight + footerRoom)"
+  ]
+ ],
+ "frame-help-key-ignored": [
+  [
+   "island/PanelView.qml",
+   "return help.keys(event, question);",
+   "return false;"
+  ]
+ ],
+ "frame-shared-titles-never": [
+  [
+   "island/views/SharedPanelView.qml",
+   "const titled = keyed.length > 1;",
+   "const titled = false;"
+  ]
+ ],
+ "frame-shared-titles-always": [
+  [
+   "island/views/SharedPanelView.qml",
+   "const titled = keyed.length > 1;",
+   "const titled = true;"
+  ]
+ ],
+ "frame-shared-tab-line-always": [
+  [
+   "island/views/SharedPanelView.qml",
+   "const rows = stops.length > 1 ? [",
+   "const rows = stops.length > 0 ? ["
+  ]
+ ],
+ "frame-shared-tab-ignored": [
+  [
+   "island/views/SharedPanelView.qml",
+   "if (!tab || event.modifiers & Qt.ControlModifier || stops.length === 0)",
+   "if (true)"
+  ]
+ ],
+ "frame-shared-ctrl-tab-taken": [
+  [
+   "island/views/SharedPanelView.qml",
+   "if (!tab || event.modifiers & Qt.ControlModifier || stops.length === 0)",
+   "if (!tab || stops.length === 0)"
+  ]
+ ],
+ "frame-shared-no-wrap": [
+  [
+   "island/views/SharedPanelView.qml",
+   "(at + step + stops.length) % stops.length",
+   "Math.max(0, Math.min(stops.length - 1, at + step))"
+  ]
+ ],
+ "frame-shared-backtab-forward": [
+  [
+   "island/views/SharedPanelView.qml",
+   "const step = event.key === Qt.Key_Backtab || event.modifiers & Qt.ShiftModifier ? -1 : 1;",
+   "const step = 1;"
+  ]
+ ],
+ "frame-shared-no-help": [
+  [
+   "island/views/SharedPanelView.qml",
+   "        if (helpKey(event, false))\n            return true;\n",
+   ""
+  ]
+ ],
+ "frame-shared-question": [
+  [
+   "island/views/SharedPanelView.qml",
+   "if (helpKey(event, false))",
+   "if (helpKey(event, true))"
+  ]
  ]
 }

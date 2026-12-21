@@ -25,8 +25,8 @@ import qs.widgets
 // shows Pin (Unpin) and Remove as buttons. Up/Down (wrapping round),
 // Tab/Shift+Tab, Ctrl+J/Ctrl+K, Ctrl+N/Ctrl+P and PageUp/PageDown move. Esc
 // empties the field, on an empty one closes (island.escape "close": closes
-// at once). F1, or "?" on the empty field, shows the keys (KeyHelp, from
-// `keyList`); any key closes it. The trash at the field's end clears the
+// at once). F1, or "?" on the empty field, shows the keys (PanelView's key
+// help, from `keys`); any key closes it. The trash at the field's end clears the
 // history: the first click arms it ("Clear history?" for 2 s), the second
 // clears; pinned entries stay. "Not recording" in the field while
 // clipboard.watch is off and entries are kept (none: "Clipboard history is
@@ -45,13 +45,10 @@ ListPanel {
     property string followKey: ""
     property string lastQuery: ""
     readonly property bool paste: config.onPick === "paste"
-    // The key help shows in place of the rows
-    property alias helpOpen: help.open
-
     // The keys and what they do, following clipboard.onPick and
     // island.escape; the key help lists them. Read with the key handling
     // below (Field, ListPanel and this view's functions), which it describes.
-    readonly property var keyList: [
+    keys: [
         {
             keys: "↑ ↓ · Ctrl+J/K",
             text: "Move the selection"
@@ -83,12 +80,9 @@ ListPanel {
         {
             keys: "Esc",
             text: escText
-        },
-        {
-            keys: "F1 · ?",
-            text: "These keys"
         }
     ]
+    helpQuestion: true
     // The island's window has the keyboard (Clipboard waits for it to go
     // before it pastes)
     readonly property bool windowActive: Window.active
@@ -126,8 +120,8 @@ ListPanel {
 
     // The panel's own keys, before the search field's: the key help (F1, or
     // "?" on the empty field), Alt+P
-    function keys(event: var): bool {
-        if (help.keys(event, query === ""))
+    function ownKeys(event: var): bool {
+        if (helpKey(event, query === ""))
             return true;
         if (event.modifiers & Qt.AltModifier && event.key === Qt.Key_P) {
             togglePin(results[selected]);
@@ -151,7 +145,7 @@ ListPanel {
     onActiveChanged: {
         if (active) {
             trash.armed = false;
-            help.open = false;
+            hideHelp();
             selected = 0;
             selectedKey = "";
             followKey = "";
@@ -212,7 +206,7 @@ ListPanel {
         placeholder: "Search clipboard"
         // Over kept entries only; with none the list says the history is off
         note: !root.config.watch && Clipboard.entries.length + Clipboard.pinned.length > 0 ? "Not recording" : ""
-        keyFilter: event => root.keys(event)
+        keyFilter: event => root.ownKeys(event)
         onAccepted: root.pick(root.results[root.selected], root.paste)
         onShiftAccepted: root.pick(root.results[root.selected], !root.paste)
         onDeleteItem: root.remove(root.results[root.selected])
@@ -230,14 +224,8 @@ ListPanel {
         }
     }
 
-    KeyHelp {
-        id: help
-
-        rows: root.keyList
-    }
-
     EmptyState {
-        visible: root.results.length === 0 && !root.helpOpen
+        visible: root.results.length === 0
         text: root.query !== "" ? "No match" : root.config.watch ? "Nothing copied yet" : "Clipboard history is off"
     }
 
@@ -247,7 +235,7 @@ ListPanel {
         id: list
 
         values: root.results
-        visible: root.results.length > 0 && !root.helpOpen
+        visible: root.results.length > 0
 
         delegate: Item {
             id: cell

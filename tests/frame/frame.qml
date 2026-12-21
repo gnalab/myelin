@@ -6,6 +6,8 @@
         property bool shown: false
         // The test's own panels (mixedPanel), made on the screen
         property var made: null
+        // The test's shared panel (sharedPanel), made on the screen
+        property var shared: null
 
         prefix: "frame: "
 
@@ -32,6 +34,22 @@
         function inView(flick: var, item: var): bool {
             const y = item.mapToItem(flick, 0, 0).y;
             return y >= -0.5 && y + item.height <= flick.height + 0.5;
+        }
+
+        // A key pressed and released on the focused item
+        function key(k: int, mods: int): void {
+            pointer.keyClick(k, mods ?? Qt.NoModifier);
+        }
+
+        // The key help's rows as one line: a heading as "#<title>"
+        function helpLine(p: var): string {
+            return p.helpRows.map(r => r.title !== undefined ? "#" + r.title : r.keys).join(",");
+        }
+
+        // The stop of `shared` that holds the keyboard ("none")
+        function focusedStop(): string {
+            const f = screen.Window.activeFocusItem;
+            return f?.objectName.startsWith("stop") ? f.objectName : "none";
         }
 
         // A list's height is n whole rows and half of the next
@@ -199,8 +217,133 @@
                 check("free: its lines in the middle", Math.round(lines.y + lines.height / 2), Math.round(e.height / 2));
                 made.destroy();
                 made = null;
+            },
+            // The key help, a page of every panel: power's keys, then the
+            // shared ones; F1 shows it in place of the body, any key closes it
+            () => scene("power/no-profiles"),
+            () => {
+                const p = panel("power");
+                const rows = helpLine(p).split(",");
+                check("help: power ends with the shared keys", rows.slice(-3).join(","), "Esc,Ctrl+Tab,F1 · ?");
+                check("help: the view's own keys first", rows[0], p.keys[0].keys);
+                check("help: Esc once", rows.filter(k => k === "Esc").length, 1);
+                check("help: Esc closes", p.helpRows.find(r => r.keys === "Esc").text, "Close");
+                p.forceActiveFocus();
+                key(Qt.Key_F1);
+                check("help: F1 shows it", p.helpShown, true);
+                check("help: the body steps aside", p.bodyScroll.visible, false);
+                // Once laid out, the panel is as tall as the help: its
+                // label and a line per row at least (the body alone is
+                // shorter)
+                const tall = 2 * p.padding + p.headerRoom + (p.helpRows.length + 1) * Theme.headerHeight;
+                return waitFor(() => p.naturalHeight >= tall && p.implicitHeight === Math.min(p.naturalHeight, Theme.panelMaxHeight), 3000, `the panel as tall as the help (${tall} at least)`);
+            },
+            () => {
+                const p = panel("power");
+                key(Qt.Key_Down);
+                check("help: any key closes it", p.helpShown, false);
+                check("help: the body is back", p.bodyScroll.visible, true);
+                p.showHelp();
+                check("help: showHelp() shows it", p.helpShown, true);
+                p.hideHelp();
+                check("help: hideHelp() closes it", p.helpShown, false);
+            },
+            // A shared panel joins its sections' keys, each group under its
+            // section's title, a Tab line over them; Tab and Shift+Tab move
+            // the keyboard between the sections' focus targets
+            () => {
+                shared = sharedPanel.createObject(screen, {
+                    width: Theme.panelWidth,
+                    active: true
+                });
+                return hold(300);
+            },
+            () => {
+                const s = shared;
+                check("joined: the shown sections by order", s.shown.map(x => x.title).join(","), "One,Two");
+                check("joined: the sections' keys under their titles", helpLine(s), "Tab · Shift+Tab,#One,1,#Two,2,Esc,Ctrl+Tab,F1");
+                s.shown[1].keys = [];
+                check("joined: one section with keys: no title", helpLine(s), "Tab · Shift+Tab,1,Esc,Ctrl+Tab,F1");
+                s.shown[1].keys = [
+                    {
+                        keys: "Esc",
+                        text: "Back"
+                    }
+                ];
+                check("joined: a section's Esc in the shared one's place", helpLine(s), "Tab · Shift+Tab,#One,1,#Two,Esc,Ctrl+Tab,F1");
+                check("joined: its text", s.helpRows.find(r => r.keys === "Esc").text, "Back");
+                s.forceActiveFocus();
+                check("tab: no stop focused at first", focusedStop(), "none");
+                key(Qt.Key_Tab);
+                check("tab: Tab to the first section", focusedStop(), "stop1");
+                key(Qt.Key_Tab);
+                check("tab: Tab to the next one", focusedStop(), "stop2");
+                key(Qt.Key_Tab);
+                check("tab: round to the first", focusedStop(), "stop1");
+                key(Qt.Key_Backtab, Qt.ShiftModifier);
+                check("tab: Shift+Tab back, round to the last", focusedStop(), "stop2");
+                // From no stop (two stops: forward and back meet anywhere else)
+                s.forceActiveFocus();
+                key(Qt.Key_Backtab, Qt.ShiftModifier);
+                check("tab: Shift+Tab from no stop: the last", focusedStop(), "stop2");
+                key(Qt.Key_Tab, Qt.ControlModifier);
+                check("tab: Ctrl+Tab is the island's", focusedStop(), "stop2");
+                key(Qt.Key_Question, Qt.ShiftModifier);
+                check("help: ? isn't the shared panel's", s.helpShown, false);
+                key(Qt.Key_F1);
+                check("help: F1 in a section shows it", s.helpShown, true);
+                key(Qt.Key_Tab);
+                ok("help: a key closes it, nothing else", !s.helpShown && focusedStop() === "stop2", [s.helpShown, focusedStop()]);
+                s.shown[0].focusTarget = null;
+                check("tab: one stop: no Tab line", helpLine(s), "#One,1,#Two,Esc,Ctrl+Tab,F1");
+                s.destroy();
+                shared = null;
             }
         ]
+    }
+
+    Component {
+        id: sharedPanel
+
+        SharedPanelView {
+            PanelSection {
+                order: 10
+                title: "One"
+                keys: [
+                    {
+                        keys: "1",
+                        text: "The first"
+                    }
+                ]
+                focusTarget: stop1
+
+                Item {
+                    id: stop1
+
+                    objectName: "stop1"
+                    implicitHeight: 40
+                }
+            }
+
+            PanelSection {
+                order: 20
+                title: "Two"
+                keys: [
+                    {
+                        keys: "2",
+                        text: "The second"
+                    }
+                ]
+                focusTarget: stop2
+
+                Item {
+                    id: stop2
+
+                    objectName: "stop2"
+                    implicitHeight: 40
+                }
+            }
+        }
     }
 
     Component {

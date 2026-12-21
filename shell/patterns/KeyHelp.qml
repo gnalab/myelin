@@ -8,10 +8,13 @@ import qs.widgets
 
 // A panel's key help: its keys under a "Keys" label, one line each
 // (Theme.headerHeight), the keys in the code role (inkDim) in a column as
-// wide as the widest, what they do after them in the body role. `rows`: [{ keys, text }], made by the panel from its one list of
-// keys. Shown while `open`; the panel hides its rows meanwhile and passes
-// its keys through keys() first: F1 opens it, so does `?` where the panel
-// says it types nothing (an empty search); while open any key closes it.
+// wide as the widest, what they do after them in the body role. `rows`:
+// [{ keys, text }], or { title } for a heading over the rows after it (a
+// section header: a shared panel's sections), made by the panel
+// (PanelView.helpRows). Shown while `open`; the panel hides its body
+// meanwhile and passes its keys through keys() first: F1 opens it, so does
+// `?` where the panel says it types nothing (an empty search); while open
+// any key closes it.
 Section {
     id: root
 
@@ -42,7 +45,7 @@ Section {
         return ask;
     }
 
-    readonly property int keysWidth: Math.ceil(rows.reduce((w, r) => Math.max(w, metrics.advanceWidth(r.keys)), 0))
+    readonly property int keysWidth: Math.ceil(rows.reduce((w, r) => Math.max(w, metrics.advanceWidth(r.keys ?? "")), 0))
 
     visible: open
     first: true
@@ -65,29 +68,41 @@ Section {
     Repeater {
         model: root.rows
 
-        delegate: RowLayout {
+        delegate: ColumnLayout {
             id: line
 
             required property var modelData
+            readonly property bool heading: (modelData.title ?? "") !== ""
 
             Layout.fillWidth: true
-            Layout.preferredHeight: Theme.headerHeight
-            Layout.leftMargin: Theme.rowPadding
-            Layout.rightMargin: Theme.rowPadding
-            spacing: Theme.gapLarge
+            spacing: 0
 
-            Label {
-                Layout.preferredWidth: root.keysWidth
-                text: line.modelData.keys
-                textFormat: Text.PlainText
-                role: "code"
-                color: Theme.inkDim
+            Section {
+                visible: line.heading
+                title: line.modelData.title ?? ""
             }
 
-            Label {
+            RowLayout {
                 Layout.fillWidth: true
-                text: line.modelData.text
-                textFormat: Text.PlainText
+                Layout.preferredHeight: Theme.headerHeight
+                Layout.leftMargin: Theme.rowPadding
+                Layout.rightMargin: Theme.rowPadding
+                visible: !line.heading
+                spacing: Theme.gapLarge
+
+                Label {
+                    Layout.preferredWidth: root.keysWidth
+                    text: line.modelData.keys ?? ""
+                    textFormat: Text.PlainText
+                    role: "code"
+                    color: Theme.inkDim
+                }
+
+                Label {
+                    Layout.fillWidth: true
+                    text: line.modelData.text ?? ""
+                    textFormat: Text.PlainText
+                }
             }
         }
     }

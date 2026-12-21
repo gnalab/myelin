@@ -83,10 +83,7 @@ ListPanel {
     }
     // A row to select once its group opens (Right on a search result)
     property string pendingKey: ""
-    // The key help shows in place of the rows
-    property alias helpOpen: help.open
-
-    readonly property var keyList: {
+    keys: {
         const rows = [
             {
                 keys: "↑ ↓ · Ctrl+J/K",
@@ -122,13 +119,10 @@ ListPanel {
             {
                 keys: "Esc",
                 text: groupId === "" ? escText : escClears ? "Clear the field; back when empty" : "Back when the field is empty; else close"
-            },
-            {
-                keys: "F1 · ?",
-                text: "These keys"
             }
         ]);
     }
+    helpQuestion: true
 
     // What a key's value is: "bool", "enum", "number", "text" or "list"
     // (also a map)
@@ -415,8 +409,8 @@ ListPanel {
     // The panel's own keys, before the search field's: the key help (F1,
     // or "?" on the empty field), Ctrl+R, Ctrl+C (read-only), Ctrl+Left and
     // Ctrl+Right
-    function keys(event: var): bool {
-        if (help.keys(event, query === ""))
+    function ownKeys(event: var): bool {
+        if (helpKey(event, query === ""))
             return true;
         if (!(event.modifiers & Qt.ControlModifier))
             return false;
@@ -447,7 +441,7 @@ ListPanel {
     wantsKeyboard: true
     onActiveChanged: {
         if (active) {
-            help.open = false;
+            hideHelp();
             refused = null;
             groupId = "";
             pendingKey = "";
@@ -492,7 +486,7 @@ ListPanel {
         backOnLeft: root.groupId !== ""
         backOnEmpty: root.groupId !== ""
         placeholder: root.current ? `Search ${root.current.title}` : "Search settings"
-        keyFilter: event => root.keys(event)
+        keyFilter: event => root.ownKeys(event)
         onAccepted: root.activate(root.results[root.selected])
         onForward: root.forward(root.results[root.selected])
         onBack: root.back()
@@ -502,7 +496,7 @@ ListPanel {
         id: lockLine
 
         Layout.fillWidth: true
-        visible: root.readOnly && !root.helpOpen
+        visible: root.readOnly
         spacing: Theme.gap
 
         Icon {
@@ -525,21 +519,15 @@ ListPanel {
         id: saveLine
 
         Layout.fillWidth: true
-        visible: Settings.saveError !== "" && !root.helpOpen
+        visible: Settings.saveError !== ""
         text: `Couldn't save: ${Settings.saveError}; the change holds until the shell restarts`
         role: "secondary"
         tone: "warn"
         elide: Text.ElideMiddle
     }
 
-    KeyHelp {
-        id: help
-
-        rows: root.keyList
-    }
-
     EmptyState {
-        visible: root.results.length === 0 && !root.helpOpen
+        visible: root.results.length === 0
         text: "No setting matches"
     }
 
@@ -547,7 +535,7 @@ ListPanel {
         id: list
 
         values: root.results
-        visible: root.results.length > 0 && !root.helpOpen
+        visible: root.results.length > 0
         // A key's row has its path under the name: the list is cut through
         // the middle of one of those
         rowHeight: root.results.every(r => r.kind === "group") ? Theme.rowHeight : Theme.rowHeightTall

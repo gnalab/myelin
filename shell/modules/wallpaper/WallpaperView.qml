@@ -27,7 +27,7 @@ import qs.widgets
 // moves there; moving stops at the ends and slides the strip. Tab/Shift+Tab
 // (or a click on the control) go to the next/previous screen, round from the
 // last to the first: the selection goes to that screen's image. F1 or "?"
-// shows the keys (KeyHelp, from `keyList`); any key closes it.
+// shows the keys (PanelView's key help, from `keys`); any key closes it.
 //
 // What a move does, by wallpaper.confirm:
 // - false: the selected image is set after a short pause (one set per pause,
@@ -61,9 +61,6 @@ PanelView {
     property string selectedPath: ""
     // Where the strip stands, in frames (the selection, or on its way there)
     property real position: 0
-    // The key help shows in place of the strip
-    property alias helpOpen: help.open
-
     // The output the picker sets; "": every output ("All screens", or
     // perScreen off)
     property string target: ""
@@ -100,7 +97,7 @@ PanelView {
 
     // The keys and what they do; the key help lists them. Read with press()
     // below, which it describes.
-    readonly property var keyList: (screenControl ? [
+    keys: (screenControl ? [
             {
                 keys: "Tab · Shift+Tab",
                 text: "Next screen, previous screen"
@@ -131,6 +128,7 @@ PanelView {
             text: config.confirm ? "Put back the one before and close" : "Close"
         }
     ])
+    helpQuestion: true
 
     function select(i: int): void {
         if (items.length === 0)
@@ -236,7 +234,7 @@ PanelView {
     // The view's keys; Escape, Ctrl+Tab (the next panel) and anything else
     // go on to the island
     function press(event: var): bool {
-        if (help.keys(event, true))
+        if (helpKey(event, true))
             return true;
         const tab = event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab;
         if (tab && !(event.modifiers & Qt.ControlModifier)) {
@@ -284,7 +282,7 @@ PanelView {
     // auto-close, another state
     onActiveChanged: {
         if (active) {
-            help.open = false;
+            hideHelp();
             wheelSteps.sum = 0;
             pending = null;
             lastSet = null;
@@ -389,7 +387,7 @@ PanelView {
         id: screenPicker
 
         Layout.alignment: Qt.AlignHCenter
-        visible: root.screenControl && !root.helpOpen
+        visible: root.screenControl
         model: [
             {
                 label: "All screens"
@@ -407,7 +405,7 @@ PanelView {
 
         Layout.fillWidth: true
         Layout.preferredHeight: root.frameHeight + 2 * Theme.gapSmall
-        visible: root.items.length > 0 && !root.helpOpen
+        visible: root.items.length > 0
         clip: true
 
         Repeater {
@@ -429,7 +427,7 @@ PanelView {
         Layout.fillWidth: true
         Layout.leftMargin: Theme.gap
         Layout.rightMargin: Theme.gap
-        visible: root.items.length > 0 && !root.helpOpen
+        visible: root.items.length > 0
         spacing: Theme.gapMedium
 
         Label {
@@ -447,14 +445,8 @@ PanelView {
         }
     }
 
-    KeyHelp {
-        id: help
-
-        rows: root.keyList
-    }
-
     EmptyState {
-        visible: root.items.length === 0 && !root.helpOpen
+        visible: root.items.length === 0
         text: Wallpapers.dirExists ? `No images in ${root.config.folder}` : `Folder not found: ${root.config.folder}`
         reason: Wallpapers.dirExists ? "jpg, png, webp, avif or jxl" : "wallpaper.folder in settings"
     }

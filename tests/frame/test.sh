@@ -13,6 +13,11 @@
 #              body's when the list is unfolded
 #   ghost      after a query moves the rows, the list draws one row per
 #              value: no row left over another (launcher/query)
+#   help       the key help, a page of every panel: the view's keys, then
+#              the shared ones (Esc, Ctrl+Tab, F1); F1 shows it in place of
+#              the body, any key closes it
+#   shared     a shared panel joins its sections' keys under their titles;
+#              Tab and Shift+Tab move between the sections' focus targets
 # Run by tests/run.sh (or alone: sh tests/frame/test.sh).
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
@@ -35,6 +40,7 @@ import QtQuick.Layouts
 " "import qs.widgets
 import qs.patterns
 import qs.testlib
+import qs.island.views
 "
   newhome "$W/h-frame"
   mkdir -p "$H/state/myelin"
