@@ -5,8 +5,9 @@ import qs.theme
 // Where playback is in a track, 0..1. Seekable: a click jumps there; a drag
 // shows where it will land and jumps once on release, so the player gets one
 // request, not one per pixel moved. While the pointer is on it (or drags),
-// `pointerValue` is the value under it, and a line across the track there
-// carries `bubbleText` (the view's: the time under the pointer) above it.
+// `pointerValue` is the value under it and a line across the track marks
+// the spot; nothing floats over it: the view shows the time there in the
+// elapsed time's place (design "Listen" E).
 Item {
     id: root
 
@@ -14,7 +15,6 @@ Item {
 
     required property real value
     property bool seekable: false
-    property string bubbleText: ""
     // 0..1 under the pointer while it holds the bar
     property real dragValue: 0
     readonly property bool dragging: area.pressed
@@ -54,41 +54,14 @@ Item {
         onReleased: root.seeked(root.dragValue)
     }
 
-    // The pointer's place: a line across the track, the bubble over it
-    // (kept inside the bar's width)
-    Item {
+    // The pointer's place: a line across the track
+    Rectangle {
         visible: root.pointerValue >= 0
-        x: Math.round(root.pointerValue * root.width)
+        x: Math.round(root.pointerValue * root.width) - width / 2
+        anchors.verticalCenter: parent.verticalCenter
+        width: Theme.seekCursorWidth
         height: parent.height
-
-        Rectangle {
-            anchors.horizontalCenter: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            width: Theme.seekCursorWidth
-            height: parent.height
-            radius: width / 2
-            color: Theme.ink
-        }
-
-        Rectangle {
-            x: Math.max(-parent.x, Math.min(root.width - parent.x - width, -width / 2))
-            y: -height - Theme.gapTight
-            visible: root.bubbleText !== ""
-            implicitWidth: bubble.implicitWidth + 2 * Theme.gapSmall
-            implicitHeight: bubble.implicitHeight + 2 * Theme.gapTight
-            radius: Theme.trackRadius
-            color: Theme.surfaceSolid
-            border.width: 1
-            border.color: Theme.border
-
-            Label {
-                id: bubble
-
-                anchors.centerIn: parent
-                text: root.bubbleText
-                tabular: true
-                font.pixelSize: Theme.tinyFontSize
-            }
-        }
+        radius: width / 2
+        color: Theme.ink
     }
 }

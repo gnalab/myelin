@@ -118,10 +118,10 @@ function can(p, windows) {
     };
 }
 
-// What it is on, for its row in the Players list: the track while it plays,
-// else "paused" or (`stopped`) "stopped"
+// What it is doing, for its entry in the players' Menu: "playing", else
+// "paused" or (`stopped`) "stopped"
 function detail(p, stopped) {
     if (p.isPlaying)
-        return p.trackTitle;
+        return "playing";
     return stopped ? "stopped" : "paused";
 }

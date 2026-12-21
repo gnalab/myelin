@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Widgets
 
 import qs.controls
 import qs.island
@@ -14,22 +13,26 @@ import qs.widgets
 
 import "Players.js" as Players
 
-// Media: one card for the current player (Media.player): its cover art (a
-// plain tile with a music note without one; a click brings the player's
-// window up and closes the island), the title (scrolls back and forth while
-// it doesn't fit; without full motion it is cut short, and the pointer on it
-// puts it whole in the bar's caption slot), artist · album, a seek bar with
-// the elapsed time left and the total right (the pointer on it shows the time
-// under it), or a LIVE tag without a length or for a stream playing at its
-// length (see atEnd). Under it the player's name, or with several players a
-// chip each (the current one lit, a dot on one playing in the background; a
-// click makes it current); past media.players chips a "+n" chip opens the
-// rest as the Players list under the card, each row with what it is on (a
-// pick makes it current and closes the list). On the right previous,
-// play/pause (the accent disc) and next; what the player can't do is dimmed
-// and takes no clicks. Keys: Space plays or pauses, Left and Right seek by
-// seekStep, Shift+Left and Right go to the previous and next track, Tab makes
-// the next player current.
+// Media (design "Listen"): one card for the current player (Media.player),
+// the panel's main control and an exception to the pieces (design "Scales"
+// H): its cover (a large Picture, the music glyph without one; a click
+// brings the player's window up and closes the island), the title (scrolls
+// back and forth while it doesn't fit; without full motion it is cut short,
+// and the pointer on it puts it whole in the bar's caption slot), artist ·
+// album, a seek bar with the elapsed time left and the total right (the
+// pointer on the bar puts the time under it in the elapsed time's place, in
+// the accent), or the LIVE Pill without a length or for a stream playing at
+// its length (see atEnd). Under it the player's name, or with several
+// players a Chip each (the current one lit, a dot on one playing in the
+// background; a click makes it current) in a FoldRow: past media.players
+// chips, or past the room the transport leaves, the last ones fold into
+// "+n", which opens them as a Menu over the panel (IslandState.openMenu),
+// each with its state as detail (a pick makes it current). At the end the
+// transport: previous and next (quiet IconButtons) around play/pause (the
+// accent disc); what the player can't do is dimmed and takes no clicks.
+// Keys: Space plays or pauses, Left and Right seek by seekStep, Shift+Left
+// and Right go to the previous and next track, Tab makes the next player
+// current.
 PanelView {
     id: root
 
@@ -70,13 +73,18 @@ PanelView {
     readonly property real length: reports ? player.length : holding ? heldLength : 0
     readonly property real elapsed: reports ? Math.min(player.position, player.length) : holding ? (player.position > 0 ? Math.min(player.position, heldLength) : heldElapsed) : 0
     readonly property var can: Players.can(player, Media.windows)
-    // The players as chips and the rest behind "+n"
+    // The players as chips and the rest behind "+n" (media.players)
     readonly property var split: Players.split(Media.players, player, Settings.values.media.players)
-    // The Players list is open (closed whenever the view opens, and when no
-    // player is left behind "+n")
-    property bool moreOpen: false
-    onSplitChanged: if (split.more.length === 0) moreOpen = false
-    readonly property bool showMore: moreOpen && split.more.length > 0
+    // The chips' entries (a Menu's, for the "+n" Menu too), the chips first:
+    // { text, detail (its state), checkState (current), dot (playing in the
+    // background), player }
+    readonly property var playerEntries: split.chips.concat(split.more).map(p => ({
+                text: p.identity,
+                detail: Players.detail(p, Media.stopped(p)),
+                checkState: p === player ? Qt.Checked : Qt.Unchecked,
+                dot: Players.background(p, player),
+                player: p
+            }))
     // Seconds the arrow keys seek
     readonly property int seekStep: 5
 
@@ -144,10 +152,8 @@ PanelView {
 
     // The view takes the keyboard focus, for the keys below
     onActiveChanged: {
-        if (active) {
-            moreOpen = false;
+        if (active)
             forceActiveFocus();
-        }
     }
 
     Keys.onPressed: event => {
@@ -172,21 +178,32 @@ PanelView {
             Media.seekBy(forward ? seekStep : -seekStep);
     }
 
-    // A footer button: previous, play/pause (`primary`: the accent disc) or
-    // next
-    component Transport: Rectangle {
-        id: button
+    // The players folded into "+n" as a Menu under `anchor` (that chip;
+    // left out: found in the row); a pick makes one current
+    function openMore(anchor: var): void {
+        const at = anchor ?? players.children.find(c => c.piece === "Chip" && c.visible && c.text === "+" + players.folded.length) ?? null;
+        if (at === null || players.folded.length === 0)
+            return;
+        IslandState.openMenu({
+            anchorItem: at,
+            entries: players.folded,
+            onPick: e => Media.select(e.player)
+        });
+    }
+
+    // Play/pause: the accent disc (an exception, design "Scales" H)
+    component PlayDisc: Rectangle {
+        id: disc
 
         required property string icon
         property string name: ""
-        property bool primary: false
 
         signal clicked
 
-        implicitWidth: primary ? Theme.playButtonSize : Theme.iconButtonSize
+        implicitWidth: Theme.playButtonSize
         implicitHeight: implicitWidth
         radius: width / 2
-        color: primary ? Theme.accent : "transparent"
+        color: Theme.accent
         // What the player can't do (the view sets enabled)
         opacity: enabled ? 1 : Theme.disabledOpacity
 
@@ -194,7 +211,7 @@ PanelView {
         Accessible.name: name
 
         HoverFill {
-            radius: button.radius
+            radius: disc.radius
             color: tap.pressed ? Theme.pressShade : Theme.lift
             shown: hover.hovered || tap.pressed
         }
@@ -207,16 +224,16 @@ PanelView {
             id: tap
 
             gesturePolicy: TapHandler.WithinBounds
-            onTapped: button.clicked()
+            onTapped: disc.clicked()
         }
 
-        // The same box for every icon, so play/pause doesn't shift
+        // The same box for either icon, so the glyph doesn't shift
         Icon {
             anchors.centerIn: parent
             width: Theme.iconMedium
             height: Theme.iconMedium
-            path: button.icon
-            color: button.primary ? Theme.inkOnAccent : hover.hovered ? Theme.ink : Theme.inkDim
+            path: disc.icon
+            color: Theme.inkOnAccent
         }
     }
 
@@ -226,13 +243,15 @@ PanelView {
         Layout.fillWidth: true
         spacing: Theme.gapLarge
 
-        // Cover art; the plain tile with a music note while there is none or
-        // it is still loading
-        ClippingRectangle {
+        // The cover; the music glyph while there is none or it is still
+        // loading
+        Picture {
+            id: cover
+
             implicitWidth: Theme.coverSize
             implicitHeight: Theme.coverSize
-            radius: Theme.pictureRadius
-            color: Theme.hover
+            size: "large"
+            source: root.player ? root.player.trackArtUrl : ""
 
             // The window comes up and the island closes, its keyboard
             // focus going to that window, not back where it came from
@@ -247,21 +266,9 @@ PanelView {
 
             Icon {
                 anchors.centerIn: parent
-                visible: !art.visible
+                visible: !cover.loaded
                 path: Icons.music
                 color: Theme.inkMuted
-            }
-
-            Image {
-                id: art
-
-                anchors.fill: parent
-                source: root.player ? root.player.trackArtUrl : ""
-                fillMode: Image.PreserveAspectCrop
-                sourceSize.width: 2 * Theme.coverSize
-                sourceSize.height: 2 * Theme.coverSize
-                asynchronous: true
-                visible: status === Image.Ready
             }
         }
 
@@ -305,19 +312,22 @@ PanelView {
                 visible: root.timed
                 value: root.timed ? root.elapsed / root.length : 0
                 seekable: root.can.seek
-                bubbleText: pointerValue >= 0 ? root.clock(pointerValue * root.length) : ""
                 onSeeked: value => Media.seek(value * root.length)
             }
 
-            // Elapsed (while dragging, where the drag would land) and total
+            // Elapsed (the pointer on the bar or dragging: the time there,
+            // in the accent) and total
             RowLayout {
                 Layout.fillWidth: true
                 visible: root.timed
 
                 Label {
+                    readonly property bool pointed: seekBar.pointerValue >= 0
+
                     Layout.fillWidth: true
-                    text: root.clock(seekBar.dragging ? seekBar.shown * root.length : root.elapsed)
+                    text: root.clock(pointed ? seekBar.pointerValue * root.length : root.elapsed)
                     role: "caption"
+                    tone: pointed ? "accent" : ""
                     tabular: true
                 }
 
@@ -328,43 +338,12 @@ PanelView {
                 }
             }
 
-            // No length, or a stream at its length: a LIVE tag in place of the bar
-            RowLayout {
-                Layout.fillWidth: true
+            // No length, or a stream at its length: LIVE in place of the bar
+            Pill {
                 Layout.topMargin: Theme.gap
                 visible: root.player !== null && !root.timed
-                spacing: Theme.gap
-
-                // Red with white capitals, sized and centred on the letters'
-                // ink (tightBoundingRect), not on the line box: capitals
-                // have no descenders and letter spacing trails the last one
-                Rectangle {
-                    implicitWidth: Math.ceil(liveInk.tightBoundingRect.width) + 2 * Theme.liveTagPadding
-                    implicitHeight: Math.ceil(liveInk.tightBoundingRect.height) + 2 * Theme.liveTagPaddingY
-                    radius: Theme.liveTagRadius
-                    color: Theme.badFill
-
-                    TextMetrics {
-                        id: liveInk
-
-                        font: live.font
-                        text: live.text
-                    }
-
-                    Label {
-                        id: live
-
-                        x: Theme.liveTagPadding - liveInk.tightBoundingRect.x
-                        // The baseline sits the capitals' height below the
-                        // top padding
-                        y: Theme.liveTagPaddingY - liveInk.tightBoundingRect.y - baselineOffset
-                        text: "LIVE"
-                        color: "#ffffff"
-                        font.pixelSize: Theme.tinyFontSize
-                        font.weight: Font.Bold
-                        font.letterSpacing: 0.08 * Theme.tinyFontSize
-                    }
-                }
+                kind: "live"
+                text: "LIVE"
             }
         }
     }
@@ -384,98 +363,86 @@ PanelView {
             role: "secondary"
         }
 
-        // Several: the chips, and "+n" for the rest
-        Item {
-            Layout.fillWidth: true
-            implicitHeight: chips.implicitHeight
+        // Several: the chips, the last ones folded into "+n" (past
+        // media.players, or past the room)
+        FoldRow {
+            id: players
+
+            objectName: "players"
+            // No more than media.players chips: the row is at most as wide
+            // as they and the "+n" chip are (FoldRow folds by width only)
+            Layout.maximumWidth: {
+                const n = root.split.chips.length;
+                if (root.split.more.length === 0 || slots.length < n)
+                    return Infinity;
+                let w = moreChip.implicitWidth + n * spacing;
+                for (let i = 0; i < n; i++)
+                    w += slots[i]?.implicitWidth ?? 0;
+                return w;
+            }
             visible: Media.players.length > 1
-            clip: true
+            items: root.playerEntries
+            keep: root.playerEntries.filter(e => e.player === root.player)
 
-            Row {
-                id: chips
+            delegate: Chip {
+                property var modelData
 
-                spacing: Theme.gap
+                text: modelData?.text ?? ""
+                active: modelData?.checkState === Qt.Checked
+                dot: modelData?.dot ?? false
+                onClicked: Media.select(modelData.player)
+            }
 
-                Repeater {
-                    // A ScriptModel keeps the players themselves (a plain
-                    // array hands the gallery's objects over as copies)
-                    model: ScriptModel {
-                        values: root.split.chips
-                    }
+            // Its own Menu would open inside the panel's frame: the
+            // island's opens instead, under "+n"
+            Connections {
+                target: players.menu
 
-                    Chip {
-                        required property var modelData
-
-                        text: modelData.identity
-                        active: modelData === root.player
-                        dot: Players.background(modelData, root.player)
-                        onClicked: Media.select(modelData)
-                    }
+                // Later: closing it while its `shown` changes is a binding loop
+                function onShownChanged(): void {
+                    if (!players.menu.shown)
+                        return;
+                    const anchor = players.menu.anchor;
+                    Qt.callLater(() => {
+                        players.menu.close();
+                        root.openMore(anchor);
+                    });
                 }
+            }
 
-                Chip {
-                    visible: root.split.more.length > 0
-                    text: "+" + root.split.more.length
-                    active: root.moreOpen
-                    dot: root.split.more.some(p => Players.background(p, root.player))
-                    onClicked: root.moreOpen = !root.moreOpen
-                }
+            // As wide as the "+n" chip (FoldRow's own measure)
+            Chip {
+                id: moreChip
+
+                visible: false
+                text: "+" + root.playerEntries.length
             }
         }
 
-        Transport {
+        Item {
+            Layout.fillWidth: true
+            visible: Media.players.length > 1
+        }
+
+        IconButton {
             enabled: root.can.previous
             icon: Icons.skipBack
             name: "Previous"
             onClicked: Media.previous()
         }
 
-        Transport {
+        PlayDisc {
             icon: root.player?.isPlaying ? Icons.pause : Icons.play
             name: root.player?.isPlaying ? "Pause" : "Play"
-            primary: true
             enabled: root.can.toggle
             onClicked: Media.togglePlaying()
         }
 
-        Transport {
+        IconButton {
             enabled: root.can.next
             icon: Icons.skipForward
             name: "Next"
             onClicked: Media.next()
-        }
-    }
-
-    // The label right over its list (no panel gap between them)
-    ColumnLayout {
-        Layout.fillWidth: true
-        visible: root.showMore
-        spacing: 0
-
-        Section {
-            id: playersLabel
-
-            title: "Players"
-        }
-
-        // It takes the room the card, the footer and its label leave
-        // (PanelView)
-        ListBox {
-            id: moreList
-
-            values: root.showMore ? root.split.more : []
-
-            delegate: ItemRow {
-                required property var modelData
-
-                width: moreList.width
-                title: modelData.identity
-                detail: Players.detail(modelData, Media.stopped(modelData))
-                onClicked: {
-                    Media.select(modelData);
-                    root.moreOpen = false;
-                }
-            }
         }
     }
 }

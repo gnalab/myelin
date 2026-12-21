@@ -9,14 +9,15 @@ import "Players.js" as Players
 
 // Gallery fixture for modules/media/Media.qml: the world's players (Fixture,
 // in qs.services) as plain objects shaped like MprisPlayer, media.hide
-// applied; the current one by their stamps (Players.current). The buttons
-// do nothing.
+// applied; the current one by their stamps (Players.current).
 //
 // world.media: { players: [{ identity, desktopEntry, dbusName, title,
 // artist, album, art, playing, playbackState ("paused" or "stopped" while
 // not playing), length (0: none), position, canTogglePlaying, canSeek,
 // canGoNext, canGoPrevious, canRaise (each true when left out), stamp
-// (when it was last used or started; 0 or left out: never) }] }
+// (when it was last used or started; 0 or left out: never) }] }. The
+// buttons change nothing; they only add to `calls` (for tests: what the
+// view asked for).
 Singleton {
     id: root
 
@@ -50,32 +51,51 @@ Singleton {
     readonly property var windows: []
 
     property bool watchPosition: false
+    // The buttons pressed, oldest first: { fn (its name), args (an array) }
+    property var calls: []
+
+    function called(fn: string, args: var): void {
+        calls = calls.concat([
+            {
+                fn: fn,
+                args: args
+            }
+        ]);
+    }
 
     function stopped(p: var): bool {
         return p.playbackState === "stopped";
     }
 
     function togglePlaying(): void {
+        called("togglePlaying", []);
     }
 
     function previous(): void {
+        called("previous", []);
     }
 
     function next(): void {
+        called("next", []);
     }
 
     function seek(seconds: real): void {
+        called("seek", [seconds]);
     }
 
     function seekBy(seconds: real): void {
+        called("seekBy", [seconds]);
     }
 
     function raise(): void {
+        called("raise", []);
     }
 
     function select(p: var): void {
+        called("select", [p]);
     }
 
     function selectNext(): void {
+        called("selectNext", []);
     }
 }

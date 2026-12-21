@@ -2,35 +2,37 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 
 import qs.controls
 import qs.island
 import qs.lib
 import qs.patterns
-import qs.services
 import qs.theme
-import qs.widgets
 
 import "Sinks.js" as Sinks
 
-// Sound: the default output's volume with its mute button (no title), the
-// output as a chip under it (its kind's icon, its name, a Bluetooth
-// output's battery) that opens the outputs inline, the one in use checked
-// (a pick makes another the default and closes the list), the microphone
-// while an app records (sound.mic: "in use by" the apps, the default
-// input's volume with its mute button), and the apps playing audio, one row
-// each (its icon, its name, its mute button and its own volume; a muted app
-// is dimmed). A right click on an app's row opens "Play on" under it: the
-// outputs again, the one the app plays on checked; a pick moves the app
-// there and closes it (only with pw-metadata and more than one output).
-// Without an output the volume row greys out and the chip gives way to "No
-// output". The outputs and the apps scroll on their own, sharing what the
-// rest leaves of the panel's height; a row coming or going fades. The
-// output sliders go up to sound.max (a mark at 100 % above it); the wheel
-// and the arrow keys move every slider by sound.step. Keys: Up and Down
-// move the keyboard focus between the sliders, Left and Right change the
-// focused one (none focused: the volume), m mutes it.
+// Sound (design "Listen"): the panel starts with its main control, the
+// default output's volume (a LevelRow in the main form, its icon the mute
+// toggle), and under it the output as a chip (its kind's icon, its name, a
+// Bluetooth output's battery, a chevron): the header. The chip opens the
+// outputs as a Menu over the panel (IslandState.openMenu), the one in use
+// checked with its battery as detail; a pick makes another the default.
+// The body, its groups parted by Dividers: the microphone while an app
+// records (sound.mic; the default input's level in the main form, under
+// its section title) and the apps playing audio (one ListBox, a LevelRow in
+// the list form each: its icon or a glyph, its name, its mute toggle, its
+// own volume; a muted app is dimmed). The rows never light: only a level's
+// toggle and its slider do under the pointer. A right click on an app's
+// row opens "Play on" as a Menu at the click, "Play on" its first line, the
+// output the app plays on checked; a pick moves the app there (only with
+// pw-metadata and more than one output). Without an output the volume
+// greys out, the chip goes and "No output" says why. Past the panel's
+// maximum the body is the one scroll: the apps' list unfolds into it, the
+// volume and the chip stay. The output sliders go up to sound.max (a mark
+// at 100 % above it); the wheel and the arrow keys move every slider by
+// sound.step. Keys: Up and Down move the keyboard focus between the
+// sliders, Left and Right change the focused one (none focused: the
+// volume), m mutes it.
 PanelView {
     id: root
 
@@ -39,39 +41,19 @@ PanelView {
             path: Audio.muted ? Icons.volumeX : Icons.volume2
         })
 
-    // The outputs list under the chip is open (closed whenever the view opens)
-    property bool outputsOpen: false
-    // The app whose Play on is open, "" for none (closed whenever the view
-    // opens)
-    property string playOnApp: ""
-    readonly property bool showOutputs: outputsOpen && Audio.ready
     readonly property bool showApps: Audio.apps.length > 0
+    readonly property bool showMic: Audio.micShown && Audio.micReady
     readonly property var kindIcons: ({
             headphones: Icons.headphones,
             display: Icons.monitor,
             speaker: Icons.speaker
         })
     readonly property real battery: Audio.ready ? Audio.sinkBattery(Audio.sink) : -1
+    // The outputs' Menu shows (opened by the chip)
+    readonly property bool outputsOpen: IslandState.menuSpec?.anchorItem === chip
 
-    // Height for the two lists: the panel's body room (PanelView) less the
-    // rest (the apps' label, the outputs' card around its list) and the gaps
-    readonly property real listsRoom: {
-        const fixed = [volumeRow.implicitHeight + volumeRow.Layout.bottomMargin, chip.visible ? chip.implicitHeight : -1, micSection.visible ? micSection.implicitHeight : -1, empty.visible ? empty.implicitHeight : -1].filter(h => h >= 0);
-        const items = fixed.length + (showOutputs ? 1 : 0) + (showApps ? 1 : 0);
-        const used = fixed.reduce((sum, h) => sum + h, 0) + (items - 1) * spacing + (showOutputs ? 2 * Theme.gapSmall : 0) + (showApps ? appsLabel.implicitHeight : 0);
-        return bodyRoom - used;
-    }
-    // Both lists whole while they fit; else each at least half the room,
-    // and what one doesn't need goes to the other. Whole pixels: the
-    // layout rounds a fraction up, past the room.
-    readonly property real outputsHeight: {
-        if (!showOutputs)
-            return 0;
-        const want = outputsCard.contentHeight;
-        const apps = showApps ? appList.contentHeight : 0;
-        return Math.floor(want + apps <= listsRoom ? want : Math.min(want, Math.max(listsRoom / 2, listsRoom - apps)));
-    }
-    readonly property real appsHeight: Math.floor(Math.min(appList.contentHeight, listsRoom - outputsHeight))
+    // The groups bring their own gaps (Divider, Section, LevelRow)
+    spacing: 0
 
     // The outputs' properties and the apps' streams are bound only while
     // this view is open
@@ -83,11 +65,8 @@ PanelView {
 
     // The view takes the keyboard focus, for the keys below
     onActiveChanged: {
-        if (active) {
-            outputsOpen = false;
-            playOnApp = "";
+        if (active)
             forceActiveFocus();
-        }
     }
 
     Keys.onPressed: event => {
@@ -112,10 +91,63 @@ PanelView {
         event.accepted = true;
     }
 
+    // The outputs as Menu entries (kind icon, name, a Bluetooth output's
+    // battery as detail), `current` checked; `node` is the output
+    function outputEntries(current: var): var {
+        return Audio.sinks.map(n => {
+            const b = Audio.sinkBattery(n);
+            return {
+                text: Sinks.name(n),
+                icon: kindIcons[Sinks.kind(n)],
+                detail: b >= 0 ? Format.percent(b) : "",
+                checkState: n === current ? Qt.Checked : Qt.Unchecked,
+                node: n
+            };
+        });
+    }
+
+    // The outputs' Menu under the chip; a pick makes one the default
+    function openOutputs(): void {
+        if (!Audio.ready)
+            return;
+        IslandState.openMenu({
+            anchorItem: chip,
+            entries: outputEntries(Audio.sink),
+            onPick: e => Audio.setDefaultSink(e.node)
+        });
+    }
+
+    // Play on of `app` as a Menu at its row, `x` px into it (where the
+    // right click was; the row's start without one); a pick moves the app
+    // to that output
+    function openPlayOn(app: string, x: var): void {
+        const i = Audio.apps.indexOf(app);
+        if (i < 0 || !Audio.canMove)
+            return;
+        appList.reveal(i, false);
+        const row = appList.itemAtIndex(i);
+        if (!row)
+            return;
+        // An app delegate's anchor (itemAtIndex is typed Item)
+        // qmllint disable missing-property
+        row.anchor.x = Math.max(0, Math.min(row.width, x ?? 0));
+        IslandState.openMenu({
+            anchorItem: row.anchor,
+            entries: [
+                {
+                    text: "Play on",
+                    enabled: false
+                }
+            ].concat(outputEntries(Audio.appOutput(app))),
+            onPick: e => Audio.playOn(app, e.node)
+        });
+        // qmllint enable missing-property
+    }
+
     // The rows with a slider above the apps: the volume (while there is an
     // output), the microphone (while it shows)
     function fixedRows(): var {
-        return (Audio.ready ? [volumeRow] : []).concat(micSection.visible ? [micRow] : []);
+        return (Audio.ready ? [volumeRow] : []).concat(root.showMic ? [micRow] : []);
     }
 
     // The rows with a slider, top down: fixedRows, then the apps; null for
@@ -137,13 +169,13 @@ PanelView {
         return rows().map(r => r ? r.control : null);
     }
 
-    // Gives row i's slider the keyboard focus, the apps' list scrolled to
-    // it first (which makes its row) with Theme.scrollAhead rows past it;
+    // Gives row i's slider the keyboard focus, an app's row brought into
+    // view first (which makes it) with Theme.scrollAhead rows past it;
     // false when there is no such row
     function focusAt(i: int): bool {
         const appsFrom = fixedRows().length;
         if (i >= appsFrom)
-            Reveal.index(appList, i - appsFrom, Theme.scrollAheadOneLine);
+            appList.reveal(i - appsFrom, true);
         const row = rows()[i] ?? null;
         if (!row)
             return false;
@@ -158,201 +190,50 @@ PanelView {
             focusAt(RowFocus.next(RowFocus.focused(controls()), delta, count));
     }
 
-    // A list that scrolls on its own (with the fade into `ground`, the
-    // colour under it); a row coming or going fades in or out, the rows
-    // after it move (Theme.rowMove). `middleIn`: whether the middle of a row
-    // (its y and height) is in view; a row cut past it has no icons (the
-    // software renderer draws them past the clip).
-    // No key navigation of its own: Up and Down from a focused slider in it
-    // must reach the view (moveFocus), not move the list's currentIndex.
-    component RowList: ListView {
-        id: list
+    // The panel's main control: the volume and the output's chip
+    header: ColumnLayout {
+        spacing: Theme.panelGap
 
-        property color ground: Theme.sunken
+        LevelRow {
+            id: volumeRow
 
-        function middleIn(rowY: real, rowHeight: real): bool {
-            const middle = rowY + rowHeight / 2;
-            return middle >= contentY && middle <= contentY + height;
-        }
+            enabled: Audio.ready
+            // The volume peek's icons; a click toggles mute
+            icon: Audio.muted ? Icons.volumeX : Icons.volume2
+            toggles: Audio.ready
+            toggleName: Audio.muted ? "Unmute" : "Mute"
+            value: Audio.volume
+            to: Audio.max
+            tick: true
+            step: Audio.step
+            // Grey without an output
+            muted: Audio.muted || !Audio.ready
+            onMoved: value => Audio.setVolume(value)
+            onToggled: Audio.toggleMute()
 
-        clip: true
-        keyNavigationEnabled: false
-        interactive: contentHeight > height
-        boundsBehavior: Flickable.StopAtBounds
-        spacing: Theme.rowGap
-
-        add: Transition {
-            NumberAnimation {
-                property: "opacity"
-                from: 0
-                to: 1
-                duration: Theme.quickDuration
-            }
-        }
-        remove: Transition {
-            NumberAnimation {
-                property: "opacity"
-                to: 0
-                duration: Theme.quickDuration
-            }
-        }
-        displaced: Transition {
-            NumberAnimation {
-                property: "y"
-                duration: Theme.rowMove
-                easing.type: Theme.morphEasing
+            Binding on valueText {
+                when: !Audio.ready
+                value: "—"
             }
         }
 
-        ScrollFade {
-            flick: list
-            ground: list.ground
+        Chip {
+            id: chip
+
+            objectName: "outputs"
+            Layout.leftMargin: Theme.rowPadding
+            visible: Audio.ready
+            icon: Audio.ready ? root.kindIcons[Sinks.kind(Audio.sink)] : ""
+            text: Audio.ready ? Sinks.name(Audio.sink) : ""
+            detail: root.battery >= 0 ? Format.percent(root.battery) : ""
+            chevron: true
+            menuOpen: root.outputsOpen
+            onOpened: root.openOutputs()
         }
     }
 
-    // Outputs in a card (the chip's list, an app's Play on), each with its
-    // kind's icon (`kindIcons`), its name and a Bluetooth output's battery,
-    // `current` checked; a pick emits `picked`. Listed while `open`, under
-    // `title` when there is one. The list is `listHeight` high (all of it
-    // unless set) and scrolls past it. `outerShown(y, height)`: whether a
-    // row at y in the card is in view of a list the card scrolls with (its
-    // icons hide past that list's edge too).
-    component OutputCard: Rectangle {
-        id: card
-
-        property bool open: false
-        property string title: ""
-        property var current: null
-        property var kindIcons: ({})
-        property real listHeight: cardList.contentHeight
-        property var outerShown: (y, height) => true
-        readonly property real contentHeight: cardList.contentHeight
-
-        signal picked(node: var)
-
-        function rowShown(rowY: real, rowHeight: real): bool {
-            return cardList.middleIn(rowY, rowHeight) && outerShown(cardColumn.y + cardList.y + rowY - cardList.contentY, rowHeight);
-        }
-
-        implicitHeight: cardColumn.implicitHeight + 2 * Theme.gapSmall
-        radius: Theme.openRowRadius
-        color: Theme.openRow
-
-        ColumnLayout {
-            id: cardColumn
-
-            x: Theme.gapSmall
-            y: Theme.gapSmall
-            width: parent.width - 2 * Theme.gapSmall
-            spacing: Theme.gapSmall
-
-            Label {
-                Layout.leftMargin: Theme.rowPadding
-                visible: card.title !== ""
-                text: card.title
-                textFormat: Text.PlainText
-                role: "secondary"
-            }
-
-            RowList {
-                id: cardList
-
-                Layout.fillWidth: true
-                Layout.preferredHeight: card.listHeight
-                ground: Qt.tint(Theme.sunken, Theme.openRow)
-                model: ScriptModel {
-                    values: card.open ? Audio.sinks : []
-                }
-
-                delegate: ItemRow {
-                    id: output
-
-                    required property var modelData
-                    readonly property real battery: Audio.sinkBattery(modelData)
-
-                    width: cardList.width
-                    title: Sinks.name(modelData)
-                    selected: modelData === card.current
-                    onClicked: card.picked(modelData)
-
-                    lead: Icon {
-                        opacity: card.rowShown(output.y, output.height) ? 1 : 0
-                        path: card.kindIcons[Sinks.kind(output.modelData)]
-                    }
-
-                    trailing: [
-                        Label {
-                            visible: output.battery >= 0
-                            text: Format.percent(output.battery)
-                            color: Theme.inkMuted
-                            tabular: true
-                            font.pixelSize: Theme.smallFontSize
-                        },
-                        Icon {
-                            visible: output.selected
-                            opacity: card.rowShown(output.y, output.height) ? 1 : 0
-                            width: Theme.iconSmall
-                            height: Theme.iconSmall
-                            path: Icons.check
-                            color: Theme.accentInk
-                        }
-                    ]
-                }
-            }
-        }
-    }
-
-    LevelRow {
-        id: volumeRow
-
-        enabled: Audio.ready
-        // The volume peek's icons; a click toggles mute
-        icon: Audio.muted ? Icons.volumeX : Icons.volume2
-        toggles: Audio.ready
-        toggleName: Audio.muted ? "Unmute" : "Mute"
-        value: Audio.volume
-        to: Audio.max
-        tick: true
-        step: Audio.step
-        // Grey without an output
-        muted: Audio.muted || !Audio.ready
-        onMoved: value => Audio.setVolume(value)
-        onToggled: Audio.toggleMute()
-
-        Binding on valueText {
-            when: !Audio.ready
-            value: "—"
-        }
-    }
-
-    Chip {
-        id: chip
-
-        Layout.leftMargin: Theme.rowPadding
-        visible: Audio.ready
-        icon: Audio.ready ? root.kindIcons[Sinks.kind(Audio.sink)] : ""
-        text: Audio.ready ? Sinks.name(Audio.sink) : ""
-        // The open list shows it on the row
-        detail: root.battery >= 0 && !root.outputsOpen ? Format.percent(root.battery) : ""
-        opens: true
-        active: root.outputsOpen
-        onClicked: root.outputsOpen = !root.outputsOpen
-    }
-
-    // The outputs; the one in use checked
-    OutputCard {
-        id: outputsCard
-
-        Layout.fillWidth: true
-        visible: root.showOutputs
-        open: root.showOutputs
-        current: Audio.sink
-        kindIcons: root.kindIcons
-        listHeight: root.outputsHeight
-        onPicked: node => {
-            Audio.setDefaultSink(node);
-            root.outputsOpen = false;
-        }
+    Divider {
+        visible: root.showMic || root.showApps
     }
 
     // The microphone while an app records (Audio.micShown), once the
@@ -360,16 +241,8 @@ PanelView {
     Section {
         id: micSection
 
-        visible: Audio.micShown && Audio.micReady
+        visible: root.showMic
         title: "Microphone"
-        trailing: Label {
-            Layout.maximumWidth: micSection.width / 2
-            visible: text !== ""
-            text: Format.inUseBy(Audio.recordingApps)
-            textFormat: Text.PlainText
-            elide: Text.ElideRight
-            color: Theme.inkDim
-        }
 
         LevelRow {
             id: micRow
@@ -385,121 +258,98 @@ PanelView {
         }
     }
 
-    // The label right over its list (no panel gap between them)
-    ColumnLayout {
-        Layout.fillWidth: true
+    Divider {
+        visible: root.showMic && root.showApps
+    }
+
+    Section {
         visible: root.showApps
-        spacing: 0
+        title: "Apps"
+    }
 
-        Section {
-            id: appsLabel
+    // Never folded under its rows: past the panel's maximum it unfolds and
+    // the body is the one scroll (design "General rules" L)
+    ListBox {
+        id: appList
 
-            title: "Apps"
-        }
+        // The flickable its rows scroll in: its own, or unfolded the body's
+        readonly property Flickable scroll: unfolded ? root.bodyScroll.flick : appList
 
-        RowList {
-            id: appList
+        objectName: "apps"
+        visible: root.showApps
+        values: Audio.apps
+        minRows: values.length
 
-            Layout.fillWidth: true
-            Layout.preferredHeight: root.appsHeight
-            model: ScriptModel {
-                values: Audio.apps
+        delegate: Item {
+            id: app
+
+            required property string modelData
+            readonly property LevelRow row: appRow
+            // Where Play on opens (openPlayOn moves it to the click)
+            readonly property Item anchor: playOnAnchor
+            // Its middle is in view of the scroll it is in (its icons hide
+            // past that edge: the software renderer draws them past a clip)
+            readonly property bool middleIn: {
+                const f = appList.scroll;
+                // Read for their changes (the row moving, the scroll's size):
+                // mapToItem() alone follows none
+                void [y, f.contentHeight];
+                const middle = mapToItem(f.contentItem, 0, height / 2).y;
+                return middle >= f.contentY && middle <= f.contentY + f.height;
             }
 
-            delegate: Item {
-                id: app
+            width: appList.width
+            implicitHeight: Theme.rowHeight
+            height: implicitHeight
 
-                required property string modelData
-                required property int index
-                readonly property LevelRow row: appRow
-                // Its Play on is open
-                readonly property bool playing: root.playOnApp === modelData && Audio.canMove
+            // A removed row's slider had the focus: the view takes it back.
+            // Its Play on closes.
+            ListView.onRemove: {
+                if (appRow.control.activeFocus)
+                    root.forceActiveFocus();
+                if (IslandState.menuSpec?.anchorItem === playOnAnchor)
+                    IslandState.closeMenu();
+            }
 
-                width: appList.width
-                implicitHeight: Theme.rowHeight + (playing ? Theme.gapSmall + playOn.implicitHeight : 0)
-                height: implicitHeight
+            Item {
+                id: playOnAnchor
 
-                // A removed row's slider had the focus: the view takes it
-                // back. Its Play on closes.
-                ListView.onRemove: {
-                    if (appRow.control.activeFocus)
-                        root.forceActiveFocus();
-                    if (root.playOnApp === modelData)
-                        root.playOnApp = "";
-                }
+                height: parent.height
+            }
 
-                Item {
-                    width: parent.width
-                    height: Theme.rowHeight
+            // Opens the app's Play on where the click was
+            TapHandler {
+                acceptedButtons: Qt.RightButton
+                enabled: Audio.canMove
+                onTapped: eventPoint => root.openPlayOn(app.modelData, eventPoint.position.x)
+            }
 
-                    HoverHandler {
-                        id: rowHover
-                    }
+            LevelRow {
+                id: appRow
 
-                    HoverFill {
-                        radius: Theme.rowRadius
-                        color: Theme.hover
-                        shown: rowHover.hovered
-                    }
-
-                    // Opens or closes the app's Play on, scrolled into view
-                    TapHandler {
-                        acceptedButtons: Qt.RightButton
-                        enabled: Audio.canMove
-                        onTapped: {
-                            root.playOnApp = app.playing ? "" : app.modelData;
-                            Qt.callLater(() => appList.positionViewAtIndex(app.index, ListView.Contain));
-                        }
-                    }
-
-                    LevelRow {
-                        id: appRow
-
-                        anchors.verticalCenter: parent.verticalCenter
-                        x: Theme.rowPadding
-                        width: parent.width - 2 * Theme.rowPadding
-                        titleInline: true
-                        title: app.modelData
-                        picture: Audio.appIcon(app.modelData)
-                        glyph: Icons.music
-                        icon: muted ? Icons.volumeX : Icons.volume2
-                        toggles: true
-                        toggleName: muted ? "Unmute" : "Mute"
-                        iconsShown: appList.middleIn(app.y, Theme.rowHeight)
-                        value: Audio.appVolume(app.modelData)
-                        to: Audio.max
-                        tick: true
-                        step: Audio.step
-                        muted: Audio.appMuted(app.modelData)
-                        onMoved: value => Audio.setAppVolume(app.modelData, value)
-                        onToggled: Audio.setAppMuted(app.modelData, !appRow.muted)
-                    }
-                }
-
-                // The outputs, the one the app plays on checked
-                OutputCard {
-                    id: playOn
-
-                    y: Theme.rowHeight + Theme.gapSmall
-                    width: parent.width
-                    visible: app.playing
-                    open: app.playing
-                    title: "Play on"
-                    current: open ? Audio.appOutput(app.modelData) : null
-                    kindIcons: root.kindIcons
-                    outerShown: (y, height) => appList.middleIn(app.y + playOn.y + y, height)
-                    onPicked: node => {
-                        Audio.playOn(app.modelData, node);
-                        root.playOnApp = "";
-                    }
-                }
+                anchors.verticalCenter: parent.verticalCenter
+                x: Theme.rowPadding
+                width: parent.width - 2 * Theme.rowPadding
+                form: "list"
+                title: app.modelData
+                picture: Audio.appIcon(app.modelData)
+                glyph: Icons.music
+                icon: muted ? Icons.volumeX : Icons.volume2
+                toggles: true
+                toggleName: muted ? "Unmute" : "Mute"
+                iconsShown: app.middleIn
+                value: Audio.appVolume(app.modelData)
+                to: Audio.max
+                tick: true
+                step: Audio.step
+                muted: Audio.appMuted(app.modelData)
+                onMoved: value => Audio.setAppVolume(app.modelData, value)
+                onToggled: Audio.setAppMuted(app.modelData, !appRow.muted)
             }
         }
     }
 
     EmptyState {
-        id: empty
-
         visible: !Audio.ready
         text: "No output"
         reason: "PipeWire isn't ready, or nothing is plugged in"

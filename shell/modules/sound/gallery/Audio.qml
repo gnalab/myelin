@@ -9,7 +9,8 @@ import "Sinks.js" as Sinks
 
 // Gallery fixture for modules/sound/Audio.qml: the world's outputs, app
 // streams and microphone (Fixture, in qs.services) as plain objects (no
-// PipeWire, no BlueZ); setters do nothing. It gives Bus the microphone
+// PipeWire, no BlueZ); setters change nothing, they only add to `calls`
+// (for tests: what the view asked for). It gives Bus the microphone
 // itself while the sound module is on (the gallery runs no Main.qml): the
 // bar's mic glyph.
 //
@@ -58,27 +59,45 @@ Singleton {
     readonly property bool micShown: Sinks.micShown(Settings.values.sound.mic, recordingApps.length > 0)
     readonly property bool canMove: data.canMove ?? true
 
+    // The setters called, oldest first: { fn (its name), args (an array) }
+    property var calls: []
+
     signal adjusted(volume: real, muted: bool)
     signal switched(name: string, headphones: bool)
 
+    function called(fn: string, args: var): void {
+        calls = calls.concat([
+            {
+                fn: fn,
+                args: args
+            }
+        ]);
+    }
+
     function setVolume(value: real): bool {
+        called("setVolume", [value]);
         return false;
     }
 
     function stepVolume(steps: int): bool {
+        called("stepVolume", [steps]);
         return false;
     }
 
     function setMuted(value: bool): void {
+        called("setMuted", [value]);
     }
 
     function toggleMute(): void {
+        called("toggleMute", []);
     }
 
     function setMicVolume(value: real): void {
+        called("setMicVolume", [value]);
     }
 
     function setMicMuted(value: bool): void {
+        called("setMicMuted", [value]);
     }
 
     function sinkBattery(node: var): real {
@@ -86,6 +105,7 @@ Singleton {
     }
 
     function setDefaultSink(node: var): void {
+        called("setDefaultSink", [node]);
     }
 
     function appStreams(app: string): var {
@@ -109,9 +129,11 @@ Singleton {
     }
 
     function setAppVolume(app: string, value: real): void {
+        called("setAppVolume", [app, value]);
     }
 
     function setAppMuted(app: string, value: bool): void {
+        called("setAppMuted", [app, value]);
     }
 
     // The output of the app's first stream
@@ -121,6 +143,7 @@ Singleton {
     }
 
     function playOn(app: string, node: var): void {
+        called("playOn", [app, node]);
     }
 
     LazyLoader {

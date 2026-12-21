@@ -1,0 +1,114 @@
+{
+ "listen-outputs-no-menu": [
+  [
+   "modules/sound/SoundView.qml",
+   "            onOpened: root.openOutputs()\n",
+   "            onOpened: {}\n"
+  ]
+ ],
+ "listen-outputs-pick-ignored": [
+  [
+   "modules/sound/SoundView.qml",
+   "            onPick: e => Audio.setDefaultSink(e.node)\n",
+   "            onPick: e => {}\n"
+  ]
+ ],
+ "listen-outputs-chip-unlit": [
+  [
+   "modules/sound/SoundView.qml",
+   "            menuOpen: root.outputsOpen\n",
+   "            menuOpen: false\n"
+  ]
+ ],
+ "listen-playon-no-title": [
+  [
+   "modules/sound/SoundView.qml",
+   "            entries: [\n                {\n                    text: \"Play on\",\n                    enabled: false\n                }\n            ].concat(",
+   "            entries: [].concat("
+  ]
+ ],
+ "listen-playon-moves-default": [
+  [
+   "modules/sound/SoundView.qml",
+   "            onPick: e => Audio.playOn(app, e.node)\n",
+   "            onPick: e => Audio.setDefaultSink(e.node)\n"
+  ]
+ ],
+ "listen-playon-left-click": [
+  [
+   "modules/sound/SoundView.qml",
+   "                acceptedButtons: Qt.RightButton\n",
+   "                acceptedButtons: Qt.LeftButton\n"
+  ]
+ ],
+ "listen-playon-row-start": [
+  [
+   "modules/sound/SoundView.qml",
+   "        row.anchor.x = Math.max(0, Math.min(row.width, x ?? 0));\n",
+   "        row.anchor.x = 0;\n"
+  ]
+ ],
+ "listen-rows-light": [
+  [
+   "modules/sound/SoundView.qml",
+   "            Item {\n                id: playOnAnchor\n",
+   "            HoverHandler {\n                id: rowHover\n            }\n\n            HoverFill {\n                shown: rowHover.hovered\n            }\n\n            Item {\n                id: playOnAnchor\n"
+  ]
+ ],
+ "listen-switch-keeps-menu": [
+  [
+   "island/IslandState.qml",
+   "        // A menu belongs to the state it opened in\n        closeMenu();\n",
+   "        // A menu belongs to the state it opened in\n"
+  ]
+ ],
+ "listen-chips-no-fold": [
+  [
+   "modules/media/MediaView.qml",
+   "            visible: Media.players.length > 1\n            items: root.playerEntries\n",
+   "            Layout.minimumWidth: implicitWidth\n            visible: Media.players.length > 1\n            items: root.playerEntries\n"
+  ]
+ ],
+ "listen-chips-no-cap": [
+  [
+   "modules/media/MediaView.qml",
+   "                if (root.split.more.length === 0 || slots.length < n)\n",
+   "                if (true)\n"
+  ]
+ ],
+ "listen-more-menu-inline": [
+  [
+   "modules/media/MediaView.qml",
+   "                    Qt.callLater(() => {\n                        players.menu.close();\n                        root.openMore(anchor);\n                    });\n",
+   "                    void anchor;\n"
+  ]
+ ],
+ "listen-more-track-detail": [
+  [
+   "modules/media/Players.js",
+   "        return \"playing\";\n",
+   "        return p.trackTitle;\n"
+  ]
+ ],
+ "listen-more-pick-ignored": [
+  [
+   "modules/media/MediaView.qml",
+   "            onPick: e => Media.select(e.player)\n",
+   "            onPick: e => {}\n"
+  ]
+ ],
+ "listen-seek-no-pointer-time": [
+  [
+   "modules/media/MediaView.qml",
+   "                    text: root.clock(pointed ? seekBar.pointerValue * root.length : root.elapsed)\n",
+   "                    text: root.clock(root.elapsed)\n"
+  ]
+ ],
+ "listen-seek-no-accent": [
+  [
+   "modules/media/MediaView.qml",
+   "                    tone: pointed ? \"accent\" : \"\"\n",
+   "                    tone: \"\"\n"
+  ]
+ ]
+}
