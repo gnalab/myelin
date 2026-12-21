@@ -138,5 +138,12 @@
    "        if (attempt !== null && attempt !== keep)\n",
    "        if (attempt !== null)\n"
   ]
+ ],
+ "connect-nmcli-stderr-logged": [
+  [
+   "lib/Nmcli.qml",
+   "    function commonError(code: int, errors: string): string {\n",
+   "    function commonError(code: int, errors: string): string {\n        console.warn(`nmcli: ${errorLine(errors)}`);\n"
+  ]
  ]
 }

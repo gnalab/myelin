@@ -11,8 +11,14 @@
 #                         hang (waits, until a down of U ends it)
 #   connection down uuid U ...  ends a hanging up of U, exit 0; of
 #                         u-refused: polkit's refusal, exit 5
-# Anything else exits 2.
+# Anything else exits 2. Each line it writes to stderr ends in
+# "(fake nmcli stderr)" (test.sh: no such line in the shell's log) and goes
+# to $FAKE/stderr.log too.
 echo "$*" >> "$FAKE/calls.log"
+# err <line>: one line to stderr
+err() {
+  echo "$1 (fake nmcli stderr)" | tee -a "$FAKE/stderr.log" >&2
+}
 [ "$1" = --wait ] && shift 2
 case "$*" in
 "-t -f NAME,UUID,TYPE,ACTIVE,DEVICE,STATE connection show")
@@ -24,7 +30,7 @@ monitor) exec sleep 600 ;;
   cat > /dev/null
   case $(cat "$FAKE/up.plan" 2> /dev/null) in
   fail)
-    echo "Error: Connection activation failed: Secrets were required, but not provided." >&2
+    err "Error: Connection activation failed: Secrets were required, but not provided."
     exit 4 ;;
   hang)
     echo $$ > "$FAKE/up-$4.pid"
@@ -32,7 +38,7 @@ monitor) exec sleep 600 ;;
   esac
   exit 0 ;;
 "connection down uuid u-refused"*)
-  echo "Error: Not authorized to deactivate connections." >&2
+  err "Error: Not authorized to deactivate connections."
   exit 5 ;;
 "connection down uuid "*)
   shift 3
@@ -45,5 +51,5 @@ monitor) exec sleep 600 ;;
   done
   exit 0 ;;
 esac
-echo "nmcli (fake): unknown call" >&2
+err "nmcli (fake): unknown call"
 exit 2

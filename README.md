@@ -2040,7 +2040,8 @@ no session or system bus, and the fakes of `tests/fakes/` first on its PATH, the
 does. `nix flake check` runs the settings suite and the test lib's own (`selftest`) in the build
 sandbox (`tests-settings`), the lock suite's fail-closed phases (`tests-lock`), the shared pieces'
 suites, controls, patterns and widgets (`tests-pieces`), and the views' suites, frame, menu,
-view-find, view-connect and view-listen, over the gallery's offscreen config (`tests-views`).
+view-find, view-connect, view-listen, view-look, view-system and view-surfaces, over the gallery's
+offscreen config, with services-real (`tests-views`).
 
 ```sh
 sh tests/run.sh                            # every suite at once, then a summary (non-zero on a failure)
@@ -2106,8 +2107,11 @@ forms, Track, HoverFill), `patterns` (Menu with a title entry and a dot, FoldRow
 on "+n" and a menu host, Divider, Box, ScrollBox, Missing and `Tools.missing`, FormField and
 Choice, PanelHeader), `widgets` (Label's value fit, ItemRow's hover, open row and muted actions,
 HoverSelect leaving rows their hover, Section's header and status tone, EmptyState's room),
-`frame` and `menu` (the island's frame and its menu layer), and `view-find`, `view-connect`,
-`view-listen` (the Find, Connect and Listen views over the gallery's fixture services).
+`frame` and `menu` (the island's frame and its menu layer), `view-find`, `view-connect`,
+`view-listen`, `view-look`, `view-system`, `view-surfaces` (the Find, Connect, Listen, Look and System
+views and the lock and idle surfaces over the gallery's fixture services), and `services-real` (the
+real services those fixtures stand in for: Brightness over a fake sysfs, busctl and ddcutil, the
+notifications' Mute over the real settings).
 
 `tests/<name>/mutations.json` lists the suite's mutations: `{ "<name>": [[file, old, new, count?], ...] }`,
 `file` relative to `shell/` (or the repo, for `nix/`), `old` found exactly `count` (default 1) times. `--mutations` applies

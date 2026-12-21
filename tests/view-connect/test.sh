@@ -14,7 +14,7 @@
 #            Cancel runs `connection down` (a join's profile, a network's, a
 #            VPN profile's, with no failure after it), a missing status
 #            command as Missing's text; the key typed for the joins in no
-#            log, argv or file of the shell's
+#            log, argv or file of the shell's; nmcli's stderr in no log line
 # Run by tests/run.sh (or alone: sh tests/view-connect/test.sh).
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
@@ -70,6 +70,9 @@ EOF
   runqml "$CFG" "$OUT/service.log" 90 TEST_PATH="$W/nmcli:$TPATH" FAKE="$F" SECRET="$SECRET"
   qmllog "view-connect service" "$OUT/service.log"
   secret_check "view-connect service: the key" "$SECRET" "$OUT/service.log" "$F/calls.log" "$H/state" "$H/cache" "$H/config"
+  # nmcli's stderr never reaches the log (the fake's lines are marked)
+  expect "view-connect service: the fake nmcli wrote to stderr" "$([ -s "$F/stderr.log" ] && echo yes)" yes
+  expect "view-connect service: no nmcli stderr line in the log" "$(grep -c 'fake nmcli stderr' "$OUT/service.log")" 0
 }
 
 job view view

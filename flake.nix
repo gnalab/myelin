@@ -863,10 +863,13 @@
               touch $out
             '';
         # The views' suites (tests/frame, tests/menu, tests/view-find,
-        # tests/view-connect, tests/view-listen) in the build sandbox, over the
-        # package and the gallery's offscreen config: the island's frame and
-        # menu layer, and the Find, Connect and Listen views over their
-        # fixture services
+        # tests/view-connect, tests/view-listen, tests/view-look,
+        # tests/view-system, tests/view-surfaces) in the build sandbox, over
+        # the package and the gallery's offscreen config: the island's frame
+        # and menu layer, and the Find, Connect, Listen, Look and System views
+        # and the lock and idle surfaces over their fixture services; and
+        # tests/services-real, the real services those fixtures stand in for
+        # (Brightness, the notifications' Mute) over fake tools
         tests-views =
           let
             src = pkgs.lib.fileset.toSource {
@@ -887,7 +890,8 @@
             ''
               P=${myelinOf pkgs} G=${self.packages.${pkgs.stdenv.hostPlatform.system}.gallery.configOffscreen} \
                 DBUS=${pkgs.dbus} NSSW=${pkgs.nss_wrapper} GLIB=${pkgs.glib.bin} TINI=${pkgs.tini} W=$TMPDIR/tests \
-                sh ${src}/tests/run.sh frame menu view-find view-connect view-listen
+                sh ${src}/tests/run.sh frame menu view-find view-connect view-listen view-look view-system \
+                view-surfaces services-real
               touch $out
             '';
       });

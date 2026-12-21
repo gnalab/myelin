@@ -1,0 +1,37 @@
+{
+ "real-mute-override-kept": [
+  [
+   "modules/notifications/Notifications.qml",
+   "Settings.edited(Settings.overrides, key, same ? undefined : list)",
+   "Settings.edited(Settings.overrides, key, list)"
+  ]
+ ],
+ "real-mute-declared-writes": [
+  [
+   "modules/notifications/Notifications.qml",
+   "        if (muteBlocked !== \"\")\n            return;\n",
+   ""
+  ]
+ ],
+ "real-lead-linked-alone": [
+  [
+   "modules/display/Brightness.qml",
+   "if (!displays.includes(d) || !d.linked) {",
+   "if (true) {"
+  ]
+ ],
+ "real-change-leader-alone": [
+  [
+   "modules/display/Brightness.qml",
+   "lead(leader, levelOf(leader, f(leader)));",
+   "setRaw(leader, f(leader));"
+  ]
+ ],
+ "real-peek-no-output": [
+  [
+   "modules/display/Main.qml",
+   "level: Brightness.levelOf(device, device.target),\n                output: device.output\n",
+   "level: Brightness.levelOf(device, device.target)\n"
+  ]
+ ]
+}
