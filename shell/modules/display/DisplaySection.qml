@@ -55,8 +55,6 @@ PanelSection {
                     i: i
                 })).sort((a, b) => rank(a.d) - rank(b.d) || a.i - b.i).map(k => k.d);
     }
-    // A bar's step for the wheel and the keys
-    readonly property real step: Settings.values.display.step / 100
 
     objectName: "look.display"
     present: displays.length > 0 || none
@@ -240,7 +238,7 @@ PanelSection {
                             toggles: root.many
                             toggleName: "Link"
                             title: root.many ? entry.shown.name : ""
-                            step: root.step
+                            step: levelKeys.step
                             typing: true
                             value: entry.shown.level
                             valueText: root.valueOf(value, entry.shown.waiting)

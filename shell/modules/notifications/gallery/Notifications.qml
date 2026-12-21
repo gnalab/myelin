@@ -40,7 +40,7 @@ Singleton {
     readonly property bool dnd: data.dnd ?? false
     readonly property real dndUntil: dnd && (data.dndMinutes ?? 0) > 0 ? Fixture.now.getTime() + data.dndMinutes * 60000 : 0
     readonly property list<string> mutedApps: config.muted
-    readonly property string muteBlocked: History.muteBlock(Settings.overridesOn, Settings.overridesProblem)
+    readonly property string muteBlocked: Settings.overridesBlocked
 
     signal arrived(NotificationEntry entry)
     signal withdrawn(NotificationEntry entry)

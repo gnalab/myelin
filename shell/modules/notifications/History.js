@@ -122,13 +122,3 @@ function stepLabel(minutes) {
     const m = minutes % 60;
     return "+" + [h > 0 ? h + "h" : "", m > 0 || h === 0 ? m + "m" : ""].filter(s => s !== "").join(" ");
 }
-
-// Why the view's Mute and Unmute can't change notifications.muted now, or
-// "": they write overrides.json, which counts only while settings.overrides
-// is true (`overridesOn`) and the file could be read (`problem`, what is
-// wrong with it: Settings.overridesProblem)
-function muteBlock(overridesOn, problem) {
-    if (!overridesOn)
-        return "Declared in settings.json";
-    return problem !== "" ? "overrides.json " + problem : "";
-}

@@ -245,7 +245,7 @@
  "entries-label": [
   [
    "services/Settings.qml",
-   "label: panel?.title || m.name.charAt(0).toUpperCase() + m.name.slice(1),",
+   "label: panel?.title || titleOf(m.name),",
    "label: \"\","
   ]
  ],

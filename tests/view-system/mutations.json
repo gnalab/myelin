@@ -57,9 +57,9 @@
  ],
  "system-muteblock-ignores-off": [
   [
-   "modules/notifications/History.js",
-   "    if (!overridesOn)\n        return \"Declared in settings.json\";\n",
-   "    if (false)\n        return \"Declared in settings.json\";\n"
+   "services/Settings.qml",
+   "!overridesOn ? \"Declared in settings.json\" : overridesBroken",
+   "false ? \"Declared in settings.json\" : overridesBroken"
   ]
  ],
  "system-unmute-not-greyed": [
@@ -142,8 +142,8 @@
  "system-sections-title": [
   [
    "island/views/SettingsView.qml",
-   "                    title: section?.title || n.charAt(0).toUpperCase() + n.slice(1),\n",
-   "                    title: n.charAt(0).toUpperCase() + n.slice(1),\n"
+   "                    title: section?.title || Settings.titleOf(n),\n",
+   "                    title: Settings.titleOf(n),\n"
   ]
  ],
  "system-sections-icon": [
@@ -156,15 +156,15 @@
  "system-enable-label-panel-only": [
   [
    "services/Settings.qml",
-   " ?? Array.from(m.sections).filter(s => s.title !== \"\").sort((a, b) => a.order - b.order)[0];",
+   " ?? titledSection(m.sections);",
    ";"
   ]
  ],
  "system-enable-label-unsorted": [
   [
    "services/Settings.qml",
-   ".filter(s => s.title !== \"\").sort((a, b) => a.order - b.order)[0];",
-   ".filter(s => s.title !== \"\")[0];"
+   ".filter(s => s.title !== \"\").sort((a, b) => a.order - b.order)[0] ?? null;",
+   ".filter(s => s.title !== \"\")[0] ?? null;"
   ]
  ],
  "system-dnd-own-menu": [
@@ -200,6 +200,13 @@
    "patterns/PanelHeader.qml",
    "    property alias glyphColor: glyphIcon.color\n",
    "    property color glyphColor\n"
+  ]
+ ],
+ "system-notice-own-text": [
+  [
+   "island/views/SettingsView.qml",
+   "title: Settings.overridesBlocked || \"Declared in settings.json\",",
+   "title: Settings.overridesOn ? \"Declared in settings.json\" : \"Read-only\","
   ]
  ]
 }

@@ -63,14 +63,7 @@ Singleton {
     }
 
     function lead(d: var, level: real): void {
-        if (!displays.includes(d) || !d.linked) {
-            setLevel(d, level);
-            return;
-        }
-        const linked = displays.filter(o => o.linked);
-        const moved = Links.move(linked, d, level, 0, linkShift);
-        linkShift = moved.shift;
-        linked.forEach((o, i) => setLevel(o, moved.levels[i]));
+        Links.lead(root, d, level, 0);
     }
 
     function setLinked(d: var, on: bool): void {

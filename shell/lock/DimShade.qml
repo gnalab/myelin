@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Shapes
 
 import qs.island
-import qs.theme
 
 // The idle dim's shade: black over the whole item but `hole` (the island's
 // hit area while the countdown peeks, so the peek stays readable; empty:
@@ -20,9 +19,8 @@ Item {
     readonly property bool cut: hole.width > 0 && hole.height > 0
     // The island's header (IslandBody), for its outline
     readonly property var body: IslandState.body
-    // The fillets as IslandBody gives them to its IslandShape: full hanging
-    // from the edge, none floating
-    readonly property real filletR: body ? Theme.edgeFillet * Math.max(0, 1 - body.y / Theme.floatGap) : 0
+    // The island's fillets (IslandBody.filletR)
+    readonly property real filletR: body ? body.filletR : 0
     // Where the outline's coordinates start (an IslandShape item's top
     // left: the fillets and a pad beside the hole, the pad above the edge)
     readonly property point origin: Qt.point(hole.x - filletR - outline.pad, -outline.pad)

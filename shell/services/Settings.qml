@@ -115,6 +115,11 @@ Singleton {
     // Whether overrides.json applies: settings.overrides of the settings
     // files (the overrides can't set it)
     readonly property bool overridesOn: below.settings.overrides
+    // Why overrides.json takes no change now, short, or "" when it does:
+    // "Declared in settings.json" while settings.overrides is false,
+    // "overrides.json <problem>" while it can't be used (the settings page's
+    // read-only notice, the notifications' Mute)
+    readonly property string overridesBlocked: !overridesOn ? "Declared in settings.json" : overridesBroken ? "overrides.json " + overridesProblem : ""
     // Why the last write of overrides.json failed, or "" (the change still
     // holds in memory until the shell restarts)
     property string saveError: ""
@@ -241,6 +246,19 @@ Singleton {
     // (undefined past a value that isn't an object)
     function valueIn(tree: var, key: string): var {
         return key.split(".").reduce((o, w) => kind(o) === "object" ? o[w] : undefined, tree);
+    }
+
+    // A word as a title: "display" -> "Display" (the settings page's group
+    // of a module or a core word without a title of its own, a choice)
+    function titleOf(word: string): string {
+        return word.charAt(0).toUpperCase() + word.slice(1);
+    }
+
+    // What names and places a module without a panel on the settings page:
+    // its first titled section by order (SectionSpecs, or the sections of a
+    // Views.all entry), else null
+    function titledSection(sections: var): var {
+        return Array.from(sections).filter(s => s.title !== "").sort((a, b) => a.order - b.order)[0] ?? null;
     }
 
     // The value of `defaults` at a key path like "bar.left"
@@ -443,11 +461,11 @@ Singleton {
             if (!prefixes.includes(m.name))
                 say(`its prefixes leave out its name, so it has no ${enable}`);
             else if (!own || typeof own.value !== "boolean") {
-                const panel = Array.from(m.panels)[0] ?? Array.from(m.sections).filter(s => s.title !== "").sort((a, b) => a.order - b.order)[0];
+                const panel = Array.from(m.panels)[0] ?? titledSection(m.sections);
                 keys.unshift({
                     key: enable,
                     value: true,
-                    label: panel?.title || m.name.charAt(0).toUpperCase() + m.name.slice(1),
+                    label: panel?.title || titleOf(m.name),
                     doc: `the ${m.name} module; \`false\` turns it off.`
                 });
             }

@@ -6,7 +6,6 @@ import QtQuick.Layouts
 import qs.island
 import qs.lib
 import qs.patterns
-import qs.services
 import qs.theme
 
 // The keyboard light in the Look panel, under "Keyboard": the only level of
@@ -70,7 +69,7 @@ PanelSection {
                 id: row
 
                 icon: Icons.keyboard
-                step: Settings.values.display.step / 100
+                step: levelKeys.step
                 value: root.light?.level ?? 0
                 valueText: root.stepped ? root.stepNames[Math.round(Math.max(0, Math.min(1, value)) * (root.stepNames.length - 1))] : Format.percent(value)
                 // A value naming a step has no field (LevelRow types percents)

@@ -274,14 +274,7 @@ Singleton {
     // A display's row in the Look panel, and the keys: `d` to `level`, and
     // when `d` is linked every other linked display by as much as `d` moved
     function lead(d: var, level: real): void {
-        if (!displays.includes(d) || !d.linked) {
-            setLevel(d, level);
-            return;
-        }
-        const linked = displays.filter(o => o.linked);
-        const moved = Links.move(linked, d, level, levelOf(d, lowest(d)), linkShift);
-        linkShift = moved.shift;
-        linked.forEach((o, i) => setLevel(o, moved.levels[i]));
+        Links.lead(root, d, level, d ? levelOf(d, lowest(d)) : 0);
     }
 
     // Links `d` with the other linked displays (it joins at its level) or

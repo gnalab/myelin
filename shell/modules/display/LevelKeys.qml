@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 
 import qs.lib
+import qs.services
 
 // The keys of a section's levels (KeyboardSection, DisplaySection): the
 // section's focusTarget, holding the keys while no level has them. Up and
@@ -19,6 +20,8 @@ FocusScope {
     // The rows (LevelRows) top to bottom, as a function: a list's rows are
     // made as it lays them out
     property var rows: () => []
+    // A level's step for the keys and the wheel (display.step, a level)
+    readonly property real step: Settings.values.display.step / 100
     // take() gave it the keys, no level focused: the scope taking the focus
     // is no Tab coming in until the keys go elsewhere in the window (the
     // window losing the keys and getting them back gives the scope its

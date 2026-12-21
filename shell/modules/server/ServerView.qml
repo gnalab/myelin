@@ -33,10 +33,14 @@ PanelView {
     readonly property bool single: servers.length === 1
     readonly property var only: single ? servers[0] : null
 
-    // A server's line: what failed (a failed read, no answer, a refused
-    // login), else its numbers and its note
+    // Its line says what failed (a failed read, no answer, a refused login)
+    function failed(s: var): bool {
+        return ["error", "unreachable", "auth"].includes(s.state) && (s.note ?? "") !== "";
+    }
+
+    // A server's line: what failed, else its numbers and its note
     function line(s: var): string {
-        if (["error", "unreachable", "auth"].includes(s.state) && (s.note ?? "") !== "")
+        if (failed(s))
             return s.note;
         return [Server.summary(s), s.note ?? ""].filter(t => t !== "").join(" · ");
     }
@@ -44,7 +48,7 @@ PanelView {
     // Its line's tone: red for what failed, dimmed for numbers kept from
     // before (stale)
     function lineTone(s: var): string {
-        if (["error", "unreachable", "auth"].includes(s.state) && (s.note ?? "") !== "")
+        if (failed(s))
             return "bad";
         return s.stale ? "muted" : "";
     }

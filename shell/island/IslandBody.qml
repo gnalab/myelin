@@ -88,6 +88,10 @@ FocusScope {
 
     // The frame's inset grows with it, so the lip deepens smoothly
     readonly property real lipDepth: lipBand + frameHeight + Math.min(Theme.frameInset, frameHeight)
+    // The fillets at the top edge: full while the header hangs from it,
+    // shrinking as it floats down (the outline's; the idle dim's hole,
+    // DimShade, follows them)
+    readonly property real filletR: Theme.edgeFillet * Math.max(0, 1 - y / Theme.floatGap)
 
     // Height of the header and the lip together
     readonly property real extent: height + lipDepth
@@ -213,7 +217,7 @@ FocusScope {
         headerH: root.height
         headerY: root.y
         cornerR: root.cornerRadius
-        filletR: Theme.edgeFillet * Math.max(0, 1 - root.y / Theme.floatGap)
+        filletR: root.filletR
         // Never wider than the header leaves room for: the lip grows out
         // of the bar as the header widens and folds in as it narrows, so
         // the header's bottom corners keep their curve all the way

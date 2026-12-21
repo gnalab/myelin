@@ -160,12 +160,19 @@
                 const other = rowOf(p, m => m.id === "core:Island");
                 ok("changed: none on an unchanged group", !find(other, "changedCount").visible);
             },
+            // settings.overrides false: the notice says it is declared
+            () => scene("settings/overrides-off"),
+            () => {
+                const n = find(panel("settings"), "notice");
+                check("overrides off: the notice", [n?.visible, n?.title, n?.subtitle], [true, "Declared in settings.json", "read-only"]);
+            },
             // Read-only: Copy puts the selected row on the clipboard
             () => scene("settings/declared"),
             () => {
                 const p = panel("settings");
                 ok("copy: read-only", p.readOnly);
                 ok("copy: the notice row", find(p, "notice")?.visible === true);
+                check("copy: the notice says the file is declared", [find(p, "notice").title, find(p, "notice").subtitle], ["Declared in settings.json", "read-only"]);
                 p.editKey("sound.max");
                 // Selected, not under the pointer
                 pointer.mouseMove(screen, -40, -40);

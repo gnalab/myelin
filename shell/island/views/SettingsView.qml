@@ -69,17 +69,12 @@ ListPanel {
     // xdg-open is on PATH
     property bool canOpen: fileState === "rw" && Tools.available("xdg-open")
     readonly property bool readOnly: !Settings.overridesOn || Settings.overridesBroken || fileState === "ro"
-    // The read-only notice row: { title, detail }
-    readonly property var notice: !Settings.overridesOn ? {
-        title: "Read-only",
-        detail: "settings.overrides is false"
-    } : Settings.overridesBroken ? {
-        title: `overrides.json ${Settings.overridesProblem}`,
-        detail: "read-only"
-    } : {
-        title: "Declared in settings.json",
-        detail: "read-only"
-    }
+    // The read-only notice row: { title, detail }; why (Settings: settings.
+    // overrides false or a broken overrides.json; else the file is declared)
+    readonly property var notice: ({
+            title: Settings.overridesBlocked || "Declared in settings.json",
+            detail: "read-only"
+        })
     // The text the last copy put on the clipboard
     property string lastCopy: ""
     // A refused change: { key, text } (the row shows the text), or null
@@ -219,11 +214,11 @@ ListPanel {
                         icon: views[own].icon
                     };
                 const at = views.findIndex(v => (v.sections ?? []).some(s => s.module === n));
-                const section = at < 0 ? null : views[at].sections.find(s => s.module === n && s.title !== "") ?? null;
+                const section = at < 0 ? null : Settings.titledSection(views[at].sections.filter(s => s.module === n));
                 return {
                     place: at < 0 ? views.length : at,
                     order: section?.order ?? 0,
-                    title: section?.title || n.charAt(0).toUpperCase() + n.slice(1),
+                    title: section?.title || Settings.titleOf(n),
                     icon: section?.icon || "settings"
                 };
             };
@@ -236,7 +231,7 @@ ListPanel {
         }
         // A core first word no group names: a group of its own, last
         for (const w of [...new Set(shown.filter(e => e.module === "" && !coreWords.includes(word(e))).map(word))])
-            make(`core:${w}`, w.charAt(0).toUpperCase() + w.slice(1), "settings", shown.filter(e => e.module === "" && word(e) === w));
+            make(`core:${w}`, Settings.titleOf(w), "settings", shown.filter(e => e.module === "" && word(e) === w));
         return out;
     }
 
@@ -273,7 +268,7 @@ ListPanel {
     }
 
     function choiceText(v: string): string {
-        return v.charAt(0).toUpperCase() + v.slice(1);
+        return Settings.titleOf(v);
     }
 
     // A file as the warn line names it

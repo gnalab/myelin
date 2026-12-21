@@ -15,8 +15,8 @@
  ],
  "real-lead-linked-alone": [
   [
-   "modules/display/Brightness.qml",
-   "if (!displays.includes(d) || !d.linked) {",
+   "modules/display/Links.js",
+   "if (!svc.displays.includes(d) || !d.linked) {",
    "if (true) {"
   ]
  ],

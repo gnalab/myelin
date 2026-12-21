@@ -18,8 +18,9 @@
 #             settings.json"; with overrides Mute works
 #   changed   the settings root: a group's changed count in the accent
 #             before its count of rows
-#   copy      read-only: the selected row's copy button puts the row as
-#             JSON on the clipboard
+#   copy      read-only: the notice row "Declared in settings.json",
+#             "read-only" (also with settings.overrides false); the selected
+#             row's copy button puts the row as JSON on the clipboard
 #   choice    choices too wide for half the row are a Chip (two short ones
 #             a Segmented); Enter opens their Menu with the value checked, a
 #             pick sets the key; island.output's chip opens the monitors

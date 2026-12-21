@@ -53,9 +53,9 @@ Singleton {
     // Muted app keys (NotificationEntry.appKey): notifications.muted; muted
     // apps go to the history without a peek
     readonly property list<string> mutedApps: config.muted
-    // Why muteApp() and unmuteApp() change nothing now ("Declared in
-    // settings.json"), or ""
-    readonly property string muteBlocked: History.muteBlock(Settings.overridesOn, Settings.overridesProblem)
+    // Why muteApp() and unmuteApp() change nothing now (they write
+    // overrides.json: Settings.overridesBlocked), or ""
+    readonly property string muteBlocked: Settings.overridesBlocked
     // Non-critical ones go to the history without a peek, and the waiting
     // ones leave the queue (NotificationSource sets it)
     property bool routeToHistory: false

@@ -79,7 +79,7 @@
  "surfaces-hole-no-fillets": [
   [
    "lock/DimShade.qml",
-   "    readonly property real filletR: body ? Theme.edgeFillet * Math.max(0, 1 - body.y / Theme.floatGap) : 0\n",
+   "    readonly property real filletR: body ? body.filletR : 0\n",
    "    readonly property real filletR: 0\n"
   ]
  ],

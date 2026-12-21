@@ -7,6 +7,20 @@
 // linked display stands at linkLevel + shift, so moving one moves every
 // linked display by as much, each keeping its own value.
 
+// `d` to `level` through `svc` (Brightness, or the gallery's: its displays,
+// linkShift and setLevel): an unlinked display alone; a linked one moves
+// every linked display (move()), `low` being d's floor (a level)
+function lead(svc, d, level, low) {
+    if (!svc.displays.includes(d) || !d.linked) {
+        svc.setLevel(d, level);
+        return;
+    }
+    const linked = svc.displays.filter(o => o.linked);
+    const moved = move(linked, d, level, low, svc.linkShift);
+    svc.linkShift = moved.shift;
+    linked.forEach((o, i) => svc.setLevel(o, moved.levels[i]));
+}
+
 // `d` (one of `linked`) moved to `level`, its own range low..1: the group's
 // new shift and the level of each display of `linked`, in its order. A
 // display that hasn't joined yet joins at its level; `d` held outside its
