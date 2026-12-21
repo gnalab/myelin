@@ -2143,7 +2143,7 @@ take one of four strengths (Theme's `alphaFaint`, `alphaSoft`, `alphaMedium`, `a
 |---|---|---|---|---|
 | surface | `surface` | `#2e2e32` (header bar) at `island.opacity` | `#ffffff` (header bar) at `island.opacity` | `surface` at `island.opacity` (97 %) |
 | sunken | `sunken` | `#252529` (secondary sidebar, backdrop) at `island.opacity` - 1 % | `#f3f3f5` (secondary sidebar) at `island.opacity` - 1 % | `background` at `island.opacity` - 1 % (96 %) |
-| (lock screen, opaque) | `ground`, `surfaceSolid`, `borderSolid` | `#252529`, `#2e2e32`, white 15 % over `#2e2e32` | `#f3f3f5`, `#ffffff`, text 15 % over white | `background`, `surface`, `muted` |
+| (lock screen, opaque) | `ground`, `surfaceSolid` | `#252529`, `#2e2e32` | `#f3f3f5`, `#ffffff` | `background`, `surface` |
 | selection, hover | `selection`, `hover` | white 12 %, 6 % | RGB 0 0 6 at 12 %, 6 % | `selection`, at 50 % |
 | border | `border` | white 8 % | RGB 0 0 6 at 8 % | `muted` at 60 % |
 | onSurface, onSurfaceDim, onSurfaceMuted | `ink`, `inkDim`, `inkMuted` | white, 72 %, 55 % | RGB 0 0 6 at 80 %, 67 %, 55 % | `textBright`, `text`, `text` at 70 % |

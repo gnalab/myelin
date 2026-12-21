@@ -23,7 +23,7 @@ Singleton {
     readonly property var groups: [
         {
             title: "Island",
-            icon: "settings",
+            icon: "appWindow",
             words: ["island"]
         },
         {
@@ -33,7 +33,7 @@ Singleton {
         },
         {
             title: "Dock",
-            icon: "layoutGrid",
+            icon: "panelTop",
             words: ["dock"]
         },
         {

@@ -106,10 +106,8 @@ Singleton {
     // An open row's card: its details or form under it, the row on top in
     // the selection fill
     readonly property color openRow: gnome ? Qt.alpha(adwaita.text, alphaMedium) : Qt.alpha(Settings.values.palette.selection, 0.8)
-    // Outlines; the lock screen's idle ring (opaque: libadwaita's border
-    // strength, 15 %, over the surface)
+    // Outlines
     readonly property color border: gnome ? Qt.alpha(adwaita.text, alphaSoft) : Qt.alpha(Settings.values.palette.muted, 0.6)
-    readonly property color borderSolid: gnome ? Qt.tint(surfaceSolid, Qt.alpha(adwaita.text, 0.15)) : Settings.values.palette.muted
     // Text and icons (the design's onSurface, onSurfaceDim, onSurfaceMuted):
     // names and values that matter; secondary values and icons; hints and
     // labels. With "palette" inkMuted is the text colour at 70 %, against the
@@ -456,9 +454,6 @@ Singleton {
     readonly property int groupHeaderHeight: controlHeight + 2 * groupPadding
     // A header line (a section's, the muted apps' row)
     readonly property int headerHeight: px(24)
-    readonly property int mutedHeaderHeight: headerHeight
-    readonly property int mutedGap: sectionLabelGap
-    readonly property int mutedRowHeight: rowHeight
     readonly property int emptyHeight: px(84)
     // A notification's body lines in the view, in px (Text.FixedHeight):
     // 1.3 times the font's px size (the design's CSS has 1.45; tighter, as
@@ -546,10 +541,6 @@ Singleton {
     // ring's box and its stroke
     readonly property int holdRingSize: px(30)
     readonly property real holdRingWidth: 2.5 * sizeScale
-    // The power panel's battery line: its height and its inset from the
-    // panel's sides
-    readonly property int batteryLineHeight: px(22)
-    readonly property int batteryLineInset: gap
     // A switch and its knob (a switch is a pill's height)
     readonly property int switchWidth: px(34)
     readonly property int switchHeight: pillHeight

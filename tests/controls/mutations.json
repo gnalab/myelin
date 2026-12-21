@@ -102,9 +102,6 @@
  "field-back": [
   ["controls/Field.qml", "onClicked: root.back()", "onClicked: {}"]
  ],
- "field-chip": [
-  ["controls/Field.qml", "property string backTo: chip", "property string backTo: \"\""]
- ],
  "field-browse": [
   ["controls/Field.qml", "anchors.right: root.browse ? browseButton.left : parent.right", "anchors.right: parent.right"]
  ],

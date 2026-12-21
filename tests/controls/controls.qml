@@ -201,16 +201,6 @@ ShellRoot {
             onBrowseClicked: root.browses++
         }
 
-        Field {
-            id: oldBack
-
-            x: 20
-            y: 340
-            width: 400
-            underline: true
-            chip: "Firefox"
-        }
-
         Track {
             id: track
 
@@ -422,7 +412,6 @@ ShellRoot {
                 eq("field: the back button", back?.name, "Back to Firefox");
                 tc.mouseClick(back, back.width / 2, back.height / 2);
                 eq("field: back", backs, 1);
-                eq("field: chip is backTo", oldBack.backTo, "Firefox");
                 eq("field: the boxed height", boxed.height, Theme.formHeight);
                 const box = t.find(boxed, x => x.border !== undefined && x.radius === Theme.controlRadius);
                 eq("field: the box's corners", box?.radius, Theme.controlRadius);

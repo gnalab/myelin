@@ -56,9 +56,7 @@ FocusScope {
     property alias trailing: trailingSlot.data
     // Where the list came from: the back button and this name in place of
     // the glyph; "" for none
-    property string backTo: chip
-    // The name before `backTo`, kept for the views that still set it
-    property string chip: ""
+    property string backTo: ""
     property bool browse: false
     property bool password: false
     property bool underline: false

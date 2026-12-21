@@ -194,5 +194,5 @@
     ]
   },
   "user": { "name": "Jan", "login": "jan", "picture": "" },
-  "lock": { "state": "idle", "buffer": "", "message": "", "error": false, "strokes": 0, "lastBackspace": false }
+  "lock": { "state": "idle", "buffer": "", "message": "", "error": false }
 }
