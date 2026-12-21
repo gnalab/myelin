@@ -242,9 +242,13 @@ docs() {
     chmod -R u+w "$1"
     mutate "$1/shell"
   }
-  gen() { # <dir> <args...>
+  gen() { # <dir> <args...>: (its quickshell in a shell slot)
     dd=$1; shift
-    (inhome "$PY" -B "$dd/gen/docs.py" --quickshell "$W/myelin" "$@")
+    slot_take
+    (inhome "$PY" -B "$dd/gen/docs.py" --quickshell "$W/myelin" "$@") &
+    gp=$!
+    slot_give "$gp"
+    wait "$gp"
   }
   sub() { # <file> <old> <new>: exactly once
     "$PY" -B - "$@" <<'EOF'

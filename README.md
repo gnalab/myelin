@@ -2027,7 +2027,9 @@ sh tests/run.sh --update settings          # rewrite the suite's golden files (r
 nix run .#tests -- settings                # the same, with the tools the suites need
 ```
 
-The work folder (logs per suite) goes to `$TMPDIR`, printed at the end; `W=<dir>` picks it.
+The work folder (logs per suite) goes to `$TMPDIR`, printed at the end; `W=<dir>` picks it. At most
+`MAX_SHELLS` shells (default: the number of cores) of a run run at once, its suites' and mutants'
+together: a test's shell waits for a free slot (`tests/lib/slot.py`), so the load stays near the core count.
 
 A suite is a folder `tests/<name>/` with a `test.sh`. `run.sh` runs it as `sh tests/<name>/test.sh`
 with `P` (the package), `W` (its work folder, outside the repo) and `OUT` set; it starts with

@@ -12,6 +12,9 @@
 #                 too) after the suites; implies --mutations
 #   --update      suites rewrite their golden files instead of comparing
 #   -j N          mutations at once (default 6)
+# At most MAX_SHELLS (default: the number of cores) shells of the run run at
+# once, mutants' included: a suite's shell waits for a free slot
+# (lib/slot.py), which keeps the load near the core count.
 # A suite whose test.sh says "# needs: alone" runs after the others.
 # Builds the package (and the gallery's offscreen config, for a suite whose
 # test.sh says "# needs: gallery") once and hands the store paths to the
@@ -87,7 +90,10 @@ DBUS=${DBUS:-$(nix build --inputs-from "path:$R" "nixpkgs#dbus.out" --no-link --
 NSSW=${NSSW:-$(nix build --inputs-from "path:$R" "nixpkgs#nss_wrapper.out" --no-link --print-out-paths)} || exit 1
 # glib's gdbus, a D-Bus client for the suites that send a call
 GLIB=${GLIB:-$(nix build --inputs-from "path:$R" "nixpkgs#glib.bin" --no-link --print-out-paths)} || exit 1
-export P G R RUNW UPDATE DBUS NSSW GLIB
+MAX_SHELLS=${MAX_SHELLS:-$(nproc)}
+SHELL_SLOTS=$RUNW/slots
+mkdir -p "$SHELL_SLOTS"
+export P G R RUNW UPDATE DBUS NSSW GLIB MAX_SHELLS SHELL_SLOTS
 
 now() { date +%s; }
 # A suite whose test.sh says "# needs: alone" checks timings that other
