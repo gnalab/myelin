@@ -47,7 +47,7 @@ PanelWindow {
     // binds still fire. Rest, a peek and the hover-opened bar leave it alone,
     // and so does a panel while a window it opened has the keyboard
     // (body.lendsKeyboard: a file chooser).
-    WlrLayershell.keyboardFocus: !body.lendsKeyboard && (IslandState.pinned || body.wantsKeyboard || IslandState.menuSpec !== null) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: !body.lendsKeyboard && (IslandState.pinned || body.wantsKeyboard || IslandState.menuShown) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     // Empty while hidden over a fullscreen window: no notch to hover or
     // click; and while lending the keyboard (see hitArea). The island's
@@ -125,11 +125,12 @@ PanelWindow {
     }
 
     // The island's menu on the monitor (body.menuBox is in the hit area's
-    // coordinates), for the mask and the click catcher
+    // coordinates, hitRect is the hit area on the monitor), for the mask
+    // and the click catcher
     Binding {
         target: IslandState
         property: "menuRect"
-        value: body.menuBox.width > 0 ? Qt.rect(Math.floor(hitArea.x) + body.menuBox.x, hitArea.y + body.menuBox.y, body.menuBox.width, body.menuBox.height) : Qt.rect(0, 0, 0, 0)
+        value: body.menuBox.width > 0 ? Qt.rect(IslandState.hitRect.x + body.menuBox.x, IslandState.hitRect.y + body.menuBox.y, body.menuBox.width, body.menuBox.height) : Qt.rect(0, 0, 0, 0)
     }
 
     // Hovering the notch opens the bar (island.hover.open); leaving closes it

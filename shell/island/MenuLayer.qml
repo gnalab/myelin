@@ -19,7 +19,8 @@ import qs.theme
 // (Theme.surfaceHeight) it opens above the anchor. Never past the surface's
 // sides; as tall as its rows up to Theme.panelMaxHeight, then it scrolls; at
 // most Theme.panelWidth wide. A submenu opens beside its row, on the left
-// where the surface has no room on the right.
+// where the surface has no room on the right, moved up where it would run
+// past the surface's bottom.
 //
 // While a menu shows it has the keyboard (the item that had it gets it back
 // when it closes) and the island's other keys wait (Ctrl+Tab would switch
@@ -91,12 +92,15 @@ Item {
         own.childrenOf = menu.childrenOf;
         own.trigger = menu.trigger;
     }
+    // An island rebuilt for a new output never shows the old one's menu:
+    // it would keep the keyboard, the click catcher and menuOpen held
+    Component.onDestruction: IslandState.closeMenu()
 
     Connections {
         target: IslandState
 
         function onMenuSpecChanged(): void {
-            if (IslandState.menuSpec !== null)
+            if (IslandState.menuShown)
                 root.open(IslandState.menuSpec);
             else
                 root.close();
@@ -126,6 +130,8 @@ Item {
         height: implicitHeight
         maxHeight: Theme.panelMaxHeight
         maxWidth: Theme.panelWidth
+        roomAbove: y
+        roomBelow: Theme.surfaceHeight - y
         shadow: Settings.values.island.shadow
         openLeft: submenu !== null && x + width + Theme.gapSmall + submenu.width > root.surfaceRight
 

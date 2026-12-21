@@ -5,12 +5,14 @@ import Quickshell
 
 import qs.services
 
-// The keyboard focus for a pinned island. niri gives a layer surface
-// exclusive keyboard focus only on the focused output, so a keybind pressed
-// on another monitor moves the focus to the island's monitor; otherwise
-// Escape and typing would go nowhere. That output is remembered, and the
-// focus goes back to it when the pinned state ends. Focus does not pin:
-// open() and toggle() pin through IslandState first, island() follows a pin
+// The keyboard focus for a pinned island, and for the island's menu
+// (IslandState.menuShown, over a hover-opened bar too). niri gives a layer
+// surface exclusive keyboard focus only on the focused output, so a keybind
+// pressed on another monitor moves the focus to the island's monitor;
+// otherwise Escape and typing would go nowhere. That output is remembered,
+// and the focus goes back to it when the pinned state ends, or when the
+// menu over an unpinned state closes. Focus does not pin: open() and
+// toggle() pin through IslandState first, island() follows a pin or a menu
 // made elsewhere.
 //
 // Created by its first caller: until then focusReturn and
@@ -39,7 +41,7 @@ Singleton {
     // has it, and that output remembered for the way back (back())
     function island(): void {
         const name = IslandState.output;
-        if ((IslandState.pinned || IslandState.menuSpec !== null) && name !== "" && Compositor.focusedOutput !== "" && Compositor.focusedOutput !== name) {
+        if ((IslandState.pinned || IslandState.menuShown) && name !== "" && Compositor.focusedOutput !== "" && Compositor.focusedOutput !== name) {
             focusReturn = Compositor.focusedOutput;
             Compositor.focusOutput(name);
         }
@@ -97,8 +99,8 @@ Singleton {
 
         // The island's menu over an unpinned state (the hover-opened bar)
         // closed: the focus goes back as on a close
-        function onMenuSpecChanged(): void {
-            if (IslandState.menuSpec === null && !IslandState.pinned)
+        function onMenuShownChanged(): void {
+            if (!IslandState.menuShown && !IslandState.pinned)
                 root.back();
         }
     }

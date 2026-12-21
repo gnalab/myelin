@@ -9,6 +9,10 @@
         property var picks: []
         property Item anchor: null
         property var tc: null
+        // A second MenuLayer (the layer of an island about to be rebuilt)
+        property var extra: null
+        // The menu's height, for the next anchor
+        property real tall: 0
 
         prefix: "menu: "
 
@@ -46,12 +50,12 @@
             return anchor;
         }
 
-        // `n` plain entries; with `sub`, the second one opens a submenu of
-        // three
-        function entries(n: int, sub: bool): var {
+        // `n` plain entries; with `sub`, the second one (or the `subAt`th)
+        // opens a submenu of three
+        function entries(n: int, sub: bool, subAt: var): var {
             return Array.from({
                 length: n
-            }, (_, i) => sub && i === 1 ? {
+            }, (_, i) => sub && i === (subAt ?? 1) ? {
                     text: "More",
                     hasChildren: true,
                     children: [
@@ -74,7 +78,7 @@
         // keyboard; waits until it shows. The island's window gets the
         // keyboard first (a compositor gives the layer surface its Exclusive
         // focus; offscreen a click catcher's window took it when it showed)
-        function open(n: int, sub: bool): var {
+        function open(n: int, sub: bool, subAt: var): var {
             const w = IslandState.body.Window.window;
             w.requestActivate();
             picks = [];
@@ -86,7 +90,7 @@
                     t.anchor.forceActiveFocus();
                     IslandState.openMenu({
                         anchorItem: t.anchor,
-                        entries: t.entries(n, sub),
+                        entries: t.entries(n, sub, subAt),
                         onPick: e => t.picks = t.picks.concat([e.text])
                     });
                     asked = true;
@@ -265,8 +269,59 @@
                 ok("input: the mask's rect holds both", inside(IslandState.menuRect, r) && inside(IslandState.menuRect, s), [IslandState.menuRect, r, s]);
                 IslandState.closeMenu();
                 ok("input: closeMenu closes it", !m.shown);
+                // A submenu from the last row of a menu that ends at the
+                // surface's bottom: moved up to stay on the surface
+                anchorAt(200, 120, 80, 22);
+                return open(6, true, 5);
+            },
+            // (its rows laid out: the height read at once is the old one)
+            () => hold(300),
+            () => {
+                t.tall = menu().height;
+                IslandState.closeMenu();
+                anchorAt(200, Theme.surfaceHeight - t.tall - Theme.gapSmall - 22 - 2, 80, 22);
+                return open(6, true, 5);
+            },
+            () => {
+                const r = win(menu());
+                ok("place: the low menu opens under its anchor", r.y > win(anchor).y, [r, win(anchor)]);
+                menu().current = 5;
+                key(Qt.Key_Right);
+                return waitFor(() => menu().submenu !== null && menu().submenu.shown && menu().submenu.height > 0, 3000, "the low submenu");
+            },
+            () => {
+                const m = menu();
+                const s = win(m.submenu);
+                ok("place: a low submenu stays on the surface", s.y + s.height <= Theme.surfaceHeight + 1, [s, Theme.surfaceHeight]);
+                ok("place: ... moved up to end at the surface's bottom", Math.abs(s.y + s.height - Theme.surfaceHeight) <= 1, [s, Theme.surfaceHeight]);
+                ok("input: the mask's rect holds it", inside(IslandState.menuRect, s), [IslandState.menuRect, s]);
+                IslandState.closeMenu();
+                // An island rebuilt (a new output) with the menu open: the
+                // old island's MenuLayer goes, and the menu closes with it
+                t.extra = extraLayer.createObject(IslandState.body, {
+                    width: IslandState.body.menuLayer.width,
+                    height: IslandState.body.menuLayer.height
+                });
+                anchorAt(200, 120, 80, 22);
+                return open(3, false);
+            },
+            () => {
+                ok("rebuilt: the old layer shows it too", t.extra.menu.shown, t.extra.menu.shown);
+                t.extra.destroy();
+                t.extra = null;
+                return waitFor(() => !IslandState.menuOpen && !IslandState.menuShown, 3000, "the menu closed with its layer");
+            },
+            () => {
+                ok("rebuilt: menuOpen off, no spec", !IslandState.menuOpen && IslandState.menuSpec === null, [IslandState.menuOpen, IslandState.menuSpec]);
+                ok("rebuilt: the remaining layer's menu closed", !menu().shown);
             }
         ]
+    }
+
+    Component {
+        id: extraLayer
+
+        MenuLayer {}
     }
 
     Component {

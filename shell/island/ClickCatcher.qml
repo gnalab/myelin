@@ -34,7 +34,7 @@ PanelWindow {
     anchors.left: true
     anchors.right: true
     color: "transparent"
-    visible: (IslandState.pinned || IslandState.menuSpec !== null) && !(IslandState.body?.lendsKeyboard ?? false)
+    visible: (IslandState.pinned || IslandState.menuShown) && !(IslandState.body?.lendsKeyboard ?? false)
 
     exclusionMode: ExclusionMode.Ignore
 
@@ -71,7 +71,7 @@ PanelWindow {
         // With the island's menu open, the press only closes the menu; with
         // a tray item's toolkit menu open, nothing: the island stays under it
         onPressed: {
-            if (IslandState.menuSpec !== null) {
+            if (IslandState.menuShown) {
                 IslandState.closeMenu();
                 return;
             }

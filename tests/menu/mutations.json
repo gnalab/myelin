@@ -44,7 +44,7 @@
  "menu-rect-unbound": [
   [
    "island/Island.qml",
-   "value: body.menuBox.width > 0 ? Qt.rect(Math.floor(hitArea.x) + body.menuBox.x, hitArea.y + body.menuBox.y, body.menuBox.width, body.menuBox.height) : Qt.rect(0, 0, 0, 0)",
+   "value: body.menuBox.width > 0 ? Qt.rect(IslandState.hitRect.x + body.menuBox.x, IslandState.hitRect.y + body.menuBox.y, body.menuBox.width, body.menuBox.height) : Qt.rect(0, 0, 0, 0)",
    "value: Qt.rect(0, 0, 0, 0)"
   ]
  ],
@@ -109,6 +109,27 @@
    "island/MenuLayer.qml",
    "            IslandState.closeMenu();\n        }\n    }\n}",
    "        }\n    }\n}"
+  ]
+ ],
+ "menu-kept-past-its-layer": [
+  [
+   "island/MenuLayer.qml",
+   "    Component.onDestruction: IslandState.closeMenu()\n",
+   ""
+  ]
+ ],
+ "menu-submenu-below-surface": [
+  [
+   "patterns/Menu.qml",
+   "y: Math.max(-root.roomAbove, Math.min(own.subY, root.roomBelow - height))",
+   "y: own.subY"
+  ]
+ ],
+ "menu-room-below-unset": [
+  [
+   "island/MenuLayer.qml",
+   "roomBelow: Theme.surfaceHeight - y",
+   "roomBelow: Infinity"
   ]
  ]
 }

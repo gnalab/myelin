@@ -103,8 +103,11 @@ Singleton {
     // while a tray item's toolkit menu shows
     property bool menuOpen: false
     // The island's own menu (MenuLayer) while it shows: what openMenu() got;
-    // null: none. It has the keyboard then (Island, Focus)
+    // null: none
     property var menuSpec: null
+    // The island's own menu shows: it has the keyboard (Island, Focus) and
+    // the click catcher maps for it
+    readonly property bool menuShown: menuSpec !== null
     // Where the island's menu is on its output, from the top-left corner
     // (Island sets it): the island's input takes it too (its mask, the click
     // catcher's second hole); empty while none shows
@@ -189,7 +192,7 @@ Singleton {
     }
 
     function closeMenu(): void {
-        if (menuSpec === null)
+        if (!menuShown)
             return;
         menuSpec = null;
         menuOpen = false;

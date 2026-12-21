@@ -39,6 +39,10 @@ Item {
     property real maxHeight: Infinity
     property real maxWidth: Infinity
     property bool openLeft: false
+    // The room above its top and below it (its host's surface): a submenu
+    // moves up to stay inside, never past the top
+    property real roomAbove: Infinity
+    property real roomBelow: Infinity
     // The island's shadow under it (its host says whether the island has
     // one: island.shadow)
     property bool shadow: false
@@ -160,6 +164,8 @@ Item {
             made.maxHeight = Qt.binding(() => root.maxHeight);
             made.maxWidth = Qt.binding(() => root.maxWidth);
             made.openLeft = Qt.binding(() => root.openLeft);
+            made.roomAbove = Qt.binding(() => root.roomAbove + subLoader.y);
+            made.roomBelow = Qt.binding(() => root.roomBelow - subLoader.y);
             made.shadow = Qt.binding(() => root.shadow);
             made.picked.connect(e => {
                 root.picked(e);
@@ -268,11 +274,11 @@ Item {
     }
 
     // The submenu: beside the row that opened it, its first row level with
-    // that row
+    // that row; moved up where it would leave the room below
     Loader {
         id: subLoader
 
         x: root.openLeft ? -width - Theme.gapSmall : root.width + Theme.gapSmall
-        y: own.subY
+        y: Math.max(-root.roomAbove, Math.min(own.subY, root.roomBelow - height))
     }
 }

@@ -328,7 +328,7 @@ Enter holding at once end both holds.
 
 A state opened by IPC or a click is pinned: it takes the keyboard, closes on Escape or a click
 anywhere outside it, and closes on its own `island.closeDelay` after the pointer left it, unless a
-text field, a Bluetooth pairing prompt or a tray menu is open (with `island.closeDelay: 0` it never
+text field, a Bluetooth pairing prompt or a menu is open (with `island.closeDelay: 0` it never
 closes on leave: only Escape, a click outside or its action done close it). While a window the
 island opened has the keyboard (the file chooser of the network panel's Browse…), the island steps
 out of its way: not drawn, no keyboard, no clicks, and it doesn't close on its own or on a click

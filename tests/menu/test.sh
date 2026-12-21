@@ -5,7 +5,8 @@
 #   place    the menu's start on its anchor's start, under it; above it near
 #            the surface's bottom; never past the surface's right side;
 #            Theme.panelMaxHeight tall at most, then its rows scroll; a
-#            submenu beside its row, on the left at the right edge
+#            submenu beside its row, on the left at the right edge, moved
+#            up where it would run past the surface's bottom
 #   input    IslandState.menuRect (the mask's and the click catcher's rect)
 #            holds the menu and its submenu; the menu has the keyboard and
 #            gives it back; keys it doesn't take don't reach the island
@@ -15,6 +16,8 @@
 #            island); a pick (Enter, in a submenu too) calls onPick once
 #   hold     menuOpen holds a pinned panel past island.closeDelay; closed,
 #            the panel closes on its own again
+#   rebuilt  a MenuLayer that goes (the island rebuilt for a new output)
+#            closes the menu: menuOpen off, no spec
 # Run by tests/run.sh (or alone: sh tests/menu/test.sh).
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/menu

@@ -299,6 +299,12 @@ decided.
   settings that change the keys; PanelView shows it as a page in place of the body and the footer. Keyboard focus shows as the accent
   ring (`FocusRing`) only when it came from the keys; Slider (Left and Right) and Chip (Enter, Space) take
   it; a view gives it to them.
+- The island's menu: one host for every menu over a panel (`island/MenuLayer`, in IslandBody outside the
+  panel's clipped frame). `IslandState.openMenu({ anchorItem, entries, current, onPick, source })` opens a
+  `Menu` at its trigger's start, under it (above it without room in the surface), up to the panel's maximum,
+  a submenu beside its row (on the left at the right edge, moved up at the bottom); `menuShown` while it
+  shows, `menuOpen` holds the island, `menuRect` joins the input mask and is the click catcher's second
+  hole. It closes on a pick, Esc (one level), a click elsewhere, a change of state, or with its island.
 - **One view registry (design).** `shell/registry/Views.qml` lists the island's views (id, title,
   dock icon, group, the setting that turns each on); IslandState's modes and on/off checks, the dock's
   icons, the IPC (`island open`, `island views`) and the names `dock.sections` takes come from it; its `groups` are the default dock's sections, in the
@@ -371,7 +377,8 @@ decided.
   bar or a peek as the bar, and closes anything pinned.
 - **Auto-close.** A pinned state closes `island.closeDelay` (setting, 3 s) after the pointer is off the
   island, unless a text field is open (launcher, clipboard search, Wi-Fi password and join form, pairing code),
-  a Bluetooth pairing prompt waits (a peek source's `holdsIsland`), a tray menu is open, or the panel lends the keyboard
+  a Bluetooth pairing prompt waits (a peek source's `holdsIsland`), a menu is open (`IslandState.menuOpen`: the
+  island's own menu or a tray item's toolkit menu), or the panel lends the keyboard
   (see "Keyboard"). Opened by keybind with the pointer elsewhere, the
   time runs from the start; switching to another state restarts it; the pointer on the island stops it.
   `island.closeDelay: 0` is the design's rule: a pinned state never closes on leave (Escape, a click
@@ -381,9 +388,12 @@ decided.
   overlay surface per monitor (`ClickCatcher`, namespace `myelin-catcher`) catches clicks; the main monitor's
   has a hole where the island is. A click on it closes the island and does not reach the window below.
   Unmapped when nothing is pinned, so it costs nothing at rest or over a fullscreen app, and while the panel
-  lends the keyboard (the chooser would get no click). While a tray menu is open it lets the island stay.
+  lends the keyboard (the chooser would get no click). While a tray item's toolkit menu is open it lets the
+  island stay. The island's own menu maps it too, over a hover-opened bar as well, with a second hole where
+  the menu is (`IslandState.menuRect`): a click on it then closes only the menu, the island stays.
 - **Keyboard.** Off at rest, during a peek and while hover-opened; exclusive while a state is pinned (or a
-  text field is open). niri and Hyprland binds still fire. A panel lends it to a window it opened
+  text field is open), and while the island's own menu shows, over a hover-opened bar too (`Focus` moves the
+  keyboard to the island's monitor and gives it back when the menu closes). niri and Hyprland binds still fire. A panel lends it to a window it opened
   (`IslandView.lendsKeyboard`, read through `IslandBody`: the network view's file chooser): the island then
   takes none and steps out of that window's way, which may open under it: nothing drawn (opacity 0, so a
   form's field keeps its focus), an empty input mask, no click catcher, no auto-close; the surface stays
