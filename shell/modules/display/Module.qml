@@ -66,6 +66,7 @@ ModuleSpec {
             doc: "the laptop panel's curve: level = (raw / max) ^ (1 / exponent), like `brightnessctl -e` "
                 + "(1 to 10; 1: linear; brightnessctl's is 4). External monitors and the keyboard light are "
                 + "always linear."
+            advanced: true
         }
     ]
     // The settings page names and places the module's group by its first

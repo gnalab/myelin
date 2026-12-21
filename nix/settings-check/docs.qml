@@ -3,7 +3,7 @@
 // as JSON to the file MYELIN_SETTINGS_DOCS names, then quits: entries
 // (Settings.entries: the core's keys, then each module's with its derived
 // <name>.enable first; module, key, label, doc, unit, step, advanced,
-// fileOnly), modules (their names), defaults (Settings.defaults) and
+// fileOnly, shownAs, needs), modules (their names), defaults (Settings.defaults) and
 // problems (Settings.schema.problems).
 // No braces in this header: quickshell's import scan stops at the first.
 

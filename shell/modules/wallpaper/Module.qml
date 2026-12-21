@@ -80,6 +80,7 @@ ModuleSpec {
             label: "Opens on"
             doc: "where the picker's screen control starts (more than one monitor, `wallpaper.perScreen`): "
                 + "`\"all\"` (All screens) or `\"island\"` (the island's monitor)."
+            needs: ({ key: "wallpaper.perScreen", value: true, text: "Needs one wallpaper per screen" })
         },
         Key {
             key: "wallpaper.rotate"
@@ -98,6 +99,7 @@ ModuleSpec {
             unit: "minutes"
             label: "Every"
             doc: "minutes between timed changes (1 to 10080, a week)."
+            needs: ({ key: "wallpaper.rotate", value: "timed", text: "Needs timed rotation" })
         },
         Key {
             key: "wallpaper.perScreen"

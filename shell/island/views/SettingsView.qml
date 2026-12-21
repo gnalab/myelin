@@ -14,28 +14,36 @@ import qs.theme
 import qs.widgets
 import "../../services/Match.js" as Match
 
-// Settings: every key the page shows (not `advanced`), with the value in
-// effect, grouped: the core's groups (CoreSettings.groups) and one per
-// module, named, with its glyph and placed by its first panel (title, icon,
-// its place in the dock), or for a module without a panel by its first
-// section with a title (SectionSpec: at its shared panel's place, by the
-// section's order); its <module>.enable first. The root lists the groups
-// (each with its glyph, the number of its changed rows in the accent while
-// overrides.json changes some, the count of its rows, a chevron); Enter,
-// Right or a click opens one (the field's back button, Left at the start of
-// the text, Backspace on the empty field or Esc on it go back). Typing
-// searches the open group, or at the root every group ("Group · Label"
-// rows; Right opens the row's group with it selected): every word of the
-// query in the label, the key path or the group's title, any case, accents
-// ignored (Match.fold); the matched letters light. No match: "No settings
-// match".
+// Settings: every key, with the value in effect, grouped: the core's groups
+// (CoreSettings.groups) and one per module, named, with its glyph and placed
+// by its first panel (title, icon, its place in the dock), or for a module
+// without a panel by its first section with a title (SectionSpec: at its
+// shared panel's place, by the section's order); its <module>.enable first.
+// A module that is off shows only that switch. A group's `advanced` keys sit
+// under its Advanced row at its end (its count, a chevron), closed until
+// Enter or a click opens it (again: closes it) or Right does; opening a
+// group closes it. A key whose Key.needs isn't met is greyed (its control
+// too, no change from the page) with the reason in place of its key path
+// ("Needs Lock after"), or left out with `hide`. The root lists the groups (each
+// with its glyph, the number of its changed rows in the accent while
+// overrides.json changes some, the count of its rows but the advanced
+// ones, a chevron); Enter, Right or a click opens one (the field's back
+// button, Left at the start of the text, Backspace on the empty field or
+// Esc on it go back). Typing searches the open group, or at the root every
+// group ("Group · Label" rows; Right opens the row's group with it
+// selected, its Advanced row opened for an advanced key), advanced keys
+// too: every word of the query in the label, the key path or the group's
+// title, any case, accents ignored (Match.fold); the matched letters light.
+// No match: "No settings match".
 //
 // A row (SettingsRow, design "System" F): its label, its key path in the
 // code role under it, and one control for its kind: a switch (boolean), a
 // segmented control (two to four strings that fit, each the value with a
 // capital first letter; more, or too wide: a Chip opening a Menu of them),
 // a Stepper (a number: Key.step, else 1 for a whole number, within
-// min..max, with its unit; its value takes typing), a boxed field (text:
+// min..max, with its unit; its value takes typing; a Key's shownAs shows it
+// in its own unit and step: seconds as minutes, a fraction as a percent,
+// typed in that unit too), a boxed field (text:
 // Enter or leaving it sets it, Esc puts it back; a refused text shows why
 // on the second line in warn and changes nothing), island.output a Chip
 // opening a Menu of the monitors, or a list or map (and the palette as one
@@ -83,15 +91,24 @@ ListPanel {
 
     // The group open, by id; "" at the root
     property string groupId: ""
-    readonly property var groups: buildGroups(Settings.entries, Views.all)
+    // The keys left off the page now, joined by spaces: a module's while it
+    // is off (but its <module>.enable), a key whose needs with `hide` isn't
+    // met. A text, so the groups are made again only when it changes, not
+    // on every change of a value (a held stepper keeps its row)
+    readonly property string hiddenKeys: Settings.entries.filter(e => e.module !== "" && e.key !== `${e.module}.enable` && !Settings.isOn(`${e.module}.enable`) || e.needs?.hide && !Settings.needsMet(e.needs)).map(e => e.key).join(" ")
+    readonly property var groups: buildGroups(Settings.entries, Views.all, hiddenKeys.split(" "))
     readonly property var current: groups.find(g => g.id === groupId) ?? null
+    // The group whose Advanced row is open, by id; "" for none
+    property string advancedOpen: ""
     readonly property string query: search.text
     // The query's words, folded
     readonly property var words: Match.fold(query).split(/\s+/).filter(w => w !== "")
     readonly property var results: {
         if (current === null && words.length === 0)
             return groups;
-        const pool = current ? current.rows : groups.reduce((all, g) => all.concat(g.rows), []);
+        if (words.length === 0)
+            return current.rows.concat(current.advanced.length === 0 ? [] : [current.fold], advancedOpen === current.id ? current.advanced : []);
+        const pool = (current ? [current] : groups).reduce((all, g) => all.concat(g.rows, g.advanced), []);
         return pool.filter(r => words.every(w => r.folded.includes(w)));
     }
     // A row to select once its group opens (Right on a search result)
@@ -152,12 +169,15 @@ ListPanel {
         return typeof d === "number" ? "number" : "text";
     }
 
-    // The groups and their rows. A row: { kind, key, keys (what it shows:
-    // the palette row all palette.* keys), label, unit, step (a number's:
-    // stepOf), group (its title), groupId, folded (what search looks in) };
-    // a group: { kind "group", id, title, icon, rows, folded }.
-    function buildGroups(entries: var, views: var): var {
-        const shown = entries.filter(e => !e.advanced);
+    // The groups and their rows, the keys in `hidden` left out. A row:
+    // { kind, key, keys (what it shows: the palette row all palette.* keys),
+    // label, unit, step (a number's: stepOf; both as shownAs says), advanced,
+    // needs, group (its title), groupId, folded (what search looks in) }; a
+    // group: { kind "group", id, title, icon, rows, advanced (its advanced
+    // rows), fold (its Advanced row: { kind "advanced", id, title, rows (the
+    // advanced ones), groupId, group }), folded }.
+    function buildGroups(entries: var, views: var, hidden: var): var {
+        const shown = entries.filter(e => !(hidden ?? []).includes(e.key));
         const word = e => e.key.split(".")[0];
         const out = [];
         const make = (id, title, icon, list) => {
@@ -178,20 +198,33 @@ ListPanel {
                     key: key,
                     keys: [e.key],
                     label: label,
-                    unit: kind === "palette" ? "" : e.unit,
-                    step: kind === "number" ? stepOf(e) : 0,
+                    unit: kind === "palette" ? "" : e.shownAs?.unit ?? e.unit,
+                    step: kind === "number" ? e.shownAs?.step ?? stepOf(e) : 0,
+                    advanced: e.advanced,
+                    needs: e.needs,
                     group: title,
                     groupId: id,
                     folded: Match.fold(`${label} ${key} ${title}`)
                 });
             }
+            const advanced = rows.filter(r => r.advanced);
             if (rows.length > 0)
                 out.push({
                     kind: "group",
                     id: id,
                     title: title,
                     icon: icon,
-                    rows: rows,
+                    rows: rows.filter(r => !r.advanced),
+                    advanced: advanced,
+                    fold: {
+                        kind: "advanced",
+                        id: id,
+                        title: "Advanced",
+                        rows: advanced,
+                        groupId: id,
+                        group: title,
+                        folded: ""
+                    },
                     folded: Match.fold(title)
                 });
         };
@@ -244,7 +277,8 @@ ListPanel {
     }
 
     // The value as the page shows it in text: a number with its unit
-    // ("5%", "300 ms"), on/off, a choice with a capital, a list's summary
+    // ("5%", "300 ms", "15 min"), on/off, a choice with a capital, a list's
+    // summary
     function valueText(row: var): string {
         if (row.kind === "palette")
             return `${row.keys.length} colours`;
@@ -255,7 +289,7 @@ ListPanel {
         case "enum":
             return choiceText(v);
         case "number":
-            return Format.withUnit(v, row.unit);
+            return Format.withUnit(Settings.toShown(row.key, v), row.unit);
         case "list":
             // Empty is "None", whatever an empty list stands for (a changed
             // one has the dot)
@@ -309,7 +343,7 @@ ListPanel {
 
     // Takes the row's keys out of overrides.json
     function reset(row: var): void {
-        if (!row || row.kind === "group")
+        if (!row?.keys)
             return;
         for (const k of row.keys)
             Settings.resetOverride(k);
@@ -319,7 +353,7 @@ ListPanel {
 
     // Puts the row on the clipboard as JSON, e.g. {"sound":{"max":150}}
     function copy(row: var): void {
-        if (!row || row.kind === "group")
+        if (!row?.keys)
             return;
         const tree = row.kind === "palette" ? {
             palette: Settings.values.palette
@@ -328,10 +362,11 @@ ListPanel {
         Quickshell.clipboardText = lastCopy;
     }
 
-    // The row of `key` selected in its group, opened; its text field or its
-    // number takes the keyboard (the gallery and the tests)
+    // The row of `key` selected in its group, opened (its Advanced row too);
+    // its text field or its number takes the keyboard (the gallery and the
+    // tests)
     function editKey(key: string): void {
-        const row = groups.reduce((all, g) => all.concat(g.rows), []).find(r => r.key === key);
+        const row = groups.reduce((all, g) => all.concat(g.rows, g.advanced), []).find(r => r.key === key);
         if (!row)
             return;
         pendingKey = key;
@@ -357,13 +392,24 @@ ListPanel {
         });
     }
 
+    // Opens group `id`, its Advanced row closed unless pendingKey is one of
+    // its advanced keys
     function openGroup(id: string): void {
         groupId = id;
         search.setText("");
+        advancedOpen = current?.advanced.some(r => r.key === pendingKey) ? id : "";
         const i = pendingKey !== "" ? results.findIndex(r => r.key === pendingKey) : 0;
         pendingKey = "";
         list.positionViewAtBeginning();
         selectAt(Math.max(0, i), false);
+    }
+
+    // The open group's Advanced row opens, or closes (`open`: which), its
+    // row staying selected
+    function foldAdvanced(open: bool): void {
+        if (!current || current.advanced.length === 0)
+            return;
+        advancedOpen = open ? current.id : "";
     }
 
     // Back to the groups, the one just left selected
@@ -376,7 +422,8 @@ ListPanel {
         selectAt(Math.max(0, groups.findIndex(g => g.id === was)), false);
     }
 
-    // Enter: a group opens; a row acts by its kind (a switch flips, a
+    // Enter: a group opens; the Advanced row opens or closes; a row acts by
+    // its kind (a switch flips, a
     // choice moves to the next one, wrapping, or opens its Menu where it is
     // a Chip, as island.output does; a text takes the keyboard, a list
     // opens its file)
@@ -387,7 +434,11 @@ ListPanel {
             openGroup(row.id);
             return;
         }
-        if (readOnly || Settings.schema.fileOnly.includes(row.key))
+        if (row.kind === "advanced") {
+            foldAdvanced(advancedOpen !== row.id);
+            return;
+        }
+        if (readOnly || Settings.schema.fileOnly.includes(row.key) || !Settings.needsMet(row.needs))
             return;
         const v = Settings.valueAt(row.key);
         if ((row.kind === "enum" || row.kind === "output") && list.itemAtIndex(selected - topCount)?.openChoices())
@@ -403,23 +454,25 @@ ListPanel {
             openFile();
     }
 
-    // Right: a group opens; a search result opens its group, the row
-    // selected
+    // Right: a group opens, so does the Advanced row; a search result opens
+    // its group, the row selected
     function forward(row: var): void {
         if (!row)
             return;
         if (row.kind === "group")
             openGroup(row.id);
+        else if (row.kind === "advanced")
+            foldAdvanced(true);
         else if (groupId === "") {
             pendingKey = row.key;
             openGroup(row.groupId);
         }
     }
 
-    // Ctrl+Left and Ctrl+Right: a number by its step, a choice to the one
-    // before or after (no wrapping)
+    // Ctrl+Left and Ctrl+Right: a number by its step (in the unit shown), a
+    // choice to the one before or after (no wrapping)
     function stepRow(row: var, steps: int): bool {
-        if (!row || readOnly || Settings.schema.fileOnly.includes(row.key))
+        if (!row?.keys || readOnly || Settings.schema.fileOnly.includes(row.key) || !Settings.needsMet(row.needs))
             return false;
         const v = Settings.valueAt(row.key);
         if (row.kind === "enum") {
@@ -431,7 +484,8 @@ ListPanel {
         if (row.kind !== "number")
             return false;
         const rule = Settings.rules[row.key];
-        change(row.key, Steps.stepped(v, steps, row.step, rule.min ?? -Infinity, rule.max ?? Infinity));
+        const shown = x => x === undefined ? undefined : Settings.toShown(row.key, x);
+        change(row.key, Settings.fromShown(row.key, Steps.stepped(shown(v), steps, row.step, shown(rule.min) ?? -Infinity, shown(rule.max) ?? Infinity)));
         return true;
     }
 
@@ -454,7 +508,7 @@ ListPanel {
             reset(row);
             return true;
         }
-        if (event.key === Qt.Key_C && readOnly && row && row.kind !== "group") {
+        if (event.key === Qt.Key_C && readOnly && row?.keys) {
             copy(row);
             return true;
         }
@@ -479,6 +533,7 @@ ListPanel {
             hideHelp();
             refused = null;
             groupId = "";
+            advancedOpen = "";
             pendingKey = "";
             selected = 0;
             search.reset();

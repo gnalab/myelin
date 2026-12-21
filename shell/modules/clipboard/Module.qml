@@ -75,6 +75,7 @@ ModuleSpec {
                 + "selection, which many terminals paste on Shift+Insert; when that fails, the `\"auto\"` "
                 + "keys), `\"auto\"` (Ctrl+Shift+V in `terminals`, else Ctrl+V; images always Ctrl+V), "
                 + "`\"ctrl-v\"` or `\"ctrl-shift-v\"`. Only `\"shift-insert\"` sets PRIMARY."
+            advanced: true
         },
         Key {
             key: "clipboard.terminals"
@@ -87,6 +88,7 @@ ModuleSpec {
             doc: "app ids (as the compositor reports them, any case) that get Ctrl+Shift+V under "
                 + "`pasteKeys` `\"auto\"` (and when Shift+Insert falls back to it). A list you set replaces "
                 + "the default list, so copy the defaults you want to keep."
+            advanced: true
         },
         Key {
             key: "clipboard.pasteDelay"

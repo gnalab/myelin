@@ -539,6 +539,116 @@ ShellRoot {
                     eq("every core word in a group", core.filter(w => !words.includes(w)), []);
                     eq("no group word without keys", words.filter(w => !core.includes(w)), []);
                     eq("one modules slot", CoreSettings.groups.filter(g => g.modules).length, 1);
+                    // advanced, needs, shownAs (Key) carried into the entries
+                    eq("advanced: 24 keys", Settings.entries.filter(e => e.advanced).length, 24);
+                    eq("needs carried", Settings.entryOf["idle.dim"].needs, {
+                        key: "idle.lock",
+                        not: 0
+                    });
+                    eq("needs: 8 greyed, 6 hidden", [Settings.entries.filter(e => e.needs && !e.needs.hide).length, Settings.entries.filter(e => e.needs?.hide).length], [8, 6]);
+                    eq("shownAs carried", Settings.entryOf["island.scale"].shownAs, {
+                        unit: "%",
+                        factor: 100,
+                        step: 5
+                    });
+                    eq("no shownAs: null", Settings.entryOf["sound.max"].shownAs, null);
+                    // needs naming no key, or not one way: a problem, the key kept without it
+                    const one = (needs, extra) => Settings.build([Object.assign({
+                                key: "zz.a",
+                                value: 1,
+                                integer: true,
+                                label: "A",
+                                doc: "a.",
+                                needs: needs
+                            }, extra ?? {}), {
+                            key: "zz.b",
+                            value: 0,
+                            integer: true,
+                            label: "B",
+                            doc: "b."
+                        }], []);
+                    const ghost = one({
+                        key: "zz.ghost",
+                        not: 0
+                    });
+                    eq("needs: unknown key a problem", ghost.problems, ["core: key zz.a needs zz.ghost, which is no key"]);
+                    eq("needs: unknown key, the key stays", [ghost.entries.map(e => e.key), ghost.entries[0].needs], [["zz.a", "zz.b"], null]);
+                    const later = one({
+                        key: "zz.b",
+                        not: 0
+                    });
+                    eq("needs: a key declared later is fine", [later.problems, later.entries[0].needs], [[], {
+                                key: "zz.b",
+                                not: 0
+                            }]);
+                    eq("needs: two ways a problem", one({
+                        key: "zz.b",
+                        not: 0,
+                        value: 1
+                    }).problems, ["core: key zz.a: needs takes one of value, not, has, not 2"]);
+                    eq("needs: none a problem", one({
+                        key: "zz.b"
+                    }).problems, ["core: key zz.a: needs takes one of value, not, has, not 0"]);
+                    eq("shownAs: no factor a problem", one(null, {
+                        shownAs: {
+                            unit: "min",
+                            step: 1
+                        }
+                    }).problems, ["core: key zz.a: shownAs needs a unit, a factor and a step above 0"]);
+                    const mod = Settings.build([], [{
+                                name: "zm",
+                                prefixes: ["zm"],
+                                barParts: [],
+                                settings: [{
+                                        key: "zm.x",
+                                        value: true,
+                                        label: "X",
+                                        doc: "x.",
+                                        needs: {
+                                            key: "zm.ghost",
+                                            value: true
+                                        }
+                                    }],
+                                enableKey: "zm.enable",
+                                panels: [{
+                                        title: "Zm"
+                                    }],
+                                sections: []
+                            }]);
+                    eq("needs: a module's unknown key", mod.problems, ["module zm: key zm.x needs zm.ghost, which is no key"]);
+                    // needsMet: by the value in effect (idle.lock 900, bar.left a list)
+                    eq("needsMet: not", [Settings.needsMet({
+                                key: "idle.lock",
+                                not: 0
+                            }), Settings.needsMet({
+                                key: "idle.lock",
+                                not: 900
+                            })], [true, false]);
+                    eq("needsMet: value", [Settings.needsMet({
+                                key: "idle.lock",
+                                value: 900
+                            }), Settings.needsMet({
+                                key: "idle.lock",
+                                value: 0
+                            })], [true, false]);
+                    eq("needsMet: has", [Settings.needsMet({
+                                key: "bar.left",
+                                has: Settings.valueAt("bar.left")[0]
+                            }), Settings.needsMet({
+                                key: "bar.left",
+                                has: "ghost"
+                            })], [true, false]);
+                    eq("needsMet: none", Settings.needsMet(null), true);
+                    eq("needsText: the label", Settings.needsText(Settings.entryOf["idle.dim"].needs), "Needs Lock after");
+                    eq("needsText: its own", Settings.needsText(Settings.entryOf["wallpaper.interval"].needs), "Needs timed rotation");
+                    // shownAs both ways: seconds as minutes, fractions as percents
+                    eq("toShown: minutes", [Settings.toShown("idle.lock", 900), Settings.toShown("idle.lock", 90)], [15, 1.5]);
+                    eq("fromShown: seconds", [Settings.fromShown("idle.lock", 15), Settings.fromShown("idle.lock", 16), Settings.fromShown("idle.lock", 1440)], [900, 960, 86400]);
+                    eq("fromShown: a whole number of seconds", Settings.fromShown("idle.lock", 0.123), 7);
+                    eq("toShown: percent", [Settings.toShown("island.scale", 1.15), Settings.toShown("island.opacity", 0.97), Settings.toShown("idle.dimOpacity", 0.6)], [115, 97, 60]);
+                    eq("fromShown: fraction", [Settings.fromShown("island.scale", 115), Settings.fromShown("island.opacity", 97), Settings.fromShown("island.radius", 110)], [1.15, 0.97, 1.1]);
+                    eq("round trip", [0.8, 0.85, 1.05, 1.15, 1.35, 1.5].map(v => Settings.fromShown("island.scale", Settings.toShown("island.scale", v))), [0.8, 0.85, 1.05, 1.15, 1.35, 1.5]);
+                    eq("no shownAs: as it is", [Settings.toShown("sound.max", 120), Settings.fromShown("sound.max", 120)], [120, 120]);
                 }],
             // Issues per key, the topmost layer's; a good value above clears
             // a lower one's; the names left out listed

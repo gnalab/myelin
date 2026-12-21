@@ -14,7 +14,11 @@ right.
 README.md holds the reference in blocks between marker lines:
   <!-- keys: island -->  ...  <!-- keys: end -->
   the bullets of every core key whose first word is listed (several words
-  may share a block), in the Keys' order: "- `key`: " and its doc;
+  may share a block), in the Keys' order: "- `key`: " and its doc ("-
+  `key` (advanced): " for a Key marked `advanced`, under its group's
+  Advanced row on the settings page), then for a Key with `needs` what it
+  needs ("Needs `idle.lock` other than `0`.", and whether the page greys
+  or hides it meanwhile);
   <!-- keys: modules -->  ...  <!-- keys: end -->
   every module's keys, a "#### <module>" heading over each module's
   bullets (folder order), so adding or removing a module needs no edit of
@@ -107,15 +111,41 @@ def keys_of(dump):
             default = default.get(w) if isinstance(default, dict) else None
         if isinstance(default, (int, float)) and not isinstance(default, bool) and not k["integer"] and not k["step"] > 0:
             problems.append(f"key {k['key']} is a number without `integer` or `step` (the settings page's stepper moves by it)")
-        out.append({"key": k["key"], "doc": doc, "module": k["module"]})
+        out.append({"key": k["key"], "doc": doc, "module": k["module"], "advanced": k.get("advanced", False),
+                    "needs": k.get("needs")})
     return out, problems
 
 
-def bullet(key, doc):
-    """The Markdown list item of one key: the doc's first line wrapped,
-    its other lines (a code block) kept, all under the item"""
-    first, *rest = doc.split("\n")
-    text = f"`{key}`: {first}"
+def needs_text(needs):
+    """The sentence of a Key's needs: which value of which key it waits for,
+    and what the settings page does meanwhile"""
+    if needs is None:
+        return ""
+    key, page = f"`{needs['key']}`", "hides" if needs.get("hide") else "greys"
+    if "has" in needs:
+        what = f"{key} holding `{inline(needs['has'])}`"
+    elif "not" in needs:
+        what = f"{key} other than `{inline(needs['not'])}`"
+    elif isinstance(needs["value"], bool):
+        what = f"{key} {'on' if needs['value'] else 'off'}"
+    else:
+        what = f"{key} set to `{inline(needs['value'])}`"
+    return f"Needs {what}; the settings page {page} it until then."
+
+
+def text_of(k):
+    """A key's bullet text: its doc, its needs after the doc's first line"""
+    first, *rest = k["doc"].split("\n")
+    need = needs_text(k["needs"])
+    return "\n".join([first + (" " + need if need else "")] + rest)
+
+
+def bullet(k):
+    """The Markdown list item of one key: "`key`: " ("`key` (advanced): "
+    for an advanced key), the doc's first line with its needs wrapped, its
+    other lines (a code block) kept, all under the item"""
+    first, *rest = text_of(k).split("\n")
+    text = f"`{k['key']}`{' (advanced)' if k['advanced'] else ''}: {first}"
     for width in range(WIDTH, WIDTH - 20, -1):
         lines = textwrap.wrap(text, width, initial_indent="- ", subsequent_indent="  ",
                               break_long_words=False, break_on_hyphens=False)
@@ -203,7 +233,7 @@ def build(readme, dump):
                 if mine:
                     block += ([""] if block else []) + [f"#### {name}", ""]
                     for k in mine:
-                        block += bullet(k["key"], k["doc"])
+                        block += bullet(k)
             continue
         block = []
         for w in words:
@@ -214,7 +244,7 @@ def build(readme, dump):
             else:
                 claimed[w] = n
                 for k in groups[w]:
-                    block += bullet(k["key"], k["doc"])
+                    block += bullet(k)
     if block is not None:
         problems.append(f"a block has no {END}")
     for w in groups:

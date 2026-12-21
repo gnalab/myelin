@@ -56,6 +56,8 @@ ModuleSpec {
             value: "VPN"
             label: "Command source name"
             doc: "the command source's title, beside other sources."
+            advanced: true
+            needs: ({ key: "vpn.sources", has: "command", hide: true })
         },
         Key {
             key: "vpn.command.status"
@@ -70,6 +72,8 @@ ModuleSpec {
                 + "under `timeout 10`. What it writes is never logged. A bad line or a failure keeps the last "
                 + "good state and shows \"No status\". Arguments show in the process list (`ps`): a command "
                 + "reads its own secrets, never from its arguments."
+            advanced: true
+            needs: ({ key: "vpn.sources", has: "command", hide: true })
         },
         Key {
             key: "vpn.command.interval"
@@ -80,6 +84,8 @@ ModuleSpec {
             label: "Status every"
             doc: "seconds between runs of `vpn.command.status`; 0: it runs once and keeps writing a line per "
                 + "change (restarted when it ends)."
+            advanced: true
+            needs: ({ key: "vpn.sources", has: "command", hide: true })
         },
         Key {
             key: "vpn.command.up"
@@ -90,6 +96,8 @@ ModuleSpec {
                 + "becomes the server's name as one argument (a server picked in the list; for the switch the "
                 + "current or last one, left out when none is known); servers can be picked only when it has "
                 + "one. The switch shows with `vpn.command.up` and `vpn.command.down` set."
+            advanced: true
+            needs: ({ key: "vpn.sources", has: "command", hide: true })
         },
         Key {
             key: "vpn.command.down"
@@ -97,6 +105,8 @@ ModuleSpec {
             element: "string"
             label: "Disconnect command"
             doc: "the command that disconnects (under `timeout 30`)."
+            advanced: true
+            needs: ({ key: "vpn.sources", has: "command", hide: true })
         },
         Key {
             key: "vpn.command.killSwitch"
@@ -106,6 +116,8 @@ ModuleSpec {
             doc: "the command that turns the kill switch on or off; an element that is exactly `{state}` "
                 + "becomes `on` or `off`. The kill switch shows only with it set and `killSwitch` in the "
                 + "status."
+            advanced: true
+            needs: ({ key: "vpn.sources", has: "command", hide: true })
         }
     ]
     panels: [

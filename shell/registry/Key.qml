@@ -50,8 +50,23 @@ QtObject {
     // the settings page shows it. Lines
     // after the first (joined by "\n") are kept as they are (a code block).
     property string doc
-    // Left off the settings page (still read from the files)
+    // Under its group's Advanced row on the settings page, closed until
+    // opened (search finds it all the same); a key most people never touch
     property bool advanced
+    // How the settings page shows a number, when not as the file holds it:
+    // { unit, factor, step }: the value times `factor` in `unit`, stepped
+    // and typed by `step` in that unit; min and max shown the same way.
+    // Seconds as minutes: ({ unit: "min", factor: 1 / 60, step: 1 }); a
+    // fraction as a percent: ({ unit: "%", factor: 100, step: 5 })
+    property var shownAs
+    // The key that has to hold a value for this one to do anything:
+    // { key, value | not | has, hide, text }: `value` the value it needs,
+    // `not` one it must not have, `has` an item its list must hold
+    // (exactly one of the three). The settings page greys the row while it
+    // isn't so, with `text` (else "Needs <the other key's label>") in place
+    // of the key path; with `hide` it leaves the row out instead. The files
+    // take the key all the same. Settings checks that the key exists.
+    property var needs
     // Taken from the settings files only: the settings page shows it but
     // never changes it, and overrides.json can't set it (a key that would
     // lock the page out)

@@ -72,6 +72,12 @@ ModuleSpec {
         Key {
             key: "probe"
             value: 1
+        },
+        // Needs a key there is none of
+        Key {
+            key: "probe.waits"
+            value: 1
+            needs: ({ key: "probe.ghost", value: true })
         }
     ]
     barParts: BarPartSpec {

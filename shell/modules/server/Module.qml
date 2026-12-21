@@ -129,6 +129,7 @@ ModuleSpec {
             doc: "seconds between reads while the panel is closed (never more often than a source's "
                 + "`interval`), so the dock icon turns red when a server goes down. `0`: read only while "
                 + "the panel shows."
+            advanced: true
         }
     ]
     panels: [

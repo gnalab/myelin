@@ -238,16 +238,18 @@ docs() {
   D=$W/docs
   rm -rf "$D"; mkdir -p "$D"
   newhome "$W/h-docs"
-  dcopy() { # <dir>: a fresh shell, README.md and generator
-    rm -rf "$1"; mkdir -p "$1"
-    cp -r "$P/share/myelin" "$1/shell"; cp -r "$R/nix/settings-check" "$1/gen"; cp "$R/README.md" "$1/README.md"
+  dcopy() { # <dir>: a fresh shell, README.md and generator (laid out as
+    # the repo has it, nix/settings-check/, so a mutation of docs.py applies)
+    rm -rf "$1"; mkdir -p "$1/nix"
+    cp -r "$P/share/myelin" "$1/shell"; cp -r "$R/nix/settings-check" "$1/nix/"; cp "$R/README.md" "$1/README.md"
     chmod -R u+w "$1"
     mutate "$1/shell"
+    mutate "$1"
   }
   gen() { # <dir> <args...>: (its quickshell in a shell slot)
     dd=$1; shift
     slot_take
-    (inhome "$PY" -B "$dd/gen/docs.py" --quickshell "$W/myelin" "$@") &
+    (inhome "$PY" -B "$dd/nix/settings-check/docs.py" --quickshell "$W/myelin" "$@") &
     gp=$!
     slot_give "$gp"
     wait "$gp"
@@ -280,6 +282,21 @@ assert d["problems"] == [], d["problems"]
 assert d["modules"] == sorted(os.listdir(sys.argv[2])), d["modules"]
 assert d["defaults"]["island"]["closeDelay"] == 3000
 EOF
+  # The reference marks advanced keys and says what a key needs (the words
+  # as README.md wraps them, joined)
+  "$PY" -B - "$D/baseline/README.md" > "$OUT/docs-marks.log" 2>&1 <<'EOF' && pass "docs: README marks advanced keys and writes what a key needs" || fail "docs: README's advanced marks and needs" "see $OUT/docs-marks.log"
+import re, sys
+t = re.sub(r"\s+", " ", open(sys.argv[1]).read())
+for w in ["- `island.speed` (advanced): divides", "- `idle.lock`: seconds",
+          "Needs `idle.lock` other than `0`; the settings page greys it until then.",
+          "Needs `bluetooth.enable` on; the settings page greys it",
+          'Needs `wallpaper.rotate` set to `"timed"`; the settings page greys it',
+          "- `vpn.command.name` (advanced): the command source's title, beside other sources. "
+          'Needs `vpn.sources` holding `"command"`; the settings page hides it until then.']:
+    assert w in t, w
+assert t.count("(advanced): ") == 24, t.count("(advanced): ")
+assert t.count("the settings page greys it until then.") == 8, t.count("the settings page greys it until then.")
+EOF
   ( BGJOBS=
     # In the Keys (a quickshell run each)
     dcopy "$D/doc-missing"; edit "$D/doc-missing/shell/$CS" '            label: "Main monitor"
@@ -291,6 +308,12 @@ EOF
     dcopy "$D/label-missing"; edit "$D/label-missing/shell/$CS" 'label: "Main monitor"' 'hint: "Main monitor"'
     must_fail label-missing "key island.output has no label" --check $(A label-missing)
   ) & track "docs/label-missing"
+  ( BGJOBS=
+    # A needs naming no key: the schema's problem (the settings check fails
+    # on the same Settings.schema.problems)
+    dcopy "$D/needs-unknown"; edit "$D/needs-unknown/shell/$CS" 'needs: ({ key: "idle.lock", not: 0 })' 'needs: ({ key: "idle.ghost", not: 0 })'
+    must_fail needs-unknown "key idle.dim needs idle.ghost, which is no key" --check $(A needs-unknown)
+  ) & track "docs/needs-unknown"
   ( BGJOBS=
     dcopy "$D/no-step"; edit "$D/no-step/shell/$CS" '            value: 3000
             step: 100' '            value: 3000'
@@ -360,7 +383,7 @@ EOF
 ' "a block starts inside another"
   # In the generator
   gd() { # <name> <old> <new> <want>
-    dcopy "$D/$1"; edit "$D/$1/gen/docs.py" "$2" "$3"
+    dcopy "$D/$1"; edit "$D/$1/nix/settings-check/docs.py" "$2" "$3"
     must_fail "$1" "$4" --check --dump "$D/dump.json" --readme "$D/$1/README.md"
   }
   gd gen-width 'WIDTH = 100' 'WIDTH = 90' "is not what the Keys say"
@@ -377,7 +400,7 @@ json.dump(d, open(sys.argv[2], "w"))
 EOF
   dcopy "$D/dump-nodoc"
   must_fail dump-nodoc "key palette.background has no doc" --check --dump "$D/dump-nodoc.json" --readme "$D/dump-nodoc/README.md"
-  dcopy "$D/gen-nodoc-off"; edit "$D/gen-nodoc-off/gen/docs.py" '        if not doc:
+  dcopy "$D/gen-nodoc-off"; edit "$D/gen-nodoc-off/nix/settings-check/docs.py" '        if not doc:
             problems.append' '        if False:
             problems.append'
   must_fail gen-nodoc-off "is not what the Keys say" --check --dump "$D/dump-nodoc.json" --readme "$D/gen-nodoc-off/README.md"

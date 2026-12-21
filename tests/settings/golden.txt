@@ -1207,12 +1207,12 @@ problem idle.lock should be at least 0, not -1
 user {"idle":{"lock":0}}
 value idle.lock = 0
 ## rule idle.lock: above max
-user {"idle":{"lock":2000001}}
-log settings: idle.lock should be at most 2000000, not 2000001; using the default (in $H/config/myelin/settings.json)
-problem idle.lock should be at most 2000000, not 2000001
+user {"idle":{"lock":86401}}
+log settings: idle.lock should be at most 86400, not 86401; using the default (in $H/config/myelin/settings.json)
+problem idle.lock should be at most 86400, not 86401
 ## rule idle.lock: at max
-user {"idle":{"lock":2000000}}
-value idle.lock = 2000000
+user {"idle":{"lock":86400}}
+value idle.lock = 86400
 ## rule idle.lock: fraction
 user {"idle":{"lock":0.5}}
 log settings: idle.lock should be a whole number, not 0.5; using the default (in $H/config/myelin/settings.json)
@@ -1225,12 +1225,12 @@ problem idle.monitorsOff should be at least 0, not -1
 user {"idle":{"monitorsOff":0}}
 value idle.monitorsOff = 0
 ## rule idle.monitorsOff: above max
-user {"idle":{"monitorsOff":2000001}}
-log settings: idle.monitorsOff should be at most 2000000, not 2000001; using the default (in $H/config/myelin/settings.json)
-problem idle.monitorsOff should be at most 2000000, not 2000001
+user {"idle":{"monitorsOff":86401}}
+log settings: idle.monitorsOff should be at most 86400, not 86401; using the default (in $H/config/myelin/settings.json)
+problem idle.monitorsOff should be at most 86400, not 86401
 ## rule idle.monitorsOff: at max
-user {"idle":{"monitorsOff":2000000}}
-value idle.monitorsOff = 2000000
+user {"idle":{"monitorsOff":86400}}
+value idle.monitorsOff = 86400
 ## rule idle.monitorsOff: fraction
 user {"idle":{"monitorsOff":0.5}}
 log settings: idle.monitorsOff should be a whole number, not 0.5; using the default (in $H/config/myelin/settings.json)
@@ -1242,12 +1242,12 @@ problem idle.dim should be at least 0, not -1
 ## rule idle.dim: at min
 user {"idle":{"dim":0}}
 ## rule idle.dim: above max
-user {"idle":{"dim":2000001}}
-log settings: idle.dim should be at most 2000000, not 2000001; using the default (in $H/config/myelin/settings.json)
-problem idle.dim should be at most 2000000, not 2000001
+user {"idle":{"dim":86401}}
+log settings: idle.dim should be at most 86400, not 86401; using the default (in $H/config/myelin/settings.json)
+problem idle.dim should be at most 86400, not 86401
 ## rule idle.dim: at max
-user {"idle":{"dim":2000000}}
-value idle.dim = 2000000
+user {"idle":{"dim":86400}}
+value idle.dim = 86400
 ## rule idle.dim: fraction
 user {"idle":{"dim":0.5}}
 log settings: idle.dim should be a whole number, not 0.5; using the default (in $H/config/myelin/settings.json)
@@ -1273,12 +1273,12 @@ problem idle.suspend should be at least 0, not -1
 ## rule idle.suspend: at min
 user {"idle":{"suspend":0}}
 ## rule idle.suspend: above max
-user {"idle":{"suspend":2000001}}
-log settings: idle.suspend should be at most 2000000, not 2000001; using the default (in $H/config/myelin/settings.json)
-problem idle.suspend should be at most 2000000, not 2000001
+user {"idle":{"suspend":86401}}
+log settings: idle.suspend should be at most 86400, not 86401; using the default (in $H/config/myelin/settings.json)
+problem idle.suspend should be at most 86400, not 86401
 ## rule idle.suspend: at max
-user {"idle":{"suspend":2000000}}
-value idle.suspend = 2000000
+user {"idle":{"suspend":86400}}
+value idle.suspend = 86400
 ## rule idle.suspend: fraction
 user {"idle":{"suspend":0.5}}
 log settings: idle.suspend should be a whole number, not 0.5; using the default (in $H/config/myelin/settings.json)

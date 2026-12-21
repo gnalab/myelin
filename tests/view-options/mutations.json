@@ -1,0 +1,191 @@
+{
+ "options-advanced-open-default": [
+  [
+   "island/views/SettingsView.qml",
+   "        advancedOpen = current?.advanced.some(r => r.key === pendingKey) ? id : \"\";\n",
+   "        advancedOpen = id;\n"
+  ]
+ ],
+ "options-advanced-never-opened": [
+  [
+   "island/views/SettingsView.qml",
+   "        advancedOpen = current?.advanced.some(r => r.key === pendingKey) ? id : \"\";\n",
+   "        advancedOpen = \"\";\n"
+  ]
+ ],
+ "options-advanced-in-rows": [
+  [
+   "island/views/SettingsView.qml",
+   "                    rows: rows.filter(r => !r.advanced),\n",
+   "                    rows: rows,\n"
+  ]
+ ],
+ "options-advanced-not-searched": [
+  [
+   "island/views/SettingsView.qml",
+   "        const pool = (current ? [current] : groups).reduce((all, g) => all.concat(g.rows, g.advanced), []);\n",
+   "        const pool = (current ? [current] : groups).reduce((all, g) => all.concat(g.rows), []);\n"
+  ]
+ ],
+ "options-advanced-enter-opens-only": [
+  [
+   "island/views/SettingsView.qml",
+   "            foldAdvanced(advancedOpen !== row.id);\n",
+   "            foldAdvanced(true);\n"
+  ]
+ ],
+ "options-advanced-right-toggles": [
+  [
+   "island/views/SettingsView.qml",
+   "        else if (row.kind === \"advanced\")\n            foldAdvanced(true);\n",
+   "        else if (row.kind === \"advanced\")\n            foldAdvanced(advancedOpen !== row.id);\n"
+  ]
+ ],
+ "options-advanced-click-ignored": [
+  [
+   "island/views/SettingsRow.qml",
+   "        else if (isFold)\n            view.foldAdvanced(view.advancedOpen !== modelData.id);\n",
+   "        else if (isFold) {}\n"
+  ]
+ ],
+ "options-advanced-chevron-fixed": [
+  [
+   "island/views/SettingsRow.qml",
+   "path: row.isFold && row.view.advancedOpen === row.modelData.id ? Icons.chevronDown : Icons.chevronRight",
+   "path: Icons.chevronRight"
+  ]
+ ],
+ "options-advanced-changed-uncounted": [
+  [
+   "island/views/SettingsRow.qml",
+   "modelData.rows.concat(modelData.advanced).filter(",
+   "modelData.rows.filter("
+  ]
+ ],
+ "options-advanced-row-short": [
+  [
+   "island/views/SettingsRow.qml",
+   "    height: isFold ? Theme.rowHeightTall : implicitHeight\n",
+   ""
+  ]
+ ],
+ "options-off-module-shown": [
+  [
+   "island/views/SettingsView.qml",
+   "e => e.module !== \"\" && e.key !== `${e.module}.enable` && !Settings.isOn(`${e.module}.enable`) || e.needs?.hide",
+   "e => e.needs?.hide"
+  ]
+ ],
+ "options-off-switch-hidden": [
+  [
+   "island/views/SettingsView.qml",
+   "e => e.module !== \"\" && e.key !== `${e.module}.enable` && !Settings.isOn(`${e.module}.enable`) || e.needs?.hide",
+   "e => e.module !== \"\" && !Settings.isOn(`${e.module}.enable`) || e.needs?.hide"
+  ]
+ ],
+ "options-hide-ignored": [
+  [
+   "island/views/SettingsView.qml",
+   " || e.needs?.hide && !Settings.needsMet(e.needs)).map(e => e.key)",
+   ").map(e => e.key)"
+  ]
+ ],
+ "options-rebuilt-on-every-value": [
+  [
+   "island/views/SettingsView.qml",
+   "buildGroups(Settings.entries, Views.all, hiddenKeys.split(\" \"))",
+   "buildGroups(Settings.entries, Views.all, hiddenKeys.split(\" \").concat(Settings.values ? [] : []))"
+  ]
+ ],
+ "options-needs-not-greyed": [
+  [
+   "island/views/SettingsRow.qml",
+   "    readonly property bool waiting: !isHead && !Settings.needsMet(modelData.needs)\n",
+   "    readonly property bool waiting: false\n"
+  ]
+ ],
+ "options-needs-no-reason": [
+  [
+   "island/views/SettingsRow.qml",
+   "waiting ? Settings.needsText(modelData.needs) : summary",
+   "waiting ? key : summary"
+  ]
+ ],
+ "options-needs-control-live": [
+  [
+   "island/views/SettingsRow.qml",
+   "            enabled: !row.waiting\n",
+   "            enabled: true\n"
+  ]
+ ],
+ "options-needs-control-bright": [
+  [
+   "island/views/SettingsRow.qml",
+   "            opacity: row.waiting ? Theme.disabledOpacity : 1\n",
+   "            opacity: 1\n"
+  ]
+ ],
+ "options-needs-steps": [
+  [
+   "island/views/SettingsView.qml",
+   "        if (!row?.keys || readOnly || Settings.schema.fileOnly.includes(row.key) || !Settings.needsMet(row.needs))\n",
+   "        if (!row?.keys || readOnly || Settings.schema.fileOnly.includes(row.key))\n"
+  ]
+ ],
+ "options-shown-unit": [
+  [
+   "island/views/SettingsView.qml",
+   "e.shownAs?.unit ?? e.unit",
+   "e.unit"
+  ]
+ ],
+ "options-shown-step": [
+  [
+   "island/views/SettingsView.qml",
+   "e.shownAs?.step ?? stepOf(e)",
+   "stepOf(e)"
+  ]
+ ],
+ "options-shown-stepper-value": [
+  [
+   "island/views/SettingsRow.qml",
+   "            value: row.shown(row.value ?? 0)\n",
+   "            value: row.value ?? 0\n"
+  ]
+ ],
+ "options-shown-stepper-max": [
+  [
+   "island/views/SettingsRow.qml",
+   "            max: row.shown(row.rule.max) ?? Infinity\n",
+   "            max: row.rule.max ?? Infinity\n"
+  ]
+ ],
+ "options-shown-stepper-min": [
+  [
+   "island/views/SettingsRow.qml",
+   "            min: row.shown(row.rule.min) ?? -Infinity\n",
+   "            min: row.rule.min ?? -Infinity\n"
+  ]
+ ],
+ "options-shown-written-raw": [
+  [
+   "island/views/SettingsRow.qml",
+   "onMoved: value => row.view.change(row.key, Settings.fromShown(row.key, value))",
+   "onMoved: value => row.view.change(row.key, value)"
+  ]
+ ],
+ "options-shown-steprow-raw": [
+  [
+   "island/views/SettingsView.qml",
+   "        change(row.key, Settings.fromShown(row.key, Steps.stepped(shown(v), steps, row.step, shown(rule.min) ?? -Infinity, shown(rule.max) ?? Infinity)));\n",
+   "        change(row.key, Steps.stepped(v, steps, row.step, rule.min ?? -Infinity, rule.max ?? Infinity));\n"
+  ]
+ ],
+ "options-shown-text-raw": [
+  [
+   "island/views/SettingsView.qml",
+   "Format.withUnit(Settings.toShown(row.key, v), row.unit)",
+   "Format.withUnit(v, row.unit)"
+  ]
+ ]
+}

@@ -15,17 +15,22 @@ import "../../services/Match.js" as Match
 // One row of the settings page (SettingsView, as its list's delegate;
 // `view` is the page; design "System" F). A group: its glyph, title, the
 // number of its changed rows in the accent while some are, the count of its
-// rows and a chevron; a click opens it. A key: its label ("Group · Label" in
+// rows and a chevron; a click opens it. A group's Advanced row: "Advanced",
+// the same counts of its advanced keys, a chevron (down while open); a
+// click opens or closes it. A key: its label ("Group · Label" in
 // a search over every group) with a dot after it while overrides.json
 // changes it, its key path in the code role under it (a list's summary in
 // its place; or the warn line: a refused change, or a value a file got
-// wrong), then Reset (quiet) while overrides.json changes it, and one
+// wrong; or, greyed with its control while its Key.needs isn't met, what
+// it needs), then Reset (quiet) while overrides.json changes it, and one
 // control for its kind, or its value as text (read-only, or a key only the
 // files set) with the copy button while it is under the pointer or
-// selected. A choice is a Segmented while it has two to four values that
-// fit in half the row, else a Chip with its Menu (IslandState.openMenu, the
-// value in effect checked; a pick sets it), as island.output is with the
-// monitors (Quickshell.screens; "Largest monitor" for "").
+// selected. A number shows as its Key's shownAs says (Settings.toShown;
+// what it sets goes back through Settings.fromShown). A choice is a
+// Segmented while it has two to four values that fit in half the row, else
+// a Chip with its Menu (IslandState.openMenu, the value in effect checked;
+// a pick sets it), as island.output is with the monitors
+// (Quickshell.screens; "Largest monitor" for "").
 ItemRow {
     id: row
 
@@ -35,21 +40,33 @@ ItemRow {
     required property var view
 
     readonly property bool isGroup: modelData.kind === "group"
-    readonly property string key: isGroup ? "" : modelData.key
-    readonly property bool fileOnly: !isGroup && Settings.schema.fileOnly.includes(key)
+    // A group's Advanced row
+    readonly property bool isFold: modelData.kind === "advanced"
+    // A group or the Advanced row: no key of its own
+    readonly property bool isHead: isGroup || isFold
+    readonly property string key: isHead ? "" : modelData.key
+    readonly property bool fileOnly: !isHead && Settings.schema.fileOnly.includes(key)
     // The value as text, no control
-    readonly property bool asText: !isGroup && (view.readOnly || fileOnly)
-    readonly property var value: isGroup || modelData.kind === "palette" ? undefined : Settings.valueAt(key)
-    readonly property var rule: isGroup ? ({}) : Settings.rules[modelData.keys[0]] ?? {}
-    readonly property var issue: isGroup ? undefined : Settings.issues[key]
-    readonly property string refusal: !isGroup && view.refused?.key === key ? view.refused.text : ""
-    readonly property bool changedRow: !isGroup && view.changed(modelData)
-    readonly property int changedCount: isGroup ? modelData.rows.filter(r => view.changed(r)).length : 0
-    readonly property string titleText: isGroup ? modelData.title : view.groupId === "" ? `${modelData.group} · ${modelData.label}` : modelData.label
+    readonly property bool asText: !isHead && (view.readOnly || fileOnly)
+    readonly property var value: isHead || modelData.kind === "palette" ? undefined : Settings.valueAt(key)
+    readonly property var rule: isHead ? ({}) : Settings.rules[modelData.keys[0]] ?? {}
+    readonly property var issue: isHead ? undefined : Settings.issues[key]
+    readonly property string refusal: !isHead && view.refused?.key === key ? view.refused.text : ""
+    // Its Key's needs aren't met: greyed, what it needs on the second line
+    readonly property bool waiting: !isHead && !Settings.needsMet(modelData.needs)
+    readonly property bool changedRow: !isHead && view.changed(modelData)
+    // A group's changed rows, its advanced ones too; the Advanced row's
+    readonly property int changedCount: isGroup ? modelData.rows.concat(modelData.advanced).filter(r => view.changed(r)).length : isFold ? modelData.rows.filter(r => view.changed(r)).length : 0
+    readonly property string titleText: isHead ? modelData.title : view.groupId === "" ? `${modelData.group} · ${modelData.label}` : modelData.label
     // A list's summary takes the key path's line
     readonly property bool summary: modelData.kind === "list" || modelData.kind === "palette"
     // The reset button's name: where the value goes back to
-    readonly property string backTo: isGroup ? "" : Settings.holdsIn(Settings.file, key) ? "settings.json's value" : Settings.systemOf(key) !== "" ? "the system settings' value" : "the default"
+    readonly property string backTo: isHead ? "" : Settings.holdsIn(Settings.file, key) ? "settings.json's value" : Settings.systemOf(key) !== "" ? "the system settings' value" : "the default"
+    // A number in the unit the page shows it in (Key.shownAs), a limit
+    // too (undefined stays so)
+    function shown(v: var): var {
+        return typeof v === "number" ? Settings.toShown(key, v) : v;
+    }
 
     // The text row's editor (fieldView) or the number's field (the
     // Stepper's NumberField), else null
@@ -68,7 +85,7 @@ ItemRow {
     // A text row's field, or a number row's value, takes the keyboard
     // (Enter on the row; the gallery's typing)
     function edit(): void {
-        if (editor)
+        if (editor && !waiting)
             editor.edit();
     }
 
@@ -104,11 +121,15 @@ ItemRow {
         });
     }
 
+    // The Advanced row as tall as the keys' rows (two lines) around it: the
+    // list cuts its half row by one row height
+    height: isFold ? Theme.rowHeightTall : implicitHeight
     title: titleText
     titleMatches: view.words.length > 0 ? Match.wordRanges(Match.foldMap(titleText), view.words) : []
-    subtitle: isGroup ? "" : refusal !== "" ? refusal : issue ? view.issueText(key, issue) : summary ? view.valueText(modelData) : key
-    subtitleMono: !isGroup && refusal === "" && !issue && !summary
-    subtitleColor: refusal !== "" || issue ? Theme.warn : summary ? Theme.inkDim : Theme.inkMuted
+    muted: waiting
+    subtitle: isHead ? "" : refusal !== "" ? refusal : issue ? view.issueText(key, issue) : waiting ? Settings.needsText(modelData.needs) : summary ? view.valueText(modelData) : key
+    subtitleMono: !isHead && refusal === "" && !issue && !waiting && !summary
+    subtitleColor: refusal !== "" || issue ? Theme.warn : summary && !waiting ? Theme.inkDim : Theme.inkMuted
     subtitleMatches: subtitleMono && view.words.length > 0 ? Match.wordRanges(Match.foldMap(key), view.words) : []
     // Changed in overrides.json: a dot after the label
     tag: Rectangle {
@@ -119,8 +140,12 @@ ItemRow {
         radius: width / 2
         color: Theme.accentInk
     }
-    onClicked: if (isGroup)
-        view.openGroup(modelData.id)
+    onClicked: {
+        if (isGroup)
+            view.openGroup(modelData.id);
+        else if (isFold)
+            view.foldAdvanced(view.advancedOpen !== modelData.id);
+    }
 
     // A group's icon; a key's row has none (no width)
     lead: Item {
@@ -149,18 +174,20 @@ ItemRow {
             tabular: true
         },
         Label {
-            visible: row.isGroup
-            text: row.isGroup ? String(row.modelData.rows.length) : ""
+            objectName: "rowCount"
+            visible: row.isHead
+            text: row.isHead ? String(row.modelData.rows.length) : ""
             role: "secondary"
             color: Theme.inkMuted
             fit: "value"
             tabular: true
         },
         Icon {
-            visible: row.isGroup
+            objectName: "chevron"
+            visible: row.isHead
             width: Theme.iconSmall
             height: Theme.iconSmall
-            path: Icons.chevronRight
+            path: row.isFold && row.view.advancedOpen === row.modelData.id ? Icons.chevronDown : Icons.chevronRight
             color: Theme.inkMuted
         },
         IconButton {
@@ -172,7 +199,10 @@ ItemRow {
         Loader {
             id: control
 
-            active: !row.isGroup
+            // Greyed and still while its needs aren't met
+            enabled: !row.waiting
+            opacity: row.waiting ? Theme.disabledOpacity : 1
+            active: !row.isHead
             sourceComponent: row.asText ? asTextView : row.modelData.kind === "bool" ? switchView : row.modelData.kind === "enum" ? choiceView : row.modelData.kind === "output" ? outputView : row.modelData.kind === "number" ? stepperView : row.modelData.kind === "text" ? fieldView : summaryView
         },
         IconButton {
@@ -290,12 +320,12 @@ ItemRow {
         id: stepperView
 
         Stepper {
-            value: row.value ?? 0
-            min: row.rule.min ?? -Infinity
-            max: row.rule.max ?? Infinity
+            value: row.shown(row.value ?? 0)
+            min: row.shown(row.rule.min) ?? -Infinity
+            max: row.shown(row.rule.max) ?? Infinity
             step: row.modelData.step
             unit: row.modelData.unit
-            onMoved: value => row.view.change(row.key, value)
+            onMoved: value => row.view.change(row.key, Settings.fromShown(row.key, value))
         }
     }
 

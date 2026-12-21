@@ -693,6 +693,7 @@
             "module probe: key probe.table: a default is a value or a list, not an object"
             "module probe: key probe.nothing has no default (value)"
             ''module probe: key "probe" is no key path (words joined by dots)''
+            "module probe: key probe.waits needs probe.ghost, which is no key"
             "module probe_two: probe is module probe's too; its keys under it are left out"
             "module probe_two: its prefixes leave out its name, so it has no probe_two.enable"
             "programs.myelin.settings has problems:"
@@ -864,11 +865,12 @@
             '';
         # The views' suites (tests/frame, tests/menu, tests/view-find,
         # tests/view-connect, tests/view-listen, tests/view-look,
-        # tests/view-system, tests/view-surfaces, tests/view-bar) in the build
-        # sandbox, over the package and the gallery's offscreen config: the
-        # island's frame and menu layer, the Find, Connect, Listen, Look and
-        # System views, the lock and idle surfaces, and the bar, dock, peeks
-        # and tray menu over their fixture services; and
+        # tests/view-system, tests/view-options, tests/view-surfaces,
+        # tests/view-bar) in the build sandbox, over the package and the
+        # gallery's offscreen config: the island's frame and menu layer, the
+        # Find, Connect, Listen, Look and System views, the settings page's
+        # Advanced rows, needs and units, the lock and idle surfaces, and the
+        # bar, dock, peeks and tray menu over their fixture services; and
         # tests/services-real, the real services those fixtures stand in for
         # (Brightness, the notifications' Mute) over fake tools
         tests-views =
@@ -892,7 +894,7 @@
               P=${myelinOf pkgs} G=${self.packages.${pkgs.stdenv.hostPlatform.system}.gallery.configOffscreen} \
                 DBUS=${pkgs.dbus} NSSW=${pkgs.nss_wrapper} GLIB=${pkgs.glib.bin} TINI=${pkgs.tini} W=$TMPDIR/tests \
                 sh ${src}/tests/run.sh frame menu view-find view-connect view-listen view-look view-system \
-                view-surfaces view-bar services-real
+                view-options view-surfaces view-bar services-real
               touch $out
             '';
       });

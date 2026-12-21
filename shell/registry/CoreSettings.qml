@@ -264,6 +264,7 @@ Singleton {
             max: 1
             label: "Opacity"
             doc: "how opaque the bar, the dock and peeks are, 0.8 to 1; panels are 0.01 less."
+            shownAs: ({ unit: "%", factor: 100, step: 1 })
         },
         Key {
             key: "island.radius"
@@ -273,6 +274,7 @@ Singleton {
             max: 1.5
             label: "Corner radius"
             doc: "multiplies every corner radius of the island, 0 to 1.5; 0 is square."
+            shownAs: ({ unit: "%", factor: 100, step: 10 })
         },
         Key {
             key: "island.scale"
@@ -287,6 +289,7 @@ Singleton {
                 + "(the bar's 60 % of its width, a panel's 55 % of its height, a peek's 40 %) stay as they "
                 + "are, and so do the side monitors' notch and the rest notch (apart from its edge fillets, "
                 + "which peeks share). The lock screen scales with it too (its sizes are font units)."
+            shownAs: ({ unit: "%", factor: 100, step: 5 })
         },
         Key {
             key: "island.motion"
@@ -310,6 +313,7 @@ Singleton {
             doc: "divides every duration of the island's motion, 0.5 to 2: `2` is twice as fast, `0.5` "
                 + "half as fast (the design calls it a multiplier; a speed that slows down when raised "
                 + "reads backwards)."
+            advanced: true
         },
         Key {
             key: "island.fullscreen.hide"
@@ -566,6 +570,7 @@ Singleton {
             value: true
             label: "Unlock from logind"
             doc: "logind's Unlock (`loginctl unlock-session(s)`) unlocks, and ends the tries to take a lost lock again."
+            advanced: true
         },
         Key {
             key: "lock.checkTimeout"
@@ -579,6 +584,7 @@ Singleton {
                 + "message) before it gives the check up: \"Couldn't check the password, try again\", and the "
                 + "next Enter starts a new check. It never unlocks. 0: waits as long as PAM takes (a "
                 + "fingerprint reader or a security key that waits for a touch)."
+            advanced: true
         },
         Key {
             key: "lock.pam.directory"
@@ -604,31 +610,35 @@ Singleton {
             key: "idle.lock"
             value: 900
             min: 0
-            max: 2000000
+            max: 86400
             integer: true
             unit: "s"
             label: "Lock after"
             doc: "seconds without input until the screen locks (a whole number; 0: off)."
+            shownAs: ({ unit: "min", factor: 1 / 60, step: 1 })
         },
         Key {
             key: "idle.monitorsOff"
             value: 1200
             min: 0
-            max: 2000000
+            max: 86400
             integer: true
             unit: "s"
             label: "Monitors off after"
             doc: "seconds without input until the monitors go off (a whole number; 0: off)."
+            shownAs: ({ unit: "min", factor: 1 / 60, step: 1 })
         },
         Key {
             key: "idle.dim"
             value: 0
             min: 0
-            max: 2000000
+            max: 86400
             integer: true
             unit: "s"
             label: "Dim before the lock"
             doc: "seconds before `idle.lock` that the screens dim (0: off; needs `idle.lock`)."
+            shownAs: ({ unit: "min", factor: 1 / 60, step: 1 })
+            needs: ({ key: "idle.lock", not: 0 })
         },
         Key {
             key: "idle.dimOpacity"
@@ -638,16 +648,18 @@ Singleton {
             max: 1
             label: "Dim"
             doc: "how dark the dim gets (0 to 1)."
+            shownAs: ({ unit: "%", factor: 100, step: 5 })
         },
         Key {
             key: "idle.suspend"
             value: 0
             min: 0
-            max: 2000000
+            max: 86400
             integer: true
             unit: "s"
             label: "Suspend after"
             doc: "seconds without input until the system suspends (a whole number; 0: off)."
+            shownAs: ({ unit: "min", factor: 1 / 60, step: 1 })
         },
         Key {
             key: "idle.inhibitWhenPlaying"

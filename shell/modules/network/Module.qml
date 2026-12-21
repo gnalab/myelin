@@ -28,6 +28,7 @@ ModuleSpec {
             doc: "the lists keep the height of `network.rows` with fewer rows or none (and with the radio "
                 + "off), so the buttons under them never move; `false`: a short list shrinks to its rows. An "
                 + "open box (a join form, a network's details) grows the list either way."
+            advanced: true
         },
         Key {
             key: "bluetooth.enable"
@@ -46,6 +47,7 @@ ModuleSpec {
                 + "agent only devices that need no code pair. Also off while `bluetooth.enable` or the network "
                 + "module is off (the prompts live in the network view and the pairing peek). See "
                 + "Bluetooth pairing."
+            needs: ({ key: "bluetooth.enable", value: true })
         }
     ]
     panels: [

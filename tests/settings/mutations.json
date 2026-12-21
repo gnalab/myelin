@@ -521,5 +521,173 @@
    "            recheck.restart();\n",
    ""
   ]
+ ],
+ "settings-needs-unknown-ok": [
+  [
+   "services/Settings.qml",
+   "                if (!(n.key in rules)) {\n",
+   "                if (false) {\n"
+  ]
+ ],
+ "settings-needs-unknown-kept": [
+  [
+   "services/Settings.qml",
+   "                    sayOf[i](`key ${e.key} needs ${n.key}, which is no key`);\n                    e.needs = null;\n",
+   "                    sayOf[i](`key ${e.key} needs ${n.key}, which is no key`);\n"
+  ]
+ ],
+ "settings-needs-ways-unchecked": [
+  [
+   "services/Settings.qml",
+   "                } else if (how.length !== 1) {\n",
+   "                } else if (false) {\n"
+  ]
+ ],
+ "settings-shownas-unchecked": [
+  [
+   "services/Settings.qml",
+   "            if (a && !(a.factor > 0 && a.step > 0 && typeof a.unit === \"string\")) {\n",
+   "            if (a && !(a.step > 0 && typeof a.unit === \"string\")) {\n"
+  ]
+ ],
+ "settings-needs-not-carried": [
+  [
+   "services/Settings.qml",
+   "                needs: k.needs ? Object.assign({}, k.needs) : null\n",
+   "                needs: null\n"
+  ]
+ ],
+ "settings-shownas-not-carried": [
+  [
+   "services/Settings.qml",
+   "                shownAs: k.shownAs ? Object.assign({}, k.shownAs) : null,\n",
+   "                shownAs: null,\n"
+  ]
+ ],
+ "settings-module-needs-unchecked": [
+  [
+   "services/Settings.qml",
+   "        entries.forEach((e, i) => {\n",
+   "        entries.filter(e => e.module === \"\").forEach((e, i) => {\n"
+  ]
+ ],
+ "settings-needsmet-not-inverted": [
+  [
+   "services/Settings.qml",
+   "needs.not !== undefined ? !same(needs.not) : same(needs.value);",
+   "needs.not !== undefined ? same(needs.not) : same(needs.value);"
+  ]
+ ],
+ "settings-needsmet-value-ignored": [
+  [
+   "services/Settings.qml",
+   "needs.not !== undefined ? !same(needs.not) : same(needs.value);",
+   "needs.not !== undefined ? !same(needs.not) : true;"
+  ]
+ ],
+ "settings-needsmet-has-ignored": [
+  [
+   "services/Settings.qml",
+   "            return Array.isArray(v) && v.includes(needs.has);\n",
+   "            return Array.isArray(v);\n"
+  ]
+ ],
+ "settings-needstext-own-ignored": [
+  [
+   "services/Settings.qml",
+   "        return needs.text || `Needs ",
+   "        return `Needs "
+  ]
+ ],
+ "settings-needstext-key": [
+  [
+   "services/Settings.qml",
+   "`Needs ${entryOf[needs.key]?.label ?? needs.key}`",
+   "`Needs ${needs.key}`"
+  ]
+ ],
+ "settings-toshown-no-factor": [
+  [
+   "services/Settings.qml",
+   "        return a ? Number((v * a.factor).toPrecision(12)) : v;\n",
+   "        return v;\n"
+  ]
+ ],
+ "settings-toshown-noise": [
+  [
+   "services/Settings.qml",
+   "Number((v * a.factor).toPrecision(12))",
+   "v * a.factor"
+  ]
+ ],
+ "settings-fromshown-times": [
+  [
+   "services/Settings.qml",
+   "        const out = Number((v / a.factor).toPrecision(12));\n",
+   "        const out = Number((v * a.factor).toPrecision(12));\n"
+  ]
+ ],
+ "settings-fromshown-not-whole": [
+  [
+   "services/Settings.qml",
+   "        return rules[key]?.integer ? Math.round(out) : out;\n",
+   "        return out;\n"
+  ]
+ ],
+ "keys-advanced-dropped": [
+  [
+   "registry/CoreSettings.qml",
+   "                + \"reads backwards).\"\n            advanced: true\n",
+   "                + \"reads backwards).\"\n"
+  ]
+ ],
+ "keys-needs-dropped": [
+  [
+   "registry/CoreSettings.qml",
+   "            needs: ({ key: \"idle.lock\", not: 0 })\n",
+   ""
+  ]
+ ],
+ "keys-minutes-dropped": [
+  [
+   "registry/CoreSettings.qml",
+   "            label: \"Lock after\"\n            doc: \"seconds without input until the screen locks (a whole number; 0: off).\"\n            shownAs: ({ unit: \"min\", factor: 1 / 60, step: 1 })\n",
+   "            label: \"Lock after\"\n            doc: \"seconds without input until the screen locks (a whole number; 0: off).\"\n"
+  ]
+ ],
+ "keys-percent-dropped": [
+  [
+   "registry/CoreSettings.qml",
+   "            shownAs: ({ unit: \"%\", factor: 100, step: 5 })\n        },\n        Key {\n            key: \"island.motion\"",
+   "        },\n        Key {\n            key: \"island.motion\""
+  ]
+ ],
+ "docs-advanced-unmarked": [
+  [
+   "nix/settings-check/docs.py",
+   "{' (advanced)' if k['advanced'] else ''}",
+   "{''}"
+  ]
+ ],
+ "docs-needs-unwritten": [
+  [
+   "nix/settings-check/docs.py",
+   "    need = needs_text(k[\"needs\"])\n",
+   "    need = \"\"\n"
+  ]
+ ],
+ "docs-needs-hide-greys": [
+  [
+   "nix/settings-check/docs.py",
+   "\"hides\" if needs.get(\"hide\") else \"greys\"",
+   "\"greys\""
+  ]
+ ],
+ "docs-needs-not-as-value": [
+  [
+   "nix/settings-check/docs.py",
+   "    elif \"not\" in needs:\n",
+   "    elif False:\n"
+  ]
  ]
 }

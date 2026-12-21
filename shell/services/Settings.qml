@@ -67,10 +67,18 @@ Singleton {
     // Every key the schema took, in its order (the core's, then each
     // module's, its <name>.enable first), for the settings page and the
     // README's key reference: { key, module ("" for the core's), label, doc,
-    // unit, step (0: none given), integer, advanced, fileOnly }. A module's derived
+    // unit, step (0: none given), integer, advanced, fileOnly, shownAs,
+    // needs (Key's, or null) }. A module's derived
     // <name>.enable is labelled with its first panel's title, without a
     // panel with its first titled section's (by order).
     readonly property var entries: schema.entries
+    // The entries by key path
+    readonly property var entryOf: {
+        const out = {};
+        for (const e of entries)
+            out[e.key] = e;
+        return out;
+    }
 
     // What the user's file set, as parsed (the settings page reads it)
     property var file: ({})
@@ -271,6 +279,43 @@ Singleton {
         return valueIn(values, key);
     }
 
+    // Whether the key `needs` names holds what it wants (Key.needs; true
+    // without one): its value in effect is `value`, isn't `not`, or is a
+    // list holding `has`
+    function needsMet(needs: var): bool {
+        if (!needs)
+            return true;
+        const v = valueAt(needs.key);
+        if (needs.has !== undefined)
+            return Array.isArray(v) && v.includes(needs.has);
+        const same = x => JSON.stringify(v) === JSON.stringify(x);
+        return needs.not !== undefined ? !same(needs.not) : same(needs.value);
+    }
+
+    // What the settings page says while a key's needs aren't met: its
+    // `text`, else "Needs " and the needed key's label
+    function needsText(needs: var): string {
+        return needs.text || `Needs ${entryOf[needs.key]?.label ?? needs.key}`;
+    }
+
+    // A number of `key` as the settings page shows it (its Key's shownAs:
+    // times the factor), clear of float noise (1.15 * 100 is 115, not
+    // 114.99999999999999)
+    function toShown(key: string, v: real): real {
+        const a = entryOf[key]?.shownAs;
+        return a ? Number((v * a.factor).toPrecision(12)) : v;
+    }
+
+    // A number the settings page shows (or took typed) as `key` holds it:
+    // divided by the factor, a whole number for an integer key
+    function fromShown(key: string, v: real): real {
+        const a = entryOf[key]?.shownAs;
+        if (!a)
+            return v;
+        const out = Number((v / a.factor).toPrecision(12));
+        return rules[key]?.integer ? Math.round(out) : out;
+    }
+
     // Whether a boolean setting is on (a missing key is off)
     function isOn(key: string): bool {
         return valueAt(key) === true;
@@ -372,6 +417,8 @@ Singleton {
         const entries = [];
         // The module whose keys are being added ("" for the core)
         let module = "";
+        // How to report a problem of each entry, in their order
+        const sayOf = [];
         // The module that owns each first word (or bar.<part>)
         const owner = {};
         const word = /^[A-Za-z][A-Za-z0-9_]*$/;
@@ -412,8 +459,11 @@ Singleton {
                 step: k.step ?? 0,
                 integer: k.integer === true,
                 advanced: k.advanced === true,
-                fileOnly: k.fileOnly === true
+                fileOnly: k.fileOnly === true,
+                shownAs: k.shownAs ? Object.assign({}, k.shownAs) : null,
+                needs: k.needs ? Object.assign({}, k.needs) : null
             });
+            sayOf.push(say);
             return true;
         };
         // The core's keys in their order (the order of `defaults`, so of the
@@ -490,6 +540,27 @@ Singleton {
                     add(k, rule, say);
             }
         }
+        // A key's needs names a key there is, and one of value, not, has;
+        // a shownAs has a factor and a step above 0. A wrong one is
+        // dropped (the key stays)
+        entries.forEach((e, i) => {
+            const n = e.needs;
+            if (n) {
+                const how = ["value", "not", "has"].filter(f => n[f] !== undefined);
+                if (!(n.key in rules)) {
+                    sayOf[i](`key ${e.key} needs ${n.key}, which is no key`);
+                    e.needs = null;
+                } else if (how.length !== 1) {
+                    sayOf[i](`key ${e.key}: needs takes one of value, not, has, not ${how.length}`);
+                    e.needs = null;
+                }
+            }
+            const a = e.shownAs;
+            if (a && !(a.factor > 0 && a.step > 0 && typeof a.unit === "string")) {
+                sayOf[i](`key ${e.key}: shownAs needs a unit, a factor and a step above 0`);
+                e.shownAs = null;
+            }
+        });
         return {
             defaults: defs,
             rules: rules,

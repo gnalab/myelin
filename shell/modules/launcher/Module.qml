@@ -82,6 +82,7 @@ ModuleSpec {
             label: "Launches count half after"
             doc: "days after which a launch counts half as much in the order of the apps (at least 1; see "
                 + "Launcher)."
+            advanced: true
         },
         Key {
             key: "launcher.history"
@@ -91,6 +92,7 @@ ModuleSpec {
             label: "Recent commands"
             doc: "commands kept for the command mode's Recent list (a whole number, at least 0); 0 keeps "
                 + "none and empties the file, a lower number shortens it at once."
+            advanced: true
         },
         Key {
             key: "launcher.shiftEnter"

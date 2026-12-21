@@ -68,6 +68,7 @@ ModuleSpec {
             value: true
             label: "App's own timeout"
             doc: "an app's own timeout wins over `timeout` (not for critical ones)."
+            advanced: true
         },
         Key {
             key: "notifications.timeout.low"
@@ -97,6 +98,7 @@ ModuleSpec {
             doc: "a non-critical notification without a timeout (the app's 0, or `timeout` 0): `\"cap\"` "
                 + "shows it for the normal timeout (5000 if that is 0), then it waits in the history; "
                 + "`\"stay\"` keeps it on the peek."
+            advanced: true
         },
         Key {
             key: "notifications.repeekOnUpdate"
@@ -106,6 +108,7 @@ ModuleSpec {
             doc: "an app updates a notification that already peeked: peek it again when its summary "
                 + "changed (`\"summary\"`), on any change (`\"always\"`) or `\"never\"`. A change of the "
                 + "progress alone never peeks again."
+            advanced: true
         },
         Key {
             key: "notifications.fullscreenWait"
@@ -117,6 +120,7 @@ ModuleSpec {
             label: "Wait after fullscreen"
             doc: "s; a notification held back by a fullscreen window peeks once the window is gone only if "
                 + "it came within this long, else it stays in the history only. `0`: none peeks afterwards."
+            advanced: true
         },
         Key {
             key: "notifications.dedupeWindow"
@@ -158,12 +162,14 @@ ModuleSpec {
                 + "makes the whole list fall back to the default, with a warning. `[]`: no rules. In the "
                 + "notifications view, Enter on an entry without a default action (or a click on it once "
                 + "selected) opens what its rule names, else nothing."
+            advanced: true
         },
         Key {
             key: "notifications.dnd.allowCritical"
             value: true
             label: "Critical during Do not disturb"
             doc: "critical ones still peek during Do not disturb."
+            needs: ({ key: "notifications.peek", value: true, text: "Nothing peeks anyway" })
         },
         Key {
             key: "notifications.dnd.duration"
@@ -174,6 +180,7 @@ ModuleSpec {
             label: "Quiet for"
             doc: "minutes Do not disturb stays on after the switch in the notifications view (or IPC `dnd`) "
                 + "turned it on, then it turns itself off; 0: until turned off."
+            needs: ({ key: "notifications.peek", value: true, text: "Nothing peeks anyway" })
         },
         Key {
             key: "notifications.dnd.steps"
@@ -185,6 +192,7 @@ ModuleSpec {
                 + "\"−1h\" before them takes the first one's minutes off the end (only while it is on with an "
                 + "end; an end at or before now turns it off); the ∞ button after them keeps it on until "
                 + "turned off. `[]`: only ∞."
+            needs: ({ key: "notifications.peek", value: true, text: "Nothing peeks anyway" })
         },
         Key {
             key: "notifications.dnd.morning"
@@ -194,6 +202,7 @@ ModuleSpec {
             label: "Morning"
             doc: "`HH:MM`: an \"Until HH:MM\" button after the time buttons under Do not disturb in the "
                 + "notifications view, on until the next such time; `\"\"`: no such button."
+            needs: ({ key: "notifications.peek", value: true, text: "Nothing peeks anyway" })
         },
         Key {
             key: "notifications.history.keep"

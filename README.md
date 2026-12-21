@@ -1540,9 +1540,9 @@ own `FONTCONFIG_FILE` loses it inside the shell; apps the launcher starts get it
   content still fades, nothing rises, slides or pulses, text too long for its room (the media title)
   doesn't scroll, and the bar has no synth; `"off"`: nothing animates, states switch in one frame
   (no synth or scrolling either).
-- `island.speed`: divides every duration of the island's motion, 0.5 to 2: `2` is twice as fast,
-  `0.5` half as fast (the design calls it a multiplier; a speed that slows down when raised reads
-  backwards).
+- `island.speed` (advanced): divides every duration of the island's motion, 0.5 to 2: `2` is twice
+  as fast, `0.5` half as fast (the design calls it a multiplier; a speed that slows down when raised
+  reads backwards).
 - `island.fullscreen.hide`: a fullscreen window hides the rest notch on its monitor (and a side
   monitor's notch).
 - `island.escape`: Esc in a search field (the launcher's, the clipboard's, the settings page's):
@@ -1657,14 +1657,15 @@ own `FONTCONFIG_FILE` loses it inside the shell; apps the launcher starts get it
 - `lock.clock`: the clock and date, at rest and above the field; `false` goes straight to the
   prompt.
 - `lock.beforeSleep`: lock before the system sleeps (see Lock).
-- `lock.logindUnlock`: logind's Unlock (`loginctl unlock-session(s)`) unlocks, and ends the tries to
-  take a lost lock again.
-- `lock.checkTimeout`: seconds the lock screen waits for PAM after it sent the password (or after
-  PAM's last message) before it gives the check up: "Couldn't check the password, try again", and
-  the next Enter starts a new check. It never unlocks. 0: waits as long as PAM takes (a fingerprint
-  reader or a security key that waits for a touch).
-- `lock.pam.directory`: where the PAM service file is, an absolute path; `""` is `/etc/pam.d`.
-- `lock.pam.service`: the PAM service's file name. A missing file falls back to
+- `lock.logindUnlock` (advanced): logind's Unlock (`loginctl unlock-session(s)`) unlocks, and ends
+  the tries to take a lost lock again.
+- `lock.checkTimeout` (advanced): seconds the lock screen waits for PAM after it sent the password
+  (or after PAM's last message) before it gives the check up: "Couldn't check the password, try
+  again", and the next Enter starts a new check. It never unlocks. 0: waits as long as PAM takes (a
+  fingerprint reader or a security key that waits for a touch).
+- `lock.pam.directory` (advanced): where the PAM service file is, an absolute path; `""` is
+  `/etc/pam.d`.
+- `lock.pam.service` (advanced): the PAM service's file name. A missing file falls back to
   `/etc/pam.d/<service>`, then to the package's own `pam/myelin`.
 <!-- keys: end -->
 
@@ -1673,7 +1674,8 @@ own `FONTCONFIG_FILE` loses it inside the shell; apps the launcher starts get it
 <!-- keys: idle -->
 - `idle.lock`: seconds without input until the screen locks (a whole number; 0: off).
 - `idle.monitorsOff`: seconds without input until the monitors go off (a whole number; 0: off).
-- `idle.dim`: seconds before `idle.lock` that the screens dim (0: off; needs `idle.lock`).
+- `idle.dim`: seconds before `idle.lock` that the screens dim (0: off; needs `idle.lock`). Needs
+  `idle.lock` other than `0`; the settings page greys it until then.
 - `idle.dimOpacity`: how dark the dim gets (0 to 1).
 - `idle.suspend`: seconds without input until the system suspends (a whole number; 0: off).
 - `idle.inhibitWhenPlaying`: a playing media player holds the idle stages off, while the media
@@ -1710,14 +1712,15 @@ The modules' keys, by module:
   images add up to more than 256 MiB.
 - `clipboard.onPick`: what Enter and a click do: `"paste"` (copy, then paste into the window below)
   or `"copy"`; Shift+Enter does the other.
-- `clipboard.pasteKeys`: the keys a paste sends: `"shift-insert"` (the entry also goes on the
-  PRIMARY selection, which many terminals paste on Shift+Insert; when that fails, the `"auto"`
+- `clipboard.pasteKeys` (advanced): the keys a paste sends: `"shift-insert"` (the entry also goes on
+  the PRIMARY selection, which many terminals paste on Shift+Insert; when that fails, the `"auto"`
   keys), `"auto"` (Ctrl+Shift+V in `terminals`, else Ctrl+V; images always Ctrl+V), `"ctrl-v"` or
   `"ctrl-shift-v"`. Only `"shift-insert"` sets PRIMARY.
-- `clipboard.terminals`: app ids (as the compositor reports them, any case) that get Ctrl+Shift+V
-  under `pasteKeys` `"auto"` (and when Shift+Insert falls back to it). A list you set replaces the
-  default list, so copy the defaults you want to keep.
-- `clipboard.pasteDelay`: ms between the window getting the keyboard back and the keys (0 to 2000).
+- `clipboard.terminals` (advanced): app ids (as the compositor reports them, any case) that get
+  Ctrl+Shift+V under `pasteKeys` `"auto"` (and when Shift+Insert falls back to it). A list you set
+  replaces the default list, so copy the defaults you want to keep.
+- `clipboard.pasteDelay` (advanced): ms between the window getting the keyboard back and the keys (0
+  to 2000).
 
 #### display
 
@@ -1733,9 +1736,9 @@ The modules' keys, by module:
 - `display.keys`: what the brightness keys change: the display on the `"focused"` output (all when
   that output has none) or `"all"` displays; a linked display (its link in the Look panel) moves
   every linked display with it either way.
-- `display.exponent`: the laptop panel's curve: level = (raw / max) ^ (1 / exponent), like
-  `brightnessctl -e` (1 to 10; 1: linear; brightnessctl's is 4). External monitors and the keyboard
-  light are always linear.
+- `display.exponent` (advanced): the laptop panel's curve: level = (raw / max) ^ (1 / exponent),
+  like `brightnessctl -e` (1 to 10; 1: linear; brightnessctl's is 4). External monitors and the
+  keyboard light are always linear.
 
 #### launcher
 
@@ -1757,10 +1760,10 @@ The modules' keys, by module:
 - `launcher.rows`: whole rows the list shows before it scrolls (a whole number, at least 1), then
   half of the next one under the fade, as a hint that the list scrolls (8: eight rows and half of
   the ninth). The panel's height limit still applies.
-- `launcher.frecency`: days after which a launch counts half as much in the order of the apps (at
-  least 1; see Launcher).
-- `launcher.history`: commands kept for the command mode's Recent list (a whole number, at least 0);
-  0 keeps none and empties the file, a lower number shortens it at once.
+- `launcher.frecency` (advanced): days after which a launch counts half as much in the order of the
+  apps (at least 1; see Launcher).
+- `launcher.history` (advanced): commands kept for the command mode's Recent list (a whole number,
+  at least 0); 0 keeps none and empties the file, a lower number shortens it at once.
 - `launcher.shiftEnter`: Shift+Enter in the app search: `"workspace"` (the selected app on a new
   empty workspace) or `"run"` (the typed text as a command).
 
@@ -1783,16 +1786,17 @@ The modules' keys, by module:
 - `network.rows`: rows the Wi-Fi and Bluetooth lists show before they scroll; a fraction shows that
   part of the next row, all of it under the fade, as a hint that the list scrolls (3.5: three rows
   and half of the fourth). The panel's height limit still applies.
-- `network.rowsFixed`: the lists keep the height of `network.rows` with fewer rows or none (and with
-  the radio off), so the buttons under them never move; `false`: a short list shrinks to its rows.
-  An open box (a join form, a network's details) grows the list either way.
+- `network.rowsFixed` (advanced): the lists keep the height of `network.rows` with fewer rows or
+  none (and with the radio off), so the buttons under them never move; `false`: a short list shrinks
+  to its rows. An open box (a join form, a network's details) grows the list either way.
 - `bluetooth.enable`: BlueZ: the Bluetooth part of the Network panel and the pairing prompts and
   peeks. Needs `network.enable` (the panel and the pairing peek are the network module's). `false`
   leaves Bluetooth to another tool, the pairing agent too.
 - `bluetooth.agent`: the shell is BlueZ's pairing agent (codes, devices pairing from their side,
   service requests). `false` for a system that runs its own agent (e.g. blueman); without any agent
   only devices that need no code pair. Also off while `bluetooth.enable` or the network module is
-  off (the prompts live in the network view and the pairing peek). See Bluetooth pairing.
+  off (the prompts live in the network view and the pairing peek). See Bluetooth pairing. Needs
+  `bluetooth.enable` on; the settings page greys it until then.
 
 #### notifications
 
@@ -1813,43 +1817,46 @@ The modules' keys, by module:
 - `notifications.whileOpen`: a notification that comes while the bar or a panel is open: `"history"`
   (it goes to the history; critical ones still peek after) or `"after"` (it peeks once the island is
   back at rest).
-- `notifications.respectAppTimeout`: an app's own timeout wins over `timeout` (not for critical
-  ones).
+- `notifications.respectAppTimeout` (advanced): an app's own timeout wins over `timeout` (not for
+  critical ones).
 - `notifications.timeout.low`: ms the peek of a low-urgency notification shows (2.5 s); 0: until
   clicked or dismissed (only with `stickyNormal: "stay"`).
 - `notifications.timeout.normal`: ms the peek of a normal notification shows (5 s); 0: until clicked
   or dismissed (only with `stickyNormal: "stay"`).
-- `notifications.stickyNormal`: a non-critical notification without a timeout (the app's 0, or
-  `timeout` 0): `"cap"` shows it for the normal timeout (5000 if that is 0), then it waits in the
-  history; `"stay"` keeps it on the peek.
-- `notifications.repeekOnUpdate`: an app updates a notification that already peeked: peek it again
-  when its summary changed (`"summary"`), on any change (`"always"`) or `"never"`. A change of the
-  progress alone never peeks again.
-- `notifications.fullscreenWait`: s; a notification held back by a fullscreen window peeks once the
-  window is gone only if it came within this long, else it stays in the history only. `0`: none
-  peeks afterwards.
+- `notifications.stickyNormal` (advanced): a non-critical notification without a timeout (the app's
+  0, or `timeout` 0): `"cap"` shows it for the normal timeout (5000 if that is 0), then it waits in
+  the history; `"stay"` keeps it on the peek.
+- `notifications.repeekOnUpdate` (advanced): an app updates a notification that already peeked: peek
+  it again when its summary changed (`"summary"`), on any change (`"always"`) or `"never"`. A change
+  of the progress alone never peeks again.
+- `notifications.fullscreenWait` (advanced): s; a notification held back by a fullscreen window
+  peeks once the window is gone only if it came within this long, else it stays in the history only.
+  `0`: none peeks afterwards.
 - `notifications.dedupeWindow`: ms in which the same app, text and urgency again is dropped (the
   peek showing it gets its time again); 0: off.
-- `notifications.clickOpens`: what a click on the peek of a notification without actions opens, as
-  rules `{ "app": …, "summary": …, "open": … }`. `app` is the app name the notification carries
-  (niri's own: `"niri"`), `summary` its title; each is compared as the whole text, any case, and one
-  left out matches anything (a rule needs at least one of them). The first rule that matches opens
-  its `open` state (a name as for `island open`); without a match the notifications view opens, and
-  so it does with a name that isn't a state or a state that is off (a warning in the log). A list
-  you set replaces the default list, so copy the default rule to keep it; an invalid rule (an
-  unknown key, an empty or non-text `app`/`summary`, no `open`) makes the whole list fall back to
-  the default, with a warning. `[]`: no rules. In the notifications view, Enter on an entry without
-  a default action (or a click on it once selected) opens what its rule names, else nothing.
-- `notifications.dnd.allowCritical`: critical ones still peek during Do not disturb.
+- `notifications.clickOpens` (advanced): what a click on the peek of a notification without actions
+  opens, as rules `{ "app": …, "summary": …, "open": … }`. `app` is the app name the notification
+  carries (niri's own: `"niri"`), `summary` its title; each is compared as the whole text, any case,
+  and one left out matches anything (a rule needs at least one of them). The first rule that matches
+  opens its `open` state (a name as for `island open`); without a match the notifications view
+  opens, and so it does with a name that isn't a state or a state that is off (a warning in the
+  log). A list you set replaces the default list, so copy the default rule to keep it; an invalid
+  rule (an unknown key, an empty or non-text `app`/`summary`, no `open`) makes the whole list fall
+  back to the default, with a warning. `[]`: no rules. In the notifications view, Enter on an entry
+  without a default action (or a click on it once selected) opens what its rule names, else nothing.
+- `notifications.dnd.allowCritical`: critical ones still peek during Do not disturb. Needs
+  `notifications.peek` on; the settings page greys it until then.
 - `notifications.dnd.duration`: minutes Do not disturb stays on after the switch in the
   notifications view (or IPC `dnd`) turned it on, then it turns itself off; 0: until turned off.
+  Needs `notifications.peek` on; the settings page greys it until then.
 - `notifications.dnd.steps`: minutes of the buttons under Do not disturb in the notifications view
   ("+1h", "+3h"): each adds its minutes to the end (from now while it is off or on until turned
   off); "−1h" before them takes the first one's minutes off the end (only while it is on with an
   end; an end at or before now turns it off); the ∞ button after them keeps it on until turned off.
-  `[]`: only ∞.
+  `[]`: only ∞. Needs `notifications.peek` on; the settings page greys it until then.
 - `notifications.dnd.morning`: `HH:MM`: an "Until HH:MM" button after the time buttons under Do not
-  disturb in the notifications view, on until the next such time; `""`: no such button.
+  disturb in the notifications view, on until the next such time; `""`: no such button. Needs
+  `notifications.peek` on; the settings page greys it until then.
 - `notifications.history.keep`: `"dismissed"` (an entry stays until dismissed or cleared) or
   `"timeout"` (it goes when its peek times out, like mako; critical ones, ones without a timeout and
   ones that never peeked stay).
@@ -1912,9 +1919,9 @@ The modules' keys, by module:
 - `server.metrics`: the numbers in the line under a server's name, in this order: `"uptime"`,
   `"cpu"`, `"mem"`, `"disk"` (%), `"load"` (the 1-minute load). One a source doesn't give is left
   out.
-- `server.background`: seconds between reads while the panel is closed (never more often than a
-  source's `interval`), so the dock icon turns red when a server goes down. `0`: read only while the
-  panel shows.
+- `server.background` (advanced): seconds between reads while the panel is closed (never more often
+  than a source's `interval`), so the dock icon turns red when a server goes down. `0`: read only
+  while the panel shows.
 
 #### sound
 
@@ -1960,25 +1967,30 @@ The modules' keys, by module:
   own (by host name): `"city"` one row per city of the located ones (Mullvad's; the one in use
   there, else the online one of highest priority), `"all"` each located node as "City (host)",
   `"own"` only the tailnet's own.
-- `vpn.command.name`: the command source's title, beside other sources.
-- `vpn.command.status`: a command (a list: the program and its arguments) whose last line of output
-  is the VPN's state as waybar's custom-module JSON (`text`, `alt`, `class`, …), with optional
-  `connected` (true or false; else `class` or `alt` `"connected"`), `location`, `server` (the
-  current server's name), `servers` (`[{ "name": …, "latency": 12 }]`, latency in ms or a text) and
-  `killSwitch` (true or false). Run every `vpn.command.interval` seconds under `timeout 10`. What it
-  writes is never logged. A bad line or a failure keeps the last good state and shows "No status".
-  Arguments show in the process list (`ps`): a command reads its own secrets, never from its
-  arguments.
-- `vpn.command.interval`: seconds between runs of `vpn.command.status`; 0: it runs once and keeps
-  writing a line per change (restarted when it ends).
-- `vpn.command.up`: the command that connects (under `timeout 30`). An element that is exactly
-  `{server}` becomes the server's name as one argument (a server picked in the list; for the switch
-  the current or last one, left out when none is known); servers can be picked only when it has one.
-  The switch shows with `vpn.command.up` and `vpn.command.down` set.
-- `vpn.command.down`: the command that disconnects (under `timeout 30`).
-- `vpn.command.killSwitch`: the command that turns the kill switch on or off; an element that is
-  exactly `{state}` becomes `on` or `off`. The kill switch shows only with it set and `killSwitch`
-  in the status.
+- `vpn.command.name` (advanced): the command source's title, beside other sources. Needs
+  `vpn.sources` holding `"command"`; the settings page hides it until then.
+- `vpn.command.status` (advanced): a command (a list: the program and its arguments) whose last line
+  of output is the VPN's state as waybar's custom-module JSON (`text`, `alt`, `class`, …), with
+  optional `connected` (true or false; else `class` or `alt` `"connected"`), `location`, `server`
+  (the current server's name), `servers` (`[{ "name": …, "latency": 12 }]`, latency in ms or a text)
+  and `killSwitch` (true or false). Run every `vpn.command.interval` seconds under `timeout 10`.
+  What it writes is never logged. A bad line or a failure keeps the last good state and shows "No
+  status". Arguments show in the process list (`ps`): a command reads its own secrets, never from
+  its arguments. Needs `vpn.sources` holding `"command"`; the settings page hides it until then.
+- `vpn.command.interval` (advanced): seconds between runs of `vpn.command.status`; 0: it runs once
+  and keeps writing a line per change (restarted when it ends). Needs `vpn.sources` holding
+  `"command"`; the settings page hides it until then.
+- `vpn.command.up` (advanced): the command that connects (under `timeout 30`). An element that is
+  exactly `{server}` becomes the server's name as one argument (a server picked in the list; for the
+  switch the current or last one, left out when none is known); servers can be picked only when it
+  has one. The switch shows with `vpn.command.up` and `vpn.command.down` set. Needs `vpn.sources`
+  holding `"command"`; the settings page hides it until then.
+- `vpn.command.down` (advanced): the command that disconnects (under `timeout 30`). Needs
+  `vpn.sources` holding `"command"`; the settings page hides it until then.
+- `vpn.command.killSwitch` (advanced): the command that turns the kill switch on or off; an element
+  that is exactly `{state}` becomes `on` or `off`. The kill switch shows only with it set and
+  `killSwitch` in the status. Needs `vpn.sources` holding `"command"`; the settings page hides it
+  until then.
 
 #### wallpaper
 
@@ -1997,9 +2009,11 @@ The modules' keys, by module:
 - `wallpaper.preview`: with `wallpaper.confirm`: the desktop shows the image selected in the picker
   before Enter; `false`: only after it.
 - `wallpaper.openOn`: where the picker's screen control starts (more than one monitor,
-  `wallpaper.perScreen`): `"all"` (All screens) or `"island"` (the island's monitor).
+  `wallpaper.perScreen`): `"all"` (All screens) or `"island"` (the island's monitor). Needs
+  `wallpaper.perScreen` on; the settings page greys it until then.
 - `wallpaper.rotate`: `"off"`, `"timed"` (every `interval` minutes) or `"login"` (see Wallpaper).
-- `wallpaper.interval`: minutes between timed changes (1 to 10080, a week).
+- `wallpaper.interval`: minutes between timed changes (1 to 10080, a week). Needs `wallpaper.rotate`
+  set to `"timed"`; the settings page greys it until then.
 - `wallpaper.perScreen`: each monitor its own image, the picker with a screen control for more than
   one; `false` sets every monitor at once (see Wallpaper).
 <!-- keys: end -->
