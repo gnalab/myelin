@@ -110,5 +110,12 @@
    "f\"                model: Settings.moduleOn({json.dumps(m)}) ? 1 : 0\",",
    "\"                model: 1\","
   ]
+ ],
+ "look-pinned-lead-in-body": [
+  [
+   "island/views/SharedPanelView.qml",
+   "    header: Item {\n",
+   "    Item {\n"
+  ]
  ]
 }

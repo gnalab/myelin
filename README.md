@@ -2360,8 +2360,9 @@ state is the view's `dockLive`; a view whose icon should go for a while sets `do
 
 Adding a section to a shared panel (a panel the core declares once with `shared: true` in `core` of
 `shell/registry/Views.qml`, which modules fill): a file beside the manifest that extends
-`PanelSection` (`present` while it has something to show, `pinned` to stay in the header area as
-the lead, `title`, `keys`, `focusTarget`) and a `SectionSpec` in the manifest's `sections`
+`PanelSection` (`present` while it has something to show, `pinned` to be the panel's header as
+the lead, the other sections scrolling under it at the panel's maximum, `title`, `keys`,
+`focusTarget`) and a `SectionSpec` in the manifest's `sections`
 (`panel`, `order`, `view: Qt.resolvedUrl("XSection.qml")`, and `title` and `icon` for the settings
 page when the module has no panel of its own), then `nix run .#update-modules`. The panel is on
 while any module with a section for it is, stacks the present sections by `order` with a Divider

@@ -12,16 +12,19 @@ import qs.patterns
 // it into generated/Panels.qml with each section's Repeater inside, on
 // while that section's module is, in the modules' folder order; this view
 // orders them. It stacks the present sections by `order`, a Divider
-// between two, and makes the first the lead; a pinned lead sits in the
-// header area, above the rest. It tells each section whether the panel is
-// the open one (panelActive) and when it opens and closes.
+// between two, and makes the first the lead. A pinned lead is the panel's
+// header (PanelView.header), the Divider under it: at the panel's maximum
+// the other sections scroll under it, in the panel's body. It tells each
+// section whether the panel is the open one (panelActive) and when it
+// opens and closes.
 PanelView {
     id: root
 
-    // Where the generated Repeaters, and so their sections, go
+    // Where the generated Repeaters, and so their sections, go (the
+    // children declared below go to PanelView's own: the body)
     default property alias sections: body.data
 
-    // Every section, in the header area or the body
+    // Every section, in the header or the body
     readonly property var all: Array.from(head.children).concat(Array.from(body.children)).filter(c => (c as PanelSection) !== null)
     // The present sections by order (gen.py refuses two of the same order;
     // on a tie the one listed first)
@@ -35,13 +38,16 @@ PanelView {
     }
     readonly property PanelSection leadSection: shown.length > 0 ? shown[0] : null
     readonly property bool leadPinned: leadSection !== null && leadSection.pinned
-    // The header area (the pinned lead's place) and the body (the other
-    // sections; the Dividers over it)
+    // The pinned lead's place (in the header) and the other sections' (in
+    // the body; the Dividers over it)
     readonly property Item headArea: head
     readonly property Item bodyArea: body
-    // Where each shown section starts (the pinned lead in the header area,
-    // the rest in the body, each after the Divider before it), and the
-    // body's height
+    // A Divider's height, for the layout: never shown, in no layout (and
+    // so not in the body)
+    readonly property Divider rule: Divider {}
+    // Where each shown section starts (the pinned lead at the top of the
+    // header, the rest in the body, each after the Divider before it), and
+    // the body's height
     readonly property var layout: {
         const tops = [];
         let y = 0;
@@ -50,7 +56,7 @@ PanelView {
                 tops.push(0);
                 continue;
             }
-            if (k > 0)
+            if (k > (leadPinned ? 1 : 0))
                 y += rule.implicitHeight;
             tops.push(y);
             y += shown[k].implicitHeight;
@@ -61,8 +67,8 @@ PanelView {
         };
     }
 
-    // Each section in its place: the pinned lead in the header area, the
-    // others in the body; the lead marked, the absent ones hidden
+    // Each section in its place: the pinned lead in the header, the others
+    // in the body; the lead marked, the absent ones hidden
     function arrange(): void {
         for (const s of all) {
             const at = shown.indexOf(s);
@@ -91,16 +97,31 @@ PanelView {
         }
     }
 
-    // Sections part with Dividers only
-    spacing: 0
-
-    Item {
-        id: head
-
+    // The pinned lead and, when more sections follow, the Divider under it
+    // (in place of the header's gap); nothing without a pinned lead
+    header: Item {
         Layout.fillWidth: true
-        implicitHeight: root.leadPinned ? root.leadSection.implicitHeight : 0
-        visible: root.leadPinned
+        implicitHeight: root.leadPinned ? root.leadSection.implicitHeight + (root.shown.length > 1 ? root.rule.implicitHeight : 0) : 0
+
+        Item {
+            id: head
+
+            width: parent.width
+            height: root.leadPinned ? root.leadSection.implicitHeight : 0
+        }
+
+        Repeater {
+            model: root.leadPinned && root.shown.length > 1 ? 1 : 0
+
+            Divider {
+                width: head.width
+                y: head.height
+            }
+        }
     }
+    headerGap: 0
+    // The body holds one item, the sections' stack
+    spacing: 0
 
     Item {
         Layout.fillWidth: true
@@ -117,25 +138,20 @@ PanelView {
         Item {
             id: rules
 
+            readonly property int first: root.leadPinned ? 1 : 0
+
             anchors.fill: parent
 
             Repeater {
-                model: Math.max(0, root.shown.length - 1)
+                model: Math.max(0, root.shown.length - 1 - rules.first)
 
                 Divider {
                     required property int index
 
                     width: rules.width
-                    y: (root.layout.tops[index + 1] ?? 0) - implicitHeight
+                    y: (root.layout.tops[index + 1 + rules.first] ?? 0) - implicitHeight
                 }
             }
         }
-    }
-
-    // A Divider's height, for the layout (never shown)
-    Divider {
-        id: rule
-
-        visible: false
     }
 }

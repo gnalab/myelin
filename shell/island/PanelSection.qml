@@ -24,7 +24,7 @@ Item {
     property bool present: true
     // The first present section (the panel sets it)
     property bool lead: false
-    // As the lead, it stays in the panel's header area while the rest
+    // As the lead, it is the panel's header (PanelView.header) while the rest
     // scrolls under it at the panel's maximum (the wallpaper strip)
     property bool pinned: false
     // Its heading, shown unless it is the lead

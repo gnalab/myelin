@@ -50,12 +50,15 @@ IslandView {
     default property alias content: body.content
     property int padding: Theme.panelPadding
     property alias spacing: body.spacing
+    // Between the header and the body (a shared panel's pinned lead brings a
+    // Divider of its own instead)
+    property real headerGap: Theme.bodyGap
 
     // The header's and the footer's room, their gap to the body included;
     // none while the item is hidden (by its view: its slot's layout skips it)
     // or there is none. Not item.visible: that reads false while the panel
     // is hidden
-    readonly property real headerRoom: headerSlot.implicitHeight > 0 ? headerSlot.implicitHeight + Theme.bodyGap : 0
+    readonly property real headerRoom: headerSlot.implicitHeight > 0 ? headerSlot.implicitHeight + headerGap : 0
     readonly property real footerRoom: footerSlot.implicitHeight > 0 ? footerSlot.implicitHeight + Theme.bodyGap : 0
     // The most the body may take
     readonly property real bodyRoom: Theme.panelMaxHeight - 2 * padding - headerRoom - footerRoom

@@ -310,8 +310,9 @@ decided.
   core and filled by the modules' sections: it gets `enableAny` (the enable keys of the modules with
   a section for it) and is on while any of them is; with no section it is left out (no view, no dock
   item). Its view, `SharedPanelView`, stacks the present sections (`PanelSection.present`) by
-  `order` with a `Divider` between two, makes the first the lead (the main control, no title), keeps
-  a pinned lead in the header area and tells each section when the panel opens and closes. It
+  `order` with a `Divider` between two, makes the first the lead (the main control, no title), makes
+  a pinned lead the panel's header (the other sections scroll under it at the maximum) and tells each
+  section when the panel opens and closes. It
   imports only QtQuick, Quickshell and `qs.generated` (Settings reads it, also in
   the Nix settings check). A core view is a static instance in IslandBody (the settings page, on with
   `settings.enable`);

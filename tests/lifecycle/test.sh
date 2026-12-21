@@ -18,7 +18,8 @@
 #            off and gone with both off; the sections by order with a
 #            Divider between, the first the lead (in the header area when
 #            pinned), an absent section left out; open and close reach each
-#            section
+#            section; past the panel's maximum the body scrolls under a
+#            pinned lead, which stays
 #   none, on, off, flip, dup   the probe modules (probe/, probe_noen/):
 #            the targets (targets.py: every module on by default answers
 #            with its Main.qml's, so each Main is in generated/Mains.qml and
@@ -304,6 +305,15 @@ look() {
   setsettings '{}'
   poll 5 layout_is 'b*^ | a'
   check "both on again" "$(layout)" 'b*^ | a'
+  # a taller than the panel: the body scrolls under the pinned lead
+  setsettings '{ "probe_look_a": { "tall": true } }'
+  ipc call island open look > /dev/null
+  poll 5 mode_is look
+  scroll_is() { [ "$(ipc call lookprobe scroll)" = "$1" ]; }
+  poll 5 scroll_is "atMax=true scrolls=true lead=stays last=moves"
+  check "tall: the body scrolls, the pinned lead stays" "$(ipc call lookprobe scroll)" "atMax=true scrolls=true lead=stays last=moves"
+  ipc call island close > /dev/null
+  poll 5 mode_not look
   stop
   # (IslandState.switchOf names no key for a shared panel: its refusal
   # says "look is off ()")
