@@ -55,7 +55,7 @@ Rectangle {
         // White on the bad fill in both looks (the design's LIVE): Theme has
         // no ink for the bad fill, and inkOnAccent is the background in the
         // palette look
-        color: root.kind === "live" ? "#ffffff" : root.kind === "accent" ? Theme.accentInk : root.lit ? Theme.ink : Theme.inkDim
+        color: root.kind === "live" ? Theme.inkOnBad : root.kind === "accent" ? Theme.accentInk : root.lit ? Theme.ink : Theme.inkDim
         tabular: true
         font.weight: root.kind === "live" ? Font.Bold : Font.Normal
         font.letterSpacing: root.kind === "live" ? 0.08 * Theme.tinyFontSize : 0

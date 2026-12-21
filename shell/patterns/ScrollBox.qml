@@ -75,9 +75,7 @@ Item {
     Rectangle {
         id: track
 
-        // 3 px; the thumb the ink at .35, .5 under the pointer (design,
-        // General rules A): no Theme tokens for them yet
-        readonly property int barWidth: Theme.px(3)
+        readonly property int barWidth: Theme.scrollBarWidth
 
         x: root.width + Math.round((root.lane - barWidth) / 2)
         width: barWidth
@@ -96,7 +94,7 @@ Item {
             height: Math.max(width, track.height * share)
             y: (track.height - height) * Math.max(0, Math.min(1, (view.contentY - view.originY) / span))
             radius: width / 2
-            color: Qt.alpha(Theme.ink, grab.active || hover.hovered ? 0.5 : 0.35)
+            color: grab.active || hover.hovered ? Theme.scrollThumbHover : Theme.scrollThumb
 
             HoverHandler {
                 id: hover

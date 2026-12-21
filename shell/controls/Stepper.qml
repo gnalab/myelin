@@ -34,9 +34,8 @@ Item {
     readonly property bool atMax: value >= max
     readonly property bool editing: valueField.editing
     // A held button steps ten at a time this long after its press (design
-    // "General rules" F; no Theme token: Theme.qml has the delay and the
-    // interval only)
-    readonly property int burstAfter: 2000
+    // "General rules" F)
+    readonly property int burstAfter: Theme.stepBurstAfter
     readonly property int burstSteps: 10
     // The repeats before the burst: at a steady rate, the repeat that falls
     // at burstAfter is the first of ten steps. Counted, not timed, so a late

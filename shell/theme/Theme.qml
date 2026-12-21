@@ -141,12 +141,14 @@ Singleton {
     readonly property color warn: gnome ? standalone(adwaita.warning, !light) : Settings.values.palette.yellow
     readonly property color bad: gnome ? standalone(adwaita.error, !light) : Settings.values.palette.urgent
     // The red as a fill under white text (the media panel's LIVE tag):
-    // libadwaita's error fill, not the lighter colour for text
+    // libadwaita's error fill, not the lighter colour for text; the text on
+    // it (a live Pill's label)
     readonly property color badFill: gnome ? adwaita.error : Settings.values.palette.urgent
+    readonly property color inkOnBad: "#ffffff"
     // Overlays are ink at a fixed alpha, so they turn from white to black on
     // a light palette by themselves: buttons and chips, slider tracks (and
-    // a power tile's hold ring), separators, idle workspace dots; a
-    // stepper's − and + (stronger)
+    // a power tile's hold ring), separators, idle workspace dots; fillStrong
+    // the strongest of the four levels, which no piece takes yet
     readonly property color fill: Qt.alpha(ink, alphaSoft)
     readonly property color fillStrong: Qt.alpha(ink, alphaStrong)
     readonly property color fillSubtle: Qt.alpha(ink, alphaFaint)
@@ -164,8 +166,9 @@ Singleton {
     // the hairline on a light one (lighter than its ink)
     readonly property string separator: Settings.values.island.separator !== "auto" ? Settings.values.island.separator : surfaceSolid.hslLightness > ink.hslLightness ? "hairline" : "groove"
     // Controls (shell/controls/): the border of a segmented control's
-    // track; a hovered button (lighter) and a held one (one step darker, on
-    // both styles); a danger button's fill and border
+    // track (and of a wallpaper frame beside the middle one); the hover fill
+    // of every control and row (HoverFill, a quiet icon button's disc) and
+    // the press shade over it; a danger button's fill and border
     readonly property color fillBorder: Qt.alpha(ink, alphaFaint)
     readonly property color lift: Qt.alpha(ink, alphaFaint)
     readonly property color pressShade: Qt.rgba(0, 0, 0, 0.15)
@@ -425,13 +428,9 @@ Singleton {
     readonly property int rowSlotWidth: px(32)
     readonly property int rowSlotInset: px(2)
     // An expanded row (ItemRow's expanded): the title wraps to this many
-    // lines at wrapLineHeight times the font's line height, with this inset
-    // above and below
+    // lines at wrapLineHeight times the font's line height
     readonly property int rowExpandedLines: 3
-    readonly property int rowExpandedInset: px(8)
     readonly property real wrapLineHeight: 1.5
-    // A line of a key help (patterns/KeyHelp)
-    readonly property int keyRowHeight: headerHeight
     // A section label: the gap above it and under it (a header line, like a
     // short row); above it after a Divider (the Divider's space on either
     // side of its line, the one space between groups)
@@ -440,6 +439,11 @@ Singleton {
     readonly property int sectionLabelGap: gapMedium
     // The fade at a scrolled list's cut edge
     readonly property int scrollFade: px(16)
+    // A scroll bar in its lane (ScrollBox): its width; its thumb, and the
+    // thumb under the pointer or dragged (design "General rules" A)
+    readonly property int scrollBarWidth: px(3)
+    readonly property color scrollThumb: Qt.alpha(ink, 0.35)
+    readonly property color scrollThumbHover: Qt.alpha(ink, 0.5)
     // A list the keys move through keeps this many rows (its usual row's
     // height each, not px) in view past the selected one, above and below
     // (lib/Reveal); in px for a list of one-line rows
@@ -530,12 +534,11 @@ Singleton {
     // this high; a button's corners
     readonly property int controlHeight: px(22)
     readonly property int controlRadius: px(6 * radiusScale)
-    // A stepper's value and unit between its − and + (iconButtonSize
-    // squares) take at least this much
-    readonly property int stepperValueWidth: px(44)
-    // A button's room either side, its icon and the gap after it
+    // A stepper's value and unit between its − and + (quiet IconButtons,
+    // controlHeight squares) take at least this much
+    readonly property int stepperValueWidth: px(56)
+    // A button's room either side and the gap after its icon
     readonly property int buttonPadding: gapMedium
-    readonly property int buttonIconSize: iconSmall
     readonly property int buttonIconGap: gapSmall
     // A segmented control's track and its raised segment; the track's
     // inset around the segments, a segment's room either side. The track's
@@ -575,13 +578,8 @@ Singleton {
     readonly property int trackHeight: px(4)
     readonly property int trackHeightThin: px(3)
     readonly property int trackRadius: Math.floor(trackHeight / 2)
-    // A field drawn with its underline (a search over a list: a row); a
-    // boxed field (forms: formHeight, the controls beside it too) and its
-    // corners
-    readonly property int fieldHeight: rowHeight
+    // A boxed field (forms; the controls beside it too)
     readonly property int formHeight: px(28)
-    readonly property int fieldBoxHeight: formHeight
-    readonly property int fieldRadius: controlRadius
     // Album art, wallpaper thumbnails: a large picture's corners
     readonly property int pictureRadius: rowRadius
     readonly property int iconButtonSize: controlHeight
@@ -592,9 +590,8 @@ Singleton {
     readonly property int liveTagPadding: gap
     readonly property int liveTagPaddingY: gapTight
     readonly property int liveTagRadius: smallRadius
-    // A chip (a value that opens a choice): its height, the room either
-    // side, the gap between its icon, text and chevron
-    readonly property int chipHeight: controlHeight
+    // A chip (a value that opens a choice): the room either side, the gap
+    // between its icon, text and chevron
     readonly property int chipPadding: px(10)
     readonly property int chipGap: gap
     // A control's keyboard focus: the ring's width and its gap to the edge
@@ -745,6 +742,8 @@ Singleton {
     // every stepRepeatInterval (no motion: a key-repeat-like rate)
     readonly property int stepRepeatDelay: 400
     readonly property int stepRepeatInterval: 100
+    // ... and from stepBurstAfter on (from the press) ten steps at a time
+    readonly property int stepBurstAfter: 2000
     // The settings page's step for a value in ms: msStep, and msStepLong for
     // a value above msStepLongFrom (design "Options", Units on the page)
     readonly property int msStep: 10
