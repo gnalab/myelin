@@ -50,9 +50,10 @@ import "../../services/Match.js" as Match
 // Read-only (declared) when settings.overrides is false, overrides.json
 // can't be used (not valid JSON, can't be read), or the user's settings.json
 // exists and isn't writable (a Nix store link): a notice row first, the
-// lock as its lead, says which; values show as text, and the copy button on
-// the row under the pointer (or Ctrl+C on the selected row) puts the row as
-// JSON on the clipboard, to paste into the declared config. What
+// lock as its lead ("Declared in settings.json", or what is wrong with
+// overrides.json; "read-only" under it); values show as text, and the copy
+// button on the row under the pointer (or Ctrl+C on the selected row) puts
+// the row as JSON on the clipboard, to paste into the declared config. What
 // overrides.json holds keeps its dot and Reset (also while
 // settings.overrides is false, so it can be cleaned up); while
 // overrides.json can't be used, Reset is hidden: nothing writes over it.

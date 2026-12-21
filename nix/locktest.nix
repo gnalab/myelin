@@ -95,11 +95,11 @@ writeShellApplication {
 
     The nested window is locked (the clock at rest). Click into it, then:
       1. a key: the prompt comes up with that key already typed
-      2. Caps Lock on: a glyph in the field and "Caps Lock is on" under it
+      2. Caps Lock on: a warn glyph at the field's end, nothing under the field
       3. type a wrong password + Enter: the field shakes, "Wrong password"
       4. type a password with a dead-key or compose character + Enter on a
-         test account, or your own password: the field fills with the
-         accent, then the lock fades out to an empty desktop, with no frame
+         test account, or your own password: the field stays as it is,
+         the lock fades out to an empty desktop, with no frame
          of the desktop before the fade
       With MYELIN_LOCKTEST_XKB=us,de the field shows the layout (US), and
       Tab switches it (DE).

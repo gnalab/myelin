@@ -52,7 +52,7 @@ import "Outputs.js" as Outputs
 //
 // Reading changes made elsewhere (other tools, firmware hotkeys): sysfs files
 // are watched and polled every second; DDC monitors are read at start, after
-// a rescan, when the display view opens and after a failed write (the bus is
+// a rescan, when the Look panel opens and after a failed write (the bus is
 // slow, so not polled). Such changes move the sliders but never peek: only
 // the key functions below return a display to peek.
 //
@@ -72,10 +72,10 @@ import "Outputs.js" as Outputs
 // later while a monitor still has no display: a monitor answers DDC a
 // while after it is plugged in), and when display.ddc changes.
 //
-// All of it only while the display module is on (`live`). The display view
-// and the module's Main.qml touch this singleton only then; still there
-// after the module turned off, it scans, detects and polls nothing and
-// drops its DDC monitors, and turned on again it rescans.
+// All of it only while the display module is on (`live`). Its Look panel
+// sections and the module's Main.qml touch this singleton only then; still
+// there after the module turned off, it scans, detects and polls nothing
+// and drops its DDC monitors, and turned on again it rescans.
 Singleton {
     id: root
 
@@ -91,8 +91,8 @@ Singleton {
     property var ddcDevices: []
     readonly property var devices: sysDevices.concat(ddcDevices)
 
-    // What the display view shows: the backlight, then the DDC monitors
-    // that were read at least once (max known)
+    // The displays the Look panel shows: the backlight, then the DDC
+    // monitors that were read at least once (max known)
     readonly property var displays: devices.filter(d => d.kind !== "leds" && d.max > 0)
     readonly property var keyboard: sysDevices.find(d => d.kind === "leds" && d.max > 0) ?? null
 
@@ -726,7 +726,7 @@ Singleton {
     }
 
     // The first scan ran. It waits a turn: created from another binding
-    // (the display view's), this singleton's own bindings (live) may not
+    // (a Look panel section's), this singleton's own bindings (live) may not
     // hold their values yet in onCompleted.
     property bool started: false
 

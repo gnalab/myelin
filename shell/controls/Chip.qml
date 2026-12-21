@@ -3,7 +3,7 @@ import QtQuick
 import qs.theme
 import qs.widgets
 
-// A value that opens a choice or names a mode (an output device, Linked): a
+// A value that opens a choice or names a mode (an output device, a screen): a
 // pill at the control height (Theme.controlHeight) with an optional icon,
 // the value as `text`, an optional dimmer `detail` after it (a Bluetooth
 // output's battery) and, with `chevron`, a chevron: it opens a Menu. `dot`:

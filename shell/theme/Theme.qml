@@ -477,9 +477,8 @@ Singleton {
     // Icons, three sizes (design "Scales", Icons): Icon's default (on its
     // own: the bar's tray, a tile); a small one (in a control: an icon
     // button, a button, a segment, a chip, a chevron); a medium one (a
-    // field's glyph, a level row's icon, the kind glyph in a row's lead slot;
-    // an app's icon on a notification group or a muted app's row; the power
-    // panel's battery glyph)
+    // field's glyph, a level row's icon, the kind glyph in a row's lead slot
+    // or a menu row's, a panel header's glyph: the power panel's battery)
     readonly property int iconSize: px(16)
     readonly property int iconSmall: px(12)
     readonly property int iconMedium: px(14)

@@ -505,7 +505,7 @@ Singleton {
                 + "section left without icons drops with its divider. Empty (the default): the "
                 + "registry's groups, each view in its group at its `order`: find (`launcher`, "
                 + "`clipboard`), connect (`network`, `vpn`, `server`), listen (`sound`, `media`), look "
-                + "(`display`, `wallpaper`), system (`notifications`, `settings`, `power`). An unknown name is left out; "
+                + "(`look`: the wallpaper's and the display's sections), system (`notifications`, `settings`, `power`). An unknown name is left out; "
                 + "an unknown "
                 + "key or a name listed twice drops the list to the layers below. The design writes the "
                 + "sections as the `dock` object itself (`\"dock\": { \"find\": [...] }`); here they are a "
@@ -534,7 +534,7 @@ Singleton {
             integer: true
             unit: "%"
             label: "Low battery"
-            doc: "below this charge in percent (a whole number, 0 to 100) on battery, the bar's battery and the power panel's percent turn red, "
+            doc: "below this charge in percent (a whole number, 0 to 100) on battery, the bar's battery and the power panel's status line turn red, "
                 + "and for a laptop battery a critical notification from \"Battery\" says so once per "
                 + "discharge (again after the charger was plugged in; with the notifications module only). "
                 + "Muting the app `Battery` keeps it from peeking."

@@ -248,8 +248,8 @@ decided.
 - **Brightness keys call myelin (owner, 2026-12-11):** `myelin ipc call brightness up|down|kbdUp|kbdDown`
   sets the level and peeks; no brightnessctl. External monitors over DDC/CI (ddcutil) are included, a
   slider each; the keyboard light too. Keys change the focused output's display (design v2.1: the one under
-  the pointer, which niri can't tell; `display.keys: "all"` every display; with the panel's Linked on the
-  others follow it); the panel's curve is exponential like `brightnessctl -e` (`display.exponent`; 1:
+  the pointer, which niri can't tell; `display.keys: "all"` every display; a linked display, its link
+  button in the Look panel, moves every linked one); the panel's curve is exponential like `brightnessctl -e` (`display.exponent`; 1:
   linear), never below `display.min`. Changes made elsewhere move the sliders, never peek.
 - **Volume keys call myelin (design v2.1):** `myelin ipc call volume up|down|set|mute` in the sound
   module's `Main.qml` changes the default output through Audio's setters: `sound.step` per key, landing
@@ -341,7 +341,8 @@ decided.
   sizes and the font size on top of the output's scale, through one helper (`Theme.px`, whole px)
   applied once to each size written as a number or in units, never to one made of other sizes. The
   output's fractions are not scaled; the side notches and the rest notch keep their sizes (the edge fillets
-  scale: peeks share them). The lock screen is in font units times `island.scale` (design v2.1, 2026-12-17).
+  scale: peeks share them). The lock screen has its own unit, L = its screen's height / 60, so neither
+  `island.scale` nor `fonts.size` reaches it (S5; before: font units times `island.scale`, design v2.1).
 - **Dock sections as a list (owner, 2026-12-12).** `dock.sections` is a list of `{ name, items }`, not the
   design's `"dock": { "find": [...] }` object: lists keep their order through the settings merge and Nix's
   JSON, objects don't, and `dock` keeps room for `dock.badges`.
@@ -621,8 +622,9 @@ decided.
    only while the sound view is open (PwObjectTracker). The bar's first `tray` part (the tray module's) shows a mic glyph
    before its icons for as long (Bus's microphone provider, `MicProvider`, in the module's `Main.qml`):
    one icon's room off the tray's fold, its caption the apps, a click opens Sound
-5. Notifications: Do not disturb as a row with a switch and buttons that set its time, the history grouped
-   by app in cards (newest first), the muted apps in a row at the bottom (see "Notifications")
+5. Notifications: Do not disturb as the header with a switch and buttons that set its time (those that
+   don't fit fold into "+n", the island's menu), the history grouped by app in cards (newest first), the
+   muted apps in a row at the bottom, Clear all the footer (see "Notifications")
 6. Clipboard: searchable history (cliphist) with pinned entries, pastes into the focused window; password
    manager copies skipped or removed by their clear (see "Clipboard")
 7. Wallpaper: a strip picker over the wallpaper folder (see "Wallpaper")
@@ -1078,13 +1080,14 @@ height, tab position and rise); the lip is clamped to the header, so the outline
   holds one full-size image. `wallpaper.fill` cover/contain decode at the window's size in device pixels,
   center at the image's own. A failed load keeps what is shown; with nothing shown yet it tries
   `wallpaper.default`, then leaves the colour; one warning per path.
-- Picker (`WallpaperView.qml`): keys through the view, focused in the island's focus scope; no
+- Picker (`WallpaperSection.qml`, the Look panel's pinned first section): keys through the panel, focused in the island's focus scope; no
   `wantsKeyboard` (the pinned island has the keyboard, and it would stop the auto-close). The strip's
   frames are placed from a fractional position that slides to the selection (contentMove, morphEasing),
   sized from the screen's aspect ratio; a frame loads its thumbnail only within 3 of the selection (one
-  decode size for all, so moving finds them in Qt's cache). The screen control (`Segmented`, with
-  `wallpaper.perScreen` and more than one monitor, from `Wallpapers.screens`) never takes the focus: Tab
-  is the view's; it starts on "All screens" (`wallpaper.openOn`). A tall screen's frames are the landscape
+  decode size for all, so moving finds them in Qt's cache). The screen control (a `Chip` opening a Menu,
+  with `wallpaper.perScreen` and more than one monitor, from `Wallpapers.screens`): Tab goes from the strip
+  to it (Enter or Space opens the Menu) and on to the panel's next section; it starts on "All screens"
+  (`wallpaper.openOn`). A tall screen's frames are the landscape
   ones turned (`frameScale` at most the aspect ratio), smaller still where they don't fit the panel's
   maximum height. Without `wallpaper.confirm` a move records `pending` ({ path, target }) and sets it
   after 150 ms (`setAll` on "All screens"); going to another screen and the view going inactive (any
@@ -1102,13 +1105,16 @@ height, tab position and rise); the lip is clamped to the header, so the outline
 
 ## Brightness
 
-- Built: `modules/display/Brightness.qml` (the display module) and its panel `DisplayView` (design: its
-  own panel, a monitor in the dock's look section before the wallpaper, PanelSpec order 5, `docked`
-  false while nothing can be adjusted; the display on the island's output first, "<name> · this
-  screen" under it only with more than one display, the others under "Other displays" as
-  "<label> · <output>" in the order of the outputs, the keyboard light as steps (Off/On, Off/Low/High,
-  Off/Low/Medium/High, from four levels Off/1…n) with at most 4 levels above off, else a slider, the first row without its label when it is alone; the
-  backlight's label is "Built-in"; the brightness and keyboard peeks open it). Displays: one backlight from `/sys/class/backlight` (type firmware
+- Built: `modules/display/Brightness.qml` (the display module) and its two sections of the shared Look
+  panel (design Look, S4d): `KeyboardSection` (order 20, "Keyboard": steps Off/On, Off/Low/High,
+  Off/Low/Medium/High with at most 4 levels above off, else a bar with its percent) and `DisplaySection`
+  (order 30, "Display" for one, the main level without a name; "Displays" for several, rows with the
+  monitor glyph, name, link button, bar and value; the island's screen first, the others as
+  "<label> · <output>" in the order of the outputs; "No adjustable displays" only when nothing else is in
+  the panel), their keys in `LevelKeys`. The backlight's label is "Built-in". A brightness peek's click
+  opens the panel with the keys on its display's level (PeekSpec `section` "look.display", the peek's
+  `output`), the keyboard peek's on the keyboard level (owner's board: a peek's click opens its own
+  controls). Displays: one backlight from `/sys/class/backlight` (type firmware
   before platform before raw, max 0 and the ddcci driver's `ddcci*` skipped; its output is the first
   monitor named eDP*, LVDS* or DSI*) and every monitor `ddcutil detect --terse` lists as "Display N"
   (invalid, busy, phantom blocks skipped; output from the DRM connector minus `cardN-`). The keyboard
@@ -1124,7 +1130,7 @@ height, tab position and rise); the lip is clamped to the header, so the outline
 - DDC jobs (getvcp, setvcp) run one at a time per bus, buses in parallel; `detect` waits for every bus
   to be idle and holds new jobs until it ends. A failed read keeps the display and its value, quietly
   (a monitor in standby doesn't answer); a failed write warns once per bus. Reads: at start, after a
-  detect, when the display view opens, after a failed write; never polled (slow bus).
+  detect, when the Look panel opens, after a failed write; never polled (slow bus).
 - Reading sysfs: the file (`actual_brightness`, a LED's `brightness`) is watched (inotify; the kernel
   notifies `actual_brightness` on writes and hotkeys) and read every second; FileView
   with `preload: false` and `blockAllReads`, so `reload()` + `text()` reads right then.
@@ -1146,21 +1152,21 @@ height, tab position and rise); the lip is clamped to the header, so the outline
   the ring in the theme's colours), clock and date and the ring only on the island's monitor, password only (no
   fingerprint), idle as swayidle did (lock 15 min, monitors off 20 min, lock before sleep, no suspend; dim and
   suspend exist, off).
-- Design v2.1 (owner, 2026-12-17): `lock.input` `"field"` (the default) is GDM's layout: at rest the clock and
+- Face (design v2.2, S5): GDM's layout only (the ring and `lock.input` are gone): at rest the clock and
   date; any key (already typed) or a click brings up the prompt (the clock shrinks and moves up, the user's
   picture from AccountsService or `~/.face` over their initial, the name from GECOS, the field: bullets, a
-  Caps Lock glyph and the layout's short name, Tab switches layouts), back to rest after 30 s without input
-  unless PAM checks; `lock.clock` false goes straight to the prompt. `"ring"` keeps swaylock's ring, a lock
-  glyph in it, the line and the layout under it. Caps Lock is exact (`Myelin.Keyboard`). The sizes are font
-  units times `island.scale`.
-- Leave (design v2.1): PAM's success sets state `success` and the unlock waits `Lock.leaveDelay` (LockScreen
-  binds it to `lockLeaveFill`, 150 ms: the field fills accent); it only postpones the unlock PAM granted,
-  takes no input, and a `lock()`, the lock lost or the system going to sleep meanwhile cancels it (back to
-  the prompt, locked; a sleep would otherwise run the delay and wake up unlocked). At the success a
-  `LeaveCurtain` per monitor (an overlay layer surface under the lock, no input) shows a still copy of the
-  face; after the unlock it fades out (`lockLeaveFade`, 200 ms) and goes. Unverified on hardware that the
-  compositor shows it with no desktop frame between (locktest); the fallback is fill, unlock, no fade. The
-  island closes to rest when the lock comes up.
+  warn Caps Lock glyph at its end and the layout's short name, Tab switches layouts), back to rest after
+  30 s without input unless PAM checks; `lock.clock` false goes straight to the prompt. One line under the
+  field (PAM's text, else a wrong password, else "Checking"), its room kept when empty, a long one wrapping
+  downward; Caps Lock is said only by the glyph. Caps Lock is exact (`Myelin.Keyboard`). Sizes are in L,
+  the lock's own unit: its screen's height / 60; `island.scale` and `fonts.size` don't reach it.
+- Leave (as built, S5): the unlock waits for nothing (`Lock.leaveDelay` stays 0: no fill; the mechanism
+  is still in Lock.qml, unused). While PAM checks (and while an accepted password waits for the lock to be
+  secure) a `LeaveCurtain` per monitor (an overlay layer surface under the lock, no input) shows a still
+  copy of the face; after the unlock it fades out (`lockLeaveFade`, 200 ms) and goes. A check that ends
+  without an unlock, or the lock lost, takes the curtains down at once: nothing fades over a desktop that
+  was never unlocked. Unverified on hardware that the compositor shows it with no desktop frame between
+  (locktest). The island closes to rest when the lock comes up.
 - `services/Lock.qml` keeps the wish (`wanted`) apart from the real lock: `lock/LockScreen.qml` binds the
   WlSessionLock to the wish and reports `active` (the shell holds the lock) and `secure` (the compositor
   confirmed it) back. Quickshell 0.3.2 signals the end of a lock only through secureStateChanged, while the
@@ -1180,7 +1186,7 @@ height, tab position and rise); the lip is clamped to the header, so the outline
 - Keys: a hidden TextInput per surface (NoEcho, sensitive input-method hints) so dead keys and compose work;
   every surface feeds the one buffer. Enter answers PAM's first hidden prompt with it (respond() leaves
   responseRequired set, so the answer is tracked); a further prompt is answered by the next Enter; info and
-  error texts show under the ring. Escape clears, and gives up a running check (a hung module can't trap the
+  error texts show under the field. Escape clears, and gives up a running check (a hung module can't trap the
   user). The password is never logged.
 - PAM: service `myelin` (the NixOS module's, `fprintAuth` mkDefault false), else the package's `pam/myelin`
   (pam_unix from Quickshell's own linux-pam, which runs `/run/wrappers/bin/unix_chkpwd`); a missing file is
@@ -1194,8 +1200,8 @@ height, tab position and rise); the lip is clamped to the header, so the outline
   (OutCubic) on the first input (design v2.1). While dimmed, `island/IdleCountdown` posts the status peek
   "idle" ("Locking in N s", from `Idle.lockAt`) and updates it in place every second
   (`IslandState.updatePeek`); the main monitor's dim leaves the island's hit area (`IslandState.hitRect`)
-  unpainted (`lock/DimShade`: a layer mask only stops input), so the peek stays readable; the hole is a
-  rectangle, the island's transparent corners in it stay bright.
+  unpainted (`lock/DimShade`: a layer mask only stops input), so the peek stays readable; the hole is the
+  island's own outline (`IslandShape.Outline`, with its fillets as the island draws them).
 - Tested: offscreen with a fake compositor lock, the real plugin against a fake logind on a private bus, PAM
   through test services; `nix run .#locktest` (nested niri) before the real session.
 

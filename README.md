@@ -307,10 +307,11 @@ binds {
 }
 ```
 
-The power view has the battery's line on top while a battery is present (a laptop's; with
+The power view has the battery's header on top while a battery is present (a laptop's; with
 `bar.battery` `"always"` also another power source UPower reports, and it stays with `"off"`): its
-level, red below `battery.low` on battery, and UPower's estimate, "about 3 h 10 min left" or
-"charging · full in about 40 min" (without one nothing on battery, "on AC" plugged in); a laptop
+glyph (green while charging), its level as the title and UPower's estimate under it, "about 3 h 10 min
+left" or "charging · full in about 40 min" (without one nothing on battery, "on AC" plugged in);
+below `battery.low` on battery that line adds "· plug in the charger" and turns red; a laptop
 battery falling below `battery.low` on battery also posts a critical notification, once per discharge (with or
 without the panel or the bar's battery part; see `battery.low`). Under it
 the power profiles of power-profiles-daemon (Saver, Balanced, Performance, each with its glyph; a
@@ -485,7 +486,8 @@ the lock), a notification, or a Bluetooth pairing request. One peek shows at a t
   skips the action); without actions it opens the state its `notifications.clickOpens` rule names
   (niri's screenshot notification: the clipboard, where the image is, while the clipboard module is on), else the notifications
   view with that notification selected. A click on a volume key's peek or the output peek opens the sound view, on a brightness
-  key's peek the display view, on the pairing peek (not on its buttons) the network view, on the layout peek it only ends it. A clicked notification is
+  key's peek the Look panel with the keys on that display's level, on the keyboard light's peek the Look panel with the keys
+  on the keyboard level, on the pairing peek (not on its buttons) the network view, on the layout peek it only ends it. A clicked notification is
   seen and doesn't peek again. Scrolling up over a peek (one notch; the direction the wheel or the fingers move,
   also with natural scrolling) or a middle click ends it and keeps the notification in the history;
   scrolling down does nothing, so a scroll meant for the window below never acts. A right-click
@@ -568,8 +570,8 @@ runs, nothing reaches the shell any more, but the name stays the shell's until i
   At most 32 wait. Critical ones stay until clicked or dismissed.
 - Everything goes to the history (the notifications view), also while a peek isn't shown. The
   dock's bell counts what hasn't been seen; opening the view marks all as seen and drops the
-  peeks still waiting. Clear all sits at the right end of the row under Do not disturb. The
-  newest come first, critical ones too (`notifications.history.criticalFirst` puts critical ones
+  peeks still waiting. Clear all is the view's footer, with the count of entries (nothing asks
+  first; none while the history is empty). The newest come first, critical ones too (`notifications.history.criticalFirst` puts critical ones
   first). The view groups by app (`notifications.history.group`): each app is a card, its header
   with the app's icon and name, and with more than one entry ` · n` and a chevron that opens the
   group; closed it shows the group's first entry. An entry shows the notification's picture (or
@@ -581,7 +583,8 @@ runs, nothing reaches the shell any more, but the name stays the shell's until i
   Not grouped, one list without cards, with the app's name before each summary.
 - One entry is selected: the first when the view opens, or the one whose peek was clicked (its
   group opens). It shows four lines of the body and, while the app's notification lives, its
-  actions as buttons (the default one primary). The selection fill shows once a key or a click on
+  actions as buttons (the default one primary and first; those that don't fit fold into "+n", a
+  menu with the rest). The selection fill shows once a key or a click on
   an entry came: the first Up or Down, or a click on that entry, only shows it. Up and Down move
   the selection, Right and Left open or close its group, Enter runs its default action (without one: what its
   `notifications.clickOpens` rule names), Delete dismisses it, Shift+Delete clears its app, `m`
@@ -589,8 +592,8 @@ runs, nothing reaches the shell any more, but the name stays the shell's until i
   (once its fill shows) acts like Enter (`notifications.history.click: "action"`: the first click
   acts); a link in its text opens without either. The selection stays
   on its entry while others arrive; a dismissed one passes it to the next.
-- Do not disturb is the view's first row (or IPC `dnd`): it says its state ("Off", "On until
-  10:41", "On until turned off"), its switch turns it on until turned off, or for
+- Do not disturb is the view's header (or IPC `dnd`): it says its state ("Off", "On until
+  10:41", "On"), its switch turns it on until turned off, or for
   `notifications.dnd.duration` minutes when that is set. Under it a button per
   `notifications.dnd.steps` ("+1h", "+3h") adds that time to its end (from now while it is off
   or on until turned off), "−1h" before them takes the first step off the end (only while it is
@@ -601,7 +604,11 @@ runs, nothing reaches the shell any more, but the name stays the shell's until i
   after a suspend or a restart.
 - Muted apps (from the view, keyed by desktop entry, else app name) go to the history without a
   peek, critical ones too; the view's last row, "Muted · n apps", opens their list with Unmute
-  (each app's name and icon from its newest notification, else its desktop entry).
+  (each app's name and icon from its newest notification, else its desktop entry). The list is the
+  key `notifications.muted`: Mute and Unmute write it to overrides.json (a list equal to the settings
+  files' takes the override out). While overrides.json can't be written
+  (`settings.overrides: false`: "Declared in settings.json"; a broken overrides.json: what is
+  wrong with it), Mute and Unmute are greyed out and the row says why.
 - An app that updates its notification (replaces_id) updates it in place, on the peek too; new
   text moves it to the top of the history, unless it carries a progress value (a download keeps
   its place). A notification with the same stack tag (`x-canonical-private-synchronous`,
@@ -615,8 +622,8 @@ Files (they hold message texts: codes, chats). The folders are made 0700 and the
   across restarts and reloads (entries restored from it have no action buttons).
   `"notifications": { "history": { "persist": false } }` keeps the history in memory only and
   deletes this file and the image cache.
-- `$XDG_STATE_HOME/myelin/notifications-state.json`: Do not disturb and the muted apps, kept
-  whatever `history.persist` says.
+- `$XDG_STATE_HOME/myelin/notifications-state.json`: Do not disturb, kept whatever
+  `history.persist` says (the muted apps are `notifications.muted`, in overrides.json).
 - `$XDG_CACHE_HOME/myelin/notification-images/` (else `~/.cache/myelin/`): a 96 px copy of each
   entry's image, saved when it arrives (image data dies with the notification, screenshot tools
   overwrite their file); deleted with its entry.
@@ -867,7 +874,8 @@ the compositor's startup. `wallpaper.enable: false` leaves the wallpaper to such
 the wallpaper module off, the picker and the `wallpaper` IPC target with it, and nothing rotates
 or writes the picks (`wallpaper.json`, below) meanwhile.
 
-`myelin ipc call island open wallpaper` (or the dock's picture icon) opens the picker over the
+`myelin ipc call island open look` (or the dock's monitor icon) opens the Look panel: on top the
+picker (the other sections of the panel, the brightness levels, scroll under it) over the
 images in `wallpaper.folder` (`~/Pictures/Wallpapers`; not its subfolders): a strip with the
 selected one large in the middle and its neighbours smaller at its sides, every frame in the shape
 of the screen it is for (an upright monitor's frames are the landscape ones turned), its name and
@@ -875,13 +883,13 @@ number under it. Thumbnails load as they come near the selection. Files added to
 up while the shell runs.
 
 - Left/Right, Up/Down and the mouse wheel move by one, PageUp/PageDown by 5, Home/End to the
-  first and last; moving stops at the ends. A click on another image moves there. F1 or `?`
-  lists the keys.
-- With more than one monitor (and `wallpaper.perScreen`), a screen control above the strip picks
-  which one the image is for: "All screens", then each monitor by its model (with the output
-  name when two have the same). It starts on "All screens" (`wallpaper.openOn: "island"`: on the
-  island's monitor); Tab and Shift+Tab (or a click) go to the next and the previous one,
-  selecting that monitor's image.
+  first and last; moving stops at the ends. A click on another image moves there. F1 lists the
+  panel's keys.
+- With more than one monitor (and `wallpaper.perScreen`), a screen chip above the strip picks
+  which one the image is for: a click (or Tab to it, then Enter) opens its menu, "All screens",
+  then each monitor by its model (with the output name when two have the same). It starts on "All
+  screens" (`wallpaper.openOn: "island"`: on the island's monitor); picking a monitor selects
+  that monitor's image.
 - Moving sets the image after a short pause: on the chosen monitor; on "All screens" a move sets
   every monitor and drops their own picks. Enter, a click on the middle image, Esc or any other
   close (a click outside, the island closing on its own, another state) closes the island; a
@@ -943,24 +951,24 @@ layout {
 
 ## Brightness
 
-The display view (a monitor in the dock, before the wallpaper) has a brightness slider per display:
-the laptop's panel and every external monitor that answers DDC/CI. The display the island is on comes
-first, its name under it only when there is more than one display ("DELL U2720Q · this screen")
-or when it is on another screen ("Built-in · eDP-1"); the others follow under "Other displays", in
-the order of the outputs, each named with its output ("LG HDR 4K · DP-2"). Then the keyboard light,
-when there is one: as steps while it has at most 4 levels above off (Off
-and On; Off, Low, High; Off, Low, Medium, High; from four levels Off, 1, 2, …), else as a slider;
-without a display it is the first row. With nothing to adjust the view says so and the dock has no
-monitor icon (a keybind or `myelin ipc call island open display` still opens it). The Linked chip
-on "Other displays" makes every display move
-with the first one, each keeping its offset (one held at 0 or 100 % gets it back on the way back);
-moving another display alone turns it off, and it stays as it is until myelin restarts. A monitor
-plugged in or out fades its row in or out. In the open view Up and Down move between the rows (and
-the chip), Left and Right step the focused row by `display.step` (the first row while none has the
-focus); the wheel on a slider steps the same. The brightness keys call myelin, which sets the level
-and peeks it (replacing `brightnessctl` binds); a click on that peek opens the display view. All of
-it is the display module (`display.enable`): with it off the view, its icon and the `brightness`
-IPC target are gone. niri:
+The Look panel (see Wallpaper) has the brightness levels under the picker. First the keyboard
+light under "Keyboard", when there is one: as steps while it has at most 4 levels above off (Off
+and On; Off, Low, High; Off, Low, Medium, High), else as a bar with its percent. Then the displays:
+the laptop's panel and every external monitor that answers DDC/CI. One display alone is the level
+under "Display", with the sun and no name; several are rows under "Displays", each with the monitor
+glyph, its name, a link button, the bar and the value: the island's screen first, named by its
+label ("DELL U2720Q"), then the others in the order of the outputs, each with its output ("LG HDR 4K ·
+DP-2"). With nothing to adjust and nothing else in the panel (the wallpaper module off) it says
+"No adjustable displays" and why. The link button links a display: moving a linked display moves
+every linked display by as much, each keeping its offset (one held at 0 or 100 % gets it back on
+the way back); an unlinked display moves alone. Links stay until myelin restarts. A monitor
+plugged in or out fades its row in or out. Tab moves between the panel's sections; on the levels
+Up and Down move between them, Left and Right step the focused one by `display.step` (the first
+while none has the focus), Enter types its value; the wheel on a bar steps the same. The
+brightness keys call myelin, which sets the level and peeks it (replacing `brightnessctl` binds);
+a click on that peek opens the Look panel with the keys on that display's level (the keyboard
+light's peek: on the keyboard level). All of it is the display module (`display.enable`): with it
+off the levels and the `brightness` IPC target are gone. niri:
 
 ```kdl
 binds {
@@ -982,8 +990,9 @@ bindel = , XF86KbdBrightnessDown, exec, myelin ipc call brightness kbdDown
 
 IPC (`myelin ipc call brightness <fn>`): `up` and `down` step by `display.step` percent, `set
 <percent>` sets a level; they change the display on the focused output (every display when that
-output has none), or with `display.keys: "all"` every display. With Linked on, the display on
-the focused output (else the first) moves and the others follow it. `kbdUp` and `kbdDown` step the
+output has none), or with `display.keys: "all"` every display. When a display they change is
+linked, the linked one on the focused output (else the first linked one) leads and every linked
+display follows it, whatever `display.keys` says. `kbdUp` and `kbdDown` step the
 keyboard light (one step when it has at most 10, else `display.step` percent). `get` prints
 each display's level and the keyboard light's (`Keyboard N%`).
 
@@ -1006,29 +1015,30 @@ each display's level and the keyboard light's (`Keyboard N%`).
   other. `display.ddc: false` leaves monitors alone.
 - Changes made elsewhere (another tool, a firmware key) move the sliders but don't peek: the
   panel's and the keyboard light's files are watched and read every second,
-  monitors are read again when the display view opens.
+  monitors are read again when the Look panel opens.
 
 ## Lock
 
 The shell is the session's lock screen (ext-session-lock; it replaces swaylock): every monitor shows
 the theme's ground colour (`lock.background: "wallpaper"`: the wallpaper, dimmed, while the wallpaper
-module is on), and the island's monitor the face, laid out like GNOME's login screen
-(`lock.input: "field"`): at rest the clock and the date; any key (it is already typed) or a click
+module is on), and the island's monitor the face, laid out like GNOME's login screen: at rest
+the clock and the date; any key (it is already typed) or a click
 brings up the prompt: the clock moves up, your picture (AccountsService's, else `~/.face`, else
 your initial) and name (from `/etc/passwd`), and the password field, a bullet per character. After
 30 s without a key it rests again. Type on any monitor (niri gives the keyboard to the lock surface
 under the cursor); dead keys and compose work. Enter checks the password (the field dims,
-"Checking…"); a wrong one shakes the field ("Wrong password"); Escape clears what was typed and
+"Checking"); a wrong one shakes the field ("Wrong password"); Escape clears what was typed and
 gives up a check that is still running. A check PAM leaves without a word for `lock.checkTimeout`
 seconds (15; 0: no limit, for a fingerprint reader or a security key) is given up on its own:
 "Couldn't check the password, try again", and the next Enter checks anew; it never unlocks. Caps
-Lock shows a glyph in the field and "Caps Lock is on" under it; with more than one keyboard layout the field shows the current one, and Tab switches.
-Text from PAM (e.g. a locked account) shows under the field, before anything else. An accepted
-password fills the field with the accent for 150 ms, then the lock ends and what it showed fades
-out in 200 ms; the island is at rest (the lock closes whatever was open). `lock.input: "ring"` keeps
-swaylock's ring (a lock glyph in it): each key lights a piece of it (in the accent colour, a
-removed one in red), and the words go under it. Every size is in font units, so `fonts.size` and
-`island.scale` scale the lock screen too.
+Lock shows a warn glyph at the field's end (only there: the line under the field stays free); with
+more than one keyboard layout the field shows the current one, and Tab switches. Text from PAM
+(e.g. a locked account) shows under the field, before anything else. The line under the field
+keeps its room, empty or not; a long message wraps downward. An accepted password unlocks at once
+(the field stays as it is); what the lock showed fades out in 200 ms; the island is at rest (the
+lock closes whatever was open). The lock is sized from its own screen: one unit L is the screen's
+height / 60 (18 at 1080, 24 at 1440), so it has the same proportions on every monitor; neither
+`fonts.size` nor `island.scale` reaches it.
 
 What locks: `myelin ipc call lock lock`, the power view's Lock, `loginctl lock-session` (logind
 asks the session's locker), the idle stage (see Idle), and the system going to sleep
@@ -1388,29 +1398,32 @@ The gear in the dock, between the bell and power, or `myelin ipc call island ope
 the Settings panel (`settings.enable`; a customised `dock.sections` shows the gear only where it
 names `settings`). It shows every key but the advanced ones with the
 value in effect, in groups: Island, Bar, Dock, Peeks, Look, one per module (titled and ordered as
-its panel in the dock, its `<module>.enable` first), Settings, Lock and idle; each with the count
-of its rows and, while overrides.json changes some of them, "n changed". Enter, Right or a click
-opens a group; the back chip, Left at the start of the field, Backspace on the empty field or Esc
-on it go back. Typing searches the open group, or at the root every group ("Group · Label" rows,
+its panel in the dock, or for a module without a panel as its first titled section, e.g. Display
+in the Look panel; its `<module>.enable` first), Settings, Lock and idle; each with its glyph, the
+number of its changed rows in the accent while overrides.json changes some, the count of its rows
+and a chevron. Enter, Right or a click opens a group; the field's back button, Left at the start
+of the field, Backspace on the empty field or Esc on it go back. Typing searches the open group, or at the root every group ("Group · Label" rows,
 Right opens the row's group): each word of the query in the label, the key path or the group's
 title, any case, accents ignored.
 
 A row has its label, its key path under it and a control: a switch, a segmented control (one of a
-few values), a stepper (by the key's step, within its range, with its unit; held, it repeats) or a
+few values that fit; more, or too wide: a chip that opens a menu of them; `island.output` a chip
+with a menu of the monitors), a stepper (by the key's step, within its range, with its unit; held, it repeats) or a
 text field (Enter or leaving it sets the text, Esc puts it back; a text the key doesn't take shows
 why under the label and changes nothing; a colour has its swatch). A list, a map and the palette
 show a summary and Open file, which opens the user's settings.json with `xdg-open` (while it is
 there and writable; otherwise a copy button). A change applies at once and goes to overrides.json
-(written when the page closes at the latest): a changed row has a dot before its label and Reset,
+(written when the page closes at the latest): a changed row has a dot after its label and Reset,
 back to the files' value. A value a file got wrong shows a warn line in place of the key path,
-"300 in settings.json is above 150; using the default 100". Enter on a row flips its switch, takes
+"300 in settings.json is above 150" (the control shows the value in effect). Enter on a row flips its switch, takes
 the next choice, edits its text or opens the file; Ctrl+Left and Ctrl+Right step a number or a
 choice; Ctrl+R resets the row; F1 (or `?` on the empty field) shows the keys.
 
 The page is read-only when `settings.overrides` is false, when overrides.json can't be used (not
 valid JSON, not a settings object, not readable), or when the user's settings.json exists and isn't
-writable (a home-manager link into the Nix store; checked each time the page opens): a lock line
-says which, values show as text, and the copy button on the row under the pointer (or Ctrl+C on
+writable (a home-manager link into the Nix store; checked each time the page opens): a notice row
+first, a lock before "Declared in settings.json" (or what is wrong with overrides.json) and
+"read-only" under it; values show as text, and the copy button on the row under the pointer (or Ctrl+C on
 the selected one) puts the row on the clipboard as JSON, `{"sound":{"max":150}}`, to paste into
 the declared config. What overrides.json holds keeps its dot and Reset, also while
 `settings.overrides` is false (ignored, but Reset still takes it out of the file). While
@@ -1600,11 +1613,11 @@ own `FONTCONFIG_FILE` loses it inside the shell; apps the launcher starts get it
   at most. A state that is off has no icon whatever this says, and a section left without icons
   drops with its divider. Empty (the default): the registry's groups, each view in its group at its
   `order`: find (`launcher`, `clipboard`), connect (`network`, `vpn`, `server`), listen (`sound`,
-  `media`), look (`display`, `wallpaper`), system (`notifications`, `settings`, `power`). An unknown
-  name is left out; an unknown key or a name listed twice drops the list to the layers below. The
-  design writes the sections as the `dock` object itself (`"dock": { "find": [...] }`); here they
-  are a list under `dock.sections`, because a list keeps its order through the settings layers and
-  Nix, and `dock` keeps room for other keys.
+  `media`), look (`look`: the wallpaper's and the display's sections), system (`notifications`,
+  `settings`, `power`). An unknown name is left out; an unknown key or a name listed twice drops the
+  list to the layers below. The design writes the sections as the `dock` object itself (`"dock": {
+  "find": [...] }`); here they are a list under `dock.sections`, because a list keeps its order
+  through the settings layers and Nix, and `dock` keeps room for other keys.
   ```json
   "dock": { "sections": [
     { "name": "find", "items": ["launcher", "clipboard"] },
@@ -1620,9 +1633,9 @@ own `FONTCONFIG_FILE` loses it inside the shell; apps the launcher starts get it
 
 <!-- keys: battery -->
 - `battery.low`: below this charge in percent (a whole number, 0 to 100) on battery, the bar's
-  battery and the power panel's percent turn red, and for a laptop battery a critical notification
-  from "Battery" says so once per discharge (again after the charger was plugged in; with the
-  notifications module only). Muting the app `Battery` keeps it from peeking.
+  battery and the power panel's status line turn red, and for a laptop battery a critical
+  notification from "Battery" says so once per discharge (again after the charger was plugged in;
+  with the notifications module only). Muting the app `Battery` keeps it from peeking.
 <!-- keys: end -->
 
 #### lock
@@ -2355,13 +2368,15 @@ check `icons-current` fails while the committed files differ from a fresh genera
   `BtState.js`, a Bluetooth device's state, and `JoinRules.js`, the join form's rules, both shared
   with the gallery fixtures), `display` (`Brightness`: the panel's backlight, the keyboard light,
   both through logind, and external monitors, ddcutil; `Outputs.js`, which display is on which
-  output, shared with the fixture; `DisplayView`), `sound` (`Audio`, PipeWire; `Sinks.js`, an
+  output, shared with the fixture; `Links.js`, how linked displays move, shared with the fixture;
+  `KeyboardSection` and `DisplaySection`, the Look panel's levels, with `LevelKeys`, their keys),
+  `sound` (`Audio`, PipeWire; `Sinks.js`, an
   output's name and kind and the step and limit rules, shared with the fixture; `SoundView`;
   `MicProvider`, Bus's microphone provider), `media`
   (`Media`, the MPRIS players and the current one; `Players.js`, the rules it, the view and its
   gallery fixture share; `MediaView`; `MediaProvider`, Bus's media provider), `wallpaper`
-  (`Wallpapers`, the wallpaper folder and the picks; `WallpaperWindow`, the wallpaper surface of one monitor, not part of the island; `WallpaperView`,
-  the picker; `WallpaperProvider`, the wallpaper for `Bus`), `notifications` (`Notifications`,
+  (`Wallpapers`, the wallpaper folder and the picks; `WallpaperWindow`, the wallpaper surface of one monitor, not part of the island; `WallpaperSection`,
+  the picker, the Look panel's first section; `WallpaperProvider`, the wallpaper for `Bus`), `notifications` (`Notifications`,
   the notification server: queue, Do not disturb, mutes, history, with `NotificationEntry`, one
   notification, and `NotificationStore`, its files and image cache; `NotificationsView`;
   `NotificationSource`, the queue as a peek source with its peek rules and the while-open rule;
@@ -2421,8 +2436,9 @@ check `icons-current` fails while the committed files differ from a fresh genera
   use), the network view (a failed join's notification, `Bus.notify`) and `Battery` (the low-battery
   notification) read only `Bus`
 - `shell/lock/`: `LockScreen` (the session lock, one `LockContent` per monitor: `LockBackground`,
-  and on the main one `LockField`, `LockAvatar` or `Ring`; `LeaveCurtain`, the fade after an unlock) and
-  `IdleDim` (the idle dim, a `DimWindow` per monitor, its `DimShade` with the island's hole); not
+  and on the main one `LockField` and a `Picture`; `LeaveCurtain`, the fade after an unlock) and
+  `IdleDim` (the idle dim, a `DimWindow` per monitor, its `DimShade` with the island's outline as
+  its hole); not
   part of the island. `shell/pam/myelin`: the fallback PAM service
 - `shell/theme/`: colour roles, sizes and motion (`Theme`), sRGB <-> OKLab and libadwaita's
   standalone colours (`Oklab.js`), the icons (`Icons`, generated, with `LUCIDE-LICENSE`); `shell/lib/`:
@@ -2509,7 +2525,10 @@ with `Peeks` while it exists. The network module's `PairingSource.qml` and `Pair
 one. A peek of one event (a key, a switch) is a `PeekSpec` with `shape: "level"` or `"status"`
 and `present` in place of `content`: a function from the event's data to its look
 (`shell/registry/PeekSpec.qml` lists its fields); `Peeks.level(kind, data)` or
-`Peeks.status(kind, data)` shows it, from a `Connections` in the module's `Main.qml`.
+`Peeks.status(kind, data)` shows it, from a `Connections` in the module's `Main.qml`. A peek that
+`opens` a shared panel can name the section that takes the keyboard on a click (`section`, the
+section's objectName, e.g. `"look.display"`): that section's `takeKeys(data)` gets the peek's data
+(the brightness peek passes its `output`, so that display's level gets the keys).
 
 ## License
 

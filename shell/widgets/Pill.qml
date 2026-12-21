@@ -8,10 +8,9 @@ import qs.theme
 // (the default: fillSubtle, inkDim), "accent" (accentSoft, accentInk) or
 // "live" (the bad fill, white bold capitals).
 //
-// `lit` (brighter: the pointer is on it) and `icon` (an Icons path before the
-// text: a back chevron) are for the uses that still make it clickable (the
-// search field's back chip, the tray's +n); they go once those are an
-// IconButton and a FoldRow.
+// `lit` (brighter: the pointer is on it) is for the bar tray's +n, the one
+// use that still makes it clickable (it goes once that is a FoldRow); `icon`
+// (an Icons path before the text) has no use left.
 Rectangle {
     id: root
 

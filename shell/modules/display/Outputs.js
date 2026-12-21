@@ -1,8 +1,8 @@
 .pragma library
 
 // A display (Brightness: { label, output }) and its output, for Brightness
-// and the display view alike (the gallery's Brightness too: plain objects of
-// the same shape).
+// and the Look panel's Display section alike (the gallery's Brightness too:
+// plain objects of the same shape).
 
 // The display is on `output` (a known one)
 function onOutput(d, output) {
