@@ -1,0 +1,261 @@
+{
+ "menu-separator-usable": [
+  [
+   "patterns/Menu.qml",
+   " && e.isSeparator !== true",
+   ""
+  ]
+ ],
+ "menu-disabled-usable": [
+  [
+   "patterns/Menu.qml",
+   " && e.enabled !== false;",
+   ";"
+  ]
+ ],
+ "menu-open-unchecked": [
+  [
+   "patterns/Menu.qml",
+   "usable(i) && e.checkState === Qt.Checked",
+   "false"
+  ]
+ ],
+ "menu-wraps": [
+  [
+   "patterns/Menu.qml",
+   "for (i += step; i >= 0 && i < items.length; i += step) {",
+   "for (i += step; i >= -1 && i <= items.length; i += step) {\n            i = (i + items.length) % items.length;"
+  ]
+ ],
+ "menu-pick-stays-open": [
+  [
+   "patterns/Menu.qml",
+   "        root.picked(e);\n        close();\n",
+   "        root.picked(e);\n"
+  ]
+ ],
+ "menu-pick-silent": [
+  [
+   "patterns/Menu.qml",
+   "        root.picked(e);\n        close();\n",
+   "        close();\n"
+  ]
+ ],
+ "menu-pick-no-trigger": [
+  [
+   "patterns/Menu.qml",
+   "        run(e);\n",
+   "        {}\n"
+  ]
+ ],
+ "menu-right-noop": [
+  [
+   "patterns/Menu.qml",
+   "            if (usable(current) && items[current].hasChildren === true)\n                openSub(current);",
+   "            {}"
+  ]
+ ],
+ "menu-left-ignored": [
+  [
+   "patterns/Menu.qml",
+   "        case Qt.Key_Left:\n",
+   ""
+  ]
+ ],
+ "menu-sub-esc-closes-all": [
+  [
+   "patterns/Menu.qml",
+   "            if (submenu !== null && !menu.shown)\n                closeSub();",
+   "            if (submenu !== null && !menu.shown)\n                close();"
+  ]
+ ],
+ "menu-sub-pick-lost": [
+  [
+   "patterns/Menu.qml",
+   "                root.picked(e);\n                root.close();\n",
+   "                root.close();\n"
+  ]
+ ],
+ "menu-no-reveal": [
+  [
+   "patterns/Menu.qml",
+   "                if (row !== null)\n                    box.reveal(row, true);",
+   "                if (row !== null) {}"
+  ]
+ ],
+ "menu-no-max": [
+  [
+   "patterns/Menu.qml",
+   "implicitHeight: Math.min(maxHeight, box.contentHeight + 2 * Theme.menuPadding)",
+   "implicitHeight: box.contentHeight + 2 * Theme.menuPadding"
+  ]
+ ],
+ "menu-sub-same-side": [
+  [
+   "patterns/Menu.qml",
+   ": root.width + Theme.gapSmall",
+   ": 0"
+  ]
+ ],
+ "fold-keep-folds": [
+  [
+   "patterns/FoldRow.qml",
+   "if (keep.indexOf(list[i]) < 0)",
+   "if (true)"
+  ]
+ ],
+ "fold-more-no-room": [
+  [
+   "patterns/FoldRow.qml",
+   "(out.size > 0 ? moreWidth : 0)",
+   "0"
+  ]
+ ],
+ "fold-greedy": [
+  [
+   "patterns/FoldRow.qml",
+   "used() > room",
+   "used() >= room"
+  ]
+ ],
+ "fold-first-ones": [
+  [
+   "patterns/FoldRow.qml",
+   "for (let i = n - 1; i >= 0 && used() > room; i--) {",
+   "for (let i = 0; i < n && used() > room; i++) {"
+  ]
+ ],
+ "fold-more-at-start": [
+  [
+   "patterns/FoldRow.qml",
+   "                    more = x;\n",
+   "                    more = 0;\n"
+  ]
+ ],
+ "fold-menu-empty": [
+  [
+   "patterns/FoldRow.qml",
+   "entries: root.folded",
+   "entries: []"
+  ]
+ ],
+ "divider-one-gap": [
+  [
+   "patterns/Divider.qml",
+   "implicitHeight: 2 * Theme.sectionLabelGap + line.implicitHeight",
+   "implicitHeight: Theme.sectionLabelGap + line.implicitHeight"
+  ]
+ ],
+ "box-one-padding": [
+  [
+   "patterns/Box.qml",
+   "implicitHeight: column.implicitHeight + 2 * Theme.groupPadding",
+   "implicitHeight: column.implicitHeight + Theme.groupPadding"
+  ]
+ ],
+ "box-no-top": [
+  [
+   "patterns/Box.qml",
+   "        y: Theme.groupPadding\n",
+   "        y: 0\n"
+  ]
+ ],
+ "box-side-padding": [
+  [
+   "patterns/Box.qml",
+   "        width: root.width\n        spacing: 0\n",
+   "        x: Theme.groupPadding\n        width: root.width - 2 * Theme.groupPadding\n        spacing: 0\n"
+  ]
+ ],
+ "box-header-tight": [
+  [
+   "patterns/Box.qml",
+   "Layout.bottomMargin: body.visible ? Theme.groupPadding : 0",
+   "Layout.bottomMargin: 0"
+  ]
+ ],
+ "box-folded-shows": [
+  [
+   "patterns/Box.qml",
+   "visible: root.opened && children.length > 0",
+   "visible: children.length > 0"
+  ]
+ ],
+ "scroll-no-reveal": [
+  [
+   "patterns/ScrollBox.qml",
+   "view.contentY = Reveal.span(",
+   "view.contentY = 0 * Reveal.span("
+  ]
+ ],
+ "scroll-no-ahead": [
+  [
+   "patterns/ScrollBox.qml",
+   "ahead ? Theme.scrollAheadOneLine : 0",
+   "0"
+  ]
+ ],
+ "scroll-no-room": [
+  [
+   "patterns/ScrollBox.qml",
+   "implicitHeight: Math.min(column.implicitHeight, room)",
+   "implicitHeight: column.implicitHeight"
+  ]
+ ],
+ "scroll-bar-inside": [
+  [
+   "patterns/ScrollBox.qml",
+   "x: root.width + Math.round((root.lane - barWidth) / 2)",
+   "x: root.width - barWidth"
+  ]
+ ],
+ "tools-missing-inverted": [
+  [
+   "services/Tools.qml",
+   "return available(cmd) ? null : {",
+   "return !available(cmd) ? null : {"
+  ]
+ ],
+ "missing-always-shown": [
+  [
+   "patterns/Missing.qml",
+   "visible: tool !== null",
+   "visible: true"
+  ]
+ ],
+ "formfield-not-busy": [
+  [
+   "patterns/FormField.qml",
+   "readOnly: root.form?.busy ?? false",
+   "readOnly: false"
+  ]
+ ],
+ "formfield-no-submit": [
+  [
+   "patterns/FormField.qml",
+   "onAccepted: root.form?.submit()",
+   "onAccepted: {}"
+  ]
+ ],
+ "choice-busy-picks": [
+  [
+   "patterns/Choice.qml",
+   "if (!(root.form?.busy ?? false))",
+   "if (true)"
+  ]
+ ],
+ "header-low": [
+  [
+   "patterns/PanelHeader.qml",
+   "implicitHeight: Math.max(Theme.rowHeight, line.implicitHeight)",
+   "implicitHeight: line.implicitHeight"
+  ]
+ ],
+ "header-tabs-and-title": [
+  [
+   "patterns/PanelHeader.qml",
+   "visible: tabsSlot.children.length === 0",
+   "visible: true"
+  ]
+ ]
+}

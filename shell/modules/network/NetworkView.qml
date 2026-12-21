@@ -598,58 +598,24 @@ PanelView {
             section = "bluetooth";
     }
 
-    // A line of the card: a label, then the row's own items
-    component FormRow: RowLayout {
-        id: formRow
+    // The join form, as its FormFields and Choices take it: read-only while
+    // it connects; Enter joins once nothing is missing, Esc closes the row; a
+    // focused field scrolls into view
+    QtObject {
+        id: joinForm
 
-        property string label
-        property color labelColor: Theme.inkDim
+        readonly property bool busy: root.formBusy
 
-        Layout.fillWidth: true
-        Layout.leftMargin: Theme.gapSmall
-        Layout.rightMargin: Theme.gapSmall
-        spacing: Theme.rowPadding
-
-        Label {
-            Layout.preferredWidth: Theme.formLabelWidth
-            text: formRow.label
-            color: formRow.labelColor
-            font.pixelSize: Theme.smallFontSize
+        function submit(): void {
+            root.submitForm();
         }
-    }
 
-    // A text field of the form: boxed, read-only while connecting; Enter
-    // joins once nothing is missing, Esc closes the form; focused, it
-    // scrolls into view
-    component FormField: Field {
-        id: formField
-
-        boxed: true
-        readOnly: root.formBusy
-        onAccepted: root.submitForm()
-        onCancelled: root.closeRow()
-        onActiveFocusChanged: {
-            if (formField.activeFocus)
-                root.showOpen(false);
+        function cancel(): void {
+            root.closeRow();
         }
-    }
 
-    // One of a few values of the form ({ value, label }); a pick while it
-    // connects is ignored. Segmented, where the design draws a dropdown:
-    // there is no dropdown control.
-    component Choice: Segmented {
-        id: choice
-
-        property var options: []
-        property string value
-
-        signal chosen(string value)
-
-        model: options.map(o => o.label)
-        current: options.findIndex(o => o.value === value)
-        onPicked: index => {
-            if (!root.formBusy)
-                choice.chosen(choice.options[index].value);
+        function reveal(): void {
+            root.showOpen(false);
         }
     }
 
@@ -1211,6 +1177,8 @@ PanelView {
 
                         FormField {
                             id: ssidField
+
+                            form: joinForm
                         }
                     }
 
@@ -1219,6 +1187,7 @@ PanelView {
                         visible: root.showSsid
 
                         Choice {
+                            form: joinForm
                             options: [
                                 {
                                     value: "open",
@@ -1243,6 +1212,7 @@ PanelView {
                         visible: root.showEap
 
                         Choice {
+                            form: joinForm
                             options: [
                                 {
                                     value: "peap",
@@ -1263,6 +1233,7 @@ PanelView {
                         visible: root.showEap
 
                         Choice {
+                            form: joinForm
                             options: Network.phase2Methods[root.joinEap].map(m => ({
                                         value: m,
                                         label: root.phase2Labels[m]
@@ -1278,6 +1249,8 @@ PanelView {
 
                         FormField {
                             id: userField
+
+                            form: joinForm
                         }
                     }
 
@@ -1288,6 +1261,8 @@ PanelView {
                         FormField {
                             id: passwordField
 
+                            form: joinForm
+
                             password: true
                         }
                     }
@@ -1297,6 +1272,7 @@ PanelView {
                         visible: root.showEap
 
                         Choice {
+                            form: joinForm
                             options: [
                                 {
                                     value: "system",
@@ -1323,6 +1299,8 @@ PanelView {
                         FormField {
                             id: caPathField
 
+                            form: joinForm
+
                             placeholder: "/path/to/ca.pem"
                         }
 
@@ -1341,6 +1319,8 @@ PanelView {
                         FormField {
                             id: domainField
 
+                            form: joinForm
+
                             placeholder: "optional"
                         }
                     }
@@ -1351,6 +1331,8 @@ PanelView {
 
                         FormField {
                             id: anonField
+
+                            form: joinForm
 
                             placeholder: "optional"
                         }

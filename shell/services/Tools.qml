@@ -11,7 +11,8 @@ import qs.generated
 // PATH once at start, with one `sh` running `command -v`. A tool with a
 // command missing gets one warning naming the feature it takes away (the
 // table's `without`); a required one says so. Features ask available(cmd)
-// (there, or not looked up yet) or path(cmd) (found: its path, else "").
+// (there, or not looked up yet), path(cmd) (found: its path, else "") or
+// missing(cmd, what) (what a Missing shows, else null).
 Singleton {
     id: root
 
@@ -30,6 +31,17 @@ Singleton {
     // A command's absolute path, or "" (also until the lookup ran)
     function path(cmd: string): string {
         return found[cmd] ?? "";
+    }
+
+    // A missing command in the words every feature uses (patterns/Missing):
+    // { cmd, text: "<cmd> not found", reason: `what`, what it costs } while
+    // available(cmd) is false, else null
+    function missing(cmd: string, what: string): var {
+        return available(cmd) ? null : {
+            cmd: cmd,
+            text: `${cmd} not found`,
+            reason: what
+        };
     }
 
     readonly property var commands: Deps.tools.reduce((all, t) => all.concat(t.cmds), [])
