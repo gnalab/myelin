@@ -4,7 +4,8 @@
 // check ends after a second: the prompt says so, still locked, nothing
 // unlocks later; the next Enter starts a new check (it ends the same way);
 // with "ok" the next one unlocks. With 0 it waits as long as PAM takes
-// (Escape ends it). The default is 15 s. A check ends with
+// (Escape ends it). The default is 15 s. A check given up that would have
+// accepted later ("slow": 2 s) unlocks nothing then. A check ends with
 // the input when the lock is lost (the retry's prompt takes a new one) and
 // when the system goes to sleep (a "slow" check would accept after it).
 import QtQuick
@@ -125,6 +126,14 @@ ShellRoot {
             },
             () => {
                 t.ok("0: still locked", root.locked(), root.st());
+                // Given up, though it would have accepted a second later
+                root.service("slow", 1);
+                root.typeAndSubmit();
+                return t.waitFor(() => Lock.message === root.gaveUp, 10000, "the check given up");
+            },
+            () => t.hold(1500),
+            () => {
+                t.ok("slow given up: no unlock when it would have accepted", root.locked() && Lock.message === root.gaveUp && !root.seen.includes("success"), [root.seen, root.st()]);
                 // The lock lost while a check hangs: the retry's prompt
                 // starts a new check
                 root.service("hang", 0);
