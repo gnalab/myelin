@@ -6,8 +6,9 @@ import qs.theme
 import qs.widgets
 
 // The caption slot (Caption): icon, name (ink) and " · detail" (dim) at
-// the bar's font size, centred in `room` and elided to it (the detail
-// first, then the name). Shown while `shown`, cross-fading.
+// the bar's font size, centred in `room`. The detail is a value (a count, a
+// time, a state: Label fit "value"), whole; the name gives way to it and
+// elides to what is left. Shown while `shown`, cross-fading.
 Item {
     id: caption
 
@@ -66,19 +67,23 @@ Item {
             id: captionName
 
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(Math.ceil(implicitWidth), caption.room - caption.iconRoom)
+            width: Math.max(0, Math.min(Math.ceil(implicitWidth), caption.room - caption.iconRoom - captionValue.width))
             // App titles, tooltips and workspace names come from outside:
             // never render them as markup
             textFormat: Text.PlainText
             text: Caption.name
         }
 
+        // Whole; only a detail wider than the whole room is cut to it
         Label {
+            id: captionValue
+
             anchors.verticalCenter: parent.verticalCenter
-            visible: Caption.detail !== "" && width > 0
-            width: Math.max(0, Math.min(Math.ceil(implicitWidth), caption.room - caption.iconRoom - captionName.width))
+            visible: Caption.detail !== ""
+            width: visible ? Math.max(0, Math.min(Math.ceil(implicitWidth), caption.room - caption.iconRoom)) : 0
             textFormat: Text.PlainText
             text: " · " + Caption.detail
+            fit: Math.ceil(implicitWidth) > caption.room - caption.iconRoom ? "name" : "value"
             color: Theme.inkDim
         }
     }

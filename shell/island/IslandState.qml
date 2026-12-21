@@ -98,9 +98,8 @@ Singleton {
     // holds that part (or its module is off): the list then shows them all.
     property int barFoldCount: 0
 
-    // A menu is open: the island stays open under it. The island's own menu
-    // (openMenu) sets it, and so do the tray module's TrayItem and TrayView
-    // while a tray item's toolkit menu shows
+    // A menu is open: the island stays open under it (openMenu sets it, a
+    // tray item's menu too: the tray module's TrayMenu opens it there)
     property bool menuOpen: false
     // The island's own menu (MenuLayer) while it shows: what openMenu() got;
     // null: none
@@ -184,7 +183,8 @@ Singleton {
     // entries (Menu's duck-typed entries), current (the row it opens on; by
     // default the checked entry), onPick(entry) (called once for the entry
     // picked, from the menu or a submenu), source (optional: its
-    // childrenOf(entry) and trigger(entry) in place of Menu's) }. One menu
+    // childrenOf(entry) and trigger(entry) in place of Menu's), align
+    // (optional, "end": the menu's end on the trigger's end) }. One menu
     // at a time: another one takes its place. It closes on a pick, Esc (one
     // level), a click anywhere else, closeMenu() or a change of state.
     function openMenu(spec: var): void {

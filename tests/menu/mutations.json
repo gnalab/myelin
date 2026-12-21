@@ -16,8 +16,8 @@
  "menu-past-right-side": [
   [
    "island/MenuLayer.qml",
-   "x: Math.max(root.surfaceLeft, Math.min(root.anchorRect.x, root.surfaceRight - width))",
-   "x: Math.max(root.surfaceLeft, root.anchorRect.x)"
+   "x: Math.max(root.surfaceLeft, Math.min(own.alignEnd ? root.anchorRect.x + root.anchorRect.width - width : root.anchorRect.x, root.surfaceRight - width))",
+   "x: Math.max(root.surfaceLeft, own.alignEnd ? root.anchorRect.x + root.anchorRect.width - width : root.anchorRect.x)"
   ]
  ],
  "menu-no-max-height": [

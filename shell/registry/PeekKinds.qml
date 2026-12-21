@@ -27,6 +27,7 @@ Singleton {
             present: d => ({
                     icon: "languages",
                     text: "Keyboard layout",
+                    textFit: "label",
                     value: d.name ?? ""
                 })
         },

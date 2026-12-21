@@ -13,4 +13,8 @@ Item {
     // How many items it draws, set by the part that folds (BarView hands it
     // to IslandState.barFoldCount)
     property int count: 0
+    // The widest it may draw: what its zone's room (Zone.room) leaves it
+    // after the other parts there. Its implicit width stays what it needs;
+    // only a part that gives way reads this (the clock elides to it).
+    property real maxWidth: Infinity
 }

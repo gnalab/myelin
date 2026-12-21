@@ -15,16 +15,16 @@ BarPart {
 
     // "Workspace 3": the number a compositor names it by (Hyprland's default
     // names), else its place among the output's workspaces (also counting
-    // ones workspaces.empty hides); the detail is a named
-    // workspace's name and its windows: "2 windows", "1 window", "empty"
+    // ones workspaces.empty hides), then a named workspace's name ("Workspace
+    // 2 · notes"); the detail, a value that stays whole while the name
+    // elides, is its windows: "2 windows", "1 window", "empty"
     function workspaceName(ws: var, index: int): string {
         const name = ws.name ?? "";
-        return "Workspace " + (/^\d+$/.test(name) ? name : (ws.place ?? index + 1));
+        const title = "Workspace " + (/^\d+$/.test(name) ? name : (ws.place ?? index + 1));
+        return /^\d+$/.test(name) || name === "" ? title : title + " · " + name;
     }
-    function workspaceDetail(ws: var, windows: int): string {
-        const name = ws.name ?? "";
-        const count = windows === 0 ? "empty" : windows === 1 ? "1 window" : windows + " windows";
-        return /^\d+$/.test(name) || name === "" ? count : name + " · " + count;
+    function workspaceDetail(windows: int): string {
+        return windows === 0 ? "empty" : windows === 1 ? "1 window" : windows + " windows";
     }
 
     shown: dots.count > 0
@@ -50,7 +50,7 @@ BarPart {
 
             hovered: workspace !== null
             name: workspace ? root.workspaceName(workspace, index) : ""
-            detail: workspace ? root.workspaceDetail(workspace, Compositor.windowCount(workspace.id)) : ""
+            detail: workspace ? root.workspaceDetail(Compositor.windowCount(workspace.id)) : ""
         }
     }
 }

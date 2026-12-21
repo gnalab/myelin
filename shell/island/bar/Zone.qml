@@ -5,7 +5,10 @@ import QtQuick
 // One zone of the bar: its parts in a row, in the order of the settings, as
 // tall as the bar. `budget`: the widest its parts may get before the bar
 // would pass barMaxWidth, read only by the zone holding the part that folds
-// (foldAt, its index there; -1 elsewhere).
+// (foldAt, its index there; -1 elsewhere). `room`: the widest the zone may
+// draw (the centre's: what the sides and the gaps between the zones leave);
+// each part gets what the others leave of it (BarPart.maxWidth), which a
+// part that gives way (the clock) elides to.
 Item {
     id: zone
 
@@ -17,6 +20,7 @@ Item {
     property real spacing: 0
     property real budget: 0
     property int foldAt: -1
+    property real room: Infinity
 
     // The wheel over a zone holding the workspace dots (BarView steps to the
     // previous or next workspace)
@@ -87,7 +91,15 @@ Item {
             onItemRemoved: (index, item) => zone.slotList = zone.slotList.filter(s => s !== item)
 
             Slot {
+                id: slot
+
                 owner: zone
+
+                Binding {
+                    target: slot.part
+                    property: "maxWidth"
+                    value: zone.room - (zone.implicitWidth - slot.implicitWidth)
+                }
             }
         }
     }

@@ -84,7 +84,8 @@ ModuleSpec {
             present: d => ({
                     icon: d.headphones ? "headphones" : "volume2",
                     text: d.name ?? "",
-                    value: "now playing here"
+                    value: "now playing here",
+                    valueFit: "label"
                 })
         }
     ]

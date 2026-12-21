@@ -68,15 +68,12 @@ PanelWindow {
 
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons
-        // With the island's menu open, the press only closes the menu; with
-        // a tray item's toolkit menu open, nothing: the island stays under it
+        // With the island's menu open, the press only closes the menu
         onPressed: {
             if (IslandState.menuShown) {
                 IslandState.closeMenu();
                 return;
             }
-            if (IslandState.menuOpen)
-                return;
             root.closing();
             IslandState.close();
         }

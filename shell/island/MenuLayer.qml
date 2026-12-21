@@ -14,8 +14,9 @@ import qs.theme
 // the open menus are, for the island's input (Island's mask, the click
 // catcher's hole).
 //
-// Placement: the menu's start on its anchor's start, under it, Theme.gapSmall
-// apart; with no room left under it in the island's surface
+// Placement: the menu's start on its anchor's start (with the spec's
+// `align: "end"` its end on the anchor's end: a menu button at a row's end),
+// under it, Theme.gapSmall apart; with no room left under it in the island's surface
 // (Theme.surfaceHeight) it opens above the anchor. Never past the surface's
 // sides; as tall as its rows up to Theme.panelMaxHeight, then it scrolls; at
 // most Theme.panelWidth wide. A submenu opens beside its row, on the left
@@ -44,11 +45,12 @@ Item {
     readonly property rect box: menu.shown ? Qt.rect(menu.x + menu.span.x, menu.y + menu.span.y, menu.span.width, menu.span.height) : Qt.rect(0, 0, 0, 0)
 
     // Opens the menu `spec` describes (IslandState.openMenu): { anchorItem,
-    // entries, current, onPick, source }
+    // entries, current, onPick, source, align }
     function open(spec: var): void {
         const a = spec.anchorItem;
         const p = a.mapToItem(root, 0, 0);
         anchorRect = Qt.rect(p.x, p.y, a.width, a.height);
+        own.alignEnd = spec.align === "end";
         const source = spec.source ?? null;
         menu.childrenOf = typeof source?.childrenOf === "function" ? source.childrenOf : own.childrenOf;
         menu.trigger = typeof source?.trigger === "function" ? source.trigger : own.trigger;
@@ -84,6 +86,8 @@ Item {
         property var childrenOf: null
         property var trigger: null
         property var onPick: null
+        // The menu's end on the anchor's end (spec.align "end")
+        property bool alignEnd: false
         // The item that had the keyboard before the menu opened
         property Item back: null
     }
@@ -124,7 +128,7 @@ Item {
     Menu {
         id: islandMenu
 
-        x: Math.max(root.surfaceLeft, Math.min(root.anchorRect.x, root.surfaceRight - width))
+        x: Math.max(root.surfaceLeft, Math.min(own.alignEnd ? root.anchorRect.x + root.anchorRect.width - width : root.anchorRect.x, root.surfaceRight - width))
         y: root.turnedUp ? Math.max(0, root.anchorRect.y - Theme.gapSmall - height) : root.anchorRect.y + root.anchorRect.height + Theme.gapSmall
         width: implicitWidth
         height: implicitHeight

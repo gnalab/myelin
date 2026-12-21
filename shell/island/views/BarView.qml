@@ -26,7 +26,10 @@ import qs.widgets
 // centre and right zones gets the room its zone has left (Zone.foldRoom) and
 // draws only what fits there, the rest behind a +n chip; how many it draws
 // goes to IslandState.barFoldCount. Only that part folds: other parts too
-// wide for the limit still widen the bar.
+// wide for the limit still widen the bar. The tray folds first (its room is
+// counted from the centre's whole width); then the centre zone draws only
+// what the sides leave it (centreRoom: the clock elides), so the gap between
+// the zones (barGroupGap) never goes.
 //
 // Input: a workspace dot focuses its workspace, the wheel anywhere over the
 // zone holding the dots steps to the previous or next one; the keyboard
@@ -76,8 +79,16 @@ IslandView {
         interval: Theme.workspaceScrollGap
     }
 
-    // The centre zone stays centred, so the wider side sets the width on both sides
-    implicitWidth: Math.max(Theme.barMinWidth, Math.max(Theme.clockWidth, centerZone.implicitWidth) + 2 * (Math.max(leftZone.implicitWidth, rightZone.implicitWidth) + Theme.barPadding))
+    // The wider side zone: both sides are as wide, so the centre stays
+    // centred
+    readonly property real sideWidth: Math.max(leftZone.implicitWidth, rightZone.implicitWidth)
+    // The most the centre zone may draw: the bar's limit less both sides,
+    // their padding and the gap on each side of the centre
+    readonly property real centreRoom: Theme.barMaxWidth - 2 * (sideWidth + Theme.barPadding + Theme.barGroupGap)
+    // The centre as drawn
+    readonly property real centreWidth: Math.min(centerZone.implicitWidth, Math.max(0, centreRoom))
+
+    implicitWidth: Math.max(Theme.barMinWidth, Math.max(Theme.clockWidth, centreWidth + 2 * Theme.barGroupGap) + 2 * (sideWidth + Theme.barPadding))
     implicitHeight: Theme.barHeight
     radius: Theme.barRadius
 
@@ -92,7 +103,7 @@ IslandView {
         anchors.fill: parent
         leftEnd: leftZone.x + leftZone.width
         rightStart: rightZone.x
-        centreHalf: (root.captioned ? Caption.contentWidth : centerZone.width) / 2
+        centreHalf: (root.captioned ? Caption.contentWidth : root.centreWidth) / 2
         // Off (bar.synth false, the bar closed, island.motion not "full",
         // the media module off: it draws what plays): nothing drawn, and
         // cava doesn't run
@@ -110,8 +121,8 @@ IslandView {
         names: Settings.values.bar.center
         parts: root.parts
         foldAt: root.foldZone === "center" ? root.foldIndex : -1
-        // The bar is as wide as the centre plus both sides at the wider one
-        budget: root.foldZone === "center" ? Theme.barMaxWidth - 2 * (Math.max(leftZone.implicitWidth, rightZone.implicitWidth) + Theme.barPadding) : 0
+        budget: root.foldZone === "center" ? root.centreRoom : 0
+        room: root.centreRoom
         opacity: root.captioned ? 0 : 1
         onScrolled: event => root.scrolled(event)
 
@@ -150,14 +161,14 @@ IslandView {
     }
 
     // A side zone's room: both sides are as wide as the wider one, around
-    // the centre (at least clockWidth)
-    readonly property real sideBudget: (Theme.barMaxWidth - Math.max(Theme.clockWidth, centerZone.implicitWidth)) / 2 - Theme.barPadding
+    // the centre's whole width and its gaps (at least clockWidth)
+    readonly property real sideBudget: (Theme.barMaxWidth - Math.max(Theme.clockWidth, centerZone.implicitWidth + 2 * Theme.barGroupGap)) / 2 - Theme.barPadding
 
     // Centred in the room between the side zones
     BarCaption {
         anchors.centerIn: parent
         height: parent.height
-        room: Math.max(0, root.width - 2 * (Math.max(leftZone.implicitWidth, rightZone.implicitWidth) + Theme.barPadding + Theme.barGroupGap))
+        room: Math.max(0, root.width - 2 * (root.sideWidth + Theme.barPadding + Theme.barGroupGap))
         shown: root.captioned
     }
 

@@ -6,6 +6,10 @@ import qs.theme
 // The content of a wide peek kind from the registry (PeekSpec.content). The
 // frame (PeekView) draws the lead and the two lines from these properties;
 // the content's children fill its right slot (only as wide as they are).
+// With `slotWraps` the slot takes a line of its own under the two lines, at
+// the text column, when beside them it would leave the first line fewer
+// than three words (design: Label fit "action"); the frame sets `below`
+// then, and the peek grows by that line.
 // Arming is the frame's: controls that take clicks wait until the peek has
 // been fully in for `armDelay` with the same `armKey`, so a click meant for
 // what was there before never lands on them.
@@ -36,6 +40,10 @@ RowLayout {
     // Its right slot has something to show now; false leaves the slot out
     // (an empty one would still take a spacing in the frame's row)
     property bool slotShown: true
+    // Its slot may go under the two lines (see above); the frame sets
+    // `below` while it is there
+    property bool slotWraps: false
+    property bool below: false
     // Its controls answer with a click: they, and a click on the peek, wait
     // until the frame has armed them
     property bool takesClicks: false

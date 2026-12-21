@@ -8,23 +8,38 @@ import qs.services
 
 // Gallery fixture for modules/tray/Tray.qml: the world's tray, plain objects
 // { id, title, icon, status ("passive", "active" or "attention"),
-// tooltipTitle, tooltipDescription, hasMenu, onlyMenu } (TrayItem takes var
-// in the gallery copy; a menu itself is never there). activate(),
-// secondaryActivate() and scroll() only add to `calls`, for tests.
+// tooltipTitle, tooltipDescription, hasMenu, onlyMenu, menu } (TrayItem
+// takes var in the gallery copy). `menu`: the item's menu as plain entries
+// (the gallery's TrayMenuOpener reads them): from the world's list of
+// { text, icon, enabled, separator, check ("checkbox" or "radio"), checked,
+// children }; hasMenu is true with one unless the world says otherwise.
+// activate(), secondaryActivate(), scroll() and an entry's triggered() only
+// add to `calls`, for tests.
 Singleton {
     id: root
 
-    // What the items were asked to do, in order: { id, call, args }
+    // What was asked, oldest first: { fn, args }, args starting with the
+    // item's id (a menu entry's: "triggered", [id, its text])
     property var calls: []
 
-    function record(id: string, call: string, args: var): void {
-        calls = calls.concat([
-            {
-                id: id,
-                call: call,
-                args: args
-            }
-        ]);
+    function called(fn: string, args: var): void {
+        calls = Fixture.called(calls, fn, args);
+    }
+
+    // A world menu's entries as a tray menu's (QsMenuEntry's fields), for
+    // the item `id`
+    function entriesOf(id: string, list: var): var {
+        return (list ?? []).map(e => ({
+                    text: e.text ?? "",
+                    icon: e.icon ? "file://" + e.icon : "",
+                    enabled: e.enabled ?? true,
+                    isSeparator: e.separator ?? false,
+                    buttonType: e.check === "checkbox" ? 1 : e.check === "radio" ? 2 : 0,
+                    checkState: e.checked ? Qt.Checked : Qt.Unchecked,
+                    hasChildren: (e.children ?? []).length > 0,
+                    children: root.entriesOf(id, e.children),
+                    triggered: () => root.called("triggered", [id, e.text ?? ""])
+                }));
     }
 
     readonly property var items: (Fixture.world.tray ?? []).map(t => ({
@@ -35,11 +50,11 @@ Singleton {
                 tooltipDescription: t.tooltipDescription ?? "",
                 icon: "file://" + t.icon,
                 onlyMenu: t.onlyMenu ?? false,
-                hasMenu: t.hasMenu ?? false,
-                menu: null,
-                activate: () => root.record(t.id, "activate", []),
-                secondaryActivate: () => root.record(t.id, "secondaryActivate", []),
-                scroll: (delta, horizontal) => root.record(t.id, "scroll", [delta, horizontal])
+                hasMenu: t.hasMenu ?? t.menu !== undefined,
+                menu: t.menu === undefined ? null : root.entriesOf(t.id, t.menu),
+                activate: () => root.called("activate", [t.id]),
+                secondaryActivate: () => root.called("secondaryActivate", [t.id]),
+                scroll: (delta, horizontal) => root.called("scroll", [t.id, delta, horizontal])
             }))
 
     // Same filter as the real one (tray.hide)

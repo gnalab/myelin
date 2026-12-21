@@ -15,7 +15,10 @@ import "History.js" as History
 // its picture, else its app's icon, else a glyph for its kind; "App ·
 // Summary" (in red when critical) and one line of the body. The right slot:
 // progress and `+n` for the notifications waiting, or under the pointer the
-// first two actions as buttons (the default one primary). A click runs the
+// first two actions as buttons: the default one primary (else the first),
+// nearest the edge, so last beside the lines and first on a line of their
+// own (`below`: actions too long to leave the first line three words go
+// under the lines, PeekContent.slotWraps). A click runs the
 // default (else the first) action with notifications.peekClick "action", else opens the
 // state its notifications.clickOpens rule names (else the notifications
 // view, with this entry selected: Notifications.focusId); a right-click
@@ -27,8 +30,12 @@ PeekContent {
     // The notification on the peek; follows the app's updates while it
     // shows, null once it is gone
     readonly property NotificationEntry entry: info.entry ?? null
-    // The actions under the pointer: the first two
-    readonly property var actions: hovered && entry ? Array.from(entry.actions).slice(0, 2) : []
+    // The actions under the pointer: the first two, the primary one first
+    readonly property var actions: {
+        const two = hovered && entry ? Array.from(entry.actions).slice(0, 2) : [];
+        const lead = two.find(a => a.identifier === "default") ?? two[0];
+        return lead === undefined ? [] : [lead].concat(two.filter(a => a !== lead));
+    }
     readonly property bool progressShown: actions.length === 0 && (entry?.progress ?? -1) >= 0
     readonly property bool countShown: actions.length === 0 && Notifications.queue.length > 0
 
@@ -40,6 +47,10 @@ PeekContent {
     leadIcon: entry?.appIcon ?? ""
     leadApp: entry?.appName ?? ""
     slotShown: progressShown || countShown || actions.length > 0
+    slotWraps: true
+    // Beside the lines the primary goes last: the row is laid out right to
+    // left (the buttons' own text unchanged)
+    LayoutMirroring.enabled: actions.length > 0 && !below
 
     function clicked(): bool {
         if (Settings.values.notifications.peekClick === "action" && Notifications.invoke(entry, "")) {
@@ -82,8 +93,9 @@ PeekContent {
 
         Button {
             required property var modelData
+            required property int index
 
-            kind: History.actionKind(modelData)
+            kind: index === 0 ? "primary" : "secondary"
             text: History.actionLabel(modelData)
             onClicked: root.act(modelData.identifier)
         }

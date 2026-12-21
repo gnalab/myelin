@@ -1,0 +1,509 @@
+    // tests/view-bar: the bar, the dock, the peeks and the tray (cut into
+    // the gallery shell by test.sh; `root`, `body`, `screen` and `pointer`
+    // are the gallery's). Tray is the gallery's fake: its `calls` list what
+    // the items and their menu entries were asked.
+    Runner {
+        id: t
+
+        property bool shown: false
+
+        prefix: "bar: "
+
+        // A scenario of the gallery's file by name, `more` merged over it,
+        // on screen; waitFor its end (the gallery's settle included)
+        function scene(name: var, more: var): var {
+            const s = Object.assign({}, root.scenarios.find(x => x.name === name) ?? {
+                name: name
+            }, more ?? {});
+            shown = false;
+            root.show(s, () => t.shown = true);
+            return waitFor(() => t.shown, 20000, `the scene ${name}`);
+        }
+
+        function bar(): var {
+            return body.item.header;
+        }
+
+        function menu(): var {
+            return body.item.menuLayer.menu;
+        }
+
+        function zones(): var {
+            return findAll(bar(), it => it.foldRoom !== undefined && it.slotList !== undefined);
+        }
+
+        // An item's left and right edge in the bar
+        function span(it: var): var {
+            const p = it.mapToItem(bar(), 0, 0);
+            return [p.x, p.x + it.width];
+        }
+
+        // The drawn left and right ends of a zone's shown parts, in the bar
+        // (the clock's: its text, which elides inside the part)
+        function drawn(zone: var): var {
+            const clock = clockLabel();
+            const parts = zone.slotList.filter(s => s.shown).map(s => find(s, it => it === clock) !== null ? span(clock) : span(s));
+            return [Math.min(...parts.map(p => p[0])), Math.max(...parts.map(p => p[1]))];
+        }
+
+        function clockLabel(): var {
+            return find(bar(), it => it instanceof Text && it.text === Clock.bar && it.visible);
+        }
+
+        // The left, centre and right zones by where they sit
+        function sides(): var {
+            const z = zones().slice().sort((a, b) => span(a)[0] - span(b)[0]);
+            const centre = z.find(x => x.names.includes("clock"));
+            return {
+                left: z.filter(x => x !== centre)[0],
+                centre: centre,
+                right: z.filter(x => x !== centre)[1]
+            };
+        }
+
+        // The gap kept on both sides of the drawn centre zone
+        function gapsOk(what: string): void {
+            const s = sides();
+            const c = drawn(s.centre);
+            const l = drawn(s.left), r = drawn(s.right);
+            ok(`${what}: barGroupGap before the centre`, c[0] - l[1] >= Theme.barGroupGap - 0.5, [c[0] - l[1], Theme.barGroupGap]);
+            ok(`${what}: barGroupGap after the centre`, r[0] - c[1] >= Theme.barGroupGap - 0.5, [r[0] - c[1], Theme.barGroupGap]);
+            ok(`${what}: the bar within its limit`, bar().width <= Theme.barMaxWidth + 0.5, [bar().width, Theme.barMaxWidth]);
+        }
+
+        function dockItem(mode: string): var {
+            return find(body.item, it => it.mode === mode && it.discShown !== undefined);
+        }
+
+        function trayView(): var {
+            return body.item.panels.tray;
+        }
+
+        function trayCalls(fn: string): var {
+            return Tray.calls.filter(c => c.fn === fn).map(c => c.args);
+        }
+
+        // A notification peek's view and its buttons, left to right
+        function peek(): var {
+            return body.item.header;
+        }
+
+        function buttons(): var {
+            return pieces(peek(), "Button").filter(b => b.visible).sort((a, b) => a.mapToItem(null, 0, 0).x - b.mapToItem(null, 0, 0).x);
+        }
+
+        // The udiskie menu of every kind of entry (TrayMenu maps them)
+        readonly property var kinds: [
+            {
+                text: "<u>M</u>ount all"
+            },
+            {
+                separator: true
+            },
+            {
+                text: "Eject",
+                enabled: false
+            },
+            {
+                text: "Notify",
+                check: "checkbox",
+                checked: true
+            },
+            {
+                text: "Quiet",
+                check: "radio"
+            },
+            {
+                text: "Plain checked",
+                checked: true
+            },
+            {
+                text: "Devices",
+                children: [
+                    {
+                        text: "Backup (sdb1)"
+                    },
+                    {
+                        text: "Photos (sdc1)"
+                    }
+                ]
+            }
+        ]
+
+        steps: [
+            // The zones keep their gap at the bar's limit: the tray folds
+            // first (bar/everything-max: the clock fits once it has)
+            () => scene("bar/everything-max"),
+            () => {
+                gapsOk("everything-max");
+                ok("everything-max: the clock whole", clockLabel()?.truncated === false, clockLabel()?.truncated);
+            },
+            // A little narrower: the tray gives up an icon, the clock stays
+            // whole (the tray's room counts the centre's whole width)
+            () => scene("bar/everything-max", {
+                    world: Object.assign({}, root.scenarios.find(x => x.name === "bar/everything-max").world, {
+                        screen: {
+                            width: 1300,
+                            height: 768
+                        }
+                    })
+                }),
+            () => {
+                gapsOk("1300");
+                ok("1300: the tray folds before the clock elides", clockLabel()?.truncated === false, [clockLabel()?.width, clockLabel()?.implicitWidth, IslandState.barFoldCount]);
+                // The side zones' room leaves the centre its whole width and
+                // both gaps
+                const centre = sides().centre;
+                const need = 2 * (bar().sideBudget + Theme.barPadding) + centre.implicitWidth + 2 * Theme.barGroupGap;
+                ok("1300: the tray's room leaves the centre whole", need <= Theme.barMaxWidth + 0.5, [need, Theme.barMaxWidth]);
+            },
+            // The tray in the centre zone folds to what the sides leave it
+            () => scene("bar/everything-max", {
+                    settings: Fixture.merge(root.scenarios.find(x => x.name === "bar/everything-max").settings ?? {}, {
+                        bar: {
+                            center: ["clock", "tray"],
+                            right: ["layout", "battery"]
+                        }
+                    })
+                }),
+            () => {
+                gapsOk("tray in the centre");
+                ok("tray in the centre: it folds before the clock elides", clockLabel()?.truncated === false, [clockLabel()?.width, clockLabel()?.implicitWidth, IslandState.barFoldCount]);
+                ok("tray in the centre: it folds", IslandState.barFoldCount < Tray.items.length, [IslandState.barFoldCount]);
+            },
+            // Narrower: the tray folded as far as it goes, the clock elides
+            // and the gap stays
+            () => scene("bar/everything-max", {
+                    world: Object.assign({}, root.scenarios.find(x => x.name === "bar/everything-max").world, {
+                        screen: {
+                            width: 853,
+                            height: 480
+                        }
+                    })
+                }),
+            () => {
+                gapsOk("narrow");
+                ok("narrow: the clock elides", clockLabel()?.truncated === true, clockLabel()?.truncated);
+                check("narrow: the tray folded first", IslandState.barFoldCount, 0);
+            },
+            // A caption's value is whole; its name gives way
+            () => scene("bar/caption-workspace-named"),
+            () => {
+                const cap = find(bar(), it => it.iconRoom !== undefined && it.room !== undefined);
+                const labels = findAll(cap, it => it instanceof Text && it.visible);
+                const value = labels.find(l => l.text.startsWith(" · "));
+                const name = labels.find(l => l !== value);
+                ok("caption: a value", value !== undefined, labels.map(l => l.text));
+                check("caption: the value's width is its own", value?.width, Math.ceil(value?.implicitWidth ?? -1));
+                check("caption: the value, the windows", value?.text, " · 3 windows");
+                ok("caption: the name gives way", name?.truncated === true, [name?.text, name?.width, name?.implicitWidth]);
+                check("caption: the name holds the workspace's own name", name?.text, "Workspace 2 · research-and-reading-notes");
+            },
+            // The dock's pressed shade, while held
+            () => scene("bar/dock-hover"),
+            () => {
+                const it = dockItem("sound");
+                const shade = () => find(it, c => c instanceof Rectangle && String(c.color) === String(Theme.pressShade));
+                ok("pressed: a shade", shade() !== null);
+                check("pressed: not while only hovered", shade()?.visible, false);
+                pointer.mousePress(it, it.width / 2, it.height / 2);
+                check("pressed: shown while held", [it.pressed, shade()?.visible], [true, true]);
+                check("pressed: over the disc, as large", [shade()?.width, shade()?.radius], [it.width, it.width / 2]);
+                pointer.mouseRelease(it, -40, -40);
+                check("pressed: gone once let go", shade()?.visible, false);
+            },
+            // Do not disturb: the moon in the bell's place, the count kept
+            () => scene("bar/dock-dnd"),
+            () => {
+                const it = dockItem("notifications");
+                check("dnd: the moon", it?.path, Icons.moon);
+                ok("dnd: the count kept", it?.count > 0 && it?.count === Notifications.unread, [it?.count, Notifications.unread]);
+            },
+            () => scene("bar/dock-badge-many"),
+            () => {
+                const it = dockItem("notifications");
+                ok("dnd off: the bell", it?.path !== Icons.moon, it?.path);
+            },
+            // A notification's long actions: a line of their own at the
+            // text column, the primary first; the peek grows by that line
+            () => scene("peek/notification-hover-long-actions"),
+            () => {
+                const p = peek();
+                const b = buttons();
+                check("long actions: below the lines", p.slotBelow, true);
+                check("long actions: the buttons", b.map(x => [x.text, x.kind]), [["Mark as read", "primary"], ["Remind me in an hour", "secondary"]]);
+                const title = find(p, it => it instanceof Text && it.text.startsWith("Thunderbird"));
+                const tx = title.mapToItem(null, 0, 0);
+                const bx = b[0].mapToItem(null, 0, 0);
+                ok("long actions: at the text column", Math.abs(bx.x - tx.x) <= 0.5, [bx.x, tx.x]);
+                ok("long actions: under the lines", bx.y >= tx.y + title.height, [bx.y, tx.y + title.height]);
+                ok("long actions: the title whole again", title.truncated === false, title.text);
+                check("long actions: the peek one line taller", p.implicitHeight, Theme.notificationPeekHeight + b[0].height + Theme.gap);
+            },
+            // Short ones beside the lines, the primary last, at the edge
+            () => scene("peek/notification-hover"),
+            () => {
+                const p = peek();
+                const b = buttons();
+                check("short actions: beside the lines", p.slotBelow, false);
+                check("short actions: the primary last", b.map(x => [x.text, x.kind]), [["Reply", "secondary"], ["Open", "primary"]]);
+                check("short actions: the peek keeps its height", p.implicitHeight, Theme.notificationPeekHeight);
+            },
+            // The default action is the primary wherever the app lists it
+            () => scene("peek/notification-hover", {
+                    world: {
+                        notifications: {
+                            history: [
+                                {
+                                    app: "Signal",
+                                    desktop: "signal-desktop",
+                                    summary: "Alex",
+                                    body: "Are we still on for lunch at 12?",
+                                    age: 2,
+                                    actions: [
+                                        {
+                                            id: "reply",
+                                            text: "Reply"
+                                        },
+                                        {
+                                            id: "default",
+                                            text: "Open"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                }),
+            () => {
+                check("default listed last: still the primary, last", buttons().map(x => [x.text, x.kind]), [["Reply", "secondary"], ["Open", "primary"]]);
+            },
+            // Status peeks: the label drops first
+            () => scene("peek/layout-long"),
+            () => {
+                const lr = piece(peek(), "LevelRow");
+                check("layout-long: the label drops", [lr.labelDrops, lr.textFit], [true, "label"]);
+                const shownText = findAll(lr, it => it instanceof Text && it.visible).map(x => x.text);
+                ok("layout-long: \"Keyboard layout\" gone, the name stays", !shownText.includes("Keyboard layout") && shownText.includes("English (US, intl., with dead keys)"), shownText);
+            },
+            () => scene("peek/output-long"),
+            () => {
+                const lr = piece(peek(), "LevelRow");
+                check("output-long: the label drops", [lr.labelDrops, lr.valueFit], [true, "label"]);
+                const shownText = findAll(lr, it => it instanceof Text && it.visible).map(x => x.text);
+                ok("output-long: \"now playing here\" gone", !shownText.includes("now playing here"), shownText);
+            },
+            // A level peek's row shows the level, it takes no typing
+            () => scene("peek/volume"),
+            () => {
+                const lr = piece(peek(), "LevelRow");
+                check("volume: a level row without typing", [lr !== null, lr?.typing], [true, false]);
+            },
+            () => scene("peek/output"),
+            () => {
+                const lr = piece(peek(), "LevelRow");
+                check("output: both fit, nothing drops", lr.labelDrops, false);
+            },
+            // Over a fullscreen window a normal notification waits, a
+            // critical one peeks (peek.fullscreen "quiet")
+            () => scene("peek/over-fullscreen-critical", {
+                    steps: [],
+                    world: Object.assign({}, root.scenarios.find(x => x.name === "peek/over-fullscreen-critical").world, {
+                        notifications: {
+                            history: root.scenarios.find(x => x.name === "peek/over-fullscreen-critical").world.notifications.history,
+                            waiting: [0]
+                        }
+                    })
+                }),
+            () => {
+                const src = sourceMaker.createObject(t);
+                check("fullscreen: the window is there", IslandState.fullscreenWindow, true);
+                check("fullscreen: a critical one peeks", src.best()?.summary, "Battery low");
+                src.destroy();
+            },
+            () => scene("peek/over-fullscreen-critical", {
+                    steps: [],
+                    world: {
+                        compositor: {
+                            fullscreen: true
+                        },
+                        notifications: {
+                            history: [
+                                {
+                                    app: "Signal",
+                                    summary: "Alex",
+                                    body: "Lunch?",
+                                    age: 0
+                                }
+                            ],
+                            waiting: [0]
+                        }
+                    }
+                }),
+            () => {
+                const src = sourceMaker.createObject(t);
+                check("held: a normal one waits over the fullscreen window", src.best(), null);
+                src.destroy();
+            },
+            () => scene("peek/over-fullscreen-critical", {
+                    steps: [],
+                    world: {
+                        notifications: {
+                            history: [
+                                {
+                                    app: "Signal",
+                                    summary: "Alex",
+                                    body: "Lunch?",
+                                    age: 0
+                                }
+                            ],
+                            waiting: [0]
+                        }
+                    }
+                }),
+            () => {
+                const src = sourceMaker.createObject(t);
+                check("held: without the window it peeks", src.best()?.summary, "Alex");
+                src.destroy();
+            },
+            // The tray's menu: the app's entries as the island's Menu rows
+            () => scene("tray/menu", {
+                    world: {
+                        tray: [
+                            {
+                                id: "udiskie",
+                                title: "udiskie",
+                                icon: "@/images/tray-08.png",
+                                menu: t.kinds
+                            }
+                        ]
+                    },
+                    settings: {
+                        bar: {
+                            right: ["battery"]
+                        }
+                    }
+                }),
+            () => waitFor(() => menu().shown && menu().height > 0, 3000, "the tray menu"),
+            () => {
+                const m = menu();
+                const row = find(trayView(), it => it.title === "udiskie" && it.modelData !== undefined);
+                check("menu: anchored at the row", IslandState.menuSpec?.anchorItem === row, true);
+                const mr = m.mapToItem(null, 0, 0), rr = row.mapToItem(null, 0, 0);
+                ok("menu: its end on the row's end", Math.abs(mr.x + m.width - (rr.x + row.width)) <= 1, [mr.x + m.width, rr.x + row.width]);
+                ok("menu: under the row", mr.y >= rr.y + row.height, [mr.y, rr.y + row.height]);
+                check("menu: the entries' texts, plain", m.items.map(e => e.text), ["Mount all", "", "Eject", "Notify", "Quiet", "Plain checked", "Devices"]);
+                check("menu: separators", m.items.map(e => e.isSeparator), [false, true, false, false, false, false, false]);
+                check("menu: disabled", m.items.map(e => e.enabled), [true, true, false, true, true, true, true]);
+                check("menu: checks only on checkable entries", m.items.map(e => e.checkState), [Qt.Unchecked, Qt.Unchecked, Qt.Unchecked, Qt.Checked, Qt.Unchecked, Qt.Unchecked, Qt.Unchecked]);
+                check("menu: submenus", m.items.map(e => e.hasChildren), [false, false, false, false, false, false, true]);
+                const rows = pieces(m, "MenuRow");
+                check("menu: a MenuRow each", rows.length, m.items.length);
+                check("menu: rows as separators", rows.map(r => r.separator), [false, true, false, false, false, false, false]);
+                check("menu: rows usable", rows.map(r => r.usable), [true, false, false, true, true, true, true]);
+                // The check and the chevron icons drawn in the rows
+                const drawnIcon = (r, path) => findAll(r, it => it.path === path && it.visible).length > 0;
+                check("menu: a check drawn on Notify only", rows.map(r => drawnIcon(r, Icons.check)), [false, false, false, true, false, false, false]);
+                check("menu: › on Devices", rows.map(r => drawnIcon(r, Icons.chevronRight)), [false, false, false, false, false, false, true]);
+                check("menu: nothing asked yet", trayCalls("triggered"), []);
+                ok("menu: the island's menu has the keyboard", m.activeFocus, m.activeFocus);
+                // The submenu beside
+                m.pick(6);
+                return waitFor(() => m.submenu !== null && m.submenu.shown, 3000, "the submenu");
+            },
+            () => {
+                const sub = menu().submenu;
+                check("submenu: its entries", sub.items.map(e => e.text), ["Backup (sdb1)", "Photos (sdc1)"]);
+                check("submenu: a pick from it waits", trayCalls("triggered"), []);
+                Tray.calls = [];
+                sub.pick(1);
+                return waitFor(() => !IslandState.menuShown, 3000, "the menu closed by the pick");
+            },
+            () => {
+                check("submenu: triggered once", trayCalls("triggered"), [["udiskie", "Photos (sdc1)"]]);
+                check("pick: the island closed first", IslandState.mode, "rest");
+                IslandState.open("tray", false);
+                return waitFor(() => trayView()?.visible === true, 3000, "the tray list again");
+            },
+            () => {
+                Tray.calls = [];
+                trayView().openMenu("udiskie");
+                return waitFor(() => menu().shown, 3000, "the menu again");
+            },
+            () => {
+                menu().pick(0);
+                return waitFor(() => !IslandState.menuShown, 3000, "closed by the pick");
+            },
+            () => {
+                check("pick: triggered once", trayCalls("triggered"), [["udiskie", "<u>M</u>ount all"]]);
+                IslandState.open("tray", false);
+                return waitFor(() => trayView()?.visible === true, 3000, "the tray list again");
+            },
+            // A disabled entry and a separator take no pick
+            () => {
+                Tray.calls = [];
+                trayView().openMenu("udiskie");
+                return waitFor(() => menu().shown, 3000, "the menu again");
+            },
+            () => {
+                const m = menu();
+                check("disabled: no pick", [m.pick(2), m.pick(1)], [false, false]);
+                check("disabled: nothing triggered", trayCalls("triggered"), []);
+                m.press(Qt.Key_Escape);
+                return waitFor(() => !IslandState.menuShown, 3000, "closed by Esc");
+            },
+            () => {
+                check("esc: nothing triggered", trayCalls("triggered"), []);
+                check("esc: the list stays", IslandState.mode, "tray");
+            },
+            // Q8: the bar opened by the pointer (not pinned): a tray icon's
+            // menu takes the keyboard while it shows (Focus brings it over
+            // from the output that had it), and gives it back on close
+            () => scene("bar/default", {
+                    world: {
+                        tray: [
+                            {
+                                id: "udiskie",
+                                title: "udiskie",
+                                icon: "@/images/tray-08.png",
+                                menu: t.kinds
+                            }
+                        ],
+                        compositor: {
+                            focusedOutput: "OTHER-1"
+                        }
+                    },
+                    steps: [["open", "bar"]]
+                }),
+            () => {
+                IslandState.open("bar", true);
+                check("bar: hover-opened", [IslandState.mode, IslandState.pinned], ["bar", false]);
+                check("bar: nothing to give back yet", Focus.focusReturn, "");
+                const icon = find(bar(), it => it.item?.id === "udiskie" && it.tint !== undefined);
+                ok("bar: the icon", icon !== null);
+                pointer.mouseClick(icon, icon.width / 2, icon.height / 2, Qt.RightButton);
+                return waitFor(() => menu().shown, 3000, "the icon's menu");
+            },
+            () => {
+                const icon = find(bar(), it => it.item?.id === "udiskie" && it.tint !== undefined);
+                const m = menu();
+                check("bar menu: at the icon, its start on the icon's", Math.round(m.mapToItem(null, 0, 0).x), Math.round(icon.mapToItem(null, 0, 0).x));
+                ok("bar menu: the keyboard", m.activeFocus, m.activeFocus);
+                check("bar menu: still not pinned", IslandState.pinned, false);
+                check("bar menu: the keyboard taken from the other output", Focus.focusReturn, "OTHER-1");
+                check("bar menu: holds the island", IslandState.menuOpen, true);
+                m.press(Qt.Key_Escape);
+                return waitFor(() => !IslandState.menuShown, 3000, "closed by Esc");
+            },
+            () => {
+                check("bar menu: closed, the island let go", IslandState.menuOpen, false);
+                check("bar menu: the keyboard given back", Focus.focusReturn, "");
+            }
+        ]
+    }
+
+    Component {
+        id: sourceMaker
+
+        NotificationSource {}
+    }

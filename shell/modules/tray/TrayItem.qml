@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Effects
-import Quickshell
 import Quickshell.Services.SystemTray
 import Quickshell.Widgets
 
@@ -9,8 +8,9 @@ import qs.services
 import qs.theme
 
 // Tray icon: left click activates, middle click secondary-activates,
-// right click opens the item's menu, the wheel goes to the item (SNI
-// Scroll). The island stays open while the menu is. Hovered, it names the
+// right click opens the item's menu (TrayMenu: the island's Menu under the
+// icon, its start on the icon's), the wheel goes to the item (SNI Scroll).
+// The island stays open while the menu is. Hovered, it names the
 // app and its tooltip's first line in the caption slot. With tray.tint
 // "accent" (default) or "mono" it is drawn in `tint`, the accent or inkDim
 // (desaturated, then coloured), in its own colours under the pointer and
@@ -76,7 +76,7 @@ Item {
                 root.item.activate();
             else if (mouse.button === Qt.MiddleButton)
                 root.item.secondaryActivate();
-            else if (root.item.hasMenu)
+            else
                 menu.open();
         }
     }
@@ -112,20 +112,9 @@ Item {
         detail: Tray.detailOf(root.item)
     }
 
-    // An item that goes away with its menu open doesn't hold the island
-    Component.onDestruction: if (menu.visible)
-        IslandState.menuOpen = false
-
-    // qmllint disable incompatible-type
-    QsMenuAnchor {
+    TrayMenu {
         id: menu
 
-        menu: root.item.menu
-        anchor.item: root
-        anchor.edges: Edges.Bottom
-        anchor.gravity: Edges.Bottom
-
-        onVisibleChanged: IslandState.menuOpen = visible
+        item: root.item
     }
-    // qmllint enable incompatible-type
 }

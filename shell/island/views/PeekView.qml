@@ -17,7 +17,9 @@ import qs.widgets
 // place. Muted: a grey fill and "Muted". A status peek has the same shape
 // with text in place of the slider and a value after it ("WH-1000XM4 · now
 // playing here"). Its PeekSpec's `present` gives the icon, the level or the
-// text and the value from the event's data.
+// text and the value from the event's data, and which of text and value is
+// a fixed label: it drops first when the two don't fit ("Keyboard layout",
+// "now playing here"), then the name elides.
 //
 // A wide peek (a wide kind of the registry), one shape, one slot: a lead
 // (NotificationIcon: a picture, else an app's icon, else a glyph for its
@@ -26,6 +28,10 @@ import qs.widgets
 // notifications module's NotificationPeek) gives the lead and the two lines
 // and fills the right slot; controls there that take clicks are armed here
 // (they wait until the peek has been fully in for the content's armDelay).
+// A slot that would leave the first line fewer than three words beside it
+// (a content with slotWraps: a notification's long actions) takes a line of
+// its own under the two lines, at the text column, and the peek grows by
+// that line (slotBelow).
 //
 // The pointer: on it the peek waits (Island holds it) and never grows or
 // takes the focus. A click goes to the content (a notification's action);
@@ -75,6 +81,9 @@ IslandView {
     readonly property var look: isLevel || isStatus ? PeekKinds.look(kind, info) : ({})
     // Left and right of the row
     readonly property int padding: wide ? Theme.notificationPeekPadding : Theme.peekPadding
+    // The right slot goes under the two lines: beside them it would leave
+    // the first line less than its first three words (see above)
+    readonly property bool slotBelow: wide && (content?.slotWraps ?? false) && content.present && content.slotShown && implicitWidth - 2 * padding - Theme.peekIconSize - 2 * wideRow.columnSpacing - Math.ceil(contentLoader.implicitWidth) < Math.ceil(threeWords.advanceWidth)
 
     // A wide kind's content (PeekSpec.content), null for the others
     readonly property PeekContent content: contentLoader.item as PeekContent
@@ -117,6 +126,11 @@ IslandView {
         return content ? content.line : "";
     }
 
+    // The first `n` words of `text`
+    function firstWords(text: string, n: int): string {
+        return text.trim().split(/\s+/).slice(0, n).join(" ");
+    }
+
     // A click before the content's controls are armed was meant for what was
     // there before: it does nothing
     function clicked(): void {
@@ -156,7 +170,7 @@ IslandView {
     }
 
     implicitWidth: wide ? Theme.notificationPeekWidth : Theme.peekWidth
-    implicitHeight: wide ? Theme.notificationPeekHeight : Theme.peekHeight
+    implicitHeight: wide ? Theme.notificationPeekHeight + (slotBelow ? contentLoader.implicitHeight + wideRow.rowSpacing : 0) : Theme.peekHeight
     radius: wide ? Theme.notificationPeekRadius : Theme.peekRadius
 
     HoverHandler {
@@ -198,6 +212,8 @@ IslandView {
         value: root.isLevel ? root.look.value ?? 0 : 0
         muted: root.look.muted === true
         text: root.isStatus ? root.look.text ?? "" : ""
+        textFit: root.look.textFit ?? "name"
+        valueFit: root.look.valueFit ?? "name"
         // Only once it shows: a new peek's level is there at once
         animated: root.active && root.opacity === 1
     }
@@ -209,15 +225,35 @@ IslandView {
         when: root.isStatus
     }
 
-    // A wide kind: lead, two lines, right slot
-    RowLayout {
-        anchors.fill: parent
+    // The first line's first three words, the least it keeps beside the
+    // slot
+    TextMetrics {
+        id: threeWords
+
+        font.family: Theme.font
+        font.pixelSize: Theme.smallFontSize
+        font.weight: Font.DemiBold
+        text: root.firstWords(root.title(), 3)
+    }
+
+    // A wide kind: lead, two lines, right slot (or the slot on a line of its
+    // own under the lines)
+    GridLayout {
+        id: wideRow
+
+        anchors.left: parent.left
+        anchors.right: parent.right
         anchors.leftMargin: root.padding
         anchors.rightMargin: root.padding
+        anchors.verticalCenter: parent.verticalCenter
         visible: root.wide
-        spacing: Theme.rowPadding
+        columns: 3
+        columnSpacing: Theme.rowPadding
+        rowSpacing: Theme.gap
 
         NotificationIcon {
+            Layout.row: 0
+            Layout.column: 0
             // Not the bell for content gone while its peek fades out
             opacity: root.content?.present ?? false ? 1 : 0
             size: Theme.peekIconSize
@@ -228,6 +264,8 @@ IslandView {
         }
 
         ColumnLayout {
+            Layout.row: 0
+            Layout.column: 1
             Layout.fillWidth: true
             spacing: 1
 
@@ -258,6 +296,9 @@ IslandView {
         Loader {
             id: contentLoader
 
+            Layout.row: root.slotBelow ? 1 : 0
+            Layout.column: root.slotBelow ? 1 : 2
+            Layout.alignment: root.slotBelow ? Qt.AlignLeft | Qt.AlignVCenter : Qt.AlignVCenter
             source: root.spec?.content ?? ""
             visible: (root.content?.present ?? false) && root.content.slotShown
             enabled: !(root.content?.takesClicks ?? false) || root.armed
@@ -274,5 +315,10 @@ IslandView {
         target: root.content
         property: "hovered"
         value: hover.hovered
+    }
+    Binding {
+        target: root.content
+        property: "below"
+        value: root.slotBelow
     }
 }

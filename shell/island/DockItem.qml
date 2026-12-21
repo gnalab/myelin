@@ -7,7 +7,9 @@ import qs.widgets
 // hover disc, the glyph in the middle; a left click opens or closes its
 // state, other buttons do nothing. The disc shows at once on hover and fades
 // out; the open one has no disc (the frame's tab around it is the highlight)
-// and an accent glyph. Hovered, it names its state in the caption slot.
+// and an accent glyph. Held down, the press shade (Theme.pressShade) lies
+// over its disc, as on every button, for as long as it is held. Hovered, it
+// names its state in the caption slot.
 Item {
     id: root
 
@@ -32,6 +34,8 @@ Item {
 
     // The hover disc; never on the open one
     readonly property bool discShown: !open && hover.hovered
+    // Held down: the press shade over the disc
+    readonly property bool pressed: tap.pressed
 
     implicitWidth: Theme.dockItemSize
     implicitHeight: Theme.dockItemSize
@@ -56,6 +60,13 @@ Item {
         radius: width / 2
         color: Theme.hover
         opacity: 0
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        visible: root.pressed
+        radius: width / 2
+        color: Theme.pressShade
     }
 
     NumberAnimation {
@@ -133,6 +144,8 @@ Item {
     }
 
     TapHandler {
+        id: tap
+
         property int pressSerial: -1
 
         // Released after a close (Escape) that came while it was held: nothing

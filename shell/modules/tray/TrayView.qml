@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell
 import Quickshell.Widgets
 
 import qs.controls
@@ -11,15 +10,31 @@ import qs.theme
 
 // Tray: the tray items the bar has no room for (its +n chip opens this;
 // with no tray on the bar, all of them), one row each with the app's icon
-// and name. A click closes the island, then activates the item (an item
-// that is only a menu opens its menu instead); a middle click closes, then
-// secondary-activates; a right click or the row's menu button opens the
-// item's own menu (the island stays open under it, like under the bar's
-// tray menus). Items come as they are (var): Tray.qml answers what they are.
+// and name; a panel like every other (Theme.panelWidth), with no dock item
+// and so no tab. A click closes the island, then activates the item (an
+// item that is only a menu opens its menu instead); a middle click closes,
+// then secondary-activates; a right click or the row's menu button opens
+// the item's own menu (TrayMenu: the island's Menu under the row, its end
+// on the row's end, where the button is). Items come as they are (var):
+// Tray.qml answers what they are.
 PanelView {
     id: root
 
     readonly property var items: Tray.shown.slice(IslandState.barFoldCount)
+
+    // The menu of the listed item `id` (as its menu button opens it)
+    function openMenu(id: string): void {
+        const i = items.findIndex(t => t.id === id);
+        if (i < 0)
+            return;
+        list.reveal(i, false);
+        const row = list.itemAtIndex(i);
+        // A row's own function (itemAtIndex is typed Item)
+        // qmllint disable missing-property
+        if (row)
+            row.openMenu();
+        // qmllint enable missing-property
+    }
 
     EmptyState {
         visible: root.items.length === 0
@@ -49,8 +64,7 @@ PanelView {
                 modelData.secondaryActivate();
             }
             function openMenu(): void {
-                if (modelData.hasMenu)
-                    menu.open();
+                menu.open();
             }
 
             width: list.width
@@ -80,23 +94,13 @@ PanelView {
                 onClicked: row.openMenu()
             }
 
-            // A row that goes away with its menu open doesn't hold the island
-            Component.onDestruction: if (menu.visible)
-                IslandState.menuOpen = false
-
-            // qmllint disable incompatible-type
-            QsMenuAnchor {
+            TrayMenu {
                 id: menu
 
-                menu: row.modelData.menu
-                // Under the row's right end, where its menu button is
-                anchor.item: row
-                anchor.edges: Edges.Bottom | Edges.Right
-                anchor.gravity: Edges.Bottom | Edges.Left
-
-                onVisibleChanged: IslandState.menuOpen = visible
+                item: row.modelData
+                anchorItem: row
+                align: "end"
             }
-            // qmllint enable incompatible-type
         }
     }
 }

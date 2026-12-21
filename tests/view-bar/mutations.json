@@ -1,0 +1,261 @@
+{
+ "bar-centre-room-no-gap": [
+  [
+   "island/views/BarView.qml",
+   "readonly property real centreRoom: Theme.barMaxWidth - 2 * (sideWidth + Theme.barPadding + Theme.barGroupGap)",
+   "readonly property real centreRoom: Theme.barMaxWidth - 2 * (sideWidth + Theme.barPadding)"
+  ]
+ ],
+ "bar-centre-budget-whole": [
+  [
+   "island/views/BarView.qml",
+   "budget: root.foldZone === \"center\" ? root.centreRoom : 0",
+   "budget: root.foldZone === \"center\" ? Theme.barMaxWidth : 0"
+  ]
+ ],
+ "bar-tray-folds-after-clock": [
+  [
+   "island/views/BarView.qml",
+   "Math.max(Theme.clockWidth, centerZone.implicitWidth + 2 * Theme.barGroupGap)) / 2",
+   "Math.max(Theme.clockWidth, Math.min(Theme.clockWidth, centerZone.implicitWidth) + 2 * Theme.barGroupGap)) / 2"
+  ]
+ ],
+ "bar-zone-room-unbounded": [
+  [
+   "island/bar/Zone.qml",
+   "value: zone.room - (zone.implicitWidth - slot.implicitWidth)",
+   "value: Infinity"
+  ]
+ ],
+ "bar-clock-never-elides": [
+  [
+   "island/bar/ClockPart.qml",
+   "width: Math.max(0, Math.min(Math.ceil(implicitWidth), root.maxWidth))",
+   "width: Math.ceil(implicitWidth)"
+  ]
+ ],
+ "caption-value-gives-way": [
+  [
+   "island/bar/BarCaption.qml",
+   "width: visible ? Math.max(0, Math.min(Math.ceil(implicitWidth), caption.room - caption.iconRoom)) : 0",
+   "width: visible ? Math.max(0, Math.min(Math.ceil(implicitWidth), caption.room - caption.iconRoom - captionName.implicitWidth)) : 0"
+  ]
+ ],
+ "caption-name-keeps-room": [
+  [
+   "island/bar/BarCaption.qml",
+   "caption.room - caption.iconRoom - captionValue.width))",
+   "caption.room - caption.iconRoom))"
+  ]
+ ],
+ "dock-pressed-never": [
+  [
+   "island/DockItem.qml",
+   "        visible: root.pressed\n",
+   "        visible: false\n"
+  ]
+ ],
+ "dock-pressed-always": [
+  [
+   "island/DockItem.qml",
+   "        visible: root.pressed\n",
+   "        visible: true\n"
+  ]
+ ],
+ "dock-dnd-bell": [
+  [
+   "modules/notifications/NotificationsView.qml",
+   "path: Notifications.dnd ? Icons.moon : undefined,",
+   "path: undefined,"
+  ]
+ ],
+ "dock-dnd-drops-count": [
+  [
+   "modules/notifications/NotificationsView.qml",
+   "count: Settings.values.dock.badges ? Notifications.unread : 0,",
+   "count: Settings.values.dock.badges && !Notifications.dnd ? Notifications.unread : 0,"
+  ]
+ ],
+ "peek-actions-app-order": [
+  [
+   "modules/notifications/NotificationPeek.qml",
+   "return lead === undefined ? [] : [lead].concat(two.filter(a => a !== lead));",
+   "return two;"
+  ]
+ ],
+ "peek-actions-never-below": [
+  [
+   "island/views/PeekView.qml",
+   "< Math.ceil(threeWords.advanceWidth)",
+   "< 0"
+  ]
+ ],
+ "peek-actions-not-wrapping": [
+  [
+   "modules/notifications/NotificationPeek.qml",
+   "    slotWraps: true\n",
+   "    slotWraps: false\n"
+  ]
+ ],
+ "peek-actions-not-mirrored": [
+  [
+   "modules/notifications/NotificationPeek.qml",
+   "LayoutMirroring.enabled: actions.length > 0 && !below",
+   "LayoutMirroring.enabled: false"
+  ]
+ ],
+ "peek-actions-mirrored-below": [
+  [
+   "modules/notifications/NotificationPeek.qml",
+   "LayoutMirroring.enabled: actions.length > 0 && !below",
+   "LayoutMirroring.enabled: actions.length > 0"
+  ]
+ ],
+ "peek-below-same-row": [
+  [
+   "island/views/PeekView.qml",
+   "Layout.row: root.slotBelow ? 1 : 0",
+   "Layout.row: 0"
+  ]
+ ],
+ "peek-below-no-height": [
+  [
+   "island/views/PeekView.qml",
+   "Theme.notificationPeekHeight + (slotBelow ? contentLoader.implicitHeight + wideRow.rowSpacing : 0)",
+   "Theme.notificationPeekHeight"
+  ]
+ ],
+ "peek-primary-kind-last": [
+  [
+   "modules/notifications/NotificationPeek.qml",
+   "kind: index === 0 ? \"primary\" : \"secondary\"",
+   "kind: index === 1 ? \"primary\" : \"secondary\""
+  ]
+ ],
+ "peek-layout-keeps-label": [
+  [
+   "registry/PeekKinds.qml",
+   "textFit: \"label\",",
+   "textFit: \"name\","
+  ]
+ ],
+ "peek-output-keeps-label": [
+  [
+   "modules/sound/Module.qml",
+   "valueFit: \"label\"",
+   "valueFit: \"name\""
+  ]
+ ],
+ "peek-fit-not-passed": [
+  [
+   "island/views/PeekView.qml",
+   "textFit: root.look.textFit ?? \"name\"",
+   "textFit: \"name\""
+  ]
+ ],
+ "peek-level-typing": [
+  [
+   "island/views/PeekView.qml",
+   "        enabled: false\n        icon: root.iconPath()\n",
+   "        enabled: false\n        typing: true\n        icon: root.iconPath()\n"
+  ]
+ ],
+ "peek-fullscreen-ignored": [
+  [
+   "modules/notifications/NotificationSource.qml",
+   "if (Peeks.allowed(NotificationPeeks.kindOf(e)) && (pick === null",
+   "if ((pick === null"
+  ]
+ ],
+ "tray-menu-markup": [
+  [
+   "modules/tray/TrayMenu.qml",
+   "return text.replace(/<\\/?u>/g, \"\");",
+   "return text;"
+  ]
+ ],
+ "tray-menu-no-separators": [
+  [
+   "modules/tray/TrayMenu.qml",
+   "readonly property bool isSeparator: source?.isSeparator === true",
+   "readonly property bool isSeparator: false"
+  ]
+ ],
+ "tray-menu-all-enabled": [
+  [
+   "modules/tray/TrayMenu.qml",
+   "readonly property bool enabled: source?.enabled !== false",
+   "readonly property bool enabled: true"
+  ]
+ ],
+ "tray-menu-checks-everywhere": [
+  [
+   "modules/tray/TrayMenu.qml",
+   "(source?.buttonType ?? QsMenuButtonType.None) === QsMenuButtonType.None ? Qt.Unchecked : ",
+   ""
+  ]
+ ],
+ "tray-menu-no-submenus": [
+  [
+   "modules/tray/TrayMenu.qml",
+   "readonly property bool hasChildren: source?.hasChildren === true",
+   "readonly property bool hasChildren: false"
+  ]
+ ],
+ "tray-menu-triggers-twice": [
+  [
+   "modules/tray/TrayMenu.qml",
+   "                app.triggered();\n",
+   "                {\n                    app.triggered();\n                    app.triggered();\n                }\n"
+  ]
+ ],
+ "tray-menu-triggers-never": [
+  [
+   "modules/tray/TrayMenu.qml",
+   "            if (typeof app?.triggered === \"function\")\n                app.triggered();\n",
+   "            if (typeof app?.triggered === \"function\")\n                {}\n"
+  ]
+ ],
+ "tray-menu-island-stays": [
+  [
+   "modules/tray/TrayMenu.qml",
+   "            IslandState.close();\n            if (typeof app",
+   "            if (typeof app"
+  ]
+ ],
+ "tray-menu-start-aligned": [
+  [
+   "modules/tray/TrayView.qml",
+   "align: \"end\"",
+   "align: \"start\""
+  ]
+ ],
+ "menu-align-ignored": [
+  [
+   "island/MenuLayer.qml",
+   "own.alignEnd = spec.align === \"end\";",
+   "own.alignEnd = false;"
+  ]
+ ],
+ "menu-focus-not-taken": [
+  [
+   "island/MenuLayer.qml",
+   "Focus.island();",
+   "{}"
+  ]
+ ],
+ "menu-focus-not-given-back": [
+  [
+   "island/Focus.qml",
+   "            if (!IslandState.menuShown && !IslandState.pinned)\n                root.back();\n",
+   "            if (!IslandState.menuShown && !IslandState.pinned)\n                {}\n"
+  ]
+ ],
+ "caption-workspace-name-in-detail": [
+  [
+   "island/bar/WorkspacesPart.qml",
+   "return /^\\d+$/.test(name) || name === \"\" ? title : title + \" · \" + name;",
+   "return title;"
+  ]
+ ]
+}

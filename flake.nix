@@ -864,10 +864,11 @@
             '';
         # The views' suites (tests/frame, tests/menu, tests/view-find,
         # tests/view-connect, tests/view-listen, tests/view-look,
-        # tests/view-system, tests/view-surfaces) in the build sandbox, over
-        # the package and the gallery's offscreen config: the island's frame
-        # and menu layer, and the Find, Connect, Listen, Look and System views
-        # and the lock and idle surfaces over their fixture services; and
+        # tests/view-system, tests/view-surfaces, tests/view-bar) in the build
+        # sandbox, over the package and the gallery's offscreen config: the
+        # island's frame and menu layer, the Find, Connect, Listen, Look and
+        # System views, the lock and idle surfaces, and the bar, dock, peeks
+        # and tray menu over their fixture services; and
         # tests/services-real, the real services those fixtures stand in for
         # (Brightness, the notifications' Mute) over fake tools
         tests-views =
@@ -891,7 +892,7 @@
               P=${myelinOf pkgs} G=${self.packages.${pkgs.stdenv.hostPlatform.system}.gallery.configOffscreen} \
                 DBUS=${pkgs.dbus} NSSW=${pkgs.nss_wrapper} GLIB=${pkgs.glib.bin} TINI=${pkgs.tini} W=$TMPDIR/tests \
                 sh ${src}/tests/run.sh frame menu view-find view-connect view-listen view-look view-system \
-                view-surfaces services-real
+                view-surfaces view-bar services-real
               touch $out
             '';
       });
