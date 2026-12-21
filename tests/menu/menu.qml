@@ -274,8 +274,8 @@
                 anchorAt(200, 120, 80, 22);
                 return open(6, true, 5);
             },
-            // (its rows laid out: the height read at once is the old one)
-            () => hold(300),
+            // Its six rows laid out (the height read at once is the old one)
+            () => waitFor(() => menu().height === 6 * Theme.menuRowHeight + 2 * Theme.menuPadding, 3000, "the menu's six rows"),
             () => {
                 t.tall = menu().height;
                 IslandState.closeMenu();

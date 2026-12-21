@@ -862,6 +862,34 @@
                 sh ${src}/tests/run.sh controls patterns widgets
               touch $out
             '';
+        # The views' suites (tests/frame, tests/menu, tests/view-find,
+        # tests/view-connect, tests/view-listen) in the build sandbox, over the
+        # package and the gallery's offscreen config: the island's frame and
+        # menu layer, and the Find, Connect and Listen views over their
+        # fixture services
+        tests-views =
+          let
+            src = pkgs.lib.fileset.toSource {
+              root = ./.;
+              fileset = pkgs.lib.fileset.unions [
+                ./tests
+                ./nix/boot-check
+              ];
+            };
+          in
+          pkgs.runCommand "myelin-tests-views"
+            {
+              nativeBuildInputs = [
+                pkgs.python3
+                pkgs.procps
+              ];
+            }
+            ''
+              P=${myelinOf pkgs} G=${self.packages.${pkgs.stdenv.hostPlatform.system}.gallery.configOffscreen} \
+                DBUS=${pkgs.dbus} NSSW=${pkgs.nss_wrapper} GLIB=${pkgs.glib.bin} TINI=${pkgs.tini} W=$TMPDIR/tests \
+                sh ${src}/tests/run.sh frame menu view-find view-connect view-listen
+              touch $out
+            '';
       });
 
       # programs.myelin.enable: the package plus a systemd user service;
