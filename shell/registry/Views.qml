@@ -47,7 +47,7 @@ Singleton {
         {
             id: "look",
             title: "Look",
-            icon: "image",
+            icon: "monitor",
             group: "look",
             order: 0,
             shared: true

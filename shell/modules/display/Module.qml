@@ -1,6 +1,7 @@
 // Display: the brightness of the laptop's panel, external monitors (DDC/CI)
-// and the keyboard light (Brightness.qml) as a panel with a dock icon, set
-// by the brightness keys (`brightness` IPC) with a level peek.
+// and the keyboard light (Brightness.qml) as two sections of the shared Look
+// panel (Keyboard, then Display, under the wallpaper), set by the brightness
+// keys (`brightness` IPC) with a level peek.
 import QtQuick
 
 import qs.registry
@@ -14,8 +15,9 @@ ModuleSpec {
             value: true
             label: "Display"
             doc: "the display module: brightness of the laptop's panel, external monitors (DDC/CI) and the "
-                + "keyboard light, as the display panel and its dock icon, the brightness keys (`myelin ipc call "
-                + "brightness`) and their peeks. `false` turns it off."
+                + "keyboard light, as the Keyboard and Display sections of the Look panel, the brightness keys "
+                + "(`myelin ipc call brightness`) and their peeks. `false` turns it off (the Look panel stays while "
+                + "the wallpaper module is on)."
         },
         Key {
             key: "display.step"
@@ -25,8 +27,8 @@ ModuleSpec {
             integer: true
             unit: "%"
             label: "Step"
-            doc: "percent per brightness key, and per scroll tick or Left/Right key on the display panel's "
-                + "sliders (1 to 50)."
+            doc: "percent per brightness key, and per scroll tick or Left/Right key on a level of the Look "
+                + "panel (1 to 50)."
         },
         Key {
             key: "display.min"
@@ -51,8 +53,8 @@ ModuleSpec {
             oneOf: ["all", "focused"]
             label: "Keys change"
             doc: "what the brightness keys change: the display on the `\"focused\"` output (all when that "
-                + "output has none) or `\"all\"` displays; with the display panel's Linked on, the others "
-                + "follow the focused one either way."
+                + "output has none) or `\"all\"` displays; a linked display (its link in the Look panel) moves "
+                + "every linked display with it either way."
         },
         Key {
             key: "display.exponent"
@@ -66,24 +68,30 @@ ModuleSpec {
                 + "always linear."
         }
     ]
-    panels: [
-        PanelSpec {
-            name: "display"
+    // The settings page names and places the module's group by its first
+    // titled section (Display)
+    sections: [
+        SectionSpec {
+            panel: "look"
+            order: 20
+            view: Qt.resolvedUrl("KeyboardSection.qml")
+        },
+        SectionSpec {
+            panel: "look"
+            order: 30
+            view: Qt.resolvedUrl("DisplaySection.qml")
             title: "Display"
             icon: "monitor"
-            group: "look"
-            order: 5
-            view: Qt.resolvedUrl("DisplayView.qml")
         }
     ]
-    // A click on one opens the display panel
+    // A click on one opens the Look panel
     peeks: [
         // A brightness key: { level }
         PeekSpec {
             kind: "brightness"
             shape: "level"
             rank: "level"
-            opens: "display"
+            opens: "look"
             fullscreen: "level"
             present: d => ({
                     icon: "sun",
@@ -95,7 +103,7 @@ ModuleSpec {
             kind: "keyboard"
             shape: "level"
             rank: "level"
-            opens: "display"
+            opens: "look"
             fullscreen: "level"
             present: d => ({
                     icon: "keyboard",

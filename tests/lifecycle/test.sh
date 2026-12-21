@@ -23,7 +23,8 @@
 #   none, on, off, flip, dup   the probe modules (probe/, probe_noen/):
 #            the targets (targets.py: every module on by default answers
 #            with its Main.qml's, so each Main is in generated/Mains.qml and
-#            created); on: the probe's
+#            created); none: no probe, nor the display and wallpaper
+#            modules (no section for look: no look listed); on: the probe's
 #            Main.qml created once with its window, gone when off, back when
 #            on, a hot reload of it answers anew, its view listed and opened;
 #            off: never created; flip: off and on in one turn; dup: a target
@@ -325,7 +326,7 @@ look() {
 probes() {
   v=$1 PH=$1
   CFG=$W/cfg-$v
-  case $v in none) lifecopy "$CFG" none ;; dup) lifecopy "$CFG" dup ;; *) lifecopy "$CFG" probe ;; esac
+  case $v in none) lifecopy "$CFG" bare ;; dup) lifecopy "$CFG" dup ;; *) lifecopy "$CFG" probe ;; esac
   newhome "$W/h-$v"
   case $v in
   off) echo '{ "probe": { "enable": false }, "vpn": { "enable": true } }' > "$H/config/myelin/settings.json" ;;

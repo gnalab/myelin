@@ -10,7 +10,9 @@
 #   variant: the probe modules count their life events there).
 # Variants: none (no probe module), probe (probe + probe_noen laid in), dup
 # (probe only), look (probe_look, probe_look_a and probe_look_b: two sections
-# of the shared panel look and an IPC that reads it). dup-target, after generating: the probe's target turned into
+# of the shared panel look and an IPC that reads it; the display and
+# wallpaper modules, look's own sections, left out), bare (none without the
+# display and wallpaper modules: no section for look). dup-target, after generating: the probe's target turned into
 # the core one "settings", which gen.py would refuse (the run-time backstop
 # must warn).
 import os, shutil, sys
@@ -69,6 +71,11 @@ shutil.copy(os.path.join(here, "ProbeLog.qml"), os.path.join(out, "services", "P
 edit("shell.qml", "ShellRoot {\n    id: root\n",
      "ShellRoot {\n    id: root\n\n    readonly property int probeLogTouch: ProbeLog.created\n")
 mods = {"none": [], "probe": ["probe", "probe_noen"], "dup": ["probe"],
-        "look": ["probe_look", "probe_look_a", "probe_look_b"]}[variant]
+        "look": ["probe_look", "probe_look_a", "probe_look_b"], "bare": []}[variant]
 for m in mods:
     shutil.copytree(os.path.join(here, m), os.path.join(out, "modules", m))
+# The modules with sections of look (display, wallpaper) left out: the look
+# probes alone in the panel; bare, no section for look at all
+if variant in ("look", "bare"):
+    for m in ("display", "wallpaper"):
+        shutil.rmtree(os.path.join(out, "modules", m))

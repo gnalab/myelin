@@ -8,6 +8,7 @@ import Quickshell.Io
 import qs.lib
 import qs.services
 
+import "Links.js" as Links
 import "Outputs.js" as Outputs
 
 // Brightness of the displays and of the keyboard light.
@@ -55,16 +56,17 @@ import "Outputs.js" as Outputs
 // slow, so not polled). Such changes move the sliders but never peek: only
 // the key functions below return a display to peek.
 //
-// Linked (the display view's chip, kept until myelin restarts): a display
-// moved through lead() moves every other one by as much as it moved
-// itself (within its own range: a lead at its floor or at 100 % moves
-// nobody further), each keeping its offset from the level it had when
-// Linked turned on (a display that came later from the level it had then),
-// so a display held at an end gets its offset back on the way back; one
-// held at an end that leads starts from where it is, its offset gone. The
-// brightness keys follow it too: with Linked on they move the display on
-// their output (else the first), and the others with it, whatever
-// display.keys says.
+// Linking is per display (`linked`, the link button on its row in the
+// Look panel, kept until myelin restarts): a linked display moved through
+// lead() moves every other linked one by as much as it moved itself
+// (within its own range: a lead at its floor or at 100 % moves nobody
+// further), each keeping its offset from the level it had when it was
+// linked, so a display held at an end gets its offset back on the way
+// back; one held at an end that leads starts from where it is, its offset
+// gone (Links.js). An unlinked display moves alone. The brightness keys
+// follow it too: when a display they change is linked, the linked one on
+// their output (else the first linked one they change) leads and the
+// other linked displays follow it, whatever display.keys says.
 //
 // Rescans: at start, 2 s after the monitors change (and once more 10 s
 // later while a monitor still has no display: a monitor answers DDC a
@@ -94,23 +96,16 @@ Singleton {
     readonly property var displays: devices.filter(d => d.kind !== "leds" && d.max > 0)
     readonly property var keyboard: sysDevices.find(d => d.kind === "leds" && d.max > 0) ?? null
 
-    // The display view is open (DisplayView sets it): DDC monitors are read
-    // again
+    // The Look panel shows the displays (DisplaySection sets it): DDC
+    // monitors are read again
     property bool viewing: false
 
     // A DDC write waits this long after the last change (a drag's end)
     readonly property int ddcSettle: 250
 
-    // Every display moves with the one led (lead()); the view's chip
-    property bool linked: false
-    // How far the linked displays moved since Linked turned on (a level)
+    // How far the linked displays moved since the first of them was linked
+    // (a level; Links.js)
     property real linkShift: 0
-
-    onLinkedChanged: {
-        linkShift = 0;
-        for (const d of displays)
-            d.linkLevel = linked ? d.level : -1;
-    }
 
     // A detect is due: it starts once every bus is idle; new DDC jobs wait
     property bool detectWanted: false
@@ -142,9 +137,11 @@ Singleton {
         property int pending: -1
         // DDC: a getvcp is due
         property bool readWanted: false
-        // Linked: its level when Linked turned on (or when it joined); -1
-        // while it hasn't
-        property real linkLevel: -1
+        // Moves with the other linked displays (setLinked())
+        property bool linked: false
+        // Linked: its level when it joined, less linkShift then (Links.js);
+        // NaN while it isn't linked
+        property real linkLevel: NaN
         // Bumped by every change asked for; a read started before it is stale
         property int generation: 0
 
@@ -268,34 +265,34 @@ Singleton {
         return true;
     }
 
-    // A slider (Linked aside)
+    // One display alone (linking aside)
     function setLevel(d: var, level: real): void {
         if (alive(d) && d.max > 0)
             setRaw(d, rawOf(d, level));
     }
 
-    // The display view's first slider, and the keys while Linked is on: `d`
-    // to `level`, and with Linked every other display by as much as `d`
-    // moved
+    // A display's row in the Look panel, and the keys: `d` to `level`, and
+    // when `d` is linked every other linked display by as much as `d` moved
     function lead(d: var, level: real): void {
-        if (!linked || !displays.includes(d)) {
+        if (!displays.includes(d) || !d.linked) {
             setLevel(d, level);
             return;
         }
-        // A display that came after Linked turned on joins at its level
-        for (const o of displays) {
-            if (o.linkLevel < 0)
-                o.linkLevel = o.level - linkShift;
-        }
-        // The range `d` can show; held outside it, it starts from where it
-        // is (else the others would jump by what it was held back)
-        const low = levelOf(d, lowest(d));
-        const here = d.linkLevel + linkShift;
-        if (here < low || here > 1)
-            d.linkLevel = Math.max(low, Math.min(1, here)) - linkShift;
-        linkShift = Math.max(low, Math.min(1, level)) - d.linkLevel;
-        for (const o of displays)
-            setLevel(o, o.linkLevel + linkShift);
+        const linked = displays.filter(o => o.linked);
+        const moved = Links.move(linked, d, level, levelOf(d, lowest(d)), linkShift);
+        linkShift = moved.shift;
+        linked.forEach((o, i) => setLevel(o, moved.levels[i]));
+    }
+
+    // Links `d` with the other linked displays (it joins at its level) or
+    // takes it out; with none linked the group starts again
+    function setLinked(d: var, on: bool): void {
+        if (!displays.includes(d) || d.linked === on)
+            return;
+        d.linked = on;
+        d.linkLevel = on ? d.level - linkShift : NaN;
+        if (!displays.some(o => o.linked))
+            linkShift = 0;
     }
 
     // The displays the keys change: all, or with display.keys "focused"
@@ -310,24 +307,31 @@ Singleton {
     // Applies `f(display)` (a raw value) to the key targets. Returns the
     // display to peek: the one on `output` if it changed, else the first that
     // changed; when none changed (already at the end), the one on `output`,
-    // else the first. null without displays. With Linked on: the display on
-    // `output` (else the first) leads, the others follow; it peeks.
+    // else the first. null without displays. A linked target: the linked one
+    // on `output` (else the first linked target) leads, every linked display
+    // follows it (lead()), the unlinked targets move alone.
     function change(output: string, f: var): var {
-        if (linked) {
-            const d = Outputs.onOutputOrFirst(displays, output);
-            if (d !== null)
-                lead(d, levelOf(d, f(d)));
-            return d;
-        }
         const targets = keyTargets(output);
+        const leader = Outputs.onOutputOrFirst(targets.filter(d => d.linked), output);
+        const linked = displays.filter(d => d.linked);
         let first = null;
         let focused = null;
+        const changed = d => {
+            first = first ?? d;
+            if (Outputs.onOutput(d, output))
+                focused = focused ?? d;
+        };
+        if (leader !== null) {
+            const was = linked.map(d => d.target);
+            lead(leader, levelOf(leader, f(leader)));
+            linked.forEach((d, i) => {
+                if (d.target !== was[i])
+                    changed(d);
+            });
+        }
         for (const d of targets) {
-            if (setRaw(d, f(d))) {
-                first = first ?? d;
-                if (Outputs.onOutput(d, output))
-                    focused = focused ?? d;
-            }
+            if (!d.linked && setRaw(d, f(d)))
+                changed(d);
         }
         return focused ?? first ?? Outputs.onOutputOrFirst(targets, output);
     }

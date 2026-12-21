@@ -1,0 +1,115 @@
+{
+ "look-keyboard-always": [
+  [
+   "modules/display/KeyboardSection.qml",
+   "    present: light !== null\n",
+   "    present: true\n"
+  ]
+ ],
+ "look-display-always": [
+  [
+   "modules/display/DisplaySection.qml",
+   "    present: displays.length > 0 || none\n",
+   "    present: displays.length > 0\n"
+  ]
+ ],
+ "look-link-unlit": [
+  [
+   "modules/display/DisplaySection.qml",
+   "                        value: entry.shown.linked\n",
+   "                        value: false\n"
+  ]
+ ],
+ "look-link-delta-lost": [
+  [
+   "modules/display/Links.js",
+   "levels: linked.map(o => o.linkLevel + next)",
+   "levels: linked.map(o => level)"
+  ]
+ ],
+ "look-lead-alone": [
+  [
+   "modules/display/DisplaySection.qml",
+   "                            onMoved: value => Brightness.lead(entry.modelData, value)\n",
+   "                            onMoved: value => Brightness.setLevel(entry.modelData, value)\n"
+  ]
+ ],
+ "look-link-toggle-same": [
+  [
+   "modules/display/DisplaySection.qml",
+   "onToggled: Brightness.setLinked(entry.modelData, !entry.modelData.linked)",
+   "onToggled: Brightness.setLinked(entry.modelData, entry.modelData.linked)"
+  ]
+ ],
+ "look-screens-pick-ignored": [
+  [
+   "modules/wallpaper/WallpaperSection.qml",
+   "            onPick: e => root.chooseScreen(e.name)\n",
+   "            onPick: e => {}\n"
+  ]
+ ],
+ "look-screens-chip-unlit": [
+  [
+   "modules/wallpaper/WallpaperSection.qml",
+   "                menuOpen: root.screensOpen\n",
+   "                menuOpen: false\n"
+  ]
+ ],
+ "look-tab-skips-chip": [
+  [
+   "modules/wallpaper/WallpaperSection.qml",
+   "        chip.forceActiveFocus(Qt.TabFocusReason);\n        return true;\n",
+   "        return false;\n"
+  ]
+ ],
+ "look-levels-tab-in-unfocused": [
+  [
+   "modules/display/LevelKeys.qml",
+   "            if (list.length > 0)\n                list[0].forceActiveFocus(Qt.TabFocusReason);\n        });",
+   "        });"
+  ]
+ ],
+ "look-levels-steal-field": [
+  [
+   "modules/display/LevelKeys.qml",
+   "if (!root.activeFocus || root.Window.activeFocusItem !== root)",
+   "if (!root.activeFocus)"
+  ]
+ ],
+ "look-display-no-typing": [
+  [
+   "modules/display/DisplaySection.qml",
+   "                            typing: true\n",
+   "                            typing: false\n"
+  ]
+ ],
+ "look-display-typed-ignored": [
+  [
+   "modules/display/DisplaySection.qml",
+   "                            onTyped: value => Brightness.lead(entry.modelData, value)\n",
+   "                            onTyped: value => {}\n"
+  ]
+ ],
+ "look-keyboard-typed-ignored": [
+  [
+   "modules/display/KeyboardSection.qml",
+   "                onTyped: value => Brightness.setLevel(root.light, value)\n",
+   "                onTyped: value => {}\n"
+  ]
+ ],
+ "look-keyboard-no-ticks": [
+  [
+   "modules/display/KeyboardSection.qml",
+   "            value: root.stepNames.length\n",
+   "            value: 0\n"
+  ]
+ ],
+ "look-peek-opens-nothing": [
+  [
+   "modules/display/Module.qml",
+   "            opens: \"look\"\n",
+   "            opens: \"\"\n",
+   2
+  ]
+ ]
+}

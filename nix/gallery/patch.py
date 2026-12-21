@@ -134,7 +134,7 @@ if offscreen:
     open(p, "w").write(s)
     # Found by name: a view keeps its edit when it moves into a module
     edit("widgets/Picture.qml", "ClippingRectangle {\n    id: root\n", "Rectangle {\n    id: root\n    clip: true\n")
-    edit(find("WallpaperView.qml"), "    component Frame: ClippingRectangle {\n", "    component Frame: Rectangle {\n        clip: true\n")
+    edit(find("WallpaperSection.qml"), "    component Frame: ClippingRectangle {\n", "    component Frame: Rectangle {\n        clip: true\n")
     edit(find("NotificationIcon.qml"), "    ClippingRectangle {\n        id: rounded\n", "    Rectangle {\n        id: rounded\n        clip: true\n")
     edit(find("NotificationIcon.qml"), "root.radius > 0 ? rounded.contentItem : root", "root.radius > 0 ? rounded : root")
     edit("lock/LockAvatar.qml", "ClippingRectangle {\n    id: root\n", "Rectangle {\n    id: root\n    clip: true\n")

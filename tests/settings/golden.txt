@@ -304,10 +304,10 @@ value bar.left = ["clock"]
 value bar.right = ["tray"]
 ## sections
 user {"dock":{"sections":[{"name":"find","items":["launcher","ghost"]},{"name":"gone","items":["nothing"]}]}}
-log settings: unknown name "ghost" in dock.sections, left out (known: launcher, clipboard, network, vpn, server, sound, media, display, wallpaper, notifications, settings, power, tray) (in $H/config/myelin/settings.json)
-log settings: unknown name "nothing" in dock.sections, left out (known: launcher, clipboard, network, vpn, server, sound, media, display, wallpaper, notifications, settings, power, tray) (in $H/config/myelin/settings.json)
-warning unknown name "ghost" in dock.sections, left out (known: launcher, clipboard, network, vpn, server, sound, media, display, wallpaper, notifications, settings, power, tray)
-warning unknown name "nothing" in dock.sections, left out (known: launcher, clipboard, network, vpn, server, sound, media, display, wallpaper, notifications, settings, power, tray)
+log settings: unknown name "ghost" in dock.sections, left out (known: launcher, clipboard, network, vpn, server, sound, media, look, notifications, settings, power, tray) (in $H/config/myelin/settings.json)
+log settings: unknown name "nothing" in dock.sections, left out (known: launcher, clipboard, network, vpn, server, sound, media, look, notifications, settings, power, tray) (in $H/config/myelin/settings.json)
+warning unknown name "ghost" in dock.sections, left out (known: launcher, clipboard, network, vpn, server, sound, media, look, notifications, settings, power, tray)
+warning unknown name "nothing" in dock.sections, left out (known: launcher, clipboard, network, vpn, server, sound, media, look, notifications, settings, power, tray)
 value dock.sections = [{"name": "find", "items": ["launcher"]}, {"name": "gone", "items": []}]
 dock [{"name": "find", "items": ["launcher"]}, {"name": "gone", "items": []}]
 ## sections-dup

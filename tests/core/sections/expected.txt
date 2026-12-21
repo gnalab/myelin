@@ -1,3 +1,3 @@
 modules: modules/sec_plain/Module.qml: section for settings: settings is no shared panel (a core view with shared: true, registry/Views.qml)
 modules: modules/sec_unknown/Module.qml: section for nosuch: no view has the id nosuch (registry/Views.qml, the modules' panels)
-modules: modules: panel look: more than one section of order 30: sec_dup_a (SecDupA), sec_dup_b (SecDupB)
+modules: modules: panel look: more than one section of order 90: sec_dup_a (SecDupA), sec_dup_b (SecDupB)

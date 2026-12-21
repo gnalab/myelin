@@ -12,29 +12,41 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// Wallpaper picker: a strip over the images of wallpaper.folder, the
-// selected one large in the middle with the accent border, its neighbours
-// smaller and dimmed at its sides, every frame in the shape of the screen
-// it is for (a tall screen's are the landscape ones turned, the long side
-// as wide as a landscape frame; smaller still where that doesn't fit the
-// panel's maximum height); under it the file name (elided in the middle, so
-// the extension stays) and "n / total". With wallpaper.perScreen and more
-// than one monitor, a screen control above the strip picks which one it is
-// for: "All screens", then each monitor (Wallpapers.screens); it starts on
-// "All screens" (wallpaper.openOn "island": on the island's monitor). Opens
-// on the image the screen shows. Left/Right, Up/Down and the wheel move by
-// one, PageUp/PageDown by 5, Home/End to the ends, a click on another frame
-// moves there; moving stops at the ends and slides the strip. Tab/Shift+Tab
-// (or a click on the control) go to the next/previous screen, round from the
-// last to the first: the selection goes to that screen's image. F1 or "?"
-// shows the keys (PanelView's key help, from `keys`); any key closes it.
+// The wallpaper picker, the Look panel's first section (pinned: the panel's
+// header, the levels scroll under it). A strip over the images of
+// wallpaper.folder, the selected one large in the middle with the accent
+// border, its neighbours smaller and dimmed at its sides; under it the
+// strip's caption line: the file name at the inset (elided in the middle,
+// so the extension stays) and "n / total" at the end. With
+// wallpaper.perScreen and more than one monitor, a Chip naming the screen
+// it is for sits centred over the strip and opens a Menu: "All screens",
+// then each monitor (Wallpapers.screens), the current one checked; it
+// starts on "All screens" (wallpaper.openOn "island": on the island's
+// monitor). Opens on the image the screen shows.
+//
+// The frames' shape is relative to the island's screen (design Look F): the
+// island's own screen (and "All screens") is the standard 16:9 frame
+// whatever its aspect; a screen picked takes its aspect relative to that
+// one (twice as wide, turned). A landscape frame keeps the standard height
+// and grows wider up to the strip less a sliver of each neighbour; a
+// portrait one is as high as a landscape frame is wide; smaller still (the
+// shape kept) where that doesn't fit the panel's maximum height.
+//
+// Keys, while the strip has the keyboard (the panel gives it the strip when
+// it opens): Left/Right, Up/Down and the wheel move by one, PageUp/PageDown
+// by 5, Home/End to the ends, a click on another frame moves there; moving
+// stops at the ends and slides the strip. Tab goes from the strip to the
+// screen Chip (Enter or Space opens its Menu) and on from there to the
+// panel's next section; Shift+Tab from the Chip back to the strip. F1 shows
+// the panel's keys; any key closes them.
 //
 // What a move does, by wallpaper.confirm:
 // - false: the selected image is set after a short pause (one set per pause,
 //   not per key while a key repeats), on "All screens" for every monitor
 //   (their own picks dropped). Enter (or a click on the middle) closes the
 //   island; Esc and every other close just close. A set still waiting for
-//   its pause is made before the picker closes or goes to another screen.
+//   its pause is made before the panel closes or the picker goes to another
+//   screen.
 // - true: with wallpaper.preview the desktop shows the selected image after
 //   the pause (on every monitor for "All screens"); Enter (or a click on the
 //   middle) keeps it and closes ("All screens" sets every monitor and drops
@@ -43,15 +55,10 @@ import qs.widgets
 //   another screen ends the preview.
 //
 // Thumbnails load only for the frames within `near` of the selection; the
-// others are plain tiles until they come near.
-//
-// No text field: the keys go to the view, which takes the focus inside the
-// island's focus scope while it is active (it stays visible while the key
-// help hides the strip; the screen control never takes the focus, so the
-// arrows stay the strip's). The pinned island has the keyboard already, so
-// the view doesn't ask for it (wantsKeyboard would also stop the
-// auto-close).
-PanelView {
+// others are plain tiles until they come near. An empty folder shows an
+// EmptyState in the strip's place, a missing one "Folder not found" and the
+// folder, given way in the middle (no caption either way).
+PanelSection {
     id: root
 
     readonly property var config: Settings.values.wallpaper
@@ -69,25 +76,37 @@ PanelView {
     // selection on another screen follows while Wallpapers still checks it
     property var pending: null
     property var lastSet: null
-    // The screen control: with perScreen and more than one monitor; its
+    // The screen Chip: with perScreen and more than one monitor; its
     // targets in order
     readonly property bool screenControl: config.perScreen && Wallpapers.screens.length > 1
     readonly property var targets: [""].concat(Wallpapers.screens.map(s => s.name))
-    // Width over height of the target's screen (every screen: the island's)
-    readonly property real aspect: (Wallpapers.screens.find(s => s.name === (target !== "" ? target : IslandState.output)) ?? Wallpapers.screens[0])?.aspect ?? 16 / 9
+    // The screen's Menu shows (the Chip lit)
+    readonly property bool screensOpen: IslandState.menuSpec?.anchorItem === chip
+    // Width over height of a screen (16:9 when unknown)
+    function aspectOf(name: string): real {
+        return Wallpapers.screens.find(s => s.name === name)?.aspect ?? 16 / 9;
+    }
+    // The frames' shape: 16:9 for the island's screen, a target's relative
+    // to it
+    readonly property real aspect: target === "" ? 16 / 9 : 16 / 9 * aspectOf(target) / aspectOf(IslandState.output)
 
-    // Height for the middle frame: the body's room less the footer, the
-    // screen control and the gaps
-    readonly property real frameRoom: bodyRoom - footerRow.implicitHeight - spacing - 2 * Theme.gapSmall - (screenControl ? screenPicker.implicitHeight + spacing : 0)
-    // The frames at their sizes; a tall screen's turned (the middle one's
-    // height the landscape width), smaller still (the shape kept) where the
-    // middle frame would not fit the room
-    readonly property real frameScale: Math.min(1, aspect, frameRoom * aspect / Theme.wallpaperFrameWidth)
-    // Frame sizes: the middle one and the others; one decode size for all, at
-    // twice the middle frame's, so moving finds them in Qt's cache
-    readonly property int frameWidth: Math.round(Theme.wallpaperFrameWidth * frameScale)
+    // Height for the middle frame: the panel's most less its padding, the
+    // caption, the Chip and the gaps
+    readonly property real frameRoom: Theme.panelMaxHeight - 2 * Theme.panelPadding - caption.implicitHeight - column.spacing - 2 * Theme.gapSmall - (screenControl ? chip.implicitHeight + column.spacing : 0)
+    // Widest a middle frame may be: the strip (the column's width, also
+    // while it hides: the empty states take its height) less a sliver of
+    // each neighbour and the gaps to them
+    readonly property real frameMaxWidth: Math.max(0, column.width - 6 * Theme.wallpaperGap)
+    // The middle frame at its natural size: a landscape one the standard
+    // height, a portrait one as high as a landscape one is wide
+    readonly property real naturalWidth: aspect >= 1 ? Theme.wallpaperFrameWidth * 9 / 16 * aspect : Theme.wallpaperFrameWidth * aspect
+    readonly property real frameScale: Math.min(1, frameMaxWidth / naturalWidth, frameRoom * aspect / naturalWidth)
+    // Frame sizes: the middle one and the others (the standard proportion
+    // of the middle); one decode size for all, at twice the middle frame's,
+    // so moving finds them in Qt's cache
+    readonly property int frameWidth: Math.round(naturalWidth * frameScale)
     readonly property int frameHeight: Math.min(Math.round(frameWidth / aspect), Math.floor(frameRoom))
-    readonly property int sideWidth: Math.round(Theme.wallpaperSideWidth * frameScale)
+    readonly property int sideWidth: Math.round(frameWidth * Theme.wallpaperSideWidth / Theme.wallpaperFrameWidth)
     // From the middle frame's centre to a neighbour's, and between two
     // neighbours further out
     readonly property real firstStep: (frameWidth + sideWidth) / 2 + Theme.wallpaperGap
@@ -95,12 +114,16 @@ PanelView {
     // Thumbnails load this many frames either side of the selection
     readonly property int near: 3
 
+    objectName: "look.wallpaper"
+    pinned: true
+    title: "Wallpaper"
+    focusTarget: keyScope
     // The keys and what they do; the key help lists them. Read with press()
     // below, which it describes.
     keys: (screenControl ? [
             {
-                keys: "Tab · Shift+Tab",
-                text: "Next screen, previous screen"
+                keys: "Tab, then Enter",
+                text: "The screen: All screens or one monitor"
             }
         ] : []).concat([
         {
@@ -128,7 +151,16 @@ PanelView {
             text: config.confirm ? "Put back the one before and close" : "Close"
         }
     ])
-    helpQuestion: true
+
+    // The panel this section is in (its key help)
+    function panel(): var {
+        for (let p = parent; p !== null; p = p.parent) {
+            const v = p as PanelView;
+            if (v)
+                return v;
+        }
+        return null;
+    }
 
     function select(i: int): void {
         if (items.length === 0)
@@ -209,6 +241,28 @@ PanelView {
         jumpTo(shownOn(name));
     }
 
+    // A screen's name in the Chip and the Menu ("": All screens)
+    function screenLabel(name: string): string {
+        return name === "" ? "All screens" : Wallpapers.screens.find(s => s.name === name)?.label ?? name;
+    }
+
+    // The screens' Menu under the Chip: All screens, then each monitor, the
+    // current one checked; a pick goes to that screen
+    function openScreens(): void {
+        if (!screenControl)
+            return;
+        IslandState.openMenu({
+            anchorItem: chip,
+            entries: targets.map(name => ({
+                        text: screenLabel(name),
+                        icon: name === "" ? "" : Icons.monitor,
+                        checkState: name === target ? Qt.Checked : Qt.Unchecked,
+                        name: name
+                    })),
+            onPick: e => root.chooseScreen(e.name)
+        });
+    }
+
     // Enter: with wallpaper.confirm keeps the selected image, else makes a
     // waiting set (never one without a move: the picker opens on "All
     // screens", and closing it with Enter must not drop every monitor's own
@@ -231,19 +285,30 @@ PanelView {
         IslandState.close();
     }
 
-    // The view's keys; Escape, Ctrl+Tab (the next panel) and anything else
-    // go on to the island
+    // Tab within the section: from the strip to the Chip; from the Chip on
+    // (the strip keeps the section's focus, the panel moves to the next
+    // section) or, with Shift, back to the strip
+    function tab(back: bool): bool {
+        if (chip.activeFocus) {
+            chip.focus = false;
+            keyScope.forceActiveFocus(Qt.TabFocusReason);
+            return back;
+        }
+        if (back || !screenControl)
+            return false;
+        chip.forceActiveFocus(Qt.TabFocusReason);
+        return true;
+    }
+
+    // The section's keys; Escape, Ctrl+Tab (the next panel) and anything
+    // else go on to the panel and the island
     function press(event: var): bool {
-        if (helpKey(event, true))
+        if (panel()?.helpKey(event, false))
             return true;
-        const tab = event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab;
-        if (tab && !(event.modifiers & Qt.ControlModifier)) {
-            if (!screenControl)
+        if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
+            if (event.modifiers & Qt.ControlModifier)
                 return false;
-            const n = targets.length;
-            const d = event.key === Qt.Key_Backtab || event.modifiers & Qt.ShiftModifier ? -1 : 1;
-            chooseScreen(targets[((targets.indexOf(target) + d) % n + n) % n]);
-            return true;
+            return tab(event.key === Qt.Key_Backtab || event.modifiers & Qt.ShiftModifier);
         }
         const back = event.key === Qt.Key_Left || event.key === Qt.Key_Up;
         const fwd = event.key === Qt.Key_Right || event.key === Qt.Key_Down;
@@ -277,30 +342,26 @@ PanelView {
         return Math.sign(t) * (a <= 1 ? a * firstStep : firstStep + (a - 1) * step);
     }
 
-    // Every way the view closes makes a waiting set and ends a preview: Esc,
-    // Enter (the pick shows once it loaded), a click outside, the
-    // auto-close, another state
-    onActiveChanged: {
-        if (active) {
-            hideHelp();
-            wheelSteps.sum = 0;
-            pending = null;
-            lastSet = null;
-            // With the control "All screens" (openOn "island": the island's
-            // screen, "All screens" when the control doesn't list it);
-            // without it the island's screen
-            target = config.perScreen && (!screenControl || config.openOn === "island" && targets.includes(IslandState.output)) ? IslandState.output : "";
-            jumpTo(Wallpapers.pathFor(target));
-            forceActiveFocus();
-        } else {
-            pause.stop();
-            flush();
-            Wallpapers.stopPreview();
-        }
+    // Opened: with the Chip "All screens" (openOn "island": the island's
+    // screen, "All screens" when the Chip doesn't list it); without it the
+    // island's screen. The strip takes the keyboard when this is the lead.
+    onOpened: {
+        wheelSteps.sum = 0;
+        pending = null;
+        lastSet = null;
+        target = config.perScreen && (!screenControl || config.openOn === "island" && targets.includes(IslandState.output)) ? IslandState.output : "";
+        jumpTo(Wallpapers.pathFor(target));
+        chip.focus = false;
+        if (lead)
+            keyScope.forceActiveFocus();
     }
-
-    Keys.onPressed: event => {
-        event.accepted = root.press(event);
+    // Every way the panel closes makes a waiting set and ends a preview:
+    // Esc, Enter (the pick shows once it loaded), a click outside, the
+    // auto-close, another state
+    onClosed: {
+        pause.stop();
+        flush();
+        Wallpapers.stopPreview();
     }
 
     // Files added or removed: the selection stays on its image if it is still there
@@ -323,7 +384,7 @@ PanelView {
                 return;
             }
             const it = root.items[root.selected];
-            if (root.active && root.config.preview && it)
+            if (root.panelActive && root.config.preview && it)
                 Wallpapers.preview(it.path, root.target);
         }
     }
@@ -383,71 +444,112 @@ PanelView {
         }
     }
 
-    Segmented {
-        id: screenPicker
+    // The strip's keys (the section's focusTarget); the Chip inside it
+    FocusScope {
+        id: keyScope
 
-        Layout.alignment: Qt.AlignHCenter
-        visible: root.screenControl
-        model: [
-            {
-                label: "All screens"
+        Layout.fillWidth: true
+        implicitHeight: column.implicitHeight
+        Keys.onPressed: event => {
+            event.accepted = root.press(event);
+        }
+
+        ColumnLayout {
+            id: column
+
+            width: parent.width
+            spacing: Theme.gapSmall
+
+            Chip {
+                id: chip
+
+                objectName: "screens"
+                Layout.alignment: Qt.AlignHCenter
+                Layout.maximumWidth: column.width
+                visible: root.screenControl
+                icon: root.target === "" ? "" : Icons.monitor
+                text: root.screenLabel(root.target)
+                chevron: true
+                menuOpen: root.screensOpen
+                onOpened: root.openScreens()
             }
-        ].concat(Wallpapers.screens.map(s => ({
-                    label: s.label,
-                    icon: Icons.monitor
-                })))
-        current: root.targets.indexOf(root.target)
-        onPicked: index => root.chooseScreen(root.targets[index])
-    }
 
-    Item {
-        id: strip
+            Item {
+                id: strip
 
-        Layout.fillWidth: true
-        Layout.preferredHeight: root.frameHeight + 2 * Theme.gapSmall
-        visible: root.items.length > 0
-        clip: true
+                Layout.fillWidth: true
+                Layout.preferredHeight: root.frameHeight + 2 * Theme.gapSmall
+                visible: root.items.length > 0
+                clip: true
 
-        Repeater {
-            model: root.items.length
+                Repeater {
+                    model: root.items.length
 
-            Frame {}
+                    Frame {}
+                }
+
+                WheelHandler {
+                    target: null
+                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                    onWheel: event => root.scrolled(event)
+                }
+            }
+
+            // The strip's caption: what's picked at the inset, the count at
+            // the end
+            RowLayout {
+                id: caption
+
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.rowPadding
+                Layout.rightMargin: Theme.rowPadding
+                visible: root.items.length > 0
+                spacing: Theme.gapMedium
+
+                Label {
+                    Layout.fillWidth: true
+                    textFormat: Text.PlainText
+                    fit: "path"
+                    text: root.items[root.selected]?.name ?? ""
+                }
+
+                Label {
+                    role: "secondary"
+                    fit: "value"
+                    tabular: true
+                    text: `${root.selected + 1} / ${root.items.length}`
+                }
+            }
+
+            // An empty folder, in the strip's place
+            EmptyState {
+                Layout.preferredHeight: strip.Layout.preferredHeight
+                visible: Wallpapers.dirExists && root.items.length === 0
+                text: `No images in ${root.config.folder}`
+                reason: "jpg, png, webp, avif or jxl"
+            }
+
+            // A missing folder, in the strip's place: the folder given way
+            // in the middle, so its last folder stays
+            Missing {
+                Layout.preferredHeight: strip.Layout.preferredHeight
+                tool: Wallpapers.dirExists ? null : {
+                    cmd: root.config.folder,
+                    text: "Folder not found",
+                    reason: folderFit.elidedText
+                }
+
+                // EmptyState's secondary line, at its width
+                TextMetrics {
+                    id: folderFit
+
+                    font.family: Theme.font
+                    font.pixelSize: Theme.smallFontSize
+                    elide: Text.ElideMiddle
+                    elideWidth: column.width
+                    text: root.config.folder
+                }
+            }
         }
-
-        WheelHandler {
-            target: null
-            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-            onWheel: event => root.scrolled(event)
-        }
-    }
-
-    RowLayout {
-        id: footerRow
-
-        Layout.fillWidth: true
-        Layout.leftMargin: Theme.gap
-        Layout.rightMargin: Theme.gap
-        visible: root.items.length > 0
-        spacing: Theme.gapMedium
-
-        Label {
-            Layout.fillWidth: true
-            elide: Text.ElideMiddle
-            textFormat: Text.PlainText
-            text: root.items[root.selected]?.name ?? ""
-        }
-
-        Label {
-            color: Theme.inkMuted
-            font.pixelSize: Theme.smallFontSize
-            tabular: true
-            text: `${root.selected + 1} / ${root.items.length}`
-        }
-    }
-
-    EmptyState {
-        visible: root.items.length === 0
-        text: Wallpapers.dirExists ? `No images in ${root.config.folder}` : `Folder not found: ${root.config.folder}`
-        reason: Wallpapers.dirExists ? "jpg, png, webp, avif or jxl" : "wallpaper.folder in settings"
     }
 }

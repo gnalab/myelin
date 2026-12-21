@@ -1,7 +1,8 @@
 // Wallpaper: the shell draws the wallpaper on every monitor (a background
-// layer surface each), with a picker panel over the images of
-// wallpaper.folder, the `wallpaper` IPC target, rotation and the picks kept
-// per monitor; the lock screen's wallpaper background comes from it (Bus).
+// layer surface each), with a picker over the images of wallpaper.folder
+// (the first section of the shared Look panel), the `wallpaper` IPC target,
+// rotation and the picks kept per monitor; the lock screen's wallpaper
+// background comes from it (Bus).
 import QtQuick
 
 import qs.registry
@@ -106,14 +107,13 @@ ModuleSpec {
                 + "`false` sets every monitor at once (see Wallpaper)."
         }
     ]
-    panels: [
-        PanelSpec {
-            name: "wallpaper"
+    sections: [
+        SectionSpec {
+            panel: "look"
+            order: 10
+            view: Qt.resolvedUrl("WallpaperSection.qml")
             title: "Wallpaper"
             icon: "image"
-            group: "look"
-            order: 10
-            view: Qt.resolvedUrl("WallpaperView.qml")
         }
     ]
 }

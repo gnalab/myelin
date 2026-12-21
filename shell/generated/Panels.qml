@@ -6,8 +6,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.services
+import qs.island.views
 import qs.modules.clipboard as M_clipboard
-import qs.modules.display as M_display
 import qs.modules.launcher as M_launcher
 import qs.modules.media as M_media
 import qs.modules.network as M_network
@@ -17,6 +17,7 @@ import qs.modules.server as M_server
 import qs.modules.sound as M_sound
 import qs.modules.tray as M_tray
 import qs.modules.vpn as M_vpn
+import qs.modules.display as M_display
 import qs.modules.wallpaper as M_wallpaper
 
 // Every module panel's view, by its registry id (PanelSpec.name), in
@@ -48,22 +49,12 @@ Item {
     }
 
     Repeater {
-        model: Settings.moduleOn("display") ? 1 : 0
-
-        M_display.DisplayView {
-            id: v1
-            viewId: "display"
-            active: root.current === v1
-        }
-    }
-
-    Repeater {
         model: Settings.moduleOn("launcher") ? 1 : 0
 
         M_launcher.LauncherView {
-            id: v2
+            id: v1
             viewId: "launcher"
-            active: root.current === v2
+            active: root.current === v1
         }
     }
 
@@ -71,9 +62,9 @@ Item {
         model: Settings.moduleOn("media") ? 1 : 0
 
         M_media.MediaView {
-            id: v3
+            id: v2
             viewId: "media"
-            active: root.current === v3
+            active: root.current === v2
         }
     }
 
@@ -81,9 +72,9 @@ Item {
         model: Settings.moduleOn("network") ? 1 : 0
 
         M_network.NetworkView {
-            id: v4
+            id: v3
             viewId: "network"
-            active: root.current === v4
+            active: root.current === v3
         }
     }
 
@@ -91,9 +82,9 @@ Item {
         model: Settings.moduleOn("notifications") ? 1 : 0
 
         M_notifications.NotificationsView {
-            id: v5
+            id: v4
             viewId: "notifications"
-            active: root.current === v5
+            active: root.current === v4
         }
     }
 
@@ -101,9 +92,9 @@ Item {
         model: Settings.moduleOn("power") ? 1 : 0
 
         M_power.PowerView {
-            id: v6
+            id: v5
             viewId: "power"
-            active: root.current === v6
+            active: root.current === v5
         }
     }
 
@@ -111,9 +102,9 @@ Item {
         model: Settings.moduleOn("server") ? 1 : 0
 
         M_server.ServerView {
-            id: v7
+            id: v6
             viewId: "server"
-            active: root.current === v7
+            active: root.current === v6
         }
     }
 
@@ -121,9 +112,9 @@ Item {
         model: Settings.moduleOn("sound") ? 1 : 0
 
         M_sound.SoundView {
-            id: v8
+            id: v7
             viewId: "sound"
-            active: root.current === v8
+            active: root.current === v7
         }
     }
 
@@ -131,9 +122,9 @@ Item {
         model: Settings.moduleOn("tray") ? 1 : 0
 
         M_tray.TrayView {
-            id: v9
+            id: v8
             viewId: "tray"
-            active: root.current === v9
+            active: root.current === v8
         }
     }
 
@@ -141,19 +132,43 @@ Item {
         model: Settings.moduleOn("vpn") ? 1 : 0
 
         M_vpn.VpnView {
-            id: v10
+            id: v9
             viewId: "vpn"
-            active: root.current === v10
+            active: root.current === v9
         }
     }
 
     Repeater {
-        model: Settings.moduleOn("wallpaper") ? 1 : 0
+        model: Settings.moduleOn("display") || Settings.moduleOn("wallpaper") ? 1 : 0
 
-        M_wallpaper.WallpaperView {
-            id: v11
-            viewId: "wallpaper"
-            active: root.current === v11
+        SharedPanelView {
+            id: v10
+            viewId: "look"
+            active: root.current === v10
+
+            Repeater {
+                model: Settings.moduleOn("display") ? 1 : 0
+
+                M_display.KeyboardSection {
+                    order: 20
+                }
+            }
+
+            Repeater {
+                model: Settings.moduleOn("display") ? 1 : 0
+
+                M_display.DisplaySection {
+                    order: 30
+                }
+            }
+
+            Repeater {
+                model: Settings.moduleOn("wallpaper") ? 1 : 0
+
+                M_wallpaper.WallpaperSection {
+                    order: 10
+                }
+            }
         }
     }
 }

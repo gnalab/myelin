@@ -45,7 +45,8 @@ import qs.widgets
 //                                    { entry: <index in the history> }
 //                                    (Fixture.peekData)
 //   ["call", view, fn, args...]      a function of a view (IslandBody.panels
-//                                    name, or "header")
+//                                    name, "header", or a shared panel's
+//                                    section as "<panel>.<section>")
 //   ["callWith", view, fn, prop, i]  view.fn(view.prop[i]) (a row object)
 //   ["set", view, prop, value]       a property of a view
 //   ["type", text]                   text into the focused field
@@ -274,11 +275,16 @@ ShellRoot {
         stepTimer.restart();
     }
 
+    // A view by its IslandBody.panels name, "header", or a section of a
+    // shared panel by its path "<panel>.<section>" (the section's objectName)
     function view(name: string): var {
         const b = body.item;
         if (!b)
             return null;
-        return name === "header" ? b.header : b.panels[name] ?? null;
+        if (name === "header")
+            return b.header;
+        const panel = b.panels[name.split(".")[0]] ?? null;
+        return panel === null || !name.includes(".") ? panel : find(panel, it => it.objectName === name);
     }
 
     function run(st: var): int {
