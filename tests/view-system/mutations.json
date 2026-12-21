@@ -1,0 +1,170 @@
+{
+ "system-dnd-forever-hidden": [
+  [
+   "modules/notifications/DndHeader.qml",
+   "            id: foreverButton\n",
+   "            id: foreverButton\n\n            visible: false\n"
+  ]
+ ],
+ "system-dnd-steps-unfolded": [
+  [
+   "modules/notifications/DndHeader.qml",
+   "            keep: root.entries.filter(e => e.kind === \"less\")\n",
+   "            keep: root.entries\n"
+  ]
+ ],
+ "system-footer-no-count": [
+  [
+   "modules/notifications/NotificationsView.qml",
+   "        count: Notifications.history.length + (Notifications.history.length === 1 ? \" notification\" : \" notifications\")\n",
+   "        count: \"\"\n"
+  ]
+ ],
+ "system-footer-always": [
+  [
+   "modules/notifications/NotificationsView.qml",
+   "        visible: Notifications.history.length > 0\n        count:",
+   "        visible: true\n        count:"
+  ]
+ ],
+ "system-muted-not-mono": [
+  [
+   "modules/notifications/MutedSection.qml",
+   "                mono: !app.named\n",
+   "                mono: false\n"
+  ]
+ ],
+ "system-muted-named-always": [
+  [
+   "modules/notifications/History.js",
+   "        named: !!(newest?.appName || entry?.name),\n",
+   "        named: true,\n"
+  ]
+ ],
+ "system-mute-not-greyed": [
+  [
+   "modules/notifications/GroupBox.qml",
+   "                enabled: Notifications.muteBlocked === \"\"\n                icon: Icons.bellOff\n",
+   "                enabled: true\n                icon: Icons.bellOff\n"
+  ]
+ ],
+ "system-mute-no-reason": [
+  [
+   "modules/notifications/GroupBox.qml",
+   "(enabled ? \"\" : \" · \" + Notifications.muteBlocked)",
+   "\"\""
+  ]
+ ],
+ "system-muteblock-ignores-off": [
+  [
+   "modules/notifications/History.js",
+   "    if (!overridesOn)\n        return \"Declared in settings.json\";\n",
+   "    if (false)\n        return \"Declared in settings.json\";\n"
+  ]
+ ],
+ "system-unmute-not-greyed": [
+  [
+   "modules/notifications/MutedSection.qml",
+   "                    enabled: Notifications.muteBlocked === \"\"\n                    text: \"Unmute\"\n",
+   "                    enabled: true\n                    text: \"Unmute\"\n"
+  ]
+ ],
+ "system-muted-no-status": [
+  [
+   "modules/notifications/MutedSection.qml",
+   "        status: Notifications.muteBlocked\n",
+   "        status: \"\"\n"
+  ]
+ ],
+ "system-changed-count-text": [
+  [
+   "island/views/SettingsRow.qml",
+   "            text: String(row.changedCount)\n",
+   "            text: `${row.changedCount} changed`\n"
+  ]
+ ],
+ "system-changed-count-hidden": [
+  [
+   "island/views/SettingsRow.qml",
+   "            objectName: \"changedCount\"\n            visible: row.changedCount > 0\n",
+   "            objectName: \"changedCount\"\n            visible: false\n"
+  ]
+ ],
+ "system-copy-noop": [
+  [
+   "island/views/SettingsRow.qml",
+   "            visible: row.asText && (row.hovered || row.selected)\n            icon: Icons.copy\n            name: \"Copy as JSON\"\n            onClicked: row.view.copy(row.modelData)\n",
+   "            visible: row.asText && (row.hovered || row.selected)\n            icon: Icons.copy\n            name: \"Copy as JSON\"\n            onClicked: {}\n"
+  ]
+ ],
+ "system-copy-hover-only": [
+  [
+   "island/views/SettingsRow.qml",
+   "            visible: row.asText && (row.hovered || row.selected)\n",
+   "            visible: row.asText && row.hovered\n"
+  ]
+ ],
+ "system-choice-always-segmented": [
+  [
+   "island/views/SettingsRow.qml",
+   "            readonly property bool segmented: choices.length <= segments.maxSegments && segments.implicitWidth <= row.width / 2\n",
+   "            readonly property bool segmented: true\n"
+  ]
+ ],
+ "system-choice-pick-ignored": [
+  [
+   "island/views/SettingsRow.qml",
+   "            onPick: e => row.view.change(row.key, e.value)\n",
+   "            onPick: e => {}\n"
+  ]
+ ],
+ "system-choice-unchecked": [
+  [
+   "island/views/SettingsRow.qml",
+   "                    checkState: e.value === row.value ? Qt.Checked : Qt.Unchecked\n",
+   "                    checkState: Qt.Unchecked\n"
+  ]
+ ],
+ "system-choice-enter-cycles": [
+  [
+   "island/views/SettingsView.qml",
+   "        if ((row.kind === \"enum\" || row.kind === \"output\") && list.itemAtIndex(selected - topCount)?.openChoices())\n            return;\n",
+   ""
+  ]
+ ],
+ "system-output-unnamed": [
+  [
+   "island/views/SettingsRow.qml",
+   "Quickshell.screens.filter(s => s.name !== \"\").map(",
+   "Quickshell.screens.map("
+  ]
+ ],
+ "system-sections-title": [
+  [
+   "island/views/SettingsView.qml",
+   "                    title: section?.title || n.charAt(0).toUpperCase() + n.slice(1),\n",
+   "                    title: n.charAt(0).toUpperCase() + n.slice(1),\n"
+  ]
+ ],
+ "system-sections-icon": [
+  [
+   "island/views/SettingsView.qml",
+   "                    icon: section?.icon || \"settings\"\n",
+   "                    icon: \"settings\"\n"
+  ]
+ ],
+ "system-enable-label-panel-only": [
+  [
+   "services/Settings.qml",
+   " ?? Array.from(m.sections).filter(s => s.title !== \"\").sort((a, b) => a.order - b.order)[0];",
+   ";"
+  ]
+ ],
+ "system-enable-label-unsorted": [
+  [
+   "services/Settings.qml",
+   ".filter(s => s.title !== \"\").sort((a, b) => a.order - b.order)[0];",
+   ".filter(s => s.title !== \"\")[0];"
+  ]
+ ]
+}

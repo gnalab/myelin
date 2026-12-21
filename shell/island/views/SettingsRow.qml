@@ -2,8 +2,10 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 
 import qs.controls
+import qs.island
 import qs.patterns
 import qs.services
 import qs.theme
@@ -11,13 +13,19 @@ import qs.widgets
 import "../../services/Match.js" as Match
 
 // One row of the settings page (SettingsView, as its list's delegate;
-// `view` is the page). A group: its icon, title, "n changed" in the accent
-// while some of its rows are, the count of its rows and a chevron; a click
-// opens it. A key: its label ("Group · Label" in a search over every group),
-// its key path in mono under it (or the warn line: a refused change, or a
-// value a file got wrong), Reset while overrides.json changes it, and its
-// control, or its value as text (read-only, or a key only the files set)
-// with the copy button while it is under the pointer or selected.
+// `view` is the page; design "System" F). A group: its glyph, title, the
+// number of its changed rows in the accent while some are, the count of its
+// rows and a chevron; a click opens it. A key: its label ("Group · Label" in
+// a search over every group) with a dot after it while overrides.json
+// changes it, its key path in the code role under it (a list's summary in
+// its place; or the warn line: a refused change, or a value a file got
+// wrong), then Reset (quiet) while overrides.json changes it, and one
+// control for its kind, or its value as text (read-only, or a key only the
+// files set) with the copy button while it is under the pointer or
+// selected. A choice is a Segmented while it has two to four values that
+// fit in half the row, else a Chip with its Menu (IslandState.openMenu, the
+// value in effect checked; a pick sets it), as island.output is with the
+// monitors (Quickshell.screens; "Largest monitor" for "").
 ItemRow {
     id: row
 
@@ -38,31 +46,79 @@ ItemRow {
     readonly property bool changedRow: !isGroup && view.changed(modelData)
     readonly property int changedCount: isGroup ? modelData.rows.filter(r => view.changed(r)).length : 0
     readonly property string titleText: isGroup ? modelData.title : view.groupId === "" ? `${modelData.group} · ${modelData.label}` : modelData.label
+    // A list's summary takes the key path's line
+    readonly property bool summary: modelData.kind === "list" || modelData.kind === "palette"
     // The reset button's name: where the value goes back to
     readonly property string backTo: isGroup ? "" : Settings.holdsIn(Settings.file, key) ? "settings.json's value" : Settings.systemOf(key) !== "" ? "the system settings' value" : "the default"
 
-    // The text row's editor (fieldView), else null
-    readonly property var editor: modelData.kind === "text" && !asText ? control.item : null
+    // The text row's editor (fieldView) or the number's field (the
+    // Stepper's NumberField), else null
+    readonly property var editor: asText ? null : modelData.kind === "text" ? control.item : modelData.kind === "number" ? numberField(control.item) : null
 
-    // A text row's field takes the keyboard (Enter on the row)
+    // The NumberField under `item`, or null
+    function numberField(item: var): var {
+        for (const c of item?.children ?? []) {
+            const f = c.piece === "NumberField" ? c : numberField(c);
+            if (f)
+                return f;
+        }
+        return null;
+    }
+
+    // A text row's field, or a number row's value, takes the keyboard
+    // (Enter on the row; the gallery's typing)
     function edit(): void {
         if (editor)
             editor.edit();
     }
 
-    // A text row's field sets its text, as Enter does
+    // A text row's field sets its text (a number's: the typed one), as
+    // Enter does
     function accept(): void {
         if (editor)
             editor.accept();
     }
 
+    // The choice's or the monitor's Chip, while the control is one
+    property Chip choiceChip: null
+
+    // A choice's Chip opens its Menu: true when this row has one (Enter on
+    // the row)
+    function openChoices(): bool {
+        const chip = choiceChip;
+        if (!chip || !chip.visible)
+            return false;
+        chip.click();
+        return true;
+    }
+
+    // The Menu of `entries` ({ text, detail, value }) under `chip`, the one
+    // holding the value in effect checked; a pick sets it
+    function openMenu(chip: var, entries: var): void {
+        IslandState.openMenu({
+            anchorItem: chip,
+            entries: entries.map(e => Object.assign({
+                    checkState: e.value === row.value ? Qt.Checked : Qt.Unchecked
+                }, e)),
+            onPick: e => row.view.change(row.key, e.value)
+        });
+    }
+
     title: titleText
     titleMatches: view.words.length > 0 ? Match.wordRanges(Match.foldMap(titleText), view.words) : []
-    subtitle: isGroup ? "" : refusal !== "" ? refusal : issue ? view.issueText(key, issue) : key
-    subtitleMono: !isGroup && refusal === "" && !issue
-    subtitleColor: refusal !== "" || issue ? Theme.warn : Theme.inkMuted
+    subtitle: isGroup ? "" : refusal !== "" ? refusal : issue ? view.issueText(key, issue) : summary ? view.valueText(modelData) : key
+    subtitleMono: !isGroup && refusal === "" && !issue && !summary
+    subtitleColor: refusal !== "" || issue ? Theme.warn : summary ? Theme.inkDim : Theme.inkMuted
     subtitleMatches: subtitleMono && view.words.length > 0 ? Match.wordRanges(Match.foldMap(key), view.words) : []
-    mark: changedRow
+    // Changed in overrides.json: a dot after the label
+    tag: Rectangle {
+        objectName: "changedDot"
+        visible: row.changedRow
+        implicitWidth: Theme.markSize
+        implicitHeight: Theme.markSize
+        radius: width / 2
+        color: Theme.accentInk
+    }
     onClicked: if (isGroup)
         view.openGroup(modelData.id)
 
@@ -82,17 +138,23 @@ ItemRow {
     }
 
     trailing: [
+        // How many of its rows are changed, then how many it has
         Label {
+            objectName: "changedCount"
             visible: row.changedCount > 0
-            text: `${row.changedCount} changed`
+            text: String(row.changedCount)
             role: "secondary"
             tone: "accent"
+            fit: "value"
+            tabular: true
         },
         Label {
             visible: row.isGroup
             text: row.isGroup ? String(row.modelData.rows.length) : ""
+            role: "secondary"
             color: Theme.inkMuted
-            font.pixelSize: Theme.smallFontSize
+            fit: "value"
+            tabular: true
         },
         Icon {
             visible: row.isGroup
@@ -111,7 +173,7 @@ ItemRow {
             id: control
 
             active: !row.isGroup
-            sourceComponent: row.asText ? asTextView : row.modelData.kind === "bool" ? switchView : row.modelData.kind === "enum" ? choiceView : row.modelData.kind === "number" ? stepperView : row.modelData.kind === "text" ? fieldView : summaryView
+            sourceComponent: row.asText ? asTextView : row.modelData.kind === "bool" ? switchView : row.modelData.kind === "enum" ? choiceView : row.modelData.kind === "output" ? outputView : row.modelData.kind === "number" ? stepperView : row.modelData.kind === "text" ? fieldView : summaryView
         },
         IconButton {
             visible: row.asText && (row.hovered || row.selected)
@@ -133,6 +195,8 @@ ItemRow {
                 id: valueLabel
 
                 width: parent.width
+                // A list's summary is on the second line
+                visible: !row.summary
                 text: row.view.valueText(row.modelData)
                 horizontalAlignment: Text.AlignRight
                 elide: Text.ElideRight
@@ -150,15 +214,75 @@ ItemRow {
         }
     }
 
+    // Two to four choices that fit in half the row: a Segmented; else a
+    // Chip with the value, opening a Menu of them
     Component {
         id: choiceView
 
-        Segmented {
+        Item {
             readonly property var choices: row.rule.oneOf ?? []
+            readonly property bool segmented: choices.length <= segments.maxSegments && segments.implicitWidth <= row.width / 2
+            Component.onCompleted: row.choiceChip = choiceChip
 
-            model: choices.map(c => row.view.choiceText(c))
-            current: choices.indexOf(row.value)
-            onPicked: index => row.view.change(row.key, choices[index])
+            implicitWidth: segmented ? segments.implicitWidth : choiceChip.implicitWidth
+            implicitHeight: segmented ? segments.implicitHeight : choiceChip.implicitHeight
+
+            Segmented {
+                id: segments
+
+                anchors.right: parent.right
+                visible: parent.segmented
+                model: parent.choices.map(c => row.view.choiceText(c))
+                current: parent.choices.indexOf(row.value)
+                onPicked: index => row.view.change(row.key, parent.choices[index])
+            }
+
+            Chip {
+                id: choiceChip
+
+                anchors.right: parent.right
+                visible: !parent.segmented
+                text: row.view.choiceText(String(row.value))
+                chevron: true
+                menuOpen: IslandState.menuSpec?.anchorItem === choiceChip
+                onOpened: row.openMenu(choiceChip, parent.choices.map(c => ({
+                            text: row.view.choiceText(c),
+                            value: c
+                        })))
+            }
+        }
+    }
+
+    // island.output: the monitor that carries the island, a Menu of the
+    // monitors by name ("" the largest; one without a name can't be named)
+    Component {
+        id: outputView
+
+        Item {
+            Component.onCompleted: row.choiceChip = outputChip
+            readonly property var screen: Quickshell.screens.find(s => s.name === row.value) ?? null
+
+            implicitWidth: outputChip.implicitWidth
+            implicitHeight: outputChip.implicitHeight
+
+            Chip {
+                id: outputChip
+
+                icon: Icons.monitor
+                text: row.value === "" ? "Largest monitor" : parent.screen?.model || String(row.value)
+                chevron: true
+                menuOpen: IslandState.menuSpec?.anchorItem === outputChip
+                onOpened: row.openMenu(outputChip, [
+                    {
+                        text: "Largest monitor",
+                        value: ""
+                    }
+                ].concat(Quickshell.screens.filter(s => s.name !== "").map(s => ({
+                            text: s.model || s.name,
+                            detail: s.model ? s.name : "",
+                            value: s.name
+                        }))))
+            }
         }
     }
 
@@ -227,20 +351,13 @@ ItemRow {
         }
     }
 
-    // A list or a map (and the palette): a summary and Open file, or Copy
+    // A list or a map (and the palette; its summary on the second line):
+    // Open file, or Copy
     Component {
         id: summaryView
 
         RowLayout {
             spacing: Theme.gap
-
-            Label {
-                Layout.maximumWidth: Math.round(row.width * Theme.rowDetailShare)
-                text: row.view.valueText(row.modelData)
-                color: Theme.inkMuted
-                font.pixelSize: Theme.smallFontSize
-                elide: Text.ElideRight
-            }
 
             Button {
                 visible: row.view.canOpen

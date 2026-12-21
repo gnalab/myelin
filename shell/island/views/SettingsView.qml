@@ -16,39 +16,46 @@ import "../../services/Match.js" as Match
 
 // Settings: every key the page shows (not `advanced`), with the value in
 // effect, grouped: the core's groups (CoreSettings.groups) and one per
-// module (its first panel's title and icon, in the dock's order; its
-// <module>.enable first). The root lists the groups (the count of rows,
-// "n changed" in the accent while overrides.json holds some); Enter, Right
-// or a click opens one (the field's back chip, Left at the start of the
-// text, Backspace on the empty field or Esc on it go back). Typing searches
-// the open group, or at the root every group ("Group · Label" rows; Right
-// opens the row's group with it selected): every word of the query in the
-// label, the key path or the group's title, any case, accents ignored
-// (Match.fold); the matched letters light.
+// module, named, with its glyph and placed by its first panel (title, icon,
+// its place in the dock), or for a module without a panel by its first
+// section with a title (SectionSpec: at its shared panel's place, by the
+// section's order); its <module>.enable first. The root lists the groups
+// (each with its glyph, the number of its changed rows in the accent while
+// overrides.json changes some, the count of its rows, a chevron); Enter,
+// Right or a click opens one (the field's back button, Left at the start of
+// the text, Backspace on the empty field or Esc on it go back). Typing
+// searches the open group, or at the root every group ("Group · Label"
+// rows; Right opens the row's group with it selected): every word of the
+// query in the label, the key path or the group's title, any case, accents
+// ignored (Match.fold); the matched letters light. No match: "No settings
+// match".
 //
-// A row: its label, its key path (mono) under it and the control for its
-// kind: a switch (boolean), a segmented control (one of a few strings, each
-// the value with a capital first letter), a Stepper (a number: Key.step, else
-// 1 for a whole number, within min..max, with its unit),
-// a boxed field (text: Enter or leaving it sets it, Esc puts it back; a
-// refused text shows why under the label and changes nothing) or a summary
-// with Open file (a list or map, and the palette as one row: edited in the
-// settings file; Copy in its place while no writable settings file or no
-// xdg-open is there). A change applies at once and goes to overrides.json
-// (Settings.setOverride, written when the page closes at the latest); a
-// changed row has a dot before its label and Reset (back to the files'
-// value). A value a file got wrong shows a warn line in place of the key:
-// the value, the file, why, and the value in effect and where it comes from.
+// A row (SettingsRow, design "System" F): its label, its key path in the
+// code role under it, and one control for its kind: a switch (boolean), a
+// segmented control (two to four strings that fit, each the value with a
+// capital first letter; more, or too wide: a Chip opening a Menu of them),
+// a Stepper (a number: Key.step, else 1 for a whole number, within
+// min..max, with its unit; its value takes typing), a boxed field (text:
+// Enter or leaving it sets it, Esc puts it back; a refused text shows why
+// on the second line in warn and changes nothing), island.output a Chip
+// opening a Menu of the monitors, or a list or map (and the palette as one
+// row) with its summary on the second line ("None" when empty) and Open
+// file (edited in the settings file; Copy in its place while no writable
+// settings file or no xdg-open is there). A change applies at once and goes
+// to overrides.json (Settings.setOverride, written when the page closes at
+// the latest); a changed row has a dot after its label and Reset (back to
+// the files' value) before its control. A value a file got wrong shows a
+// warn line in place of the key: the value, the file and its limit or why.
 //
 // Read-only (declared) when settings.overrides is false, overrides.json
 // can't be used (not valid JSON, can't be read), or the user's settings.json
-// exists and isn't writable (a Nix store link): a lock line says which,
-// values show as text, and the copy button on the row under the pointer (or
-// Ctrl+C on the selected row) puts the row as JSON on the clipboard, to
-// paste into the declared config. What overrides.json holds keeps its dot
-// and Reset (also while settings.overrides is false, so it can be cleaned
-// up); while overrides.json can't be used, Reset is hidden: nothing writes
-// over it.
+// exists and isn't writable (a Nix store link): a notice row first, the
+// lock as its lead, says which; values show as text, and the copy button on
+// the row under the pointer (or Ctrl+C on the selected row) puts the row as
+// JSON on the clipboard, to paste into the declared config. What
+// overrides.json holds keeps its dot and Reset (also while
+// settings.overrides is false, so it can be cleaned up); while
+// overrides.json can't be used, Reset is hidden: nothing writes over it.
 ListPanel {
     id: root
 
@@ -62,7 +69,17 @@ ListPanel {
     // xdg-open is on PATH
     property bool canOpen: fileState === "rw" && Tools.available("xdg-open")
     readonly property bool readOnly: !Settings.overridesOn || Settings.overridesBroken || fileState === "ro"
-    readonly property string lockText: !Settings.overridesOn ? "Read-only: settings.overrides is false" : Settings.overridesBroken ? `overrides.json ${Settings.overridesProblem} · read-only` : "Declared in settings.json · read-only"
+    // The read-only notice row: { title, detail }
+    readonly property var notice: !Settings.overridesOn ? {
+        title: "Read-only",
+        detail: "settings.overrides is false"
+    } : Settings.overridesBroken ? {
+        title: `overrides.json ${Settings.overridesProblem}`,
+        detail: "read-only"
+    } : {
+        title: "Declared in settings.json",
+        detail: "read-only"
+    }
     // The text the last copy put on the clipboard
     property string lastCopy: ""
     // A refused change: { key, text } (the row shows the text), or null
@@ -97,7 +114,7 @@ ListPanel {
         if (!readOnly)
             rows.push({
                 keys: "Enter",
-                text: "Switch, next choice, edit the text"
+                text: "Switch, the next choice or their menu, type"
             }, {
                 keys: "Ctrl+← · Ctrl+→",
                 text: "Step a number or a choice"
@@ -124,9 +141,11 @@ ListPanel {
     }
     helpQuestion: true
 
-    // What a key's value is: "bool", "enum", "number", "text" or "list"
-    // (also a map)
+    // What a key's value is: "bool", "enum", "number", "text", "list" (also
+    // a map) or "output" (island.output: a monitor)
     function kindOf(key: string): string {
+        if (key === "island.output")
+            return "output";
         const d = Settings.defaultAt(key);
         if (typeof d === "boolean")
             return "bool";
@@ -186,17 +205,34 @@ ListPanel {
                 make(`core:${g.title}`, g.title, g.icon, shown.filter(e => e.module === "" && g.words.includes(word(e))));
                 continue;
             }
-            // One per module, by its first panel's place in the dock
+            // One per module, by its first panel's place in the dock, or
+            // without one by its first titled section's (its shared
+            // panel's place, then the section's order)
             const names = [...new Set(shown.filter(e => e.module !== "").map(e => e.module))];
-            const place = n => {
-                const i = views.findIndex(v => v.module === n);
-                return i < 0 ? views.length : i;
+            const info = n => {
+                const own = views.findIndex(v => v.module === n);
+                if (own >= 0)
+                    return {
+                        place: own,
+                        order: 0,
+                        title: views[own].title,
+                        icon: views[own].icon
+                    };
+                const at = views.findIndex(v => (v.sections ?? []).some(s => s.module === n));
+                const section = at < 0 ? null : views[at].sections.find(s => s.module === n && s.title !== "") ?? null;
+                return {
+                    place: at < 0 ? views.length : at,
+                    order: section?.order ?? 0,
+                    title: section?.title || n.charAt(0).toUpperCase() + n.slice(1),
+                    icon: section?.icon || "settings"
+                };
             };
-            names.sort((a, b) => place(a) - place(b));
-            for (const n of names) {
-                const v = views.find(x => x.module === n);
-                make(`module:${n}`, v?.title ?? n.charAt(0).toUpperCase() + n.slice(1), v?.icon ?? "settings", shown.filter(e => e.module === n));
-            }
+            const placed = names.map(n => Object.assign({
+                    name: n
+                }, info(n)));
+            placed.sort((a, b) => a.place - b.place || a.order - b.order);
+            for (const m of placed)
+                make(`module:${m.name}`, m.title, m.icon, shown.filter(e => e.module === m.name));
         }
         // A core first word no group names: a group of its own, last
         for (const w of [...new Set(shown.filter(e => e.module === "" && !coreWords.includes(word(e))).map(word))])
@@ -225,10 +261,10 @@ ListPanel {
         case "number":
             return Format.withUnit(v, row.unit);
         case "list":
-            // An empty default stands for what the key's doc says (the
-            // dock's sections: the registry's groups)
+            // Empty is "None", whatever an empty list stands for (a changed
+            // one has the dot)
             if (Array.isArray(v) && v.length === 0)
-                return JSON.stringify(Settings.defaultAt(row.key)) === "[]" ? "Default" : "None";
+                return "None";
             if (Array.isArray(v))
                 return v.every(x => typeof x === "string") ? v.join(", ") : `${v.length} ${v.length === 1 ? "item" : "items"}`;
             return `${Object.keys(v).length} items`;
@@ -252,7 +288,8 @@ ListPanel {
     }
 
     // The warn line of a value a file got wrong (Settings.issues), e.g.
-    // "300 in settings.json is above 150; using the default 100"
+    // "300 in settings.json is above 150": the value in effect is the
+    // control's, not said again
     function issueText(key: string, issue: var): string {
         const file = fileName(issue.path);
         if (issue.names)
@@ -260,9 +297,7 @@ ListPanel {
         const rule = Settings.rules[key] ?? {};
         const v = issue.value;
         const why = typeof v === "number" && rule.max !== undefined && v > rule.max ? `is above ${rule.max}` : typeof v === "number" && rule.min !== undefined && v < rule.min ? `is below ${rule.min}` : issue.text.replace(/, not [^,]*$/, "");
-        const now = shown(Settings.valueAt(key));
-        const using = Settings.layerOf(key) === "default" ? `the default ${now}` : `${now} from ${fileName(Settings.sourceOf(key))}`;
-        return `${shown(v)} in ${file} ${why}; using ${using}`;
+        return `${shown(v)} in ${file} ${why}`;
     }
 
     // Sets a key from the page: "" or why not (shown on its row)
@@ -297,8 +332,8 @@ ListPanel {
         Quickshell.clipboardText = lastCopy;
     }
 
-    // The row of `key` selected in its group, opened; its text field takes
-    // the keyboard (the gallery and the tests)
+    // The row of `key` selected in its group, opened; its text field or its
+    // number takes the keyboard (the gallery and the tests)
     function editKey(key: string): void {
         const row = groups.reduce((all, g) => all.concat(g.rows), []).find(r => r.key === key);
         if (!row)
@@ -308,7 +343,8 @@ ListPanel {
         list.itemAtIndex(selected - topCount)?.edit();
     }
 
-    // The selected row's text field sets its text, as Enter on it does
+    // The selected row's text field sets its text (its number: the typed
+    // one), as Enter on it does
     function acceptEdit(): void {
         list.itemAtIndex(selected - topCount)?.accept();
     }
@@ -345,8 +381,9 @@ ListPanel {
     }
 
     // Enter: a group opens; a row acts by its kind (a switch flips, a
-    // choice moves to the next one, wrapping, a text takes the keyboard, a
-    // list opens its file)
+    // choice moves to the next one, wrapping, or opens its Menu where it is
+    // a Chip, as island.output does; a text takes the keyboard, a list
+    // opens its file)
     function activate(row: var): void {
         if (!row)
             return;
@@ -357,6 +394,8 @@ ListPanel {
         if (readOnly || Settings.schema.fileOnly.includes(row.key))
             return;
         const v = Settings.valueAt(row.key);
+        if ((row.kind === "enum" || row.kind === "output") && list.itemAtIndex(selected - topCount)?.openChoices())
+            return;
         if (row.kind === "bool")
             change(row.key, !v);
         else if (row.kind === "enum") {
@@ -480,7 +519,7 @@ ListPanel {
         id: search
 
         glyph: root.groupId === "" ? Icons.search : ""
-        chip: root.current ? root.current.title : ""
+        backTo: root.current ? root.current.title : ""
         underline: true
         listKeys: true
         backOnLeft: root.groupId !== ""
@@ -492,26 +531,20 @@ ListPanel {
         onBack: root.back()
     }
 
-    RowLayout {
-        id: lockLine
+    // Read-only: what makes it so, the lock as its lead
+    ItemRow {
+        id: noticeRow
 
-        Layout.fillWidth: true
+        objectName: "notice"
         visible: root.readOnly
-        spacing: Theme.gap
-
-        Icon {
-            Layout.preferredWidth: Theme.iconSmall
-            Layout.preferredHeight: Theme.iconSmall
+        clickable: false
+        title: root.notice.title
+        subtitle: root.notice.detail
+        lead: Icon {
+            width: Theme.iconMedium
+            height: Theme.iconMedium
             path: Icons.lock
-            color: Theme.inkMuted
-        }
-
-        Label {
-            Layout.fillWidth: true
-            text: root.lockText
-            color: Theme.inkMuted
-            font.pixelSize: Theme.smallFontSize
-            elide: Text.ElideRight
+            color: Theme.inkDim
         }
     }
 
@@ -528,7 +561,7 @@ ListPanel {
 
     EmptyState {
         visible: root.results.length === 0
-        text: "No setting matches"
+        text: "No settings match"
     }
 
     ListBox {

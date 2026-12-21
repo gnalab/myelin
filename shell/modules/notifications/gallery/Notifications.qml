@@ -10,12 +10,13 @@ import "History.js" as History
 // Gallery fixture for modules/notifications/Notifications.qml: no
 // notification server; the world's history as real NotificationEntry objects
 // (their actions set through the gallery copy's `fixtureActions`), Do not
-// disturb and mutes from the world. The text helpers are the real ones'; a
+// disturb from the world, the muted apps from notifications.muted (a
+// scenario's settings or overrides). The text helpers are the real ones'; a
 // muted app's name and icon come from the world's history, else its apps
 // (never the machine's desktop entries). Nothing is sent or saved.
 //
 // world.notifications: { dnd, dndMinutes (until now + that; 0: until turned
-// off), muted: [app key], history: [{ app, desktop, icon, summary, body,
+// off), history: [{ app, desktop, icon, summary, body,
 // urgency ("low", "normal", "critical"), age (minutes), image, progress,
 // actions: [{ id, text }], seen, copies (that many of it, default 1) }]
 // (newest first), waiting: [index in the history] (the peek queue, in
@@ -38,7 +39,8 @@ Singleton {
 
     readonly property bool dnd: data.dnd ?? false
     readonly property real dndUntil: dnd && (data.dndMinutes ?? 0) > 0 ? Fixture.now.getTime() + data.dndMinutes * 60000 : 0
-    readonly property list<string> mutedApps: data.muted ?? []
+    readonly property list<string> mutedApps: config.muted
+    readonly property string muteBlocked: History.muteBlock(Settings.overridesOn, Settings.overridesProblem)
 
     signal arrived(NotificationEntry entry)
     signal withdrawn(NotificationEntry entry)

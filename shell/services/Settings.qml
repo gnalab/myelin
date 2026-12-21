@@ -68,7 +68,8 @@ Singleton {
     // module's, its <name>.enable first), for the settings page and the
     // README's key reference: { key, module ("" for the core's), label, doc,
     // unit, step (0: none given), integer, advanced, fileOnly }. A module's derived
-    // <name>.enable is labelled with its first panel's title.
+    // <name>.enable is labelled with its first panel's title, without a
+    // panel with its first titled section's (by order).
     readonly property var entries: schema.entries
 
     // What the user's file set, as parsed (the settings page reads it)
@@ -442,7 +443,7 @@ Singleton {
             if (!prefixes.includes(m.name))
                 say(`its prefixes leave out its name, so it has no ${enable}`);
             else if (!own || typeof own.value !== "boolean") {
-                const panel = Array.from(m.panels)[0];
+                const panel = Array.from(m.panels)[0] ?? Array.from(m.sections).filter(s => s.title !== "").sort((a, b) => a.order - b.order)[0];
                 keys.unshift({
                     key: enable,
                     value: true,

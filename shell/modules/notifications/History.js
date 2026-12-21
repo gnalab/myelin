@@ -81,8 +81,9 @@ function actionKind(a) {
 
 // A muted app's name and icon by its key (NotificationEntry.appKey): from its
 // newest entry in `history`, else from `lookup(key)` (its desktop entry:
-// { name, icon } or null), else the key itself and no icon. `icon` is a
-// themed icon name; an icon that is a file comes as `image` (a file:// URL).
+// { name, icon } or null), else the key itself and no icon (`named` false:
+// the key is no name). `icon` is a themed icon name; an icon that is a file
+// comes as `image` (a file:// URL).
 function appInfo(key, history, lookup) {
     let newest = null;
     for (const e of history) {
@@ -95,19 +96,20 @@ function appInfo(key, history, lookup) {
     const file = icon.startsWith("/");
     return {
         name: name,
+        named: !!(newest?.appName || entry?.name),
         icon: file ? "" : icon,
         image: file ? "file://" + icon : ""
     };
 }
 
-// The Do not disturb row's subtitle: "Off", "On until turned off", "On until
+// Do not disturb's status line: "Off", "On" (until turned off), "On until
 // HH:mm" today, else "On until ddd HH:mm". `until` in ms since the epoch (0:
 // no end), `now` a Date.
 function dndText(dnd, until, now) {
     if (!dnd)
         return "Off";
     if (until <= 0)
-        return "On until turned off";
+        return "On";
     const end = new Date(until);
     const sameDay = end.toDateString() === now.toDateString();
     return "On until " + Qt.formatDateTime(end, sameDay ? "HH:mm" : "ddd HH:mm");
@@ -119,4 +121,14 @@ function stepLabel(minutes) {
     const h = Math.floor(minutes / 60);
     const m = minutes % 60;
     return "+" + [h > 0 ? h + "h" : "", m > 0 || h === 0 ? m + "m" : ""].filter(s => s !== "").join(" ");
+}
+
+// Why the view's Mute and Unmute can't change notifications.muted now, or
+// "": they write overrides.json, which counts only while settings.overrides
+// is true (`overridesOn`) and the file could be read (`problem`, what is
+// wrong with it: Settings.overridesProblem)
+function muteBlock(overridesOn, problem) {
+    if (!overridesOn)
+        return "Declared in settings.json";
+    return problem !== "" ? "overrides.json " + problem : "";
 }

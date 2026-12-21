@@ -12,10 +12,13 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// Power: the battery line (a battery present: its level, red below
-// battery.low on battery, and UPower's time left or until full), the profile
-// switcher (when power-profiles-daemon runs), the actions power.actions
-// names as tiles, in its order. Awake (Idle.keepAwake) is a toggle, lit
+// Power (design "System" E): with a battery the PanelHeader (the battery's
+// glyph, its level as the title, the estimate as the status line: UPower's
+// time left or until full, "on AC"; below battery.low on battery "· plug in
+// the charger" after it); without one no header and the profiles come first.
+// Then the profile switcher (when power-profiles-daemon runs), a Segmented
+// at the panel's width, and the actions power.actions names as tiles, in
+// its order. Awake (Idle.keepAwake) is a toggle, lit
 // while on, and keeps the panel open; any other tile closes the island and
 // runs. Those that can't be undone (Actions.js `asks`) ask first, as
 // power.confirm says: "hold" runs once the pointer or Enter held the tile
@@ -61,9 +64,10 @@ PanelView {
             shutdown: Icons.power,
             logout: Icons.logOut
         })
-    // After the level: "about 3 h 10 min left", "charging · full in about
-    // 40 min"; without UPower's estimate nothing on battery, "on AC" plugged in
-    readonly property string batteryDetail: Battery.charging ? (Battery.timeToFull > 0 ? "charging · full in about " + Format.duration(Battery.timeToFull) : "on AC") : Battery.timeToEmpty > 0 ? "about " + Format.duration(Battery.timeToEmpty) + " left" : ""
+    // Under the level: "about 3 h 10 min left", "charging · full in about
+    // 40 min"; without UPower's estimate nothing on battery, "on AC" plugged
+    // in; low on battery "plug in the charger" after it
+    readonly property string batteryDetail: Battery.charging ? (Battery.timeToFull > 0 ? "charging · full in about " + Format.duration(Battery.timeToFull) : "on AC") : [Battery.timeToEmpty > 0 ? "about " + Format.duration(Battery.timeToEmpty) + " left" : "", Battery.batteryLow ? "plug in the charger" : ""].filter(t => t !== "").join(" · ")
 
     // power.confirm: "hold", "twice" or "off"
     readonly property string confirm: Settings.values.power.confirm
@@ -336,6 +340,13 @@ PanelView {
         event.accepted = root.release(event);
     }
 
+    header: PanelHeader {
+        visible: Battery.present
+        glyph: Battery.charging ? Icons.batteryCharging : Icons.battery
+        title: Format.percent(Battery.batteryLevel)
+        status: root.batteryDetail
+    }
+
     FocusScope {
         Layout.fillWidth: true
         implicitHeight: content.implicitHeight
@@ -346,53 +357,16 @@ PanelView {
             width: parent.width
             spacing: Theme.panelGap
 
-            // The battery line over the profiles
-            ColumnLayout {
+            // Stays open: the raised segment shows the switch took
+            Segmented {
+                id: switcher
+
                 Layout.fillWidth: true
-                visible: Battery.present || Power.profilesAvailable
-                spacing: Theme.gap
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: Theme.batteryLineHeight
-                    Layout.leftMargin: Theme.batteryLineInset
-                    Layout.rightMargin: Theme.batteryLineInset
-                    visible: Battery.present
-                    spacing: Theme.rowPadding
-
-                    Icon {
-                        implicitWidth: Theme.iconMedium
-                        implicitHeight: Theme.iconMedium
-                        path: Battery.charging ? Icons.batteryCharging : Icons.battery
-                        color: Battery.charging ? Theme.good : Theme.inkDim
-                    }
-
-                    Label {
-                        text: Format.percent(Battery.batteryLevel)
-                        color: Battery.batteryLow ? Theme.bad : Theme.ink
-                        tabular: true
-                    }
-
-                    Label {
-                        Layout.fillWidth: true
-                        text: root.batteryDetail
-                        role: "secondary"
-                    }
-                }
-
-                // Stays open: the raised segment shows the switch took
-                Segmented {
-                    id: switcher
-
-                    Layout.fillWidth: true
-                    Layout.leftMargin: Theme.gapTight
-                    Layout.rightMargin: Theme.gapTight
-                    visible: Power.profilesAvailable
-                    stretch: true
-                    model: root.profiles
-                    current: root.profiles.findIndex(p => p.value === Power.profile)
-                    onPicked: index => Power.setProfile(root.profiles[index].value)
-                }
+                visible: Power.profilesAvailable
+                stretch: true
+                model: root.profiles
+                current: root.profiles.findIndex(p => p.value === Power.profile)
+                onPicked: index => Power.setProfile(root.profiles[index].value)
             }
 
             // The tiles power.actions names; none, no row

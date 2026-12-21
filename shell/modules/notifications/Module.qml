@@ -2,8 +2,8 @@
 // (org.freedesktop.Notifications): notifications peek (their peek source and
 // the notification and summary peeks), wait in a queue and go to a history,
 // the Notifications panel with the dock's bell, Do not disturb and muted
-// apps, the `notifications` IPC target, and the notifications the shell
-// itself posts (a launch that failed, Bus.notify).
+// apps (notifications.muted), the `notifications` IPC target, and the
+// notifications the shell itself posts (a launch that failed, Bus.notify).
 import QtQuick
 
 import qs.registry
@@ -248,6 +248,16 @@ ModuleSpec {
             doc: "a click on an entry in the notifications view: `\"select\"` selects it (four lines of the body, its "
                 + "actions), a click on the selected one runs its default action; `\"action\"` runs it at once "
                 + "(and selects it)."
+        },
+        Key {
+            key: "notifications.muted"
+            value: []
+            element: "string"
+            label: "Muted apps"
+            doc: "apps whose notifications go to the history without a peek (critical ones too), by desktop "
+                + "entry, else app name, as the notifications view keys them. The view's Mute adds an app "
+                + "and Unmute takes it out, in overrides.json; while `settings.overrides` is false both "
+                + "are greyed out (the list is declared in settings.json)."
         }
     ]
     panels: [

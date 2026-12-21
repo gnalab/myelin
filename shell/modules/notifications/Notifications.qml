@@ -11,7 +11,8 @@ import "History.js" as History
 
 // The notification server (org.freedesktop.Notifications, through Quickshell's
 // NotificationServer): the history, the queue of peeks, Do not disturb and
-// muted apps. Quickshell only receives; timeouts, history, queue and rules
+// muted apps (notifications.muted, which Mute and Unmute change in
+// overrides.json). Quickshell only receives; timeouts, history, queue and rules
 // live here. The notifications' peek source (NotificationSource) picks which
 // waiting one peeks and when, takes it with take() and tells how its peek
 // ended through peekDone().
@@ -49,9 +50,12 @@ Singleton {
     // (NotificationPeek sets it, the view selects that entry and clears it);
     // "" otherwise
     property string focusId: ""
-    // Muted app keys (NotificationEntry.appKey); muted apps go to the history
-    // without a peek
-    property list<string> mutedApps: []
+    // Muted app keys (NotificationEntry.appKey): notifications.muted; muted
+    // apps go to the history without a peek
+    readonly property list<string> mutedApps: config.muted
+    // Why muteApp() and unmuteApp() change nothing now ("Declared in
+    // settings.json"), or ""
+    readonly property string muteBlocked: History.muteBlock(Settings.overridesOn, Settings.overridesProblem)
     // Non-critical ones go to the history without a peek, and the waiting
     // ones leave the queue (NotificationSource sets it)
     property bool routeToHistory: false
@@ -310,13 +314,27 @@ Singleton {
     }
 
     function muteApp(key: string): void {
-        if (key === "" || mutedApps.includes(key))
-            return;
-        mutedApps = [...mutedApps, key];
-        dropHeldBack();
-        saveState();
+        if (key !== "" && !mutedApps.includes(key))
+            setMuted([...mutedApps, key]);
     }
 
+    function unmuteApp(key: string): void {
+        setMuted(mutedApps.filter(k => k !== key));
+    }
+
+    // notifications.muted set in overrides.json, as the settings page sets a
+    // key (Settings.setOverride refuses lists): a list equal to the settings
+    // files' takes the override out. Nothing while muteBlocked says why.
+    function setMuted(list: var): void {
+        if (muteBlocked !== "")
+            return;
+        const key = "notifications.muted";
+        const same = JSON.stringify(Settings.valueIn(Settings.below, key)) === JSON.stringify(list);
+        Settings.commit(Settings.edited(Settings.overrides, key, same ? undefined : list));
+    }
+
+    // An app muted (here or in a settings file) leaves the queue
+    onMutedAppsChanged: dropHeldBack()
     onRouteToHistoryChanged: dropHeldBack()
 
     // Out of the queue without a peek: kept in the history, a transient one
@@ -324,11 +342,6 @@ Singleton {
     function unqueue(list: var): void {
         const gone = new Set(list);
         queue = queue.filter(e => !gone.has(e) || keepOutOfQueue(e));
-    }
-
-    function unmuteApp(key: string): void {
-        mutedApps = mutedApps.filter(k => k !== key);
-        saveState();
     }
 
     // A muted app's { name, icon, image } (History.appInfo): its newest
@@ -644,8 +657,7 @@ Singleton {
     function saveState(): void {
         store.saveState({
             dnd: dnd,
-            dndUntil: dndUntil,
-            muted: mutedApps
+            dndUntil: dndUntil
         });
     }
 
@@ -720,9 +732,6 @@ Singleton {
         onStateLoaded: state => {
             root.dnd = state.dnd === true;
             root.dndUntil = typeof state.dndUntil === "number" ? state.dndUntil : 0;
-            // An array arrives here as a list (through the signal), not an Array
-            const muted = state.muted;
-            root.mutedApps = typeof muted === "object" && muted !== null && typeof muted.length === "number" ? Array.from(muted).filter(k => typeof k === "string") : [];
             root.checkDnd();
         }
     }

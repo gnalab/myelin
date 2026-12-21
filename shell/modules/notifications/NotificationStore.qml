@@ -8,13 +8,13 @@ import Quickshell.Wayland
 import qs.lib
 
 // Files of the notification server (Notifications): the history, the small
-// state file (Do not disturb, muted apps) and the image cache.
+// state file (Do not disturb) and the image cache.
 //
 // - $XDG_STATE_HOME/myelin/notifications.json (else ~/.local/state/myelin/):
 //   the history, with message texts. Only while notifications.history.persist
 //   is on; switching it off deletes the file and the image cache.
-// - $XDG_STATE_HOME/myelin/notifications-state.json: Do not disturb and the
-//   muted apps, kept whatever history.persist says.
+// - $XDG_STATE_HOME/myelin/notifications-state.json: Do not disturb, kept
+//   whatever history.persist says.
 // - $XDG_CACHE_HOME/myelin/notification-images/ (else ~/.cache/myelin/): a
 //   small copy of each entry's image, so the history still shows it after a
 //   restart (image-data dies with the notification, screenshot tools overwrite
@@ -40,7 +40,7 @@ Scope {
     property bool stateRead: false
     property bool historyRead: false
 
-    // The files' contents once read: [entry fields] and { dnd, dndUntil, muted }
+    // The files' contents once read: [entry fields] and { dnd, dndUntil }
     signal historyLoaded(var entries)
     signal stateLoaded(var state)
 
