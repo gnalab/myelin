@@ -379,7 +379,7 @@ decided.
 - **Auto-close.** A pinned state closes `island.closeDelay` (setting, 3 s) after the pointer is off the
   island, unless a text field is open (launcher, clipboard search, Wi-Fi password and join form, pairing code),
   a Bluetooth pairing prompt waits (a peek source's `holdsIsland`), a menu is open (`IslandState.menuOpen`: the
-  island's own menu or a tray item's toolkit menu), or the panel lends the keyboard
+  island's menu, a tray item's included), or the panel lends the keyboard
   (see "Keyboard"). Opened by keybind with the pointer elsewhere, the
   time runs from the start; switching to another state restarts it; the pointer on the island stops it.
   `island.closeDelay: 0` is the design's rule: a pinned state never closes on leave (Escape, a click
@@ -389,8 +389,7 @@ decided.
   overlay surface per monitor (`ClickCatcher`, namespace `myelin-catcher`) catches clicks; the main monitor's
   has a hole where the island is. A click on it closes the island and does not reach the window below.
   Unmapped when nothing is pinned, so it costs nothing at rest or over a fullscreen app, and while the panel
-  lends the keyboard (the chooser would get no click). While a tray item's toolkit menu is open it lets the
-  island stay. The island's own menu maps it too, over a hover-opened bar as well, with a second hole where
+  lends the keyboard (the chooser would get no click). The island's menu (a tray item's too) maps it, over a hover-opened bar as well, with a second hole where
   the menu is (`IslandState.menuRect`): a click on it then closes only the menu, the island stays.
 - **Keyboard.** Off at rest, during a peek and while hover-opened; exclusive while a state is pinned (or a
   text field is open), and while the island's own menu shows, over a hover-opened bar too (`Focus` moves the
@@ -443,13 +442,17 @@ decided.
   `Theme.quickDuration` (`Track.animated`, only once the view is fully in). Wide peeks (notification,
   summary): lead (`NotificationIcon`: picture with rounded corners, else the theme icon, else a glyph by
   app name: battery, Bluetooth, bell), two lines, right slot (progress `Track`, `+n` `Pill` = the queue's
-  length, or under the pointer the first two actions as `Button`s, default primary, empty label "Open";
-  buttons grab the press, so the peek's own click never fires under them). `PeekView` draws the frame;
+  length, or under the pointer the first two actions as `Button`s, the default one primary (else the
+  first), empty label "Open": beside the lines the primary last; when they would leave the title less
+  than its first three words, on a line of their own under the text, the primary first, and the peek grows
+  by that line (`PeekContent.slotWraps`); buttons grab the press, so the peek's own click never fires under
+  them). `PeekView` draws the frame;
   the notifications module's contents `NotificationPeek.qml` and `SummaryPeek.qml` (`PeekContent`) give the lead,
   the lines and the right slot, and take the notification's click and right-click. Passing over takes no focus and
   never changes the size. Status peeks (`PeekSpec.shape` "status": output, layout) are level-sized:
   `LevelRow` with `text` in place of the slider and `valueText` ("WH-1000XM4" / "now playing here",
-  "Keyboard layout" / the layout's name). A level or status kind's `PeekSpec.present` turns its event's
+  "Keyboard layout" / the layout's name); too long for the peek, the label drops before the name elides
+  (`textFit`/`valueFit` "label": layout, output). A level or status kind's `PeekSpec.present` turns its event's
   data (facts: `{ level, muted }`, `{ name, headphones }`) into the look (`PeekSpec.qml` lists its fields);
   `PeekView` has no per-kind code, and `Peeks` warns once about an icon name that
   `Icons` lacks. The pairing peek is wide (its content `PairingPeek`, see "Peek sources"): the
@@ -583,7 +586,12 @@ decided.
    renderer, which draws no shaders) and in colour under the pointer or while one asks for attention (an
    accent dot under it). It folds into a `+n` chip before the bar passes 60 % of the output, or past
    `tray.max` icons; `+n` opens the tray list (`TrayView`, the tray module's panel `tray`), a row per folded
-   item (click activates, middle secondary-activates, right or its button opens the item's menu). The synth in the free space (on by default, `bar.synth`; it takes no
+   item (click activates, middle secondary-activates, right or its button opens the item's menu). An
+   item's menu is the island's `Menu` (`TrayMenu`: the app's entries through `QsMenuOpener`, labels as
+   plain text, separators, disabled and checkable entries, submenus), under the icon with its start on
+   the icon's, under a list row with its end on the row's (`IslandState.openMenu` `align: "end"`); a
+   pick closes the island and clicks the entry once. The tray folds first; only then does the centre
+   zone get less than it needs (the clock elides), so the gap between the zones (`barGroupGap`) stays. The synth in the free space (on by default, `bar.synth`; it takes no
    clicks): columns of up to four dots rising from the bar's bottom edge, following the output's
    spectrum from cava (stereo: the left channel left of the centre, the right one right of it, the low
    ends next to the centre), under a soft mask that fades them out before every zone and the centre (the
@@ -596,8 +604,9 @@ decided.
    | display, wallpaper | notifications, settings, power: the registry's views (`island views`); `dock.sections`; VPN and
    server only with `vpn.enable` / `server.enable`). Shown on hover; the keybind pins it. The centre is the
    island's only tooltip, the caption slot (design, `bar.caption`; `shell/island/Caption.qml`): 250 ms on a
-   dock icon, a workspace dot ("Workspace 3 · 2 windows": `Compositor.windowCount`, niri from its window
-   events, Hyprland from Quickshell's toplevels per workspace), the clock, the keyboard layout ("Keyboard
+   dock icon, a workspace dot ("Workspace 3 · 2 windows", a named one "Workspace 2 · notes · 3 windows":
+   `Compositor.windowCount`, niri from its window events, Hyprland from Quickshell's toplevels per
+   workspace; the windows are the caption's value, whole, the name elides), the clock, the keyboard layout ("Keyboard
    layout · English (US)"), the battery, a tray item or a media title cut short names it there in place of
    the clock;
    another item swaps at once, the clock returns 400 ms after the last hover, nothing resizes the bar

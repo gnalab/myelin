@@ -226,13 +226,15 @@ icon folds back to the bar; right and middle clicks do nothing. With a panel ope
 the dock steps to the previous or next panel in the dock's order (one per wheel notch, stopping at
 the ends), and Ctrl+Tab / Ctrl+Shift+Tab do the same with the keyboard, wrapping around (also from
 a text field; a panel without a dock icon goes to the first or last). The bell's badge counts up to
-99+ and pulses once when a notification arrives while the bar or a panel is open.
+99+ and pulses once when a notification arrives while the bar or a panel is open. A dock icon
+held down shows the press shade over its disc.
 The bar's centre is the island's only tooltip, the caption slot (`bar.caption`): after 250 ms on
 a dock icon, a workspace dot, the clock, the keyboard layout, the battery, the mic glyph, a tray
 item, `+n` or a media title cut short, its name (and its one fact: the workspace's windows,
-"Workspace 3 · 2 windows"; the date and week; the layout's full name; the battery's time left; the
+"Workspace 3 · 2 windows", a named one "Workspace 2 · notes · 3 windows"; the date and week; the layout's full name; the battery's time left; the
 apps recording, "in use by Discord"; the tray tooltip's first line; "6 more") shows there in
-place of the clock, elided to the room between the side zones; moving to another item swaps it at
+place of the clock, elided to the room between the side zones (the name gives way, the fact
+stays whole: "Workspace 2 · research-and-rea… · 3 windows"); moving to another item swaps it at
 once, and the clock returns 400 ms after the pointer left. The bar keeps its width.
 
 The sound view has the volume of the default output, its icon the mute toggle; under it the
@@ -434,12 +436,15 @@ the lock), a notification, or a Bluetooth pairing request. One peek shows at a t
 - How it looks: a key's peek is an icon, the level as a slider and its value; a repeat key moves the
   fill in place (muted: a grey fill, the struck speaker and "Muted"). A status peek has the same
   shape with text in place of the slider: "WH-1000XM4 · now playing here" (headphones or a
-  speaker), "Keyboard layout · English (US)". A notification's peek is wider:
+  speaker), "Keyboard layout · English (US)"; a name too long drops the label first
+  ("now playing here", "Keyboard layout"), then elides. A notification's peek is wider:
   a lead (its picture, else its app's icon, else a glyph: a battery for a power notification, the
   Bluetooth sign for a Bluetooth one, else a bell), "App · Summary" (red when critical), one line of
   the body, and a right slot, the only part that changes: a progress bar, `+n` for the peeks waiting
   behind it, or, while the pointer is on it, its first two actions as buttons (the default one
-  primary; one without a label reads "Open"). The pairing peek is as wide: the Bluetooth sign,
+  primary, else the first; one without a label reads "Open"): beside the text with the primary
+  last, or, when they would leave the title too little room, on a line of their own under the
+  text with the primary first (the peek grows by that line). The pairing peek is as wide: the Bluetooth sign,
   "Bluetooth · Pixel 8 wants to pair", the code spaced in threes and its answers as buttons (see
   Bluetooth pairing below). A peek taking the place of one of the same size swaps its content in
   place (a short cross-fade); one of another size reshapes the island.
@@ -1274,8 +1279,13 @@ module's `tray`. A 1 x 14 divider parts the battery from its neighbours in a zon
 most 60 % of the output wide: before the tray would pass that, or pass `tray.max` icons, its
 last icons fold into a `+n` chip (an accent dot on it when one of them asks for attention); a click on `+n` opens the tray list, a row per folded
 item (a click closes the island and activates it, a middle click closes and secondary-activates,
-a right click or the row's menu button opens its menu). Only the first `tray` part folds, and only
-the tray: other parts too wide for the limit still widen the bar. While an app records from a
+a right click or the row's menu button opens its menu). An item's menu is the island's own menu
+with the app's entries (separators, disabled entries, checks, submenus; labels shown as plain
+text): under a bar icon it starts at the icon, under a list row it ends at the row's end; a pick
+closes the island and runs the entry. Over a bar the pointer opened, the menu takes the keyboard
+while it shows and gives it back when it closes. Only the first `tray` part folds, and only
+the tray: other parts too wide for the limit still widen the bar. The tray folds before anything
+else gives way: only then does the clock elide, and the gap between the zones stays. While an app records from a
 microphone the first `tray` part shows a mic glyph before its icons, also with no tray items
 (`sound.mic`, with the sound module): it takes one icon's room, so the icons fold one earlier.
 Without a `tray` part on the bar the tray list shows every item. The tray is a module
@@ -2053,7 +2063,7 @@ no session or system bus, and the fakes of `tests/fakes/` first on its PATH, the
 does. `nix flake check` runs the settings suite and the test lib's own (`selftest`) in the build
 sandbox (`tests-settings`), the lock suite's fail-closed phases (`tests-lock`), the shared pieces'
 suites, controls, patterns and widgets (`tests-pieces`), and the views' suites, frame, menu,
-view-find, view-connect, view-listen, view-look, view-system and view-surfaces, over the gallery's
+view-find, view-connect, view-listen, view-look, view-system, view-surfaces and view-bar, over the gallery's
 offscreen config, with services-real (`tests-views`).
 
 ```sh
@@ -2121,8 +2131,9 @@ on "+n" and a menu host, Divider, Box, ScrollBox, Missing and `Tools.missing`, F
 Choice, PanelHeader), `widgets` (Label's value fit, ItemRow's hover, open row and muted actions,
 HoverSelect leaving rows their hover, Section's header and status tone, EmptyState's room),
 `frame` and `menu` (the island's frame and its menu layer), `view-find`, `view-connect`,
-`view-listen`, `view-look`, `view-system`, `view-surfaces` (the Find, Connect, Listen, Look and System
-views and the lock and idle surfaces over the gallery's fixture services), and `services-real` (the
+`view-listen`, `view-look`, `view-system`, `view-surfaces`, `view-bar` (the Find, Connect, Listen, Look and System
+views, the lock and idle surfaces, and the bar, dock, peeks and tray menu over the gallery's fixture
+services), and `services-real` (the
 real services those fixtures stand in for: Brightness over a fake sysfs, busctl and ddcutil, the
 notifications' Mute over the real settings).
 
@@ -2388,7 +2399,8 @@ check `icons-current` fails while the committed files differ from a fresh genera
   watcher's per-copy script and every cliphist call; `Clip.js`, the entries' parsing and search,
   shared with the gallery fixture; `ClipboardView`), `tray` (`Tray`, the status notifier items;
   `TrayPart`, its bar part, the part that folds, with `TrayItem`, one icon; `TrayView`, the list of
-  the folded ones), `vpn` (`Vpn`, the sources and the panel's state, with `VpnModel.js`, what it
+  the folded ones; `TrayMenu`, an item's menu as the island's menu, with `TrayMenuOpener`, the app's
+  entries, which the gallery replaces with plain lists), `vpn` (`Vpn`, the sources and the panel's state, with `VpnModel.js`, what it
   derives from them, shared with the gallery fixture; `VpnCommand`, the command source, with
   `WaybarJson.js`, its formats; `VpnNm`, NetworkManager's profiles, with `NmProfiles.js`, nmcli's list and
   failures; `VpnTailscale`, with `TailscaleStatus.js`, its status and exit nodes; `VpnView`) and
