@@ -2102,7 +2102,9 @@ standalone colour (`shell/theme/Oklab.js`): the fill's OKLab lightness raised to
 the dark style, lowered to at most 0.5 in the light one, then each sRGB channel clamped; good,
 warn and bad are made the same way from libadwaita's success, warning and error fills (dark:
 `#26a269`, `#cd9309`, `#c01c28`; light: `#2ec27e`, `#e5a50a`, `#e01b24`). The selected segment
-of a toggle group is `selection` grey, not the accent.
+of a toggle group is `selection` grey, not the accent. Fills and lines of ink over the surface
+take one of four strengths (Theme's `alphaFaint`, `alphaSoft`, `alphaMedium`, `alphaStrong`:
+6, 8, 12 and 15 %).
 
 | Design role | Theme | GNOME dark | GNOME light | From the palette |
 |---|---|---|---|---|
@@ -2110,14 +2112,14 @@ of a toggle group is `selection` grey, not the accent.
 | sunken | `sunken` | `#252529` (secondary sidebar, backdrop) at `island.opacity` - 1 % | `#f3f3f5` (secondary sidebar) at `island.opacity` - 1 % | `background` at `island.opacity` - 1 % (96 %) |
 | (lock screen, opaque) | `ground`, `surfaceSolid`, `borderSolid` | `#252529`, `#2e2e32`, white 15 % over `#2e2e32` | `#f3f3f5`, `#ffffff`, text 15 % over white | `background`, `surface`, `muted` |
 | selection, hover | `selection`, `hover` | white 12 %, 6 % | RGB 0 0 6 at 12 %, 6 % | `selection`, at 50 % |
-| border | `border` | white 9 % | RGB 0 0 6 at 9 % | `muted` at 60 % |
+| border | `border` | white 8 % | RGB 0 0 6 at 8 % | `muted` at 60 % |
 | onSurface, onSurfaceDim, onSurfaceMuted | `ink`, `inkDim`, `inkMuted` | white, 72 %, 55 % | RGB 0 0 6 at 80 %, 67 %, 55 % | `textBright`, `text`, `text` at 70 % |
 | accent (fills), onAccent, accentSoft | `accent`, `inkOnAccent`, `accentSoft` | GNOME's accent (`#3584e4` blue, ...), white, accent at 16 % | the same | `accent`, `background`, `accent` at 16 % |
 | (a lit tile) | `accentLit` | accent at 28 % | the same | `accent` at 28 % |
 | accent (text, icons, lines) | `accentInk` | the accent's standalone colour (blue: `#81d0ff`) | the same, light style (blue: `#0461be`) | `accent` |
 | good, warn, bad | `good`, `warn`, `bad` | `#78e9ab`, `#ffc252`, `#ff938c` | `#007c3d`, `#905400`, `#c30000` | `green`, `yellow`, `urgent` |
 | (a switch's knob) | `knob` | white | white | `ink` |
-| fill, fillSubtle, track | `fill`, `fillSubtle`, `track` | `ink` at 7, 5, 10 % | the same | the same |
+| fill, fillSubtle, track | `fill`, `fillSubtle`, `track` | `ink` at 8, 6, 12 % | the same | the same |
 | (dividers), dotIdle | `divider`, `hairline`, `dotIdle` | `ink` at 12, 8, 36 % | the same | the same |
 | (controls: segmented track border, hovered button) | `fillBorder`, `lift` | `ink` at 6 % | the same | the same |
 | (controls: held button) | `pressShade` | black at 15 % | the same | the same |

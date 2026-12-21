@@ -93,15 +93,22 @@ Singleton {
     readonly property color ground: gnome ? adwaita.ground : Settings.values.palette.background
     readonly property color surface: Qt.alpha(surfaceSolid, Settings.values.island.opacity)
     readonly property color sunken: Qt.alpha(ground, Settings.values.island.opacity - 0.01)
+    // The four strengths of ink every fill and line takes (design "Scales",
+    // Fills): hover, lift, fillSubtle, fillBorder; fill, hairline, border;
+    // selection, divider, track, openRow, separatorHairline; fillStrong
+    readonly property real alphaFaint: 0.06
+    readonly property real alphaSoft: 0.08
+    readonly property real alphaMedium: 0.12
+    readonly property real alphaStrong: 0.15
     // A selected row (also a raised segment); a hovered row or dock icon
-    readonly property color selection: gnome ? Qt.alpha(adwaita.text, 0.12) : Settings.values.palette.selection
-    readonly property color hover: gnome ? Qt.alpha(adwaita.text, 0.06) : Qt.alpha(Settings.values.palette.selection, 0.5)
+    readonly property color selection: gnome ? Qt.alpha(adwaita.text, alphaMedium) : Settings.values.palette.selection
+    readonly property color hover: gnome ? Qt.alpha(adwaita.text, alphaFaint) : Qt.alpha(Settings.values.palette.selection, 0.5)
     // An open row's card: its details or form under it, the row on top in
     // the selection fill
-    readonly property color openRow: gnome ? Qt.alpha(adwaita.text, 0.10) : Qt.alpha(Settings.values.palette.selection, 0.8)
+    readonly property color openRow: gnome ? Qt.alpha(adwaita.text, alphaMedium) : Qt.alpha(Settings.values.palette.selection, 0.8)
     // Outlines; the lock screen's idle ring (opaque: libadwaita's border
     // strength, 15 %, over the surface)
-    readonly property color border: gnome ? Qt.alpha(adwaita.text, 0.09) : Qt.alpha(Settings.values.palette.muted, 0.6)
+    readonly property color border: gnome ? Qt.alpha(adwaita.text, alphaSoft) : Qt.alpha(Settings.values.palette.muted, 0.6)
     readonly property color borderSolid: gnome ? Qt.tint(surfaceSolid, Qt.alpha(adwaita.text, 0.15)) : Settings.values.palette.muted
     // Text and icons (the design's onSurface, onSurfaceDim, onSurfaceMuted):
     // names and values that matter; secondary values and icons; hints and
@@ -140,17 +147,17 @@ Singleton {
     // a light palette by themselves: buttons and chips, slider tracks (and
     // a power tile's hold ring), separators, idle workspace dots; a
     // stepper's − and + (stronger)
-    readonly property color fill: Qt.alpha(ink, 0.07)
-    readonly property color fillStrong: Qt.alpha(ink, 0.15)
-    readonly property color fillSubtle: Qt.alpha(ink, 0.05)
-    readonly property color track: Qt.alpha(ink, 0.10)
-    readonly property color divider: Qt.alpha(ink, 0.12)
-    readonly property color hairline: Qt.alpha(ink, 0.08)
+    readonly property color fill: Qt.alpha(ink, alphaSoft)
+    readonly property color fillStrong: Qt.alpha(ink, alphaStrong)
+    readonly property color fillSubtle: Qt.alpha(ink, alphaFaint)
+    readonly property color track: Qt.alpha(ink, alphaMedium)
+    readonly property color divider: Qt.alpha(ink, alphaMedium)
+    readonly property color hairline: Qt.alpha(ink, alphaSoft)
     readonly property color dotIdle: Qt.alpha(ink, 0.36)
     // The line between the bar and the dock (island.separator): the
     // hairline; the groove's dark line and the lighter one under it (on
     // GNOME's light style a soft shade and a white line, so it stays a groove)
-    readonly property color separatorHairline: Qt.alpha(ink, 0.14)
+    readonly property color separatorHairline: Qt.alpha(ink, alphaMedium)
     readonly property color grooveDark: light ? Qt.rgba(0, 0, 0, 0.15) : Qt.rgba(0, 0, 0, 0.5)
     readonly property color grooveLight: light ? Qt.rgba(1, 1, 1, 0.9) : Qt.alpha(ink, 0.07)
     // island.separator with "auto" resolved: the groove on a dark surface,
@@ -159,8 +166,8 @@ Singleton {
     // Controls (shell/controls/): the border of a segmented control's
     // track; a hovered button (lighter) and a held one (one step darker, on
     // both styles); a danger button's fill and border
-    readonly property color fillBorder: Qt.alpha(ink, 0.06)
-    readonly property color lift: Qt.alpha(ink, 0.06)
+    readonly property color fillBorder: Qt.alpha(ink, alphaFaint)
+    readonly property color lift: Qt.alpha(ink, alphaFaint)
     readonly property color pressShade: Qt.rgba(0, 0, 0, 0.15)
     readonly property color badSoft: Qt.alpha(bad, 0.12)
     readonly property color badBorder: Qt.alpha(bad, 0.30)
@@ -285,7 +292,7 @@ Singleton {
     readonly property int barDotSpacing: px(5)
     readonly property int barDotActiveWidth: px(16)
     // A tray icon, and the spacing between tray icons (the right zone's)
-    readonly property int trayIconSize: px(16)
+    readonly property int trayIconSize: iconSize
     readonly property int traySpacing: barRightSpacing
     // The dot under a tray icon (or the +n chip) that asks for attention
     readonly property int attentionDot: 2 * px(2)
@@ -327,7 +334,7 @@ Singleton {
     // A notification peek's lead (its picture, app icon or glyph), the
     // picture's corners, and its progress bar's width
     readonly property int peekIconSize: px(24)
-    readonly property int peekPictureRadius: px(6 * radiusScale)
+    readonly property int peekPictureRadius: smallRadius
     readonly property int peekProgressWidth: px(56)
     // Where a peek or the rest notch meets the top edge: concave fillets
     // (IslandShape); they shrink to nothing as the bar floats down. Scaled
@@ -381,12 +388,14 @@ Singleton {
     readonly property int panelMaxWidth: px(50 * unit)
     readonly property int panelRadius: px(9 * radiusScale)
     readonly property int panelPadding: framePadding
-    // Between the blocks of a panel (PanelView's column)
-    readonly property int panelGap: px(10)
+    // Between the blocks of a panel (PanelView's column): a Divider's space
+    readonly property int panelGap: sectionLabelGap
     // A panel's header to its body, and its body to its footer
-    readonly property int bodyGap: px(8)
-    // A menu's edge to its rows (its right side the scroll lane)
-    readonly property int menuPadding: px(6)
+    readonly property int bodyGap: gapMedium
+    // A menu's edge to its rows (its right side the scroll lane); a menu's
+    // row
+    readonly property int menuPadding: gap
+    readonly property int menuRowHeight: px(30)
 
     // Rows (shell/patterns/ItemRow): one line, two lines; the padding
     // left and right, also the gap between lead, text and actions; the gap
@@ -410,7 +419,7 @@ Singleton {
     readonly property int boxRadius: px(12 * radiusScale)
     readonly property int openRowRadius: boxRadius
     readonly property int rowPadding: px(10)
-    readonly property int rowGap: px(2)
+    readonly property int rowGap: gapTight
     // A row with a lead slot (ItemRow's leadSlot: the clipboard's kinds): the
     // slot's width (rowIconSize high) and the row's padding left of it
     readonly property int rowSlotWidth: px(32)
@@ -422,12 +431,13 @@ Singleton {
     readonly property int rowExpandedInset: px(8)
     readonly property real wrapLineHeight: 1.5
     // A line of a key help (patterns/KeyHelp)
-    readonly property int keyRowHeight: px(2 * unit)
-    // A section label: the gap above it and under it; above it after a
-    // Divider (the Divider's space on either side of its line)
-    readonly property int sectionGapAbove: px(12)
-    readonly property int sectionGapBelow: px(6)
-    readonly property int sectionLabelGap: px(8)
+    readonly property int keyRowHeight: headerHeight
+    // A section label: the gap above it and under it (a header line, like a
+    // short row); above it after a Divider (the Divider's space on either
+    // side of its line, the one space between groups)
+    readonly property int sectionGapAbove: sectionLabelGap
+    readonly property int sectionGapBelow: gapTight
+    readonly property int sectionLabelGap: gapMedium
     // The fade at a scrolled list's cut edge
     readonly property int scrollFade: px(16)
     // A list the keys move through keeps this many rows (its usual row's
@@ -443,15 +453,15 @@ Singleton {
     // apps' row (its height, this far under the history, a hairline over
     // it) and the rows it opens; the empty history's height
     readonly property int groupRadius: boxRadius
-    readonly property int groupPadding: px(4)
-    readonly property int groupGap: px(6)
+    readonly property int groupPadding: gapSmall
+    readonly property int groupGap: gap
     readonly property int groupInnerRadius: Math.max(0, groupRadius - groupPadding)
-    readonly property int groupHeaderHeight: iconButtonSize + 2 * groupPadding
+    readonly property int groupHeaderHeight: controlHeight + 2 * groupPadding
     // A header line (a section's, the muted apps' row)
     readonly property int headerHeight: px(24)
     readonly property int mutedHeaderHeight: headerHeight
-    readonly property int mutedGap: px(10)
-    readonly property int mutedRowHeight: px(30)
+    readonly property int mutedGap: sectionLabelGap
+    readonly property int mutedRowHeight: rowHeight
     readonly property int emptyHeight: px(84)
     // A notification's body lines in the view, in px (Text.FixedHeight):
     // 1.3 times the font's px size (the design's CSS has 1.45; tighter, as
@@ -459,28 +469,28 @@ Singleton {
     // the font's own line height (about 1.2 times its px size) instead.
     readonly property int bodyLineHeight: Math.round(1.3 * smallFontSize)
 
-    // Gaps inside a view, smallest first: lines of a text block, segments
-    // side by side (and the power panel's profiles from its sides); a number
-    // by its icon, items of a list; small things in a row (tags, buttons, a
-    // glyph and its label, a notification's top and bottom, tiles side by
-    // side); the lines of a form; media controls; the cover and its text
+    // Gaps inside a view, the design's ramp (2, 4, 6, 8, 10, 12; the 10 is
+    // the panel's and a row's padding), smallest first: lines of a text
+    // block, segments side by side (and the power panel's profiles from its
+    // sides); a number by its icon, items of a list; small things in a row
+    // (tags, buttons, a glyph and its label, a notification's top and
+    // bottom, tiles side by side); the lines of a form; media controls, the
+    // cover and its text. The named spaces elsewhere point at these.
     readonly property int gapTight: px(2)
     readonly property int gapSmall: px(4)
     readonly property int gap: px(6)
     readonly property int gapMedium: px(8)
     readonly property int gapLarge: px(12)
-    readonly property int gapWide: px(14)
 
-    // Icons (Icon's default size); a small one (in an icon button or a
-    // segment, a chevron); a medium one (a field's glyph, a level row's icon,
-    // the kind glyph in a row's lead slot: the design's 13 px; an app's icon
-    // on a notification group or a muted app's row; the power panel's
-    // battery glyph)
+    // Icons, three sizes (design "Scales", Icons): Icon's default (on its
+    // own: the bar's tray, a tile); a small one (in a control: an icon
+    // button, a button, a segment, a chip, a chevron); a medium one (a
+    // field's glyph, a level row's icon, the kind glyph in a row's lead slot;
+    // an app's icon on a notification group or a muted app's row; the power
+    // panel's battery glyph)
     readonly property int iconSize: px(16)
-    // Taken from the icon button's box so they always share its parity and
-    // sit centred on whole pixels (12 and 14 at scale 1)
-    readonly property int iconSmall: iconButtonSize - 2 * px(5)
-    readonly property int iconMedium: iconButtonSize - 2 * px(4)
+    readonly property int iconSmall: px(12)
+    readonly property int iconMedium: px(14)
     // A notification's picture in the notifications view (its corners
     // peekPictureRadius); a launcher row's app icon is rowIconSize
     readonly property int notificationPictureSize: px(26)
@@ -503,12 +513,12 @@ Singleton {
     readonly property int smallRadius: px(4 * radiusScale)
     readonly property int thumbRadius: smallRadius
     readonly property int previewHeight: px(96)
-    readonly property int previewRadius: px(6 * radiusScale)
+    readonly property int previewRadius: rowRadius
     readonly property int swatchSize: px(14)
     readonly property int swatchRadius: smallRadius
     readonly property int wallpaperFrameWidth: px(220)
     readonly property int wallpaperSideWidth: px(96)
-    readonly property int wallpaperGap: px(12)
+    readonly property int wallpaperGap: gapLarge
     // A wallpaper frame beside the middle one is dimmed to this
     readonly property real wallpaperSideOpacity: 0.55
     // The border of a selected picture
@@ -524,19 +534,20 @@ Singleton {
     // squares) take at least this much
     readonly property int stepperValueWidth: px(44)
     // A button's room either side, its icon and the gap after it
-    readonly property int buttonPadding: px(8)
-    readonly property int buttonIconSize: px(11)
-    readonly property int buttonIconGap: px(5)
+    readonly property int buttonPadding: gapMedium
+    readonly property int buttonIconSize: iconSmall
+    readonly property int buttonIconGap: gapSmall
     // A segmented control's track and its raised segment; the track's
-    // inset around the segments, a segment's room either side
-    readonly property int segmentTrackRadius: px(9 * radiusScale)
-    readonly property int segmentRadius: px(7 * radiusScale)
-    readonly property int segmentInset: px(3)
+    // inset around the segments, a segment's room either side. The track's
+    // corners are the segment's plus the inset, so the two stay concentric
+    readonly property int segmentTrackRadius: segmentRadius + segmentInset
+    readonly property int segmentRadius: controlRadius
+    readonly property int segmentInset: gapTight
     readonly property int segmentPadding: px(10)
     // An action tile (Tile: the power panel's actions): its height (its
     // corners are rowRadius) and its glyph
     readonly property int tileHeight: px(5 * unit)
-    readonly property int tileIconSize: px(15)
+    readonly property int tileIconSize: iconSize
     // A tile's hold ring (power.confirm "hold"), centred on its glyph: the
     // ring's box and its stroke
     readonly property int holdRingSize: px(30)
@@ -544,10 +555,10 @@ Singleton {
     // The power panel's battery line: its height and its inset from the
     // panel's sides
     readonly property int batteryLineHeight: px(22)
-    readonly property int batteryLineInset: px(6)
-    // A switch and its knob
+    readonly property int batteryLineInset: gap
+    // A switch and its knob (a switch is a pill's height)
     readonly property int switchWidth: px(34)
-    readonly property int switchHeight: px(18)
+    readonly property int switchHeight: pillHeight
     // The knob keeps the same whole-pixel gap at the ends and top and bottom
     readonly property int switchKnob: switchHeight - 2 * px(2)
     // A slider (its whole height is the drag target); its mark at 100 %
@@ -559,34 +570,36 @@ Singleton {
     // is on it
     readonly property int seekHeight: px(14)
     readonly property int seekCursorWidth: px(2)
-    // Slider, seek and progress tracks; a track that can't be moved
+    // Slider, seek and progress tracks; a track that can't be moved; a
+    // track's corners (a pill: half its height)
     readonly property int trackHeight: px(4)
     readonly property int trackHeightThin: px(3)
-    readonly property int trackRadius: px(2 * radiusScale)
-    // A field drawn with its underline (a search over a list); a boxed
-    // field (forms: formHeight, the controls beside it too) and its corners
-    readonly property int fieldHeight: px(36)
+    readonly property int trackRadius: Math.floor(trackHeight / 2)
+    // A field drawn with its underline (a search over a list: a row); a
+    // boxed field (forms: formHeight, the controls beside it too) and its
+    // corners
+    readonly property int fieldHeight: rowHeight
     readonly property int formHeight: px(28)
     readonly property int fieldBoxHeight: formHeight
-    readonly property int fieldRadius: px(8 * radiusScale)
-    // Album art, wallpaper thumbnails
-    readonly property int pictureRadius: px(10 * radiusScale)
-    readonly property int iconButtonSize: px(22)
+    readonly property int fieldRadius: controlRadius
+    // Album art, wallpaper thumbnails: a large picture's corners
+    readonly property int pictureRadius: rowRadius
+    readonly property int iconButtonSize: controlHeight
     // The media panel's play/pause: an accent disc
     readonly property int playButtonSize: px(34)
     // The media panel's LIVE tag (red, a stream without a length): the room
     // either side of its letters and above and below them, its corners
-    readonly property int liveTagPadding: px(5)
-    readonly property int liveTagPaddingY: px(3)
+    readonly property int liveTagPadding: gap
+    readonly property int liveTagPaddingY: gapTight
     readonly property int liveTagRadius: smallRadius
     // A chip (a value that opens a choice): its height, the room either
     // side, the gap between its icon, text and chevron
-    readonly property int chipHeight: px(26)
+    readonly property int chipHeight: controlHeight
     readonly property int chipPadding: px(10)
-    readonly property int chipGap: px(6)
+    readonly property int chipGap: gap
     // A control's keyboard focus: the ring's width and its gap to the edge
     readonly property int focusRingWidth: px(2)
-    readonly property int focusRingGap: px(2)
+    readonly property int focusRingGap: gapTight
     // A disabled control
     readonly property real disabledOpacity: 0.4
     // Tallest a panel can be, its padding included: 55 % of the output's height
@@ -732,6 +745,11 @@ Singleton {
     // every stepRepeatInterval (no motion: a key-repeat-like rate)
     readonly property int stepRepeatDelay: 400
     readonly property int stepRepeatInterval: 100
+    // The settings page's step for a value in ms: msStep, and msStepLong for
+    // a value above msStepLongFrom (design "Options", Units on the page)
+    readonly property int msStep: 10
+    readonly property int msStepLong: 100
+    readonly property int msStepLongFrom: 1000
     // A power tile held this long runs (power.confirm "hold"). Not scaled by
     // island.speed nor dropped by island.motion: it is a safety catch, not
     // a motion
