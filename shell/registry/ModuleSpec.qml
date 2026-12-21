@@ -1,9 +1,10 @@
 import QtQuick
 
 // A module's manifest: shell/modules/<name>/Module.qml is one ModuleSpec. It
-// declares what the module brings (its settings, panels, bar parts, peek kinds
-// and the tools it runs); the framework derives the rest. nix/modules/gen.py
-// lists every manifest in generated/Modules.qml and keeps them light: a
+// declares what the module brings (its settings, panels, sections of shared
+// panels, bar parts, peek kinds and the tools it runs); the framework derives
+// the rest. nix/modules/gen.py lists every manifest in generated/Modules.qml
+// and keeps them light: a
 // Module.qml imports only QtQuick, Quickshell and qs.registry, so the settings
 // check can load the manifests without the module's services. Every URL is a
 // Qt.resolvedUrl() next to the manifest. Its runtime Scope is no declaration
@@ -29,6 +30,9 @@ QtObject {
     property list<Key> settings
     // Its panels (island views)
     property list<PanelSpec> panels
+    // Its sections of shared panels (a panel the core declares that modules
+    // fill, registry/Views.qml)
+    property list<SectionSpec> sections
     // Its parts of the bar
     property list<BarPartSpec> barParts
     // Its peek kinds

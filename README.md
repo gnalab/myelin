@@ -2218,7 +2218,8 @@ check `icons-current` fails while the committed files differ from a fresh genera
   `BarPartSpec` (name, default zone and place there, whether it shows a status or folds), that the
   defaults of `bar.left`, `bar.center` and `bar.right` and the names they take come from;
   `CoreSettings`, the core's settings keys (each a `Key`: default, rule, description); the types
-  a module's manifest is made of (`ModuleSpec`, `Key`, `PanelSpec`, `BarPartSpec`, `PeekSpec`)
+  a module's manifest is made of (`ModuleSpec`, `Key`, `PanelSpec`, `SectionSpec`, `BarPartSpec`,
+  `PeekSpec`)
 - `shell/modules/<name>/`: a module, one feature in one folder, with its manifest `Module.qml`
   and its gallery fixtures in `gallery/`: `network` (`Network`, NetworkManager; `Bluez`, Bluetooth,
   named so because `Bluetooth` is Quickshell's singleton; `NetworkView`; `PairingSource`,
@@ -2318,7 +2319,8 @@ check `icons-current` fails while the committed files differ from a fresh genera
   makes to the shell's files, `finish.py` for the crop, index and zip)
 
 Adding a module: a folder `shell/modules/<name>/` with its manifest `Module.qml` (a `ModuleSpec`:
-its settings keys, panels, bar parts, peek kinds and the tools it runs) and, for what runs while
+its settings keys, panels, sections of shared panels, bar parts, peek kinds and the tools it runs)
+and, for what runs while
 it is on, `Main.qml`: a `Scope` with its IPC handlers (`IpcHandler`, whose `target` is a string
 literal no other handler has), its `Connections` (events that peek, for one) and its own windows
 (a `Variants` over the screens). The shell creates `Main.qml` while `<name>.enable` is true and
@@ -2351,6 +2353,16 @@ on: its `enable` `""` keeps it always on), and the view in `IslandBody`'s panel 
 registry: its `group` is its section in the
 default dock (one of `groups`, or `""` for none), `order` its place there. An icon that shows the
 state is the view's `dockLive`; a view whose icon should go for a while sets `docked` false.
+
+Adding a section to a shared panel (a panel the core declares once with `shared: true` in `core` of
+`shell/registry/Views.qml`, which modules fill): a file beside the manifest that extends
+`PanelSection` (`present` while it has something to show, `pinned` to stay in the header area as
+the lead, `title`, `keys`, `focusTarget`) and a `SectionSpec` in the manifest's `sections`
+(`panel`, `order`, `view: Qt.resolvedUrl("XSection.qml")`, and `title` and `icon` for the settings
+page when the module has no panel of its own), then `nix run .#update-modules`. The panel is on
+while any module with a section for it is, stacks the present sections by `order` with a Divider
+between two and makes the first the lead (its main control, shown without its title); with no
+section it is no view at all.
 
 Adding a part of the bar: a file that extends `BarPart` (`shown` while it has something to show;
 the part that folds reads `room` and sets `count`) and a `BarPartSpec` (its name, its default zone

@@ -12,6 +12,13 @@
 #            singleton, target or bus name; on at run time its server owns
 #            the name and a notification peeks; off at run time the peek
 #            ends, the server goes; the dnd IPC and notifications.dnd.duration
+#   look     the shared panel look with two probe sections (probe_look_a
+#            order 20, probe_look_b order 10 and pinned; probe_look's IPC
+#            reads the layout): listed and on while either module is on,
+#            off and gone with both off; the sections by order with a
+#            Divider between, the first the lead (in the header area when
+#            pinned), an absent section left out; open and close reach each
+#            section
 #   none, on, off, flip, dup   the probe modules (probe/, probe_noen/):
 #            the targets (targets.py: every module on by default answers
 #            with its Main.qml's, so each Main is in generated/Mains.qml and
@@ -35,7 +42,7 @@ S=$T/lifecycle
 ALLOW='island: [a-z]+ is off \([a-z]+\.enable\)|clipboard: '
 trap cleanup EXIT
 : > "$OUT/result.txt"
-PHASES=${PHASES:-gate notify none on off flip dup}
+PHASES=${PHASES:-gate notify look none on off flip dup}
 
 # The repo's gen.py (and what it reads), mutated with the copies
 GENR=$W/gen
@@ -252,6 +259,58 @@ notify() {
   problems notify "$LOG"
 }
 
+look() {
+  PH=look
+  CFG=$W/cfg-look
+  lifecopy "$CFG" look
+  newhome "$W/h-look"
+  launch "$CFG" "$OUT/look.log"
+  wait_ready >> "$OUT/result.txt" || { stop; return; }
+  layout() { ipc call lookprobe layout; }
+  layout_is() { [ "$(layout)" = "$1" ]; }
+  lookview() { ipc call island views | grep "^look$(printf '\t')" | tr '\t' ' '; }
+  check "both on: look listed, on" "$(lookview)" "look Look look on"
+  poll 5 layout_is 'b*^ | a'
+  check "both on: by order, a Divider between, b the lead in the header area" "$(layout)" 'b*^ | a'
+  opens look "both on"
+  check "open and close reach each section" "$(ipc call lookprobe sections)" \
+    "a:active=false,opened=1,closed=1 b:active=false,opened=1,closed=1"
+  ipc call island open look > /dev/null
+  poll 5 mode_is look
+  check "open: each section active" "$(ipc call lookprobe sections | sed 's/,opened=[0-9]*,closed=[0-9]*//g')" \
+    "a:active=true b:active=true"
+  ipc call island close > /dev/null
+  poll 5 mode_not look
+  setsettings '{ "probe_look_a": { "present": false } }'
+  poll 5 layout_is 'b*^'
+  check "a absent: b alone, no Divider" "$(layout)" 'b*^'
+  setsettings '{ "probe_look_b": { "enable": false } }'
+  poll 5 layout_is 'a*'
+  check "b off: a the lead, in the body" "$(layout)" 'a*'
+  check "b off: look on" "$(lookview)" "look Look look on"
+  opens look "b off"
+  # b made anew after a: the order, not the order they came in
+  setsettings '{}'
+  poll 5 layout_is 'b*^ | a'
+  check "b on again: by order, the lead again" "$(layout)" 'b*^ | a'
+  setsettings '{ "probe_look_a": { "enable": false }, "probe_look_b": { "enable": false } }'
+  poll 5 layout_is none
+  check "both off: the panel gone" "$(layout)" none
+  check "both off: look listed, off" "$(lookview)" "look Look look off"
+  open_refused look "both off"
+  setsettings '{ "probe_look_a": { "enable": false } }'
+  poll 5 layout_is 'b*^'
+  check "a off: b alone" "$(layout)" 'b*^'
+  setsettings '{}'
+  poll 5 layout_is 'b*^ | a'
+  check "both on again" "$(layout)" 'b*^ | a'
+  stop
+  # (IslandState.switchOf names no key for a shared panel: its refusal
+  # says "look is off ()")
+  # shellcheck disable=SC2030,SC2031
+  (ALLOW="$ALLOW|island: look is off \\(\\)" && problems look "$LOG")
+}
+
 # The probe modules: one variant per shell
 probes() {
   v=$1 PH=$1
@@ -280,7 +339,8 @@ probes() {
   none)
     check "targets: the core's only" "$(targets)" "$CORE"
     check "nothing created" "$(state)" "$nostate"
-    check "views: no probe" "$(ipc call island views | grep -c '^probe')" 0 ;;
+    check "views: no probe" "$(ipc call island views | grep -c '^probe')" 0
+    check "views: no look (no module has a section for it)" "$(ipc call island views | grep -c '^look')" 0 ;;
   off)
     check "targets: no probe (probe.enable false)" "$(targets)" "$CORE"
     check "Main never created" "$(state)" "$nostate"
@@ -367,6 +427,7 @@ EOF
 for ph in $PHASES; do
   case $ph in
   gate) job gate gate ;;
+  look) job look look ;;
   notify) job notify notify ;;
   none | on | off | flip | dup) job "$ph" probes "$ph" ;;
   *) fail "lifecycle: phase $ph" "no such phase" ;;

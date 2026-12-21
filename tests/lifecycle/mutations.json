@@ -68,5 +68,47 @@
    "if (IslandState.enabled(id) && !(id in panels))",
    "if (!(id in panels))"
   ]
+ ],
+ "shared-empty-kept": [
+  [
+   "registry/Views.qml",
+   "            if (sections.length === 0)\n                continue;\n",
+   "            if (false)\n                continue;\n"
+  ]
+ ],
+ "shared-enableany-ignored": [
+  [
+   "island/IslandState.qml",
+   "return view.enableAny.some(k => Settings.isOn(k));",
+   "return view.enableAny.length > 0;"
+  ]
+ ],
+ "shared-order-unsorted": [
+  [
+   "island/views/SharedPanelView.qml",
+   "keyed.sort((a, b) => a.s.order - b.s.order || a.i - b.i);",
+   "keyed.sort((a, b) => a.i - b.i);"
+  ]
+ ],
+ "shared-lead-unset": [
+  [
+   "island/views/SharedPanelView.qml",
+   "            s.lead = at === 0;\n",
+   "            s.lead = false;\n"
+  ]
+ ],
+ "gen-shared-ungated": [
+  [
+   "nix/modules/gen.py",
+   "f\"        model: {' || '.join(on)} ? 1 : 0\",",
+   "\"        model: 1\","
+  ]
+ ],
+ "gen-section-ungated": [
+  [
+   "nix/modules/gen.py",
+   "f\"                model: Settings.moduleOn({json.dumps(m)}) ? 1 : 0\",",
+   "\"                model: 1\","
+  ]
  ]
 }

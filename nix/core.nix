@@ -2,7 +2,9 @@
 # for the flake checks that boot it or check a settings file against it:
 #   views    `island views` of a boot without a settings file: one
 #            "id|title|group|on" line per core view (registry/Views.qml
-#            `core`, in the order its `all` sorts them; every one is on)
+#            `core`, in the order its `all` sorts them; every one is on).
+#            A shared panel (`shared: true`) is none: the core alone has no
+#            section for it, so Views leaves it out
 #   viewsWith extra
 #            the same with the modules' panels `extra` sorted in, a list of
 #            { id, title, group, order, on } in the modules' folder order
@@ -67,7 +69,7 @@ let
       order = lib.toInt (field entry "order");
       enable = field entry "enable";
       g = rank group;
-    }) (builtins.tail (splitString "{" coreText))
+    }) (builtins.filter (e: !lib.hasInfix "shared: true" e) (builtins.tail (splitString "{" coreText)))
   );
   # Views.all's order: group (in `groups` order, "" last), then order, then
   # place in the list (the core's views first, then the modules' panels)

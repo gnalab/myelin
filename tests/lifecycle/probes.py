@@ -9,7 +9,8 @@
 #   services/ProbeLog.qml (touched from shell.qml, so it exists in every
 #   variant: the probe modules count their life events there).
 # Variants: none (no probe module), probe (probe + probe_noen laid in), dup
-# (probe only). dup-target, after generating: the probe's target turned into
+# (probe only), look (probe_look, probe_look_a and probe_look_b: two sections
+# of the shared panel look and an IPC that reads it). dup-target, after generating: the probe's target turned into
 # the core one "settings", which gen.py would refuse (the run-time backstop
 # must warn).
 import os, shutil, sys
@@ -67,6 +68,7 @@ edit("Notifications.qml", "        NotificationServer {\n",
 shutil.copy(os.path.join(here, "ProbeLog.qml"), os.path.join(out, "services", "ProbeLog.qml"))
 edit("shell.qml", "ShellRoot {\n    id: root\n",
      "ShellRoot {\n    id: root\n\n    readonly property int probeLogTouch: ProbeLog.created\n")
-mods = {"none": [], "probe": ["probe", "probe_noen"], "dup": ["probe"]}[variant]
+mods = {"none": [], "probe": ["probe", "probe_noen"], "dup": ["probe"],
+        "look": ["probe_look", "probe_look_a", "probe_look_b"]}[variant]
 for m in mods:
     shutil.copytree(os.path.join(here, m), os.path.join(out, "modules", m))

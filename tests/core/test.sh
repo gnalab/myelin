@@ -10,6 +10,11 @@
 #   lib      lib/ (Format, Markup, Log) against the outputs of the functions
 #            it took over (lib.qml over cases.js and expected.js), and
 #            Log.warnOnce's lines: each tag and key's first, once, in order
+#   sections the repo's gen.py over the installed shell: valid as it is, and
+#            with the probe modules of sections/ laid in, it refuses a
+#            section for an unknown panel, for one that is not shared and
+#            two of the same order, the problems exactly those of
+#            sections/expected.txt
 # Run by tests/run.sh (or alone: sh tests/core/test.sh). Phases: $PHASES
 # (default all).
 T=$(cd "$(dirname "$0")/.." && pwd)
@@ -19,7 +24,7 @@ S=$T/core
 . "$T/lib/report.sh"
 trap cleanup EXIT
 : > "$OUT/result.txt"
-PHASES=${PHASES:-tools nocava full lib}
+PHASES=${PHASES:-tools nocava full lib sections}
 
 # The package's tools (the launcher's PATH list), and that list without
 # cava (and without systemd's, which the package doesn't bring)
@@ -118,9 +123,26 @@ lib() {
     "brightness: w1|wallpaper: w2|brightness: w3|a-b: w4|a: w5|__proto__: w6|t: w7|constructor: w8|"
 }
 
+sections() {
+  GENR=$W/gen
+  rm -rf "$GENR"
+  mkdir -p "$GENR/nix" "$GENR/packaging"
+  cp -r "$R/nix/modules" "$GENR/nix/modules"
+  cp "$R/packaging/deps.json" "$GENR/packaging/deps.json"
+  chmod -R u+w "$GENR"
+  mutate "$GENR"
+  CFG=$W/cfg-sections
+  pkgcopy "$CFG"
+  gen() { "$PY" -B "$GENR/nix/modules/gen.py" --valid --deps "$GENR/packaging/deps.json" "$CFG" 2>&1; }
+  expect "sections: the installed shell is valid" "$(gen; echo "exit $?")" "exit 0"
+  for d in "$S"/sections/*/; do cp -r "$d" "$CFG/modules/"; done
+  chmod -R u+w "$CFG/modules"
+  expect "sections: gen.py's problems with the probe sections" "$(gen | sort)" "$(sort "$S/sections/expected.txt")"
+}
+
 for ph in $PHASES; do
   case $ph in
-  tools | nocava | full | lib) job "$ph" "$ph" ;;
+  tools | nocava | full | lib | sections) job "$ph" "$ph" ;;
   *) fail "core: phase $ph" "no such phase" ;;
   esac
 done

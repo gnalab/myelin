@@ -129,13 +129,16 @@ Singleton {
     // A state that can open: rest, peek and the bar always; a view when its
     // registry entry's boolean setting (a module's <module>.enable) is true,
     // or always when the entry names no setting (a core view with `enable`
-    // "")
+    // ""); a shared panel while any module with a section for it is on
+    // (its enableAny)
     function enabled(m: string): bool {
         if (Views.fixed.includes(m))
             return true;
         const view = Views.byId(m);
         if (view === null)
             return false;
+        if (view.shared === true)
+            return view.enableAny.some(k => Settings.isOn(k));
         return view.enable === "" || Settings.isOn(view.enable);
     }
 

@@ -208,5 +208,19 @@
    "console.warn(tag + \":\", text);",
    "console.warn(text);"
   ]
+ ],
+ "gen-section-dup-ok": [
+  [
+   "nix/modules/gen.py",
+   "        if len(where) > 1:\n            problem(problems, \"modules\", f\"panel {panel}",
+   "        if len(where) > 2:\n            problem(problems, \"modules\", f\"panel {panel}"
+  ]
+ ],
+ "gen-section-plain-ok": [
+  [
+   "nix/modules/gen.py",
+   "            elif panel not in shared:\n",
+   "            elif False:\n"
+  ]
  ]
 }

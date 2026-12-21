@@ -11,6 +11,9 @@ import qs.generated
 // IslandBody checks that each entry has a view. The core's views are listed
 // here (`core`); each module's panels (ModuleSpec.panels, through
 // generated/Modules.qml) join them, on with their module (<module>.enable).
+// A shared panel (`shared: true` in `core`) has no view of the core's: the
+// modules bring its content as sections (ModuleSpec.sections), and it is on
+// while any of them is.
 // Imports only QtQuick, Quickshell and the generated module list: Settings
 // imports this file, and the Nix build's settings check
 // (nix/settings-check.nix) runs Settings with only the registry (registry/,
@@ -26,7 +29,10 @@ Singleton {
     // (a user can still put it in dock.sections); order: its place in its
     // group, lowest first; enable: the boolean key that turns the view on,
     // or "" for always on. (A module's panel has its module's key there,
-    // <module>.enable: `build`.)
+    // <module>.enable: `build`.) shared: true for a panel the modules fill
+    // with sections, in place of enable: `build` gives it the enable keys of
+    // the modules with a section for it (enableAny) and leaves it out while
+    // none has one.
     // Plain JS arrays (var), not list<string>: Settings takes `ids` as the
     // set of names of an `among` rule, and its check wants arrays.
     readonly property var core: [
@@ -37,6 +43,14 @@ Singleton {
             group: "system",
             order: 15,
             enable: "settings.enable"
+        },
+        {
+            id: "look",
+            title: "Look",
+            icon: "image",
+            group: "look",
+            order: 0,
+            shared: true
         }
     ]
 
@@ -49,8 +63,8 @@ Singleton {
     // as listed (the core first, the modules in folder order). An entry that
     // can't be one (`problems`) is left out.
     readonly property var all: built.all
-    // What is wrong with a module's panel, one text each (printed once at
-    // start)
+    // What is wrong with a module's panel or section, one text each (printed
+    // once at start)
     readonly property var problems: built.problems
     readonly property var built: build(Modules.all)
 
@@ -58,14 +72,49 @@ Singleton {
     // problems }. A module's panel becomes { id, title, icon, group, order,
     // enable: "<module>.enable", module }. Left out: a panel whose id is
     // taken (a core view's, a mode's, an earlier panel's), whose group is
-    // none of `groups` (nor ""), or without a title or an icon.
+    // none of `groups` (nor ""), or without a title or an icon. A shared
+    // panel gets enableAny (the enable keys of the modules with a section
+    // for it) and sections ({ module, enable, order, title, icon } each, by order:
+    // the settings page names and places a module without a panel by
+    // them); one no module has a section for is left out. A section for a
+    // panel that is no shared one is left out.
     function build(modules: var): var {
         const problems = [];
         const entries = [];
         const taken = fixed.slice();
+        const shared = core.filter(v => v.shared === true).map(v => v.id);
+        const sectionsOf = {};
+        for (const m of Array.from(modules)) {
+            for (const s of Array.from(m.sections)) {
+                if (!shared.includes(s.panel)) {
+                    problems.push(`module ${m.name}: a section for ${s.panel}, which is no shared panel; left out`);
+                    continue;
+                }
+                if (!(s.panel in sectionsOf))
+                    sectionsOf[s.panel] = [];
+                sectionsOf[s.panel].push({
+                    module: m.name,
+                    enable: m.enableKey,
+                    order: s.order,
+                    title: s.title,
+                    icon: s.icon
+                });
+            }
+        }
         for (const v of core) {
-            entries.push(v);
             taken.push(v.id);
+            if (v.shared !== true) {
+                entries.push(v);
+                continue;
+            }
+            const sections = sectionsOf[v.id] ?? [];
+            if (sections.length === 0)
+                continue;
+            sections.sort((a, b) => a.order - b.order);
+            entries.push(Object.assign({}, v, {
+                enableAny: Array.from(new Set(sections.map(s => s.enable))),
+                sections: sections
+            }));
         }
         for (const m of Array.from(modules)) {
             for (const p of Array.from(m.panels)) {

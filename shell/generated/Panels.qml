@@ -23,7 +23,10 @@ import qs.modules.wallpaper as M_wallpaper
 // IslandBody's panel frame next to the core's views. A view exists only
 // while its module is on (<module>.enable): its Repeater creates it when
 // that turns true and destroys it when it turns false, so a module off
-// at start never creates the services its view reads. Not a singleton:
+// at start never creates the services its view reads. A shared panel
+// (SharedPanelView) holds the sections the modules bring for it, each
+// there while its module is on, and is there while any of them is.
+// Not a singleton:
 // Settings imports this folder, and Qt compiles every singleton of a
 // folder it imports.
 Item {

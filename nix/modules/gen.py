@@ -10,7 +10,12 @@ holding every manifest. Panels.qml holds a typed instance of each module
 panel's view (`M_<module>.<View> { viewId }`, from the PanelSpec's `name` and
 `view`), which IslandBody places next to the core's views, in a Repeater
 whose model is 1 while `<module>.enable` is true and 0 otherwise (the view
-exists only while its module is on). Panels.qml must
+exists only while its module is on). It also holds each shared panel (a core
+view with `shared: true` in registry/Views.qml) that some module has a
+section for (ModuleSpec.sections, a SectionSpec): a SharedPanelView with that
+id, there while any of those modules is on, with each section's Repeater
+written straight inside it (`M_<module>.<Section> { order }`, on while its
+module is). Panels.qml must
 never be a singleton: Qt compiles every singleton of a folder it imports, so
 Settings (which imports generated/) would compile every module's views, also
 in the settings check, which has only Modules.qml of generated/.
@@ -42,6 +47,11 @@ follow (the static part of the flake check modules-valid):
   Qt.resolvedUrl("<Name>.qml")` (a string literal) of a file beside the
   manifest;
 - a peek kind (PeekSpec) that sets `content` sets it the same way;
+- a section (SectionSpec) has a string literal `panel`, the id of a core
+  view with `shared: true` (registry/Views.qml), an integer literal `order`
+  no other section of that panel has, and `view:
+  Qt.resolvedUrl("<Name>.qml")` (a string literal) of a file beside the
+  manifest;
 - a bar part (BarPartSpec) has a string literal `name`, no core part's
   (the `name: "<x>"` literals of registry/BarParts.qml) and no other module
   part's, and `part: Qt.resolvedUrl("<Name>.qml")` (a string literal) of a
@@ -334,6 +344,63 @@ def named_of(modules, manifests, shell, spec, prop, kind, placeholder, core, cor
     return found, problems
 
 
+def core_shared(shell):
+    """The shared panels' ids, in the order written: the core views of
+    registry/Views.qml whose entry says `shared: true`."""
+    read = registry_code(shell, VIEWS)
+    if read is None:
+        return []
+    text, code = read
+    found = []
+    for m in re.finditer(r"\{[^{}]*\}", code):
+        if not re.search(r"\bshared\s*:\s*true\b", m.group(0)):
+            continue
+        own = (m.group(0), text[m.start() : m.end()])
+        name = literal_at(own, r"\bid\s*:\s*" + QUOTED)
+        if name is not None:
+            found.append(name)
+    return found
+
+
+def sections_of(shell, modules, manifests, panels):
+    """The shared panels that have sections, as (panel, [(module, section
+    type, order), ...]) in the order Views.qml lists them (the sections in
+    folder order, then as written), and the problems of the sections.
+    `panels` are the module panels (panels_of): a section for one is for a
+    known panel that is not shared."""
+    problems, found = [], {}
+    shared = core_shared(shell)
+    known = set(core_ids(shell)) | {name for _, name, _ in panels}
+    orders = {}
+    for m in modules:
+        rel = f"modules/{m}/Module.qml"
+        for own in specs(manifests[m], "SectionSpec"):
+            panel = literal_at(own, r"\bpanel\s*:\s*" + QUOTED)
+            if panel is None:
+                problem(problems, rel, 'a section has no panel: "<id>" (a string literal)')
+                continue
+            what = f"section for {panel}"
+            if panel not in known:
+                problem(problems, rel, f"{what}: no view has the id {panel} (registry/Views.qml, the modules' panels)")
+            elif panel not in shared:
+                problem(problems, rel, f"{what}: {panel} is no shared panel (a core view with shared: true, registry/Views.qml)")
+            order = re.search(r"\border\s*:\s*(-?\d+)[ \t]*(?:;|$)", own[0], re.M)
+            if order is None:
+                problem(problems, rel, f"{what} has no order: <n> (an integer literal)")
+            url = file_url(own, "view", what, shell, m, rel, problems)
+            if url is None and not re.search(r"\bview\s*:", own[0]):
+                problem(problems, rel, f'{what} has no view: Qt.resolvedUrl("<Name>.qml")')
+            if order is None or url is None or panel not in shared:
+                continue
+            n = int(order.group(1))
+            orders.setdefault((panel, n), []).append(f"{m} ({url[:-4]})")
+            found.setdefault(panel, []).append((m, url[:-4], n))
+    for (panel, n), where in sorted(orders.items()):
+        if len(where) > 1:
+            problem(problems, "modules", f"panel {panel}: more than one section of order {n}: {', '.join(where)}")
+    return [(p, found[p]) for p in shared if p in found], problems
+
+
 def panels_of(shell, modules, manifests):
     """Every module panel as (module, name, view type) and the problems of
     the panels."""
@@ -484,8 +551,9 @@ def list_modules(shell):
 
 def scan(shell, deps_path, allow_path):
     """The modules (sorted folder names with a Module.qml), their panels
-    (panels_of), their bar parts (parts_of), the modules with a Main.qml
-    (mains_of) and the problems."""
+    (panels_of), the shared panels with their sections (sections_of), their
+    bar parts (parts_of), the modules with a Main.qml (mains_of) and the
+    problems."""
     mods_dir = os.path.join(shell, "modules")
     modules, problems = list_modules(shell)
     manifests = read_manifests(shell, modules)
@@ -575,13 +643,15 @@ def scan(shell, deps_path, allow_path):
 
     panels, panel_problems = panels_of(shell, modules, manifests)
     problems += panel_problems
+    shared, section_problems = sections_of(shell, modules, manifests, panels)
+    problems += section_problems
     parts, part_problems = parts_of(shell, modules, manifests)
     problems += part_problems
     problems += peeks_of(shell, modules, manifests)
     mains, main_problems = mains_of(shell, modules)
     problems += main_problems
     problems += ipc_problems(shell)
-    return modules, panels, parts, mains, problems
+    return modules, panels, shared, parts, mains, problems
 
 
 def read_manifests(shell, modules):
@@ -628,7 +698,7 @@ def render(modules):
     return "\n".join(lines) + "\n"
 
 
-def render_panels(panels):
+def render_panels(panels, shared):
     lines = header("Module.qml") + [
         "pragma ComponentBehavior: Bound",
         "",
@@ -636,11 +706,13 @@ def render_panels(panels):
         "",
     ]
     mods = []
-    for m, _, _ in panels:
+    for m in [m for m, _, _ in panels] + [m for _, secs in shared for m, _, _ in secs]:
         if m not in mods:
             mods.append(m)
     if mods:
         lines += ["import qs.services"]
+    if shared:
+        lines += ["import qs.island.views"]
     lines += [f"import qs.modules.{m} as M_{m}" for m in mods]
     if mods:
         lines.append("")
@@ -649,7 +721,10 @@ def render_panels(panels):
         "// IslandBody's panel frame next to the core's views. A view exists only",
         "// while its module is on (<module>.enable): its Repeater creates it when",
         "// that turns true and destroys it when it turns false, so a module off",
-        "// at start never creates the services its view reads. Not a singleton:",
+        "// at start never creates the services its view reads. A shared panel",
+        "// (SharedPanelView) holds the sections the modules bring for it, each",
+        "// there while its module is on, and is there while any of them is.",
+        "// Not a singleton:",
         "// Settings imports this folder, and Qt compiles every singleton of a",
         "// folder it imports.",
         "Item {",
@@ -673,6 +748,33 @@ def render_panels(panels):
             "        }",
             "    }",
         ]
+    for i, (panel, secs) in enumerate(shared, len(panels)):
+        on = []
+        for m, _, _ in secs:
+            if f"Settings.moduleOn({json.dumps(m)})" not in on:
+                on.append(f"Settings.moduleOn({json.dumps(m)})")
+        lines += [
+            "",
+            "    Repeater {",
+            f"        model: {' || '.join(on)} ? 1 : 0",
+            "",
+            "        SharedPanelView {",
+            f"            id: v{i}",
+            f"            viewId: {json.dumps(panel)}",
+            f"            active: root.current === v{i}",
+        ]
+        for m, section, order in secs:
+            lines += [
+                "",
+                "            Repeater {",
+                f"                model: Settings.moduleOn({json.dumps(m)}) ? 1 : 0",
+                "",
+                f"                M_{m}.{section} {{",
+                f"                    order: {order}",
+                "                }",
+                "            }",
+            ]
+        lines += ["        }", "    }"]
     lines.append("}")
     return "\n".join(lines) + "\n"
 
@@ -789,12 +891,13 @@ def main():
         modules, _ = list_modules(shell)
         manifests = read_manifests(shell, modules)
         panels, _ = panels_of(shell, modules, manifests)
+        shared, _ = sections_of(shell, modules, manifests, panels)
         parts, _ = parts_of(shell, modules, manifests)
         mains, _ = mains_of(shell, modules)
         stale = False
         for rel, text in [
             (OUT, render(modules)),
-            (PANELS_OUT, render_panels(panels)),
+            (PANELS_OUT, render_panels(panels, shared)),
             (PARTS_OUT, render_parts(parts)),
             (MAINS_OUT, render_mains(mains)),
         ]:
@@ -808,7 +911,7 @@ def main():
                 stale = True
         return 1 if stale else 0
 
-    modules, panels, parts, mains, problems = scan(shell, args.deps, args.allow)
+    modules, panels, shared, parts, mains, problems = scan(shell, args.deps, args.allow)
     for p in problems:
         print(f"modules: {p}", file=sys.stderr)
     if problems:
@@ -816,7 +919,7 @@ def main():
     if not args.valid:
         for rel, text, what in [
             (OUT, render(modules), f"{len(modules)} modules"),
-            (PANELS_OUT, render_panels(panels), f"{len(panels)} panels"),
+            (PANELS_OUT, render_panels(panels, shared), f"{len(panels)} panels, {sum(len(x) for _, x in shared)} sections"),
             (PARTS_OUT, render_parts(parts), f"{len(parts)} bar parts"),
             (MAINS_OUT, render_mains(mains), f"{len(mains)} Main.qml"),
         ]:

@@ -51,7 +51,13 @@ decided.
   (plain python3) writes the one list that does, `shell/generated/Modules.qml`: committed, rewritten by
   `nix run .#update-modules` and by the package build, checked by `modules-current`. It also writes
   `shell/generated/Panels.qml`, a typed instance of each module panel's view that IslandBody places,
-  in a `Repeater` whose model is 1 while `<module>.enable` is true (the view exists only then),
+  in a `Repeater` whose model is 1 while `<module>.enable` is true (the view exists only then), and
+  each shared panel the modules have sections for (`ModuleSpec.sections`, a `SectionSpec`: `panel`,
+  `order`, `view: Qt.resolvedUrl("<Name>.qml")` extending `PanelSection`, and the `title` and `icon`
+  the settings page names a module without a panel by): a `SharedPanelView` there while any of
+  those modules is on, each section's `Repeater` written straight inside it, on with its module
+  (gen.py refuses a section for an unknown panel or one that is not shared, and two sections of a
+  panel with the same order),
   `shell/generated/PartViews.qml`, a Component of each module bar part (`ModuleSpec.barParts`, a
   `BarPartSpec` with `part: Qt.resolvedUrl("<Name>.qml")` beside the manifest, extending `BarPart`)
   by its name, null while `<module>.enable` is false, that BarView loads when the core has no part of
@@ -300,7 +306,13 @@ decided.
   list: a user can still dock it), one with enable `""` is always on. The modules' panels (`ModuleSpec.panels`) join
   the core's views, on with their module (`<module>.enable`), sorted by group, `order`, then as listed; a
   panel whose id is taken, whose group is unknown or that has no title or icon is left out with an
-  `island:` warning. It imports only QtQuick, Quickshell and `qs.generated` (Settings reads it, also in
+  `island:` warning. A shared panel (`shared: true` in `core`, the look panel) is declared once by the
+  core and filled by the modules' sections: it gets `enableAny` (the enable keys of the modules with
+  a section for it) and is on while any of them is; with no section it is left out (no view, no dock
+  item). Its view, `SharedPanelView`, stacks the present sections (`PanelSection.present`) by
+  `order` with a `Divider` between two, makes the first the lead (the main control, no title), keeps
+  a pinned lead in the header area and tells each section when the panel opens and closes. It
+  imports only QtQuick, Quickshell and `qs.generated` (Settings reads it, also in
   the Nix settings check). A core view is a static instance in IslandBody (the settings page, on with
   `settings.enable`);
   a module's panel is an instance in `generated/Panels.qml` while its module is on; IslandBody finds
