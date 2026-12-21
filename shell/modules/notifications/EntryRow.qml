@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 
 import qs.controls
+import qs.island
 import qs.patterns
 import qs.services
 import qs.theme
@@ -65,10 +66,6 @@ Item {
         if (selected)
             view.rowSelected(row);
     }
-    // The actions' FoldRow empties first: torn down with it its buttons
-    // read their gone parent and warn (patterns/FoldRow.qml, its slot's
-    // anchors)
-    Component.onDestruction: actionLine.items = []
 
     SelectionFill {
         radius: Theme.rowRadius
@@ -157,6 +154,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.topMargin: Theme.gapMedium
                 Layout.bottomMargin: Theme.gapSmall
+                menuHost: IslandState
                 visible: row.selected && row.actions.length > 0
                 items: row.selected ? row.actions.map(a => ({
                             text: History.actionLabel(a),

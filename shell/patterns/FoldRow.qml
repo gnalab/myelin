@@ -19,7 +19,9 @@ import qs.theme
 // `picked` too. The Menu: the island's, through `menuHost` (IslandState,
 // handed in by the view: openMenu(spec), closeMenu(), menuSpec; patterns
 // don't import the island), else its own `menu`, under the chip inside the
-// row (a row with no island, as in a test).
+// row (a row with no island, as in a test). Its Menu closes when nothing
+// is folded any more, when the row hides and when it goes (the island's
+// would stay open over a row that is gone).
 Item {
     id: root
 
@@ -115,11 +117,25 @@ Item {
     function toggleMore(): void {
         if (!moreOpen)
             openMore();
-        else if (menuHost !== null)
+        else
+            closeMore();
+    }
+
+    // Its Menu closes (the host's only while it shows this row's)
+    function closeMore(): void {
+        if (!moreOpen)
+            return;
+        if (menuHost !== null)
             menuHost.closeMenu();
         else
             menu.close();
     }
+
+    onFoldedChanged: if (folded.length === 0)
+        closeMore()
+    onVisibleChanged: if (!visible)
+        closeMore()
+    Component.onDestruction: closeMore()
 
     Layout.fillWidth: true
     implicitWidth: slots.reduce((w, s) => w + (s?.implicitWidth ?? 0), 0) + Math.max(0, slots.length - 1) * spacing
@@ -137,7 +153,8 @@ Item {
             required property int index
 
             x: root.plan.xs[index] ?? 0
-            anchors.verticalCenter: parent.verticalCenter
+            // (no parent while the row is torn down)
+            anchors.verticalCenter: parent?.verticalCenter
             visible: !root.plan.folded.includes(index)
             sourceComponent: root.delegate
 

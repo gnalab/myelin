@@ -14,7 +14,9 @@
 #              enough, nothing folds; `max` folds the last past it (the kept
 #              one stays); +n has a dot for a folded one with a dot; with a
 #              menu host +n opens the host's menu (lit while it shows, a pick
-#              comes out of the row, a second press closes it)
+#              comes out of the row, a second press closes it); its menu
+#              closes when the row hides, when nothing is folded any more
+#              and when the row goes (another's menu stays)
 #   Divider    sectionLabelGap, a hairline, sectionLabelGap
 #   Box        the box's padding above and below, none at the sides; a
 #              header of groupHeaderHeight; folded, the header alone

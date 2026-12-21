@@ -249,6 +249,20 @@ ShellRoot {
             entries: root.longEntries
         }
 
+        // A FoldRow made and destroyed by the test (its menu closes when it
+        // goes)
+        Component {
+            id: foldMaker
+
+            FoldRow {
+                x: 20
+                y: 900
+                width: 60
+                items: root.foldItems
+                menuHost: host
+            }
+        }
+
         FoldRow {
             id: fold
 
@@ -449,8 +463,32 @@ ShellRoot {
                 eq("fold host: a pick comes out of the row", root.cappedPicked, ["Item 4"]);
                 more.clicked();
                 eq("fold host: +n again closes it", [host.menuSpec, more.menuOpen], [null, false]);
+                // Its menu closes when the row hides; another's stays
+                more.clicked();
+                capped.visible = false;
+                eq("fold host: hidden, its menu closes", host.menuSpec, null);
+                capped.visible = true;
+                const other = {
+                    entries: []
+                };
+                host.openMenu(other);
+                capped.visible = false;
+                eq("fold host: hidden, another's menu stays", host.menuSpec === other, true);
+                capped.visible = true;
+                host.closeMenu();
+                // ... and when nothing is folded any more
+                more.clicked();
                 capped.max = Infinity;
                 eq("fold max: no cap, all fit", capped.folded.length, 0);
+                eq("fold host: nothing folded, its menu closes", host.menuSpec, null);
+                // ... and when the row goes
+                const gone = foldMaker.createObject(win.contentItem);
+                gone.openMore();
+                eq("fold host: a made row's menu shows", host.menuSpec?.anchorItem?.parent === gone, true);
+                gone.destroy();
+                return t.waitFor(() => host.menuSpec === null, 3000, "a destroyed row's menu closed");
+            }, () => {
+                eq("fold host: the row gone, its menu closes", host.menuSpec, null);
             }, () => {
                 // Menu: opens with the checked entry current
                 menu.open(anchorItem);

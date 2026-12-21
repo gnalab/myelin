@@ -166,5 +166,19 @@
    ".filter(s => s.title !== \"\").sort((a, b) => a.order - b.order)[0];",
    ".filter(s => s.title !== \"\")[0];"
   ]
+ ],
+ "system-dnd-own-menu": [
+  [
+   "modules/notifications/DndHeader.qml",
+   "            menuHost: IslandState\n",
+   ""
+  ]
+ ],
+ "system-actions-own-menu": [
+  [
+   "modules/notifications/EntryRow.qml",
+   "                menuHost: IslandState\n",
+   ""
+  ]
  ]
 }

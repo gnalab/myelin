@@ -83,6 +83,11 @@
                 ok("dnd: ∞ shown", forever.visible && forever.text === "∞");
                 ok("dnd: ∞ inside the panel", right(forever, p) <= p.width - p.padding + 0.5, `${right(forever, p)} > ${p.width - p.padding}`);
                 ok("dnd: ∞ after the steps", forever.mapToItem(p, 0, 0).x >= right(row, p) - 0.5);
+                // +n opens the island's menu (over the panel, not inside it)
+                more.clicked();
+                ok("dnd: +n opens the island's menu", IslandState.menuSpec?.anchorItem === more);
+                ok("dnd: its own menu stays shut", !row.menu.shown);
+                IslandState.closeMenu();
             },
             // Clear all in the footer with the count
             () => scene("notifications/default"),
@@ -96,6 +101,9 @@
                 const clear = pieces(f, "Button").find(b => b.text === "Clear all") ?? null;
                 ok("footer: Clear all in it", clear !== null && clear.visible);
                 ok("footer: no Clear all in the body", !pieces(p.bodyScroll, "Button").some(b => b.text === "Clear all"));
+                // Every entry's actions fold into the island's menu
+                const acts = pieces(p, "FoldRow", "actions");
+                ok("actions: each entry's +n opens the island's menu", acts.length > 0 && acts.every(r => r.menuHost === IslandState), acts.length);
             },
             () => scene("notifications/empty"),
             () => {

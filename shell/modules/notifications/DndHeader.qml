@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 
 import qs.controls
+import qs.island
 import qs.patterns
 import qs.services
 import qs.theme
@@ -53,10 +54,6 @@ ColumnLayout {
     readonly property alias steps: stepRow
     readonly property alias forever: foreverButton
 
-    // FoldRow's buttons go first: torn down with it they read their gone
-    // parent and warn (patterns/FoldRow.qml, its slot's anchors)
-    Component.onDestruction: stepRow.items = []
-
     // A time button, from the line or the "+n" Menu
     function use(e: var): void {
         if (e.kind === "less")
@@ -93,6 +90,7 @@ ColumnLayout {
             id: stepRow
 
             Layout.fillWidth: true
+            menuHost: IslandState
             items: root.entries
             keep: root.entries.filter(e => e.kind === "less")
             delegate: Button {

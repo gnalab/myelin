@@ -313,5 +313,33 @@
    "            visible: root.entry?.dot === true\n",
    "            visible: false\n"
   ]
+ ],
+ "fold-hidden-menu-stays": [
+  [
+   "patterns/FoldRow.qml",
+   "    onVisibleChanged: if (!visible)\n        closeMore()\n",
+   ""
+  ]
+ ],
+ "fold-unfolded-menu-stays": [
+  [
+   "patterns/FoldRow.qml",
+   "    onFoldedChanged: if (folded.length === 0)\n        closeMore()\n",
+   ""
+  ]
+ ],
+ "fold-gone-menu-stays": [
+  [
+   "patterns/FoldRow.qml",
+   "    Component.onDestruction: closeMore()\n",
+   ""
+  ]
+ ],
+ "fold-closes-others": [
+  [
+   "patterns/FoldRow.qml",
+   "    function closeMore(): void {\n        if (!moreOpen)\n            return;\n",
+   "    function closeMore(): void {\n"
+  ]
  ]
 }

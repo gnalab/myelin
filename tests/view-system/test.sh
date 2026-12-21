@@ -6,9 +6,11 @@
 # (GALLERY_HOLD: no walk):
 #   dnd       notifications/dnd-steps-many with thirteen steps: the time
 #             buttons that don't fit fold into "+n" (its Menu the rest), the
-#             minus stays, ∞ is no step and stays inside the panel
+#             minus stays, ∞ is no step and stays inside the panel; +n
+#             opens the island's menu
 #   footer    Clear all in the footer with "n notifications"; none while the
-#             history is empty
+#             history is empty; the entries' actions fold into the island's
+#             menu
 #   muted     a muted app without a name shows its key in the code role, a
 #             named one in the body font
 #   declared  settings.overrides false: Mute and Unmute greyed out, the
