@@ -6,9 +6,9 @@ import QtQuick.Layouts
 import qs.theme
 import qs.widgets
 
-// A panel's key help: its keys under a "Keys" label, one line each, the keys
-// in the mono font in a column as wide as the widest, what they do after
-// them. `rows`: [{ keys, text }], made by the panel from its one list of
+// A panel's key help: its keys under a "Keys" label, one line each
+// (Theme.headerHeight), the keys in the code role (inkDim) in a column as
+// wide as the widest, what they do after them in the body role. `rows`: [{ keys, text }], made by the panel from its one list of
 // keys. Shown while `open`; the panel hides its rows meanwhile and passes
 // its keys through keys() first: F1 opens it, so does `?` where the panel
 // says it types nothing (an empty search); while open any key closes it.
@@ -48,11 +48,18 @@ Section {
     first: true
     title: "Keys"
 
+    // The code role's font, measured for the keys' column
+    Label {
+        id: codeFont
+
+        visible: false
+        role: "code"
+    }
+
     FontMetrics {
         id: metrics
 
-        font.family: Theme.monoFont
-        font.pixelSize: Theme.smallFontSize
+        font: codeFont.font
     }
 
     Repeater {
@@ -64,24 +71,23 @@ Section {
             required property var modelData
 
             Layout.fillWidth: true
-            Layout.preferredHeight: Theme.keyRowHeight
+            Layout.preferredHeight: Theme.headerHeight
             Layout.leftMargin: Theme.rowPadding
             Layout.rightMargin: Theme.rowPadding
             spacing: Theme.gapLarge
 
             Label {
                 Layout.preferredWidth: root.keysWidth
-                mono: true
                 text: line.modelData.keys
                 textFormat: Text.PlainText
-                role: "secondary"
+                role: "code"
+                color: Theme.inkDim
             }
 
             Label {
                 Layout.fillWidth: true
                 text: line.modelData.text
                 textFormat: Text.PlainText
-                font.pixelSize: Theme.smallFontSize
             }
         }
     }

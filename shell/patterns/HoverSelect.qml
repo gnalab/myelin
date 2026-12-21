@@ -7,7 +7,10 @@ import QtQuick
 // gives the index of the row the pointer moved onto. The first position
 // after the pointer came in (or the list appeared under it) only counts as
 // the start: Qt also reports hover when the scene changes under a still
-// pointer, and that never selects. Takes no clicks and blocks no hover.
+// pointer, and that never selects. Takes no clicks and leaves the rows their
+// hover (a resting pointer still lights its row): its HoverHandler is the
+// ListView's own, on an ancestor of the rows, not an item laid over them
+// (an item over the rows takes their hover).
 Item {
     id: root
 
@@ -22,12 +25,10 @@ Item {
 
     signal picked(int index)
 
-    parent: listView
-    anchors.fill: parent
-
     HoverHandler {
         id: hover
 
+        parent: root.listView
         onHoveredChanged: if (!hovered)
             root.seen = false
         onPointChanged: {

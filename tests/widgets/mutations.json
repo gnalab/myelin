@@ -1,0 +1,91 @@
+{
+ "label-value-elides": [
+  [
+   "widgets/Label.qml",
+   "elide: whole ? Text.ElideNone :",
+   "elide: false ? Text.ElideNone :"
+  ]
+ ],
+ "label-value-squeezed": [
+  [
+   "widgets/Label.qml",
+   "Layout.minimumWidth: whole ? Math.ceil(implicitWidth) : 0",
+   "Layout.minimumWidth: 0"
+  ]
+ ],
+ "itemrow-hover-always": [
+  [
+   "patterns/ItemRow.qml",
+   "hoverShown: hover.hovered && (clickable || hasActions)",
+   "hoverShown: hover.hovered"
+  ]
+ ],
+ "itemrow-hover-click-only": [
+  [
+   "patterns/ItemRow.qml",
+   "hoverShown: hover.hovered && (clickable || hasActions)",
+   "hoverShown: hover.hovered && clickable"
+  ]
+ ],
+ "itemrow-open-moves": [
+  [
+   "patterns/ItemRow.qml",
+   "return Math.round((closedHeight - height) / 2);",
+   "return 0;"
+  ]
+ ],
+ "itemrow-open-unrounded": [
+  [
+   "patterns/ItemRow.qml",
+   "return Math.round((closedHeight - height) / 2);",
+   "return (closedHeight - height) / 2;"
+  ]
+ ],
+ "itemrow-media-above": [
+  [
+   "patterns/ItemRow.qml",
+   "Layout.topMargin: Theme.gap - texts.spacing",
+   "Layout.topMargin: -200"
+  ]
+ ],
+ "section-height-text": [
+  [
+   "patterns/Section.qml",
+   "implicitHeight: Math.max(Theme.headerHeight, line.implicitHeight)",
+   "implicitHeight: line.implicitHeight"
+  ]
+ ],
+ "section-gap-wide": [
+  [
+   "patterns/Section.qml",
+   "Layout.bottomMargin: Theme.sectionGapBelow",
+   "Layout.bottomMargin: Theme.sectionGapAbove"
+  ]
+ ],
+ "empty-no-fill": [
+  [
+   "patterns/EmptyState.qml",
+   "    Layout.fillHeight: true\n",
+   "    Layout.fillHeight: false\n"
+  ]
+ ],
+ "empty-top": [
+  [
+   "patterns/EmptyState.qml",
+   "anchors.verticalCenter: parent.verticalCenter",
+   "anchors.top: parent.top"
+  ]
+ ],
+ "hoverselect-overlay": [
+  [
+   "patterns/HoverSelect.qml",
+   "        parent: root.listView\n",
+   ""
+  ],
+  [
+   "patterns/HoverSelect.qml",
+   "    signal picked(int index)\n",
+   "    signal picked(int index)\n\n    parent: listView\n    anchors.fill: parent\n"
+  ]
+ ]
+}

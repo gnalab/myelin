@@ -7,37 +7,50 @@ import qs.lib
 import qs.theme
 import qs.widgets
 
-// A level: an icon, a slider and the value ("62%", or "Muted"), with an
-// optional title (and a dimmer subtitle) above. With `toggles` the icon is
-// a button that emits `toggled` (mute); else a plain icon. `picture` (an
-// image source: an app's icon), else `glyph` (an Icons path), stands in the
-// icon's place, dimmed while `muted`; with `toggles` as well the lead
-// stays in front and the button sits right before the slider (after an
-// inline title), always shown. `to`, `tick` and `step` go to the slider (a
-// level that can pass 100 %, its mark at 100 %; the wheel's and the Left
-// and Right keys' step). `iconsShown` false hides the icon,
+// A level: an icon, a slider and the value ("62%", or "Muted"). Two forms,
+// by where the level sits (`form`):
+//   "main"  the only level of its kind, or the one a list sits under (the
+//           volume): the icon on the lead column, the slider from the text
+//           column, the value; an optional title (and a dimmer subtitle)
+//           above
+//   "list"  an item under a main level, or one of peers (an app, a screen):
+//           the lead (`picture`, else `glyph`) on the lead column, the title
+//           (Theme.levelTitleShare of the row, so the sliders of a list line
+//           up), the icon, the slider, the value; the subtitle under the
+//           slider, from the title's edge
+// The icon slot is the row's one toggle: with `toggles` the icon (an Icons
+// path) is a button that emits `toggled` (mute); else a plain icon. The
+// row itself never lights: only its button and its slider do, under the
+// pointer. The lead is dimmed while `muted`. `to`, `tick` and `step` go to
+// the slider (a level that can pass 100 %, its mark at 100 %; the wheel's
+// and the Left and Right keys' step). `iconsShown` false hides the icon,
 // picture or button (a row cut by its list's edge past its middle: the
 // software renderer draws icons past a list's clip).
 // `animated`: a new value moves the slider's fill over a moment (a level
 // peek's repeat keys).
-// `titleInline`: the title sits between the icon and the slider (a named
-// row of a list: Theme.levelTitleShare of the row, so the sliders line up),
-// and the subtitle under the slider, from the title's edge.
 // `steps`: a level with a few steps only (a keyboard light), their names
 // from the lowest up: a segmented control in place of the slider and the
 // value; a pick emits `moved` with its step's level (index / (count - 1)).
 // With `text` a line of text takes the slider's place, valueText then says
-// what goes with it (a status peek: "WH-1000XM4", "now playing here").
+// what goes with it (a status peek: "WH-1000XM4", "now playing here");
+// `textFit` and `valueFit` say which of the two is a name and which a label
+// (Label's fits): a label drops when the two don't fit side by side, and
+// the name takes the room. Both names (the default): the value takes what
+// the text leaves, half the row at least, and elides past it.
 // `control`: the slider or the steps (null with `text`), for a view that
 // moves the keyboard focus between rows.
+//
+// `titleInline` is the list form under its old name, kept for the views
+// that still set it.
 ColumnLayout {
     id: root
 
     readonly property string piece: "LevelRow"
 
+    property string form: titleInline ? "list" : "main"
+    property bool titleInline: false
     property string title: ""
     property string subtitle: ""
-    property bool titleInline: false
     // An Icons path
     property string icon: ""
     property string picture: ""
@@ -53,11 +66,16 @@ ColumnLayout {
     property var steps: []
     property string valueText: muted ? "Muted" : Format.percent(value)
     property string text: ""
+    property string textFit: "name"
+    property string valueFit: "name"
     property alias step: slider.step
 
+    readonly property bool listForm: form === "list"
     readonly property bool stepped: steps.length > 1
     readonly property Item control: text !== "" ? null : stepped ? segmented : slider
     readonly property bool hasLead: picture !== "" || glyph !== ""
+    // A status line whose label doesn't fit beside its name: the label drops
+    readonly property bool labelDrops: text !== "" && (textFit === "label" || valueFit === "label") && Math.ceil(line.implicitWidth) + Math.ceil(valueLabel.implicitWidth) + row.spacing > row.width - (iconBox.visible ? iconBox.implicitWidth + row.spacing : 0)
 
     signal moved(value: real)
     signal toggled
@@ -78,13 +96,13 @@ ColumnLayout {
     spacing: Theme.gapTight
 
     Line {
-        visible: root.title !== "" && !root.titleInline
+        visible: root.title !== "" && !root.listForm
         text: root.title
         color: Theme.inkDim
     }
 
     Line {
-        visible: root.subtitle !== "" && !root.titleInline
+        visible: root.subtitle !== "" && !root.listForm
         text: root.subtitle
         color: Theme.inkMuted
     }
@@ -95,13 +113,14 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: Theme.rowPadding
 
-        // The same box as the button, so plain and toggling rows line up
+        // The lead column (as wide as an ItemRow's), so plain and toggling
+        // rows line up
         Item {
             id: iconBox
 
             visible: root.hasLead || root.icon !== "" && !root.toggles
             opacity: root.iconsShown ? 1 : 0
-            implicitWidth: Theme.iconButtonSize
+            implicitWidth: Theme.rowIconSize
             implicitHeight: Theme.iconButtonSize
 
             IconImage {
@@ -129,19 +148,24 @@ ColumnLayout {
         // none: the share of its own width would loop
         Label {
             Layout.fillWidth: root.stepped
-            Layout.preferredWidth: root.stepped || !root.visible ? -1 :Math.max(0, root.width - (iconBox.visible ? Theme.iconButtonSize + row.spacing : 0) - (button.visible ? Theme.iconButtonSize + row.spacing : 0) - valueLabel.Layout.preferredWidth - 2 * row.spacing) * Theme.levelTitleShare
-            visible: root.titleInline && root.title !== ""
+            Layout.preferredWidth: root.stepped || !root.visible ? -1 : Math.max(0, root.width - (iconBox.visible ? iconBox.implicitWidth + row.spacing : 0) - (button.visible ? button.implicitWidth + row.spacing : 0) - valueLabel.Layout.preferredWidth - 2 * row.spacing) * Theme.levelTitleShare
+            visible: root.listForm && root.title !== ""
             text: root.title
             textFormat: Text.PlainText
             color: root.muted ? Theme.inkMuted : Theme.ink
         }
 
         // Mute: right before the slider, after the lead and the inline title
-        // where there are any (first, in the icon's place, in a row with
-        // neither)
+        // where there are any; first, on the lead column (centred on it, a
+        // button being wider than the column), in a row with neither
         IconButton {
             id: button
 
+            readonly property bool leads: !iconBox.visible && !(root.listForm && root.title !== "")
+            readonly property int overhang: implicitWidth - Theme.rowIconSize
+
+            Layout.leftMargin: leads ? -Math.floor(overhang / 2) : 0
+            Layout.rightMargin: leads ? -Math.ceil(overhang / 2) : 0
             visible: root.toggles
             opacity: root.iconsShown ? 1 : 0
             icon: root.icon
@@ -153,9 +177,10 @@ ColumnLayout {
             id: line
 
             Layout.fillWidth: true
-            visible: root.text !== ""
+            visible: root.text !== "" && !(root.labelDrops && root.textFit === "label")
             text: root.text
             textFormat: Text.PlainText
+            fit: root.textFit
             font.pixelSize: Theme.smallFontSize
         }
 
@@ -181,17 +206,22 @@ ColumnLayout {
             onPicked: index => root.moved(index / (root.steps.length - 1))
         }
 
-        // With `text` it takes what the text and the icon leave, at least
-        // half the row, and elides past it
+        // The value. A Label until a NumberField takes typing here:
+        // what it shows comes only from valueText, its room only from the
+        // widest value ("Muted"), so the field can take its place as is.
+        // With `text` it is the status line's other half: it takes what the
+        // text leaves, at least half the row, and elides past it (or, the
+        // text a dropped label, all of the row)
         Label {
             id: valueLabel
 
+            Layout.fillWidth: root.text !== "" && !line.visible
             Layout.preferredWidth: Math.max(implicitWidth, widest.advanceWidth)
-            Layout.maximumWidth: root.text !== "" ? Math.max(row.width / 2, row.width - Math.ceil(line.implicitWidth) - Theme.iconButtonSize - 2 * row.spacing) : Infinity
-            visible: !root.stepped
-            horizontalAlignment: Text.AlignRight
+            Layout.maximumWidth: root.text !== "" && line.visible ? Math.max(row.width / 2, row.width - Math.ceil(line.implicitWidth) - iconBox.implicitWidth - 2 * row.spacing) : Infinity
+            visible: !root.stepped && !(root.labelDrops && root.valueFit === "label")
+            horizontalAlignment: root.text !== "" && !line.visible ? Text.AlignLeft : Text.AlignRight
             text: root.valueText
-            elide: root.text !== "" ? Text.ElideRight : Text.ElideNone
+            fit: root.text !== "" ? root.valueFit : "value"
             role: "secondary"
             tabular: true
 
@@ -209,8 +239,8 @@ ColumnLayout {
     }
 
     Line {
-        Layout.leftMargin: iconBox.visible ? Theme.iconButtonSize + row.spacing : 0
-        visible: root.subtitle !== "" && root.titleInline
+        Layout.leftMargin: iconBox.visible ? iconBox.implicitWidth + row.spacing : 0
+        visible: root.subtitle !== "" && root.listForm
         text: root.subtitle
         color: Theme.inkMuted
     }

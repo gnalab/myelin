@@ -4,8 +4,10 @@ import QtQuick.Layouts
 import qs.theme
 import qs.widgets
 
-// What a list shows while it has nothing: one line, centred (inkDim), and
-// optionally why under it (inkMuted). At least a row high.
+// What a list shows while it has nothing: `text` in the body role, and
+// optionally why (`reason`) under it, smaller and muted, both centred. It
+// holds its own room (Theme.emptyHeight at least) and fills the room its
+// layout has free, its lines in the middle of it.
 Item {
     id: root
 
@@ -15,8 +17,9 @@ Item {
     property string reason: ""
 
     Layout.fillWidth: true
+    Layout.fillHeight: true
     implicitWidth: lines.implicitWidth
-    implicitHeight: Math.max(Theme.rowHeight, lines.implicitHeight)
+    implicitHeight: Math.max(Theme.emptyHeight, lines.implicitHeight)
 
     ColumnLayout {
         id: lines
@@ -30,7 +33,6 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             text: root.text
             textFormat: Text.PlainText
-            role: "secondary"
         }
 
         Label {
@@ -39,8 +41,8 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             text: root.reason
             textFormat: Text.PlainText
+            role: "secondary"
             color: Theme.inkMuted
-            font.pixelSize: Theme.smallFontSize
         }
     }
 }

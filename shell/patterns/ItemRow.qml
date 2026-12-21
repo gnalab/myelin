@@ -7,36 +7,46 @@ import qs.theme
 import qs.widgets
 
 // A row in a panel list (an app, a network, a device, an entry): `lead` (an
-// icon or picture; Theme.rowIconSize keeps the row one line high),
-// `title`, `subtitle` (makes it a two-line row; `subtitleColor` inkMuted,
-// Theme.bad for a failure), `tag` (small items right
-// after the title, e.g. a lock), `detail` (a muted text on the right, e.g.
-// an app's generic name), `trailing` (values and marks on the right) and
-// `actions` (buttons). The actions show only while the pointer is on the
-// row or it is `selected` (with `actionsOnSelect` false only under the
-// pointer), and the trailing items give them their place meanwhile; the
-// detail stays. When the row is short of room the detail shrinks first
-// (eliding), down to Theme.rowDetailShare of the row, then the title elides
-// (`titleElide`: at the end, or in the middle for a path). `titleMatches`,
-// `subtitleMatches` and `detailMatches` light letters in accentInk: lists of
-// [start, end) ranges (matched letters of a search). `leadSlot`: the lead is
-// a box of Theme.rowSlotWidth, close to the row's left edge, even when it is
-// empty, so every row's text starts at one edge (the items in it centre
-// themselves). `expanded`: the title wraps to Theme.rowExpandedLines, the
-// `media` component (e.g. a big picture, at its implicit size, no wider than
-// the text) is made and shown above the title with the subtitle as its
-// caption (inkDim), and once the row is taller than a line the lead and the
-// right end move to the top. Hover fill fades in and out; a selected row
-// has the selection fill; flash() lights the row for Theme.flashDuration,
-// then emits `flashed` (an action confirmed before the island closes). A
-// click emits `clicked`, a right or middle click `secondaryClicked` with
-// its button; a click on a control in the row is the control's own
-// (controls grab the press). `muted` dims the title (a result still
-// pending, a port without a cable); `ink` is the colour for a glyph in the lead (accentInk, dimmed
-// with the title). `mono` sets the title in the mono font (a command, a
-// calculation), `subtitleMono` the subtitle (smaller: a key path). `mark`:
-// an accent dot before the title (a changed setting). Disabled: dimmed, no
-// clicks.
+// icon, a dot or a picture), `title`, `subtitle` (makes it a two-line row;
+// `subtitleColor` inkMuted, Theme.bad for a failure), `tag` (small items
+// right after the title, e.g. a lock), `detail` (a muted text on the right,
+// e.g. an app's generic name), `trailing` (values and marks on the right)
+// and `actions` (buttons). The lead sits in the lead column: a box
+// Theme.rowIconSize wide at the row's inset, the item centred in it (a
+// wider one, a notification's picture, gets its own width), so the text of
+// every row with a lead starts at one edge; a row without one starts its
+// text at the inset. `action`: the row is an action at a list's end that
+// opens something in place (Other network, Pair new device): a plus in the
+// lead column, its name as the title. The actions show only while the
+// pointer is on the row or it is `selected` (with `actionsOnSelect` false
+// only under the pointer), and the trailing items give them their place
+// meanwhile; the detail stays. When the row is short of room the detail
+// shrinks first (eliding), down to Theme.rowDetailShare of the row, then the
+// title elides (`titleElide`: at the end, or in the middle for a path).
+// `titleMatches`, `subtitleMatches` and `detailMatches` light letters in
+// accentInk: lists of [start, end) ranges (matched letters of a search).
+// `expanded` (an open row): the row keeps its first line where it was, its
+// lead, detail and buttons with it; the title wraps to
+// Theme.rowExpandedLines under it, the subtitle follows, and the `media`
+// component (e.g. a big picture, at its implicit size, no wider than the
+// text) is made and shown under them, the subtitle its caption (inkDim).
+// A row lights under the pointer only where something happens: with a
+// click (`clickable`, true unless a view says the row is read-only) or
+// actions (`hoverShown`); a selected row has the selection fill; flash()
+// lights the row for Theme.flashDuration, then emits `flashed` (an action
+// confirmed before the island closes). A click emits `clicked`, a right or middle
+// click `secondaryClicked` with its button (neither lights the row); a click
+// on a control in the row is the control's own (controls grab the press).
+// `muted` dims the title (a result still pending, a port without a cable);
+// `ink` is the colour for a glyph in the lead (accentInk, dimmed with the
+// title). `mono` sets the title in the mono font (a command, a calculation),
+// `subtitleMono` the subtitle (smaller: a key path). `mark`: an accent dot
+// before the title (a changed setting). Disabled: dimmed, no clicks.
+//
+// `leadSlot` (a lead box of Theme.rowSlotWidth at Theme.rowSlotInset, even
+// when empty, its items centring themselves) is kept only for the clipboard,
+// which still sets it; it goes once the clipboard's thumbnails fit the lead
+// column.
 //
 // Named ItemRow, not Row: a view importing qs.patterns would get it in
 // place of QtQuick's Row.
@@ -56,12 +66,14 @@ Rectangle {
     property bool selected: false
     property bool actionsOnSelect: true
     property bool expanded: false
+    property bool clickable: true
+    property bool action: false
     property bool leadSlot: false
     property bool muted: false
     property bool mono: false
     property bool subtitleMono: false
     property bool mark: false
-    property alias lead: leadBox.data
+    property alias lead: leadItems.data
     // Made only while expanded
     property Component media: null
     property alias tag: tagRow.data
@@ -72,19 +84,28 @@ Rectangle {
     // Some action is there to show (RowLayout skips hidden items)
     readonly property bool hasActions: actionsRow.implicitWidth > 0
     readonly property bool showActions: hasActions && (hover.hovered || actionsOnSelect && selected)
+    // The hover fill shows: the pointer is on it, and it does something
+    readonly property bool hoverShown: hover.hovered && (clickable || hasActions)
     // Left of the lead (or the text); the right end keeps Theme.rowPadding
     readonly property int padStart: leadSlot ? Theme.rowSlotInset : Theme.rowPadding
     // Expanded and more than one line: the title wraps (decided by the
     // widths: lineCount would depend on the line height it sets)
     readonly property bool titleWraps: expanded && Math.ceil(titleLabel.implicitWidth) > titleLabel.width
-    // Taller than a line: the lead and the right end move to the top; a row
-    // that still fits one line keeps them where an unexpanded row has them
+    // Taller than a line: the row grows under its first line; a row that
+    // still fits one line keeps its height
     readonly property bool tall: titleWraps || mediaBox.active
     // The colour of a glyph in the lead (a calculation's =, a command's
     // prompt): the accent, muted with the title
     readonly property color ink: muted ? Theme.inkMuted : Theme.accentInk
     // Lit by flash()
     property bool flashing: false
+
+    // The row's height closed: a line, two with a subtitle, or the lead's
+    // height with Theme.rowInset above and below it
+    readonly property real closedHeight: Math.max(subtitle !== "" ? Theme.rowHeightTall : Theme.rowHeight, leadBox.implicitHeight + 2 * Theme.rowInset)
+    // The text column's height closed: the title's line (the title on one
+    // line), the subtitle
+    readonly property real closedTextsHeight: Math.max(title !== "" ? oneLine.implicitHeight : 0, tagRow.implicitHeight, mark ? Theme.markSize : 0) + (subtitle !== "" ? texts.spacing + subtitleLabel.implicitHeight : 0)
 
     // The detail's width: as wide as its text while the title fits, else
     // shrunk so the title gets its room, but no narrower than
@@ -126,11 +147,19 @@ Rectangle {
         return out + Markup.escaped(text.substring(at));
     }
 
+    // In a tall row each part of the line keeps the place it has closed,
+    // where the line is centred in closedHeight and each part in the line:
+    // this far from the top, rounded as the closed line's layout snaps it to
+    // whole pixels
+    function closedTop(height: real): real {
+        return Math.round((closedHeight - height) / 2);
+    }
+
     Layout.fillWidth: true
     implicitWidth: line.implicitWidth + padStart + Theme.rowPadding
-    // Expanded: the text's height (the actions' height, folded away until
-    // the pointer comes, must not count)
-    implicitHeight: expanded ? Math.max(Theme.rowHeight, texts.implicitHeight + 2 * Theme.rowExpandedInset, leadBox.implicitHeight + 2 * Theme.rowInset) : Math.max(subtitle !== "" ? Theme.rowHeightTall : Theme.rowHeight, leadBox.implicitHeight + 2 * Theme.rowInset)
+    // Tall: the line and Theme.rowInset under it (the actions, folded away
+    // until the pointer comes, still count: they sit in the first line)
+    implicitHeight: tall ? line.implicitHeight + Theme.rowInset : closedHeight
     radius: Theme.rowRadius
     color: "transparent"
     opacity: enabled ? 1 : Theme.disabledOpacity
@@ -138,7 +167,7 @@ Rectangle {
     SelectionFill {
         radius: root.radius
         selected: root.selected
-        hovered: hover.hovered
+        hovered: root.hoverShown
     }
 
     Rectangle {
@@ -163,6 +192,7 @@ Rectangle {
     }
 
     TapHandler {
+        enabled: root.clickable
         onTapped: root.clicked()
     }
 
@@ -171,12 +201,23 @@ Rectangle {
         onTapped: (point, button) => root.secondaryClicked(button)
     }
 
+    // One line of the title's font: where a wrapped title's first line
+    // stands
+    Label {
+        id: oneLine
+
+        visible: false
+        text: "X"
+        mono: root.mono
+    }
+
     RowLayout {
         id: line
 
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.top: root.tall ? parent.top : undefined
+        anchors.verticalCenter: root.tall ? undefined : parent.verticalCenter
         anchors.leftMargin: root.padStart
         anchors.rightMargin: Theme.rowPadding
         spacing: Theme.rowPadding
@@ -185,35 +226,50 @@ Rectangle {
             id: leadBox
 
             Layout.alignment: root.tall ? Qt.AlignTop : 0
-            visible: root.leadSlot || implicitWidth > 0
-            implicitWidth: root.leadSlot ? Theme.rowSlotWidth : childrenRect.width
-            implicitHeight: root.leadSlot ? Theme.rowIconSize : childrenRect.height
+            Layout.topMargin: root.tall ? root.closedTop(implicitHeight) : 0
+            visible: root.leadSlot || root.action || leadItems.childrenRect.width > 0
+            implicitWidth: root.leadSlot ? Theme.rowSlotWidth : Math.max(Theme.rowIconSize, leadItems.width)
+            implicitHeight: root.leadSlot ? Theme.rowIconSize : Math.max(Theme.rowIconSize, leadItems.height)
+
+            // The view's lead, centred in the box (in the slot: as wide as
+            // it, the items centre themselves)
+            Item {
+                id: leadItems
+
+                anchors.centerIn: parent
+                width: root.leadSlot ? parent.width : childrenRect.width
+                height: root.leadSlot ? parent.height : childrenRect.height
+            }
+
+            Icon {
+                anchors.centerIn: parent
+                visible: root.action
+                width: Theme.iconMedium
+                height: Theme.iconMedium
+                path: Icons.plus
+                color: Theme.inkDim
+            }
         }
 
         ColumnLayout {
             id: texts
 
             Layout.fillWidth: true
-            // A picture stands further apart from the text under it
-            spacing: mediaBox.visible ? Theme.gap : Theme.gapTight
+            Layout.alignment: root.tall ? Qt.AlignTop : 0
+            Layout.topMargin: root.tall ? root.closedTop(root.closedTextsHeight) : 0
+            spacing: Theme.gapTight
 
-            // Its implicit size is its item's; the layout sizes it (narrower
-            // when the text's room is) and the item follows
-            Loader {
-                id: mediaBox
-
-                active: root.expanded && root.media !== null
-                visible: active
-                sourceComponent: root.media
-            }
-
+            // (No title: the line takes no height, the subtitle comes first)
             RowLayout {
+                id: titleRow
+
                 Layout.fillWidth: true
-                // A picture's row may have no title, only its caption
-                visible: root.title !== "" || !mediaBox.visible
                 spacing: Theme.gap
 
                 Rectangle {
+                    // On the first line of a wrapped title
+                    Layout.alignment: root.titleWraps ? Qt.AlignTop : 0
+                    Layout.topMargin: root.titleWraps ? (oneLine.implicitHeight - height) / 2 : 0
                     visible: root.mark
                     implicitWidth: Theme.markSize
                     implicitHeight: Theme.markSize
@@ -237,8 +293,9 @@ Rectangle {
                     color: root.muted ? Theme.inkMuted : Theme.ink
                     elide: root.expanded ? Text.ElideRight : root.titleElide
                     wrapMode: root.expanded ? Text.Wrap : Text.NoWrap
-                    // Wrapped lines further apart; a title that fits keeps
-                    // its height, so it sits where an unexpanded row's does
+                    // Wrapped lines further apart (the extra under each
+                    // line, so the first stays where it was); a title that
+                    // fits keeps its height
                     lineHeight: root.titleWraps ? Theme.wrapLineHeight : 1
 
                     Binding on maximumLineCount {
@@ -250,8 +307,11 @@ Rectangle {
                 RowLayout {
                     id: tagRow
 
-                    // Only as wide as its items (a nested layout fills by default)
+                    // Only as wide as its items (a nested layout fills by
+                    // default); on the first line of a wrapped title
                     Layout.fillWidth: false
+                    Layout.alignment: root.titleWraps ? Qt.AlignTop : 0
+                    Layout.topMargin: root.titleWraps ? (oneLine.implicitHeight - implicitHeight) / 2 : 0
                     spacing: Theme.gap
                 }
 
@@ -263,14 +323,28 @@ Rectangle {
             }
 
             Label {
+                id: subtitleLabel
+
                 Layout.fillWidth: true
                 visible: root.subtitle !== ""
                 text: root.subtitleMatches.length > 0 ? root.marked(root.subtitle, root.subtitleMatches) : root.subtitle
                 textFormat: root.subtitleMatches.length > 0 ? Text.StyledText : Text.PlainText
-                // Under a picture it is the picture's caption
+                // With a picture it is the picture's caption
                 color: mediaBox.visible ? Theme.inkDim : root.subtitleColor
                 mono: root.subtitleMono
                 font.pixelSize: root.subtitleMono ? Theme.tinyFontSize : Theme.smallFontSize
+            }
+
+            // Its implicit size is its item's; the layout sizes it (narrower
+            // when the text's room is) and the item follows. A picture
+            // stands further apart from the text over it.
+            Loader {
+                id: mediaBox
+
+                Layout.topMargin: Theme.gap - texts.spacing
+                active: root.expanded && root.media !== null
+                visible: active
+                sourceComponent: root.media
             }
         }
 
@@ -280,6 +354,7 @@ Rectangle {
             Layout.preferredWidth: root.detailWidth
             Layout.maximumWidth: root.detailWidth
             Layout.alignment: root.tall ? Qt.AlignTop : 0
+            Layout.topMargin: root.tall ? root.closedTop(implicitHeight) : 0
             visible: root.detail !== ""
             horizontalAlignment: Text.AlignRight
             text: root.detailMatches.length > 0 ? root.marked(root.detail, root.detailMatches) : root.detail
@@ -295,6 +370,7 @@ Rectangle {
             // Only as wide as its items (a nested layout fills by default)
             Layout.fillWidth: false
             Layout.alignment: root.tall ? Qt.AlignTop : 0
+            Layout.topMargin: root.tall ? root.closedTop(implicitHeight) : 0
             spacing: 0
 
             RowLayout {
