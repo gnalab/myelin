@@ -24,7 +24,7 @@ import qs.widgets
 Rectangle {
     id: root
 
-    readonly property string piece: "Segmented"
+    virtual readonly property string piece: "Segmented"
 
     property var model: []
     property int current: 0

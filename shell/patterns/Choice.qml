@@ -11,11 +11,7 @@ import qs.controls
 Segmented {
     id: root
 
-    // Shadows Segmented's piece: Segmented doesn't declare it virtual yet, so it
-    // can't be an override
-    // qmllint disable property-override
-    readonly property string piece: "Choice"
-    // qmllint enable property-override
+    override readonly property string piece: "Choice"
 
     property var options: []
     property string value

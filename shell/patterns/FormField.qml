@@ -11,11 +11,7 @@ import qs.controls
 Field {
     id: root
 
-    // Shadows Field's piece: Field doesn't declare it virtual yet, so it
-    // can't be an override
-    // qmllint disable property-override
-    readonly property string piece: "FormField"
-    // qmllint enable property-override
+    override readonly property string piece: "FormField"
 
     property var form: null
 
