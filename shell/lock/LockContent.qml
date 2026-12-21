@@ -12,13 +12,19 @@ import qs.widgets
 // monitor has the keyboard (niri gives it to the lock surface under the
 // cursor).
 //
-// The face (lock.input): "field", GDM's layout: at rest the clock and the
-// date; a key (already typed) or a click brings up the prompt (Lock.prompt):
-// the clock shrinks and moves up, the picture and the name fade in, then the
-// field; without lock.clock the prompt is always up. "ring": the clock, the
-// date and swaylock's ring, always. Under the field or the ring one line:
-// PAM's message, else a wrong password, else the check running, else (ring)
-// Escape's clear, else Caps Lock; it keeps its height when empty.
+// The face is GDM's layout: at rest the clock and the date; a key (already
+// typed) or a click brings up the prompt (Lock.prompt): the clock shrinks and
+// moves up, the picture and the name fade in, then the field; without
+// lock.clock the prompt is always up. Under the field one line, for what
+// only words can say: PAM's message, else a wrong password, else the check
+// running ("Checking"). Caps Lock is said once, by the field's glyph. The
+// line keeps its room when empty, and the column is placed by that one
+// line's height, so nothing moves as a message comes, goes or wraps (a long
+// one grows downward).
+//
+// Sized in L, the lock's own unit: this item's height (its screen's) / 60;
+// Theme's lock sizes are multiples of it. island.scale and fonts.size don't
+// reach the lock.
 //
 // The field is a real TextInput, so dead keys and compose sequences work
 // (they arrive as input-method text, not as key events with text). It never
@@ -38,24 +44,26 @@ Item {
     // Takes keys and clicks (not in LeaveCurtain)
     property bool interactive: true
 
-    readonly property bool ring: Settings.values.lock.input === "ring"
+    // L in px: the screen's height / 60
+    readonly property real unit: height / 60
     readonly property bool clock: Settings.values.lock.clock
-    // The field face's prompt is up
+    // The prompt is up
     readonly property bool prompted: source.prompt || !clock
 
-    // The line under the field or the ring: [text, colour, Caps Lock glyph]
+    // The line under the field: [text, colour]
     readonly property var line: {
         if (source.message !== "")
-            return [source.message, source.messageIsError ? Theme.bad : Theme.inkDim, false];
+            return [source.message, source.messageIsError ? Theme.bad : Theme.inkDim];
         if (source.state === "wrong")
-            return ["Wrong password", Theme.bad, false];
-        if (source.state === "verifying")
-            return [ring ? "Verifying" : "Checking…", Theme.inkDim, false];
-        if (ring && source.state === "cleared")
-            return ["Cleared", Theme.inkDim, false];
-        if (source.capsLock)
-            return ["Caps Lock is on", Theme.warn, true];
-        return ["", Theme.inkDim, false];
+            return ["Wrong password", Theme.bad];
+        if (source.state === "verifying" || source.state === "success")
+            return ["Checking", Theme.inkDim];
+        return ["", Theme.inkDim];
+    }
+
+    // `n` L in whole px
+    function l(n: real): int {
+        return Math.round(n * unit);
     }
 
     LockBackground {
@@ -124,52 +132,28 @@ Item {
         }
     }
 
-    component Line: Row {
-        id: lineRow
-
-        required property real maxWidth
-
-        spacing: Theme.chipGap
-
-        Icon {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: root.line[2]
-            path: Icons.keyboard
-            color: Theme.warn
-        }
-
-        // " " keeps the line's height while it is empty
-        Label {
-            width: Math.min(implicitWidth, lineRow.maxWidth)
-            horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.Wrap
-            elide: Text.ElideNone
-            text: root.line[0] !== "" ? root.line[0] : " "
-            color: root.line[1]
-        }
-    }
-
-    // lock.input "field"
     Item {
         id: face
 
         anchors.fill: parent
-        visible: root.main && !root.ring
+        visible: root.main
 
-        // The prompt's block, centred: the clock (in its prompt size), the
-        // picture, the name and the field; the line under the field hangs
-        // below it, so a message never moves the rest
-        readonly property real promptClockHeight: root.clock ? promptMetrics.height + date.implicitHeight + Theme.lockAvatarGap : 0
-        readonly property real promptHeight: promptClockHeight + who.implicitHeight + Theme.lockNameGap + Theme.lockFieldHeight
+        // The column's middle: a little above the screen's
+        readonly property real middle: height / 2 - root.l(Theme.lockRaise)
+        // The prompt's column: the clock (in its prompt size) and the date,
+        // the picture, the name, the field and the line's room (one line,
+        // however many it shows)
+        readonly property real promptClockHeight: root.clock ? promptMetrics.height + date.implicitHeight + root.l(Theme.lockAvatarGap) : 0
+        readonly property real promptHeight: promptClockHeight + who.implicitHeight + root.l(Theme.lockFieldGap) + field.height + root.l(Theme.lockLineGap) + root.l(Theme.lockLineHeight)
 
         // 0 at rest, 1 with the prompt up; the clock's size and top follow
         // it. Animated only on a change of root.prompted (set without a
         // binding: a binding would jump to the end before the animation
         // starts)
         property real progress: 0
-        readonly property real restTop: (height - restMetrics.height - date.implicitHeight) / 2
-        readonly property real promptTop: (height - promptHeight) / 2
-        readonly property real clockPx: Theme.lockClockSize + progress * (Theme.lockPromptClockSize - Theme.lockClockSize)
+        readonly property real restTop: middle - (restMetrics.height + date.implicitHeight) / 2
+        readonly property real promptTop: middle - promptHeight / 2
+        readonly property real clockPx: root.l(Theme.lockClockSize) + progress * (root.l(Theme.lockPromptClockSize) - root.l(Theme.lockClockSize))
         readonly property real clockY: restTop + progress * (promptTop - restTop)
 
         Component.onCompleted: {
@@ -252,7 +236,7 @@ Item {
             id: restMetrics
 
             font.family: Theme.font
-            font.pixelSize: Theme.lockClockSize
+            font.pixelSize: root.l(Theme.lockClockSize)
             font.weight: Font.Bold
         }
 
@@ -260,7 +244,7 @@ Item {
             id: promptMetrics
 
             font.family: Theme.font
-            font.pixelSize: Theme.lockPromptClockSize
+            font.pixelSize: root.l(Theme.lockPromptClockSize)
             font.weight: Font.Bold
         }
 
@@ -282,7 +266,7 @@ Item {
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Clock.longDate
-                font.pixelSize: Theme.lockDateSize
+                font.pixelSize: root.l(Theme.lockDateSize)
                 font.weight: Font.DemiBold
             }
         }
@@ -291,24 +275,35 @@ Item {
             id: prompt
 
             anchors.horizontalCenter: parent.horizontalCenter
-            y: (face.height - face.promptHeight) / 2 + face.promptClockHeight
+            y: face.promptTop + face.promptClockHeight
             visible: root.prompted || leave.running
 
             Column {
                 id: who
 
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: Theme.lockNameGap
+                spacing: root.l(Theme.lockNameGap)
 
-                LockAvatar {
+                // The user's picture (AccountsService's or ~/.face) over
+                // their initial on the accent disc, in the round
+                Picture {
                     anchors.horizontalCenter: parent.horizontalCenter
+                    width: root.l(Theme.lockAvatarSize)
+                    height: root.l(Theme.lockAvatarSize)
+                    size: "person"
+                    source: Account.picture !== "" ? "file://" + Account.picture : ""
+                    // Its first character, a whole code point
+                    initial: (Array.from(Account.name)[0] ?? "").toUpperCase()
+                    initialSize: root.l(Theme.lockInitialSize)
                 }
 
+                // Elides at the field's width: the lock has no pointer to
+                // scroll it
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: Math.min(implicitWidth, Theme.lockFieldWidth)
+                    width: Math.min(implicitWidth, root.l(Theme.lockFieldWidth))
                     text: Account.name
-                    role: "title"
+                    font.pixelSize: root.l(Theme.lockNameSize)
                     font.weight: Font.Bold
                 }
             }
@@ -317,68 +312,34 @@ Item {
                 id: entry
 
                 anchors.horizontalCenter: parent.horizontalCenter
-                topPadding: Theme.lockNameGap
-                spacing: Theme.lockNameGap
+                topPadding: root.l(Theme.lockFieldGap)
+                spacing: root.l(Theme.lockLineGap)
 
                 LockField {
+                    id: field
+
                     anchors.horizontalCenter: parent.horizontalCenter
                     source: root.source
+                    unit: root.unit
                     shown: face.visible && root.prompted && root.interactive
                 }
 
-                Line {
+                // " " keeps the line's height while it is empty
+                Label {
+                    id: message
+
+                    objectName: "lockLine"
                     anchors.horizontalCenter: parent.horizontalCenter
-                    maxWidth: Theme.lockFieldWidth * 1.5
+                    width: Math.min(implicitWidth, root.l(Theme.lockLineWidth), root.width - 2 * root.l(Theme.lockFieldPadding))
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.Wrap
+                    elide: Text.ElideNone
+                    text: root.line[0] !== "" ? root.line[0] : " "
+                    color: root.line[1]
+                    font.pixelSize: root.l(Theme.lockLineSize)
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: root.l(Theme.lockLineHeight)
                 }
-            }
-        }
-    }
-
-    // lock.input "ring"
-    Column {
-        anchors.centerIn: parent
-        visible: root.main && root.ring
-        spacing: Theme.lockGap
-
-        Column {
-            anchors.horizontalCenter: parent.horizontalCenter
-            visible: root.clock
-
-            Label {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: Clock.time
-                tabular: true
-                font.pixelSize: Theme.lockRingClockSize
-            }
-
-            Label {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: Clock.date
-                color: Theme.inkDim
-                font.pixelSize: Theme.lockRingDateSize
-            }
-        }
-
-        Ring {
-            anchors.horizontalCenter: parent.horizontalCenter
-            source: root.source
-        }
-
-        Column {
-            anchors.horizontalCenter: parent.horizontalCenter
-
-            Line {
-                anchors.horizontalCenter: parent.horizontalCenter
-                maxWidth: Math.min(Theme.lockFieldWidth * 1.5, root.width - 2 * Theme.lockGap)
-            }
-
-            // The layout's short name, with more than one
-            Label {
-                anchors.horizontalCenter: parent.horizontalCenter
-                visible: Compositor.layoutCount > 1
-                text: Compositor.layoutShort
-                color: Theme.inkDim
-                font.weight: Font.Bold
             }
         }
     }

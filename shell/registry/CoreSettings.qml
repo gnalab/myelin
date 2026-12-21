@@ -460,7 +460,7 @@ Singleton {
             hint: "a Qt date format (e.g. ddd d MMM)"
             label: "Date format"
             doc: "a Qt date format for the date (as `Qt.formatDateTime` takes it, not empty), for the bar "
-                + "and under the lock screen's clock with `lock.input` `\"ring\"`, e.g. `\"dddd d MMMM\"`; text "
+                + "(the lock screen has its own, long), e.g. `\"dddd d MMMM\"`; text "
                 + "in single quotes stays as it is. A format with seconds (`s`) makes the clock tick every second."
         },
         Key {
@@ -549,18 +549,10 @@ Singleton {
                 + "the first frame)."
         },
         Key {
-            key: "lock.input"
-            value: "field"
-            oneOf: ["field", "ring"]
-            label: "Input"
-            doc: "`\"field\"`: GNOME's login layout: the clock at rest, any key brings up your picture, name "
-                + "and the password field. `\"ring\"`: the classic ring under the clock, with a lock glyph in it."
-        },
-        Key {
             key: "lock.clock"
             value: true
             label: "Clock"
-            doc: "the clock and date, at rest and above the field or the ring; `false` goes straight to the "
+            doc: "the clock and date, at rest and above the field; `false` goes straight to the "
                 + "prompt."
         },
         Key {

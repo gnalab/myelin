@@ -2,11 +2,14 @@ import QtQuick
 
 import qs.theme
 
-// A wrong password's shake, as an item's transform (the field, the ring):
-// run() moves it lockShake out, back past the middle, out and home, two
-// shakes over lockShakeDuration.
+// A wrong password's shake, as the field's transform: run() moves it
+// `distance` out, back past the middle, out and home, two shakes over
+// lockShakeDuration.
 Translate {
     id: root
+
+    // How far either way, in px (Theme.lockShake in the lock's unit)
+    property real distance: 0
 
     function run(): void {
         legs.restart();
@@ -16,19 +19,19 @@ Translate {
         NumberAnimation {
             target: root
             property: "x"
-            to: Theme.lockShake
+            to: root.distance
             duration: Theme.lockShakeDuration / 4
         }
         NumberAnimation {
             target: root
             property: "x"
-            to: -Theme.lockShake
+            to: -root.distance
             duration: Theme.lockShakeDuration / 4
         }
         NumberAnimation {
             target: root
             property: "x"
-            to: Theme.lockShake
+            to: root.distance
             duration: Theme.lockShakeDuration / 4
         }
         NumberAnimation {

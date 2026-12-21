@@ -8,7 +8,7 @@ import qs.services
 import qs.theme
 
 // The session lock (ext-session-lock): one surface per monitor while
-// Lock.wanted, each a LockContent; the face (clock, field or ring) only on
+// Lock.wanted, each a LockContent; the face (clock and field) only on
 // `mainOutput` (the island's monitor; "" = the first screen). Not part of the
 // island. shell.qml creates it once, as its first child.
 //
@@ -30,7 +30,8 @@ Scope {
     property string mainOutput: ""
     // Read at start (the passwd file), so no lock frame waits for the name
     readonly property string userName: Account.name
-    // PAM accepted: the curtains are up until their fade has run
+    // The curtains are up: while PAM checks, and after the unlock until
+    // their fade has run
     property bool leaving: false
 
     // The wish, kept across a reload
@@ -95,36 +96,34 @@ Scope {
         target: Lock
 
         function onWantedChanged(): void {
+            // The wish dropped while the lock is held: the unlock. The
+            // curtains (up since the check) fade from here
+            if (!Lock.wanted && Lock.active && root.leaving)
+                leaveEnd.restart();
             wish.locked = Lock.wanted;
             root.report();
         }
     }
 
-    // The leave: PAM accepted, the field fills (Lock waits lockLeaveFill
-    // before it unlocks), then a LeaveCurtain per monitor, made under the
-    // lock at the success, fades out what the lock showed. Everything below
-    // comes after lockReport: a reload matches children by position.
-    Binding {
-        target: Lock
-        property: "leaveDelay"
-        value: Theme.lockLeaveFill
-    }
-
+    // The leave: while PAM checks (and while an accepted password waits
+    // for the lock to be secure) a LeaveCurtain per monitor is up under the
+    // lock, a still copy of what it shows, so the curtain is on screen by
+    // the time PAM accepts. The unlock waits for nothing (no fill: Lock's
+    // leaveDelay stays 0); after it the curtains fade out what the lock
+    // showed. A check that ends without an unlock (wrong, Escape, given up)
+    // takes them down at once, and so does the lock lost: nothing fades over
+    // a desktop that was never unlocked. Everything below comes after
+    // lockReport: a reload matches children by position.
     Connections {
         target: Lock
 
         function onStateChanged(): void {
-            if (Lock.state === "success" && Lock.active) {
+            if (Lock.active && (Lock.state === "verifying" || Lock.state === "success")) {
                 leaveEnd.stop();
                 root.leaving = true;
-            } else if (Lock.active && !leaveEnd.running) {
-                // A lock() during the fill cancelled the success
+            } else if (!leaveEnd.running) {
                 root.leaving = false;
             }
-        }
-        function onActiveChanged(): void {
-            if (!Lock.active && root.leaving)
-                leaveEnd.restart();
         }
     }
 

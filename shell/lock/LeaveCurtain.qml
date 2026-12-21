@@ -5,13 +5,15 @@ import Quickshell.Wayland
 import qs.services
 import qs.theme
 
-// One monitor's lock screen as it was when PAM accepted, kept a moment
+// One monitor's lock screen as it was while PAM checked, kept a moment
 // after the unlock so it fades out instead of vanishing: an overlay layer
-// surface (namespace "myelin-unlock") under the session lock, mapped while
-// the field fills, showing the same background and, on the main monitor, the
-// face with the filled field (a still copy of Lock, taken when it is made).
-// Once the lock has ended it fades out over lockLeaveFade; LockScreen removes
-// it then. It takes no input and no keyboard.
+// surface (namespace "myelin-unlock") under the session lock, made when a
+// check starts so it is on screen by the time PAM accepts, showing the same
+// background and, on the main monitor, the face with the field as it is
+// while checking (a still copy of Lock, taken when it is made). Once the
+// lock has ended it fades out over lockLeaveFade; LockScreen removes it
+// then (at once when the check ends without an unlock). It takes no input
+// and no keyboard.
 // qmllint disable uncreatable-type
 PanelWindow {
     // qmllint enable uncreatable-type
@@ -33,19 +35,18 @@ PanelWindow {
     // Clicks and the pointer reach the windows below
     mask: Region {}
 
-    // Lock as it was when PAM accepted; nothing typed, nothing to say
+    // Lock as it was while PAM checked; nothing typed, nothing to say but
+    // the check
     QtObject {
         id: still
 
-        property string state: "success"
+        property string state: "verifying"
         property bool prompt: true
         property int checking: 0
         property int length: 0
         property bool capsLock: false
         property string message: ""
         property bool messageIsError: false
-        property int strokes: 0
-        property bool lastBackspace: false
     }
 
     LockContent {
@@ -81,6 +82,7 @@ PanelWindow {
     Component.onCompleted: {
         still.checking = Lock.checking;
         still.prompt = Lock.prompt;
+        still.capsLock = Lock.capsLock;
         if (!Lock.active)
             fade.restart();
     }

@@ -591,33 +591,43 @@ Singleton {
     // past panelMaxHeight
     readonly property int panelMinHeight: Math.min(px(88), panelMaxHeight)
 
-    // Lock screen (shell/lock/), in font units (design v2.1 "Surfaces"):
-    // lock.input "field": the clock at rest and, smaller, in the prompt, the
-    // date; the avatar and its initial, the gap above it and below it (to
-    // the name, and from the name to the field), the field (its width
-    // measured from the design, as are the gaps) and the room inside its
-    // ends; lock.input "ring": its clock, date and ring
-    readonly property int lockClockSize: px(6 * unit)
-    readonly property int lockPromptClockSize: px(3.3 * unit)
-    readonly property int lockDateSize: px(1.4 * unit)
-    readonly property int lockAvatarSize: px(3.7 * unit)
-    readonly property int lockInitialSize: px(1.4 * unit)
-    readonly property int lockAvatarGap: px(2.5 * unit)
-    readonly property int lockNameGap: px(0.5 * unit)
-    readonly property int lockFieldHeight: px(3 * unit)
-    readonly property int lockFieldWidth: px(20 * unit)
-    readonly property int lockFieldPadding: px(unit)
-    // The bullets' spacing and the caret's width in the field
-    readonly property int lockBulletSpacing: px(2)
+    // Lock screen (shell/lock/), in L, the lock's own unit: the height of
+    // its screen / 60 (design "Lock2" F: 18 at 1080, 24 at 1440; neither
+    // island.scale nor fonts.size reaches it). LockContent turns them into
+    // px. The clock at rest and in the prompt, the date; from the date to
+    // the picture, the picture and its initial; from the picture to the
+    // name, the name; from the name to the field, the field, the room
+    // inside its ends, its text, the layout's short name, the Caps Lock
+    // glyph; from the field to the line under it, the line's text, each of
+    // its lines' height (the room it keeps when empty) and the width it
+    // wraps at (one and a half fields); how far the column's middle is above
+    // the screen's (it stands a little above the middle)
+    readonly property real lockClockSize: 8
+    readonly property real lockPromptClockSize: 5
+    readonly property real lockDateSize: 1.2
+    readonly property real lockAvatarGap: 4
+    readonly property real lockAvatarSize: 5
+    readonly property real lockInitialSize: 2
+    readonly property real lockNameGap: 1
+    readonly property real lockNameSize: 1
+    readonly property real lockFieldGap: 2
+    readonly property real lockFieldWidth: 22
+    readonly property real lockFieldHeight: 2.5
+    readonly property real lockFieldPadding: 1
+    readonly property real lockTextSize: 1
+    readonly property real lockLayoutSize: 0.8
+    readonly property real lockGlyphSize: 1
+    readonly property real lockLineGap: 1
+    readonly property real lockLineSize: 0.9
+    readonly property real lockLineHeight: 1.3
+    readonly property real lockLineWidth: 33
+    readonly property real lockRaise: 3
+    // The field's ring, the bullets' spacing; the caret's width in px
+    readonly property real lockFieldBorder: 0.12
+    readonly property real lockBulletSpacing: 0.15
     readonly property int lockCaretWidth: 1
-    readonly property int lockRingClockSize: px(4 * unit)
-    readonly property int lockRingDateSize: px(1.1 * unit)
-    readonly property int lockRingSize: px(8 * unit)
-    readonly property int lockRingWidth: px(0.7 * unit)
-    // Between the clock block, the ring and the line under it
-    readonly property int lockGap: px(1.5 * unit)
-    // A wrong password shakes the field or the ring this far either way
-    readonly property int lockShake: motion === "full" ? px(4) : 0
+    // A wrong password shakes the field this far either way
+    readonly property real lockShake: motion === "full" ? 0.25 : 0
     // Over the wallpaper with lock.background "wallpaper": black at 50 %,
     // on GNOME's light style the ground at 60 % (its dark text needs a
     // light veil)
@@ -744,11 +754,9 @@ Singleton {
     readonly property int holdTime: 600
     // The lock screen: the prompt coming up (the clock shrinking and moving
     // up), a wrong password's shake (four legs, two shakes; invented: the
-    // design gives no time), the field filling accent once PAM accepted, then
-    // everything fading out after the unlock
+    // design gives no time), then everything fading out after the unlock
     readonly property int lockPrompt: geometry(250)
     readonly property int lockPromptEasing: Easing.OutQuart
     readonly property int lockShakeDuration: geometry(320)
-    readonly property int lockLeaveFill: fade(150)
     readonly property int lockLeaveFade: fade(200)
 }

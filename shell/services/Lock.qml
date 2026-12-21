@@ -40,10 +40,10 @@ import Myelin.Logind
 //
 // The lock screen rests (the clock) until a key or a click wakes it
 // (`prompt`: the field); 30 s after the last one it rests again, unless a
-// check runs. When PAM accepts, the unlock waits `leaveDelay` (the field's
-// accent fill; state "success", which takes no input): it only postpones the
-// unlock PAM granted. A lock(), the lock lost and the system going to sleep
-// meanwhile cancel it.
+// check runs. When PAM accepts, the unlock waits `leaveDelay` (state
+// "success", which takes no input; 0, the default, unlocks at once: the lock
+// screen sets none): it only postpones the unlock PAM granted. A lock(), the
+// lock lost and the system going to sleep meanwhile cancel it.
 //
 // A check that hangs (PAM says nothing and gives no result within
 // lock.checkTimeout seconds of getting the password, or of its last message)
@@ -71,15 +71,12 @@ Singleton {
     property bool prompt: false
     // How many characters went to the check running (the dimmed bullets)
     property int checking: 0
-    // How long an accepted password waits before the unlock (the lock
-    // screen's leave motion; LockScreen sets it); 0: at once
+    // How long an accepted password waits before the unlock; 0: at once.
+    // The lock screen sets none (design v2.2: no fill, it just unlocks);
+    // kept, with its cancels, for a leave motion that needs the time
     property int leaveDelay: 0
     // Caps Lock is on (the seat's keyboard; false where unknown)
     readonly property bool capsLock: keyboard.capsLock
-    // Changes of the buffer, so the ring moves its highlight on each, and
-    // whether the last one removed a character
-    property int strokes: 0
-    property bool lastBackspace: false
     // PAM's own text (an info or error message, a prompt it asks next)
     property string message: ""
     property bool messageIsError: false
@@ -252,9 +249,7 @@ Singleton {
         // Dead keys and compose arrive as text, without a key event
         if (text !== "")
             wake();
-        lastBackspace = text.length < buffer.length;
         buffer = text;
-        strokes++;
         state = text === "" ? "idle" : "typing";
         stateTimer.stop();
     }

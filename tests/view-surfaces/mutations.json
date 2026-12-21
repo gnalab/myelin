@@ -1,0 +1,100 @@
+{
+ "surfaces-unit-scale": [
+  [
+   "lock/LockContent.qml",
+   "    readonly property real unit: height / 60\n",
+   "    readonly property real unit: height / 60 * Settings.values.island.scale\n"
+  ]
+ ],
+ "surfaces-unit-fixed": [
+  [
+   "lock/LockContent.qml",
+   "    readonly property real unit: height / 60\n",
+   "    readonly property real unit: 18\n"
+  ]
+ ],
+ "surfaces-field-island-px": [
+  [
+   "lock/LockField.qml",
+   "    implicitHeight: l(Theme.lockFieldHeight)\n",
+   "    implicitHeight: Theme.px(3 * Theme.unit)\n"
+  ]
+ ],
+ "surfaces-no-line-room": [
+  [
+   "lock/LockContent.qml",
+   " + root.l(Theme.lockLineGap) + root.l(Theme.lockLineHeight)\n",
+   "\n"
+  ]
+ ],
+ "surfaces-line-natural-height": [
+  [
+   "lock/LockContent.qml",
+   "                    lineHeightMode: Text.FixedHeight\n",
+   ""
+  ]
+ ],
+ "surfaces-centred": [
+  [
+   "lock/LockContent.qml",
+   "        readonly property real middle: height / 2 - root.l(Theme.lockRaise)\n",
+   "        readonly property real middle: height / 2\n"
+  ]
+ ],
+ "surfaces-checking-dots": [
+  [
+   "lock/LockContent.qml",
+   "return [\"Checking\", Theme.inkDim];",
+   "return [\"Checking…\", Theme.inkDim];"
+  ]
+ ],
+ "surfaces-caps-in-line": [
+  [
+   "lock/LockContent.qml",
+   "        return [\"\", Theme.inkDim];\n",
+   "        if (source.capsLock)\n            return [\"Caps Lock is on\", Theme.warn];\n        return [\"\", Theme.inkDim];\n"
+  ]
+ ],
+ "surfaces-no-caps-glyph": [
+  [
+   "lock/LockField.qml",
+   "            visible: root.caps\n",
+   "            visible: false\n"
+  ]
+ ],
+ "surfaces-wrap-wide": [
+  [
+   "lock/LockContent.qml",
+   "width: Math.min(implicitWidth, root.l(Theme.lockLineWidth), root.width - 2 * root.l(Theme.lockFieldPadding))",
+   "width: Math.min(implicitWidth, root.width - 2 * root.l(Theme.lockFieldPadding))"
+  ]
+ ],
+ "surfaces-hole-rect": [
+  [
+   "lock/DimShade.qml",
+   "        if (!body) {\n",
+   "        if (true) {\n"
+  ]
+ ],
+ "surfaces-hole-no-fillets": [
+  [
+   "lock/DimShade.qml",
+   "    readonly property real filletR: body ? Theme.edgeFillet * Math.max(0, 1 - body.y / Theme.floatGap) : 0\n",
+   "    readonly property real filletR: 0\n"
+  ]
+ ],
+ "surfaces-hole-square": [
+  [
+   "lock/DimShade.qml",
+   "body.y, body.cornerRadius, filletR,",
+   "body.y, 0, filletR,"
+  ]
+ ],
+ "surfaces-hole-misplaced": [
+  [
+   "lock/DimShade.qml",
+   "    readonly property point origin: Qt.point(hole.x - filletR - outline.pad, -outline.pad)\n",
+   "    readonly property point origin: Qt.point(hole.x - outline.pad, -outline.pad)\n"
+  ]
+ ]
+}

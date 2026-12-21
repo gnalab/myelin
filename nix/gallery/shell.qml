@@ -79,12 +79,10 @@ import qs.widgets
 //                                    "alt", "meta". Not Escape: it closes
 //                                    the island
 //   ["scroll", view, y | "end"]      the view's first scrollable list
-//   ["ring", { angle, lit }]         the lock ring's arc (it lights at a
-//                                    random angle on a key press)
 //   ["settle"]                       waits for animations and images
 //   ["wait", ms]
 // `late` steps run after the last settle, right before the grab (things
-// with their own timers, like the lock ring's lit arc).
+// with their own timers).
 //
 // `looks` (names from the `looks` table at the top of scenarios.json) are
 // expanded before this shell reads the file (nix/gallery/expand.py): one more
@@ -376,14 +374,6 @@ ShellRoot {
                 return m | modifierKeys[name];
             }, Qt.NoModifier);
             pointer.keyClick(key, mods);
-            return 30;
-        }
-        if (op === "ring") {
-            const ring = find(screen, it => it.lit !== undefined && it.angle !== undefined);
-            if (!ring)
-                throw new Error("no lock ring");
-            ring.angle = st[1].angle;
-            ring.lit = st[1].lit;
             return 30;
         }
         // Internal, last before a lock screen's grab: the field's blinking

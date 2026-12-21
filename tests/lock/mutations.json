@@ -149,8 +149,8 @@
  "lock-log-input": [
   [
    "services/Lock.qml",
-   "        lastBackspace = text.length < buffer.length;\n",
-   "        console.info(\"typed\", text);\n        lastBackspace = text.length < buffer.length;\n"
+   "        buffer = text;\n        state = text === \"\" ? \"idle\" : \"typing\";\n",
+   "        console.info(\"typed\", text);\n        buffer = text;\n        state = text === \"\" ? \"idle\" : \"typing\";\n"
   ]
  ],
  "lock-reset-prompt": [
@@ -174,13 +174,6 @@
    "        function unlock(): void {\n            Lock.unlock();\n        }\n        function isLocked(): bool {"
   ]
  ],
- "leave-no-delay": [
-  [
-   "lock/LockScreen.qml",
-   "        value: Theme.lockLeaveFill\n",
-   "        value: 0\n"
-  ]
- ],
  "leave-no-curtain": [
   [
    "lock/LockScreen.qml",
@@ -191,14 +184,14 @@
  "leave-cancel-keeps": [
   [
    "lock/LockScreen.qml",
-   "                // A lock() during the fill cancelled the success\n                root.leaving = false;",
-   "                // A lock() during the fill cancelled the success"
+   "            } else if (!leaveEnd.running) {\n                root.leaving = false;\n            }",
+   "            } else if (!leaveEnd.running) {}"
   ]
  ],
  "leave-end-never": [
   [
    "lock/LockScreen.qml",
-   "            if (!Lock.active && root.leaving)\n                leaveEnd.restart();",
+   "            if (!Lock.wanted && Lock.active && root.leaving)\n                leaveEnd.restart();",
    "            if (false)\n                leaveEnd.restart();"
   ]
  ],
@@ -354,6 +347,20 @@
    "services/Lock.qml",
    "        cancelUnlock();\n        if (pam.active)\n            resetInput();\n",
    "        cancelUnlock();\n"
+  ]
+ ],
+ "leave-success-only": [
+  [
+   "lock/LockScreen.qml",
+   "if (Lock.active && (Lock.state === \"verifying\" || Lock.state === \"success\")) {",
+   "if (Lock.active && Lock.state === \"success\") {"
+  ]
+ ],
+ "leave-fill-delay": [
+  [
+   "lock/LockScreen.qml",
+   "    Connections {\n        target: Lock\n\n        function onStateChanged(): void {",
+   "    Binding {\n        target: Lock\n        property: \"leaveDelay\"\n        value: 150\n    }\n\n    Connections {\n        target: Lock\n\n        function onStateChanged(): void {"
   ]
  ]
 }

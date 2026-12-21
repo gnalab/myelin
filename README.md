@@ -1302,8 +1302,8 @@ The defaults:
   "clock": { "time": "HH:mm", "date": "ddd d MMM", "bar": "{time} · {date}" },
   "dock": { "sections": [], "badges": true }, "battery": { "low": 15 },
   "lock": {
-    "background": "color", "input": "field", "clock": true, "beforeSleep": true,
-    "logindUnlock": true, "checkTimeout": 15, "pam": { "directory": "", "service": "myelin" }
+    "background": "color", "clock": true, "beforeSleep": true, "logindUnlock": true,
+    "checkTimeout": 15, "pam": { "directory": "", "service": "myelin" }
   },
   "idle": {
     "lock": 900, "monitorsOff": 1200, "dim": 0, "dimOpacity": 0.6, "suspend": 0,
@@ -1586,8 +1586,8 @@ own `FONTCONFIG_FILE` loses it inside the shell; apps the launcher starts get it
   bar and the lock screen, e.g. `"h:mm AP"`; text in single quotes stays as it is. A format with
   seconds (`s`) makes the clock tick every second.
 - `clock.date`: a Qt date format for the date (as `Qt.formatDateTime` takes it, not empty), for the
-  bar and under the lock screen's clock with `lock.input` `"ring"`, e.g. `"dddd d MMMM"`; text in
-  single quotes stays as it is. A format with seconds (`s`) makes the clock tick every second.
+  bar (the lock screen has its own, long), e.g. `"dddd d MMMM"`; text in single quotes stays as it
+  is. A format with seconds (`s`) makes the clock tick every second.
 - `clock.bar`: the bar's clock text; `{time}` and `{date}` stand for the two formats above.
 <!-- keys: end -->
 
@@ -1631,10 +1631,8 @@ own `FONTCONFIG_FILE` loses it inside the shell; apps the launcher starts get it
 - `lock.background`: `"color"` (the theme's ground colour) or `"wallpaper"` (the wallpaper of each
   monitor, dimmed, while the wallpaper module is on, else the ground colour; it loads after the
   first frame).
-- `lock.input`: `"field"`: GNOME's login layout: the clock at rest, any key brings up your picture,
-  name and the password field. `"ring"`: the classic ring under the clock, with a lock glyph in it.
-- `lock.clock`: the clock and date, at rest and above the field or the ring; `false` goes straight
-  to the prompt.
+- `lock.clock`: the clock and date, at rest and above the field; `false` goes straight to the
+  prompt.
 - `lock.beforeSleep`: lock before the system sleeps (see Lock).
 - `lock.logindUnlock`: logind's Unlock (`loginctl unlock-session(s)`) unlocks, and ends the tries to
   take a lost lock again.
@@ -1701,16 +1699,17 @@ The modules' keys, by module:
 #### display
 
 - `display.enable`: the display module: brightness of the laptop's panel, external monitors (DDC/CI)
-  and the keyboard light, as the display panel and its dock icon, the brightness keys (`myelin ipc
-  call brightness`) and their peeks. `false` turns it off.
-- `display.step`: percent per brightness key, and per scroll tick or Left/Right key on the display
-  panel's sliders (1 to 50).
+  and the keyboard light, as the Keyboard and Display sections of the Look panel, the brightness
+  keys (`myelin ipc call brightness`) and their peeks. `false` turns it off (the Look panel stays
+  while the wallpaper module is on).
+- `display.step`: percent per brightness key, and per scroll tick or Left/Right key on a level of
+  the Look panel (1 to 50).
 - `display.min`: the lowest level of the laptop's panel, in percent (0 to 100, through
   `display.exponent`); never below one raw step, so the panel never goes black.
 - `display.ddc`: external monitors over DDC/CI (ddcutil).
 - `display.keys`: what the brightness keys change: the display on the `"focused"` output (all when
-  that output has none) or `"all"` displays; with the display panel's Linked on, the others follow
-  the focused one either way.
+  that output has none) or `"all"` displays; a linked display (its link in the Look panel) moves
+  every linked display with it either way.
 - `display.exponent`: the laptop panel's curve: level = (raw / max) ^ (1 / exponent), like
   `brightnessctl -e` (1 to 10; 1: linear; brightnessctl's is 4). External monitors and the keyboard
   light are always linear.
