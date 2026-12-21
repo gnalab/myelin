@@ -1013,8 +1013,10 @@ your initial) and name (from `/etc/passwd`), and the password field, a bullet pe
 30 s without a key it rests again. Type on any monitor (niri gives the keyboard to the lock surface
 under the cursor); dead keys and compose work. Enter checks the password (the field dims,
 "Checking…"); a wrong one shakes the field ("Wrong password"); Escape clears what was typed and
-gives up a check that is still running. Caps Lock shows a glyph in the field and "Caps Lock is on"
-under it; with more than one keyboard layout the field shows the current one, and Tab switches.
+gives up a check that is still running. A check PAM leaves without a word for `lock.checkTimeout`
+seconds (15; 0: no limit, for a fingerprint reader or a security key) is given up on its own:
+"Couldn't check the password, try again", and the next Enter checks anew; it never unlocks. Caps
+Lock shows a glyph in the field and "Caps Lock is on" under it; with more than one keyboard layout the field shows the current one, and Tab switches.
 Text from PAM (e.g. a locked account) shows under the field, before anything else. An accepted
 password fills the field with the accent for 150 ms, then the lock ends and what it showed fades
 out in 200 ms; the island is at rest (the lock closes whatever was open). `lock.input: "ring"` keeps
@@ -1291,7 +1293,7 @@ The defaults:
   "dock": { "sections": [], "badges": true, "media": "always" }, "battery": { "low": 15 },
   "lock": {
     "background": "color", "input": "field", "clock": true, "beforeSleep": true,
-    "logindUnlock": true, "pam": { "directory": "", "service": "myelin" }
+    "logindUnlock": true, "checkTimeout": 15, "pam": { "directory": "", "service": "myelin" }
   },
   "idle": {
     "lock": 900, "monitorsOff": 1200, "dim": 0, "dimOpacity": 0.6, "suspend": 0,
@@ -1637,6 +1639,10 @@ own `FONTCONFIG_FILE` loses it inside the shell; apps the launcher starts get it
   to the prompt.
 - `lock.beforeSleep`: lock before the system sleeps (see Lock).
 - `lock.logindUnlock`: logind's Unlock (`loginctl unlock-session(s)`) unlocks.
+- `lock.checkTimeout`: seconds the lock screen waits for PAM after it sent the password (or after
+  PAM's last message) before it gives the check up: "Couldn't check the password, try again", and
+  the next Enter starts a new check. It never unlocks. 0: waits as long as PAM takes (a fingerprint
+  reader or a security key that waits for a touch).
 - `lock.pam.directory`: where the PAM service file is, an absolute path; `""` is `/etc/pam.d`.
 - `lock.pam.service`: the PAM service's file name. A missing file falls back to
   `/etc/pam.d/<service>`, then to the package's own `pam/myelin`.

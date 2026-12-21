@@ -619,6 +619,19 @@ Singleton {
             doc: "logind's Unlock (`loginctl unlock-session(s)`) unlocks."
         },
         Key {
+            key: "lock.checkTimeout"
+            value: 15
+            min: 0
+            max: 3600
+            integer: true
+            unit: "s"
+            label: "Give up a check after"
+            doc: "seconds the lock screen waits for PAM after it sent the password (or after PAM's last "
+                + "message) before it gives the check up: \"Couldn't check the password, try again\", and the "
+                + "next Enter starts a new check. It never unlocks. 0: waits as long as PAM takes (a "
+                + "fingerprint reader or a security key that waits for a touch)."
+        },
+        Key {
             key: "lock.pam.directory"
             value: ""
             pattern: /^(\/.*)?$/

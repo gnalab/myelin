@@ -36,6 +36,13 @@ import Myelin.Logind
 // accent fill; state "success", which takes no input): it only postpones the
 // unlock PAM granted. A lock(), the lock lost and the system going to sleep
 // meanwhile cancel it.
+//
+// A check that hangs (PAM says nothing and gives no result within
+// lock.checkTimeout seconds of getting the password, or of its last message)
+// is given up: the conversation ends, the prompt says so and the next Enter
+// starts a new check. Giving up never unlocks. (PAM's child is a fork of
+// Quickshell; a log line in it can wait forever on a lock the fork took
+// along, e.g. pam_unix's on a wrong password.)
 Singleton {
     id: root
 
@@ -85,6 +92,8 @@ Singleton {
     property bool started: false
 
     readonly property bool beforeSleep: Settings.lock.beforeSleep
+    // Seconds PAM may stay silent before the check is given up; 0: never
+    readonly property int checkTimeout: Settings.lock.checkTimeout
 
     // Locks the session; nothing when it is locked already
     function lock(): void {
@@ -195,6 +204,7 @@ Singleton {
         stateTimer.stop();
         restTimer.stop();
         leaveTimer.stop();
+        checkTimer.stop();
     }
 
     // A key or a click: the prompt comes up (or stays) for another 30 s
@@ -226,6 +236,7 @@ Singleton {
         buffer = "";
         if (state === "verifying") {
             pam.abort();
+            checkTimer.stop();
             answer = "";
             answered = false;
             unlockPending = false;
@@ -248,6 +259,7 @@ Singleton {
             answered = true;
             state = "verifying";
             pam.respond(text);
+            awaitPam();
             return;
         }
         answer = buffer;
@@ -257,10 +269,37 @@ Singleton {
         messageIsError = false;
         state = "verifying";
         stateTimer.stop();
-        if (!startPam()) {
+        if (startPam()) {
+            awaitPam();
+        } else {
             answer = "";
             showWrong();
         }
+    }
+
+    // PAM got something (the password, an answer) or said something: it has
+    // checkTimeout seconds for its next word
+    function awaitPam(): void {
+        if (checkTimeout > 0)
+            checkTimer.restart();
+        else
+            checkTimer.stop();
+    }
+
+    // PAM stayed silent too long: the check ends, unlocking nothing
+    function giveUpCheck(): void {
+        if (!pam.active)
+            return;
+        console.warn(`lock: PAM gave no answer within ${checkTimeout} s; the check was given up`);
+        pam.abort();
+        answer = "";
+        answered = false;
+        checking = 0;
+        message = "Couldn't check the password, try again";
+        messageIsError = true;
+        state = buffer === "" ? "idle" : "typing";
+        stateTimer.stop();
+        wake();
     }
 
     // lock.pam's service, else /etc/pam.d's (the NixOS module's), else the
@@ -306,10 +345,12 @@ Singleton {
                 answer = "";
                 answered = true;
                 pam.respond(text);
+                awaitPam();
                 return;
             }
             // A further prompt (a second factor): shown, the next Enter
             // answers it
+            checkTimer.stop();
             answer = "";
             message = pam.message;
             messageIsError = false;
@@ -318,9 +359,11 @@ Singleton {
         }
         message = pam.message;
         messageIsError = pam.messageIsError;
+        awaitPam();
     }
 
     function pamDone(result: int): void {
+        checkTimer.stop();
         answer = "";
         answered = false;
         if (result === PamResult.Success) {
@@ -440,6 +483,14 @@ Singleton {
 
         interval: root.leaveDelay
         onTriggered: root.unlock()
+    }
+
+    // lock.checkTimeout: PAM's time for its next word
+    Timer {
+        id: checkTimer
+
+        interval: root.checkTimeout * 1000
+        onTriggered: root.giveUpCheck()
     }
 
     // How long "wrong" and "cleared" show

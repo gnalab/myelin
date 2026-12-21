@@ -10,6 +10,9 @@
 #            (one retry locks again); the password in no log, file of the
 #            home (state, cache, config) or process's arguments or
 #            environment (lib/secrets.sh)
+#   giveup   a check PAM never answers (giveup.qml, the "hang" service):
+#            given up after lock.checkTimeout, still locked, the next Enter
+#            checks anew; 0 waits; the password in no log or file
 #   flow     the lock screen over a fake session lock (flow.qml): the
 #            curtains and the fill before the unlock, lock() during the fill,
 #            the unlock that waits for secure, the lock the compositor ends
@@ -18,10 +21,10 @@
 #   keyboard the plugin's Keyboard offscreen (keyboard.qml)
 #   idle     the idle dim and the countdown peek (idle.qml)
 #   side     the side strip and workspace stepping (side.qml)
-# service, flow and ipc are the fail-closed cases the flake check runs
-# (checks.tests-lock). Run by tests/run.sh (or alone: sh tests/lock/test.sh);
-# service and flow need NSSW (PAM as the test user). Phases: $PHASES
-# (default all).
+# service, giveup, flow and ipc are the fail-closed cases the flake check
+# runs (checks.tests-lock). Run by tests/run.sh (or alone: sh
+# tests/lock/test.sh); service, giveup and flow need NSSW (PAM as the test
+# user). Phases: $PHASES (default all).
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/lock
 . "$T/lib/env.sh" lock
@@ -33,7 +36,7 @@ S=$T/lock
 ALLOW=
 trap cleanup EXIT
 : > "$OUT/result.txt"
-PHASES=${PHASES:-service flow ipc keyboard idle side}
+PHASES=${PHASES:-service giveup flow ipc keyboard idle side}
 SECRET=hunter2Secret
 
 # lockcopy <out> <qml>: the installed shell offscreen, <qml> as shell.qml,
@@ -64,6 +67,14 @@ service() {
   newhome "$W/h-service"
   pamrun service 90
   secret_check "service: the password" "$SECRET" "$OUT/service.log" "$OUT/service-argv.txt" "$H"
+}
+
+giveup() {
+  CFG=$W/cfg-giveup
+  lockcopy "$CFG" giveup.qml
+  newhome "$W/h-giveup"
+  pamrun giveup 60
+  secret_check "giveup: the password" "$SECRET" "$OUT/giveup.log" "$H"
 }
 
 flow() {
@@ -156,7 +167,7 @@ side() {
 
 for ph in $PHASES; do
   case $ph in
-  service | flow | keyboard | idle | side) job "$ph" "$ph" ;;
+  service | giveup | flow | keyboard | idle | side) job "$ph" "$ph" ;;
   ipc) job ipc ipcphase ;;
   *) fail "lock: phase $ph" "no such phase" ;;
   esac

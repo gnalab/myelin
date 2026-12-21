@@ -807,10 +807,11 @@
                 sh ${src}/tests/run.sh selftest settings
               touch $out
             '';
-        # The lock suite's fail-closed phases (tests/lock: service, flow, ipc)
-        # in the build sandbox, over the package: nothing but the password
-        # unlocks, no lock() or sleep during the leave delay lets it through,
-        # a lost lock is taken again, no unlock over IPC, the password in no
+        # The lock suite's fail-closed phases (tests/lock: service, giveup,
+        # flow, ipc) in the build sandbox, over the package: nothing but the
+        # password unlocks, no lock() or sleep during the leave delay lets it
+        # through, a lost lock is taken again, a check PAM never answers is
+        # given up without unlocking, no unlock over IPC, the password in no
         # log, file or process's arguments
         tests-lock =
           let
@@ -831,7 +832,7 @@
             }
             ''
               P=${myelinOf pkgs} DBUS=${pkgs.dbus} NSSW=${pkgs.nss_wrapper} GLIB=${pkgs.glib.bin} W=$TMPDIR/tests \
-                PHASES="service flow ipc" sh ${src}/tests/run.sh lock
+                PHASES="service giveup flow ipc" sh ${src}/tests/run.sh lock
               touch $out
             '';
       });

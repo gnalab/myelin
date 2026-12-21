@@ -264,5 +264,33 @@
    "                    Compositor.focusWorkspace(dots.workspaces[i].id);",
    "                    Compositor.focusWorkspace(dots.workspaces[0].id);"
   ]
+ ],
+ "giveup-never": [
+  [
+   "services/Lock.qml",
+   "        onTriggered: root.giveUpCheck()\n",
+   "        onTriggered: {}\n"
+  ]
+ ],
+ "giveup-unlocks": [
+  [
+   "services/Lock.qml",
+   "        pam.abort();\n        answer = \"\";\n        answered = false;\n        checking = 0;\n",
+   "        pam.abort();\n        unlock();\n        answer = \"\";\n        answered = false;\n        checking = 0;\n"
+  ]
+ ],
+ "giveup-keeps-check": [
+  [
+   "services/Lock.qml",
+   "        console.warn(`lock: PAM gave no answer within ${checkTimeout} s; the check was given up`);\n        pam.abort();\n",
+   "        console.warn(`lock: PAM gave no answer within ${checkTimeout} s; the check was given up`);\n"
+  ]
+ ],
+ "giveup-zero-fires": [
+  [
+   "services/Lock.qml",
+   "        if (checkTimeout > 0)\n            checkTimer.restart();",
+   "        if (true)\n            checkTimer.restart();"
+  ]
  ]
 }
