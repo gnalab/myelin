@@ -44,7 +44,7 @@ Scope {
     property bool watchDown: false
     property real probedAt: 0
 
-    readonly property string mode: Settings.valueAt("vpn.exitNodes") ?? "city"
+    readonly property string mode: Settings.values.vpn.exitNodes
     readonly property string user: Quickshell.env("USER") ?? "$USER"
     readonly property bool busy: actionJob.busy
     readonly property string backend: status?.BackendState ?? ""

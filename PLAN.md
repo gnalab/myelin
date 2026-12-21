@@ -150,14 +150,15 @@ decided.
   overrides can't lock the page out. The schema is the core's keys
   (`registry/CoreSettings.qml`) plus each module's (`ModuleSpec.settings`), each a `Key`: default,
   rule and docs of one key together, joined by `Settings.schema`: a module owns the
-  first words it names (`prefixes`) and `bar.<its bar part>.*`, never a core key's or another module's, and gets `<name>.enable` derived (on unless it
-  declares the key itself); a module key that breaks this is left out with a warning (the Nix check
+  first words it names (`prefixes`), never a core key's or another module's, and gets `<name>.enable` derived (on unless it
+  declares the key itself). The schema also lets a module own `bar.<its bar part>.*`, but no module uses
+  that any more (a bar part's keys carry the module's prefix, below; only the probe fixtures test it). A module key outside what it owns is left out with a warning (the Nix check
   fails). A list of ids (an `among` rule: views, bar parts) leaves out a name none has, one warning per
   name, and keeps the rest: removing a module never resets a user's bar or dock, and never fails the Nix
   check. Its own keys left in a file are unknown keys, like a typo (a warning, and the Nix check fails):
   removing a module means removing its keys too. Code reads a key one way, `Settings.values.<key path>`
   (design Fw2Code, 2026-12-21; no flat aliases); `valueAt(path)` serves string paths (IPC, the page,
-  tests). A key is named after the part that reads it: a module's keys carry its prefix, also those
+  tests), and nix/qmllint.sh fails on it in a module or a view other than the page's. A key is named after the part that reads it: a module's keys carry its prefix, also those
   about its peeks, bar part or dock icon (`notifications.peek`, `tray.max`, `media.dock`), and lists
   of things never shown are `hide`. A key's description is its `doc` and nothing else, its name on the settings page its `label`; docs.py fails on a key without either. README's key reference and its defaults are generated
   from the keys (`nix/settings-check/docs.py`, which runs them offscreen; `nix run

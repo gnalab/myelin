@@ -42,7 +42,7 @@ Singleton {
                     canGoPrevious: p.canGoPrevious ?? true,
                     canRaise: p.canRaise ?? true,
                     stamp: p.stamp ?? 0
-                })), Settings.valueAt("media.hide"))
+                })), Settings.values.media.hide)
     readonly property var player: Players.current(players, p => p.stamp)
     readonly property var playingPlayer: Players.playing(players)
     readonly property bool available: player !== null

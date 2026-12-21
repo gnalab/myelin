@@ -27,7 +27,7 @@ Scope {
     // vpn.sources is empty: shown when found
     property bool auto: false
 
-    readonly property var config: Settings.valueAt("vpn.command") ?? ({})
+    readonly property var config: Settings.values.vpn.command
     readonly property var statusArgv: config.status ?? []
     readonly property var upArgv: config.up ?? []
     readonly property var downArgv: config.down ?? []

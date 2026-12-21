@@ -17,7 +17,7 @@ Singleton {
 
     readonly property var data: Fixture.world.power ?? {}
 
-    readonly property var actions: Actions.pick(Settings.valueAt("power.actions"), Log)
+    readonly property var actions: Actions.pick(Settings.values.power.actions, Log)
 
     readonly property bool profilesAvailable: data.profiles ?? false
     readonly property int profile: {

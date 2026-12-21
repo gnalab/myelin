@@ -18,7 +18,7 @@ import "Actions.js" as Actions
 Singleton {
     id: root
 
-    readonly property var actions: Actions.pick(Settings.valueAt("power.actions"), Log)
+    readonly property var actions: Actions.pick(Settings.values.power.actions, Log)
 
     // Set once at start by the check below. PowerProfiles is only touched when
     // true: without the daemon it would log a warning on first use.

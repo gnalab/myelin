@@ -1234,8 +1234,9 @@ the page's value wins. `myelin ipc call settings reload` re-reads it with the fi
 
 Each module brings its own keys (its manifest's `settings`: every key with its default, the values
 it takes and its description, in one place), under the first words its manifest names
-(`ModuleSpec.prefixes`, its name by default) and `bar.<its bar part>.*`; no core key and no other
-module has those. Every module has `<name>.enable`, on unless the module declares that key itself
+(`ModuleSpec.prefixes`, its name by default); no core key and no other module has those. Keys
+about a module's bar part carry its prefix too (`tray.max`); the schema would also give it
+`bar.<its bar part>.*`, but no module uses that. Every module has `<name>.enable`, on unless the module declares that key itself
 with another default (`vpn` and `server` are off). A
 module key that breaks these rules is left out, with a warning at start (from Nix, the build
 fails).

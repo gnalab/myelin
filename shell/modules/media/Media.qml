@@ -18,7 +18,7 @@ Singleton {
     id: root
 
     // qmllint disable missing-property
-    readonly property var players: Players.shown(Mpris.players.values, Settings.valueAt("media.hide"))
+    readonly property var players: Players.shown(Mpris.players.values, Settings.values.media.hide)
     // qmllint enable missing-property
     readonly property MprisPlayer player: Players.current(players, p => root.stamps[p.dbusName] ?? 0)
     // One that plays, for Bus (idle.inhibitWhenPlaying)

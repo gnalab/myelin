@@ -20,9 +20,9 @@ Singleton {
     readonly property bool live: Settings.moduleOn("server")
     // The panel shows (ServerView binds it)
     property bool viewing: false
-    readonly property int background: Settings.valueAt("server.background") ?? 60
-    readonly property var metrics: Settings.valueAt("server.metrics") ?? []
-    readonly property string sourcesKey: JSON.stringify(Settings.valueAt("server.sources") ?? [])
+    readonly property int background: Settings.values.server.background
+    readonly property var metrics: Settings.values.server.metrics
+    readonly property string sourcesKey: JSON.stringify(Settings.values.server.sources)
     readonly property var sources: ServerModel.normalize(JSON.parse(sourcesKey))
 
     // The sources made (a binding over objectAt() misses later ones)

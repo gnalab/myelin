@@ -14,7 +14,7 @@ import "ServerModel.js" as ServerModel
 Singleton {
     readonly property var data: Fixture.world.server ?? {}
     property bool viewing: false
-    readonly property var metrics: Settings.valueAt("server.metrics") ?? []
+    readonly property var metrics: Settings.values.server.metrics
 
     readonly property var servers: (data.servers ?? []).map(s => Object.assign({
                 state: "ok",

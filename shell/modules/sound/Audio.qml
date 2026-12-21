@@ -26,9 +26,9 @@ Singleton {
     // mixer); 0 without a sink
     readonly property real volume: ready ? sink.audio.volume : 0
     // The highest volume set here (Sinks.highest)
-    readonly property real max: Sinks.highest(Settings)
+    readonly property real max: Sinks.highest(Settings.values.sound.max)
     // A slider's step and a volume key's (Sinks.step)
-    readonly property real step: Sinks.step(Settings)
+    readonly property real step: Sinks.step(Settings.values.sound.step)
     readonly property bool muted: ready ? sink.audio.muted : false
 
     // qmllint disable missing-property
@@ -71,7 +71,7 @@ Singleton {
     readonly property var recorders: capturing.filter(n => !isMeter(n))
     readonly property var recordingApps: [...new Set(recorders.filter(n => n.ready).map(n => appName(n)))]
     // The microphone shows (Sinks.micShown)
-    readonly property bool micShown: Sinks.micShown(Settings, recorders.length > 0)
+    readonly property bool micShown: Sinks.micShown(Settings.values.sound.mic, recorders.length > 0)
 
     // "Play on" can move an app to another output: pw-metadata is there and
     // there is more than one output

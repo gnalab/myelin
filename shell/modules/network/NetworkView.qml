@@ -254,7 +254,7 @@ PanelView {
     // The height of network.rows rows (a fraction: part of the next one)
     // and the gaps between them; every row is rowHeightTall high
     readonly property real rowsRoom: {
-        const n = Settings.valueAt("network.rows");
+        const n = Settings.values.network.rows;
         return Math.floor(n * Theme.rowHeightTall + (Math.ceil(n) - 1) * Theme.rowGap);
     }
     // The lists keep rowsRoom with fewer rows (network.rowsFixed), else
@@ -263,7 +263,7 @@ PanelView {
     // The fade at a list's cut edge: over the part of a row a fraction of
     // network.rows shows (what rowsRoom leaves past the whole rows), else
     // the usual one
-    readonly property real fadeSize: Settings.valueAt("network.rows") % 1 === 0 ? Theme.scrollFade : rowsRoom - Math.floor(Settings.valueAt("network.rows")) * (Theme.rowHeightTall + Theme.rowGap)
+    readonly property real fadeSize: Settings.values.network.rows % 1 === 0 ? Theme.scrollFade : rowsRoom - Math.floor(Settings.values.network.rows) * (Theme.rowHeightTall + Theme.rowGap)
     // The room an open card needs: its row (none for "Other network") and
     // the card; the Wi-Fi list grows to it
     readonly property real cardNeed: cardOpen ? card.implicitHeight + card.above : 0

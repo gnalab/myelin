@@ -2,7 +2,8 @@
 # Lint the config the way quickshell resolves it: every directory under the
 # config root is the module `qs.<dir>`, and files with `pragma Singleton` are
 # singletons. Builds that module tree with qmldir files in a temp dir and runs
-# qmllint on it. First checks that every shared piece declares its `piece`.
+# qmllint on it. First checks that every shared piece declares its `piece` and
+# that no module or view reads a setting by its string path.
 #
 # Usage: qmllint.sh <config dir> <qml import dir>...
 set -euo pipefail
@@ -31,6 +32,18 @@ for f in "$src"/controls/*.qml "$src"/patterns/*.qml "$src"/widgets/*.qml; do
   fi
 done
 [ "$bad" = 0 ] || exit 1
+
+# Views and modules read a setting one way, Settings.values.<key path>; the
+# string path (Settings.valueAt) is the settings page's (SettingsView,
+# SettingsRow), IPC's and the tests'
+if [ -d "$src/modules" ] || [ -d "$src/island/views" ]; then
+  reads=$(find "$src/modules" "$src/island/views" -name '*.qml' -o -name '*.js' 2>/dev/null \
+    | grep -vE '/island/views/Settings(View|Row)\.qml$' | sort | xargs -r grep -nE '\bvalueAt\(' || true)
+  if [ -n "$reads" ]; then
+    echo "${reads//"$src/"/shell/}" | sed 's/$/: read Settings.values.<key path>, not valueAt()/'
+    exit 1
+  fi
+fi
 
 find "$tmp/qs" -type d | while read -r dir; do
   rel=${dir#"$tmp/"}

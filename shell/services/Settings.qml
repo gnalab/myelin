@@ -31,8 +31,10 @@ import qs.registry
 // (each manifest's `settings`; generated/Modules.qml lists the manifests),
 // each a Key: default, rule and docs in one place. `schema` joins them into
 // `defaults` and `rules`.
-// A module owns the first words of its keys (ModuleSpec.prefixes) and
-// bar.<one of its bar parts>.*: no core key and no other module has them.
+// A module owns the first words of its keys (ModuleSpec.prefixes): no core
+// key and no other module has them. It may also own bar.<one of its bar
+// parts>.*, though no module does (a bar part's keys carry the module's
+// prefix: tray.max); the settings-modules probe still tests it.
 // Every module gets <name>.enable (true unless it declares that key
 // itself). A module key that breaks a rule is left
 // out, with a warning at start (`schema.problems`); so is a core key's (none

@@ -201,7 +201,7 @@ PanelView {
         ListBox {
             visible: block.hasRows
             values: block.src !== null ? block.src.rows.map(r => r.id) : []
-            maxRows: Settings.valueAt("vpn.rows") ?? 0
+            maxRows: Settings.values.vpn.rows
             room: root.listRoom
 
             delegate: VpnRow {

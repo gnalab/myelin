@@ -66,7 +66,7 @@ PanelView {
     readonly property string batteryDetail: Battery.charging ? (Battery.timeToFull > 0 ? "charging · full in about " + Format.duration(Battery.timeToFull) : "on AC") : Battery.timeToEmpty > 0 ? "about " + Format.duration(Battery.timeToEmpty) + " left" : ""
 
     // power.confirm: "hold", "twice" or "off"
-    readonly property string confirm: Settings.valueAt("power.confirm")
+    readonly property string confirm: Settings.values.power.confirm
     // The tile a hold runs ("" for none), what holds it ("pointer" or
     // "key") and how far the hold is, 0 to 1 (holdAnimation)
     property string holdId: ""

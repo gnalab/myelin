@@ -24,7 +24,7 @@ Singleton {
     readonly property bool live: Settings.moduleOn("vpn")
     // The panel shows (VpnView binds it)
     property bool viewing: false
-    readonly property var listed: Settings.valueAt("vpn.sources") ?? []
+    readonly property var listed: Settings.values.vpn.sources
     readonly property bool auto: listed.length === 0
 
     // Every backend, in the order sources show without vpn.sources

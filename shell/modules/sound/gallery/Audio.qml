@@ -35,8 +35,8 @@ Singleton {
     readonly property bool ready: (data.ready ?? true) && sink !== null
     readonly property real volume: ready ? data.volume ?? 0 : 0
     readonly property bool muted: ready ? data.muted ?? false : false
-    readonly property real max: Sinks.highest(Settings)
-    readonly property real step: Sinks.step(Settings)
+    readonly property real max: Sinks.highest(Settings.values.sound.max)
+    readonly property real step: Sinks.step(Settings.values.sound.step)
 
     readonly property var streams: (data.streams ?? []).map(s => ({
                 app: s.app,
@@ -55,7 +55,7 @@ Singleton {
     readonly property real micVolume: mic?.volume ?? 0
     readonly property bool micMuted: mic?.muted ?? false
     readonly property var recordingApps: mic?.apps ?? []
-    readonly property bool micShown: Sinks.micShown(Settings, recordingApps.length > 0)
+    readonly property bool micShown: Sinks.micShown(Settings.values.sound.mic, recordingApps.length > 0)
     readonly property bool canMove: data.canMove ?? true
 
     signal adjusted(volume: real, muted: bool)

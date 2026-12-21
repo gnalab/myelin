@@ -71,7 +71,7 @@ PanelView {
     readonly property real elapsed: reports ? Math.min(player.position, player.length) : holding ? (player.position > 0 ? Math.min(player.position, heldLength) : heldElapsed) : 0
     readonly property var can: Players.can(player, Media.windows)
     // The players as chips and the rest behind "+n"
-    readonly property var split: Players.split(Media.players, player, Settings.valueAt("media.players"))
+    readonly property var split: Players.split(Media.players, player, Settings.values.media.players)
     // The Players list is open (closed whenever the view opens, and when no
     // player is left behind "+n")
     property bool moreOpen: false

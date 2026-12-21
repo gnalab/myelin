@@ -6,21 +6,21 @@
 // are there only while the node is bound (Audio binds the default one
 // always, the others while the sound view is open).
 
-// The highest volume set from the shell, as a level: sound.max (100 to 150
-// percent) from `settings` (Settings); above 1 boosts
-function highest(settings) {
-    return settings.valueAt("sound.max") / 100;
+// The highest volume set from the shell, as a level, from sound.max (100 to
+// 150 percent); above 1 boosts
+function highest(max) {
+    return max / 100;
 }
 
-// A slider's or a volume key's step, as a level: sound.step percent
-function step(settings) {
-    return settings.valueAt("sound.step") / 100;
+// A slider's or a volume key's step, as a level, from sound.step (percent)
+function step(percent) {
+    return percent / 100;
 }
 
-// The microphone shows on the sound panel: sound.mic, while an app records
-// (`recording`)
-function micShown(settings, recording) {
-    return settings.valueAt("sound.mic") === true && recording;
+// The microphone shows on the sound panel: sound.mic (`on`), while an app
+// records (`recording`)
+function micShown(on, recording) {
+    return on === true && recording;
 }
 
 // Its name for a list
