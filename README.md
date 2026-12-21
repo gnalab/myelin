@@ -642,9 +642,9 @@ The panel is the field and rows, nothing else. Each row has the app's icon, its 
 the right in a lighter colour, its generic name ("Web Browser"); the letters the search matched
 are lit in the accent colour (the matched run, or each letter of a letters-in-order match), on
 the name or else on the generic name. A long generic name shrinks first, down to 40 % of the
-row, then the name is cut short. `launcher.rows` (8) rows show, never more than the panel's
-height allows; the rest scrolls, with a fade where the list is cut, and the panel grows and
-shrinks with the results. Nothing matching shows "No apps match".
+row, then the name is cut short. `launcher.rows` (8) rows show and half of the next, never more
+than the panel's height allows; the rest scrolls, with a fade where the list is cut, and the panel
+grows and shrinks with the results. Nothing matching shows "No apps match".
 
 | Key | Apps | Calculator | Command |
 |---|---|---|---|
@@ -1721,8 +1721,9 @@ The modules' keys, by module:
   `launcher.shiftEnter: "run"` runs nothing).
 - `launcher.tab`: `"mode"` (Tab switches between apps, calculator and command, Shift+Tab back) or
   `"next"` (Tab and Shift+Tab move the selection like Down and Up).
-- `launcher.rows`: rows the list shows before it scrolls (a whole number, at least 1); the panel's
-  height limit still applies.
+- `launcher.rows`: whole rows the list shows before it scrolls (a whole number, at least 1), then
+  half of the next one under the fade, as a hint that the list scrolls (8: eight rows and half of
+  the ninth). The panel's height limit still applies.
 - `launcher.frecency`: days after which a launch counts half as much in the order of the apps (at
   least 1; see Launcher).
 - `launcher.history`: commands kept for the command mode's Recent list (a whole number, at least 0);
@@ -1915,7 +1916,9 @@ The modules' keys, by module:
   it has a VPN or WireGuard profile, Tailscale when `tailscale status` answers (in any state), the
   command when `vpn.command.status` is set; one not found is looked for again when the panel opens
   (at most every 30 s). A bad item makes the whole list fall back to `[]`, with a warning.
-- `vpn.rows`: rows a source's list shows before it scrolls.
+- `vpn.rows`: whole rows a source's list shows before it scrolls (a whole number, at least 1), then
+  half of the next one under the fade, as a hint that the list scrolls (6: six rows and half of the
+  seventh). The panel's height limit still applies.
 - `vpn.exitNodes`: which Tailscale exit nodes the list shows, after "No exit node" and the tailnet's
   own (by host name): `"city"` one row per city of the located ones (Mullvad's; the one in use
   there, else the online one of highest priority), `"all"` each located node as "City (host)",
@@ -2164,8 +2167,9 @@ as tall as its rows up to the room left for it and an optional row count (never 
 cut through a row's middle, then it scrolls under a `ScrollFade` with a scroll bar in the lane
 beside it (`ScrollLane`)), the island's shell (`shell/island/`; `PanelView` is the base of every
 panel: a header, one body that scrolls past the panel's maximum (its lists share the room, or
-unfold into it) and a footer; `ListPanel` one with a search field over one list of rows: the keys
-that move the selection, Esc on the field and the room for the list) and the views (`shell/island/views/`). Views
+unfold into it) and a footer; `ListPanel` one with a search field over one list of rows, the body's
+one list (`bodyList`, which takes the room the rest of the body leaves): the keys that move the
+selection and Esc on the field) and the views (`shell/island/views/`). Views
 compose: they set no colour, size, radius or animation of their own (every size is a Theme token,
 which applies `island.scale` once through `Theme.px()`; `shell/widgets/` Icon, Label,
 ScrollingLabel (a line that scrolls while it doesn't fit), Hairline, Picture and Swatch are

@@ -436,7 +436,7 @@ Singleton {
     readonly property int sectionLabelGap: gapMedium
     // The fade at a scrolled list's cut edge
     readonly property int scrollFade: px(16)
-    // A scroll bar in its lane (ScrollBox): its width; its thumb, and the
+    // A scroll bar in its lane (ScrollLane): its width; its thumb, and the
     // thumb under the pointer or dragged (design "General rules" A)
     readonly property int scrollBarWidth: px(3)
     readonly property color scrollThumb: Qt.alpha(ink, 0.35)
@@ -598,9 +598,10 @@ Singleton {
     readonly property real disabledOpacity: 0.4
     // Tallest a panel can be, its padding included: 55 % of the output's height
     readonly property int panelMaxHeight: Math.round(0.55 * screenHeight)
-    // Shortest: the smallest panel's own height, power with its tiles alone
-    // (design "Framework", Panels A: 101 px at 1.15), so no panel has a gap
-    // under its content; never past panelMaxHeight
+    // Shortest: the design's measure of the smallest panel, power with its
+    // tiles alone (design "Framework", Panels A: 101 px at 1.15); ours is a
+    // little shorter, so that one shows a small gap under its tiles. Never
+    // past panelMaxHeight
     readonly property int panelMinHeight: Math.min(px(88), panelMaxHeight)
 
     // Lock screen (shell/lock/), in font units (design v2.1 "Surfaces"):

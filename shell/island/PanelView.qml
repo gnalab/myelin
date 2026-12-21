@@ -65,11 +65,8 @@ IslandView {
     readonly property bool atMax: naturalHeight > Theme.panelMaxHeight + 0.5
     readonly property ScrollBox bodyScroll: body
 
-    // Measured (measure()): each list's share of the body, whether the
-    // lists unfold, the room under a raised minimum
-    property real listRoom: Infinity
+    // Measured (measure()): whether the lists unfold into the body
     property bool unfolded: false
-    property real freeRoom: 0
     // measure() reads which lists and empty states show: an item of a hidden
     // view reads hidden whatever its own visibility
     property bool measuring: false
@@ -112,15 +109,13 @@ IslandView {
         const share = lists.length > 0 ? Math.max(0, Math.floor((bodyRoom - rest) / lists.length)) : Infinity;
         let folded = 0, whole = 0;
         for (const l of lists) {
-            folded += l.folded(Math.min(l.room, share));
+            folded += l.folded(share);
             whole += l.contentHeight;
         }
         const unfold = bodyList === null && lists.length > 0 && rest + folded > bodyRoom + 0.5;
         const natural = 2 * padding + headerRoom + footerRoom + rest + (unfold ? whole : folded);
         const free = empties.length > 0 ? Math.max(0, Theme.panelMinHeight - natural) : 0;
-        listRoom = share;
         unfolded = unfold;
-        freeRoom = free;
         for (const l of lists) {
             l.panelRoom = share;
             l.unfolded = unfold;

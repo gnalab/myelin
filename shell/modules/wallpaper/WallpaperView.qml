@@ -79,9 +79,9 @@ PanelView {
     // Width over height of the target's screen (every screen: the island's)
     readonly property real aspect: (Wallpapers.screens.find(s => s.name === (target !== "" ? target : IslandState.output)) ?? Wallpapers.screens[0])?.aspect ?? 16 / 9
 
-    // Height for the middle frame: the panel's maximum less the footer, the
+    // Height for the middle frame: the body's room less the footer, the
     // screen control and the gaps
-    readonly property real frameRoom: Theme.panelMaxHeight - 2 * padding - footerRow.implicitHeight - spacing - 2 * Theme.gapSmall - (screenControl ? screenPicker.implicitHeight + spacing : 0)
+    readonly property real frameRoom: bodyRoom - footerRow.implicitHeight - spacing - 2 * Theme.gapSmall - (screenControl ? screenPicker.implicitHeight + spacing : 0)
     // The frames at their sizes; a tall screen's turned (the middle one's
     // height the landscape width), smaller still (the shape kept) where the
     // middle frame would not fit the room

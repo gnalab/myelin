@@ -205,8 +205,8 @@
  "scroll-bar-inside": [
   [
    "patterns/ScrollBox.qml",
-   "x: root.width + Math.round((root.lane - width) / 2)",
-   "x: root.width - width"
+   "edge: root.width\n        lane: root.lane\n",
+   "edge: root.width\n        lane: 0\n"
   ]
  ],
  "tools-missing-inverted": [

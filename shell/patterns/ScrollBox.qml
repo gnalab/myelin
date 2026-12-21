@@ -85,7 +85,8 @@ Item {
         id: bar
 
         flick: view
-        x: root.width + Math.round((root.lane - width) / 2)
+        edge: root.width
+        lane: root.lane
         height: root.height
     }
 }

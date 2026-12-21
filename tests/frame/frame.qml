@@ -113,6 +113,8 @@
                 // frame's target before it shows)
                 const hidden = panel("clipboard");
                 ok("hidden: a hidden panel keeps its header's room", !hidden.visible && hidden.headerRoom > 0, [hidden.visible, hidden.headerRoom]);
+                // ... and is measured while hidden: its list has its share
+                ok("hidden: a hidden panel's list has its share", isFinite(hidden.bodyList.panelRoom) && hidden.bodyList.panelRoom > 0, hidden.bodyList.panelRoom);
                 check("lane: the bar in the lane", bar ? [Math.round(bar.x), Math.round(bar.y), bar.height] : null, [Math.round(at.x + l.width + Math.round((p.padding - Theme.scrollBarWidth) / 2)), Math.round(at.y), l.height]);
                 // Reveal: the selected row stays in the list's view
                 p.select(0);

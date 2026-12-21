@@ -326,7 +326,8 @@ decided.
   folds into `+n` to keep it; other parts too wide still widen it), panel content <= 55 % of the height, peeks <= 40 % of the width. The panel is
   `Theme.panelWidth`, 40u (552 px at 1.15; every board of the design shows it), never wider than the bar (the bar's
   minimum leaves room for it), and keeps its width while panels switch. A panel is as tall as its header, body and
-  footer, clamped to `panelMinHeight` (88 px before `island.scale`, the power panel with its tiles alone) and
+  footer, clamped to `panelMinHeight` (88 px before `island.scale`: the design's measure of the power panel with its
+  tiles alone; ours is a little shorter, so it shows a small gap under its tiles) and
   `panelMaxHeight`; past the maximum its body scrolls (`PanelView`).
   `island.scale` (default 1.15, the GNOME look: Adwaita's 39 px rows and 14 px text) multiplies the
   sizes and the font size on top of the output's scale, through one helper (`Theme.px`, whole px)
@@ -859,8 +860,8 @@ height, tab position and rise); the lip is clamped to the header, so the outline
   row's `detail` (muted, right; it shrinks first, to `Theme.rowDetailShare` of the row, then the name
   elides), the lit letters as `titleMatches`/`detailMatches` (ItemRow builds the StyledText with `&`, `<`
   and `>` escaped; views never build colour markup), the `›` in the row's `actions`. The list shows
-  `launcher.rows` rows at most, never past `panelMaxHeight`, then scrolls under a `ScrollFade`. A row's
-  actions are folded to no width while hidden rather than made invisible: a hidden layout doesn't follow
+  `launcher.rows` rows and half of the next at most, never past `panelMaxHeight`, then scrolls under a
+  `ScrollFade`. A row's actions are folded to no width while hidden rather than made invisible: a hidden layout doesn't follow
   its items, so an action that became visible meanwhile never counted (the calculator's copy button).
 - Pointer: `patterns/HoverSelect` selects the row the pointer moves onto. Qt also reports hover when the
   scene changes under a still pointer (a list re-sorting while typing); HoverSelect compares the pointer's

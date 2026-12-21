@@ -37,7 +37,9 @@ ModuleSpec {
             min: 1
             integer: true
             label: "List rows"
-            doc: "rows a source's list shows before it scrolls."
+            doc: "whole rows a source's list shows before it scrolls (a whole number, at least 1), then "
+                + "half of the next one under the fade, as a hint that the list scrolls (6: six rows and "
+                + "half of the seventh). The panel's height limit still applies."
         },
         Key {
             key: "vpn.exitNodes"

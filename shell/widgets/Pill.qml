@@ -52,9 +52,8 @@ Rectangle {
         textFormat: Text.PlainText
         fit: "value"
         role: "caption"
-        // White on the bad fill in both looks (the design's LIVE): Theme has
-        // no ink for the bad fill, and inkOnAccent is the background in the
-        // palette look
+        // The live kind: Theme's ink on the bad fill (white in both looks, the
+        // design's LIVE)
         color: root.kind === "live" ? Theme.inkOnBad : root.kind === "accent" ? Theme.accentInk : root.lit ? Theme.ink : Theme.inkDim
         tabular: true
         font.weight: root.kind === "live" ? Font.Bold : Font.Normal

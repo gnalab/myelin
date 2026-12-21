@@ -12,8 +12,7 @@ import qs.theme
 // brings a row into view, again once it has grown.
 //
 // Folded (`foldedHeight`) it is as tall as its rows, never past its room
-// (the least of `room` and `panelRoom`, the share its PanelView gives it) nor
-// `maxRows` rows of `rowHeight` and a half (0: no such cap), and never under
+// (`panelRoom`, the share its PanelView gives it) nor `maxRows` rows of `rowHeight` and a half (0: no such cap), and never under
 // `minRows` rows while it has them; held by either it snaps to a half row,
 // its last row cut through the middle so it never looks like it ends there
 // (design "General rules" A), and scrolls under a ScrollFade, with a scroll bar
@@ -31,7 +30,6 @@ ListView {
     readonly property string piece: "ListBox"
 
     property var values: []
-    property real room: Infinity
     property int maxRows: 0
     property int minRows: 0
     // A row's height for the caps above (one line; a view of taller rows
@@ -47,7 +45,7 @@ ListView {
     property Item laneHost: null
 
     // Its height folded, from its rows and its room (folded(): any room)
-    readonly property real foldedHeight: folded(Math.min(room, panelRoom))
+    readonly property real foldedHeight: folded(panelRoom)
     // Folded and held by its room: its rows scroll
     readonly property bool scrolls: !unfolded && contentHeight > height + 0.5
 
@@ -135,7 +133,8 @@ ListView {
 
         parent: root.laneHost ?? root
         flick: root
-        x: root.laneHost ? at.x + root.width + Math.round((root.lane - width) / 2) : root.width - width
+        edge: root.laneHost ? at.x + root.width : root.width
+        lane: root.laneHost ? root.lane : 0
         y: root.laneHost ? at.y : 0
         height: root.height
         visible: scrolls && !root.unfolded && root.visible

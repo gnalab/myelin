@@ -140,8 +140,8 @@
  "frame-lane-inside": [
   [
    "patterns/ListBox.qml",
-   "x: root.laneHost ? at.x + root.width + Math.round((root.lane - width) / 2) : root.width - width",
-   "x: root.laneHost ? at.x + root.width - width : root.width - width"
+   "lane: root.laneHost ? root.lane : 0",
+   "lane: 0"
   ]
  ],
  "frame-lane-in-list": [
@@ -163,6 +163,20 @@
    "island/views/SettingsView.qml",
    "rowHeight: root.results.every(r => r.kind === \"group\") ? Theme.rowHeight : Theme.rowHeightTall",
    "rowHeight: Theme.rowHeight"
+  ]
+ ],
+ "frame-hidden-not-measured": [
+  [
+   "island/PanelView.qml",
+   "visible: opacity > 0 || measuring",
+   "visible: opacity > 0"
+  ]
+ ],
+ "frame-lane-centre": [
+  [
+   "patterns/ScrollLane.qml",
+   "x: lane > 0 ? edge + Math.round((lane - width) / 2) : edge - width",
+   "x: edge - width"
   ]
  ]
 }

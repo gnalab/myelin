@@ -7,18 +7,22 @@ import qs.theme
 // the content, where the view is: the ink at Theme.scrollThumb, under the
 // pointer or while dragged Theme.scrollThumbHover (design "General rules" A).
 // It shows while the content is taller than the view (`scrolls`); its thumb
-// follows the pointer while dragged. Its host places it in its lane, beside
-// the view and outside its clip (ScrollBox, ListBox), and gives it the view's
-// height.
+// follows the pointer while dragged. It stands in its lane, the `lane` px
+// from `edge` (the view's right edge in its parent, outside the view's clip),
+// centred in it; with no lane (0) just inside `edge`. Its host (ScrollBox,
+// ListBox) gives it the edge, the lane and the view's height.
 Rectangle {
     id: root
 
     readonly property string piece: "ScrollLane"
 
     required property Flickable flick
+    property real edge: 0
+    property real lane: 0
     // The content is taller than the view
     readonly property bool scrolls: flick.contentHeight > flick.height + 0.5
 
+    x: lane > 0 ? edge + Math.round((lane - width) / 2) : edge - width
     width: Theme.scrollBarWidth
     radius: width / 2
     visible: scrolls
