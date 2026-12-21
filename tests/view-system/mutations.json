@@ -180,5 +180,26 @@
    "                menuHost: IslandState\n",
    ""
   ]
+ ],
+ "system-power-low-plain": [
+  [
+   "modules/power/PowerView.qml",
+   "        statusTone: Battery.batteryLow ? \"bad\" : \"\"\n",
+   ""
+  ]
+ ],
+ "system-power-charging-plain": [
+  [
+   "modules/power/PowerView.qml",
+   "        glyphColor: Battery.charging ? Theme.good : Theme.inkDim\n",
+   ""
+  ]
+ ],
+ "system-header-glyph-colour-lost": [
+  [
+   "patterns/PanelHeader.qml",
+   "    property alias glyphColor: glyphIcon.color\n",
+   "    property color glyphColor\n"
+  ]
  ]
 }

@@ -13,9 +13,10 @@ import qs.theme
 import qs.widgets
 
 // Power (design "System" E): with a battery the PanelHeader (the battery's
-// glyph, its level as the title, the estimate as the status line: UPower's
-// time left or until full, "on AC"; below battery.low on battery "· plug in
-// the charger" after it); without one no header and the profiles come first.
+// glyph, green while charging; its level as the title, the estimate as the
+// status line: UPower's time left or until full, "on AC"; below battery.low
+// on battery "· plug in the charger" after it, the line red); without one no
+// header and the profiles come first.
 // Then the profile switcher (when power-profiles-daemon runs), a Segmented
 // at the panel's width, and the actions power.actions names as tiles, in
 // its order. Awake (Idle.keepAwake) is a toggle, lit
@@ -343,8 +344,10 @@ PanelView {
     header: PanelHeader {
         visible: Battery.present
         glyph: Battery.charging ? Icons.batteryCharging : Icons.battery
+        glyphColor: Battery.charging ? Theme.good : Theme.inkDim
         title: Format.percent(Battery.batteryLevel)
         status: root.batteryDetail
+        statusTone: Battery.batteryLow ? "bad" : ""
     }
 
     FocusScope {

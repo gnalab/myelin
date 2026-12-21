@@ -295,6 +295,25 @@
                     }
                 ]);
                 check("sections: <name>.enable labelled by the first titled section", built.entries.find(x => x.key === "zed.enable")?.label, "Zed first");
+                // Power's header: below battery.low its status line red
+                return scene("power/low");
+            },
+            () => {
+                const h = piece(panel("power"), "PanelHeader");
+                check("power low: the status line bad", h?.statusTone, "bad");
+                check("power low: the glyph not green", Qt.colorEqual(piece(h, "Icon").color, Theme.good), false);
+                return scene("power/charging");
+            },
+            () => {
+                const h = piece(panel("power"), "PanelHeader");
+                check("power charging: the glyph green", Qt.colorEqual(piece(h, "Icon")?.color, Theme.good), true);
+                check("power charging: the status line plain", h.statusTone, "");
+                return scene("power/laptop");
+            },
+            () => {
+                const h = piece(panel("power"), "PanelHeader");
+                check("power on battery: the status line plain", h?.statusTone, "");
+                check("power on battery: the glyph not green", Qt.colorEqual(piece(h, "Icon").color, Theme.good), false);
             }
         ]
 

@@ -27,6 +27,8 @@
 #   sections  a module without a panel takes its group's title, glyph and
 #             place from its first titled section, and its <name>.enable
 #             label from it (Settings.build)
+#   power     the header: below battery.low the status line red, while
+#             charging the glyph green, on battery above it neither
 # Run by tests/run.sh (or alone: sh tests/view-system/test.sh).
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
