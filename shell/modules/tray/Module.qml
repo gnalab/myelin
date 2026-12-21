@@ -28,7 +28,7 @@ ModuleSpec {
             doc: "tray items not shown, by id or title (any case; `myelin ipc call tray list` shows both)."
         },
         Key {
-            key: "bar.tray.tint"
+            key: "tray.tint"
             value: "accent"
             oneOf: ["accent", "mono", "color"]
             label: "Tray icons"
@@ -38,7 +38,7 @@ ModuleSpec {
                 + "colour); `\"color\"` the icons always in their own colours, the glyph in the text colour."
         },
         Key {
-            key: "bar.tray.max"
+            key: "tray.max"
             value: 6
             min: 0
             integer: true

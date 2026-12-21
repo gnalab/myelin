@@ -8,7 +8,7 @@ import qs.services
 import "Players.js" as Players
 
 // Gallery fixture for modules/media/Media.qml: the world's players (Fixture,
-// in qs.services) as plain objects shaped like MprisPlayer, media.ignore
+// in qs.services) as plain objects shaped like MprisPlayer, media.hide
 // applied; the current one by their stamps (Players.current). The buttons
 // do nothing.
 //
@@ -42,7 +42,7 @@ Singleton {
                     canGoPrevious: p.canGoPrevious ?? true,
                     canRaise: p.canRaise ?? true,
                     stamp: p.stamp ?? 0
-                })), Settings.valueAt("media.ignore"))
+                })), Settings.valueAt("media.hide"))
     readonly property var player: Players.current(players, p => p.stamp)
     readonly property var playingPlayer: Players.playing(players)
     readonly property bool available: player !== null

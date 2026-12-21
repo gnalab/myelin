@@ -47,7 +47,7 @@ import qs.services
 Singleton {
     id: root
 
-    readonly property var config: Settings.wallpaper
+    readonly property var config: Settings.values.wallpaper
     // The module is on (wallpaper.enable)
     readonly property bool moduleOn: Settings.moduleOn("wallpaper")
 

@@ -48,7 +48,7 @@ PanelWindow {
 
         target: shade
         property: "opacity"
-        to: Settings.idle.dimOpacity
+        to: Settings.values.idle.dimOpacity
         duration: Theme.idleDimDuration
     }
 

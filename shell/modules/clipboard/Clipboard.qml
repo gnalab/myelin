@@ -55,7 +55,7 @@ import "Clip.js" as Clip
 Singleton {
     id: root
 
-    readonly property var config: Settings.clipboard
+    readonly property var config: Settings.values.clipboard
 
     // Newest first
     property var entries: []

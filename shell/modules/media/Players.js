@@ -13,11 +13,11 @@ function busName(p) {
     return (name.startsWith(prefix) ? name.slice(prefix.length) : name).split(".")[0];
 }
 
-// `ignore` (media.ignore) names it: its identity, desktop entry or bus
+// `hide` (media.hide) names it: its identity, desktop entry or bus
 // name's own part, in any case
-function ignored(p, ignore) {
+function hidden(p, hide) {
     const names = [p.identity, p.desktopEntry, busName(p)].map(n => (n ?? "").toLowerCase()).filter(n => n !== "");
-    return ignore.some(i => names.includes(String(i).toLowerCase()));
+    return hide.some(i => names.includes(String(i).toLowerCase()));
 }
 
 // Bus names of players that only stand for another one (playerctld
@@ -25,9 +25,9 @@ function ignored(p, ignore) {
 // stand for is
 const proxies = ["playerctld"];
 
-// The players to show: all but the proxies and those `ignore` names
-function shown(players, ignore) {
-    return players.filter(p => !proxies.includes(busName(p)) && !ignored(p, ignore));
+// The players to show: all but the proxies and those `hide` names
+function shown(players, hide) {
+    return players.filter(p => !proxies.includes(busName(p)) && !hidden(p, hide));
 }
 
 // One of them that plays (for Bus: idle.inhibitWhenPlaying), else null

@@ -177,7 +177,7 @@ Item {
         anchors.fill: outline
         sourceItem: outline
         visible: false
-        live: Settings.islandShadow
+        live: Settings.values.island.shadow
     }
 
     MultiEffect {
@@ -185,7 +185,7 @@ Item {
         y: outline.y + Theme.shadowOffset
         width: outline.width
         height: outline.height
-        visible: Settings.islandShadow
+        visible: Settings.values.island.shadow
         source: shadowSource
         blurEnabled: true
         blurMax: Theme.shadowBlur
@@ -199,7 +199,7 @@ Item {
     // it shows outside the shape's own 1 px border (centred on the path)
     Shape {
         anchors.fill: outline
-        visible: Settings.islandShadow && Theme.shadowOutline.a > 0
+        visible: Settings.values.island.shadow && Theme.shadowOutline.a > 0
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {

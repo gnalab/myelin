@@ -2,6 +2,7 @@ import QtQuick
 
 import qs.controls
 import qs.patterns
+import qs.services
 import qs.theme
 
 // A panel with a search field over one list of rows: the keys that move the
@@ -27,8 +28,9 @@ PanelView {
     // true: the view brings the selection into view itself (a row that
     // grows when selected is measured only after it opened), not select()
     property bool revealLater: false
-    // Esc on the field: "clear" empties it first, "close" closes at once
-    property string escRule: "clear"
+    // Esc on the field (island.escape): "clear" empties it first, "close"
+    // closes at once
+    readonly property string escRule: Settings.values.island.escape
     // Called on Esc before the rule above; returns true when it took the key
     // (null: never)
     property var beforeCancel: null

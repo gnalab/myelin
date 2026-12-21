@@ -10,6 +10,7 @@ import Quickshell.Io
 import qs.generated
 import qs.island
 import qs.lock
+import qs.registry
 import qs.services
 import qs.theme
 import qs.widgets
@@ -586,15 +587,15 @@ ShellRoot {
         }
         tokensFile.setText(JSON.stringify({
             theme: theme,
-            palette: Settings.palette,
-            fonts: Settings.fonts,
+            palette: Settings.values.palette,
+            fonts: Settings.values.fonts,
             resolvedFonts: {
                 mono: monoProbe.fontInfo.family,
                 ui: uiProbe.fontInfo.family
             },
             settings: Settings.values,
             defaults: Settings.defaults,
-            dockSections: Settings.dockSections,
+            dockSections: Views.dockSections(Settings.values.dock.sections),
             // Each module's <name>.enable
             moduleEnables: Array.from(Modules.all).map(m => m.enableKey),
             screen: {
@@ -638,7 +639,7 @@ ShellRoot {
 
         implicitWidth: 1600
         implicitHeight: 1000
-        color: Settings.palette.background
+        color: Settings.values.palette.background
         title: "myelin gallery"
 
         TestCase {
@@ -692,7 +693,7 @@ ShellRoot {
 
                 Rectangle {
                     anchors.fill: parent
-                    color: Settings.wallpaper.color
+                    color: Settings.values.wallpaper.color
                 }
 
                 Image {
@@ -715,7 +716,7 @@ ShellRoot {
                     radius: root.fullscreenWindow ? 0 : 12
                     color: "#16171f"
                     border.width: root.fullscreenWindow ? 0 : 2
-                    border.color: Settings.palette.accent
+                    border.color: Settings.values.palette.accent
 
                     Column {
                         x: 28
@@ -729,7 +730,7 @@ ShellRoot {
                                 required property string modelData
 
                                 text: modelData
-                                color: Settings.palette.text
+                                color: Settings.values.palette.text
                                 font.pixelSize: 15
                             }
                         }
@@ -771,7 +772,7 @@ ShellRoot {
             DimShade {
                 anchors.fill: parent
                 visible: root.dim
-                opacity: Settings.idle.dimOpacity
+                opacity: Settings.values.idle.dimOpacity
                 hole: IslandState.mode === "peek" && IslandState.peekKind === "idle" ? IslandState.hitRect : Qt.rect(0, 0, 0, 0)
             }
 

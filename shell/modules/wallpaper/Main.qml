@@ -36,7 +36,7 @@ Scope {
             return Wallpapers.set(path, IslandState.output);
         }
         function setOutput(path: string, output: string): string {
-            if (!Settings.wallpaper.perScreen)
+            if (!Settings.values.wallpaper.perScreen)
                 return "wallpaper.perScreen is off: use set";
             if (!Focus.hasOutput(output))
                 return `no output named ${output}`;

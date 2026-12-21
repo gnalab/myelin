@@ -92,7 +92,7 @@ decided.
   module. No key of its own: muting the app "Battery" keeps it from peeking.
   `launcher` (the app search, the calculator and the command mode, 2026-12-17): off, its panel and dock icon
   are gone and the usage and command-history files are never read; `Launch` stays core (it also starts the
-  links of notifications; every launch gets its scope); the clipboard's Esc follows `launcher.escape` only when it is there (else it clears first).
+  links of notifications; every launch gets its scope). Esc in a search field follows the core's `island.escape`.
   `clipboard` (the clipboard history, its watcher and panel, 2026-12-17): off at start, its panel and dock icon
   are gone and the Clipboard service is never created, so no database is touched; turned off at run time,
   its watcher stops and its lists are not read again (another history tool can take over).
@@ -155,7 +155,11 @@ decided.
   fails). A list of ids (an `among` rule: views, bar parts) leaves out a name none has, one warning per
   name, and keeps the rest: removing a module never resets a user's bar or dock, and never fails the Nix
   check. Its own keys left in a file are unknown keys, like a typo (a warning, and the Nix check fails):
-  removing a module means removing its keys too. A key's description is its `doc` and nothing else, its name on the settings page its `label`; docs.py fails on a key without either. README's key reference and its defaults are generated
+  removing a module means removing its keys too. Code reads a key one way, `Settings.values.<key path>`
+  (design Fw2Code, 2026-12-21; no flat aliases); `valueAt(path)` serves string paths (IPC, the page,
+  tests). A key is named after the part that reads it: a module's keys carry its prefix, also those
+  about its peeks, bar part or dock icon (`notifications.peek`, `tray.max`, `media.dock`), and lists
+  of things never shown are `hide`. A key's description is its `doc` and nothing else, its name on the settings page its `label`; docs.py fails on a key without either. README's key reference and its defaults are generated
   from the keys (`nix/settings-check/docs.py`, which runs them offscreen; `nix run
   .#update-settings-docs`, checked by `settings-docs-current`).
 - **Removed keys before the first release (owner, 2026-12-16).** Until the first release a settings key
@@ -224,7 +228,7 @@ decided.
   selects, so only the keys and the first row on open do); the image too large to keep is a muted row with
   only its glyph and "Image too large" (owner, 2026-12-13: no type or size); the trash in the field clears
   in two steps; no footer, count or pinned marker. The keys (owner, 2026-12-13): Delete removes the entry,
-  Esc follows `launcher.escape`, F1 and `?` show the keys.
+  Esc follows `island.escape`, F1 and `?` show the keys.
 - **Wallpaper drawn by the shell (owner, 2026-12-11):** no swaybg; a background layer surface per monitor.
   Picker: no rotation. Design v2.1 (2026-12-15): a strip; each monitor its own image
   (`wallpaper.perScreen` on; `false` sets every monitor at once, the earlier default). The other way is a
@@ -315,7 +319,7 @@ decided.
   scale: peeks share them). The lock screen is in font units times `island.scale` (design v2.1, 2026-12-17).
 - **Dock sections as a list (owner, 2026-12-12).** `dock.sections` is a list of `{ name, items }`, not the
   design's `"dock": { "find": [...] }` object: lists keep their order through the settings merge and Nix's
-  JSON, objects don't, and `dock` keeps room for `dock.media` / `dock.badges`.
+  JSON, objects don't, and `dock` keeps room for `dock.badges`.
 
 ## How the island works
 
@@ -398,7 +402,7 @@ decided.
   "Notifications"), a Bluetooth pairing request (see "Pairing peek"). Only over the
   rest notch, never over something open; the pointer on it holds it (its time restarts when the pointer
   leaves), a click opens the full state (sound, notifications: with that entry selected) pinned; on a notification with actions it
-  runs the default one instead (`peek.click: "action"`), one without actions opens what its
+  runs the default one instead (`notifications.peekClick: "action"`), one without actions opens what its
   `notifications.clickOpens` rule names (default: niri's screenshot notification opens the clipboard while its module is on), and
   a right-click dismisses. Scrolling up (one notch, `WheelHandler` angle summed to 120; the physical
   direction: `WheelEvent.inverted` undoes natural scrolling) or a middle click ends it as "dismissed" (the
@@ -429,7 +433,7 @@ decided.
   `IslandView` then cross-fades both views at once over `Theme.crossFadeDuration` without rise or delay;
   else `"peek"` and the shape morphs.
 - **Summary peek.** At the notifications' turn at rest (`NotificationSource.turn`), more non-critical entries waiting than
-  `peek.collapse` (3; 0 = never; never under `notifications.popups: "replace"`) peek as one "summary"
+  `notifications.collapse` (3; 0 = never; never under `notifications.popups: "replace"`) peek as one "summary"
   peek instead of the best one. It doesn't take them off the queue (`NotificationPeeks.collapsible`, counted
   live; with `newest` and a notification's kind, `kindOf`, read by the summary's content and
   `NotificationSource`), peeks as long as its newest would, and ends through `NotificationSource.summaryDone`:
@@ -514,15 +518,15 @@ decided.
 - **Nothing peeks while the bar or a panel is open.** A notification goes to the history (the bell's badge
   pulses on `Notifications.arrived`); opening the island sends the waiting ones and one on the peek to the
   history too; critical ones still peek after. Mechanism: `NotificationSource` binds `Notifications.routeToHistory`
-  to its own `routeToHistory`, which the service's `mayPeek()` reads (it also covers `peek.notifications:
-  false`); turning it on drops the waiting non-critical ones like turning Do not disturb on does. `peek.whileOpen:
+  to its own `routeToHistory`, which the service's `mayPeek()` reads (it also covers `notifications.peek:
+  false`); turning it on drops the waiting non-critical ones like turning Do not disturb on does. `notifications.whileOpen:
   "after"` keeps them waiting and peeks them once the island closes. Do not disturb still silences
   notifications only.
 - **Fullscreen.** A fullscreen window (a video) on the island's output hides the rest notch
   (`island.fullscreen.hide`, on by default): not drawn, no input, the top edge opens nothing. Peeks follow
   `peek.fullscreen` on their own (`IslandState.fullscreenWindow`, also with the notch not hidden): `"quiet"`
   lets keys and critical notifications through; the others wait, and on leaving fullscreen those that came
-  more than `peek.fullscreenWait` (300 s) ago leave the queue (history only). `"all"` lets every
+  more than `notifications.fullscreenWait` (300 s) ago leave the queue (history only). `"all"` lets every
   notification through but low ones, and status changes, `"none"` nothing. A pairing request peeks under
   `"quiet"` and `"all"` (the class `"critical"`) and waits under `"none"`. States opened on purpose (keybind, a pairing request to type) open
   as usual and end hidden again. A side monitor's notch is unmapped while its output shows a fullscreen window.
@@ -545,10 +549,10 @@ decided.
    also a UPS, or none; before the tray the keyboard layout's short name, `EN`, with more than one layout,
    `bar.layout`: niri's layout names through xkeyboard-config's indicators (a JSON the package builds,
    `services/Xkb.qml`, which the lock screen will reuse), Hyprland's layout codes). The tray
-   draws its icons in the accent colour (`bar.tray.tint` accent, owner 2026-12-13; or mono: dim; a MultiEffect beside a hidden icon; not with the software
+   draws its icons in the accent colour (`tray.tint` accent, owner 2026-12-13; or mono: dim; a MultiEffect beside a hidden icon; not with the software
    renderer, which draws no shaders) and in colour under the pointer or while one asks for attention (an
    accent dot under it). It folds into a `+n` chip before the bar passes 60 % of the output, or past
-   `bar.tray.max` icons; `+n` opens the tray list (`TrayView`, the tray module's panel `tray`), a row per folded
+   `tray.max` icons; `+n` opens the tray list (`TrayView`, the tray module's panel `tray`), a row per folded
    item (click activates, middle secondary-activates, right or its button opens the item's menu). The synth in the free space (on by default, `bar.synth`; it takes no
    clicks): columns of up to four dots rising from the bar's bottom edge, following the output's
    spectrum from cava (stereo: the left channel left of the centre, the right one right of it, the low
@@ -612,7 +616,7 @@ decided.
    position is polled only while the view is open and playing. The current player is the one last used
    or last started (a pick, an action from the view or IPC stamps it as used; a start of playback as
    started); before either, the one playing, else the first. A chip or a list row picks it
-   (`Media.select`). `media.ignore` hides players by identity, desktop entry or bus name. IPC `media
+   (`Media.select`). `media.hide` hides players by identity, desktop entry or bus name. IPC `media
    toggle|next|previous` acts on the current one, for media keys that should follow the view
 10. VPN (optional module): status, server switcher
 11. Server (optional module): status from a Prometheus URL, read-only
@@ -853,14 +857,14 @@ height, tab position and rise); the lip is clamped to the header, so the outline
   stop at the ends (Field's `moved` says which key it was); Ctrl+K moving replaces TextInput's
   delete-to-end in every list field. Ctrl+Tab goes on to the island.
 - Esc (owner 2026-12-12, the design's): empties the field, closes on an empty one; in an app's actions
-  it goes back first, with the key help showing it closes the help first. `launcher.escape: "close"`
+  it goes back first, with the key help showing it closes the help first. `island.escape: "close"`
   is the earlier close-at-once. The island's own rule (a click pressed before a close is dropped)
   is untouched: the launcher's Esc closes through `IslandState.close()` like any other.
 - Key help: F1 anywhere, `?` only on the empty app search (elsewhere it is text), shows KeyHelp in
   place of the rows; any key closes it (one that types goes on into the field). KeyHelp holds the
   rule (`open`, `keys(event, questionOpens)`); the view says where `?` opens it. The rows come from
   the view's one `keyList` (a line per key with what it does in each mode, following
-  `launcher.shiftEnter`, `launcher.escape`, `launcher.tab` and the modes turned on).
+  `launcher.shiftEnter`, `island.escape`, `launcher.tab` and the modes turned on).
 - Shift+Enter (owner 2026-12-12, the design's): on an app or an action it opens it on a new empty
   workspace. The order is close() (its restoreFocus sends the focus back to the monitor the island
   was opened from) -> `Compositor.focusEmptyWorkspace()` -> launch: niri fixes a new window's output
@@ -988,10 +992,11 @@ height, tab position and rise); the lip is clamped to the header, so the outline
   Enter and Shift+Enter follow `clipboard.onPick`; the view skips a `large` entry (nothing closes, and
   the service copies nothing for it anyway). Alt+P pins or unpins. Delete with the cursor at the end of
   the text and nothing selected in it is Field's `deleteItem`: the entry goes; elsewhere Delete edits
-  the text. Esc follows `launcher.escape` (one setting for both search panels; the rule and its key
-  help text are ListPanel's `clearOrClose` and `escText`): empties the field, on an empty one closes.
+  the text. Esc follows `island.escape` (one setting for every search field, read by ListPanel; the
+  rule and its key help text are ListPanel's `clearOrClose` and `escText`): empties the field, on an
+  empty one closes.
   F1, or `?` on the empty field, shows KeyHelp from the view's one `keyList` (following
-  `clipboard.onPick` and `launcher.escape`); any key closes it, and only a printable character
+  `clipboard.onPick` and `island.escape`); any key closes it, and only a printable character
   without Ctrl or Alt goes on into the field (Delete, Alt+P and the arrows never reach the hidden
   rows).
 - Selection: the first row on open; after a refresh the selected entry by its key; when it is gone (a

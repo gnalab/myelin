@@ -7,11 +7,11 @@ import qs.registry
 import qs.theme
 
 // Icons in the lip of the island under the bar, one per state, in the
-// sections of dock.sections (Settings.dockSections) with a divider between
+// sections of dock.sections (Views.dockSections) with a divider between
 // two sections. A panel opens below it, so the icons stay put whatever state
 // is open. A state that is off (a module's <module>.enable)
 // has no icon, nor one whose view says it isn't docked (PanelView.docked:
-// media without a player under dock.media "auto");
+// media without a player under media.dock "auto");
 // a section left without icons drops with its divider. Each icon is its
 // view's registry icon (shell/registry/Views.qml) unless the view's dockLive
 // shows its state. With a panel open, scrolling over the dock steps to the
@@ -112,7 +112,7 @@ Item {
                             count: shows.count ?? 0
                             pulses: shows.pulses ?? 0
                             // The sections changing (a state turned on or
-                            // off, a player coming or going under dock.media
+                            // off, a player coming or going under media.dock
                             // "auto") tear the delegates down, and this binding
                             // runs once more with its section already gone
                             centreInDock: section && icons ? row.x + section.x + icons.x + x + glyphCentre : 0

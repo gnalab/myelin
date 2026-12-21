@@ -8,11 +8,11 @@ import Quickshell
 Singleton {
     id: root
 
-    readonly property bool seconds: showsSeconds(Settings.clock.time) || showsSeconds(Settings.clock.date)
+    readonly property bool seconds: showsSeconds(Settings.values.clock.time) || showsSeconds(Settings.values.clock.date)
     readonly property date now: Fixture.now
-    readonly property string time: Qt.formatDateTime(now, Settings.clock.time)
-    readonly property string date: Qt.formatDateTime(now, Settings.clock.date)
-    readonly property string bar: Settings.clock.bar.split("{time}").join(time).split("{date}").join(date)
+    readonly property string time: Qt.formatDateTime(now, Settings.values.clock.time)
+    readonly property string date: Qt.formatDateTime(now, Settings.values.clock.date)
+    readonly property string bar: Settings.values.clock.bar.split("{time}").join(time).split("{date}").join(date)
     readonly property string longDate: Qt.formatDateTime(now, "dddd d MMMM")
     readonly property int week: isoWeek(now)
 

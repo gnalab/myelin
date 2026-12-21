@@ -26,7 +26,7 @@ PanelWindow {
     // qmllint enable uncreatable-type
     id: root
 
-    readonly property var config: Settings.wallpaper
+    readonly property var config: Settings.values.wallpaper
     // qmllint disable missing-property
     readonly property string output: screen ? screen.name : ""
     // qmllint enable missing-property

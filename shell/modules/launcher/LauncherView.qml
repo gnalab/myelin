@@ -32,13 +32,13 @@ import qs.widgets
 // of the apps. The command mode shows the command, Enter runs it,
 // Shift+Enter runs it in launcher.terminal; on an empty field it lists the
 // commands run before (Recent), Enter runs the selected one. Esc empties
-// the field, on an empty one closes (launcher.escape "close": closes at
+// the field, on an empty one closes (island.escape "close": closes at
 // once); in an app's actions it goes back first. F1, or "?" on the empty
 // app search, shows the keys (KeyHelp, from `keyList`); any key closes it.
 ListPanel {
     id: root
 
-    readonly property var config: Settings.launcher
+    readonly property var config: Settings.values.launcher
     readonly property string query: search.text
 
     // The field's mode: "apps", "calc" or "run"
@@ -373,7 +373,6 @@ ListPanel {
     // The top row comes before the list's rows
     topCount: topKind !== "" ? 1 : 0
     above: [topRow, listLabel]
-    escRule: config.escape
     // Esc in an app's actions goes back to the results first
     beforeCancel: () => {
         if (!root.actionsOf)

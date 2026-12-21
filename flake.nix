@@ -553,13 +553,12 @@
             hover.open = false;
             separator = "groove";
             scale = 1;
+            escape = "close";
           };
           peek = {
             hold.level = 1500;
             hold.status = 2000;
             status = false;
-            whileOpen = "after";
-            click = "panel";
           };
           theme = {
             source = "palette";
@@ -574,13 +573,13 @@
             ];
             battery = "always";
             layout = "off";
-            tray = {
-              tint = "color";
-              max = 0;
-            };
           };
           workspaces.empty = false;
-          tray.hide = [ ];
+          tray = {
+            hide = [ ];
+            tint = "color";
+            max = 0;
+          };
           fonts = {
             size = 13;
             ui = "JetBrains Mono";
@@ -604,15 +603,19 @@
             rows = 6;
             history = 0;
             shiftEnter = "run";
-            escape = "close";
             terminal = ''"my term" -e'';
           };
-          notifications.clickOpens = [
-            {
-              app = "niri";
-              open = "clipboard";
-            }
-          ];
+          notifications = {
+            whileOpen = "after";
+            peekClick = "panel";
+            clickOpens = [
+              {
+                app = "niri";
+                open = "clipboard";
+              }
+            ];
+            history.max = 50;
+          };
           clipboard = {
             max = 50;
             pasteKeys = "shift-insert";
@@ -626,7 +629,6 @@
           };
           battery.low = 20;
           wallpaper.folder = "~/Walls";
-          notifications.history.max = 50;
         };
         # A file naming views and bar parts this myelin doesn't have (a module
         # removed since) passes: the names are only printed, the shell leaves
@@ -724,9 +726,9 @@
             bar = {
               left = "clock";
               battery = "sometimes";
-              tray.tint = "grey";
-              tray.max = 2.5;
             };
+            tray.tint = "grey";
+            tray.max = 2.5;
             colours.accent = "#ff8800";
             island.hover.delay = -1;
             island.opacity = 0.5;
@@ -740,7 +742,7 @@
             launcher.rows = 0.5;
             launcher.history = 2.5;
             launcher.shiftEnter = "tab";
-            launcher.escape = "back";
+            island.escape = "back";
             clipboard.max = 0;
             clipboard.pasteKeys = "insert";
             display.step = 0;
@@ -752,8 +754,8 @@
             "unknown key colours"
             "bar.left should be array, not string"
             ''bar.battery should be one of "auto", "always", "off", not "sometimes"''
-            ''bar.tray.tint should be one of "accent", "mono", "color", not "grey"''
-            "bar.tray.max should be a whole number, not 2.5"
+            ''tray.tint should be one of "accent", "mono", "color", not "grey"''
+            "tray.max should be a whole number, not 2.5"
             "island.hover.delay should be at least 0, not -1"
             "island.opacity should be at least 0.8, not 0.5"
             "island.scale should be at most 1.5, not 2"
@@ -766,7 +768,7 @@
             "launcher.rows should be at least 1, not 0.5"
             "launcher.history should be a whole number, not 2.5"
             ''launcher.shiftEnter should be one of "workspace", "run", not "tab"''
-            ''launcher.escape should be one of "clear", "close", not "back"''
+            ''island.escape should be one of "clear", "close", not "back"''
             "clipboard.max should be at least 1, not 0"
             ''clipboard.pasteKeys should be one of "shift-insert", "auto", "ctrl-v", "ctrl-shift-v", not "insert"''
             "display.step should be at least 1, not 0"

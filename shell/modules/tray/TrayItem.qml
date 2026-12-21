@@ -11,7 +11,7 @@ import qs.theme
 // Tray icon: left click activates, middle click secondary-activates,
 // right click opens the item's menu, the wheel goes to the item (SNI
 // Scroll). The island stays open while the menu is. Hovered, it names the
-// app and its tooltip's first line in the caption slot. With bar.tray.tint
+// app and its tooltip's first line in the caption slot. With tray.tint
 // "accent" (default) or "mono" it is drawn in `tint`, the accent or inkDim
 // (desaturated, then coloured), in its own colours under the pointer and
 // while it asks for attention; an item asking for attention also has an
@@ -28,7 +28,7 @@ Item {
     // Drawn through the effect below. Not with the software renderer (the
     // gallery's offscreen run), which draws no shaders: the effect would
     // leave the icon blank, so it shows in its own colours there.
-    readonly property bool tinted: Settings.bar.tray.tint !== "color" && !hover.hovered && !attention && GraphicsInfo.api !== GraphicsInfo.Software
+    readonly property bool tinted: Settings.values.tray.tint !== "color" && !hover.hovered && !attention && GraphicsInfo.api !== GraphicsInfo.Software
 
     implicitWidth: Theme.trayIconSize
     implicitHeight: Theme.trayIconSize

@@ -64,7 +64,7 @@ PanelView {
         }, (_, i) => String(i + 1)));
     }
     // A slider's step for the wheel and the keys
-    readonly property real step: Settings.display.step / 100
+    readonly property real step: Settings.values.display.step / 100
 
     docked: adjustable
 

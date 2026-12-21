@@ -24,10 +24,10 @@ ShellRoot {
         mainOutput: root.mainScreen ? root.mainScreen.name : ""
     }
 
-    // Settings.mainOutput by output name or model, else the largest monitor
+    // Settings.values.island.output by output name or model, else the largest monitor
     readonly property ShellScreen mainScreen: {
         const screens = Quickshell.screens;
-        const wanted = Settings.mainOutput;
+        const wanted = Settings.values.island.output;
         let best = null;
         for (const s of screens) {
             if (wanted !== "" && (s.name === wanted || s.model.includes(wanted)))

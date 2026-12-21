@@ -35,7 +35,7 @@ Singleton {
     property var owner: null
     property var pending: null
 
-    readonly property bool enabled: Settings.bar.caption
+    readonly property bool enabled: Settings.values.bar.caption
 
     onEnabledChanged: if (!enabled)
         reset()

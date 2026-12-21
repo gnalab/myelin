@@ -58,7 +58,7 @@ PanelWindow {
     // unless something there still waits for the user: a text field, a peek
     // source's request (Peeks.holdsIsland), an open tray menu, a window the
     // panel opened (body.lendsKeyboard). Never with island.closeDelay 0.
-    readonly property bool autoClose: Settings.islandCloseDelay > 0 && IslandState.pinned && !hover.hovered && !body.wantsKeyboard && !body.lendsKeyboard && !Peeks.holdsIsland && !IslandState.trayMenuOpen
+    readonly property bool autoClose: Settings.values.island.closeDelay > 0 && IslandState.pinned && !hover.hovered && !body.wantsKeyboard && !body.lendsKeyboard && !Peeks.holdsIsland && !IslandState.trayMenuOpen
 
     // The island with its panel, plus the gap above it when it floats, so the
     // pointer can come from the top edge without leaving it. While the panel
@@ -117,21 +117,21 @@ PanelWindow {
     // the bar.
     Timer {
         id: hoverOpen
-        interval: Settings.hover.delay
-        onTriggered: if (Settings.hover.open && hover.hovered && IslandState.mode === "rest" && !IslandState.hidden)
+        interval: Settings.values.island.hover.delay
+        onTriggered: if (Settings.values.island.hover.open && hover.hovered && IslandState.mode === "rest" && !IslandState.hidden)
             IslandState.open("bar", true)
     }
 
     Timer {
         id: hoverClose
-        interval: Settings.hover.leave
+        interval: Settings.values.island.hover.leave
         onTriggered: if (!hover.hovered && IslandState.hoverOpened && !IslandState.trayMenuOpen)
             IslandState.close()
     }
 
     Timer {
         id: autoCloseTimer
-        interval: Settings.islandCloseDelay
+        interval: Settings.values.island.closeDelay
         running: root.autoClose
         onTriggered: IslandState.close()
     }

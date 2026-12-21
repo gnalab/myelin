@@ -398,9 +398,9 @@
  ],
  "keys-integer-dropped": [
   [
-   "registry/CoreSettings.qml",
-   "key: \"peek.collapse\"\n            value: 3\n            min: 0\n            integer: true",
-   "key: \"peek.collapse\"\n            value: 3\n            min: 0"
+   "modules/notifications/Module.qml",
+   "key: \"notifications.collapse\"\n            value: 3\n            min: 0\n            integer: true",
+   "key: \"notifications.collapse\"\n            value: 3\n            min: 0"
   ]
  ],
  "keys-order-swapped": [
@@ -510,9 +510,9 @@
  ],
  "schema-dock-sections-groups": [
   [
-   "services/Settings.qml",
-   "dock.sections.length > 0 ? dock.sections : Views.sections",
-   "Views.sections"
+   "registry/Views.qml",
+   "return chosen.length > 0 ? chosen : sections;",
+   "return sections;"
   ]
  ],
  "recheck-gone": [

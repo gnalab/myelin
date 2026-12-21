@@ -100,9 +100,9 @@ Singleton {
     property var missingPam: ({})
     property bool started: false
 
-    readonly property bool beforeSleep: Settings.lock.beforeSleep
+    readonly property bool beforeSleep: Settings.values.lock.beforeSleep
     // Seconds PAM may stay silent before the check is given up; 0: never
-    readonly property int checkTimeout: Settings.lock.checkTimeout
+    readonly property int checkTimeout: Settings.values.lock.checkTimeout
 
     // Locks the session; nothing when it is locked already
     function lock(): void {
@@ -337,7 +337,7 @@ Singleton {
     // package's own pam/myelin. PamContext checks the file before PAM sees
     // it, so a missing service never falls through to PAM's "other".
     function pamServices(): var {
-        const c = Settings.lock.pam;
+        const c = Settings.values.lock.pam;
         const list = [];
         if (c.directory !== "")
             list.push([c.directory, c.service]);
@@ -470,7 +470,7 @@ Singleton {
 
         onLockRequested: root.lock()
         onUnlockRequested: {
-            if (Settings.lock.logindUnlock)
+            if (Settings.values.lock.logindUnlock)
                 root.unlock();
         }
         onPrepareForSleep: start => root.sleeping(start)

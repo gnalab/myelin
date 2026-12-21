@@ -54,7 +54,7 @@ import qs.widgets
 PanelView {
     id: root
 
-    readonly property var config: Settings.wallpaper
+    readonly property var config: Settings.values.wallpaper
     readonly property var items: Wallpapers.items
     property int selected: 0
     // The selected image's path, so a change in the folder keeps the selection on it

@@ -289,7 +289,7 @@ player's name and previous, play/pause and next; what the player can't do is dim
 one player the name gives way to a chip per player (`media.players` of them; the rest behind a `+n`
 chip that opens them as a list), which picks the one the view and `myelin ipc call media` control; a
 dot marks a player playing in the background. The current player is the one last used (picked, or an
-action from the view or the IPC target) or that last started playing. `media.ignore` hides players by
+action from the view or the IPC target) or that last started playing. `media.hide` hides players by
 name; playerctld, which only stands for another player, is never shown. On the open panel Space plays
 or pauses, Left and Right seek 5 s, Shift+Left and Shift+Right go to the previous and next track, and
 Tab makes the next player current. Media keys stay compositor binds: `playerctl play-pause` keeps
@@ -438,12 +438,12 @@ the lock), a notification, or a Bluetooth pairing request. One peek shows at a t
   "Bluetooth · Pixel 8 wants to pair", the code spaced in threes and its answers as buttons (see
   Bluetooth pairing below). A peek taking the place of one of the same size swaps its content in
   place (a short cross-fade); one of another size reshapes the island.
-- More notifications waiting than `peek.collapse` (3) collapse into one summary peek when the next
+- More notifications waiting than `notifications.collapse` (3) collapse into one summary peek when the next
   one would show: "4 new · Signal, Thunderbird" and the newest one's line. It counts them live
   (new ones join it). A click opens the notifications view; when it times out or is dismissed
   (scroll up, middle or right click) they stay in the history only. Pushed aside (a key, a critical
   notification) it comes back afterwards with the time it had left. Critical notifications never
-  collapse, nor with `notifications.popups: "replace"`. `peek.collapse: 0` never collapses.
+  collapse, nor with `notifications.popups: "replace"`. `notifications.collapse: 0` never collapses.
 
 - Which first: a Bluetooth pairing request, then a critical notification, then a normal one,
   then a low one; within a kind, in the order they came. A volume, brightness or keyboard light
@@ -466,18 +466,18 @@ the lock), a notification, or a Bluetooth pairing request. One peek shows at a t
   change is dropped, a pairing request switches to the network view, and a
   notification goes straight to the history (unread; the bell's badge pulses). Opening the island
   sends the notifications waiting, and one on the peek it pushed aside, to the history too.
-  Critical ones still peek once the island is back at rest. `peek.whileOpen: "after"` keeps them
+  Critical ones still peek once the island is back at rest. `notifications.whileOpen: "after"` keeps them
   waiting until then instead.
 - Do not disturb silences notifications only (critical ones still peek with
   `notifications.dnd.allowCritical`); keys, status changes and pairing requests still peek.
 - A fullscreen window on the island's monitor (with or without `island.fullscreen.hide`):
   `peek.fullscreen: "quiet"` lets only keys, critical notifications and pairing requests peek.
   The other notifications wait (status changes are dropped); once the window is gone, those that
-  came within `peek.fullscreenWait` (300 s) peek, older ones stay in the history only (the bell
+  came within `notifications.fullscreenWait` (300 s) peek, older ones stay in the history only (the bell
   counted them). `"all"` lets every notification but low ones and status changes peek too,
   `"none"` nothing (critical ones and pairing requests wait). A low notification never peeks over
   a fullscreen window.
-- A click on a notification peek runs its default action (else its first; `peek.click: "panel"`
+- A click on a notification peek runs its default action (else its first; `notifications.peekClick: "panel"`
   skips the action); without actions it opens the state its `notifications.clickOpens` rule names
   (niri's screenshot notification: the clipboard, where the image is, while the clipboard module is on), else the notifications
   view with that notification selected. A click on a volume key's peek or the output peek opens the sound view, on a brightness
@@ -489,7 +489,7 @@ the lock), a notification, or a Bluetooth pairing request. One peek shows at a t
   peek and keeps it in the history. The pointer passing over a peek takes no focus and never grows
   it.
 - `peek.level: false` turns the keys' peeks off; `peek.status: false` the status peeks;
-  `peek.notifications: false` keeps notifications in the history only (critical ones still peek).
+  `notifications.peek: false` keeps notifications in the history only (critical ones still peek).
 - The output peek: the default output switched to another device, once the new one stayed the
   default for half a second: a headset connected, or an output picked in another mixer. Not at
   start, not after a PipeWire restart, not when the output before went away (a headset turned
@@ -553,9 +553,8 @@ All of this is the notifications module (`notifications.enable`): the server, th
 peeks, the view with the dock's bell, the history and its files, the `notifications` IPC target,
 and the shell's own notifications (a launch that failed, a Wi-Fi join that failed with the network
 view closed, a low battery). `notifications.enable: false` leaves notifications to another daemon (mako, dunst):
-the shell then never takes the name, and its own notifications go nowhere. The keys
-`peek.notifications`, `peek.whileOpen`, `peek.collapse` and `peek.fullscreenWait` (and the
-notifications' classes in `peek.fullscreen`) do nothing without it. Turned off while the shell
+the shell then never takes the name, and its own notifications go nowhere. Its keys go with it,
+and the notifications' classes in `peek.fullscreen` do nothing without it. Turned off while the shell
 runs, nothing reaches the shell any more, but the name stays the shell's until it restarts
 (Quickshell holds it once taken): notifications sent meanwhile are dropped.
 
@@ -671,7 +670,7 @@ shrinks with the results. Nothing matching shows "No apps match".
   instead (the earlier behaviour).
 - Esc empties the field; on an empty field it closes the island. In an app's actions it goes back
   to the results first, and with the key help showing it closes the help first.
-  `launcher.escape: "close"` closes at once, text or not.
+  `island.escape: "close"` closes at once, text or not.
 - F1, or `?` on the empty app search, shows the launcher's keys in place of the rows, with what
   each does in the mode the field is in (keys that do nothing there are left out). Any key
   closes it again: a letter or other character typed without Ctrl or Alt closes it and goes
@@ -802,10 +801,10 @@ dock icon go, and the kept entries stay as they are.
 - Up/Down move (wrapping round from the last entry to the first and back), so do
   Tab/Shift+Tab, Ctrl+J/Ctrl+K and Ctrl+N/Ctrl+P (stopping at the ends); PageUp/PageDown move
   by a page.
-- Esc empties the search field; on an empty field it closes the island. It follows the
-  launcher's setting: `launcher.escape: "close"` closes at once, text or not.
+- Esc empties the search field; on an empty field it closes the island. It follows
+  `island.escape`: `"close"` closes at once, text or not.
 - F1, or `?` on the empty search field, shows the clipboard's keys in place of the rows (Enter
-  and Shift+Enter as `clipboard.onPick` sets them, Esc as `launcher.escape` does). Any key
+  and Shift+Enter as `clipboard.onPick` sets them, Esc as `island.escape` does). Any key
   closes it again: a letter or other character typed without Ctrl or Alt closes it and goes
   into the field; any other key (Esc, Delete, the arrows, Alt+P, …) only closes it. Elsewhere `?` is just text.
 
@@ -1251,7 +1250,7 @@ The bar has three zones, `bar.left`, `bar.center` (in the middle of the bar) and
 a list of parts in the order shown: `workspaces` (the dots), `clock`, `layout` (the keyboard
 layout's short name, `bar.layout`), `battery` (`bar.battery`) and the modules' parts: the tray
 module's `tray`. A 1 x 14 divider parts the battery from its neighbours in a zone. The bar is at
-most 60 % of the output wide: before the tray would pass that, or pass `bar.tray.max` icons, its
+most 60 % of the output wide: before the tray would pass that, or pass `tray.max` icons, its
 last icons fold into a `+n` chip (an accent dot on it when one of them asks for attention); a click on `+n` opens the tray list, a row per folded
 item (a click closes the island and activates it, a middle click closes and secondary-activates,
 a right click or the row's menu button opens its menu). Only the first `tray` part folds, and only
@@ -1279,21 +1278,18 @@ The defaults:
   "island": {
     "output": "", "hover": { "open": true, "delay": 120, "leave": 350 }, "closeDelay": 3000,
     "separator": "hairline", "shadow": true, "opacity": 0.97, "radius": 1, "scale": 1.15,
-    "motion": "full", "speed": 1, "fullscreen": { "hide": true }
+    "motion": "full", "speed": 1, "fullscreen": { "hide": true }, "escape": "clear"
   },
   "peek": {
-    "hold": { "level": 1200, "status": 1500 }, "level": true, "status": true, "notifications": true,
-    "fullscreen": "quiet", "fullscreenWait": 300, "whileOpen": "history", "collapse": 3,
-    "click": "action"
+    "hold": { "level": 1200, "status": 1500 }, "level": true, "status": true, "fullscreen": "quiet"
   },
   "bar": {
     "left": ["workspaces"], "center": ["clock"], "right": ["layout", "tray", "battery"],
-    "synth": true, "caption": true, "battery": "auto", "layout": "auto",
-    "tray": { "tint": "accent", "max": 6 }
+    "synth": true, "caption": true, "battery": "auto", "layout": "auto"
   },
   "workspaces": { "empty": true },
   "clock": { "time": "HH:mm", "date": "ddd d MMM", "bar": "{time} · {date}" },
-  "dock": { "sections": [], "badges": true, "media": "always" }, "battery": { "low": 15 },
+  "dock": { "sections": [], "badges": true }, "battery": { "low": 15 },
   "lock": {
     "background": "color", "input": "field", "clock": true, "beforeSleep": true,
     "logindUnlock": true, "checkTimeout": 15, "pam": { "directory": "", "service": "myelin" }
@@ -1316,16 +1312,15 @@ The defaults:
   "display": { "enable": true, "step": 5, "min": 1, "ddc": true, "keys": "focused", "exponent": 4 },
   "launcher": {
     "enable": true, "terminal": "xdg-terminal-exec", "calculator": "prefix", "qalc": true,
-    "run": true, "tab": "mode", "rows": 8, "frecency": 14, "history": 20, "shiftEnter": "workspace",
-    "escape": "clear"
+    "run": true, "tab": "mode", "rows": 8, "frecency": 14, "history": 20, "shiftEnter": "workspace"
   },
-  "media": { "enable": true, "players": 3, "ignore": [] },
+  "media": { "enable": true, "players": 3, "hide": [], "dock": "always" },
   "network": { "enable": true, "rows": 3.5, "rowsFixed": true },
   "bluetooth": { "enable": true, "agent": true },
   "notifications": {
-    "enable": true, "popups": "queue", "respectAppTimeout": true,
-    "timeout": { "low": 2500, "normal": 5000 }, "stickyNormal": "cap", "repeekOnUpdate": "summary",
-    "dedupeWindow": 3000,
+    "enable": true, "popups": "queue", "peek": true, "collapse": 3, "peekClick": "action",
+    "whileOpen": "history", "respectAppTimeout": true, "timeout": { "low": 2500, "normal": 5000 },
+    "stickyNormal": "cap", "repeekOnUpdate": "summary", "fullscreenWait": 300, "dedupeWindow": 3000,
     "clickOpens": [{ "app": "niri", "summary": "Screenshot captured", "open": "clipboard" }],
     "dnd": { "allowCritical": true, "duration": 0, "steps": [60, 180], "morning": "" },
     "history": {
@@ -1342,7 +1337,7 @@ The defaults:
     "background": 60
   },
   "sound": { "enable": true, "step": 5, "max": 100, "mic": true },
-  "tray": { "enable": true, "hide": [] },
+  "tray": { "enable": true, "hide": [], "tint": "accent", "max": 6 },
   "vpn": {
     "enable": false, "sources": [], "rows": 6, "exitNodes": "city",
     "command": {
@@ -1515,6 +1510,9 @@ own `FONTCONFIG_FILE` loses it inside the shell; apps the launcher starts get it
   backwards).
 - `island.fullscreen.hide`: a fullscreen window hides the rest notch on its monitor (and a side
   monitor's notch).
+- `island.escape`: Esc in a search field (the launcher's, the clipboard's, the settings page's):
+  `"clear"` empties the field, closes on an empty one; `"close"` closes at once (in a settings
+  group, Esc on the empty field goes back to the groups first).
 <!-- keys: end -->
 
 #### peek
@@ -1527,24 +1525,11 @@ own `FONTCONFIG_FILE` loses it inside the shell; apps the launcher starts get it
 - `peek.level`: volume, brightness and keyboard light keys peek.
 - `peek.status`: the default output switching to another device and the keyboard layout switching
   peek, and the idle dim counts down to the lock in a peek (see Peeks).
-- `peek.notifications`: notifications peek; `false`: they only go to the history (critical ones
-  still peek).
 - `peek.fullscreen`: what peeks while a fullscreen window covers the island's monitor: `"quiet"`
   (keys, critical notifications and pairing requests), `"all"` (also the other notifications but low
   ones, and status changes) or `"none"`. The notifications held back wait (see
-  `peek.fullscreenWait`), a pairing request until the window is gone; keys and status changes held
-  back are dropped.
-- `peek.fullscreenWait`: s; a notification held back by a fullscreen window peeks once the window is
-  gone only if it came within this long, else it stays in the history only. `0`: none peeks
-  afterwards.
-- `peek.whileOpen`: a notification that comes while the bar or a panel is open: `"history"` (it goes
-  to the history; critical ones still peek after) or `"after"` (it peeks once the island is back at
-  rest).
-- `peek.collapse`: more non-critical notifications waiting than this collapse into one summary peek
-  ("4 new · Signal, Thunderbird"); `0`: never.
-- `peek.click`: a click on a notification peek: `"action"` runs its default action (else its first;
-  without actions it opens what `notifications.clickOpens` names), `"panel"` opens that state (the
-  notifications view unless a rule names another).
+  `notifications.fullscreenWait`), a pairing request until the window is gone; keys and status
+  changes held back are dropped.
 <!-- keys: end -->
 
 #### bar
@@ -1617,8 +1602,6 @@ own `FONTCONFIG_FILE` loses it inside the shell; apps the launcher starts get it
   ```
 - `dock.badges`: the count of unseen notifications on the dock's bell (99+ at most); `false` hides
   it.
-- `dock.media`: the media icon: `"always"`, or `"auto"`: only while a player exists. The media state
-  still opens by keybind or IPC without one, and the open panel keeps its icon.
 <!-- keys: end -->
 
 #### battery
@@ -1745,9 +1728,6 @@ The modules' keys, by module:
   0 keeps none and empties the file, a lower number shortens it at once.
 - `launcher.shiftEnter`: Shift+Enter in the app search: `"workspace"` (the selected app on a new
   empty workspace) or `"run"` (the typed text as a command).
-- `launcher.escape`: `"clear"` (Esc empties the field, closes on an empty one) or `"close"` (Esc
-  closes at once). The clipboard's and the settings page's search fields follow it too (in a
-  settings group, Esc on the empty field goes back to the groups first).
 
 #### media
 
@@ -1755,10 +1735,12 @@ The modules' keys, by module:
   player holding the idle stages off (`idle.inhibitWhenPlaying`). `false` turns them off.
 - `media.players`: how many players the media panel shows as chips (1 to 20); with more, a `+n` chip
   opens the rest as a list.
-- `media.ignore`: players never shown, by name in any case: an MPRIS player's identity (`Firefox`),
-  desktop entry or bus name (`kdeconnect` for org.mpris.MediaPlayer2.kdeconnect.*). An ignored
-  player is no current player for the `media` IPC target, keeps no media dock icon under
-  `dock.media` `"auto"` and doesn't hold the idle stages off.
+- `media.hide`: players never shown, by name in any case: an MPRIS player's identity (`Firefox`),
+  desktop entry or bus name (`kdeconnect` for org.mpris.MediaPlayer2.kdeconnect.*). A hidden player
+  is no current player for the `media` IPC target, keeps no media dock icon under `media.dock`
+  `"auto"` and doesn't hold the idle stages off.
+- `media.dock`: the media icon: `"always"`, or `"auto"`: only while a player exists. The media state
+  still opens by keybind or IPC without one, and the open panel keeps its icon.
 
 #### network
 
@@ -1786,6 +1768,16 @@ The modules' keys, by module:
   module then installs no D-Bus activation for the name. See Notifications.
 - `notifications.popups`: `"queue"` (one peek at a time, the others wait) or `"replace"` (a new one
   replaces the one showing; a non-critical one never replaces a critical one).
+- `notifications.peek`: notifications peek; `false`: they only go to the history (critical ones
+  still peek).
+- `notifications.collapse`: more non-critical notifications waiting than this collapse into one
+  summary peek ("4 new · Signal, Thunderbird"); `0`: never.
+- `notifications.peekClick`: a click on a notification peek: `"action"` runs its default action
+  (else its first; without actions it opens what `notifications.clickOpens` names), `"panel"` opens
+  that state (the notifications view unless a rule names another).
+- `notifications.whileOpen`: a notification that comes while the bar or a panel is open: `"history"`
+  (it goes to the history; critical ones still peek after) or `"after"` (it peeks once the island is
+  back at rest).
 - `notifications.respectAppTimeout`: an app's own timeout wins over `timeout` (not for critical
   ones).
 - `notifications.timeout.low`: ms the peek of a low-urgency notification shows (2.5 s); 0: until
@@ -1798,6 +1790,9 @@ The modules' keys, by module:
 - `notifications.repeekOnUpdate`: an app updates a notification that already peeked: peek it again
   when its summary changed (`"summary"`), on any change (`"always"`) or `"never"`. A change of the
   progress alone never peeks again.
+- `notifications.fullscreenWait`: s; a notification held back by a fullscreen window peeks once the
+  window is gone only if it came within this long, else it stays in the history only. `0`: none
+  peeks afterwards.
 - `notifications.dedupeWindow`: ms in which the same app, text and urgency again is dropped (the
   peek showing it gets its time again); 0: off.
 - `notifications.clickOpens`: what a click on the peek of a notification without actions opens, as
@@ -1903,13 +1898,12 @@ The modules' keys, by module:
   until the shell restarts. The mic glyph (`sound.mic`) is drawn in the tray part, so it goes too.
 - `tray.hide`: tray items not shown, by id or title (any case; `myelin ipc call tray list` shows
   both).
-- `bar.tray.tint`: `"accent"` draws the tray icons and the mic glyph (`sound.mic`) in the accent
-  colour, `"mono"` in the dim text colour (the icons: their own colours under the pointer and while
-  an item asks for attention; drawn by a shader, so the software renderer shows them in colour);
-  `"color"` the icons always in their own colours, the glyph in the text colour.
-- `bar.tray.max`: most tray icons on the bar (a whole number; the mic glyph doesn't count); the
-  others fold into `+n`. `0`: no count limit, they fold only when the bar would pass 60 % of the
-  output.
+- `tray.tint`: `"accent"` draws the tray icons and the mic glyph (`sound.mic`) in the accent colour,
+  `"mono"` in the dim text colour (the icons: their own colours under the pointer and while an item
+  asks for attention; drawn by a shader, so the software renderer shows them in colour); `"color"`
+  the icons always in their own colours, the glyph in the text colour.
+- `tray.max`: most tray icons on the bar (a whole number; the mic glyph doesn't count); the others
+  fold into `+n`. `0`: no count limit, they fold only when the bar would pass 60 % of the output.
 
 #### vpn
 

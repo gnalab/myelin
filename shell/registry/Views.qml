@@ -119,6 +119,12 @@ Singleton {
                 items: all.filter(v => v.group === g).map(v => v.id)
             }))
 
+    // The dock's sections as the dock shows them: `chosen` (dock.sections)
+    // when it names any, else the default ones
+    function dockSections(chosen: var): var {
+        return chosen.length > 0 ? chosen : sections;
+    }
+
     // Modes that are always on and are no panel: the rest notch, a peek, the bar
     readonly property var fixed: ["rest", "peek", "bar"]
     // The panels' ids, in order

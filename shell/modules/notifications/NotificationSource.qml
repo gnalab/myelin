@@ -12,7 +12,7 @@ import qs.services
 // order; a higher one pushes the one showing aside, which goes back to the
 // queue with the time it had left (Notifications.peekDone).
 //
-// More non-critical notifications waiting than peek.collapse collapse into
+// More non-critical notifications waiting than notifications.collapse collapse into
 // one summary peek (decided when the next peek is picked: until then the one
 // showing counts them as +n). It leaves them in the queue and counts them
 // live (NotificationPeeks.collapsible); when it times out, is dismissed or
@@ -26,9 +26,9 @@ PeekSource {
     // too few are left to collapse: the next summary is a new one.
     property int summaryLeft: -1
     // Non-critical notifications go to the history without a peek:
-    // peek.notifications is off, or something is open under peek.whileOpen
+    // notifications.peek is off, or something is open under notifications.whileOpen
     // "history"
-    readonly property bool routeToHistory: !Settings.peek.notifications || Settings.peek.whileOpen === "history" && Peeks.open
+    readonly property bool routeToHistory: !Settings.values.notifications.peek || Settings.values.notifications.whileOpen === "history" && Peeks.open
 
     kinds: ["notification", "summary"]
     bestRank: {
@@ -103,9 +103,9 @@ PeekSource {
     }
 
     // The best waiting one, `e`, would show: the queue collapses into the
-    // summary instead (peek.collapse 0: never)
+    // summary instead (notifications.collapse 0: never)
     function collapses(e: NotificationEntry): bool {
-        const max = Settings.peek.collapse;
+        const max = Settings.values.notifications.collapse;
         return !e.critical && max > 0 && NotificationPeeks.collapsible.length > max && Notifications.config.popups !== "replace";
     }
 
@@ -117,12 +117,12 @@ PeekSource {
     }
 
     // How the summary peek ended: pushed aside (or under an opened state
-    // with peek.whileOpen "after") it keeps its notifications waiting and
+    // with notifications.whileOpen "after") it keeps its notifications waiting and
     // the time it had left; else (timeout, dismissed, clicked) they leave
     // the queue and stay in the history. Opened under "history", the queue
     // goes to the history anyway.
     function summaryDone(reason: string, remaining: int): void {
-        if (reason === "replaced" || reason === "opened" && Settings.peek.whileOpen === "after") {
+        if (reason === "replaced" || reason === "opened" && Settings.values.notifications.whileOpen === "after") {
             summaryLeft = remaining > 0 ? remaining : -1;
             return;
         }
@@ -142,9 +142,9 @@ PeekSource {
     }
 
     // The fullscreen window is gone: a non-critical notification that waited
-    // longer than peek.fullscreenWait stays in the history only
+    // longer than notifications.fullscreenWait stays in the history only
     function leftFullscreen(): void {
-        const wait = Settings.peek.fullscreenWait * 1000;
+        const wait = Settings.values.notifications.fullscreenWait * 1000;
         const now = Date.now();
         Notifications.unqueue(Notifications.queue.filter(e => !e.critical && (wait === 0 || now - e.time > wait)));
     }
@@ -160,8 +160,8 @@ PeekSource {
             summaryDone(reason, remaining);
     }
 
-    // While the bar or a panel is open (peek.whileOpen "history") or
-    // peek.notifications is off, non-critical ones go to the history
+    // While the bar or a panel is open (notifications.whileOpen "history") or
+    // notifications.peek is off, non-critical ones go to the history
     Binding {
         target: Notifications
         property: "routeToHistory"
@@ -191,7 +191,7 @@ PeekSource {
         target: NotificationPeeks
 
         function onCollapsibleChanged(): void {
-            if (NotificationPeeks.collapsible.length <= Settings.peek.collapse)
+            if (NotificationPeeks.collapsible.length <= Settings.values.notifications.collapse)
                 root.summaryLeft = -1;
         }
     }

@@ -20,7 +20,7 @@ Singleton {
 
     readonly property var data: Fixture.world.calculator ?? {}
     readonly property var builtin: Calc.evaluate(expression)
-    readonly property bool qalcUsable: Settings.launcher.qalc && (data.qalc ?? true)
+    readonly property bool qalcUsable: Settings.values.launcher.qalc && (data.qalc ?? true)
     readonly property bool forQalc: !builtin.parsed && qalcUsable && safeForQalc(expression)
 
     readonly property string result: builtin.ok ? builtin.text : forQalc && !pending ? (data.answers ?? {})[expression] ?? "" : ""

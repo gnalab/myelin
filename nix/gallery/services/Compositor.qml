@@ -25,7 +25,7 @@ Singleton {
 
     // workspaces.empty as in the real one
     function workspacesOn(output: string): var {
-        const all = Settings.workspaces.empty;
+        const all = Settings.values.workspaces.empty;
         return workspaces.filter(ws => all || (ws.active ?? false) || (ws.windows ?? 0) > 0).map(ws => ({
                     id: ws.id,
                     name: ws.name ?? "",

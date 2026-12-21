@@ -53,14 +53,14 @@ Scope {
     // Run before the history file was read, newest first
     property var pendingCommands: []
     readonly property string historyPath: Paths.state + "/launcher-history.json"
-    readonly property int historyMax: Settings.launcher.history
+    readonly property int historyMax: Settings.values.launcher.history
 
     // An app's frecency at `now`: its score halved every launcher.frecency
     // days since `at`; 0 for an app never launched
     function value(app: var, now: real): real {
         if (!app)
             return 0;
-        const halfLife = Settings.launcher.frecency * 24 * 3600 * 1000;
+        const halfLife = Settings.values.launcher.frecency * 24 * 3600 * 1000;
         return app.score * Math.pow(2, -Math.max(0, now - app.at) / halfLife);
     }
 

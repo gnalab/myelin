@@ -25,7 +25,7 @@ Singleton {
     readonly property var pinned: parse(data.pinned ?? [], "pinned", 1)
     readonly property bool loaded: true
     readonly property bool ready: true
-    readonly property bool watching: Settings.moduleOn("clipboard") && Settings.clipboard.watch
+    readonly property bool watching: Settings.moduleOn("clipboard") && Settings.values.clipboard.watch
     readonly property var thumbnails: {
         const out = {};
         const thumbs = data.thumbnails ?? {};

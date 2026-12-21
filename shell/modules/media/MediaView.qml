@@ -33,9 +33,9 @@ import "Players.js" as Players
 PanelView {
     id: root
 
-    // A dock icon under dock.media "always", else only while a player exists
+    // A dock icon under media.dock "always", else only while a player exists
     // or this panel is open (it keeps its icon)
-    docked: Settings.dock.media === "always" || Media.available || IslandState.mode === "media"
+    docked: Settings.values.media.dock === "always" || Media.available || IslandState.mode === "media"
 
     readonly property var player: Media.player
     // The player reports a length now

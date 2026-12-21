@@ -27,7 +27,7 @@ import "History.js" as History
 Singleton {
     id: root
 
-    readonly property var config: Settings.notifications
+    readonly property var config: Settings.values.notifications
 
     // Every entry, newest first (an update keeps a progress notification in
     // its place): the history and the transient ones that only peek

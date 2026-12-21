@@ -13,7 +13,7 @@ import qs.widgets
 // Where it folds (its zone sets `room`; BarView.foldZone: the first tray
 // part of the left, centre and right zones), it draws the mic glyph while
 // an app records (Bus.micShown), then as many icons as fit in that room
-// after the glyph (and at most bar.tray.max), and a +n chip for the others
+// after the glyph (and at most tray.max), and a +n chip for the others
 // that opens the tray list (TrayView, which shows those:
 // IslandState.barFoldCount). Any other tray part draws the icons only, all
 // of them. The icons stay in one Repeater over Tray.shown (only hidden past
@@ -30,10 +30,10 @@ BarPart {
     // The room the mic glyph takes from the icons while it shows: one icon
     // step
     readonly property real micStep: Bus.micShown ? step : 0
-    // The tray's colour (bar.tray.tint): the accent ink for "accent", inkDim
+    // The tray's colour (tray.tint): the accent ink for "accent", inkDim
     // for "mono", ink for "color" (the mic glyph; tray icons keep their own
     // colours then)
-    readonly property color tint: Settings.bar.tray.tint === "accent" ? Theme.accentInk : Settings.bar.tray.tint === "mono" ? Theme.inkDim : Theme.ink
+    readonly property color tint: Settings.values.tray.tint === "accent" ? Theme.accentInk : Settings.values.tray.tint === "mono" ? Theme.inkDim : Theme.ink
 
     // How many of `total` tray icons fit in `room` px (Theme.trayIconSize,
     // Theme.traySpacing apart), at most `max` (0: no limit). When not all
@@ -45,7 +45,7 @@ BarPart {
         return Math.min(total, fit, max > 0 ? max : total);
     }
 
-    count: room < 0 ? icons.count : Math.min(fitCount(Tray.shown.length, room - micStep, Settings.bar.tray.max), icons.count)
+    count: room < 0 ? icons.count : Math.min(fitCount(Tray.shown.length, room - micStep, Settings.values.tray.max), icons.count)
     shown: icons.count > 0 || tray.mic
     implicitWidth: tray.implicitWidth
     implicitHeight: tray.implicitHeight
@@ -67,7 +67,7 @@ BarPart {
 
         spacing: Theme.traySpacing
 
-        // The microphone in use, in the tray's colour (bar.tray.tint); a
+        // The microphone in use, in the tray's colour (tray.tint); a
         // click opens Sound (while the sound module is on)
         Icon {
             anchors.verticalCenter: parent.verticalCenter

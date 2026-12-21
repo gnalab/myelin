@@ -9,15 +9,15 @@ Singleton {
     id: root
 
     // A format shows seconds: the clock then ticks every second
-    readonly property bool seconds: showsSeconds(Settings.clock.time) || showsSeconds(Settings.clock.date)
+    readonly property bool seconds: showsSeconds(Settings.values.clock.time) || showsSeconds(Settings.values.clock.date)
 
     // For "x min ago" texts (notifications): changes once a minute, also
     // while the clock ticks seconds, so those texts aren't redone every second
     readonly property date now: seconds ? minutes.date : clock.date
-    readonly property string time: Qt.formatDateTime(clock.date, Settings.clock.time)
-    readonly property string date: Qt.formatDateTime(clock.date, Settings.clock.date)
+    readonly property string time: Qt.formatDateTime(clock.date, Settings.values.clock.time)
+    readonly property string date: Qt.formatDateTime(clock.date, Settings.values.clock.date)
     // clock.bar with {time} and {date} filled in
-    readonly property string bar: Settings.clock.bar.split("{time}").join(time).split("{date}").join(date)
+    readonly property string bar: Settings.values.clock.bar.split("{time}").join(time).split("{date}").join(date)
     // The clock's caption (Caption): the full date and the ISO week
     readonly property string longDate: Qt.formatDateTime(clock.date, "dddd d MMMM")
     readonly property int week: isoWeek(clock.date)

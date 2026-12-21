@@ -31,6 +31,39 @@ ModuleSpec {
                 + "the one showing; a non-critical one never replaces a critical one)."
         },
         Key {
+            key: "notifications.peek"
+            value: true
+            label: "Notification peeks"
+            doc: "notifications peek; `false`: they only go to the history (critical ones still peek)."
+        },
+        Key {
+            key: "notifications.collapse"
+            value: 3
+            min: 0
+            integer: true
+            label: "Collapse after"
+            doc: "more non-critical notifications waiting than this collapse into one summary peek (\"4 "
+                + "new · Signal, Thunderbird\"); `0`: never."
+        },
+        Key {
+            key: "notifications.peekClick"
+            value: "action"
+            oneOf: ["action", "panel"]
+            label: "Click"
+            doc: "a click on a notification peek: `\"action\"` runs its default action (else its first; "
+                + "without actions it opens what `notifications.clickOpens` names), `\"panel\"` opens that "
+                + "state (the notifications view unless a rule names another)."
+        },
+        Key {
+            key: "notifications.whileOpen"
+            value: "history"
+            oneOf: ["history", "after"]
+            label: "While open"
+            doc: "a notification that comes while the bar or a panel is open: `\"history\"` (it goes to "
+                + "the history; critical ones still peek after) or `\"after\"` (it peeks once the island is "
+                + "back at rest)."
+        },
+        Key {
             key: "notifications.respectAppTimeout"
             value: true
             label: "App's own timeout"
@@ -73,6 +106,17 @@ ModuleSpec {
             doc: "an app updates a notification that already peeked: peek it again when its summary "
                 + "changed (`\"summary\"`), on any change (`\"always\"`) or `\"never\"`. A change of the "
                 + "progress alone never peeks again."
+        },
+        Key {
+            key: "notifications.fullscreenWait"
+            value: 300
+            min: 0
+            integer: true
+            unit: "s"
+            step: 30
+            label: "Wait after fullscreen"
+            doc: "s; a notification held back by a fullscreen window peeks once the window is gone only if "
+                + "it came within this long, else it stays in the history only. `0`: none peeks afterwards."
         },
         Key {
             key: "notifications.dedupeWindow"

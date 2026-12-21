@@ -54,8 +54,8 @@ IslandView {
 
     // The zone holding the part that folds: the first of the left, centre
     // and right zones that names it ("" and -1 without one)
-    readonly property string foldZone: BarParts.folding === "" ? "" : Settings.bar.left.includes(BarParts.folding) ? "left" : Settings.bar.center.includes(BarParts.folding) ? "center" : Settings.bar.right.includes(BarParts.folding) ? "right" : ""
-    readonly property int foldIndex: foldZone === "" ? -1 : Settings.bar[foldZone].indexOf(BarParts.folding)
+    readonly property string foldZone: BarParts.folding === "" ? "" : Settings.values.bar.left.includes(BarParts.folding) ? "left" : Settings.values.bar.center.includes(BarParts.folding) ? "center" : Settings.values.bar.right.includes(BarParts.folding) ? "right" : ""
+    readonly property int foldIndex: foldZone === "" ? -1 : Settings.values.bar[foldZone].indexOf(BarParts.folding)
 
     Binding {
         target: IslandState
@@ -96,7 +96,7 @@ IslandView {
         // Off (bar.synth false, the bar closed, island.motion not "full",
         // the media module off: it draws what plays): nothing drawn, and
         // cava doesn't run
-        running: root.active && Settings.bar.synth && Theme.motion === "full" && Settings.moduleOn("media")
+        running: root.active && Settings.values.bar.synth && Theme.motion === "full" && Settings.moduleOn("media")
     }
 
     // Centred on the bar, whatever sits left and right of it. Under a
@@ -107,7 +107,7 @@ IslandView {
 
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: Theme.barGroupGap
-        names: Settings.bar.center
+        names: Settings.values.bar.center
         parts: root.parts
         foldAt: root.foldZone === "center" ? root.foldIndex : -1
         // The bar is as wide as the centre plus both sides at the wider one
@@ -129,7 +129,7 @@ IslandView {
         anchors.left: parent.left
         anchors.leftMargin: Theme.barPadding
         spacing: Theme.barLeftSpacing
-        names: Settings.bar.left
+        names: Settings.values.bar.left
         parts: root.parts
         foldAt: root.foldZone === "left" ? root.foldIndex : -1
         budget: root.foldZone === "left" ? root.sideBudget : 0
@@ -142,7 +142,7 @@ IslandView {
         anchors.right: parent.right
         anchors.rightMargin: Theme.barPadding
         spacing: Theme.barRightSpacing
-        names: Settings.bar.right
+        names: Settings.values.bar.right
         parts: root.parts
         foldAt: root.foldZone === "right" ? root.foldIndex : -1
         budget: root.foldZone === "right" ? root.sideBudget : 0

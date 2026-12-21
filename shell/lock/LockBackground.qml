@@ -13,7 +13,7 @@ Item {
     // The monitor's output name, for its wallpaper
     property string output: ""
 
-    readonly property bool wallpaper: Settings.lock.background === "wallpaper" && Bus.wallpaper !== null
+    readonly property bool wallpaper: Settings.values.lock.background === "wallpaper" && Bus.wallpaper !== null
 
     Rectangle {
         anchors.fill: parent

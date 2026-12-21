@@ -33,7 +33,7 @@ ShellRoot {
                 t.ok("module defaults merged", d.probe.interval === 30 && d.probe.mode === "fast" && same(d.probe.views, ["launcher"]) && d.bar.probe.dots === 3, d);
                 // The modules' bar parts join their zone's default (probe's and
                 // probe_core's caption: right, before the core's by order)
-                t.ok("core bar untouched", same(d.bar.left, ["workspaces"]) && same(d.bar.center, ["clock"]) && same(d.bar.right, ["probe", "caption", "layout", "tray", "battery"]) && d.bar.tray.max === 6, d.bar);
+                t.ok("core bar untouched", same(d.bar.left, ["workspaces"]) && same(d.bar.center, ["clock"]) && same(d.bar.right, ["probe", "caption", "layout", "tray", "battery"]) && d.tray.max === 6, d.bar);
                 // Every module's own roots (its prefixes, bar.<its part>) taken
                 // out, the rest is the core's alone; the real modules are here too
                 const core = S.build(CoreSettings.keys, []).defaults;

@@ -66,7 +66,7 @@ PanelView {
     // its place during Do not disturb
     dockLive: ({
             path: Notifications.dnd ? Icons.moon : undefined,
-            count: Settings.dock.badges ? Notifications.unread : 0,
+            count: Settings.values.dock.badges ? Notifications.unread : 0,
             pulses: root.pulses
         })
     // Notifications that arrived while the bar or a panel was open
@@ -88,8 +88,8 @@ PanelView {
     // The key help shows in place of the list
     property alias helpOpen: help.open
 
-    readonly property bool grouped: Settings.notifications.history.group
-    readonly property bool criticalFirst: Settings.notifications.history.criticalFirst
+    readonly property bool grouped: Settings.values.notifications.history.group
+    readonly property bool criticalFirst: Settings.values.notifications.history.criticalFirst
     // The muted apps' row lines up with the cards' content
     readonly property int cardInset: grouped ? Theme.groupPadding : 0
     // [{ key, appName, appIcon, entries }]
@@ -332,7 +332,7 @@ PanelView {
     // the selected one once its fill shows (a click on it without the fill
     // only shows it), or at once with history.click "action"
     function clicked(e: var): void {
-        const acts = (fillShown && e.entryId === selectedId) || Settings.notifications.history.click === "action";
+        const acts = (fillShown && e.entryId === selectedId) || Settings.values.notifications.history.click === "action";
         fillShown = true;
         selectId(e.entryId);
         if (acts)
@@ -706,7 +706,7 @@ PanelView {
                 spacing: Theme.gap
 
                 Button {
-                    readonly property int step: Settings.notifications.dnd.steps[0] ?? 0
+                    readonly property int step: Settings.values.notifications.dnd.steps[0] ?? 0
 
                     visible: step > 0
                     enabled: Notifications.dnd && Notifications.dndUntil > 0
@@ -715,7 +715,7 @@ PanelView {
                 }
 
                 Repeater {
-                    model: Settings.notifications.dnd.steps
+                    model: Settings.values.notifications.dnd.steps
 
                     Button {
                         required property int modelData
@@ -726,8 +726,8 @@ PanelView {
                 }
 
                 Button {
-                    visible: Settings.notifications.dnd.morning !== ""
-                    text: "Until " + Settings.notifications.dnd.morning
+                    visible: Settings.values.notifications.dnd.morning !== ""
+                    text: "Until " + Settings.values.notifications.dnd.morning
                     onClicked: Notifications.setDndUntilMorning()
                 }
 

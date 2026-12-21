@@ -98,15 +98,6 @@ ModuleSpec {
             label: "Shift+Enter"
             doc: "Shift+Enter in the app search: `\"workspace\"` (the selected app on a new empty "
                 + "workspace) or `\"run\"` (the typed text as a command)."
-        },
-        Key {
-            key: "launcher.escape"
-            value: "clear"
-            oneOf: ["clear", "close"]
-            label: "Escape"
-            doc: "`\"clear\"` (Esc empties the field, closes on an empty one) or `\"close\"` (Esc closes "
-                + "at once). The clipboard's and the settings page's search fields follow it too (in a "
-                + "settings group, Esc on the empty field goes back to the groups first)."
         }
     ]
     panels: [

@@ -438,7 +438,6 @@ ListPanel {
     listBox: list
     count: results.length
     above: [lockLine, saveLine]
-    escRule: Settings.valueAt("launcher.escape") ?? "clear"
     // Esc on the empty field in a group goes back to the groups first
     beforeCancel: () => {
         if (root.groupId === "" || root.query !== "")

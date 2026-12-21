@@ -9,6 +9,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
+import qs.registry
 import qs.services
 import qs.testlib
 
@@ -96,12 +97,12 @@ ShellRoot {
         Settings.readUser(JSON.stringify(user));
         Settings.apply();
         const changed = Object.keys(Settings.rules).filter(k => JSON.stringify(Settings.valueAt(k)) !== JSON.stringify(Settings.defaultAt(k))).map(k => [k, Settings.valueAt(k)]);
-        const dock = JSON.stringify(Settings.dockSections);
+        const dock = JSON.stringify(Views.dockSections(Settings.values.dock.sections));
         console.warn("DUMP " + JSON.stringify({
             problems: Settings.problems(user),
             warnings: Settings.warnings(user),
             changed: changed,
-            dock: dock === defaultDock ? null : Settings.dockSections
+            dock: dock === defaultDock ? null : Views.dockSections(Settings.values.dock.sections)
         }));
     }
 
@@ -113,7 +114,7 @@ ShellRoot {
                 for (const k of Object.keys(Settings.rules))
                     console.warn("DEFAULT " + k + " = " + JSON.stringify(Settings.defaultAt(k)));
                 const cases = JSON.parse(casesFile.text()).concat(root.generated());
-                const defaultDock = JSON.stringify(Settings.dockSections);
+                const defaultDock = JSON.stringify(Views.dockSections(Settings.values.dock.sections));
                 for (const c of cases)
                     root.runCase(c, defaultDock);
                 console.warn("CASE (end)");

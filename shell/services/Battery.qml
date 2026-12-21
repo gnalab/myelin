@@ -20,10 +20,10 @@ Singleton {
     // A battery to show (the power panel's line): a laptop battery, or with
     // bar.battery "always" whatever the display device is while one is
     // present (never a 0 % for none); "off" hides only the bar's
-    readonly property bool present: battery.ready && battery.isPresent && (battery.isLaptopBattery || Settings.bar.battery === "always")
+    readonly property bool present: battery.ready && battery.isPresent && (battery.isLaptopBattery || Settings.values.bar.battery === "always")
     // The bar shows it (bar.battery): "auto" a laptop battery only, "always"
     // any present one, "off" none
-    readonly property bool hasBattery: present && Settings.bar.battery !== "off"
+    readonly property bool hasBattery: present && Settings.values.bar.battery !== "off"
     // 0..1
     readonly property real batteryLevel: present ? battery.percentage : 0
     // On AC rather than "Charging": a charge threshold holds the battery in
@@ -34,7 +34,7 @@ Singleton {
     readonly property real timeToEmpty: present ? battery.timeToEmpty : 0
     readonly property real timeToFull: present ? battery.timeToFull : 0
     // Red in the bar and the panel's line below battery.low (percent)
-    readonly property bool batteryLow: present && UPower.onBattery && batteryLevel * 100 < Settings.battery.low
+    readonly property bool batteryLow: present && UPower.onBattery && batteryLevel * 100 < Settings.values.battery.low
 
     // The low-battery notice is still to come in this discharge: spent when
     // posted, armed again when the charger is plugged in or out. A hot

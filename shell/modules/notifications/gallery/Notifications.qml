@@ -23,7 +23,7 @@ import "History.js" as History
 Singleton {
     id: root
 
-    readonly property var config: Settings.notifications
+    readonly property var config: Settings.values.notifications
     readonly property var data: Fixture.world.notifications ?? {}
 
     property list<NotificationEntry> entries: []

@@ -92,38 +92,6 @@ Singleton {
     // The settings files' part of `issues` (the overrides' is added over it)
     property var fileIssues: ({})
 
-    readonly property string mainOutput: values.island.output
-    readonly property var palette: values.palette
-    readonly property var fonts: values.fonts
-    readonly property var theme: values.theme
-    readonly property var hover: values.island.hover
-    readonly property int islandCloseDelay: values.island.closeDelay
-    readonly property var peek: values.peek
-    readonly property string islandSeparator: values.island.separator
-    readonly property bool islandShadow: values.island.shadow
-    readonly property real islandOpacity: values.island.opacity
-    readonly property real islandRadius: values.island.radius
-    readonly property real islandScale: values.island.scale
-    readonly property string islandMotion: values.island.motion
-    readonly property real islandSpeed: values.island.speed
-    readonly property bool fullscreenHide: values.island.fullscreen.hide
-    readonly property string peekFullscreen: values.peek.fullscreen
-    readonly property var bar: values.bar
-    readonly property var workspaces: values.workspaces
-    readonly property var clock: values.clock
-    readonly property var dock: values.dock
-    // The dock's sections as the dock shows them: dock.sections, else the
-    // registry's groups
-    readonly property var dockSections: dock.sections.length > 0 ? dock.sections : Views.sections
-    readonly property var battery: values.battery
-    readonly property var notifications: values.notifications
-    readonly property var launcher: values.launcher
-    readonly property var clipboard: values.clipboard
-    readonly property var wallpaper: values.wallpaper
-    readonly property var display: values.display
-    readonly property var lock: values.lock
-    readonly property var idle: values.idle
-
     // The user's file
     readonly property string path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/myelin/settings.json"
 

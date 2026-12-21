@@ -50,7 +50,7 @@ Singleton {
     // Each keeps `place`: its 1-based position among ALL of the output's
     // workspaces (niri's idx), also when empty ones are left out
     function workspacesOn(output: string): var {
-        const all = Settings.workspaces.empty;
+        const all = Settings.values.workspaces.empty;
         return workspaces.filter(ws => ws.output === output).sort((a, b) => a.index - b.index).map((ws, i) => Object.assign({}, ws, {
                 place: i + 1
             })).filter(ws => all || ws.active || !ws.empty);

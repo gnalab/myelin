@@ -16,7 +16,7 @@ import "History.js" as History
 // Summary" (in red when critical) and one line of the body. The right slot:
 // progress and `+n` for the notifications waiting, or under the pointer the
 // first two actions as buttons (the default one primary). A click runs the
-// default (else the first) action with peek.click "action", else opens the
+// default (else the first) action with notifications.peekClick "action", else opens the
 // state its notifications.clickOpens rule names (else the notifications
 // view, with this entry selected: Notifications.focusId); a right-click
 // dismisses it (out of the history too). Empty once the notification is
@@ -42,7 +42,7 @@ PeekContent {
     slotShown: progressShown || countShown || actions.length > 0
 
     function clicked(): bool {
-        if (Settings.peek.click === "action" && Notifications.invoke(entry, "")) {
+        if (Settings.values.notifications.peekClick === "action" && Notifications.invoke(entry, "")) {
             IslandState.closeWith("clicked");
             return true;
         }

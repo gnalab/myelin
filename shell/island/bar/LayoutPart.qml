@@ -19,7 +19,7 @@ BarPart {
             Compositor.switchLayout(step);
     }
 
-    shown: Settings.bar.layout === "auto" && Compositor.layoutCount > 1
+    shown: Settings.values.bar.layout === "auto" && Compositor.layoutCount > 1
     implicitWidth: layout.implicitWidth
     implicitHeight: layout.implicitHeight
 

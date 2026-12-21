@@ -27,13 +27,13 @@ Singleton {
     // floors later). No role name starts with "on": QML reads a property
     // on<Name> beside a property <name> as a signal handler and it silently
     // stays black.
-    readonly property bool gnome: Settings.theme.source === "gnome"
+    readonly property bool gnome: Settings.values.theme.source === "gnome"
     // GNOME's light style: theme.mode, else GNOME's color-scheme in GNOME's
     // meaning ("default" and "prefer-light" are light; "prefer-dark" and
     // unset, a box that never ran GNOME, are dark). The palette set has no
     // light variant (theme.mode has no effect there).
     readonly property bool gnomeLight: GnomeTheme.colorScheme === "default" || GnomeTheme.colorScheme === "prefer-light"
-    readonly property bool light: gnome && (Settings.theme.mode === "auto" ? gnomeLight : Settings.theme.mode === "light")
+    readonly property bool light: gnome && (Settings.values.theme.mode === "auto" ? gnomeLight : Settings.values.theme.mode === "light")
     // GNOME's accent colours (accent_bg_color, libadwaita 1.10); an unset or
     // unknown accent-color is blue
     readonly property var gnomeAccents: ({
@@ -89,38 +89,38 @@ Singleton {
 
     // Grounds: the bar, peeks and dock; panels and the rest notch; the
     // opaque ones for the lock screen
-    readonly property color surfaceSolid: gnome ? adwaita.surface : Settings.palette.surface
-    readonly property color ground: gnome ? adwaita.ground : Settings.palette.background
-    readonly property color surface: Qt.alpha(surfaceSolid, Settings.islandOpacity)
-    readonly property color sunken: Qt.alpha(ground, Settings.islandOpacity - 0.01)
+    readonly property color surfaceSolid: gnome ? adwaita.surface : Settings.values.palette.surface
+    readonly property color ground: gnome ? adwaita.ground : Settings.values.palette.background
+    readonly property color surface: Qt.alpha(surfaceSolid, Settings.values.island.opacity)
+    readonly property color sunken: Qt.alpha(ground, Settings.values.island.opacity - 0.01)
     // A selected row (also a raised segment); a hovered row or dock icon
-    readonly property color selection: gnome ? Qt.alpha(adwaita.text, 0.12) : Settings.palette.selection
-    readonly property color hover: gnome ? Qt.alpha(adwaita.text, 0.06) : Qt.alpha(Settings.palette.selection, 0.5)
+    readonly property color selection: gnome ? Qt.alpha(adwaita.text, 0.12) : Settings.values.palette.selection
+    readonly property color hover: gnome ? Qt.alpha(adwaita.text, 0.06) : Qt.alpha(Settings.values.palette.selection, 0.5)
     // An open row's card: its details or form under it, the row on top in
     // the selection fill
-    readonly property color openRow: gnome ? Qt.alpha(adwaita.text, 0.10) : Qt.alpha(Settings.palette.selection, 0.8)
+    readonly property color openRow: gnome ? Qt.alpha(adwaita.text, 0.10) : Qt.alpha(Settings.values.palette.selection, 0.8)
     // Outlines; the lock screen's idle ring (opaque: libadwaita's border
     // strength, 15 %, over the surface)
-    readonly property color border: gnome ? Qt.alpha(adwaita.text, 0.09) : Qt.alpha(Settings.palette.muted, 0.6)
-    readonly property color borderSolid: gnome ? Qt.tint(surfaceSolid, Qt.alpha(adwaita.text, 0.15)) : Settings.palette.muted
+    readonly property color border: gnome ? Qt.alpha(adwaita.text, 0.09) : Qt.alpha(Settings.values.palette.muted, 0.6)
+    readonly property color borderSolid: gnome ? Qt.tint(surfaceSolid, Qt.alpha(adwaita.text, 0.15)) : Settings.values.palette.muted
     // Text and icons (the design's onSurface, onSurfaceDim, onSurfaceMuted):
     // names and values that matter; secondary values and icons; hints and
     // labels. With "palette" inkMuted is the text colour at 70 %, against the
     // design's rule (no alpha text: it fails contrast on light themes); the
     // generator replaces it with a colour of its own.
-    readonly property color ink: gnome ? Qt.alpha(adwaita.text, adwaita.ink) : Settings.palette.textBright
-    readonly property color inkDim: gnome ? Qt.alpha(adwaita.text, adwaita.inkDim) : Settings.palette.text
-    readonly property color inkMuted: gnome ? Qt.alpha(adwaita.text, adwaita.inkMuted) : Qt.alpha(Settings.palette.text, 0.70)
+    readonly property color ink: gnome ? Qt.alpha(adwaita.text, adwaita.ink) : Settings.values.palette.textBright
+    readonly property color inkDim: gnome ? Qt.alpha(adwaita.text, adwaita.inkDim) : Settings.values.palette.text
+    readonly property color inkMuted: gnome ? Qt.alpha(adwaita.text, adwaita.inkMuted) : Qt.alpha(Settings.values.palette.text, 0.70)
     // The accent as a fill: a switch that is on, a slider's or a progress
     // bar's filled part, a primary button, a count badge, the active
     // workspace's pill (anything with inkOnAccent on it, too)
-    readonly property color accent: gnome ? (gnomeAccents[GnomeTheme.accentColor] ?? gnomeAccents.blue) : Settings.palette.accent
+    readonly property color accent: gnome ? (gnomeAccents[GnomeTheme.accentColor] ?? gnomeAccents.blue) : Settings.values.palette.accent
     // The accent alone on a surface: text, glyphs, lines and dots in the
     // accent colour (GNOME's standalone accent_color, which stays readable
     // on the style's background; the palette's accent with "palette")
-    readonly property color accentInk: gnome ? standalone(accent, !light) : Settings.palette.accent
+    readonly property color accentInk: gnome ? standalone(accent, !light) : Settings.values.palette.accent
     // Text and icons on an accent fill (the design's onAccent)
-    readonly property color inkOnAccent: gnome ? "#ffffff" : Settings.palette.background
+    readonly property color inkOnAccent: gnome ? "#ffffff" : Settings.values.palette.background
     // A switch's knob, on the accent fill or the bare track: white on both
     // GNOME styles (libadwaita's), the ink with the palette
     readonly property color knob: gnome ? "#ffffff" : ink
@@ -130,12 +130,12 @@ Singleton {
     readonly property color accentLit: Qt.alpha(accent, 0.28)
     // Status: charging or connected; a warning; something down or failed
     // (GNOME: the standalone success, warning and error colours)
-    readonly property color good: gnome ? standalone(adwaita.success, !light) : Settings.palette.green
-    readonly property color warn: gnome ? standalone(adwaita.warning, !light) : Settings.palette.yellow
-    readonly property color bad: gnome ? standalone(adwaita.error, !light) : Settings.palette.urgent
+    readonly property color good: gnome ? standalone(adwaita.success, !light) : Settings.values.palette.green
+    readonly property color warn: gnome ? standalone(adwaita.warning, !light) : Settings.values.palette.yellow
+    readonly property color bad: gnome ? standalone(adwaita.error, !light) : Settings.values.palette.urgent
     // The red as a fill under white text (the media panel's LIVE tag):
     // libadwaita's error fill, not the lighter colour for text
-    readonly property color badFill: gnome ? adwaita.error : Settings.palette.urgent
+    readonly property color badFill: gnome ? adwaita.error : Settings.values.palette.urgent
     // Overlays are ink at a fixed alpha, so they turn from white to black on
     // a light palette by themselves: buttons and chips, slider tracks (and
     // a power tile's hold ring), separators, idle workspace dots; a
@@ -155,7 +155,7 @@ Singleton {
     readonly property color grooveLight: light ? Qt.rgba(1, 1, 1, 0.9) : Qt.alpha(ink, 0.07)
     // island.separator with "auto" resolved: the groove on a dark surface,
     // the hairline on a light one (lighter than its ink)
-    readonly property string separator: Settings.islandSeparator !== "auto" ? Settings.islandSeparator : surfaceSolid.hslLightness > ink.hslLightness ? "hairline" : "groove"
+    readonly property string separator: Settings.values.island.separator !== "auto" ? Settings.values.island.separator : surfaceSolid.hslLightness > ink.hslLightness ? "hairline" : "groove"
     // Controls (shell/controls/): the border of a segmented control's
     // track; a hovered button (lighter) and a held one (one step darker, on
     // both styles); a danger button's fill and border
@@ -170,8 +170,8 @@ Singleton {
     // commands and keys (Label's `mono` and its "code" role). Then the sizes
     // of body text, secondary text, small labels and key hints (Label's
     // roles "body", "secondary" and "caption").
-    readonly property string font: Settings.fonts.ui
-    readonly property string monoFont: Settings.fonts.mono
+    readonly property string font: Settings.values.fonts.ui
+    readonly property string monoFont: Settings.values.fonts.mono
     // The font features of a number that changes (Label's `tabular`, and
     // the metrics that measure one): tabular digits, all as wide as "0"
     readonly property var tabularDigits: ({
@@ -192,13 +192,13 @@ Singleton {
     // The font unit: sizes that hold text are multiples of it (design
     // "Units"); the design's numbers are at 12. Before island.scale: a size
     // of k units is px(k * unit).
-    readonly property int unit: Settings.fonts.size
+    readonly property int unit: Settings.values.fonts.size
     // Section labels (theme.labels): sentence-case bold headings, or small
     // upper-case letter-spaced labels with "caps"
-    readonly property bool capsLabels: Settings.theme.labels === "caps"
+    readonly property bool capsLabels: Settings.values.theme.labels === "caps"
 
     // island.radius: every corner radius of the island is its px value times this
-    readonly property real radiusScale: Settings.islandRadius
+    readonly property real radiusScale: Settings.values.island.radius
 
     // island.scale: every size of the island is its design value times this,
     // on top of the output's own scale (the default 1.15 gives Adwaita's
@@ -210,7 +210,7 @@ Singleton {
     // panelMaxHeight, peekMaxWidth), and, kept as built, the side monitors'
     // notch and the rest notch (its edge fillets do scale: peeks share
     // them, see edgeFillet).
-    readonly property real sizeScale: Settings.islandScale
+    readonly property real sizeScale: Settings.values.island.scale
     function px(n: real): int {
         return Math.round(n * sizeScale);
     }
@@ -634,8 +634,8 @@ Singleton {
     // shape jump (geometry 0) and drops rise, slide, pulse and scrolling
     // text; "off" drops the fades too. Animations use only these, never a
     // literal.
-    readonly property string motion: Settings.islandMotion
-    readonly property real speed: Settings.islandSpeed
+    readonly property string motion: Settings.values.island.motion
+    readonly property real speed: Settings.values.island.speed
 
     // A duration of the shape (geometry): only with full motion
     function geometry(ms: int): int {

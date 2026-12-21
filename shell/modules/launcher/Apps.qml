@@ -146,7 +146,7 @@ Singleton {
     // runs inside (Launch's `terminal`); warns when it is the default and
     // that isn't installed
     function terminal(): var {
-        const argv = splitCommand(Settings.launcher.terminal);
+        const argv = splitCommand(Settings.values.launcher.terminal);
         if (Tools.checked && argv[0] === "xdg-terminal-exec" && !Tools.available("xdg-terminal-exec"))
             console.warn("launch: xdg-terminal-exec not found; install it or set launcher.terminal");
         return argv;

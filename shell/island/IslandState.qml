@@ -47,7 +47,7 @@ Singleton {
     // without the states that are off or not docked, empty ones dropped; and
     // all of them in one row, left to right (a panel switch slides, Ctrl+Tab
     // and the dock's scroll step in this order)
-    readonly property var dockSections: Settings.dockSections.map(s => s.items.filter(m => root.enabled(m) && root.docked(m))).filter(items => items.length > 0)
+    readonly property var dockSections: Views.dockSections(Settings.values.dock.sections).map(s => s.items.filter(m => root.enabled(m) && root.docked(m))).filter(items => items.length > 0)
     readonly property var dockOrder: dockSections.reduce((all, items) => all.concat(items), [])
 
     // Opened on purpose; see above
@@ -120,7 +120,7 @@ Singleton {
     // rules read it: peek.fullscreen)
     readonly property bool fullscreenWindow: output !== "" && Compositor.fullscreenOn(output)
     // ... and island.fullscreen.hide is on
-    readonly property bool fullscreen: Settings.fullscreenHide && fullscreenWindow
+    readonly property bool fullscreen: Settings.values.island.fullscreen.hide && fullscreenWindow
     // At rest over that window: the notch is not drawn and takes no input, the
     // top edge opens nothing. Peeks and states opened on purpose still show;
     // once they close, the island is hidden again.
@@ -147,7 +147,7 @@ Singleton {
     property IslandBody body: null
 
     // A state that is on has its dock icon unless its view says otherwise
-    // (PanelView.docked, e.g. media under dock.media "auto" while no player
+    // (PanelView.docked, e.g. media under media.dock "auto" while no player
     // exists). Only the icon: the state still opens by keybind or IPC.
     function docked(m: string): bool {
         return body?.panels[m]?.docked ?? true;

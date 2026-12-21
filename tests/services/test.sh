@@ -33,7 +33,7 @@ svccfg() {
     cp "$S/driver.qml" "$1/shell.qml"
     for f in Spectrum.qml GnomeTheme.qml cava.conf; do cp "$P/share/myelin/services/$f" "$1/services/$f"; done
     printf '%s\n' 'pragma Singleton' '' 'import QtQuick' 'import Quickshell' '' 'Singleton {' \
-      '    property var theme: ({ source: Quickshell.env("THEME") || "x" })' '}' > "$1/services/Settings.qml"
+      '    property var values: ({ theme: { source: Quickshell.env("THEME") || "x" } })' '}' > "$1/services/Settings.qml"
   else
     cp "$S/unit.qml" "$1/shell.qml"
   fi

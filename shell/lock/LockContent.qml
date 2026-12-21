@@ -38,8 +38,8 @@ Item {
     // Takes keys and clicks (not in LeaveCurtain)
     property bool interactive: true
 
-    readonly property bool ring: Settings.lock.input === "ring"
-    readonly property bool clock: Settings.lock.clock
+    readonly property bool ring: Settings.values.lock.input === "ring"
+    readonly property bool clock: Settings.values.lock.clock
     // The field face's prompt is up
     readonly property bool prompted: source.prompt || !clock
 

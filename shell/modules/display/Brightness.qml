@@ -202,7 +202,7 @@ Singleton {
     }
 
     function exponentOf(d: var): real {
-        return d.kind === "backlight" ? Settings.display.exponent : 1;
+        return d.kind === "backlight" ? Settings.values.display.exponent : 1;
     }
 
     // The lowest raw value a write may set: for the backlight display.min
@@ -210,7 +210,7 @@ Singleton {
     function lowest(d: var): int {
         if (d.kind !== "backlight")
             return 0;
-        return Math.min(Math.max(1, curveRaw(d, Settings.display.min / 100)), d.max);
+        return Math.min(Math.max(1, curveRaw(d, Settings.values.display.min / 100)), d.max);
     }
 
     function clampRaw(d: var, v: int): int {
@@ -242,7 +242,7 @@ Singleton {
         if (!(d.kind === "leds" && d.max <= 10)) {
             const e = exponentOf(d);
             const percent = Math.pow(cur / d.max, 1 / e) * 100;
-            mod = Math.round(Math.pow(Math.max(0, percent + dir * Settings.display.step) / 100, e) * d.max) - cur;
+            mod = Math.round(Math.pow(Math.max(0, percent + dir * Settings.values.display.step) / 100, e) * d.max) - cur;
             if (mod === 0)
                 mod = dir;
         }
@@ -301,7 +301,7 @@ Singleton {
     // The displays the keys change: all, or with display.keys "focused"
     // the ones on `output` (all when none is there)
     function keyTargets(output: string): var {
-        if (Settings.display.keys !== "focused")
+        if (Settings.values.display.keys !== "focused")
             return displays;
         const there = displays.filter(d => Outputs.onOutput(d, output));
         return there.length > 0 ? there : displays;
@@ -497,7 +497,7 @@ Singleton {
     }
 
     function rescanDdc(): void {
-        if (!live || !Settings.display.ddc) {
+        if (!live || !Settings.values.display.ddc) {
             dropDdc();
             return;
         }
@@ -629,7 +629,7 @@ Singleton {
         if (/not readable and writable|i2c_dev must be loaded|No \/dev\/i2c devices exist/.test(out + "\n" + err))
             warnOnce("i2c", "ddcutil can't reach the monitors (no access to /dev/i2c-*); on NixOS set hardware.i2c.enable = true (the myelin module does), switch and restart myelin (or reboot). External monitors have no slider meanwhile.");
         // Turned off while it ran
-        if (!live || !Settings.display.ddc) {
+        if (!live || !Settings.values.display.ddc) {
             dropDdc();
             return;
         }
@@ -714,7 +714,7 @@ Singleton {
     }
 
     // display.ddc turned on or off (after the first scan)
-    readonly property bool ddcOn: Settings.display.ddc
+    readonly property bool ddcOn: Settings.values.display.ddc
     onDdcOnChanged: if (started)
         Qt.callLater(rescanDdc)
 

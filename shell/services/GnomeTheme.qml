@@ -25,7 +25,7 @@ Singleton {
     // Settings is read once the singletons exist (a binding at creation can
     // still see it undefined)
     property bool started: false
-    readonly property bool active: started && Settings.theme.source === "gnome"
+    readonly property bool active: started && Settings.values.theme.source === "gnome"
 
     Component.onCompleted: Qt.callLater(() => root.started = true)
 

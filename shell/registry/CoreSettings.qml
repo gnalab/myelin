@@ -318,6 +318,15 @@ Singleton {
             doc: "a fullscreen window hides the rest notch on its monitor (and a side monitor's notch)."
         },
         Key {
+            key: "island.escape"
+            value: "clear"
+            oneOf: ["clear", "close"]
+            label: "Escape"
+            doc: "Esc in a search field (the launcher's, the clipboard's, the settings page's): "
+                + "`\"clear\"` empties the field, closes on an empty one; `\"close\"` closes at once (in a "
+                + "settings group, Esc on the empty field goes back to the groups first)."
+        },
+        Key {
             key: "peek.hold.level"
             value: 1200
             step: 100
@@ -351,12 +360,6 @@ Singleton {
                 + "the idle dim counts down to the lock in a peek (see Peeks)."
         },
         Key {
-            key: "peek.notifications"
-            value: true
-            label: "Notification peeks"
-            doc: "notifications peek; `false`: they only go to the history (critical ones still peek)."
-        },
-        Key {
             key: "peek.fullscreen"
             value: "quiet"
             oneOf: ["quiet", "all", "none"]
@@ -364,46 +367,8 @@ Singleton {
             doc: "what peeks while a fullscreen window covers the island's monitor: `\"quiet\"` (keys, "
                 + "critical notifications and pairing requests), `\"all\"` (also the other notifications "
                 + "but low ones, and status changes) or `\"none\"`. The notifications held back wait (see "
-                + "`peek.fullscreenWait`), a pairing request until the window is gone; keys and "
+                + "`notifications.fullscreenWait`), a pairing request until the window is gone; keys and "
                 + "status changes held back are dropped."
-        },
-        Key {
-            key: "peek.fullscreenWait"
-            value: 300
-            min: 0
-            integer: true
-            unit: "s"
-            step: 30
-            label: "Wait after fullscreen"
-            doc: "s; a notification held back by a fullscreen window peeks once the window is gone only if "
-                + "it came within this long, else it stays in the history only. `0`: none peeks afterwards."
-        },
-        Key {
-            key: "peek.whileOpen"
-            value: "history"
-            oneOf: ["history", "after"]
-            label: "While open"
-            doc: "a notification that comes while the bar or a panel is open: `\"history\"` (it goes to "
-                + "the history; critical ones still peek after) or `\"after\"` (it peeks once the island is "
-                + "back at rest)."
-        },
-        Key {
-            key: "peek.collapse"
-            value: 3
-            min: 0
-            integer: true
-            label: "Collapse after"
-            doc: "more non-critical notifications waiting than this collapse into one summary peek (\"4 "
-                + "new · Signal, Thunderbird\"); `0`: never."
-        },
-        Key {
-            key: "peek.click"
-            value: "action"
-            oneOf: ["action", "panel"]
-            label: "Click"
-            doc: "a click on a notification peek: `\"action\"` runs its default action (else its first; "
-                + "without actions it opens what `notifications.clickOpens` names), `\"panel\"` opens that "
-                + "state (the notifications view unless a rule names another)."
         },
         // The zones' defaults: the parts of registry/BarParts.qml in each
         // zone, the modules' too
@@ -559,14 +524,6 @@ Singleton {
             value: true
             label: "Badges"
             doc: "the count of unseen notifications on the dock's bell (99+ at most); `false` hides it."
-        },
-        Key {
-            key: "dock.media"
-            value: "always"
-            oneOf: ["always", "auto"]
-            label: "Media icon"
-            doc: "the media icon: `\"always\"`, or `\"auto\"`: only while a player exists. The media state "
-                + "still opens by keybind or IPC without one, and the open panel keeps its icon."
         },
         Key {
             key: "battery.low"

@@ -24,7 +24,7 @@ import qs.widgets
 // the entry (the selection moves to the next one); the pointer on a row
 // shows Pin (Unpin) and Remove as buttons. Up/Down (wrapping round),
 // Tab/Shift+Tab, Ctrl+J/Ctrl+K, Ctrl+N/Ctrl+P and PageUp/PageDown move. Esc
-// empties the field, on an empty one closes (launcher.escape "close": closes
+// empties the field, on an empty one closes (island.escape "close": closes
 // at once). F1, or "?" on the empty field, shows the keys (KeyHelp, from
 // `keyList`); any key closes it. The trash at the field's end clears the
 // history: the first click arms it ("Clear history?" for 2 s), the second
@@ -34,7 +34,7 @@ import qs.widgets
 ListPanel {
     id: root
 
-    readonly property var config: Settings.clipboard
+    readonly property var config: Settings.values.clipboard
     readonly property string query: search.text
     readonly property var results: Clipboard.search(query)
     // The selected entry's key, so a refresh (a new copy) keeps the
@@ -49,7 +49,7 @@ ListPanel {
     property alias helpOpen: help.open
 
     // The keys and what they do, following clipboard.onPick and
-    // launcher.escape; the key help lists them. Read with the key handling
+    // island.escape; the key help lists them. Read with the key handling
     // below (Field, ListPanel and this view's functions), which it describes.
     readonly property var keyList: [
         {
@@ -147,8 +147,6 @@ ListPanel {
     // The selected row opens (it grows): brought into view once it has
     // (onSelectedChanged), not by select()
     revealLater: true
-    // The launcher's rule ("clear" without the launcher module)
-    escRule: Settings.valueAt("launcher.escape") ?? "clear"
     wantsKeyboard: true
     onActiveChanged: {
         if (active) {

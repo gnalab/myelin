@@ -61,7 +61,7 @@ Singleton {
     // A kind may peek now (the fullscreen rule): `kind` is a class of
     // fullscreenKinds, or "always"
     function allowed(kind: string): bool {
-        return kind === "always" || !IslandState.fullscreenWindow || fullscreenKinds[Settings.peekFullscreen].includes(kind);
+        return kind === "always" || !IslandState.fullscreenWindow || fullscreenKinds[Settings.values.peek.fullscreen].includes(kind);
     }
 
     // A level key: `kind` a level kind of the registry (PeekKinds), `data`
@@ -69,8 +69,8 @@ Singleton {
     // over an open state (IslandState.peek).
     function level(kind: string, data: var): void {
         checkIcon(kind, data);
-        if (Settings.peek.level && allowed(PeekKinds.byKind(kind)?.fullscreen ?? ""))
-            IslandState.peek(kind, data, Settings.peek.hold.level, -1);
+        if (Settings.values.peek.level && allowed(PeekKinds.byKind(kind)?.fullscreen ?? ""))
+            IslandState.peek(kind, data, Settings.values.peek.hold.level, -1);
     }
 
     // A level or status event whose look (its PeekSpec.present) names an
@@ -103,14 +103,14 @@ Singleton {
     // `data` what its PeekSpec.present reads. Shows now or never (see the
     // top), for peek.hold.status.
     function status(kind: string, data: var): void {
-        statusFor(kind, data, Settings.peek.hold.status);
+        statusFor(kind, data, Settings.values.peek.hold.status);
     }
 
     // The same, for `hold` ms (0: until it is ended or dismissed; the idle
     // countdown, which ends itself)
     function statusFor(kind: string, data: var, hold: int): void {
         checkIcon(kind, data);
-        if (!Settings.peek.status || !allowed(PeekKinds.byKind(kind)?.fullscreen ?? ""))
+        if (!Settings.values.peek.status || !allowed(PeekKinds.byKind(kind)?.fullscreen ?? ""))
             return;
         const shown = shownPriority();
         if (shown === priorities.level || shown === -1 || shown >= priorities.status)

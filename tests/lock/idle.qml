@@ -31,7 +31,7 @@ ShellRoot {
         id: countdown
     }
 
-    readonly property real peak: Settings.idle.dimOpacity
+    readonly property real peak: Settings.values.idle.dimOpacity
     // The shade's opacity of the first window, sampled every 10 ms while
     // there is one (the last value before it went)
     property real lastShade: -1

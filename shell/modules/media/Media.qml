@@ -10,7 +10,7 @@ import qs.services
 
 import "Players.js" as Players
 
-// The media players, over MPRIS, but those media.ignore names, and the
+// The media players, over MPRIS, but those media.hide names, and the
 // current one: the player last used (an action from the media view or the
 // `media` IPC target, a pick) or that last started playing; before any of
 // that, the one playing, else the first (Players.current).
@@ -18,7 +18,7 @@ Singleton {
     id: root
 
     // qmllint disable missing-property
-    readonly property var players: Players.shown(Mpris.players.values, Settings.valueAt("media.ignore"))
+    readonly property var players: Players.shown(Mpris.players.values, Settings.valueAt("media.hide"))
     // qmllint enable missing-property
     readonly property MprisPlayer player: Players.current(players, p => root.stamps[p.dbusName] ?? 0)
     // One that plays, for Bus (idle.inhibitWhenPlaying)

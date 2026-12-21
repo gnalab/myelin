@@ -22,7 +22,7 @@ Singleton {
     // after a restart
     property bool keepAwake: false
 
-    readonly property var config: Settings.idle
+    readonly property var config: Settings.values.idle
     readonly property bool playing: config.inhibitWhenPlaying && Bus.mediaPlaying
     readonly property bool running: !keepAwake && !playing
     readonly property bool dimmed: dimStage.isIdle && !Lock.active
