@@ -161,7 +161,7 @@
               echo "Run this in the myelin repo." >&2
               exit 1
             fi
-            DBUS=${pkgs.dbus} NSSW=${pkgs.nss_wrapper} GLIB=${pkgs.glib.bin} exec sh tests/run.sh "$@"
+            DBUS=${pkgs.dbus} NSSW=${pkgs.nss_wrapper} GLIB=${pkgs.glib.bin} TINI=${pkgs.tini} exec sh tests/run.sh "$@"
           '';
         };
       });
@@ -803,7 +803,7 @@
               ];
             }
             ''
-              P=${myelinOf pkgs} DBUS=${pkgs.dbus} NSSW=${pkgs.nss_wrapper} GLIB=${pkgs.glib.bin} W=$TMPDIR/tests \
+              P=${myelinOf pkgs} DBUS=${pkgs.dbus} NSSW=${pkgs.nss_wrapper} GLIB=${pkgs.glib.bin} TINI=${pkgs.tini} W=$TMPDIR/tests \
                 sh ${src}/tests/run.sh selftest settings
               touch $out
             '';
@@ -831,7 +831,7 @@
               ];
             }
             ''
-              P=${myelinOf pkgs} DBUS=${pkgs.dbus} NSSW=${pkgs.nss_wrapper} GLIB=${pkgs.glib.bin} W=$TMPDIR/tests \
+              P=${myelinOf pkgs} DBUS=${pkgs.dbus} NSSW=${pkgs.nss_wrapper} GLIB=${pkgs.glib.bin} TINI=${pkgs.tini} W=$TMPDIR/tests \
                 PHASES="service giveup flow ipc" sh ${src}/tests/run.sh lock
               touch $out
             '';

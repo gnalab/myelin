@@ -136,7 +136,9 @@ ShellRoot {
                 root.at = Date.now();
                 root.typeAndSubmit();
                 t.ok("slow: verifying", Lock.state === "verifying", root.st());
-                root.argv = t.run(`for f in /proc/[0-9]*; do tr '\\0' ' ' < $f/cmdline; echo; tr '\\0' '\\n' < $f/environ; done > "$ARGV" 2> /dev/null; true`);
+                // (one cat for all: a fork per process takes seconds when
+                // the machine holds thousands of zombies)
+                root.argv = t.run(`cat /proc/[0-9]*/cmdline /proc/[0-9]*/environ 2> /dev/null | tr '\\0' '\\n' > "$ARGV"; true`);
                 return t.hold(1000);
             },
             () => {

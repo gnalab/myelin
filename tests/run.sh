@@ -19,13 +19,27 @@
 # Builds the package (and the gallery's offscreen config, for a suite whose
 # test.sh says "# needs: gallery") once and hands the store paths to the
 # suites (P, G; DBUS, NSSW and GLIB, the dbus, nss_wrapper and glib (bin)
-# packages, too); ones
+# packages, too; TINI, the subreaper the run and each mutant run under); ones
 # set from outside are used as they are (the flake check's tests-*
 # derivations do). Work folder: $W, else a new one under
 # ${TMPDIR:-/tmp}, printed at the end (logs per suite in <suite>/out/).
 T=$(cd "$(dirname "$0")" && pwd)
 R=$(cd "$T/.." && pwd)
 . "$T/lib/strays.sh"
+
+# The run, and each mutant, under a subreaper (tini -s; $TINI, else the
+# flake's nixpkgs' tini): a process left behind when its parent ends (a
+# fake's child, a shell's tool) becomes a child of the nearest subreaper,
+# which reaps it. Without one it goes to PID 1, which in a container may
+# never reap: its zombies pile up across runs (thousands) and make every
+# /proc scan of the suites slow enough to time out.
+if [ "${MYELIN_REAPER:-}" != "$PPID" ]; then
+  TINI=${TINI:-$(nix build --inputs-from "path:$R" "nixpkgs#tini" --no-link --print-out-paths)} || exit 1
+  # tini keeps this pid: the run.sh it starts sees it as $PPID
+  MYELIN_REAPER=$$
+  export TINI MYELIN_REAPER
+  exec "$TINI/bin/tini" -s -- sh "$0" "$@"
+fi
 
 # One mutation of one suite (run.sh calls itself with it, -j at once):
 # prints "<suite> <name>: caught (n fail) | MISSED | NOT APPLIED (...) |
