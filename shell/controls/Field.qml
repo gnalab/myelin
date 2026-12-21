@@ -8,11 +8,20 @@ import qs.widgets
 // empty), an optional `note` on the right (a muted word about the list, e.g.
 // "Not recording"), with `password` an eye button that shows the text
 // (hidden again when the field hides), and at the end the `trailing` item (a
-// control for the list under the field, e.g. the clipboard's trash).
-// `underline`: a hairline under it (search fields over a list). `boxed`:
-// a rounded box with a border, in the accent while it has the focus and
-// takes typing (a form's field). `chip`: a back chip in place of the glyph
-// (the launcher's app whose actions show); a click on it goes `back`.
+// control for the list under the field, e.g. the clipboard's trash). Two
+// forms (design "Kinds", Field):
+// - `underline`: the search line over a list (Theme.rowHeight), on the rows'
+//   grid: the glyph centred in the lead column (Theme.rowIconSize after
+//   Theme.rowPadding), the text on the text column, a hairline under it.
+//   `backTo`: where the list came from (the launcher's app whose actions
+//   show, a settings group): a quiet back button in the glyph's place, the
+//   name on the text column, a "/", then the text; a click on the button
+//   goes `back`.
+// - `boxed`: a form's field, Theme.formHeight tall, corners
+//   Theme.controlRadius, its border in the accent while it has the focus and
+//   takes typing. With `browse` a Browse button (the form's height) beside
+//   the box asks for a file: a click emits `browseClicked` (the view opens
+//   its chooser).
 //
 // Enter emits `accepted`, Esc `cancelled`. With `listKeys` (a search field
 // over a list) the keys for the list come out as signals too: Up/Down,
@@ -45,8 +54,12 @@ FocusScope {
     property string note: ""
     // Items at the row's end (a control)
     property alias trailing: trailingSlot.data
-    // A back chip's text in place of the glyph; "" for none
+    // Where the list came from: the back button and this name in place of
+    // the glyph; "" for none
+    property string backTo: chip
+    // The name before `backTo`, kept for the views that still set it
     property string chip: ""
+    property bool browse: false
     property bool password: false
     property bool underline: false
     property bool boxed: false
@@ -69,6 +82,7 @@ FocusScope {
     signal forward
     signal back
     signal deleteItem
+    signal browseClicked
 
     // Replaces the text, cursor at its end (the launcher's mode switch)
     function setText(t: string): void {
@@ -129,52 +143,86 @@ FocusScope {
 
     Layout.fillWidth: true
     implicitWidth: row.implicitWidth
-    implicitHeight: underline ? Theme.fieldHeight : boxed ? Theme.fieldBoxHeight : row.implicitHeight
+    implicitHeight: underline ? Theme.rowHeight : boxed ? Theme.formHeight : row.implicitHeight
 
     onVisibleChanged: if (!visible)
         revealed = false
 
+    // The box (boxed), Browse's room left beside it
     Rectangle {
-        anchors.fill: parent
+        id: box
+
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: root.browse ? browseButton.left : parent.right
+        anchors.rightMargin: root.browse ? Theme.gap : 0
         visible: root.boxed
-        radius: Theme.fieldRadius
+        radius: Theme.controlRadius
         color: Theme.fillSubtle
         border.width: 1
         border.color: input.activeFocus && !input.readOnly ? Theme.accent : Theme.border
     }
 
+    Button {
+        id: browseButton
+
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        visible: root.browse
+        size: "form"
+        text: "Browse"
+        onClicked: root.browseClicked()
+    }
+
     RowLayout {
         id: row
 
-        anchors.left: parent.left
-        anchors.right: parent.right
+        anchors.left: box.left
+        anchors.right: box.right
         anchors.verticalCenter: parent.verticalCenter
-        anchors.leftMargin: root.underline ? Theme.gap : root.boxed ? Theme.rowPadding : 0
-        anchors.rightMargin: root.underline ? Theme.gapTight : root.boxed ? Theme.gapTight : 0
+        anchors.leftMargin: root.underline || root.boxed ? Theme.rowPadding : 0
+        anchors.rightMargin: root.underline ? Theme.rowPadding : root.boxed ? Theme.gapTight : 0
         spacing: Theme.rowPadding
 
-        Pill {
-            visible: root.chip !== ""
-            text: root.chip
-            icon: Icons.chevronLeft
-            lit: chipHover.hovered
+        // The lead column: the glyph, or the way back
+        Item {
+            visible: root.glyph !== "" || root.backTo !== ""
+            implicitWidth: Theme.rowIconSize
+            implicitHeight: Theme.controlHeight
 
-            HoverHandler {
-                id: chipHover
+            Icon {
+                anchors.centerIn: parent
+                visible: root.backTo === ""
+                width: Theme.iconMedium
+                height: Theme.iconMedium
+                path: root.glyph !== "" ? root.glyph : Icons.search
+                color: root.glyphLit ? Theme.accentInk : Theme.inkDim
             }
 
-            TapHandler {
-                gesturePolicy: TapHandler.WithinBounds
-                onTapped: root.back()
+            IconButton {
+                anchors.centerIn: parent
+                visible: root.backTo !== ""
+                icon: Icons.chevronLeft
+                name: "Back to " + root.backTo
+                onClicked: root.back()
             }
         }
 
-        Icon {
-            visible: root.glyph !== "" && root.chip === ""
-            implicitWidth: Theme.iconMedium
-            implicitHeight: Theme.iconMedium
-            path: root.glyph !== "" ? root.glyph : Icons.search
-            color: root.glyphLit ? Theme.accentInk : Theme.inkDim
+        // Where the list came from, then a "/" before the text
+        Label {
+            Layout.maximumWidth: Math.round(row.width / 2)
+            visible: root.backTo !== ""
+            text: root.backTo
+            role: "title"
+            font.weight: Font.Bold
+        }
+
+        Label {
+            visible: root.backTo !== ""
+            text: "/"
+            role: "title"
+            color: Theme.inkMuted
         }
 
         TextInput {
@@ -182,7 +230,7 @@ FocusScope {
 
             Layout.fillWidth: true
             // Room for the eye button's height, so the row doesn't jump
-            Layout.minimumHeight: root.password ? Theme.iconButtonSize : 0
+            Layout.minimumHeight: root.password ? Theme.controlHeight : 0
             focus: true
             activeFocusOnTab: !root.listKeys
             verticalAlignment: TextInput.AlignVCenter

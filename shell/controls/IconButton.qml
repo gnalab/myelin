@@ -1,18 +1,25 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 import qs.theme
 import qs.widgets
 
 // A small round button with an icon, for repeated actions where a word
-// would crowd (remove, mute, pin): a faint disc even at rest. `name` says
-// what it does (Accessible.name; no hover caption). `active`: lit in the
-// accent (e.g. pinned).
-// `kind` "danger" tints the icon. `confirm`: the first tap only arms it, and
-// while `armed` it is a Button in the disc's place (its confirm look: the
-// icon and confirmText in danger red), which fires `clicked` on a second tap
-// and disarms after Theme.confirmTimeout or when hidden; a view may set
-// `armed` itself. The tap grabs the press (WithinBounds), so a row under it
-// doesn't see the click as its own.
+// would crowd (remove, mute, pin, a stepper's − and +). Quiet: only its
+// glyph at rest; the disc (Theme.controlHeight) shows under the pointer and
+// while pressed, and stays while it's lit (design "General rules" D). `name`
+// says what it does (Accessible.name; no hover caption). `kind`: "plain"
+// (the glyph in inkDim, ink under the pointer), "active" (lit: the accent
+// disc and glyph, e.g. pinned) or "danger" (the glyph in bad, its disc
+// badSoft under the pointer); `active` lights any kind, as "active" does.
+// `pressed`: held down now (the Stepper repeats while it is).
+// `confirm`: the first tap only arms it, and while `armed` it is a Button in
+// the disc's place (its confirm look: the icon and confirmText in danger
+// red, made only with `confirm`), which fires `clicked` on a second tap and
+// disarms after Theme.confirmTimeout or when hidden; a view may set `armed`
+// itself. The tap grabs the press (WithinBounds), so a row under it doesn't
+// see the click as its own.
 Rectangle {
     id: root
 
@@ -21,27 +28,35 @@ Rectangle {
     // An Icons path
     required property string icon
     property string name: ""
-    property string kind: "secondary"
+    // "secondary", the kind before the quiet one, still reads as "plain"
+    property string kind: "plain"
     property bool active: false
     property bool confirm: false
     property string confirmText: ""
-    // The armed state is the Button's: its timer and its hiding disarm it
-    property alias armed: confirmButton.armed
+    // Kept in step with the Button's own: its timer and its hiding disarm it
+    property bool armed: false
+    readonly property bool lit: active || kind === "active"
+    readonly property bool pressed: tap.pressed
+    readonly property bool hovered: hover.hovered
+    readonly property Button confirmButton: confirmLoader.item as Button
 
     signal clicked
 
-    implicitWidth: armed ? confirmButton.implicitWidth : Theme.iconButtonSize
-    implicitHeight: Theme.iconButtonSize
+    implicitWidth: armed && confirmButton ? confirmButton.implicitWidth : Theme.controlHeight
+    implicitHeight: Theme.controlHeight
     radius: width / 2
-    color: armed ? "transparent" : active ? Theme.accentSoft : kind === "danger" ? Theme.badSoft : Theme.fillSubtle
+    color: lit && !armed ? Theme.accentSoft : "transparent"
     opacity: enabled ? 1 : Theme.disabledOpacity
 
     Accessible.role: Accessible.Button
     Accessible.name: armed ? confirmText : name
 
+    onArmedChanged: if (confirmButton)
+        confirmButton.armed = armed
+
     HoverFill {
         radius: root.radius
-        color: tap.pressed ? Theme.pressShade : Theme.lift
+        color: tap.pressed ? Theme.pressShade : root.kind === "danger" ? Theme.badSoft : Theme.lift
         shown: (hover.hovered || tap.pressed) && !root.armed
     }
 
@@ -68,18 +83,25 @@ Rectangle {
         width: Theme.iconSmall
         height: Theme.iconSmall
         path: root.icon
-        color: root.active ? Theme.accentInk : root.kind === "danger" ? Theme.bad : hover.hovered ? Theme.ink : Theme.inkDim
+        color: root.lit ? Theme.accentInk : root.kind === "danger" ? Theme.bad : hover.hovered && root.enabled ? Theme.ink : Theme.inkDim
     }
 
-    Button {
-        id: confirmButton
+    Loader {
+        id: confirmLoader
 
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        visible: armed
-        icon: root.icon
-        confirm: true
-        confirmText: root.confirmText
-        onClicked: root.clicked()
+        active: root.confirm
+
+        sourceComponent: Button {
+            id: button
+
+            visible: button.armed
+            icon: root.icon
+            confirm: true
+            confirmText: root.confirmText
+            onArmedChanged: root.armed = button.armed
+            onClicked: root.clicked()
+        }
     }
 }

@@ -1,0 +1,418 @@
+// The shared controls (controls/, widgets/Track.qml) in a copy of the
+// installed shell: NumberField's typing, the Stepper's typing and keys,
+// IconButton, Chip, Segmented, Slider steps, Button and Field forms, Track,
+// HoverFill. Real pointer and key events (QtTest's TestCase, never run as a
+// test case itself).
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtTest
+import Quickshell
+
+import qs.controls
+import qs.testlib
+import qs.theme
+import qs.widgets
+
+ShellRoot {
+    id: root
+
+    property var typedValues: []
+    property var stepMoves: []
+    property var chipEvents: []
+    property var sliderMoves: []
+    property int iconClicks: 0
+    property int backs: 0
+    property int browses: 0
+
+    function eq(name: string, got: var, want: var): bool {
+        return t.check(name, got, want);
+    }
+    // A colour as text, to compare two colours
+    function hex(c: color): string {
+        return String(c);
+    }
+    // A number field reset: `value` from min..max by step, nothing typed
+    function field(value: real, min: real, max: real, step: real): void {
+        nf.cancel();
+        nf.value = value;
+        nf.min = min;
+        nf.max = max;
+        nf.step = step;
+        nf.typing = true;
+        typedValues = [];
+    }
+    function fill(item: Item): var {
+        return t.find(item, x => x.piece === "HoverFill");
+    }
+    function centre(item: Item): void {
+        tc.mouseMove(item, item.width / 2, item.height / 2);
+    }
+
+    FloatingWindow {
+        implicitWidth: 640
+        implicitHeight: 480
+        visible: true
+        color: "black"
+
+        // Holds the focus before a typing, to see it come back
+        Item {
+            id: holder
+
+            focus: true
+            width: 10
+            height: 10
+        }
+
+        NumberField {
+            id: nf
+
+            x: 20
+            y: 20
+            unit: "%"
+            onTyped: v => {
+                value = v;
+                root.typedValues = root.typedValues.concat([v]);
+            }
+        }
+
+        Stepper {
+            id: st
+
+            x: 160
+            y: 20
+            min: 0
+            max: 100
+            step: 5
+            onMoved: v => {
+                value = v;
+                root.stepMoves = root.stepMoves.concat([v]);
+            }
+        }
+
+        IconButton {
+            id: ib
+
+            x: 20
+            y: 70
+            icon: Icons.x
+            name: "Remove"
+            onClicked: root.iconClicks++
+        }
+
+        IconButton {
+            id: legacy
+
+            x: 60
+            y: 70
+            icon: Icons.x
+            kind: "secondary"
+        }
+
+        IconButton {
+            id: confirmer
+
+            x: 100
+            y: 70
+            icon: Icons.trash2
+            confirm: true
+            confirmText: "Clear?"
+            onClicked: root.iconClicks++
+        }
+
+        Chip {
+            id: chip
+
+            x: 20
+            y: 110
+            text: "Speakers"
+            onClicked: root.chipEvents = root.chipEvents.concat(["clicked"])
+            onOpened: root.chipEvents = root.chipEvents.concat(["opened"])
+        }
+
+        Chip {
+            id: oldChip
+
+            x: 200
+            y: 110
+            text: "Old"
+            opens: true
+        }
+
+        Segmented {
+            id: seg
+
+            x: 20
+            y: 150
+            model: ["One", "Two", "Three"]
+        }
+
+        Slider {
+            id: sl
+
+            x: 20
+            y: 190
+            width: 200
+            onMoved: v => {
+                value = v;
+                root.sliderMoves = root.sliderMoves.concat([v]);
+            }
+        }
+
+        Button {
+            id: btn
+
+            x: 260
+            y: 190
+            text: "Join"
+        }
+
+        Field {
+            id: search
+
+            x: 20
+            y: 240
+            width: 400
+            underline: true
+            glyph: Icons.search
+            placeholder: "Search"
+            onBack: root.backs++
+        }
+
+        Field {
+            id: boxed
+
+            x: 20
+            y: 290
+            width: 400
+            boxed: true
+            onBrowseClicked: root.browses++
+        }
+
+        Field {
+            id: oldBack
+
+            x: 20
+            y: 340
+            width: 400
+            underline: true
+            chip: "Firefox"
+        }
+
+        Track {
+            id: track
+
+            x: 20
+            y: 400
+            width: 200
+            value: 0.5
+        }
+
+        HoverFill {
+            id: hf
+
+            visible: false
+        }
+
+        TestCase {
+            id: tc
+
+            name: "controls"
+            when: false
+        }
+    }
+
+    Runner {
+        id: t
+
+        prefix: "pieces: "
+        steps: [() => t.waitFor(() => nf.width > 0 && st.width > 0 && search.width > 0, 5000, "the controls laid out"), () => {
+                // NumberField: typing 35, then Enter
+                field(50, 0, 100, 5);
+                holder.forceActiveFocus();
+                nf.type("35");
+                eq("number: typing", nf.editing, true);
+                tc.keyClick(Qt.Key_Return);
+                eq("number: Enter takes 35", typedValues, [35]);
+                eq("number: the value", nf.value, 35);
+                eq("number: typing ends", nf.editing, false);
+                eq("number: the focus back", holder.activeFocus, true);
+                // Out of range: the limit, never an error
+                field(50, 0, 100, 5);
+                nf.type("999");
+                tc.keyClick(Qt.Key_Return);
+                eq("number: 999 clamps to the maximum", typedValues, [100]);
+                field(50, 0, 100, 5);
+                nf.type("-20");
+                tc.keyClick(Qt.Key_Return);
+                eq("number: below the minimum gives it", typedValues, [0]);
+                // Snapped to a multiple of the step, decimals kept clean
+                field(50, 0, 100, 5);
+                nf.type("37");
+                tc.keyClick(Qt.Key_Return);
+                eq("number: 37 snaps to 35 (step 5)", typedValues, [35]);
+                field(1, 0.5, 2, 0.05);
+                nf.type("1,234");
+                tc.keyClick(Qt.Key_Return);
+                eq("number: 1,234 snaps to 1.25 (step 0.05)", typedValues, [1.25]);
+                // Esc, focus loss and a text that is no number leave it
+                field(40, 0, 100, 5);
+                nf.type("80");
+                tc.keyClick(Qt.Key_Escape);
+                eq("number: Esc types nothing", typedValues, []);
+                eq("number: Esc leaves the value", nf.value, 40);
+                eq("number: Esc ends typing", nf.editing, false);
+                nf.type("80");
+                holder.forceActiveFocus();
+                eq("number: focus loss types nothing", typedValues, []);
+                eq("number: focus loss ends typing", nf.editing, false);
+                nf.type("");
+                tc.keyClick(Qt.Key_Return);
+                eq("number: Enter on no number types nothing", typedValues, []);
+                eq("number: and ends typing", nf.editing, false);
+                // Without typing it stays a value
+                nf.typing = false;
+                nf.edit();
+                eq("number: no typing without `typing`", nf.editing, false);
+                nf.typing = true;
+                // A click types, Enter on the focused field too
+                tc.mouseClick(nf, nf.width / 2, nf.height / 2);
+                eq("number: a click types", nf.editing, true);
+                tc.keyClick(Qt.Key_Escape);
+                nf.forceActiveFocus();
+                tc.keyClick(Qt.Key_Return);
+                eq("number: Enter types", nf.editing, true);
+                nf.cancel();
+            }, () => {
+                // Stepper: Enter types the value, Left and Right stay in the
+                // text while typing
+                st.value = 50;
+                stepMoves = [];
+                st.forceActiveFocus();
+                tc.keyClick(Qt.Key_Return);
+                eq("stepper: Enter types", st.editing, true);
+                const field = t.piece(st, "NumberField");
+                field.type("7");
+                tc.keyClick(Qt.Key_Left);
+                tc.keyClick(Qt.Key_Left);
+                tc.keyClick(Qt.Key_Right);
+                tc.keyClick(Qt.Key_Right);
+                eq("stepper: no step while typing", stepMoves, []);
+                tc.keyClick(Qt.Key_Return);
+                eq("stepper: a typed 7 moves to 5 (step 5)", stepMoves, [5]);
+                eq("stepper: the focus back on the stepper", st.activeFocus, true);
+                tc.keyClick(Qt.Key_Right);
+                eq("stepper: Right steps after typing", stepMoves, [5, 10]);
+                // Its buttons are quiet IconButtons
+                const buttons = t.pieces(st, "IconButton");
+                eq("stepper: two IconButtons", buttons.length, 2);
+                eq("stepper: no fill at rest", buttons.map(b => b.color.a), [0, 0]);
+            }, () => {
+                // IconButton: quiet at rest
+                holder.forceActiveFocus();
+                tc.mouseMove(nf, 1, 1);
+                eq("iconbutton: no fill at rest", ib.color.a, 0);
+                eq("iconbutton: no hover fill at rest", fill(ib).shown, false);
+                eq("iconbutton: a legacy kind is plain", [legacy.color.a, legacy.lit], [0, false]);
+                centre(ib);
+                return t.waitFor(() => fill(ib).shown, 2000, "the hover fill");
+            }, () => {
+                eq("iconbutton: hover shows the disc", fill(ib).shown, true);
+                tc.mouseMove(nf, 1, 1);
+                ib.active = true;
+                eq("iconbutton: active is the accent disc", hex(ib.color), hex(Theme.accentSoft));
+                ib.active = false;
+                ib.kind = "active";
+                eq("iconbutton: kind active is lit", hex(ib.color), hex(Theme.accentSoft));
+                ib.kind = "plain";
+                tc.mouseClick(ib, ib.width / 2, ib.height / 2);
+                eq("iconbutton: a click", iconClicks, 1);
+                // confirm: the first click arms, the second (on the confirm
+                // button) clicks
+                tc.mouseClick(confirmer, confirmer.width / 2, confirmer.height / 2);
+                eq("iconbutton: confirm arms", [confirmer.armed, iconClicks], [true, 1]);
+                return t.waitFor(() => confirmer.width > Theme.controlHeight, 2000, "the confirm button");
+            }, () => {
+                tc.mouseClick(confirmer, confirmer.width - 5, confirmer.height / 2);
+                eq("iconbutton: the armed click fires", [confirmer.armed, iconClicks], [false, 2]);
+                // Chip: the control height, the chevron's menu
+                eq("chip: control height", chip.height, Theme.controlHeight);
+                chipEvents = [];
+                tc.mouseClick(chip, chip.width / 2, chip.height / 2);
+                eq("chip: a click without chevron", chipEvents, ["clicked"]);
+                chip.chevron = true;
+                chipEvents = [];
+                tc.mouseClick(chip, chip.width / 2, chip.height / 2);
+                eq("chip: a click with chevron opens", chipEvents, ["clicked", "opened"]);
+                eq("chip: not lit", hex(chip.color), hex(Theme.fill));
+                chip.menuOpen = true;
+                eq("chip: lit while its menu is open", hex(chip.color), hex(Theme.accentSoft));
+                chip.menuOpen = false;
+                eq("chip: opens is the chevron", oldChip.chevron, true);
+                // Segmented: two heights, the fallback's hook
+                eq("segmented: row height", seg.height, Theme.controlHeight);
+                seg.size = "form";
+                eq("segmented: form height", seg.height, Theme.formHeight);
+                eq("segmented: three fit", seg.fits, true);
+                seg.model = ["1", "2", "3", "4", "5"];
+                eq("segmented: five don't fit", seg.fits, false);
+                seg.model = ["One", "Two"];
+                seg.tabs = true;
+                eq("segmented: tabs stretch", seg.stretch, true);
+            }, () => {
+                // Slider: steps snap, ticks at each
+                sl.steps = 3;
+                sl.value = 0;
+                sliderMoves = [];
+                sl.moveTo(sl.width * 0.4);
+                eq("slider: a press snaps to the nearest step", sliderMoves, [0.5]);
+                sl.stepBy(1);
+                eq("slider: a step up", sl.value, 1);
+                sl.stepBy(1);
+                eq("slider: no step past the end", sliderMoves, [0.5, 1]);
+                sl.stepBy(-2);
+                eq("slider: two steps down", sl.value, 0);
+                eq("slider: a tick per step", t.findAll(sl, x => x.index !== undefined && x.height === Theme.sliderTickHeight).length, 3);
+                sl.steps = 0;
+                sliderMoves = [];
+                sl.moveTo(sl.width * 0.333);
+                eq("slider: no steps, whole percents", sliderMoves, [0.33]);
+                // Button: two heights
+                eq("button: row height", btn.height, Theme.controlHeight);
+                btn.size = "form";
+                eq("button: form height", btn.height, Theme.formHeight);
+                // Field: the search line on the rows' grid, the box, Browse
+                const input = t.find(search, x => x.cursorPosition !== undefined);
+                eq("field: the search line's height", search.height, Theme.rowHeight);
+                eq("field: the text on the text column", Math.round(input.mapToItem(search, 0, 0).x), Theme.rowPadding + Theme.rowIconSize + Theme.rowPadding);
+                const glyph = t.find(search, x => x.piece === "Icon" && x.visible);
+                const mid = glyph.mapToItem(search, glyph.width / 2, 0).x;
+                t.ok("field: the glyph centred in the lead column (to a pixel)", Math.abs(mid - (Theme.rowPadding + Theme.rowIconSize / 2)) <= 1, mid);
+                eq("field: no back button", t.pieces(search, "IconButton").filter(b => b.visible).length, 0);
+                search.backTo = "Firefox";
+                const back = t.pieces(search, "IconButton").find(b => b.visible);
+                eq("field: the back button", back?.name, "Back to Firefox");
+                tc.mouseClick(back, back.width / 2, back.height / 2);
+                eq("field: back", backs, 1);
+                eq("field: chip is backTo", oldBack.backTo, "Firefox");
+                eq("field: the boxed height", boxed.height, Theme.formHeight);
+                const box = t.find(boxed, x => x.border !== undefined && x.radius === Theme.controlRadius);
+                eq("field: the box's corners", box?.radius, Theme.controlRadius);
+                eq("field: no Browse", t.pieces(boxed, "Button").filter(b => b.visible).length, 0);
+                boxed.browse = true;
+                const browse = t.pieces(boxed, "Button").find(b => b.visible);
+                eq("field: Browse at the form height", browse?.height, Theme.formHeight);
+                return t.waitFor(() => box.width < boxed.width - browse.width, 2000, "the box to leave Browse its room");
+            }, () => {
+                const browse = t.pieces(boxed, "Button").find(b => b.visible);
+                tc.mouseClick(browse, browse.width / 2, browse.height / 2);
+                eq("field: Browse clicked", browses, 1);
+                // Track: a pill
+                eq("track: a pill", track.radius, track.height / 2);
+                // HoverFill: the hover level, the press shade
+                eq("hoverfill: the hover level", hex(hf.color), hex(Theme.lift));
+                hf.pressed = true;
+                eq("hoverfill: the press shade", hex(hf.color), hex(Theme.pressShade));
+            }]
+    }
+}

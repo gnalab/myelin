@@ -1,0 +1,117 @@
+{
+ "number-clamp": [
+  ["controls/NumberField.qml", "return Steps.stepped(Math.round(v / step) * step, 0, step, min, max);", "return Steps.stepped(Math.round(v / step) * step, 0, step, -Infinity, Infinity);"]
+ ],
+ "number-snap": [
+  ["controls/NumberField.qml", "return Steps.stepped(Math.round(v / step) * step, 0, step, min, max);", "return Steps.stepped(v, 0, 0.001, min, max);"]
+ ],
+ "number-esc": [
+  ["controls/NumberField.qml", "else if (event.key === Qt.Key_Escape)\n                        root.cancel();", "else if (event.key === Qt.Key_Escape)\n                        root.accept();"]
+ ],
+ "number-enter": [
+  ["controls/NumberField.qml", "if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)\n                        root.accept();", "if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)\n                        root.cancel();"]
+ ],
+ "number-focusloss": [
+  ["controls/NumberField.qml", "onActiveFocusChanged: if (!activeFocus && root.editing)", "onActiveFocusChanged: if (false)"]
+ ],
+ "number-nan": [
+  ["controls/NumberField.qml", "if (input.text.trim() !== \"\" && isFinite(v))", "if (true)"]
+ ],
+ "number-typing": [
+  ["controls/NumberField.qml", "if (!typing || editState.on)", "if (editState.on)"]
+ ],
+ "number-focusback": [
+  ["controls/NumberField.qml", "if (input.activeFocus && back)", "if (false)"]
+ ],
+ "number-click": [
+  ["controls/NumberField.qml", "enabled: root.typing && !root.editing", "enabled: false"]
+ ],
+ "number-keys": [
+  ["controls/NumberField.qml", "if (root.editing && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {", "if (false) {"],
+  ["controls/Stepper.qml", "if (steps < 0 && atMin || steps > 0 && atMax || editing)", "if (steps < 0 && atMin || steps > 0 && atMax)"]
+ ],
+ "stepper-enter": [
+  ["controls/Stepper.qml", "Keys.onReturnPressed: valueField.edit()", "Keys.onReturnPressed: {}"]
+ ],
+ "stepper-typed": [
+  ["controls/Stepper.qml", "onTyped: v => root.moved(v)", "onTyped: v => {}"]
+ ],
+ "stepper-burst": [
+  ["controls/Stepper.qml", "root.stepBy(button.repeats >= root.burstRepeats ? root.burstSteps * button.steps : button.steps);", "root.stepBy(button.steps);"]
+ ],
+ "stepper-burstcount": [
+  ["controls/Stepper.qml", "readonly property int burstRepeats: Math.ceil((burstAfter - Theme.stepRepeatDelay) / Theme.stepRepeatInterval)", "readonly property int burstRepeats: Math.ceil(burstAfter / Theme.stepRepeatInterval)"]
+ ],
+ "stepper-delay": [
+  ["controls/Stepper.qml", "repeat.interval = Theme.stepRepeatDelay;", "repeat.interval = Theme.stepRepeatInterval;"]
+ ],
+ "stepper-interval": [
+  ["controls/Stepper.qml", "                interval = Theme.stepRepeatInterval;", "                interval = Theme.stepRepeatInterval / 2;"]
+ ],
+ "stepper-quiet": [
+  ["controls/Stepper.qml", "component StepButton: IconButton {", "component StepButton: IconButton {\n        color: Theme.fillStrong"]
+ ],
+ "iconbutton-quiet": [
+  ["controls/IconButton.qml", "color: lit && !armed ? Theme.accentSoft : \"transparent\"", "color: lit && !armed ? Theme.accentSoft : Theme.fillSubtle"]
+ ],
+ "iconbutton-active": [
+  ["controls/IconButton.qml", "readonly property bool lit: active || kind === \"active\"", "readonly property bool lit: active"]
+ ],
+ "iconbutton-hover": [
+  ["controls/IconButton.qml", "shown: (hover.hovered || tap.pressed) && !root.armed", "shown: tap.pressed && !root.armed"]
+ ],
+ "iconbutton-confirm": [
+  ["controls/IconButton.qml", "onArmedChanged: if (confirmButton)", "onArmedChanged: if (false)"]
+ ],
+ "chip-height": [
+  ["controls/Chip.qml", "implicitHeight: Theme.controlHeight", "implicitHeight: Theme.chipPadding + Theme.controlHeight"]
+ ],
+ "chip-opened": [
+  ["controls/Chip.qml", "if (chevron)\n            opened();", "if (false)\n            opened();"]
+ ],
+ "chip-menuopen": [
+  ["controls/Chip.qml", "readonly property bool lit: active || menuOpen", "readonly property bool lit: active"]
+ ],
+ "chip-opens": [
+  ["controls/Chip.qml", "property bool chevron: opens", "property bool chevron: false"]
+ ],
+ "segmented-form": [
+  ["controls/Segmented.qml", "implicitHeight: size === \"form\" ? Theme.formHeight : Theme.controlHeight", "implicitHeight: Theme.controlHeight"]
+ ],
+ "segmented-fits": [
+  ["controls/Segmented.qml", "readonly property bool fits: model.length <= maxSegments &&", "readonly property bool fits: true &&"]
+ ],
+ "slider-snap": [
+  ["controls/Slider.qml", "const i = Math.round(f * (steps - 1));", "const i = f * (steps - 1);"]
+ ],
+ "slider-ends": [
+  ["controls/Slider.qml", "const i = Math.max(0, Math.min(steps - 1, stepIndex + n));", "const i = stepIndex + n;"]
+ ],
+ "slider-ticks": [
+  ["controls/Slider.qml", "model: root.stepped ? root.steps : 0", "model: 0"]
+ ],
+ "button-form": [
+  ["controls/Button.qml", "implicitHeight: size === \"form\" ? Theme.formHeight : Theme.controlHeight", "implicitHeight: Theme.controlHeight"]
+ ],
+ "field-grid": [
+  ["controls/Field.qml", "anchors.leftMargin: root.underline || root.boxed ? Theme.rowPadding : 0", "anchors.leftMargin: root.underline || root.boxed ? Theme.gap : 0"]
+ ],
+ "field-box": [
+  ["controls/Field.qml", "implicitHeight: underline ? Theme.rowHeight : boxed ? Theme.formHeight : row.implicitHeight", "implicitHeight: underline ? Theme.rowHeight : boxed ? Theme.controlHeight : row.implicitHeight"]
+ ],
+ "field-back": [
+  ["controls/Field.qml", "onClicked: root.back()", "onClicked: {}"]
+ ],
+ "field-chip": [
+  ["controls/Field.qml", "property string backTo: chip", "property string backTo: \"\""]
+ ],
+ "field-browse": [
+  ["controls/Field.qml", "anchors.right: root.browse ? browseButton.left : parent.right", "anchors.right: parent.right"]
+ ],
+ "track-pill": [
+  ["widgets/Track.qml", "    radius: height / 2\n    color: Theme.track", "    radius: 0\n    color: Theme.track"]
+ ],
+ "hoverfill-press": [
+  ["controls/HoverFill.qml", "color: pressed ? Theme.pressShade : Theme.lift", "color: Theme.lift"]
+ ]
+}

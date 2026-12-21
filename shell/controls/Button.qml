@@ -10,8 +10,10 @@ import qs.widgets
 // Theme.confirmTimeout, a second click while armed fires `clicked`; it also
 // disarms when hidden, and a view may set `armed` itself. `busy`: busyText
 // in place of the text, no clicks. The width fits the longest of the three
-// texts, so a swap never moves the layout. Disabled: dimmed, no hover. Not
-// keyboard-focusable yet.
+// texts, so a swap never moves the layout. `size`: "row" (Theme.controlHeight,
+// beside a row's other controls) or "form" (Theme.formHeight, on a form's
+// line beside its boxed fields). The icon is Theme.iconSmall, Theme.buttonIconGap
+// before the text. Disabled: dimmed, no hover. Not keyboard-focusable yet.
 //
 // The tap grabs the press (WithinBounds), so a row under the button doesn't
 // see the click as its own.
@@ -29,14 +31,15 @@ Rectangle {
     property bool confirm: false
     property string confirmText: ""
     property bool armed: false
+    property string size: "row"
 
     readonly property string look: armed ? "danger" : kind
     readonly property string shownText: busy && busyText !== "" ? busyText : armed && confirmText !== "" ? confirmText : text
-    readonly property int iconSize: Theme.buttonIconSize
+    readonly property int iconSize: Theme.iconSmall
 
     signal clicked
 
-    implicitHeight: Theme.controlHeight
+    implicitHeight: size === "form" ? Theme.formHeight : Theme.controlHeight
     implicitWidth: 2 * Theme.buttonPadding + (icon !== "" ? iconSize + Theme.buttonIconGap : 0) + Math.ceil(Math.max(textSize.advanceWidth, busySize.advanceWidth, confirmSize.advanceWidth))
     radius: Theme.controlRadius
     color: look === "primary" ? Theme.accent : look === "danger" ? Theme.badSoft : Theme.fill
@@ -79,7 +82,7 @@ Rectangle {
 
     HoverFill {
         radius: root.radius
-        color: tap.pressed ? Theme.pressShade : Theme.lift
+        pressed: tap.pressed
         shown: (hover.hovered || tap.pressed) && !root.busy
     }
 

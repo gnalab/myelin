@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 import qs.lib
@@ -16,6 +18,13 @@ import qs.widgets
 // slider has the keyboard focus (a view gives it, e.g. on Up and Down); the
 // focus ring shows then, and hides again once the pointer moves the slider.
 // `animated`: a value set from outside moves the fill over a moment (Track).
+// `steps` (2 or more): a level with that many steps from 0 to `to` (a
+// keyboard light's Off, Low, High: 3), a tick at each; a press or a drag
+// lands on the nearest one, the wheel and the keys move one step at a time.
+// `length`: the form of the level row it sits in, "main" (its bar after the
+// icon, to the value) or "list" (after the name's share,
+// Theme.levelTitleShare): the row lays the bar out (LevelRow), so each
+// form's bars are one length (design "General rules" G).
 Item {
     id: root
 
@@ -27,20 +36,44 @@ Item {
     property real step: 0.05
     property bool muted: false
     property bool animated: false
+    property int steps: 0
+    property string length: "main"
+    readonly property bool stepped: steps > 1
+    // The step `value` is nearest to (stepped)
+    readonly property int stepIndex: stepped ? Math.round(Math.max(0, Math.min(1, value / to)) * (steps - 1)) : -1
 
     // Wheel angle not yet turned into steps (touchpads send small ones)
     property real wheelRest: 0
 
     signal moved(value: real)
 
-    function moveTo(x: real): void {
-        ring.pointerUsed();
-        moved(Steps.snapped(x / width * to, to));
+    // The level of step `i` (stepped)
+    function stepLevel(i: int): real {
+        return i / (steps - 1) * to;
     }
 
-    // `steps` times `step` up (or down), as Steps.by moves a level
-    function stepBy(steps: int): void {
-        const v = Steps.by(value, steps, step, to);
+    function moveTo(x: real): void {
+        ring.pointerUsed();
+        const f = Math.max(0, Math.min(1, x / width));
+        if (stepped) {
+            const i = Math.round(f * (steps - 1));
+            if (i !== stepIndex)
+                moved(stepLevel(i));
+            return;
+        }
+        moved(Steps.snapped(f * to, to));
+    }
+
+    // `n` times `step` up (or down), as Steps.by moves a level; stepped:
+    // `n` steps, within the ends
+    function stepBy(n: int): void {
+        if (stepped) {
+            const i = Math.max(0, Math.min(steps - 1, stepIndex + n));
+            if (i !== stepIndex)
+                moved(stepLevel(i));
+            return;
+        }
+        const v = Steps.by(value, n, step, to);
         if (v >= 0)
             moved(v);
     }
@@ -52,10 +85,10 @@ Item {
             return;
         }
         wheelRest += event.angleDelta.y;
-        const steps = wheelRest > 0 ? Math.floor(wheelRest / 120) : Math.ceil(wheelRest / 120);
-        wheelRest -= steps * 120;
+        const n = wheelRest > 0 ? Math.floor(wheelRest / 120) : Math.ceil(wheelRest / 120);
+        wheelRest -= n * 120;
         ring.pointerUsed();
-        stepBy(steps);
+        stepBy(n);
     }
 
     implicitWidth: Theme.sliderWidth
@@ -89,9 +122,25 @@ Item {
         }
     }
 
+    // A tick at each step, the ends' inside the track
+    Repeater {
+        model: root.stepped ? root.steps : 0
+
+        Rectangle {
+            required property int index
+
+            x: Math.round(index / (root.steps - 1) * (track.width - width))
+            anchors.verticalCenter: track.verticalCenter
+            width: Theme.sliderTickWidth
+            height: Theme.sliderTickHeight
+            radius: width / 2
+            color: Theme.ink
+        }
+    }
+
     // 100 % on a track that goes past it
     Rectangle {
-        visible: root.tick && root.to > 1
+        visible: root.tick && root.to > 1 && !root.stepped
         x: Math.round(track.width / root.to - width / 2)
         anchors.verticalCenter: track.verticalCenter
         width: Theme.sliderTickWidth
