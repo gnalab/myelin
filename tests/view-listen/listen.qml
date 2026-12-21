@@ -61,6 +61,30 @@
         }
 
         steps: [
+            // Typing a level: 35 sets the volume to 0.35; past the top it
+            // is the top; an app's too
+            () => scene("sound/default"),
+            () => {
+                const p = panel("sound");
+                const volume = pieces(p, "LevelRow")[0];
+                const field = piece(volume, "NumberField");
+                ok("typing: the volume's value is a field", field !== null && field.visible, field?.visible);
+                check("typing: in percent", [field?.value, field?.unit], [62, "%"]);
+                Audio.calls = [];
+                p.editVolume();
+                check("typing: selected for typing", field.editing, true);
+                field.type("35");
+                field.accept();
+                check("typing: 35 sets 0.35", last(Audio), ["setVolume", 0.35]);
+                check("typing: done", field.editing, false);
+                field.type("999");
+                field.accept();
+                check("typing: past the top, the top", last(Audio), ["setVolume", Audio.max]);
+                const app = appRow("Firefox").row;
+                app.field.type("20");
+                app.field.accept();
+                check("typing: an app's level", last(Audio), ["setAppVolume", "Firefox", 0.2]);
+            },
             // The output chip opens the outputs as the island's Menu under
             // it (manySinks: four outputs, the headset in use)
             () => scene("sound/bluetooth"),

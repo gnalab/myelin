@@ -39,6 +39,13 @@ import qs.widgets
 // the text leaves, half the row at least, and elides past it.
 // `control`: the slider or the steps (null with `text`), for a view that
 // moves the keyboard focus between rows.
+// `typing`: the value takes typing (design "General rules" F): a
+// NumberField in whole percents, the % beside it, in the value's place; a
+// click on it, or edit() (a view's Enter on the row), selects it for typing,
+// and Enter emits `typed` with the level (the percent / 100, within 0 and
+// `to`). Only while the value is the percent: not while `valueText` says
+// something else ("Muted", "—"), nor with `steps` or `text`. `field`: the
+// NumberField.
 //
 // `titleInline` is the list form under its old name, kept for the views
 // that still set it.
@@ -69,6 +76,8 @@ ColumnLayout {
     property string textFit: "name"
     property string valueFit: "name"
     property alias step: slider.step
+    property bool typing: false
+    readonly property NumberField field: valueField
 
     readonly property bool listForm: form === "list"
     readonly property bool stepped: steps.length > 1
@@ -79,6 +88,13 @@ ColumnLayout {
 
     signal moved(value: real)
     signal toggled
+    signal typed(value: real)
+
+    // The value selected for typing (with `typing`, while it shows)
+    function edit(): void {
+        if (valueField.visible)
+            valueField.edit();
+    }
 
     // Title, subtitle: small, dim, elided
     component Line: Label {
@@ -206,9 +222,8 @@ ColumnLayout {
             onPicked: index => root.moved(index / (root.steps.length - 1))
         }
 
-        // The value. A Label until a NumberField takes typing here:
-        // what it shows comes only from valueText, its room only from the
-        // widest value ("Muted"), so the field can take its place as is.
+        // The value: what it shows comes only from valueText, its room only
+        // from the widest value ("Muted"), the field's (`typing`) too.
         // With `text` it is the status line's other half: it takes what the
         // text leaves, at least half the row, and elides past it (or, the
         // text a dropped label, all of the row)
@@ -218,7 +233,7 @@ ColumnLayout {
             Layout.fillWidth: root.text !== "" && !line.visible
             Layout.preferredWidth: Math.max(implicitWidth, widest.advanceWidth)
             Layout.maximumWidth: root.text !== "" && line.visible ? Math.max(row.width / 2, row.width - Math.ceil(line.implicitWidth) - iconBox.implicitWidth - 2 * row.spacing) : Infinity
-            visible: !root.stepped && !(root.labelDrops && root.valueFit === "label")
+            visible: !root.stepped && !(root.labelDrops && root.valueFit === "label") && !valueField.visible
             horizontalAlignment: root.text !== "" && !line.visible ? Text.AlignLeft : Text.AlignRight
             text: root.valueText
             fit: root.text !== "" ? root.valueFit : "value"
@@ -235,6 +250,19 @@ ColumnLayout {
                 font.features: Theme.tabularDigits
                 text: "Muted"
             }
+        }
+
+        // The value while it takes typing, in the value's room
+        NumberField {
+            id: valueField
+
+            Layout.preferredWidth: Math.max(implicitWidth, valueLabel.Layout.preferredWidth)
+            visible: root.typing && !root.stepped && root.text === "" && root.valueText === Format.percent(root.value)
+            value: Math.round(root.value * 100)
+            min: 0
+            max: Math.round(root.to * 100)
+            unit: "%"
+            onTyped: value => root.typed(value / 100)
         }
     }
 

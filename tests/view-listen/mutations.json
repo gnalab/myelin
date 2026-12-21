@@ -110,5 +110,26 @@
    "                    tone: pointed ? \"accent\" : \"\"\n",
    "                    tone: \"\"\n"
   ]
+ ],
+ "listen-typing-ignored": [
+  [
+   "modules/sound/SoundView.qml",
+   "            onTyped: value => Audio.setVolume(value)\n",
+   "            onTyped: value => {}\n"
+  ]
+ ],
+ "listen-typing-percent": [
+  [
+   "patterns/LevelRow.qml",
+   "            onTyped: value => root.typed(value / 100)\n",
+   "            onTyped: value => root.typed(value)\n"
+  ]
+ ],
+ "listen-typing-no-field": [
+  [
+   "patterns/LevelRow.qml",
+   "            visible: root.typing && !root.stepped",
+   "            visible: false && !root.stepped"
+  ]
  ]
 }

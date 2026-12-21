@@ -120,6 +120,7 @@
     { "view": "sound", "branch": "eight outputs (the Menu grows past the panel); the mic and twelve apps, one scroll", "scenarios": ["sound/outputs-many", "sound/everything-mic"] },
     { "view": "sound", "branch": "an app with a long name; the chip with a long output name", "scenarios": ["sound/app-long-name", "sound/chip-long"] },
     { "view": "sound", "branch": "the focus ring on the volume and on the mic slider; boosted and muted; the chip held down", "scenarios": ["sound/focus-volume", "sound/focus-mic", "sound/boost-muted", "sound/press-chip"] },
+    { "view": "sound", "branch": "the volume's value selected for typing (a NumberField, % beside it)", "scenarios": ["sound/typing"] },
     { "view": "sound", "branch": "looks: default (scale-min, scale-max); app-hover (light, scale-max); apps-many (light, scale-max)", "scenarios": ["sound/default@scale-min", "sound/default@scale-max", "sound/app-hover@light", "sound/app-hover@scale-max", "sound/apps-many@light", "sound/apps-many@scale-max"] },
     { "view": "display", "branch": "one display on the island's screen; one on another screen (named)", "scenarios": ["display/default", "display/other-screen"] },
     { "view": "display", "branch": "laptop: the built-in screen and the keyboard light's steps (Off, Low, High; Off and On; Off, Low, Medium, High)", "scenarios": ["display/laptop", "display/keyboard-off", "display/keyboard-high", "display/keyboard-two", "display/keyboard-three"] },

@@ -3,6 +3,8 @@
 # modules/media/MediaView) in the gallery's offscreen config, its worlds and
 # scenarios and its fake Audio and Media (their `calls`: what the view asked
 # for), listen.qml cut into the gallery shell (GALLERY_HOLD: no walk):
+#   typing    a level's value takes typing: 35 sets the volume to 0.35,
+#             past the top the top, an app's level too
 #   outputs   the output chip opens the outputs as the island's Menu under
 #             it, the one in use checked, the chip lit while it shows; a
 #             pick sets the default output

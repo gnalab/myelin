@@ -30,9 +30,10 @@ import "Sinks.js" as Sinks
 // maximum the body is the one scroll: the apps' list unfolds into it, the
 // volume and the chip stay. The output sliders go up to sound.max (a mark
 // at 100 % above it); the wheel and the arrow keys move every slider by
-// sound.step. Keys: Up and Down move the keyboard focus between the
-// sliders, Left and Right change the focused one (none focused: the
-// volume), m mutes it.
+// sound.step. Every level's value takes typing (a click on it, or Enter on
+// its row: 35 sets 35 %). Keys: Up and Down move the keyboard focus between
+// the sliders, Left and Right change the focused one (none focused: the
+// volume), m mutes it, Enter types its value.
 PanelView {
     id: root
 
@@ -79,6 +80,12 @@ PanelView {
             if (!Audio.ready || !focusAt(0))
                 return;
             (volumeRow.control as Slider).stepBy(event.key === Qt.Key_Right ? 1 : -1);
+        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            const i = RowFocus.focused(controls());
+            const row = i >= 0 ? rows()[i] : Audio.ready ? volumeRow : null;
+            if (!row)
+                return;
+            row.edit();
         } else if (event.key === Qt.Key_M) {
             const i = RowFocus.focused(controls());
             const row = i >= 0 ? rows()[i] : Audio.ready ? volumeRow : null;
@@ -89,6 +96,11 @@ PanelView {
             return;
         }
         event.accepted = true;
+    }
+
+    // The volume's value selected for typing
+    function editVolume(): void {
+        volumeRow.edit();
     }
 
     // The outputs as Menu entries (kind icon, name, a Bluetooth output's
@@ -208,7 +220,9 @@ PanelView {
             step: Audio.step
             // Grey without an output
             muted: Audio.muted || !Audio.ready
+            typing: true
             onMoved: value => Audio.setVolume(value)
+            onTyped: value => Audio.setVolume(value)
             onToggled: Audio.toggleMute()
 
             Binding on valueText {
@@ -253,7 +267,9 @@ PanelView {
             value: Audio.micVolume
             step: Audio.step
             muted: Audio.micMuted
+            typing: true
             onMoved: value => Audio.setMicVolume(value)
+            onTyped: value => Audio.setMicVolume(value)
             onToggled: Audio.setMicMuted(!Audio.micMuted)
         }
     }
@@ -343,7 +359,9 @@ PanelView {
                 tick: true
                 step: Audio.step
                 muted: Audio.appMuted(app.modelData)
+                typing: true
                 onMoved: value => Audio.setAppVolume(app.modelData, value)
+                onTyped: value => Audio.setAppVolume(app.modelData, value)
                 onToggled: Audio.setAppMuted(app.modelData, !appRow.muted)
             }
         }
