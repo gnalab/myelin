@@ -2021,13 +2021,15 @@ and the flake check `gallery-scenarios` runs its checks (listed at the top of `e
 `tests/` holds the test suites. Each runs the package's shell offscreen, with its own XDG folders,
 no session or system bus, and the fakes of `tests/fakes/` first on its PATH, then asserts what it
 does. `nix flake check` runs the settings suite and the test lib's own (`selftest`) in the build
-sandbox (`tests-settings`), and the lock suite's fail-closed phases (`tests-lock`).
+sandbox (`tests-settings`), the lock suite's fail-closed phases (`tests-lock`), and the shared pieces'
+suites, controls, patterns and widgets (`tests-pieces`).
 
 ```sh
 sh tests/run.sh                            # every suite at once, then a summary (non-zero on a failure)
 sh tests/run.sh settings                   # one suite
 sh tests/run.sh --mutations settings       # then every mutation of the suite: each must make it fail
 sh tests/run.sh --changed                  # the suites, then the mutations of the files changed since main
+BASE=<rev> sh tests/run.sh --changed       # ... of the files changed since that commit
 sh tests/run.sh --update settings          # rewrite the suite's golden files (review the diff)
 nix run .#tests -- settings                # the same, with the tools the suites need
 ```

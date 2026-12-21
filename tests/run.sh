@@ -7,9 +7,11 @@
 #                 -j at once: every one must make its suite fail ("caught");
 #                 an alone suite's two at a time, each pair beside an
 #                 unmutated control
-#   --changed     the mutations of the files changed since this branch left
-#                 main (git diff against the merge base, untracked files
-#                 too) after the suites; implies --mutations
+#   --changed     the mutations of the files changed since BASE (a git
+#                 revision; default: where this branch left main, the merge
+#                 base), untracked files too, after the suites; implies
+#                 --mutations. BASE=<rev> sh tests/run.sh --changed: only
+#                 what changed since that commit (a step's start)
 #   --update      suites rewrite their golden files instead of comparing
 #   -j N          mutations at once (default 6)
 # At most MAX_SHELLS (default: the number of cores) shells of the run run at
@@ -87,6 +89,16 @@ fi
 for s in $SUITES; do
   [ -f "$T/$s/test.sh" ] || { echo "run.sh: no suite $s (tests/$s/test.sh)" >&2; exit 2; }
 done
+# --changed: the commit the changes are counted from (checked before the
+# suites run)
+if [ -n "$CHANGED" ]; then
+  if [ -n "${BASE:-}" ]; then
+    base=$(git -C "$R" rev-parse --verify --quiet "$BASE^{commit}") ||
+      { echo "run.sh: BASE=$BASE is no commit" >&2; exit 2; }
+  else
+    base=$(git -C "$R" merge-base main HEAD) || exit 1
+  fi
+fi
 
 MAX_SHELLS=${MAX_SHELLS:-$(nproc)}
 case $MAX_SHELLS in
@@ -147,7 +159,6 @@ fi
 if [ -n "$MUTATIONS" ]; then
   CH=
   if [ -n "$CHANGED" ]; then
-    base=$(git -C "$R" merge-base main HEAD) || exit 1
     CH=$({ git -C "$R" diff --name-only "$base"; git -C "$R" ls-files --others --exclude-standard; } | sort -u)
   fi
   t1=$(now)

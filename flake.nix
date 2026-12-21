@@ -837,6 +837,31 @@
                 PHASES="service giveup flow ipc" sh ${src}/tests/run.sh lock
               touch $out
             '';
+        # The shared pieces' suites (tests/controls, tests/patterns,
+        # tests/widgets) in the build sandbox, over the package: each piece
+        # made on its own and driven through its methods and QtTest's events
+        tests-pieces =
+          let
+            src = pkgs.lib.fileset.toSource {
+              root = ./.;
+              fileset = pkgs.lib.fileset.unions [
+                ./tests
+                ./nix/boot-check
+              ];
+            };
+          in
+          pkgs.runCommand "myelin-tests-pieces"
+            {
+              nativeBuildInputs = [
+                pkgs.python3
+                pkgs.procps
+              ];
+            }
+            ''
+              P=${myelinOf pkgs} DBUS=${pkgs.dbus} NSSW=${pkgs.nss_wrapper} GLIB=${pkgs.glib.bin} TINI=${pkgs.tini} W=$TMPDIR/tests \
+                sh ${src}/tests/run.sh controls patterns widgets
+              touch $out
+            '';
       });
 
       # programs.myelin.enable: the package plus a systemd user service;
