@@ -2065,13 +2065,15 @@ in its arguments, or with its `H` or `HOME` in it (what a shell started, whateve
 The result protocol: every assert is one line in `$OUT/result.txt`, `PASS <name>` or
 `FAIL <name> :: <detail>`; the last line says `<suite>: <n> pass, <n> fail`; the exit status is
 non-zero on any `FAIL` or when no assert ran. A QML test uses `tests/lib/Runner.qml`: a list of
-steps (`ok`, `check`, `waitFor`, `hold`, `find`, `run`), each assert a `PASS`/`FAIL` line in the
-log, then `DONE <passed> <failed>`; `runqml` stops the shell at `DONE` or at its timeout, and
-`qmllog` turns the log into results (`DONE_RE` changes the line it stops at, `QS_ARGS` adds
-arguments to quickshell, `TEST_PATH` replaces the PATH the launcher puts first; `poll <secs> <command>`
-retries a check until it holds). A log line that isn't an assert fails the run when it matches
-the fail list in `tests/lib/report.sh` (QML errors, binding loops, the shell's own warnings) and not
-the suite's `ALLOW` pattern. The fail list is shared with the boot checks
+steps (`ok`, `check`, `waitFor`, `hold`, `find`, `piece`, `run`), each assert a `PASS`/`FAIL` line
+in the log, then `DONE <passed> <failed>`. `piece(root, kind, name)` and `pieces` find the items
+of a shared piece by its kind (their `piece` property, the piece's type name) and, when given, their
+`objectName`. `runqml` stops the shell at `DONE` or at its timeout, and `qmllog` turns the log
+into results (`DONE_RE` changes the line it stops at, `QS_ARGS` adds arguments to quickshell,
+`TEST_PATH` replaces the PATH the launcher puts first; `poll <secs> <command>` retries a check until
+it holds). A log line that isn't an assert fails the run when it matches the fail list in
+`tests/lib/report.sh` (QML errors, binding loops, the shell's own warnings) and not the suite's
+`ALLOW` pattern. The fail list is shared with the boot checks
 (`nix/boot-check/shellenv.sh`, which also sets the shell's environment).
 
 The suites: `settings` (the settings engine, keys, docs and their generator), `selftest` (the

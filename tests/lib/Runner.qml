@@ -6,7 +6,9 @@
 //                            ms (default 5000) it fails "timed out waiting for <what>"
 //   hold(ms)                 the next step runs ms later (a time window: what
 //                            must not happen, or must have stopped)
-// or nothing (the next step at once). check/ok print one line per assert:
+// or nothing (the next step at once). find/findAll look an item up by its
+// objectName or a test, piece/pieces by its shared piece's kind.
+// check/ok print one line per assert:
 //   PASS <prefix><name>
 //   FAIL <prefix><name> :: <detail>
 // and after the last step `DONE <passed> <failed>`, then Qt.quit() (the
@@ -81,6 +83,17 @@ QtObject {
 
     function find(root: var, match: var): var {
         return findAll(root, match)[0] ?? null;
+    }
+
+    // The items under `root` that are the shared piece `kind` (their `piece`
+    // property, the piece's type name), named `name` (objectName) when
+    // given; piece(): the first of them, or null
+    function pieces(root: var, kind: string, name: var): var {
+        return findAll(root, x => x.piece === kind && (name === undefined || x.objectName === name));
+    }
+
+    function piece(root: var, kind: string, name: var): var {
+        return pieces(root, kind, name)[0] ?? null;
     }
 
     // Runs `sh -c cmd`; returns { done, code, out, err }, filled in when it

@@ -5,7 +5,7 @@
 #            in its arguments
 #   strays   a process that left the run (its parent gone, nothing of the
 #            work folder in its arguments) is found by its H and ended
-#   runner   lib/Runner.qml's asserts, waitFor, hold, find, run and DONE
+#   runner   lib/Runner.qml's asserts, waitFor, hold, find, piece, run and DONE
 #            (runner.qml); a test that never ends is stopped at runqml's
 #            timeout and reported as no DONE
 #   jobs     a background job that exits non-zero is a FAIL (job, track,
@@ -92,7 +92,7 @@ runner() {
   newhome "$W/h-runner"
   runqml "$CFG" "$OUT/runner.log" 30
   qmllog runner "$OUT/runner.log"
-  expect "runner: DONE counts" "$(sed -n 's/.*qml: DONE //p' "$OUT/runner.log")" "7 0"
+  expect "runner: DONE counts" "$(sed -n 's/.*qml: DONE //p' "$OUT/runner.log")" "10 0"
   # A test that never ends: stopped at the timeout, reported
   newhome "$W/h-hang"
   sub hang runqml "$CFG" "$OUT/hang.log" 3 MODE=hang

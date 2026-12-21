@@ -1,7 +1,7 @@
-// The Runner (lib/Runner.qml) itself: asserts, waitFor, hold, find, run, and
-// DONE. MODE=hang: a step that waits past the shell's timeout (runqml must
-// stop it and report no DONE), and a tool started that runs on (stop must
-// end it too).
+// The Runner (lib/Runner.qml) itself: asserts, waitFor, hold, find, piece,
+// run, and DONE. MODE=hang: a step that waits past the shell's timeout
+// (runqml must stop it and report no DONE), and a tool started that runs on
+// (stop must end it too).
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -21,6 +21,23 @@ ShellRoot {
         Item {
             objectName: "leaf"
             property int depth: 2
+        }
+
+        // Stub pieces: two of kind Stub (one inside the other), and one of
+        // another kind named like the inner one
+        Item {
+            objectName: "a"
+            readonly property string piece: "Stub"
+
+            Item {
+                objectName: "b"
+                readonly property string piece: "Stub"
+            }
+        }
+
+        Item {
+            objectName: "b"
+            readonly property string piece: "Other"
         }
     }
 
@@ -54,6 +71,9 @@ ShellRoot {
                 t.check("check", {a: [1, 2]}, {a: [1, 2]});
                 t.check("find by objectName", t.find(tree, "leaf")?.depth, 2);
                 t.check("find by test", t.findAll(tree, x => x.depth === 2).length, 1);
+                t.check("pieces by kind", t.pieces(tree, "Stub").map(x => x.objectName), ["a", "b"]);
+                t.check("piece by kind and name", [t.piece(tree, "Stub", "b")?.piece, t.piece(tree, "Stub", "b")?.parent.objectName], ["Stub", "a"]);
+                t.check("no piece of a missing name", t.piece(tree, "Stub", "c"), null);
                 return t.waitFor(() => root.ticks >= 3, 5000, "three ticks");
             },
             () => {
