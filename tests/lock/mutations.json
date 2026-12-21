@@ -58,8 +58,8 @@
  "lock-sleep-no-cancel": [
   [
    "services/Lock.qml",
-   "        // would wake up unlocked\n        cancelUnlock();\n",
-   "        // would wake up unlocked\n"
+   "        cancelUnlock();\n        if (pam.active)\n            resetInput();\n        if (secure) {",
+   "        if (pam.active)\n            resetInput();\n        if (secure) {"
   ]
  ],
  "lock-lost-no-cancel": [
