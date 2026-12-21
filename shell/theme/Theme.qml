@@ -167,8 +167,9 @@ Singleton {
 
     // The families and the size from the settings (fonts.ui, fonts.mono,
     // fonts.size). `font` is the island's text; `monoFont` only code,
-    // commands and keys (Label's `mono`). Then the sizes of body text,
-    // secondary text, small labels and key hints.
+    // commands and keys (Label's `mono` and its "code" role). Then the sizes
+    // of body text, secondary text, small labels and key hints (Label's
+    // roles "body", "secondary" and "caption").
     readonly property string font: Settings.fonts.ui
     readonly property string monoFont: Settings.fonts.mono
     // The font features of a number that changes (Label's `tabular`, and
@@ -179,7 +180,8 @@ Singleton {
     readonly property int fontSize: px(unit)
     readonly property int smallFontSize: px(unit - 1)
     readonly property int tinyFontSize: px(unit - 2)
-    // A title over a line of detail (the media panel's track, a panel's status)
+    // A title over a line of detail (the media panel's track, a panel's
+    // status; Label's "title" role)
     readonly property int titleFontSize: px(unit + 1)
     // A count on a dock icon's badge
     readonly property int badgeFontSize: px(7)
@@ -370,14 +372,21 @@ Singleton {
     readonly property int separatorInset: px(10)
 
     // Panels open in the frame of the dock's lip, which is 0.9 of the bar
-    // wide, between panelMinWidth and panelMaxWidth, never wider than the bar
+    // wide, between panelMinWidth and panelMaxWidth, never wider than the bar.
+    // panelWidth: the one width of every panel (design "Scales G", 40 units),
+    // for now the least one
     readonly property real panelWidthRatio: 0.9
-    readonly property int panelMinWidth: px(40 * unit)
+    readonly property int panelWidth: px(40 * unit)
+    readonly property int panelMinWidth: panelWidth
     readonly property int panelMaxWidth: px(50 * unit)
     readonly property int panelRadius: px(9 * radiusScale)
     readonly property int panelPadding: framePadding
     // Between the blocks of a panel (PanelView's column)
     readonly property int panelGap: px(10)
+    // A panel's header to its body, and its body to its footer
+    readonly property int bodyGap: px(8)
+    // A menu's edge to its rows (its right side the scroll lane)
+    readonly property int menuPadding: px(6)
 
     // Rows (shell/patterns/ItemRow): one line, two lines; the padding
     // left and right, also the gap between lead, text and actions; the gap
@@ -396,8 +405,10 @@ Singleton {
     // sliders of a list start at one edge
     readonly property real levelTitleShare: 0.35
     readonly property int rowRadius: px(10 * radiusScale)
-    // An open row's card (the row and what opened under it)
-    readonly property int openRowRadius: px(12 * radiusScale)
+    // A box: an open row's card (the row and what opened under it), a
+    // notification group's card
+    readonly property int boxRadius: px(12 * radiusScale)
+    readonly property int openRowRadius: boxRadius
     readonly property int rowPadding: px(10)
     readonly property int rowGap: px(2)
     // A row with a lead slot (ItemRow's leadSlot: the clipboard's kinds): the
@@ -412,9 +423,11 @@ Singleton {
     readonly property real wrapLineHeight: 1.5
     // A line of a key help (patterns/KeyHelp)
     readonly property int keyRowHeight: px(2 * unit)
-    // A section label: the gap above it and under it
+    // A section label: the gap above it and under it; above it after a
+    // Divider (the Divider's space on either side of its line)
     readonly property int sectionGapAbove: px(12)
     readonly property int sectionGapBelow: px(6)
+    readonly property int sectionLabelGap: px(8)
     // The fade at a scrolled list's cut edge
     readonly property int scrollFade: px(16)
     // A list the keys move through keeps this many rows (its usual row's
@@ -429,12 +442,14 @@ Singleton {
     // below and at its right, inside the header's hover fill); the muted
     // apps' row (its height, this far under the history, a hairline over
     // it) and the rows it opens; the empty history's height
-    readonly property int groupRadius: px(12 * radiusScale)
+    readonly property int groupRadius: boxRadius
     readonly property int groupPadding: px(4)
     readonly property int groupGap: px(6)
     readonly property int groupInnerRadius: Math.max(0, groupRadius - groupPadding)
     readonly property int groupHeaderHeight: iconButtonSize + 2 * groupPadding
-    readonly property int mutedHeaderHeight: px(24)
+    // A header line (a section's, the muted apps' row)
+    readonly property int headerHeight: px(24)
+    readonly property int mutedHeaderHeight: headerHeight
     readonly property int mutedGap: px(10)
     readonly property int mutedRowHeight: px(30)
     readonly property int emptyHeight: px(84)
@@ -484,11 +499,13 @@ Singleton {
     readonly property int coverSize: px(72)
     readonly property int thumbWidth: px(32)
     readonly property int thumbHeight: px(22)
-    readonly property int thumbRadius: px(4 * radiusScale)
+    // A small picture's corners (a thumbnail, a swatch, the LIVE tag)
+    readonly property int smallRadius: px(4 * radiusScale)
+    readonly property int thumbRadius: smallRadius
     readonly property int previewHeight: px(96)
     readonly property int previewRadius: px(6 * radiusScale)
     readonly property int swatchSize: px(14)
-    readonly property int swatchRadius: px(4 * radiusScale)
+    readonly property int swatchRadius: smallRadius
     readonly property int wallpaperFrameWidth: px(220)
     readonly property int wallpaperSideWidth: px(96)
     readonly property int wallpaperGap: px(12)
@@ -547,9 +564,10 @@ Singleton {
     readonly property int trackHeightThin: px(3)
     readonly property int trackRadius: px(2 * radiusScale)
     // A field drawn with its underline (a search over a list); a boxed
-    // field (forms) and its corners
+    // field (forms: formHeight, the controls beside it too) and its corners
     readonly property int fieldHeight: px(36)
-    readonly property int fieldBoxHeight: px(28)
+    readonly property int formHeight: px(28)
+    readonly property int fieldBoxHeight: formHeight
     readonly property int fieldRadius: px(8 * radiusScale)
     // Album art, wallpaper thumbnails
     readonly property int pictureRadius: px(10 * radiusScale)
@@ -560,7 +578,7 @@ Singleton {
     // either side of its letters and above and below them, its corners
     readonly property int liveTagPadding: px(5)
     readonly property int liveTagPaddingY: px(3)
-    readonly property int liveTagRadius: px(4 * radiusScale)
+    readonly property int liveTagRadius: smallRadius
     // A chip (a value that opens a choice): its height, the room either
     // side, the gap between its icon, text and chevron
     readonly property int chipHeight: px(26)

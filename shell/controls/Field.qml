@@ -31,6 +31,8 @@ import qs.widgets
 FocusScope {
     id: root
 
+    readonly property string piece: "Field"
+
     property alias text: input.text
     property alias readOnly: input.readOnly
     property alias maximumLength: input.maximumLength

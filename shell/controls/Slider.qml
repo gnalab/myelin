@@ -19,6 +19,8 @@ import qs.widgets
 Item {
     id: root
 
+    readonly property string piece: "Slider"
+
     property real value: 0
     property real to: 1
     property bool tick: false

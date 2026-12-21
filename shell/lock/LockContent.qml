@@ -308,7 +308,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: Math.min(implicitWidth, Theme.lockFieldWidth)
                     text: Account.name
-                    font.pixelSize: Theme.titleFontSize
+                    role: "title"
                     font.weight: Font.Bold
                 }
             }

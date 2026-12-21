@@ -2,7 +2,7 @@
 # Lint the config the way quickshell resolves it: every directory under the
 # config root is the module `qs.<dir>`, and files with `pragma Singleton` are
 # singletons. Builds that module tree with qmldir files in a temp dir and runs
-# qmllint on it.
+# qmllint on it. First checks that every shared piece declares its `piece`.
 #
 # Usage: qmllint.sh <config dir> <qml import dir>...
 set -euo pipefail
@@ -16,6 +16,21 @@ trap 'rm -rf "$tmp"' EXIT
 
 cp -r "$src" "$tmp/qs"
 chmod -R u+w "$tmp/qs"
+
+# Every shared piece (a file of controls/, patterns/ or widgets/) names its
+# kind for the tests (tests/lib/Runner.qml piece()): a root property
+# `readonly property string piece: "<its file name>"` (`virtual` in a piece
+# another one is built on, `override` in that one)
+bad=0
+for f in "$src"/controls/*.qml "$src"/patterns/*.qml "$src"/widgets/*.qml; do
+  [ -e "$f" ] || continue
+  name=$(basename "$f" .qml)
+  if ! grep -qxE "    (virtual |override )?readonly property string piece: \"$name\"" "$f"; then
+    echo "${f#"$src/"}: no root line: readonly property string piece: \"$name\""
+    bad=1
+  fi
+done
+[ "$bad" = 0 ] || exit 1
 
 find "$tmp/qs" -type d | while read -r dir; do
   rel=${dir#"$tmp/"}

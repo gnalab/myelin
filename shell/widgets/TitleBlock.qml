@@ -8,6 +8,8 @@ import qs.theme
 ColumnLayout {
     id: root
 
+    readonly property string piece: "TitleBlock"
+
     required property string title
     required property string subtitle
     property int titleSize: Theme.fontSize

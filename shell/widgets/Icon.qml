@@ -14,6 +14,8 @@ import qs.theme
 Item {
     id: root
 
+    readonly property string piece: "Icon"
+
     // An Icons property, e.g. Icons.wifiOff
     required property string path
     property color color: Theme.inkDim

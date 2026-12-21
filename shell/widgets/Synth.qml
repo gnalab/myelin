@@ -18,6 +18,8 @@ import qs.theme
 Canvas {
     id: root
 
+    readonly property string piece: "Synth"
+
     // True while the synth may show (bar open, bar.synth, full motion, the
     // media module on): only then does Spectrum (cava) run. Off: gone at
     // once, no fade.

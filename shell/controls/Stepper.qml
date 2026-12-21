@@ -20,6 +20,8 @@ import qs.widgets
 Item {
     id: root
 
+    readonly property string piece: "Stepper"
+
     property real value: 0
     property real min: -Infinity
     property real max: Infinity

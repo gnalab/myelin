@@ -708,9 +708,8 @@ PanelView {
                 Label {
                     visible: device.d.batteryAvailable
                     text: Format.percent(device.d.battery)
-                    color: Theme.inkDim
+                    role: "secondary"
                     tabular: true
-                    font.pixelSize: Theme.smallFontSize
                 },
                 Button {
                     visible: Bluez.isPairing(device.d)
@@ -1080,8 +1079,8 @@ PanelView {
                     Label {
                         Layout.fillWidth: true
                         text: root.codeOpen && code.text !== "" && !root.codeValid(code.text) ? (Bluez.requestKind === "pin" ? "1–16 characters" : "Up to 6 digits") : ""
-                        color: Theme.warn
-                        font.pixelSize: Theme.smallFontSize
+                        role: "secondary"
+                        tone: "warn"
                     }
 
                     PairAnswers {
@@ -1200,8 +1199,7 @@ PanelView {
                             Label {
                                 Layout.fillWidth: true
                                 text: line.modelData.value
-                                color: Theme.inkDim
-                                font.pixelSize: Theme.smallFontSize
+                                role: "secondary"
                                 elide: Text.ElideRight
                             }
                         }
@@ -1514,8 +1512,7 @@ PanelView {
 
         Label {
             text: "Visible"
-            color: Theme.inkDim
-            font.pixelSize: Theme.smallFontSize
+            role: "secondary"
         }
 
         Switch {

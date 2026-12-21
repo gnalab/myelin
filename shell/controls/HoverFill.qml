@@ -10,6 +10,8 @@ import qs.theme
 Rectangle {
     id: root
 
+    readonly property string piece: "HoverFill"
+
     property bool shown: false
 
     anchors.fill: parent

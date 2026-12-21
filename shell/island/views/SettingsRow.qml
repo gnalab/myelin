@@ -85,8 +85,8 @@ ItemRow {
         Label {
             visible: row.changedCount > 0
             text: `${row.changedCount} changed`
-            color: Theme.accentInk
-            font.pixelSize: Theme.smallFontSize
+            role: "secondary"
+            tone: "accent"
         },
         Label {
             visible: row.isGroup

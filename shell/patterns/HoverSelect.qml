@@ -11,6 +11,8 @@ import QtQuick
 Item {
     id: root
 
+    readonly property string piece: "HoverSelect"
+
     required property ListView listView
 
     // Where the pointer was last seen over the list (scene px); none while

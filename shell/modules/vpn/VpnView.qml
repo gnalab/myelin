@@ -150,9 +150,8 @@ PanelView {
                     visible: text !== ""
                     text: block.src?.hint ?? ""
                     textFormat: Text.PlainText
-                    color: Theme.inkDim
+                    role: "secondary"
                     font.family: Theme.monoFont
-                    font.pixelSize: Theme.smallFontSize
                     wrapMode: Text.WrapAnywhere
                 }
 
@@ -189,8 +188,7 @@ PanelView {
                 Layout.leftMargin: Theme.gap
                 visible: block.src !== null && !block.hasRows && block.src.emptyText !== ""
                 text: block.src?.emptyText ?? ""
-                color: Theme.inkDim
-                font.pixelSize: Theme.smallFontSize
+                role: "secondary"
             }
 
             Section {
@@ -336,8 +334,8 @@ PanelView {
                 Label {
                     Layout.fillWidth: true
                     text: vrow.wrong ? "Wrong password?" : ""
-                    color: Theme.bad
-                    font.pixelSize: Theme.smallFontSize
+                    role: "secondary"
+                    tone: "bad"
                 }
 
                 Button {

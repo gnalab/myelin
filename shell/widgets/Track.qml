@@ -8,6 +8,8 @@ import qs.theme
 Rectangle {
     id: root
 
+    readonly property string piece: "Track"
+
     property real value: 0
     property color fillColor: Theme.accent
     property bool animated: false

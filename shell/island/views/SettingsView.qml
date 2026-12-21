@@ -529,8 +529,8 @@ ListPanel {
         Layout.fillWidth: true
         visible: Settings.saveError !== "" && !root.helpOpen
         text: `Couldn't save: ${Settings.saveError}; the change holds until the shell restarts`
-        color: Theme.warn
-        font.pixelSize: Theme.smallFontSize
+        role: "secondary"
+        tone: "warn"
         elide: Text.ElideMiddle
     }
 

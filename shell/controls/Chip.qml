@@ -17,6 +17,8 @@ import qs.widgets
 Rectangle {
     id: root
 
+    readonly property string piece: "Chip"
+
     property string text
     property string detail: ""
     // An Icons path; "" for none

@@ -11,6 +11,8 @@ import qs.theme
 ClippingRectangle {
     id: root
 
+    readonly property string piece: "Picture"
+
     property alias source: image.source
 
     color: Theme.hover

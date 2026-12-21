@@ -10,6 +10,8 @@ import qs.theme
 Rectangle {
     id: root
 
+    readonly property string piece: "Switch"
+
     property bool checked: false
     property string name: ""
 

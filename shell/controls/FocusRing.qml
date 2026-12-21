@@ -11,6 +11,8 @@ import qs.theme
 Rectangle {
     id: root
 
+    readonly property string piece: "FocusRing"
+
     property Item control: parent
     property real cornerRadius: 0
     property bool byPointer: false

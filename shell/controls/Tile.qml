@@ -18,6 +18,8 @@ import qs.widgets
 Rectangle {
     id: root
 
+    readonly property string piece: "Tile"
+
     property string text
     // An Icons path
     required property string icon

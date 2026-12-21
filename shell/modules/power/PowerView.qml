@@ -387,8 +387,7 @@ PanelView {
                     Label {
                         Layout.fillWidth: true
                         text: root.batteryDetail
-                        color: Theme.inkDim
-                        font.pixelSize: Theme.smallFontSize
+                        role: "secondary"
                     }
                 }
 

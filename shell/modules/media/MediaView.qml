@@ -297,8 +297,7 @@ PanelView {
                 Layout.fillWidth: true
                 visible: text !== ""
                 text: root.player ? [root.player.trackArtist, root.player.trackAlbum].filter(t => t).join(" · ") : ""
-                color: Theme.inkDim
-                font.pixelSize: Theme.smallFontSize
+                role: "secondary"
             }
 
             SeekBar {
@@ -321,16 +320,14 @@ PanelView {
                 Label {
                     Layout.fillWidth: true
                     text: root.clock(seekBar.dragging ? seekBar.shown * root.length : root.elapsed)
-                    color: Theme.inkMuted
+                    role: "caption"
                     tabular: true
-                    font.pixelSize: Theme.tinyFontSize
                 }
 
                 Label {
                     text: root.clock(root.length)
-                    color: Theme.inkMuted
+                    role: "caption"
                     tabular: true
-                    font.pixelSize: Theme.tinyFontSize
                 }
             }
 
@@ -387,8 +384,7 @@ PanelView {
             Layout.fillWidth: true
             visible: Media.players.length === 1
             text: root.player ? root.player.identity : ""
-            color: Theme.inkDim
-            font.pixelSize: Theme.smallFontSize
+            role: "secondary"
         }
 
         // Several: the chips, and "+n" for the rest

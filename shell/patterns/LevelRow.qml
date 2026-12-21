@@ -33,6 +33,8 @@ import qs.widgets
 ColumnLayout {
     id: root
 
+    readonly property string piece: "LevelRow"
+
     property string title: ""
     property string subtitle: ""
     property bool titleInline: false
@@ -190,9 +192,8 @@ ColumnLayout {
             horizontalAlignment: Text.AlignRight
             text: root.valueText
             elide: root.text !== "" ? Text.ElideRight : Text.ElideNone
-            color: Theme.inkDim
+            role: "secondary"
             tabular: true
-            font.pixelSize: Theme.smallFontSize
 
             // The value's room doesn't change with it, so the slider holds
             // still (with tabular digits "100%" is narrower than "Muted")

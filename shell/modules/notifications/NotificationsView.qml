@@ -454,8 +454,7 @@ PanelView {
                     width: Math.min(implicitWidth, parent.width - (count.visible ? count.implicitWidth : 0))
                     text: header.group.appName
                     textFormat: Text.PlainText
-                    color: Theme.inkDim
-                    font.pixelSize: Theme.smallFontSize
+                    role: "secondary"
                 }
 
                 Label {
@@ -588,8 +587,7 @@ PanelView {
                     text: Notifications.styledText(History.bodyLine(row.entry))
                     textFormat: Text.StyledText
                     linkColor: Theme.accentInk
-                    color: Theme.inkDim
-                    font.pixelSize: Theme.smallFontSize
+                    role: "secondary"
                     wrapMode: Text.Wrap
                     maximumLineCount: row.selected ? 4 : 2
                     lineHeightMode: Text.FixedHeight
@@ -644,9 +642,8 @@ PanelView {
                     anchors.right: parent.right
                     visible: !hover.hovered
                     text: History.age(Clock.now.getTime(), row.entry.time)
-                    color: Theme.inkMuted
+                    role: "caption"
                     tabular: true
-                    font.pixelSize: Theme.tinyFontSize
                 }
 
                 IconButton {

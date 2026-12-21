@@ -251,8 +251,7 @@ PanelView {
                 visible: card.title !== ""
                 text: card.title
                 textFormat: Text.PlainText
-                color: Theme.inkDim
-                font.pixelSize: Theme.smallFontSize
+                role: "secondary"
             }
 
             RowList {

@@ -10,6 +10,8 @@ import qs.theme
 Item {
     id: root
 
+    readonly property string piece: "SeekBar"
+
     required property real value
     property bool seekable: false
     property string bubbleText: ""

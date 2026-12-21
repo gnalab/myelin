@@ -9,6 +9,8 @@ import qs.widgets
 Item {
     id: root
 
+    readonly property string piece: "EmptyState"
+
     property string text: ""
     property string reason: ""
 
@@ -28,8 +30,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             text: root.text
             textFormat: Text.PlainText
-            color: Theme.inkDim
-            font.pixelSize: Theme.smallFontSize
+            role: "secondary"
         }
 
         Label {

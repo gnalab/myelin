@@ -15,6 +15,8 @@ import qs.theme
 ListView {
     id: root
 
+    readonly property string piece: "ListBox"
+
     property var values: []
     property real room: Infinity
     property int maxRows: 0

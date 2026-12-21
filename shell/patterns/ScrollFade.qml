@@ -13,6 +13,8 @@ import qs.theme
 Item {
     id: root
 
+    readonly property string piece: "ScrollFade"
+
     required property Flickable flick
     property color ground: Theme.sunken
     property real size: Theme.scrollFade

@@ -13,6 +13,8 @@ import qs.widgets
 ColumnLayout {
     id: root
 
+    virtual readonly property string piece: "Section"
+
     property string title: ""
     // At the top of its block: no gap above the label
     property bool first: false

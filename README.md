@@ -2168,8 +2168,12 @@ on the field and the room for the list) and the views (`shell/island/views/`). V
 compose: they set no colour, size, radius or animation of their own (every size is a Theme token,
 which applies `island.scale` once through `Theme.px()`; `shell/widgets/` Icon, Label,
 ScrollingLabel (a line that scrolls while it doesn't fit), Hairline, Picture and Swatch are
-primitives every layer may use); when one needs a new look, a
-control or pattern grows a property. A row's actions show only while the pointer is on it or it is
+primitives every layer may use; a `Label` takes its size and colour from its `role`: `title`,
+`body` (the default), `secondary`, `caption` or `code`, and a `tone` (`accent`, `warn`, `good`,
+`bad`) colours it on any role); when one needs a new look, a
+control or pattern grows a property. Every file of `shell/controls/`, `shell/patterns/` and
+`shell/widgets/` declares `readonly property string piece: "<its type name>"`, the handle tests
+find a piece by (`nix/qmllint.sh` checks it). A row's actions show only while the pointer is on it or it is
 selected (`actionsOnSelect: false`: only under the pointer); `leadSlot` gives every row of a list
 the same lead box, `expanded` lets a row's title wrap and shows its `media` (a picture). A
 `Field` can carry a `note` and a `trailing` control, and in a list field Delete at the end of

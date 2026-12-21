@@ -16,6 +16,8 @@ import qs.widgets
 Rectangle {
     id: root
 
+    readonly property string piece: "IconButton"
+
     // An Icons path
     required property string icon
     property string name: ""
