@@ -57,17 +57,18 @@ FocusScope {
     readonly property bool wantsKeyboard: panel ? panel.wantsKeyboard : false
     readonly property bool lendsKeyboard: panel ? panel.lendsKeyboard : false
 
-    // 0.9 of the bar, between panelMinWidth and panelMaxWidth, never wider
-    // than the bar. Fixed while a panel is open: a switch to another panel
-    // keeps the width (only the height moves); it follows the bar again
-    // once the island is back at the bar or rest.
+    // The lip a panel opens in: Theme.panelWidth and the frame's inset
+    // either side, never so wide the bar's corners lose their curve. Fixed
+    // while a panel is open: a switch to another panel keeps the width (only
+    // the height moves); it follows the bar again once the island is back at
+    // the bar or rest.
     property real panelWidth: 0
 
     Binding {
         target: root
         property: "panelWidth"
         when: root.panel === null
-        value: Math.min(bar.implicitWidth - Theme.lipClearance, Math.max(Theme.panelMinWidth, Math.min(Theme.panelMaxWidth, Math.round(bar.implicitWidth * Theme.panelWidthRatio))))
+        value: Math.min(bar.implicitWidth - Theme.lipClearance, Theme.panelWidth + 2 * Theme.frameInset)
         restoreMode: Binding.RestoreNone
     }
 

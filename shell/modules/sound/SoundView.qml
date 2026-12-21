@@ -53,13 +53,13 @@ PanelView {
         })
     readonly property real battery: Audio.ready ? Audio.sinkBattery(Audio.sink) : -1
 
-    // Height for the two lists: the panel's maximum less the rest (the
-    // apps' label, the outputs' card around its list) and the gaps
-    readonly property real listRoom: {
+    // Height for the two lists: the panel's body room (PanelView) less the
+    // rest (the apps' label, the outputs' card around its list) and the gaps
+    readonly property real listsRoom: {
         const fixed = [volumeRow.implicitHeight + volumeRow.Layout.bottomMargin, chip.visible ? chip.implicitHeight : -1, micSection.visible ? micSection.implicitHeight : -1, empty.visible ? empty.implicitHeight : -1].filter(h => h >= 0);
         const items = fixed.length + (showOutputs ? 1 : 0) + (showApps ? 1 : 0);
         const used = fixed.reduce((sum, h) => sum + h, 0) + (items - 1) * spacing + (showOutputs ? 2 * Theme.gapSmall : 0) + (showApps ? appsLabel.implicitHeight : 0);
-        return Theme.panelMaxHeight - 2 * padding - used;
+        return bodyRoom - used;
     }
     // Both lists whole while they fit; else each at least half the room,
     // and what one doesn't need goes to the other. Whole pixels: the
@@ -69,9 +69,9 @@ PanelView {
             return 0;
         const want = outputsCard.contentHeight;
         const apps = showApps ? appList.contentHeight : 0;
-        return Math.floor(want + apps <= listRoom ? want : Math.min(want, Math.max(listRoom / 2, listRoom - apps)));
+        return Math.floor(want + apps <= listsRoom ? want : Math.min(want, Math.max(listsRoom / 2, listsRoom - apps)));
     }
-    readonly property real appsHeight: Math.floor(Math.min(appList.contentHeight, listRoom - outputsHeight))
+    readonly property real appsHeight: Math.floor(Math.min(appList.contentHeight, listsRoom - outputsHeight))
 
     // The outputs' properties and the apps' streams are bound only while
     // this view is open

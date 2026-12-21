@@ -22,9 +22,6 @@ PanelView {
     readonly property var sources: Vpn.sources
     readonly property bool single: sources.length === 1
     readonly property var only: single ? sources[0] : null
-    // The lists split the room the rest leaves
-    readonly property int lists: sources.filter(s => s.rows.length > 0).length
-    readonly property real listRoom: lists === 0 ? 0 : Math.floor((Theme.panelMaxHeight - 2 * padding - header.implicitHeight - blocks.fixedHeight) / lists)
 
     // The dock's shield: green while connected, never red
     dockLive: ({
@@ -43,9 +40,9 @@ PanelView {
     onActiveChanged: if (!active)
         Vpn.cancelAsks()
 
-    RowLayout {
-        id: header
-
+    // The title and, with one source, its switch; the sources' lists split
+    // the room the rest leaves (PanelView)
+    header: RowLayout {
         Layout.fillWidth: true
         Layout.leftMargin: Theme.gap
         Layout.rightMargin: Theme.gap
@@ -74,11 +71,6 @@ PanelView {
     ColumnLayout {
         id: blocks
 
-        // The blocks made (a binding over itemAt() misses later ones)
-        property var made: []
-        // The height of everything but the lists
-        readonly property real fixedHeight: made.reduce((h, b) => h + b.fixedHeight + spacing, 0)
-
         Layout.fillWidth: true
         visible: root.sources.length > 0
         spacing: Theme.panelGap
@@ -87,8 +79,6 @@ PanelView {
             model: ScriptModel {
                 values: root.sources.map(s => s.kind)
             }
-            onItemAdded: (index, item) => blocks.made = blocks.made.concat([item])
-            onItemRemoved: (index, item) => blocks.made = blocks.made.filter(b => b !== item)
 
             SourceBlock {}
         }
@@ -101,7 +91,6 @@ PanelView {
         required property string modelData
         readonly property var src: root.sources.find(s => s.kind === modelData) ?? null
         readonly property bool hasRows: src !== null && src.rows.length > 0
-        readonly property real fixedHeight: upper.implicitHeight + (hasRows ? spacing : 0)
 
         Layout.fillWidth: true
         spacing: 0
@@ -202,7 +191,6 @@ PanelView {
             visible: block.hasRows
             values: block.src !== null ? block.src.rows.map(r => r.id) : []
             maxRows: Settings.values.vpn.rows
-            room: root.listRoom
 
             delegate: VpnRow {
                 kind: block.modelData

@@ -43,7 +43,6 @@ PanelView {
     ListBox {
         visible: root.servers.length > 0
         values: root.servers.map(s => s.name)
-        room: Theme.panelMaxHeight - 2 * root.padding
 
         delegate: ServerBlock {}
     }

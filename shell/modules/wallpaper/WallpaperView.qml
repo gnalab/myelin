@@ -81,7 +81,7 @@ PanelView {
 
     // Height for the middle frame: the panel's maximum less the footer, the
     // screen control and the gaps
-    readonly property real frameRoom: Theme.panelMaxHeight - 2 * padding - footer.implicitHeight - spacing - 2 * Theme.gapSmall - (screenControl ? screenPicker.implicitHeight + spacing : 0)
+    readonly property real frameRoom: Theme.panelMaxHeight - 2 * padding - footerRow.implicitHeight - spacing - 2 * Theme.gapSmall - (screenControl ? screenPicker.implicitHeight + spacing : 0)
     // The frames at their sizes; a tall screen's turned (the middle one's
     // height the landscape width), smaller still (the shape kept) where the
     // middle frame would not fit the room
@@ -424,7 +424,7 @@ PanelView {
     }
 
     RowLayout {
-        id: footer
+        id: footerRow
 
         Layout.fillWidth: true
         Layout.leftMargin: Theme.gap

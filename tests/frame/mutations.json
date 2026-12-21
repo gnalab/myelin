@@ -1,0 +1,168 @@
+{
+ "frame-panel-width": [
+  [
+   "island/PanelView.qml",
+   "    width: parent ? parent.width : 0\n",
+   ""
+  ]
+ ],
+ "frame-no-max": [
+  [
+   "island/PanelView.qml",
+   "implicitHeight: Math.max(Theme.panelMinHeight, Math.min(naturalHeight, Theme.panelMaxHeight))",
+   "implicitHeight: Math.max(Theme.panelMinHeight, naturalHeight)"
+  ]
+ ],
+ "frame-no-min": [
+  [
+   "island/PanelView.qml",
+   "implicitHeight: Math.max(Theme.panelMinHeight, Math.min(naturalHeight, Theme.panelMaxHeight))",
+   "implicitHeight: Math.min(naturalHeight, Theme.panelMaxHeight)"
+  ]
+ ],
+ "frame-min-height": [
+  [
+   "theme/Theme.qml",
+   "panelMinHeight: Math.min(px(88), panelMaxHeight)",
+   "panelMinHeight: Math.min(px(80), panelMaxHeight)"
+  ]
+ ],
+ "frame-list-held-ignored": [
+  [
+   "island/PanelView.qml",
+   "            held += l.height;\n",
+   ""
+  ]
+ ],
+ "frame-share-ignored": [
+  [
+   "island/PanelView.qml",
+   "            l.panelRoom = share;\n",
+   ""
+  ]
+ ],
+ "frame-never-unfolds": [
+  [
+   "island/PanelView.qml",
+   "const unfold = bodyList === null && lists.length > 0 && rest + folded > bodyRoom + 0.5;",
+   "const unfold = false;"
+  ]
+ ],
+ "frame-always-unfolds": [
+  [
+   "island/PanelView.qml",
+   "const unfold = bodyList === null && lists.length > 0 && rest + folded > bodyRoom + 0.5;",
+   "const unfold = bodyList === null && lists.length > 0;"
+  ]
+ ],
+ "frame-no-free-room": [
+  [
+   "island/PanelView.qml",
+   "e.extra = Math.floor(free / empties.length);",
+   "e.extra = 0;"
+  ]
+ ],
+ "frame-empty-extra-dropped": [
+  [
+   "patterns/EmptyState.qml",
+   "implicitHeight: Math.max(Theme.emptyHeight, lines.implicitHeight) + extra",
+   "implicitHeight: Math.max(Theme.emptyHeight, lines.implicitHeight)"
+  ]
+ ],
+ "frame-header-room-visible": [
+  [
+   "island/PanelView.qml",
+   "readonly property real headerRoom: headerSlot.implicitHeight > 0 ?",
+   "readonly property real headerRoom: root.header !== null && root.header.visible ?"
+  ]
+ ],
+ "frame-whole-rows": [
+  [
+   "patterns/ListBox.qml",
+   "Math.floor((cap - rowHeight / 2) / step)) * step + rowHeight / 2;",
+   "Math.floor((cap + spacing) / step)) * step - spacing;"
+  ]
+ ],
+ "frame-max-rows-whole": [
+  [
+   "patterns/ListBox.qml",
+   "Math.min(space, maxRows * step + rowHeight / 2)",
+   "Math.min(space, maxRows * step - spacing)"
+  ]
+ ],
+ "frame-min-rows-ignored": [
+  [
+   "patterns/ListBox.qml",
+   "return Math.max(least, h);",
+   "return h;"
+  ]
+ ],
+ "frame-unfolded-keeps-fold": [
+  [
+   "patterns/ListBox.qml",
+   "Layout.preferredHeight: unfolded ? contentHeight : foldedHeight",
+   "Layout.preferredHeight: foldedHeight"
+  ]
+ ],
+ "frame-unfolded-flicks": [
+  [
+   "patterns/ListBox.qml",
+   "interactive: !unfolded",
+   "interactive: true"
+  ]
+ ],
+ "frame-reveal-own-scroll": [
+  [
+   "patterns/ListBox.qml",
+   "if (unfolded && scroller && row)",
+   "if (false)"
+  ]
+ ],
+ "frame-ghost-current-row": [
+  [
+   "patterns/ListBox.qml",
+   "currentIndex: -1",
+   "currentIndex: 0"
+  ]
+ ],
+ "frame-ghost-binding": [
+  [
+   "island/ListPanel.qml",
+   "    bodyList: listBox\n",
+   "    bodyList: listBox\n\n    Binding {\n        target: root.listBox\n        property: \"currentIndex\"\n        value: root.selected - root.topCount\n    }\n"
+  ],
+  [
+   "patterns/ListBox.qml",
+   "    currentIndex: -1\n",
+   ""
+  ]
+ ],
+ "frame-lane-inside": [
+  [
+   "patterns/ListBox.qml",
+   "x: root.laneHost ? at.x + root.width + Math.round((root.lane - width) / 2) : root.width - width",
+   "x: root.laneHost ? at.x + root.width - width : root.width - width"
+  ]
+ ],
+ "frame-lane-in-list": [
+  [
+   "island/PanelView.qml",
+   "            l.laneHost = root;\n",
+   ""
+  ]
+ ],
+ "frame-lane-hidden": [
+  [
+   "patterns/ListBox.qml",
+   "visible: scrolls && !root.unfolded && root.visible",
+   "visible: false"
+  ]
+ ],
+ "frame-settings-short-rows": [
+  [
+   "island/views/SettingsView.qml",
+   "rowHeight: root.results.every(r => r.kind === \"group\") ? Theme.rowHeight : Theme.rowHeightTall",
+   "rowHeight: Theme.rowHeight"
+  ]
+ ]
+}

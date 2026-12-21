@@ -247,7 +247,6 @@ ListPanel {
         id: list
 
         values: root.results
-        room: root.listRoom
         visible: root.results.length > 0 && !root.helpOpen
 
         delegate: Item {

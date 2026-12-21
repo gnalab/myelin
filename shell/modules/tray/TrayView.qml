@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 
@@ -21,32 +20,18 @@ PanelView {
     id: root
 
     readonly property var items: Tray.shown.slice(IslandState.barFoldCount)
-    // Height for the list: the panel's maximum less its padding
-    readonly property real listRoom: Theme.panelMaxHeight - 2 * padding
 
     EmptyState {
         visible: root.items.length === 0
         text: "Nothing hidden in the tray"
     }
 
-    ListView {
+    // Rows stay while the list changes, so an open menu stays open
+    ListBox {
         id: list
 
-        Layout.fillWidth: true
-        Layout.preferredHeight: Math.min(contentHeight, root.listRoom)
         visible: root.items.length > 0
-        clip: true
-        spacing: Theme.rowGap
-        boundsBehavior: Flickable.StopAtBounds
-
-        // Rows stay while the list changes, so an open menu stays open
-        model: ScriptModel {
-            values: root.items
-        }
-
-        ScrollFade {
-            flick: list
-        }
+        values: root.items
 
         delegate: ItemRow {
             id: row

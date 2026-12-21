@@ -372,7 +372,6 @@ ListPanel {
     count: rows.length
     // The top row comes before the list's rows
     topCount: topKind !== "" ? 1 : 0
-    above: [topRow, listLabel]
     // Esc in an app's actions goes back to the results first
     beforeCancel: () => {
         if (!root.actionsOf)
@@ -489,7 +488,6 @@ ListPanel {
         id: list
 
         values: root.listRows
-        room: root.listRoom
         maxRows: root.config.rows
         visible: count > 0 && !root.helpOpen
 

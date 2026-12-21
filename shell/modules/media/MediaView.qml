@@ -79,9 +79,6 @@ PanelView {
     readonly property bool showMore: moreOpen && split.more.length > 0
     // Seconds the arrow keys seek
     readonly property int seekStep: 5
-    // Height for the Players list: the panel's maximum less the card, the
-    // footer and the list's label, one gap each
-    readonly property real listRoom: Theme.panelMaxHeight - 2 * padding - card.implicitHeight - footer.implicitHeight - playersLabel.implicitHeight - 2 * spacing
 
     // What the player reports, kept while it reports (a length dropping to
     // 0 is no report, so it never overwrites the one to hold). Asks the
@@ -373,7 +370,7 @@ PanelView {
     }
 
     RowLayout {
-        id: footer
+        id: footerRow
 
         Layout.fillWidth: true
         visible: root.player !== null
@@ -461,23 +458,12 @@ PanelView {
             title: "Players"
         }
 
-        ListView {
+        // It takes the room the card, the footer and its label leave
+        // (PanelView)
+        ListBox {
             id: moreList
 
-            Layout.fillWidth: true
-            Layout.preferredHeight: Math.min(contentHeight, root.listRoom)
-            clip: true
-            spacing: Theme.rowGap
-            boundsBehavior: Flickable.StopAtBounds
-            interactive: contentHeight > height
-
-            model: ScriptModel {
-                values: root.showMore ? root.split.more : []
-            }
-
-            ScrollFade {
-                flick: moreList
-            }
+            values: root.showMore ? root.split.more : []
 
             delegate: ItemRow {
                 required property var modelData

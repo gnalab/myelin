@@ -437,7 +437,6 @@ ListPanel {
     field: search
     listBox: list
     count: results.length
-    above: [lockLine, saveLine]
     // Esc on the empty field in a group goes back to the groups first
     beforeCancel: () => {
         if (root.groupId === "" || root.query !== "")
@@ -548,8 +547,10 @@ ListPanel {
         id: list
 
         values: root.results
-        room: root.listRoom
         visible: root.results.length > 0 && !root.helpOpen
+        // A key's row has its path under the name: the list is cut through
+        // the middle of one of those
+        rowHeight: root.results.every(r => r.kind === "group") ? Theme.rowHeight : Theme.rowHeightTall
 
         HoverSelect {
             listView: list

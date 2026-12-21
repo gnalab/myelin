@@ -2160,10 +2160,12 @@ loads those two without `lib/`), `shell/controls/` (module `qs.controls`:
 title, subtitle (mono for a key path), tag, trailing and actions and a mark (a dot before the title), `LevelRow`, `Section`, `EmptyState`,
 `ScrollFade`, `HoverSelect`, `KeyHelp`: a panel's keys, one line each, from one list the panel
 declares; it opens on F1 or `?` and closes on any key by itself; `ListBox`: a panel's list of rows,
-as tall as its rows up to the room left for it and an optional row count, then it scrolls under a
-`ScrollFade`), the island's shell (`shell/island/`; `PanelView` is the base of every panel,
-`ListPanel` one with a search field over one list of rows: the keys that move the selection, Esc
-on the field and the room for the list) and the views (`shell/island/views/`). Views
+as tall as its rows up to the room left for it and an optional row count (never under `minRows`),
+cut through a row's middle, then it scrolls under a `ScrollFade` with a scroll bar in the lane
+beside it (`ScrollLane`)), the island's shell (`shell/island/`; `PanelView` is the base of every
+panel: a header, one body that scrolls past the panel's maximum (its lists share the room, or
+unfold into it) and a footer; `ListPanel` one with a search field over one list of rows: the keys
+that move the selection, Esc on the field and the room for the list) and the views (`shell/island/views/`). Views
 compose: they set no colour, size, radius or animation of their own (every size is a Theme token,
 which applies `island.scale` once through `Theme.px()`; `shell/widgets/` Icon, Label,
 ScrollingLabel (a line that scrolls while it doesn't fit), Hairline, Picture and Swatch are

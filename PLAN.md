@@ -308,11 +308,14 @@ decided.
   first view of an id wins). What a dock icon shows of its state (`dockLive`) and whether a view has one
   (`docked`) are properties of the view (`PanelView`).
 - **Sizes by kind (design "Units").** `Theme.unit` is `fonts.size` (12): sizes that hold text are
-  multiples of it (bar 3u, dock item 1.85u, rows, panel width 40u..50u, peeks). Radii, gaps, borders and
+  multiples of it (bar 3u, dock item 1.85u, rows, panel width 40u, peeks). Radii, gaps, borders and
   insets are logical px (radii times `island.radius`). Limits are fractions of the island's output, which
   Island.qml hands to Theme (`outputWidth`/`outputHeight`): bar <= 60 % of the width (the tray
   folds into `+n` to keep it; other parts too wide still widen it), panel content <= 55 % of the height, peeks <= 40 % of the width. The panel is
-  clamp(480, 0.9 x bar, 600) (in design px, before `island.scale`), never wider than the bar, and keeps its width while panels switch.
+  `Theme.panelWidth`, 40u (552 px at 1.15; every board of the design shows it), never wider than the bar (the bar's
+  minimum leaves room for it), and keeps its width while panels switch. A panel is as tall as its header, body and
+  footer, clamped to `panelMinHeight` (88 px before `island.scale`, the power panel with its tiles alone) and
+  `panelMaxHeight`; past the maximum its body scrolls (`PanelView`).
   `island.scale` (default 1.15, the GNOME look: Adwaita's 39 px rows and 14 px text) multiplies the
   sizes and the font size on top of the output's scale, through one helper (`Theme.px`, whole px)
   applied once to each size written as a number or in units, never to one made of other sizes. The

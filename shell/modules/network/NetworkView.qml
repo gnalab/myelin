@@ -244,12 +244,12 @@ PanelView {
             chap: "CHAP"
         })
 
-    // Height for the open list: the panel's maximum less the rows shown
-    // around it and one gap each
-    readonly property real listRoom: {
-        const rows = [[wired, wired.wanted], [header, header.wanted], [otherRow, otherRow.wanted], [btTools, btListOpen], [pairRow, pairOpen]];
+    // Height for the open list: the panel's body room (PanelView) less the
+    // rows shown around it and one gap each
+    readonly property real roomLeft: {
+        const rows = [[wired, wired.wanted], [headerRow, headerRow.wanted], [otherRow, otherRow.wanted], [btTools, btListOpen], [pairRow, pairOpen]];
         const used = rows.filter(r => r[1]).reduce((sum, r) => sum + r[0].implicitHeight + spacing, 0);
-        return Theme.panelMaxHeight - 2 * padding - used;
+        return bodyRoom - used;
     }
     // The height of network.rows rows (a fraction: part of the next one)
     // and the gaps between them; every row is rowHeightTall high
@@ -272,14 +272,14 @@ PanelView {
     // rows' height unless fixed, at most what the panel leaves
     function listHeight(contentHeight: real, need: real): real {
         const room = Math.max(rowsRoom, need);
-        return Math.min(listRoom, rowsFixed ? room : Math.min(contentHeight, room));
+        return Math.min(roomLeft, rowsFixed ? room : Math.min(contentHeight, room));
     }
 
     // An empty state's height while fixed: the list's, and the row of
     // controls under the list when that hides with it (the radio off), so
     // the panel keeps its height
     function emptyHeight(controls: Item, controlsShown: bool): real {
-        return rowsFixed ? Math.min(listRoom, rowsRoom + (controlsShown ? 0 : spacing + controls.implicitHeight)) : -1;
+        return rowsFixed ? Math.min(roomLeft, rowsRoom + (controlsShown ? 0 : spacing + controls.implicitHeight)) : -1;
     }
 
     // The rows keep the places they had while the pointer is on the list or
@@ -935,7 +935,7 @@ PanelView {
 
     // The tabs, then the shown radio's switch
     RowLayout {
-        id: header
+        id: headerRow
 
         readonly property bool wanted: root.tab !== ""
         readonly property bool wifi: root.tab === "wifi"
@@ -960,10 +960,10 @@ PanelView {
         // Dimmed while the radio is blocked
         Switch {
             Layout.rightMargin: Theme.rowPadding
-            name: header.wifi ? "Wi-Fi" : "Bluetooth"
-            checked: header.wifi ? Network.wifiEnabled && !root.wifiBlocked : Bluez.enabled
-            enabled: header.wifi ? !root.wifiBlocked : !Bluez.blocked
-            onToggled: header.wifi ? Network.setWifi(!Network.wifiEnabled) : Bluez.setEnabled(!Bluez.enabled)
+            name: headerRow.wifi ? "Wi-Fi" : "Bluetooth"
+            checked: headerRow.wifi ? Network.wifiEnabled && !root.wifiBlocked : Bluez.enabled
+            enabled: headerRow.wifi ? !root.wifiBlocked : !Bluez.blocked
+            onToggled: headerRow.wifi ? Network.setWifi(!Network.wifiEnabled) : Bluez.setEnabled(!Bluez.enabled)
         }
     }
 

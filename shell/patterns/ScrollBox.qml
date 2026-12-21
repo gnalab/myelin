@@ -10,18 +10,21 @@ import qs.theme
 // notification cards; a menu's rows): its content in a column, as tall as
 // the content up to `room`, then it scrolls. Scrolling shows itself: the
 // cut edges fade into `ground` (ScrollFade), and while the content is taller
-// than the box a scroll bar stands in its lane, the `lane` px right of the
-// box (the padding of what holds it: Theme.panelPadding in a panel,
-// Theme.menuPadding in a menu), centred in it; the box itself doesn't clip
-// it. Its thumb follows the pointer while dragged. reveal() brings an item of
-// the content (or a y in it) into view, with Theme.scrollAhead rows past it
-// for a move key.
+// than the box a scroll bar (ScrollLane) stands in its lane, the `lane` px
+// right of the box (the padding of what holds it: Theme.panelPadding in a
+// panel, Theme.menuPadding in a menu), centred in it; the box itself doesn't
+// clip it. Only while it scrolls does it clip its content and take the
+// pointer's drags and wheel (else they reach what is under it, and a focus
+// ring past its edge shows whole). reveal() brings an item of the content
+// (or a y in it) into view, with Theme.scrollAhead rows past it for a move
+// key. `spacing`: between the content's items.
 Item {
     id: root
 
     readonly property string piece: "ScrollBox"
 
     default property alias content: column.data
+    property alias spacing: column.spacing
     property real room: Infinity
     property real lane: Theme.panelPadding
     property color ground: Theme.sunken
@@ -29,7 +32,7 @@ Item {
     property alias contentY: view.contentY
     readonly property alias contentHeight: view.contentHeight
     // The content is taller than the box: the scroll bar shows
-    readonly property bool scrolls: view.contentHeight > view.height + 0.5
+    readonly property bool scrolls: bar.scrolls
 
     // `target` an item of the content, or a y in it; `ahead` (a move key):
     // Theme.scrollAhead one-line rows past it too, where the content has
@@ -43,6 +46,12 @@ Item {
         view.contentY = Reveal.span(view.contentY, view.height, view.contentHeight, view.originY, top, bottom, ahead ? Theme.scrollAheadOneLine : 0);
     }
 
+    // Lays the content out now, for a reader of its sizes right after a
+    // change (a layout's sizes are only current after its polish)
+    function settle(): void {
+        column.ensurePolished();
+    }
+
     Layout.fillWidth: true
     Layout.preferredHeight: implicitHeight
     implicitWidth: column.implicitWidth
@@ -54,7 +63,8 @@ Item {
         anchors.fill: parent
         contentWidth: width
         contentHeight: column.implicitHeight
-        clip: true
+        clip: root.scrolls
+        interactive: root.scrolls
         boundsBehavior: Flickable.StopAtBounds
 
         ColumnLayout {
@@ -70,54 +80,12 @@ Item {
         }
     }
 
-    // The scroll bar: the track down the lane, the thumb over it as long as
-    // the box's share of the content, where the view is
-    Rectangle {
-        id: track
+    // The scroll bar, in the lane
+    ScrollLane {
+        id: bar
 
-        readonly property int barWidth: Theme.scrollBarWidth
-
-        x: root.width + Math.round((root.lane - barWidth) / 2)
-        width: barWidth
+        flick: view
+        x: root.width + Math.round((root.lane - width) / 2)
         height: root.height
-        radius: width / 2
-        visible: root.scrolls
-        color: Theme.track
-
-        Rectangle {
-            id: thumb
-
-            readonly property real share: view.contentHeight > 0 ? Math.min(1, view.height / view.contentHeight) : 1
-            readonly property real span: Math.max(1, view.contentHeight - view.height)
-
-            width: parent.width
-            height: Math.max(width, track.height * share)
-            y: (track.height - height) * Math.max(0, Math.min(1, (view.contentY - view.originY) / span))
-            radius: width / 2
-            color: grab.active || hover.hovered ? Theme.scrollThumbHover : Theme.scrollThumb
-
-            HoverHandler {
-                id: hover
-            }
-
-            DragHandler {
-                id: grab
-
-                property real startY: 0
-
-                target: null
-                yAxis.enabled: true
-                xAxis.enabled: false
-                onActiveChanged: if (active)
-                    startY = view.contentY
-                onTranslationChanged: {
-                    if (!active)
-                        return;
-                    const room = Math.max(1, track.height - thumb.height);
-                    const y = startY + translation.y * thumb.span / room;
-                    view.contentY = Math.max(view.originY, Math.min(y, view.originY + thumb.span));
-                }
-            }
-        }
     }
 }

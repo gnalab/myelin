@@ -275,11 +275,12 @@ Singleton {
     readonly property int floatGap: px(8)
     readonly property int barHeight: px(3 * unit)
     readonly property int barRadius: px(12 * radiusScale)
-    // Wide enough that the narrowest panel leaves the bar's bottom corners and
-    // the lip's shoulders their full curve (owner 2026-12-12: one size, no
-    // widening when a panel opens): 520 (design) or 480 + 2 x (12 + 16)
+    // Wide enough that a panel's lip leaves the bar's bottom corners and the
+    // lip's shoulders their full curve (owner 2026-12-12: one size, no
+    // widening when a panel opens): 520 (design) or the lip (the panel and
+    // the frame's inset either side) + 2 x (12 + 16)
     readonly property int lipClearance: 2 * (barRadius + lipShoulderWidth)
-    readonly property int barMinWidth: Math.max(px(520), panelMinWidth + lipClearance)
+    readonly property int barMinWidth: Math.max(px(520), panelWidth + 2 * frameInset + lipClearance)
     // The bar's limit, 60 % of the output (never below barMinWidth): the
     // part that folds (the tray) folds its icons into a +n chip before the
     // bar gets there. Only that part folds; other parts too wide for it
@@ -381,14 +382,10 @@ Singleton {
     // The line between bar and dock stops this far from the lip's sides
     readonly property int separatorInset: px(10)
 
-    // Panels open in the frame of the dock's lip, which is 0.9 of the bar
-    // wide, between panelMinWidth and panelMaxWidth, never wider than the bar.
-    // panelWidth: the one width of every panel (design "Scales G", 40 units),
-    // for now the least one
-    readonly property real panelWidthRatio: 0.9
+    // Panels open in the frame of the dock's lip, the lip frameInset wider
+    // either side. panelWidth: the one width of every panel, its frame
+    // (design "Scales G", 40 units; 552 px at 1.15)
     readonly property int panelWidth: px(40 * unit)
-    readonly property int panelMinWidth: panelWidth
-    readonly property int panelMaxWidth: px(50 * unit)
     readonly property int panelRadius: px(9 * radiusScale)
     readonly property int panelPadding: framePadding
     // Between the blocks of a panel (PanelView's column): a Divider's space
@@ -601,6 +598,10 @@ Singleton {
     readonly property real disabledOpacity: 0.4
     // Tallest a panel can be, its padding included: 55 % of the output's height
     readonly property int panelMaxHeight: Math.round(0.55 * screenHeight)
+    // Shortest: the smallest panel's own height, power with its tiles alone
+    // (design "Framework", Panels A: 101 px at 1.15), so no panel has a gap
+    // under its content; never past panelMaxHeight
+    readonly property int panelMinHeight: Math.min(px(88), panelMaxHeight)
 
     // Lock screen (shell/lock/), in font units (design v2.1 "Surfaces"):
     // lock.input "field": the clock at rest and, smaller, in the prompt, the
