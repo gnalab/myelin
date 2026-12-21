@@ -179,6 +179,12 @@ Singleton {
     // folder-open
     readonly property string folderOpen: "M 6,14 L 7.5,11.1 A 2,2 0 0,1 9.24,10 L 20,10 A 2,2 0 0,1 21.94,12.5 L 20.4,18.5 A 2,2 0 0,1 18.45,20 L 4,20 A 2,2 0 0,1 2,18 L 2,5 A 2,2 0 0,1 4,3 L 7.9,3 A 2,2 0 0,1 9.59,3.9 L 10.4,5.1 A 2,2 0 0,0 12.07,6 L 18,6 A 2,2 0 0,1 20,8 L 20,10"
 
+    // pin-off
+    readonly property string pinOff: "M 12,17 L 12,22 M 15,9.34 L 15,7 A 1,1 0 0,1 16,6 A 2,2 0 0,0 16,2 L 7.89,2 M 2,2 L 22,22 M 9,9 L 9,10.76 A 2,2 0 0,1 7.89,12.55 L 6.11,13.45 A 2,2 0 0,0 5,15.24 L 5,16 A 1,1 0 0,0 6,17 L 17,17"
+
+    // bluetooth-searching
+    readonly property string bluetoothSearching: "M 7,7 L 17,17 L 12,22 L 12,2 L 17,7 L 7,17 M 20.83,14.83 A 4,4 0 0,0 20.83,9.17 M 18,12 L 18.01,12"
+
     // languages
     readonly property string languages: "M 5,8 L 11,14 M 4,14 L 10,8 L 12,5 M 2,5 L 14,5 M 7,2 L 8,2 M 22,22 L 17,12 L 12,22 M 14,18 L 20,18"
 

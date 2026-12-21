@@ -12,7 +12,9 @@ import qs.theme
 import qs.widgets
 
 // VPN: a PanelHeader with the connection's state ("VPN connected", where to
-// under it) and, with one source, its switch at its end; then each source
+// under it) and a switch at its end: with one source its switch, with
+// several one for all (on: the first that can be switched, off: every
+// connected one; Vpn.toggleAll); then each source
 // (Vpn.qml): what is missing for it (Missing: its tool or daemon), its note
 // (a failure in bad, the command that helps in the code role), a login
 // (Tailscale logged out: an EmptyState and its button), its kill switch (a
@@ -50,11 +52,11 @@ PanelView {
         status: Vpn.subtitle
 
         trailing: Switch {
-            visible: root.only !== null && root.only.canToggle
-            enabled: root.only !== null && !root.only.busy
+            visible: root.single ? root.only.canToggle : root.sources.some(s => s.canToggle)
+            enabled: !root.sources.some(s => s.busy)
             name: "VPN"
-            checked: root.only !== null && root.only.connected
-            onToggled: Vpn.toggle(root.only.kind, !checked)
+            checked: root.single ? root.only.connected : Vpn.connected
+            onToggled: root.single ? Vpn.toggle(root.only.kind, !checked) : Vpn.toggleAll(!checked)
         }
     }
 

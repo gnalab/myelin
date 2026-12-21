@@ -11,8 +11,9 @@ import qs.widgets
 import "ServerModel.js" as ServerModel
 
 // Server: read-only status of the servers in server.sources. A server: its
-// name, a line under it (its numbers, server.metrics, and a note; what
-// failed alone when a read failed, got no answer or was refused), its
+// name, a line under it (its numbers, server.metrics, and a note, dimmed
+// while they are kept from before a failed read; what failed alone, in
+// bad, when a read failed, got no answer or was refused), its
 // state word at its end (good while reachable, bad while down, unreachable,
 // refused or failing, muted while it checks or finds nothing), then its
 // services (a dot and running / stopped / pending / maintenance / unknown),
@@ -40,6 +41,14 @@ PanelView {
         return [Server.summary(s), s.note ?? ""].filter(t => t !== "").join(" · ");
     }
 
+    // Its line's tone: red for what failed, dimmed for numbers kept from
+    // before (stale)
+    function lineTone(s: var): string {
+        if (["error", "unreachable", "auth"].includes(s.state) && (s.note ?? "") !== "")
+            return "bad";
+        return s.stale ? "muted" : "";
+    }
+
     function stateColor(state: string): color {
         return state === "ok" ? Theme.good : state === "loading" || state === "nodata" ? Theme.inkMuted : Theme.bad;
     }
@@ -55,6 +64,7 @@ PanelView {
         visible: root.single
         title: root.only?.name ?? ""
         status: root.only !== null ? root.line(root.only) : ""
+        statusTone: root.only !== null ? root.lineTone(root.only) : ""
 
         trailing: StateWord {
             serverState: root.only?.state ?? ""
@@ -151,6 +161,7 @@ PanelView {
         Section {
             title: block.s.name
             status: root.line(block.s)
+            statusTone: root.lineTone(block.s)
 
             trailing: StateWord {
                 serverState: block.s.state

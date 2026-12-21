@@ -7,7 +7,8 @@ import qs.theme
 import qs.widgets
 
 // A line of a form: its `label` on the label column (Theme.formLabelWidth),
-// then the line's own items (a FormField, a Choice, a read-only value)
+// then the line's own items (a FormField, a Choice, a read-only value); the
+// label starts and the items end at the rows' inset (Theme.rowPadding)
 RowLayout {
     id: root
 
@@ -17,8 +18,8 @@ RowLayout {
     property color labelColor: Theme.inkDim
 
     Layout.fillWidth: true
-    Layout.leftMargin: Theme.gapSmall
-    Layout.rightMargin: Theme.gapSmall
+    Layout.leftMargin: Theme.rowPadding
+    Layout.rightMargin: Theme.rowPadding
     spacing: Theme.rowPadding
 
     Label {

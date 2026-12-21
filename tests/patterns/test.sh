@@ -6,10 +6,15 @@
 #              and Enter open a submenu beside it, Left and Esc close one
 #              level; a pick triggers the entry and closes it all, a
 #              disabled entry or a separator can't be picked; past its
-#              maximum it scrolls, the current row in view
+#              maximum it scrolls, the current row in view; a title entry
+#              (at the inset, shorter than a row) is never current or
+#              picked; a row's dot shows before its detail
 #   FoldRow    at 300 px the fewest last items fold into "+n" (the kept one
 #              stays, after it), it all fits; "+n" opens a Menu of them; wide
-#              enough, nothing folds
+#              enough, nothing folds; `max` folds the last past it (the kept
+#              one stays); +n has a dot for a folded one with a dot; with a
+#              menu host +n opens the host's menu (lit while it shows, a pick
+#              comes out of the row, a second press closes it)
 #   Divider    sectionLabelGap, a hairline, sectionLabelGap
 #   Box        the box's padding above and below, none at the sides; a
 #              header of groupHeaderHeight; folded, the header alone

@@ -57,6 +57,12 @@ Singleton {
         backend(kind)?.toggle(on);
     }
 
+    // The header's switch with several sources (VpnModel.switched)
+    function toggleAll(on: bool): void {
+        for (const s of VpnModel.switched(sources, on))
+            toggle(s.kind, on);
+    }
+
     function pick(kind: string, id: string): void {
         backend(kind)?.pick(id);
     }

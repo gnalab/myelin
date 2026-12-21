@@ -70,6 +70,10 @@ panel-top
 arrow-left
 folder-open
 
+# The clipboard's Unpin; the Bluetooth box's head while it searches
+pin-off
+bluetooth-searching
+
 # Further panels (design)
 languages
 log-out

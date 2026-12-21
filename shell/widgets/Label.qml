@@ -7,7 +7,8 @@ import qs.theme
 // "title" (titleFontSize, ink), "body" (fontSize, ink; the default),
 // "secondary" (smallFontSize, inkDim), "caption" (tinyFontSize, inkMuted)
 // and "code" (fonts.mono at the body size, ink). `tone` adds a meaning on
-// any role, in its colour: "accent" (accentInk), "warn", "good" or "bad".
+// any role, in its colour: "accent" (accentInk), "warn", "good", "bad" or
+// "muted" (inkMuted: numbers kept from before, stale).
 // `fit` says what kind of text it is, and so how it gives way when it is
 // short of room:
 //   "name"    (the default) an app, a network, a device: elides at its end
@@ -39,7 +40,7 @@ Text {
     // Whole pixels: a layout rounds a fractional width down, and the text
     // would be cut by a pixel
     Layout.minimumWidth: whole ? Math.ceil(implicitWidth) : 0
-    color: tone === "accent" ? Theme.accentInk : tone === "warn" ? Theme.warn : tone === "good" ? Theme.good : tone === "bad" ? Theme.bad : role === "secondary" ? Theme.inkDim : role === "caption" ? Theme.inkMuted : Theme.ink
+    color: tone === "accent" ? Theme.accentInk : tone === "warn" ? Theme.warn : tone === "good" ? Theme.good : tone === "bad" ? Theme.bad : tone === "muted" ? Theme.inkMuted : role === "secondary" ? Theme.inkDim : role === "caption" ? Theme.inkMuted : Theme.ink
     elide: whole ? Text.ElideNone : fit === "path" ? Text.ElideMiddle : Text.ElideRight
     font.family: mono || role === "code" ? Theme.monoFont : Theme.font
     font.pixelSize: role === "title" ? Theme.titleFontSize : role === "secondary" ? Theme.smallFontSize : role === "caption" ? Theme.tinyFontSize : Theme.fontSize

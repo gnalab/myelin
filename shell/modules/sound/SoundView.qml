@@ -23,7 +23,7 @@ import "Sinks.js" as Sinks
 // the list form each: its icon or a glyph, its name, its mute toggle, its
 // own volume; a muted app is dimmed). The rows never light: only a level's
 // toggle and its slider do under the pointer. A right click on an app's
-// row opens "Play on" as a Menu at the click, "Play on" its first line, the
+// row opens "Play on" as a Menu at the click, "Play on" its title, the
 // output the app plays on checked; a pick moves the app there (only with
 // pw-metadata and more than one output). Without an output the volume
 // greys out, the chip goes and "No output" says why. Past the panel's
@@ -148,7 +148,7 @@ PanelView {
             entries: [
                 {
                     text: "Play on",
-                    enabled: false
+                    isTitle: true
                 }
             ].concat(outputEntries(Audio.appOutput(app))),
             onPick: e => Audio.playOn(app, e.node)
@@ -236,6 +236,9 @@ PanelView {
 
             objectName: "outputs"
             Layout.leftMargin: Theme.rowPadding
+            // A long name elides (and scrolls under the pointer) at the
+            // row's inset
+            Layout.maximumWidth: parent.width - 2 * Theme.rowPadding
             visible: Audio.ready
             icon: Audio.ready ? root.kindIcons[Sinks.kind(Audio.sink)] : ""
             text: Audio.ready ? Sinks.name(Audio.sink) : ""

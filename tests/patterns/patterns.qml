@@ -1,5 +1,7 @@
-// The shared patterns of patterns/ (Menu, FoldRow, Divider, Box, ScrollBox,
-// Missing and Tools.missing, FormField and Choice, PanelHeader) in a copy of
+// The shared patterns of patterns/ (Menu with a title entry and a dot,
+// FoldRow with max, a dot on +n and the island's menu through a stand-in
+// host, Divider, Box, ScrollBox, Missing and Tools.missing, FormField and
+// Choice, PanelHeader) in a copy of
 // the installed shell, driven through their methods (no synthetic input).
 // test.sh gives PATH a fake nmcli and no cava. SHOT: where to save a picture
 // of a Menu with its submenu open.
@@ -19,6 +21,7 @@ ShellRoot {
     property var pickedLog: []
     property var triggered: []
     property var foldPicked: []
+    property var cappedPicked: []
     property var formCalls: []
     property var chosenLog: []
     property bool shotDone: false
@@ -73,6 +76,30 @@ ShellRoot {
     }, (_, i) => ({
                 text: `Item ${i + 1}`
             }))
+
+    // A FoldRow's items for `max` and a dot: the seventh with a dot
+    readonly property var dotItems: Array.from({
+        length: 8
+    }, (_, i) => ({
+                text: `Item ${i + 1}`,
+                dot: i === 6
+            }))
+    // A titled menu: "Play on" first, then a row with a dot
+    readonly property var titledEntries: [
+        {
+            text: "Play on",
+            isTitle: true
+        },
+        {
+            text: "Speakers",
+            detail: "playing",
+            dot: true
+        },
+        {
+            text: "Headphones",
+            checkState: Qt.Checked
+        }
+    ]
 
     function eq(name: string, got: var, want: var): bool {
         return t.check(name, got, want);
@@ -170,6 +197,45 @@ ShellRoot {
                 trigger: e => root.triggered = root.triggered.concat([e.text])
                 onPicked: e => root.pickedLog = root.pickedLog.concat([e.text])
             }
+        }
+
+        Menu {
+            id: titled
+
+            x: 660
+            y: 160
+            width: 220
+            height: implicitHeight
+            entries: root.titledEntries
+        }
+
+        // The island's menu host as FoldRow sees it (IslandState's openMenu,
+        // closeMenu, menuSpec)
+        QtObject {
+            id: host
+
+            property var menuSpec: null
+
+            function openMenu(spec: var): void {
+                menuSpec = spec;
+            }
+
+            function closeMenu(): void {
+                menuSpec = null;
+            }
+        }
+
+        FoldRow {
+            id: capped
+
+            x: 20
+            y: 860
+            width: 860
+            max: 3
+            items: root.dotItems
+            keep: [root.dotItems[5]]
+            menuHost: host
+            onPicked: e => root.cappedPicked = root.cappedPicked.concat([e.text])
         }
 
         Menu {
@@ -349,7 +415,43 @@ ShellRoot {
         id: t
 
         prefix: "patterns: "
-        steps: [() => t.waitFor(() => fold.slots.length === 8 && fold.slots.every(s => s.implicitWidth > 0) && scroll.height > 0, 5000, "the pieces laid out"), () => {
+        steps: [() => t.waitFor(() => fold.slots.length === 8 && fold.slots.every(s => s.implicitWidth > 0) && capped.slots.length === 8 && capped.slots.every(s => s.implicitWidth > 0) && scroll.height > 0, 5000, "the pieces laid out"), () => {
+                // A title entry: the first line, at the inset, never current
+                titled.open(anchorItem);
+                const rows = t.pieces(titled, "MenuRow");
+                eq("menu title: opens on the checked row, not the title", titled.current, 2);
+                eq("menu title: not usable", [titled.usable(0), titled.pick(0), titled.shown], [false, false, true]);
+                titled.press(Qt.Key_Up);
+                titled.press(Qt.Key_Up);
+                eq("menu title: Up stops under it", titled.current, 1);
+                const title = rows[0];
+                const label = t.findAll(title, x => x.piece === "Label" && x.visible)[0] ?? null;
+                eq("menu title: its text at the inset", label !== null ? Math.round(label.mapToItem(title, 0, 0).x) : -1, Theme.rowPadding);
+                eq("menu title: shorter than a row", title.height < Theme.menuRowHeight, true);
+                // A dot before a row's detail
+                const dots = rows.map(r => t.findAll(r, x => x.piece === "StatusDot" && x.visible).length);
+                eq("menu dot: on the row that has one", dots, [0, 1, 0]);
+                titled.close();
+                // FoldRow max: no more than 3 show, the kept one among them,
+                // a dot on +n for a folded dot
+                eq("fold max: the last ones past max fold, the kept stays", capped.folded.map(root.textOf), ["Item 3", "Item 4", "Item 5", "Item 7", "Item 8"]);
+                eq("fold max: three show", capped.slots.filter(s => s.visible).length, 3);
+                const more = t.findAll(capped, x => x.piece === "Chip" && x.visible && x.text.startsWith("+") && x.parent === capped)[0] ?? null;
+                eq("fold max: +5", more?.text, "+5");
+                eq("fold dot: +n has a dot for a folded one", more?.dot, true);
+                eq("fold host: not lit while shut", more?.menuOpen, false);
+                // +n opens the host's menu, not its own; lit while it shows
+                more.clicked();
+                eq("fold host: the host's menu under +n", [host.menuSpec?.anchorItem === more, (host.menuSpec?.entries ?? []).map(root.textOf)], [true, capped.folded.map(root.textOf)]);
+                eq("fold host: its own menu stays shut", capped.menu.shown, false);
+                eq("fold host: +n lit while it shows", more.menuOpen, true);
+                host.menuSpec.onPick(capped.folded[1]);
+                eq("fold host: a pick comes out of the row", root.cappedPicked, ["Item 4"]);
+                more.clicked();
+                eq("fold host: +n again closes it", [host.menuSpec, more.menuOpen], [null, false]);
+                capped.max = Infinity;
+                eq("fold max: no cap, all fit", capped.folded.length, 0);
+            }, () => {
                 // Menu: opens with the checked entry current
                 menu.open(anchorItem);
                 eq("menu: open shows it", [menu.shown, menu.visible, menu.anchor === anchorItem], [true, true, true]);

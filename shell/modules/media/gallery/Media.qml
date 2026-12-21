@@ -55,12 +55,7 @@ Singleton {
     property var calls: []
 
     function called(fn: string, args: var): void {
-        calls = calls.concat([
-            {
-                fn: fn,
-                args: args
-            }
-        ]);
+        calls = Fixture.called(calls, fn, args);
     }
 
     function stopped(p: var): bool {

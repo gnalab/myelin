@@ -11,7 +11,8 @@ import qs.widgets
 // group before is the Divider there. In it, at the inset: `title`
 // (theme.labels: sentence case, bold, inkDim; or with "caps" upper case,
 // small, letter-spaced, inkMuted) and `status` under it (the section's
-// state, in the secondary role); `trailing` items at its end (a switch, a
+// state, in the secondary role; `statusTone` a Label tone for it: "bad" for
+// a failure, "muted" for stale numbers); `trailing` items at its end (a switch, a
 // count, a word). `folds`: the header opens and closes the content (a
 // chevron at its end; the whole header is a click and lights under the
 // pointer); `folded` says it is closed, `toggled` that a click changed it.
@@ -27,6 +28,7 @@ ColumnLayout {
 
     property string title: ""
     property string status: ""
+    property string statusTone: ""
     property bool folds: false
     property bool folded: false
     property bool first: false
@@ -96,6 +98,7 @@ ColumnLayout {
                     text: root.status
                     textFormat: Text.PlainText
                     role: "secondary"
+                    tone: root.statusTone
                 }
             }
 

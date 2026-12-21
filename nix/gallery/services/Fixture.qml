@@ -82,6 +82,17 @@ Singleton {
     // without one peeks with the step's data as it is.
     property var peekData: ({})
 
+    // A fixture's record of what was called on it, for tests: `calls` (a
+    // list, oldest first) with { fn (its name), args (an array) } added
+    function called(calls: var, fn: string, args: var): var {
+        return calls.concat([
+            {
+                fn: fn,
+                args: args
+            }
+        ]);
+    }
+
     // The fixed "now" of the world: every clock, age and "until" follows it
     readonly property date now: new Date(world.clock?.now ?? "2026-12-11T09:41:00")
 

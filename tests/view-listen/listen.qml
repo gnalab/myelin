@@ -130,6 +130,7 @@
                 check("playon: where the click was", Math.round(anchor.mapToItem(row, 0, 0).x), 60);
                 check("playon: \"Play on\" its first line", m.items[0].text, "Play on");
                 check("playon: that line takes no pick", m.usable(0), false);
+                check("playon: that line is the Menu's title", m.items[0].isTitle, true);
                 check("playon: then the outputs", texts(m.items).slice(1), Audio.sinks.map(n => n.description));
                 check("playon: the app's output checked", checked(m.items), [Audio.appOutput("Firefox").description]);
                 check("playon: the menu opens on it", m.current, 2);

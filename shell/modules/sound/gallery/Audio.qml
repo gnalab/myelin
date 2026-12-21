@@ -66,12 +66,7 @@ Singleton {
     signal switched(name: string, headphones: bool)
 
     function called(fn: string, args: var): void {
-        calls = calls.concat([
-            {
-                fn: fn,
-                args: args
-            }
-        ]);
+        calls = Fixture.called(calls, fn, args);
     }
 
     function setVolume(value: real): bool {

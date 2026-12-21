@@ -312,8 +312,7 @@ ListPanel {
                     onClicked: root.pick(cell.modelData, root.paste)
 
                     // In the lead column, also while open (the first line
-                    // stays); a thumbnail as wide as the column, in a
-                    // thumbnail's shape
+                    // stays); a thumbnail Theme.thumbWidth by thumbHeight
                     lead: Item {
                         implicitWidth: Theme.rowIconSize
                         implicitHeight: Theme.rowIconSize
@@ -336,8 +335,8 @@ ListPanel {
                         Picture {
                             anchors.centerIn: parent
                             visible: cell.kind === "image" && cell.thumbnail !== ""
-                            width: Theme.rowIconSize
-                            height: Math.round(Theme.rowIconSize * Theme.thumbHeight / Theme.thumbWidth)
+                            width: Theme.thumbWidth
+                            height: Theme.thumbHeight
                             size: "small"
                             source: visible ? cell.thumbnailUrl : ""
                         }
@@ -345,7 +344,7 @@ ListPanel {
 
                     actions: [
                         Button {
-                            icon: cell.pinned ? "" : Icons.pin
+                            icon: cell.pinned ? Icons.pinOff : Icons.pin
                             text: cell.pinned ? "Unpin" : "Pin"
                             onClicked: root.togglePin(cell.modelData)
                         },

@@ -338,7 +338,7 @@ ColumnLayout {
             subtitle: Bluez.searching ? "Searching" : ""
 
             lead: Icon {
-                path: Icons.bluetooth
+                path: Bluez.searching ? Icons.bluetoothSearching : Icons.bluetooth
                 color: Theme.accentInk
             }
 

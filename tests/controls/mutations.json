@@ -113,5 +113,14 @@
  ],
  "hoverfill-press": [
   ["controls/HoverFill.qml", "color: pressed ? Theme.pressShade : Theme.lift", "color: Theme.lift"]
+ ],
+ "chip-no-elide": [
+  ["controls/Chip.qml", "width: Math.max(0, Math.min(Math.ceil(implicitWidth), root.width - 2 * Theme.chipPadding - root.restWidth))", "width: Math.ceil(implicitWidth)"]
+ ],
+ "chip-no-hover-scroll": [
+  ["controls/Chip.qml", "            fit: \"name\"\n            // The pointer anywhere on the chip\n            hot: hover.hovered\n", "            fit: \"path\"\n"]
+ ],
+ "button-border-faint": [
+  ["controls/Button.qml", ": Theme.fillStrong", ": Theme.fillSubtle"]
  ]
 }

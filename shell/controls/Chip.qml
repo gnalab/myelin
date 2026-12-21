@@ -15,7 +15,9 @@ import qs.widgets
 // view opens the Menu on it). Keyboard focus (a view gives it) shows the
 // focus ring until the pointer clicks it. Disabled: dimmed, no hover. The
 // tap grabs the press (WithinBounds), so a row under the chip doesn't see
-// the click as its own.
+// the click as its own. Narrower than its text (a layout's maximum width):
+// the text elides at its end and scrolls while the pointer is on it (a
+// ScrollingLabel, fit "name"); the rest keeps its size.
 Rectangle {
     id: root
 
@@ -32,6 +34,8 @@ Rectangle {
     property bool active: false
     property bool menuOpen: false
     readonly property bool lit: active || menuOpen
+    // Everything but the text, with the gaps around it
+    readonly property real restWidth: (dot ? Theme.statusDotSmall + Theme.chipGap : 0) + (icon !== "" ? Theme.iconSmall + Theme.chipGap : 0) + (detail !== "" ? detailLabel.implicitWidth + Theme.chipGap : 0) + (chevron ? Theme.iconSmall + Theme.chipGap : 0)
 
     signal clicked
     signal opened
@@ -44,7 +48,7 @@ Rectangle {
     }
 
     implicitHeight: Theme.controlHeight
-    implicitWidth: content.implicitWidth + 2 * Theme.chipPadding
+    implicitWidth: Math.ceil(label.implicitWidth) + restWidth + 2 * Theme.chipPadding
     radius: height / 2
     color: lit ? Theme.accentSoft : Theme.fill
     opacity: enabled ? 1 : Theme.disabledOpacity
@@ -113,17 +117,22 @@ Rectangle {
             color: label.color
         }
 
-        Label {
+        ScrollingLabel {
             id: label
 
             anchors.verticalCenter: parent.verticalCenter
+            width: Math.max(0, Math.min(Math.ceil(implicitWidth), root.width - 2 * Theme.chipPadding - root.restWidth))
+            fit: "name"
+            // The pointer anywhere on the chip
+            hot: hover.hovered
             text: root.text
-            elide: Text.ElideNone
             color: root.lit ? Theme.accentInk : Theme.inkDim
             font.pixelSize: Theme.smallFontSize
         }
 
         Label {
+            id: detailLabel
+
             anchors.verticalCenter: parent.verticalCenter
             visible: root.detail !== ""
             text: root.detail

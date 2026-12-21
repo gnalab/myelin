@@ -6,9 +6,11 @@
 #              gives it its whole width (a "name" beside it gives way)
 #   ItemRow    hover fill only with a click or actions; an open row keeps
 #              its first line (lead, title, detail, buttons) where it was,
-#              the wrapped title and the media under it
+#              the wrapped title and the media under it; a muted row dims
+#              its actions
 #   Section    the header Theme.headerHeight tall at the top (no gap above),
-#              Theme.sectionGapBelow to the content
+#              Theme.sectionGapBelow to the content; the status line in its
+#              statusTone
 #   EmptyState fills a taller parent's room, its lines in the middle
 # Run by tests/run.sh (or alone: sh tests/widgets/test.sh).
 T=$(cd "$(dirname "$0")/.." && pwd)

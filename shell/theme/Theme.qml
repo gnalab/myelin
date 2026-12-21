@@ -148,7 +148,7 @@ Singleton {
     // Overlays are ink at a fixed alpha, so they turn from white to black on
     // a light palette by themselves: buttons and chips, slider tracks (and
     // a power tile's hold ring), separators, idle workspace dots; fillStrong
-    // the strongest of the four levels, which no piece takes yet
+    // the strongest of the four levels: a secondary button's border
     readonly property color fill: Qt.alpha(ink, alphaSoft)
     readonly property color fillStrong: Qt.alpha(ink, alphaStrong)
     readonly property color fillSubtle: Qt.alpha(ink, alphaFaint)
@@ -420,10 +420,6 @@ Singleton {
     readonly property int openRowRadius: boxRadius
     readonly property int rowPadding: px(10)
     readonly property int rowGap: gapTight
-    // A row with a lead slot (ItemRow's leadSlot: the clipboard's kinds): the
-    // slot's width (rowIconSize high) and the row's padding left of it
-    readonly property int rowSlotWidth: px(32)
-    readonly property int rowSlotInset: px(2)
     // An expanded row (ItemRow's expanded): the title wraps to this many
     // lines at wrapLineHeight times the font's line height
     readonly property int rowExpandedLines: 3
@@ -502,19 +498,17 @@ Singleton {
     // The dot before a row's title that marks it (ItemRow.mark: a changed
     // setting)
     readonly property int markSize: px(5)
-    // Pictures: album art; a thumbnail in a row's lead slot (a clipboard
-    // image) and its corners; a picture in an expanded row (as high as this,
-    // its border included) and its corners; a colour sample in a lead slot
-    // and its corners; the wallpaper strip's middle and side frame widths
-    // and the gap between them
+    // Pictures: album art; a thumbnail in a row's lead column (a clipboard
+    // image: as wide as the column); a picture in an expanded row (as high
+    // as this, its border included); a colour sample in a lead column and
+    // its corners; the wallpaper strip's middle and side frame widths and
+    // the gap between them
     readonly property int coverSize: px(72)
-    readonly property int thumbWidth: px(32)
-    readonly property int thumbHeight: px(22)
+    readonly property int thumbWidth: px(20)
+    readonly property int thumbHeight: px(14)
     // A small picture's corners (a thumbnail, a swatch, the LIVE tag)
     readonly property int smallRadius: px(4 * radiusScale)
-    readonly property int thumbRadius: smallRadius
     readonly property int previewHeight: px(96)
-    readonly property int previewRadius: rowRadius
     readonly property int swatchSize: px(14)
     readonly property int swatchRadius: smallRadius
     readonly property int wallpaperFrameWidth: px(220)
@@ -570,11 +564,9 @@ Singleton {
     // is on it
     readonly property int seekHeight: px(14)
     readonly property int seekCursorWidth: px(2)
-    // Slider, seek and progress tracks; a track that can't be moved; a
-    // track's corners (a pill: half its height)
+    // Slider, seek and progress tracks; a track that can't be moved
     readonly property int trackHeight: px(4)
     readonly property int trackHeightThin: px(3)
-    readonly property int trackRadius: Math.floor(trackHeight / 2)
     // A boxed field (forms; the controls beside it too)
     readonly property int formHeight: px(28)
     // Album art, wallpaper thumbnails: a large picture's corners
@@ -582,11 +574,6 @@ Singleton {
     readonly property int iconButtonSize: controlHeight
     // The media panel's play/pause: an accent disc
     readonly property int playButtonSize: px(34)
-    // The media panel's LIVE tag (red, a stream without a length): the room
-    // either side of its letters and above and below them, its corners
-    readonly property int liveTagPadding: gap
-    readonly property int liveTagPaddingY: gapTight
-    readonly property int liveTagRadius: smallRadius
     // A chip (a value that opens a choice): the room either side, the gap
     // between its icon, text and chevron
     readonly property int chipPadding: px(10)

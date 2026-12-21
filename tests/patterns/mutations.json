@@ -121,8 +121,8 @@
  "fold-first-ones": [
   [
    "patterns/FoldRow.qml",
-   "for (let i = n - 1; i >= 0 && used() > room; i--) {",
-   "for (let i = 0; i < n && used() > room; i++) {"
+   "for (let i = n - 1; i >= 0 && (used() > room || shown() > max); i--) {",
+   "for (let i = 0; i < n && (used() > room || shown() > max); i++) {"
   ]
  ],
  "fold-more-at-start": [
@@ -135,8 +135,15 @@
  "fold-menu-empty": [
   [
    "patterns/FoldRow.qml",
-   "entries: root.folded",
-   "entries: []"
+   "        entries: root.folded\n",
+   "        entries: []\n"
+  ]
+ ],
+ "fold-host-menu-empty": [
+  [
+   "patterns/FoldRow.qml",
+   "            entries: root.folded,\n",
+   "            entries: [],\n"
   ]
  ],
  "divider-one-gap": [
@@ -256,6 +263,55 @@
    "patterns/PanelHeader.qml",
    "visible: tabsSlot.children.length === 0",
    "visible: true"
+  ]
+ ],
+ "fold-max-ignored": [
+  [
+   "patterns/FoldRow.qml",
+   "(used() > room || shown() > max)",
+   "used() > room"
+  ]
+ ],
+ "fold-more-no-dot": [
+  [
+   "patterns/FoldRow.qml",
+   "dot: root.folded.some(e => e?.dot === true)",
+   "dot: false"
+  ]
+ ],
+ "fold-host-ignored": [
+  [
+   "patterns/FoldRow.qml",
+   "        if (menuHost === null) {\n            menu.open(more);\n            return;\n        }\n",
+   "        menu.open(more);\n        return;\n"
+  ]
+ ],
+ "fold-host-not-lit": [
+  [
+   "patterns/FoldRow.qml",
+   "        menuOpen: root.moreOpen\n",
+   "        menuOpen: root.menu.shown\n"
+  ]
+ ],
+ "menu-title-usable": [
+  [
+   "patterns/Menu.qml",
+   "e.isSeparator !== true && e.isTitle !== true && e.enabled !== false",
+   "e.isSeparator !== true && e.enabled !== false"
+  ]
+ ],
+ "menurow-title-in-line": [
+  [
+   "patterns/MenuRow.qml",
+   "        anchors.leftMargin: Theme.rowPadding\n        anchors.rightMargin: Theme.rowPadding\n        anchors.verticalCenter: parent.verticalCenter\n        visible: root.title\n",
+   "        anchors.leftMargin: Theme.rowPadding + Theme.rowIconSize + Theme.rowPadding\n        anchors.rightMargin: Theme.rowPadding\n        anchors.verticalCenter: parent.verticalCenter\n        visible: root.title\n"
+  ]
+ ],
+ "menurow-no-dot": [
+  [
+   "patterns/MenuRow.qml",
+   "            visible: root.entry?.dot === true\n",
+   "            visible: false\n"
   ]
  ]
 }

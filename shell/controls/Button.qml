@@ -44,7 +44,7 @@ Rectangle {
     radius: Theme.controlRadius
     color: look === "primary" ? Theme.accent : look === "danger" ? Theme.badSoft : Theme.fill
     border.width: 1
-    border.color: look === "primary" ? Theme.accent : look === "danger" ? Theme.badBorder : Theme.fillSubtle
+    border.color: look === "primary" ? Theme.accent : look === "danger" ? Theme.badBorder : Theme.fillStrong
     opacity: enabled || busy ? 1 : Theme.disabledOpacity
 
     Accessible.role: Accessible.Button

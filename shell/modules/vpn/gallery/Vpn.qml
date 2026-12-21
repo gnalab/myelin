@@ -64,6 +64,9 @@ Singleton {
     function toggle(kind: string, on: bool): void {
     }
 
+    function toggleAll(on: bool): void {
+    }
+
     function pick(kind: string, id: string): void {
     }
 

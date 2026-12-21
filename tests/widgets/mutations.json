@@ -87,5 +87,26 @@
    "    signal picked(int index)\n",
    "    signal picked(int index)\n\n    parent: listView\n    anchors.fill: parent\n"
   ]
+ ],
+ "itemrow-muted-actions-full": [
+  [
+   "patterns/ItemRow.qml",
+   "opacity: root.showActions ? (root.muted ? Theme.disabledOpacity : 1) : 0",
+   "opacity: root.showActions ? 1 : 0"
+  ]
+ ],
+ "section-status-no-tone": [
+  [
+   "patterns/Section.qml",
+   "                    role: \"secondary\"\n                    tone: root.statusTone\n",
+   "                    role: \"secondary\"\n"
+  ]
+ ],
+ "label-muted-tone-dim": [
+  [
+   "widgets/Label.qml",
+   "tone === \"muted\" ? Theme.inkMuted : ",
+   ""
+  ]
  ]
 }

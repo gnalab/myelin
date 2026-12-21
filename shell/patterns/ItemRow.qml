@@ -37,16 +37,12 @@ import qs.widgets
 // confirmed before the island closes). A click emits `clicked`, a right or middle
 // click `secondaryClicked` with its button (neither lights the row); a click
 // on a control in the row is the control's own (controls grab the press).
-// `muted` dims the title (a result still pending, a port without a cable);
+// `muted` dims the title (a result still pending, a port without a cable)
+// and its actions (as far as a disabled control, though they still work);
 // `ink` is the colour for a glyph in the lead (accentInk, dimmed with the
 // title). `mono` sets the title in the mono font (a command, a calculation),
 // `subtitleMono` the subtitle (smaller: a key path). `mark`: an accent dot
 // before the title (a changed setting). Disabled: dimmed, no clicks.
-//
-// `leadSlot` (a lead box of Theme.rowSlotWidth at Theme.rowSlotInset, even
-// when empty, its items centring themselves) is kept only for the clipboard,
-// which still sets it; it goes once the clipboard's thumbnails fit the lead
-// column.
 //
 // Named ItemRow, not Row: a view importing qs.patterns would get it in
 // place of QtQuick's Row.
@@ -68,7 +64,6 @@ Rectangle {
     property bool expanded: false
     property bool clickable: true
     property bool action: false
-    property bool leadSlot: false
     property bool muted: false
     property bool mono: false
     property bool subtitleMono: false
@@ -86,8 +81,6 @@ Rectangle {
     readonly property bool showActions: hasActions && (hover.hovered || actionsOnSelect && selected)
     // The hover fill shows: the pointer is on it, and it does something
     readonly property bool hoverShown: hover.hovered && (clickable || hasActions)
-    // Left of the lead (or the text); the right end keeps Theme.rowPadding
-    readonly property int padStart: leadSlot ? Theme.rowSlotInset : Theme.rowPadding
     // Expanded and more than one line: the title wraps (decided by the
     // widths: lineCount would depend on the line height it sets)
     readonly property bool titleWraps: expanded && Math.ceil(titleLabel.implicitWidth) > titleLabel.width
@@ -117,7 +110,7 @@ Rectangle {
         const natural = Math.ceil(detailLabel.implicitWidth);
         const others = (leadBox.visible ? leadBox.implicitWidth + line.spacing : 0) + ends.implicitWidth + line.spacing;
         const titleNeeds = Math.ceil(titleLabel.implicitWidth) + (tagRow.implicitWidth > 0 ? Theme.gap + tagRow.implicitWidth : 0);
-        const room = width - padStart - Theme.rowPadding - others - line.spacing;
+        const room = width - 2 * Theme.rowPadding - others - line.spacing;
         return Math.min(natural, Math.max(Math.min(natural, Math.floor(Theme.rowDetailShare * width)), room - titleNeeds));
     }
 
@@ -156,7 +149,7 @@ Rectangle {
     }
 
     Layout.fillWidth: true
-    implicitWidth: line.implicitWidth + padStart + Theme.rowPadding
+    implicitWidth: line.implicitWidth + 2 * Theme.rowPadding
     // Tall: the line and Theme.rowInset under it (the actions, folded away
     // until the pointer comes, still count: they sit in the first line)
     implicitHeight: tall ? line.implicitHeight + Theme.rowInset : closedHeight
@@ -218,7 +211,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.top: root.tall ? parent.top : undefined
         anchors.verticalCenter: root.tall ? undefined : parent.verticalCenter
-        anchors.leftMargin: root.padStart
+        anchors.leftMargin: Theme.rowPadding
         anchors.rightMargin: Theme.rowPadding
         spacing: Theme.rowPadding
 
@@ -227,18 +220,17 @@ Rectangle {
 
             Layout.alignment: root.tall ? Qt.AlignTop : 0
             Layout.topMargin: root.tall ? root.closedTop(implicitHeight) : 0
-            visible: root.leadSlot || root.action || leadItems.childrenRect.width > 0
-            implicitWidth: root.leadSlot ? Theme.rowSlotWidth : Math.max(Theme.rowIconSize, leadItems.width)
-            implicitHeight: root.leadSlot ? Theme.rowIconSize : Math.max(Theme.rowIconSize, leadItems.height)
+            visible: root.action || leadItems.childrenRect.width > 0
+            implicitWidth: Math.max(Theme.rowIconSize, leadItems.width)
+            implicitHeight: Math.max(Theme.rowIconSize, leadItems.height)
 
-            // The view's lead, centred in the box (in the slot: as wide as
-            // it, the items centre themselves)
+            // The view's lead, centred in the box
             Item {
                 id: leadItems
 
                 anchors.centerIn: parent
-                width: root.leadSlot ? parent.width : childrenRect.width
-                height: root.leadSlot ? parent.height : childrenRect.height
+                width: childrenRect.width
+                height: childrenRect.height
             }
 
             Icon {
@@ -390,7 +382,7 @@ Rectangle {
                 Layout.fillWidth: false
                 Layout.preferredWidth: root.showActions ? implicitWidth : 0
                 Layout.maximumWidth: root.showActions ? implicitWidth : 0
-                opacity: root.showActions ? 1 : 0
+                opacity: root.showActions ? (root.muted ? Theme.disabledOpacity : 1) : 0
                 enabled: root.showActions
                 spacing: Theme.gap
             }

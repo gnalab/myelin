@@ -46,6 +46,13 @@ function missing(note, reason) {
     };
 }
 
+// The sources the header's switch turns to `on` with several sources: on,
+// the first one that can be switched; off, every connected one that can
+function switched(sources, on) {
+    const can = sources.filter(s => s.canToggle && !s.busy);
+    return on ? can.slice(0, 1) : can.filter(s => s.connected);
+}
+
 // A source's row by id, or null
 function row(sources, kind, id) {
     const s = sources.find(x => x.kind === kind);

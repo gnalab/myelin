@@ -14,14 +14,15 @@ import qs.theme
 // scroll (ScrollBox); as wide as its widest row up to `maxWidth`.
 //
 // `entries` are duck-typed (MenuRow): text, icon, enabled, isSeparator,
-// checkState, hasChildren, detail; a tray's QsMenuEntry objects as they are.
+// isTitle (a title line, such as "Play on" first), checkState, hasChildren,
+// detail, dot; a tray's QsMenuEntry objects as they are.
 // `childrenOf(e)` gives an entry's submenu entries, `trigger(e)` runs a
 // picked one (by default: its own `triggered`, as a QsMenuEntry has).
 // `current`: the row the keys and the pointer are on (-1: none).
 // pick(i): a submenu entry opens its submenu beside the row (at its right,
 // at its left with `openLeft`, one level at a time); any other usable entry
-// is triggered, `picked(e)` emitted and the whole menu closed. Separators and
-// disabled entries are never current and can't be picked. Keys (press()):
+// is triggered, `picked(e)` emitted and the whole menu closed. Separators,
+// titles and disabled entries are never current and can't be picked. Keys (press()):
 // Up and Down move (no wrap), Enter, Return and Space pick, Right opens a
 // submenu, Left and Escape close one level (the open submenu, else the menu).
 Item {
@@ -65,13 +66,13 @@ Item {
     }
     readonly property var items: Array.from(entries ?? [])
     // Some row has an icon: every row keeps the lead column
-    readonly property bool hasIcons: items.some(e => e?.isSeparator !== true && (e?.icon ?? "") !== "")
+    readonly property bool hasIcons: items.some(e => e?.isSeparator !== true && e?.isTitle !== true && (e?.icon ?? "") !== "")
 
     signal picked(var entry)
 
     function usable(i: int): bool {
         const e = items[i];
-        return e !== undefined && e !== null && e.isSeparator !== true && e.enabled !== false;
+        return e !== undefined && e !== null && e.isSeparator !== true && e.isTitle !== true && e.enabled !== false;
     }
 
     function open(anchor: var): void {

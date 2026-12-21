@@ -23,8 +23,15 @@
  "listen-playon-no-title": [
   [
    "modules/sound/SoundView.qml",
-   "            entries: [\n                {\n                    text: \"Play on\",\n                    enabled: false\n                }\n            ].concat(",
+   "            entries: [\n                {\n                    text: \"Play on\",\n                    isTitle: true\n                }\n            ].concat(",
    "            entries: [].concat("
+  ]
+ ],
+ "listen-playon-title-a-row": [
+  [
+   "modules/sound/SoundView.qml",
+   "                    isTitle: true\n",
+   "                    enabled: false\n"
   ]
  ],
  "listen-playon-moves-default": [
@@ -72,15 +79,15 @@
  "listen-chips-no-cap": [
   [
    "modules/media/MediaView.qml",
-   "                if (root.split.more.length === 0 || slots.length < n)\n",
-   "                if (true)\n"
+   "            max: Settings.values.media.players\n",
+   ""
   ]
  ],
  "listen-more-menu-inline": [
   [
    "modules/media/MediaView.qml",
-   "                    Qt.callLater(() => {\n                        players.menu.close();\n                        root.openMore(anchor);\n                    });\n",
-   "                    void anchor;\n"
+   "            menuHost: IslandState\n",
+   ""
   ]
  ],
  "listen-more-track-detail": [
@@ -93,8 +100,8 @@
  "listen-more-pick-ignored": [
   [
    "modules/media/MediaView.qml",
-   "            onPick: e => Media.select(e.player)\n",
-   "            onPick: e => {}\n"
+   "            onPicked: e => Media.select(e.player)\n",
+   "            onPicked: e => {}\n"
   ]
  ],
  "listen-seek-no-pointer-time": [

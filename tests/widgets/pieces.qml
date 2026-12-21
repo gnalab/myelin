@@ -103,6 +103,7 @@ ShellRoot {
                 title: "With actions"
 
                 actions: Rectangle {
+                    objectName: "act"
                     implicitWidth: 22
                     implicitHeight: 22
                     color: "red"
@@ -280,6 +281,22 @@ ShellRoot {
             }, () => {
                 eq("hover: a row with actions lights", root.fillOf(actionRow).hovered, true);
                 eq("hover: its actions show", actionRow.showActions, true);
+                // A muted row dims its actions (they still work)
+                const act = t.find(actionRow, "act");
+                eq("muted: actions in full on a row not muted", act.parent.opacity, 1);
+                actionRow.muted = true;
+                eq("muted: a muted row dims its actions", act.parent.opacity, Theme.disabledOpacity);
+                eq("muted: still enabled", act.parent.enabled, true);
+                actionRow.muted = false;
+                // A section's status line in its tone
+                bareSection.status = "Up 5d";
+                bareSection.statusTone = "muted";
+                const st = t.find(bareSection, x => x.piece === "Label" && x.text === "Up 5d");
+                eq("section: the status in its tone (muted)", String(st?.color), String(Theme.inkMuted));
+                bareSection.statusTone = "bad";
+                eq("section: the status in its tone (bad)", String(st?.color), String(Theme.bad));
+                bareSection.statusTone = "";
+                bareSection.status = "";
                 // HoverSelect leaves the rows their hover; a move selects
                 const row = hsList.itemAtIndex(1);
                 root.point(row);

@@ -178,17 +178,10 @@ PanelView {
             Media.seekBy(forward ? seekStep : -seekStep);
     }
 
-    // The players folded into "+n" as a Menu under `anchor` (that chip;
-    // left out: found in the row); a pick makes one current
-    function openMore(anchor: var): void {
-        const at = anchor ?? players.children.find(c => c.piece === "Chip" && c.visible && c.text === "+" + players.folded.length) ?? null;
-        if (at === null || players.folded.length === 0)
-            return;
-        IslandState.openMenu({
-            anchorItem: at,
-            entries: players.folded,
-            onPick: e => Media.select(e.player)
-        });
+    // The players folded into "+n" as a Menu under it (FoldRow's, the
+    // island's); a pick makes one current
+    function openMore(): void {
+        players.openMore();
     }
 
     // Play/pause: the accent disc (an exception, design "Scales" H)
@@ -369,17 +362,9 @@ PanelView {
             id: players
 
             objectName: "players"
-            // No more than media.players chips: the row is at most as wide
-            // as they and the "+n" chip are (FoldRow folds by width only)
-            Layout.maximumWidth: {
-                const n = root.split.chips.length;
-                if (root.split.more.length === 0 || slots.length < n)
-                    return Infinity;
-                let w = moreChip.implicitWidth + n * spacing;
-                for (let i = 0; i < n; i++)
-                    w += slots[i]?.implicitWidth ?? 0;
-                return w;
-            }
+            // No more than media.players chips (past them "+n")
+            max: Settings.values.media.players
+            menuHost: IslandState
             visible: Media.players.length > 1
             items: root.playerEntries
             keep: root.playerEntries.filter(e => e.player === root.player)
@@ -393,30 +378,7 @@ PanelView {
                 onClicked: Media.select(modelData.player)
             }
 
-            // Its own Menu would open inside the panel's frame: the
-            // island's opens instead, under "+n"
-            Connections {
-                target: players.menu
-
-                // Later: closing it while its `shown` changes is a binding loop
-                function onShownChanged(): void {
-                    if (!players.menu.shown)
-                        return;
-                    const anchor = players.menu.anchor;
-                    Qt.callLater(() => {
-                        players.menu.close();
-                        root.openMore(anchor);
-                    });
-                }
-            }
-
-            // As wide as the "+n" chip (FoldRow's own measure)
-            Chip {
-                id: moreChip
-
-                visible: false
-                text: "+" + root.playerEntries.length
-            }
+            onPicked: e => Media.select(e.player)
         }
 
         Item {

@@ -7,10 +7,11 @@ import qs.theme
 import qs.widgets
 
 // A panel's first line, what you're looking at: an optional `glyph` (an
-// Icons path) on the lead column, then the `title` and its `status` line
-// under it, or `tabs` across the line in their place (a Segmented, its
-// content centred); at the end `trailing`, one switch or state word (a
-// switch named by a Label before it). On the rows' grid: the row padding at
+// Icons path) on the lead column, then the `title` (bold) and its `status`
+// line under it (`statusTone`: a Label tone for it, as Section's), or `tabs`
+// across the line in their place (a Segmented, its content centred); at the
+// end `trailing`, one switch or state word (a switch named by a Label before
+// it). On the rows' grid: the row padding at
 // both ends, the glyph in the lead box, the title on the text column after
 // it. At least a row high. A panel starts with this or with its main
 // control, never both.
@@ -21,6 +22,7 @@ Item {
 
     property string title: ""
     property string status: ""
+    property string statusTone: ""
     property string glyph: ""
     property alias tabs: tabsSlot.data
     property alias trailing: trailingRow.data
@@ -60,6 +62,7 @@ Item {
                 text: root.title
                 textFormat: Text.PlainText
                 role: "title"
+                font.weight: Font.Bold
             }
 
             Label {
@@ -68,6 +71,7 @@ Item {
                 text: root.status
                 textFormat: Text.PlainText
                 role: "secondary"
+                tone: root.statusTone
             }
         }
 

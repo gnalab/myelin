@@ -130,6 +130,18 @@ ShellRoot {
             onOpened: root.chipEvents = root.chipEvents.concat(["opened"])
         }
 
+        // Narrower than its text: elides, scrolls under the pointer
+        Chip {
+            id: longChip
+
+            x: 260
+            y: 400
+            width: 160
+            text: "GA102 High Definition Audio Controller Digital Stereo (HDMI)"
+            icon: Icons.monitor
+            chevron: true
+        }
+
         Chip {
             id: oldChip
 
@@ -349,6 +361,22 @@ ShellRoot {
                 eq("chip: lit while its menu is open", hex(chip.color), hex(Theme.accentSoft));
                 chip.menuOpen = false;
                 eq("chip: opens is the chevron", oldChip.chevron, true);
+                // A chip narrower than its text: the text takes what the
+                // rest leaves, elided; icon and chevron keep their size
+                const name = t.piece(longChip, "ScrollingLabel");
+                eq("chip: a long text is wider than the chip", longChip.implicitWidth > longChip.width, true);
+                eq("chip: the text gets what the rest leaves", Math.round(name.width), Math.round(longChip.width - 2 * Theme.chipPadding - longChip.restWidth));
+                eq("chip: the long text is cut short", name.truncated, true);
+                const chev = t.findAll(longChip, x => x.piece === "Icon" && x.visible && x.path === Icons.chevronDown)[0] ?? null;
+                eq("chip: the chevron stays inside", chev !== null && chev.mapToItem(longChip, chev.width, 0).x <= longChip.width - Theme.chipPadding + 0.5, true);
+                eq("chip: still, away from the pointer", name.scrolling, false);
+                tc.mouseMove(longChip, longChip.width - 4, longChip.height / 2);
+                return t.waitFor(() => name.scrolling, 2000, "the long chip's text to scroll");
+            }, () => {
+                eq("chip: the long text scrolls under the pointer", t.piece(longChip, "ScrollingLabel").scrolling, true);
+                tc.mouseMove(longChip, longChip.width + 200, longChip.height + 200);
+                // A secondary button's border is the strongest fill
+                eq("button: a secondary button's border", hex(btn.border.color), hex(Theme.fillStrong));
                 // Segmented: two heights, the fallback's hook
                 eq("segmented: row height", seg.height, Theme.controlHeight);
                 seg.size = "form";
