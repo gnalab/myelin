@@ -235,23 +235,26 @@ apps recording, "in use by Discord"; the tray tooltip's first line; "6 more") sh
 place of the clock, elided to the room between the side zones; moving to another item swaps it at
 once, and the clock returns 400 ms after the pointer left. The bar keeps its width.
 
-The sound view has the volume of the default output with a mute button; under it the output as
-a chip (its kind: speakers, headphones or a display's; its name; a Bluetooth output's battery)
-that opens the outputs inline to switch the default to, and the apps playing audio, one row per app
-(a browser's tabs share one) with its icon, its mute button beside the slider and its own volume;
-a muted app is dimmed. A right click on an app's row opens "Play on" under it, the outputs with the
-one the app plays on checked: a pick moves the app's streams there (as
+The sound view has the volume of the default output, its icon the mute toggle; under it the
+output as a chip (its kind: speakers, headphones or a display's; its name, cut short within the
+panel and scrolling under the pointer; a Bluetooth output's battery) that opens the outputs as a
+menu over the panel to switch the default to. Under them, each group parted by a divider, the
+microphone and the apps playing audio, one row per app (a browser's tabs share one) with its icon,
+its name, its mute toggle and its own volume; a muted app is dimmed, and the rows never light (only
+a toggle and a slider do under the pointer). A right click on an app's row opens a menu titled
+"Play on" at the click, the outputs with the one the app plays on checked: a pick moves the app's
+streams there (as
 `pw-metadata <stream id> target.object <output's object.serial>` does; WirePlumber remembers it
 for the app), the default output lets them follow the default again. Without `pw-metadata` or with
 one output there is no Play on; a stream that refuses to move (`node.dont-move`) stays where it
 is. While an app records from a microphone (a level meter or a filter idling on it doesn't
-count), "Microphone" shows under the chip with the apps' names ("in use by
-Discord") and the default input's volume and mute button, and the bar's tray a mic glyph
-(`sound.mic`; with the tray module). The outputs and the apps
-scroll on their own within the panel's height. The output sliders go up to `sound.max` (above
-100 % boosts, with a mark at 100 %) and every slider moves by `sound.step` per wheel tick or arrow
-key; on the open panel Up and Down move between the sliders, Left and Right change the focused
-one and `m` mutes it. The volume keys call myelin, which sets the volume and peeks it (replacing
+count), "Microphone" shows under the chip with the default input's volume and its mute toggle,
+and the bar's tray a mic glyph (`sound.mic`; with the tray module). Past the panel's maximum the
+body scrolls as one (the apps' list unfolds into it); the volume and the chip stay. The output
+sliders go up to `sound.max` (above 100 % boosts, with a mark at 100 %) and every slider moves by
+`sound.step` per wheel tick or arrow key. Every level's value takes typing: a click on it, or
+Enter on its row (35 sets 35 %). On the open panel Up and Down move between the sliders, Left and
+Right change the focused one, `m` mutes it and Enter types its value. The volume keys call myelin, which sets the volume and peeks it (replacing
 `wpctl` binds; with the sound panel open its slider moves instead). The view, its dock icon, the
 `volume` IPC target, the volume and output peeks and the bar's mic glyph are the sound module
 (`sound.enable`). niri:
@@ -286,9 +289,10 @@ without a length shows a LIVE tag instead (a length that drops out holds while t
 same, and 3 s after it changed), as does one that plays on at its length for 3 s (a radio that
 reports its running time as its length) until the place is inside the track again. Under it the
 player's name and previous, play/pause and next; what the player can't do is dimmed. With more than
-one player the name gives way to a chip per player (`media.players` of them; the rest behind a `+n`
-chip that opens them as a list), which picks the one the view and `myelin ipc call media` control; a
-dot marks a player playing in the background. The current player is the one last used (picked, or an
+one player the name gives way to a chip per player (`media.players` at most; the rest, and those the
+row has no room for, behind a `+n` chip that opens them as a menu), which picks the one the view and
+`myelin ipc call media` control; a dot marks a player playing in the background, also on `+n` when it
+is one of those folded. The current player is the one last used (picked, or an
 action from the view or the IPC target) or that last started playing. `media.hide` hides players by
 name; playerctld, which only stands for another player, is never shown. On the open panel Space plays
 or pauses, Left and Right seek 5 s, Shift+Left and Shift+Right go to the previous and next track, and
@@ -644,7 +648,8 @@ are lit in the accent colour (the matched run, or each letter of a letters-in-or
 the name or else on the generic name. A long generic name shrinks first, down to 40 % of the
 row, then the name is cut short. `launcher.rows` (8) rows show and half of the next, never more
 than the panel's height allows; the rest scrolls, with a fade where the list is cut, and the panel
-grows and shrinks with the results. Nothing matching shows "No apps match".
+grows and shrinks with the results. Nothing matching shows "No apps match"; no desktop entries at
+all, "No apps found" and why ("Nothing in the applications folders").
 
 | Key | Apps | Calculator | Command |
 |---|---|---|---|
@@ -679,10 +684,11 @@ grows and shrinks with the results. Nothing matching shows "No apps match".
   still keeps the keyboard's selection (the row under the pointer only gets the lighter hover
   fill).
 - Right (at the end of the text), or a click on the chevron (›, on the selected or hovered row
-  of an app that has actions), lists the app's actions ("New private window"): the app's name
-  moves into the field as a back chip and typing filters the actions. Enter runs one; Left at
-  the start of the field, Backspace on an empty field, a click on the chip or Esc go back to the
-  results as they were (the same text, the same app selected).
+  of an app that has actions), lists the app's actions ("New private window"), rows without a
+  lead: the app's name shows in the field after a back button (on the glyph's place) and a "/",
+  and typing filters the actions. Enter runs one; Left at the start of the field, Backspace on
+  an empty field, a click on the back button or Esc go back to the results as they were (the
+  same text, the same app selected).
 
 The field has three modes, and the glyph at its start says which: a magnifier for apps, `=` for
 the calculator, a prompt for commands. The placeholder says what it does: "Search apps",
@@ -754,18 +760,19 @@ lasts until the shell restarts, and a warning says so).
 ## Clipboard
 
 `myelin ipc call island open clipboard` (bind it to a key, e.g. Mod+V) opens the clipboard
-history: pinned entries first, then the history, newest first. Typing filters it (every word,
-any case, accents ignored): pinned and history together, without their labels, the matched
-letters lit.
+history: pinned entries first, then a divider and the history, newest first. Typing filters it
+(every word, any case, accents ignored): pinned and history together, without their labels or
+the divider, the matched letters lit.
 
-Each row shows what kind of entry it is at its left: a link glyph for a URL or mail address, a
+Each row shows what kind of entry it is in its lead: a link glyph for a URL or mail address, a
 file glyph for a path that exists (a long one is shortened in the middle), a swatch for a
 colour (`#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb()`, `oklch()`), a thumbnail for an image (its
 format, dimensions and size as the text), the image-off glyph for an image too large to keep
-(a muted row "Image too large"); plain text leaves the place empty, so every entry starts at
-one edge. The selected row (the first on open, then where the keys move; the pointer
-selects nothing) opens: a long text to three lines, an image to a bigger picture with its
-format, dimensions and size under it.
+(a muted row "Image too large", its buttons dimmed), the text glyph for plain text, so every
+entry starts at one edge. The selected row (the first on open, then where the keys move it, or
+the pointer moving onto a row) shows Pin (Unpin on a pinned one) and Remove at the end of its
+first line, as does a row under the pointer, and opens: a long text to three lines, an image
+keeps its first line and shows a bigger picture under it.
 
 The shell keeps the history itself: it runs `wl-paste --watch` with
 [cliphist](https://github.com/sentriz/cliphist) (both come with the package). Remove other
@@ -1135,7 +1142,8 @@ sources:
   `nmcli monitor` says when they change (with a poll every 60 s, 30 s while the panel shows). A
   profile whose password NetworkManager has no agent for (no nm-applet or desktop agent running)
   opens a password field under its row; what is typed goes to `nmcli` on stdin as a passwd-file
-  and is kept nowhere; a refused one says "Wrong password?". Single sign-on and one-time codes
+  and is kept nowhere; a refused one says "Wrong password?". A profile connecting offers Cancel,
+  which takes its connection down (Tailscale and a command have no cancel). Single sign-on and one-time codes
   (OpenConnect) need an interactive login: use nm-applet or the desktop's own dialog.
 - **Tailscale** (`tailscale`, talking to the system's tailscaled): the switch runs a bare
   `tailscale up` or `down`, the list picks the exit node (`tailscale set --exit-node`), grouped by
@@ -1157,7 +1165,8 @@ sources:
 (NetworkManager when it has a VPN profile, Tailscale when it answers; one not found is looked for
 again when the panel opens, at most every 30 s).
 One source fills the panel (its switch in the header, its kill switch, its list); several each get
-a section with their own switch. With none the panel says what it looks for.
+a section with their own switch, and the header's switch is for all: on turns on the first that
+can be switched, off turns off every connected one. With none the panel says what it looks for.
 
 Every command but the watchers (`nmcli monitor`, `tailscale debug watch-ipn`) and a continuous
 status runs under coreutils' `timeout` (10 s for a status or a list, 30 s for an action, 40 s for
@@ -1188,7 +1197,8 @@ pending, maintenance or unknown. `server.sources` lists where they come from:
 
 Sources with the same `name` add up to one server. Each source is read every `interval` seconds
 while the panel shows and every `server.background` seconds while it doesn't; a failed read keeps
-the last numbers, dimmed, with the state and a note. Every command runs under coreutils' `timeout`
+the last numbers, dimmed, with the state and a note; a server that can't be read at all shows
+only what failed, in red, in place of its numbers. Every command runs under coreutils' `timeout`
 (5 s for `df` and `systemctl`, 20 s for a status command), every request gives up after the
 source's interval (10 s at most); what a command prints and what a server answers are never
 logged. A login for the HTTP kinds (Prometheus, node_exporter behind a proxy, Glances, Uptime
@@ -1735,8 +1745,8 @@ The modules' keys, by module:
 
 - `media.enable`: MPRIS: the Media panel and its dock icon, the `media` IPC target, and a playing
   player holding the idle stages off (`idle.inhibitWhenPlaying`). `false` turns them off.
-- `media.players`: how many players the media panel shows as chips (1 to 20); with more, a `+n` chip
-  opens the rest as a list.
+- `media.players`: how many players the media panel shows as chips at most (1 to 20); the rest, and
+  those the row has no room for, fold into a `+n` chip that opens them as a menu.
 - `media.hide`: players never shown, by name in any case: an MPRIS player's identity (`Firefox`),
   desktop entry or bus name (`kdeconnect` for org.mpris.MediaPlayer2.kdeconnect.*). A hidden player
   is no current player for the `media` IPC target, keeps no media dock icon under `media.dock`
@@ -1751,8 +1761,8 @@ The modules' keys, by module:
   part of the next row, all of it under the fade, as a hint that the list scrolls (3.5: three rows
   and half of the fourth). The panel's height limit still applies.
 - `network.rowsFixed`: the lists keep the height of `network.rows` with fewer rows or none (and with
-  the radio off), so the buttons under them never move; `false`: a short list shrinks to its rows. A
-  card (a join form) grows the Wi-Fi list either way.
+  the radio off), so the buttons under them never move; `false`: a short list shrinks to its rows.
+  An open box (a join form, a network's details) grows the list either way.
 - `bluetooth.enable`: BlueZ: the Bluetooth part of the Network panel and the pairing prompts and
   peeks. Needs `network.enable` (the panel and the pairing peek are the network module's). `false`
   leaves Bluetooth to another tool, the pairing agent too.
@@ -2024,8 +2034,9 @@ and the flake check `gallery-scenarios` runs its checks (listed at the top of `e
 `tests/` holds the test suites. Each runs the package's shell offscreen, with its own XDG folders,
 no session or system bus, and the fakes of `tests/fakes/` first on its PATH, then asserts what it
 does. `nix flake check` runs the settings suite and the test lib's own (`selftest`) in the build
-sandbox (`tests-settings`), the lock suite's fail-closed phases (`tests-lock`), and the shared pieces'
-suites, controls, patterns and widgets (`tests-pieces`).
+sandbox (`tests-settings`), the lock suite's fail-closed phases (`tests-lock`), the shared pieces'
+suites, controls, patterns and widgets (`tests-pieces`), and the views' suites, frame, menu,
+view-find, view-connect and view-listen, over the gallery's offscreen config (`tests-views`).
 
 ```sh
 sh tests/run.sh                            # every suite at once, then a summary (non-zero on a failure)
@@ -2084,7 +2095,15 @@ against `expected/` event logs within 250 ms), `lock` (the Lock service and the 
 session lock and test PAM services: nothing but the password unlocks, a lock(), sleep or a lost lock
 during the leave delay cancels the unlock, no unlock over IPC, the password in no log, file or
 process's arguments; the plugin's Keyboard offscreen; the idle dim and its countdown peek; the side
-strip and workspace stepping).
+strip and workspace stepping), `controls` (the shared controls: NumberField typing, the Stepper's
+typing and its held speed-up, IconButton quiet at rest, Chip at the control height, its chevron and
+a long name cut short and scrolling under the pointer, Segmented, Slider steps, Button and Field
+forms, Track, HoverFill), `patterns` (Menu with a title entry and a dot, FoldRow with `max`, a dot
+on "+n" and a menu host, Divider, Box, ScrollBox, Missing and `Tools.missing`, FormField and
+Choice, PanelHeader), `widgets` (Label's value fit, ItemRow's hover, open row and muted actions,
+HoverSelect leaving rows their hover, Section's header and status tone, EmptyState's room),
+`frame` and `menu` (the island's frame and its menu layer), and `view-find`, `view-connect`,
+`view-listen` (the Find, Connect and Listen views over the gallery's fixture services).
 
 `tests/<name>/mutations.json` lists the suite's mutations: `{ "<name>": [[file, old, new, count?], ...] }`,
 `file` relative to `shell/` (or the repo, for `nix/`), `old` found exactly `count` (default 1) times. `--mutations` applies
@@ -2157,15 +2176,8 @@ level moved by a slider or a key (whole percents, by a step, never past its top)
 wheel events as one step per notch (a touchpad's small deltas added up); they import
 only QtQuick, QtQml and Quickshell modules, a rule
 `nix/modules/gen.py` checks; Settings and the registry don't use them, since the settings check
-loads those two without `lib/`), `shell/controls/` (module `qs.controls`:
-`Button` with `kind` primary / secondary / danger, `IconButton`, `Segmented`, `Chip`, `Switch`,
-`Slider`, `Stepper` (a number with − and +, its unit, held to repeat), `Field`, `Tile`, `FocusRing`: the ring a control shows while it has the keyboard focus), `shell/patterns/` (`qs.patterns`: `ItemRow` with its slots lead,
-title, subtitle (mono for a key path), tag, trailing and actions and a mark (a dot before the title), `LevelRow`, `Section`, `EmptyState`,
-`ScrollFade`, `HoverSelect`, `KeyHelp`: a panel's keys, one line each, from the `keys` list the
-panel declares; it opens on F1 or `?` and closes on any key by itself; `ListBox`: a panel's list of rows,
-as tall as its rows up to the room left for it and an optional row count (never under `minRows`),
-cut through a row's middle, then it scrolls under a `ScrollFade` with a scroll bar in the lane
-beside it (`ScrollLane`)), the island's shell (`shell/island/`; `PanelView` is the base of every
+loads those two without `lib/`), `shell/controls/` (`qs.controls`), `shell/patterns/`
+(`qs.patterns`), the island's shell (`shell/island/`; `PanelView` is the base of every
 panel: a header, one body that scrolls past the panel's maximum (its lists share the room, or
 unfold into it) and a footer, and the key help as a page in place of the body and the footer (F1,
 or `?` where the panel types nothing: its `keys`, then the keys every panel shares, Esc, Ctrl+Tab
@@ -2179,21 +2191,116 @@ maximum and then it scrolls, a submenu beside its row (on the left at the screen
 it shows it holds the island (`IslandState.menuOpen`), has the keyboard and closes on a pick, Esc
 (one level), a click elsewhere or a change of state) and the views (`shell/island/views/`). Views
 compose: they set no colour, size, radius or animation of their own (every size is a Theme token,
-which applies `island.scale` once through `Theme.px()`; `shell/widgets/` Icon, Label,
-ScrollingLabel (a line that scrolls while it doesn't fit), Hairline, Picture and Swatch are
-primitives every layer may use; a `Label` takes its size and colour from its `role`: `title`,
-`body` (the default), `secondary`, `caption` or `code`, and a `tone` (`accent`, `warn`, `good`,
-`bad`) colours it on any role); when one needs a new look, a
-control or pattern grows a property. Every file of `shell/controls/`, `shell/patterns/` and
+which applies `island.scale` once through `Theme.px()`); when one needs a new look, a control or
+pattern grows a property. Every file of `shell/controls/`, `shell/patterns/` and
 `shell/widgets/` declares `readonly property string piece: "<its type name>"`, the handle tests
-find a piece by (`nix/qmllint.sh` checks it). A row's actions show only while the pointer is on it or it is
-selected (`actionsOnSelect: false`: only under the pointer); `leadSlot` gives every row of a list
-the same lead box, `expanded` lets a row's title wrap and shows its `media` (a picture). A
-`Field` can carry a `note` and a `trailing` control, and in a list field Delete at the end of
-the text is `deleteItem`; an `IconButton` with `confirm` turns into
-a red button with its confirm text on the first click and acts on the second. Controls take their own clicks (their TapHandler grabs the press), so a row never needs
-to check where a click landed. The pattern is `ItemRow`, not `Row`: `import qs.patterns` would
-otherwise hide QtQuick's `Row`.
+find a piece by (`nix/qmllint.sh` checks it). Controls take their own clicks (their TapHandler
+grabs the press), so a row never needs to check where a click landed; every control shows the
+hover level under the pointer and the press shade while pressed (`HoverFill`).
+
+Controls (`shell/controls/`):
+
+- `Button`: `kind` primary / secondary (its border the strong fill) / danger; `size` "row" (the
+  control height) or "form" (the form height, beside boxed fields).
+- `IconButton`: quiet, only its glyph at rest, the disc under the pointer or pressed, the accent
+  disc while lit; `kind` plain / active / danger (plus `active`). With `confirm` it turns into a
+  red button with its confirm text on the first click and acts on the second.
+- `Chip`: the control height; `chevron` (it opens a Menu: a click emits `opened` too) and
+  `menuOpen` (lit while its Menu is open); `dot`, `icon`, `detail`. A name longer than the chip's
+  room is cut short and scrolls while the pointer is on the chip.
+- `Segmented`: a fixed set of two to four; `size` row / form, `tabs` (across a header); `fits`
+  false beyond four or past its width.
+- `Slider`: `steps` (a tick at each, a press lands on the nearest); `length` main / list.
+- `NumberField`: a number that takes typing; a click on it, or Enter while it has the focus,
+  selects the number in a box with its unit beside it; Enter takes it (kept within min..max, a
+  number out of range gives its limit, rounded to a multiple of its step) and emits `typed(v)`;
+  Esc, the focus leaving or a text that is no number leave it as it was. `typing: false` keeps it
+  a plain value; `editing` is true while typed.
+- `Stepper`: two quiet IconButtons (− and +) around a NumberField; held, a button repeats after
+  400 ms every 100 ms, from 2 s on ten steps at a time; Enter types the value; nothing steps while
+  it is typed.
+- `Field`: the search line sits on the rows' grid (glyph in the lead column, text at the text
+  column); `backTo` is the way back: a quiet back button on the lead column, the name on the text
+  column, a "/", then the text; a boxed field is the form height with corners `controlRadius`;
+  `browse` adds a Browse button beside the box (`browseClicked`); a `note` and a `trailing`
+  control, and in a list field Delete at the end of the text is `deleteItem`.
+- `Switch`, `Tile`, `HoverFill` (the hover level, and the press shade while `pressed`),
+  `FocusRing` (the ring a control shows while it has the keyboard focus).
+
+Patterns (`shell/patterns/`):
+
+- `ItemRow`: slots lead, title, subtitle (mono for a key path), tag, trailing and actions, and a
+  mark (a dot before the title). A row lights under the pointer only where something happens: with
+  a click (`clickable`, true unless a view says the row is read-only) or actions. Its actions show
+  only while the pointer is on it or it is selected (`actionsOnSelect: false`: only under the
+  pointer); a `muted` row dims them. Every row with a lead has it in the lead column
+  (Theme.rowIconSize at the row's inset), so text starts at one edge; `action: true` makes it a
+  list's closing action (a plus in the lead column). `expanded` keeps the row's first line (lead,
+  title, detail, buttons) where it was, wraps the title under it and shows its `media` (a picture)
+  under the text. The pattern is `ItemRow`, not `Row`: `import qs.patterns` would otherwise hide
+  QtQuick's `Row`.
+- `LevelRow`: `form` main (the panel's own level) or list (one per row with its title); its lead
+  icon is the one toggle, the row itself never lights; `textFit`/`valueFit` say which part is a
+  label that drops when short of room.
+- `Section`: a header Theme.headerHeight tall, Theme.sectionGapBelow above its content and no gap
+  above: a bold title, a `status` line under it (in its `statusTone`), `trailing` items, and with
+  `folds` a chevron, the header a click that folds it (`folded`, `toggled`).
+- `Divider`: the one separator between groups: `sectionLabelGap`, a hairline, `sectionLabelGap`.
+- `Box`: rows in a box, `kind` `group` (the faint fill) or `open` (lit like a selection); corners
+  `boxRadius`, the box's padding above and below, none at the sides; an optional `header` line of
+  `groupHeaderHeight`; `opened: false` shows the header alone.
+- `PanelHeader`, `PanelFooter`: a panel's first and last line. Header: `glyph`, a bold `title` and
+  a `status` (in its `statusTone`), or `tabs` in their place; `trailing` (one switch or state
+  word). Footer: text buttons in `actions`, then a `count` or a named switch in `trailing`.
+- `Menu` (rows: `MenuRow`): a small island over the panel; duck-typed `entries` (text, icon,
+  enabled, isSeparator, isTitle, checkState, hasChildren, detail, dot; a tray's `QsMenuEntry`
+  objects as they are), `childrenOf(e)`, `trigger(e)`, `current`, `maxHeight`/`maxWidth`,
+  `openLeft`; `open(anchor)`, `close()`, `pick(i)`, `press(key)`; readonly `shown`, `anchor`,
+  `submenu`; signal `picked(e)`. A title entry is its first line in the secondary role at the
+  row's inset, never current or picked; a `dot` shows before an entry's detail. It opens on the
+  checked entry; Up/Down move (separators, titles and disabled entries skipped, no wrap),
+  Enter/Return/Space pick, Right opens a submenu beside the row, Left and Esc close one level. Its
+  host (the island's menu layer) places it and gives it the keyboard.
+- `FoldRow`: a line of chips or buttons (`items`, entries as a Menu takes them; `delegate`, a Chip
+  by default) that folds its last ones into "+n", past its width or past `max` items; `keep` items
+  never fold; "+n" carries a dot when a folded entry has one, and opens a Menu of them: its own,
+  or with a `menuHost` (IslandState) the island's, "+n" lit while it shows; readonly `folded`;
+  signal `picked(e)`.
+- `FormRow`, `FormField`, `Choice`: a form line (its label on `formLabelWidth`, label and field
+  ending at the row's inset), its boxed field and its choice of a few values; field and choice
+  take a `form` object (`busy`, `submit()`, `cancel()`, `reveal()`).
+- `EmptyState`: a line of body text and a secondary line under it, centred in the room it fills;
+  `Missing`: a missing tool as an EmptyState, fed by `Tools.missing(cmd, what)` (`{ cmd, text:
+  "<cmd> not found", reason: what }` while the command is missing, else null; the Missing hides
+  then).
+- `ScrollBox`: a body that isn't a list of rows (a form open in a list, cards, a menu's rows): a
+  column as tall as its content up to `room`, then it scrolls; the cut edges fade (`ground`), and
+  while there is more a scroll bar stands in its lane, `lane` px right of the box (a panel's or a
+  menu's right padding); `reveal(item or y, ahead)` brings content into view, with
+  `Theme.scrollAhead` rows past it for a move key.
+- `ListBox`: a panel's list of rows, as tall as its rows up to the room left for it and an
+  optional row count (never under `minRows`), cut through a row's middle, then it scrolls under a
+  `ScrollFade` with a scroll bar in the lane beside it (`ScrollLane`).
+- `HoverSelect`: a pointer move selects the row under it; it watches the list through a
+  HoverHandler on the ListView itself, so the rows keep their own hover.
+- `KeyHelp`: a panel's keys, one line each (Theme.headerHeight tall, keys in the code role), from
+  the `keys` list the panel declares; it opens on F1 or `?` and closes on any key by itself.
+
+Widgets (`shell/widgets/`), primitives every layer may use:
+
+- `Label` takes its size and colour from its `role`: `title`, `body` (the default), `secondary`,
+  `caption` or `code`; a `tone` (`accent`, `warn`, `good`, `bad`, `muted`) colours it on any role,
+  and a `fit` says how it gives way when short of room: `name` (the default), `title` and `label`
+  elide at the end, `path` in the middle, `value` and `action` never (a layout never gives them
+  less than their whole width; a value that fills keeps its minimum).
+- `ScrollingLabel`: a Label that scrolls while it doesn't fit, by its `fit`: a title on its own, a
+  name or label under the pointer or while its row is `hot`, a path, value or action never;
+  island.motion reduced makes on-its-own act as under the pointer, off stops it.
+- `Picture`: `size` small, large or person (its radius); one load that fades in, the hover fill
+  or, for a person with an `initial`, an accent disc with the letter until it loads.
+- `Pill`: a short label, `kind` plain, accent or live (the bad fill with white caps).
+- `Hairline` (only under the search line; between groups a Divider), `Icon`, `Swatch`,
+  `StatusDot`, `Track` (a pill, corners half its height, on the track level), `SeekBar`.
 
 ### Icons
 

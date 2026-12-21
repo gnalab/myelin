@@ -23,8 +23,8 @@ ModuleSpec {
             max: 20
             integer: true
             label: "Player chips"
-            doc: "how many players the media panel shows as chips (1 to 20); with more, a `+n` chip opens "
-                + "the rest as a list."
+            doc: "how many players the media panel shows as chips at most (1 to 20); the rest, and those "
+                + "the row has no room for, fold into a `+n` chip that opens them as a menu."
         },
         Key {
             key: "media.hide"

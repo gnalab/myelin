@@ -26,8 +26,8 @@ ModuleSpec {
             value: true
             label: "Fixed list height"
             doc: "the lists keep the height of `network.rows` with fewer rows or none (and with the radio "
-                + "off), so the buttons under them never move; `false`: a short list shrinks to its rows. A "
-                + "card (a join form) grows the Wi-Fi list either way."
+                + "off), so the buttons under them never move; `false`: a short list shrinks to its rows. An "
+                + "open box (a join form, a network's details) grows the list either way."
         },
         Key {
             key: "bluetooth.enable"

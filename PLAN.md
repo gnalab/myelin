@@ -604,10 +604,11 @@ decided.
    a command runner (`$`, with Recent). See "Launcher"
 4. Network: Wi-Fi (incl. WPA2/WPA3-Enterprise), Bluetooth. Display: a brightness slider per display and
    the keyboard light (see "Brightness"). Sound: volume with mute (up to sound.max, boost above 100 %);
-   the output as a chip opening the outputs inline (default sink picker; kind icon, Bluetooth battery from
-   Quickshell.Bluetooth by api.bluez5.address) and the apps playing audio with their own volume, a mute
-   button beside each app's slider (one row per app: all of a browser's tabs together), two lists that each
-   scroll within the panel; a right click on an app opens Play on under it (`pw-metadata <stream id>
+   the output as a chip opening the outputs as a Menu over the panel (default sink picker; kind icon,
+   Bluetooth battery from Quickshell.Bluetooth by api.bluez5.address; a long name cut short, scrolling
+   under the pointer) and, parted by Dividers, the microphone and the apps playing audio with their own
+   volume, each app's icon its mute toggle (one row per app: all of a browser's tabs together), the body one
+   scroll past the panel's maximum; a right click on an app opens a Menu titled Play on at the click (`pw-metadata <stream id>
    target.object <sink object.serial>`, the node.name only while the serial isn't known, `-d` for the
    default: WirePlumber 0.5 re-links a running stream and remembers it per app, but stores the target
    only for a serial; wpctl can't move a stream, pactl needs pipewire-pulse). The microphone (default
@@ -638,8 +639,9 @@ decided.
    elapsed left and total right under the seek bar (click jumps, a drag seeks once on release; the
    pointer shows the time under it; only when the player can seek and reports a length; without a
    length, or for a stream that plays at its length for 3 s, a LIVE tag); a footer with the player's
-   name, or chips when there are several (a dot on one playing in the background; past `media.players`
-   a `+n` chip opens the rest as a list, each row with what it is on), and previous, play/pause (34 px
+   name, or chips when there are several (a FoldRow: a dot on one playing in the background; past
+   `media.players`, or past the row's width, a `+n` chip opens the rest as a Menu over the panel, each row
+   with what it is on, `+n` with a dot when one of them plays), and previous, play/pause (34 px
    accent disc), next, dimmed where the player can't. Keys: Space plays or pauses, Left and Right seek
    5 s, Shift+Left/Right previous/next, Tab the next player. No volume (its app row in Sound). The
    position is polled only while the view is open and playing. The current player is the one last used
@@ -679,20 +681,23 @@ height, tab position and rise); the lip is clamped to the header, so the outline
   connect. Wi-Fi and Bluetooth are tabs, each only with its device, then the shown radio's switch; the
   list shows `network.rows` rows (3.5: the fourth half shown and faded, a hint that it scrolls), then scrolls, and
   keeps that height with fewer rows, none or the radio off (`network.rowsFixed`), so the buttons under it never
-  move; an open card grows the Wi-Fi list to show its row and the card, a focused field scrolls into view, and the
-  panel's height limit caps it all. Every row of both lists is two lines high, so two rows make the same panel
+  move; an open box grows the Wi-Fi list to show its row and the box, a focused field scrolls into view, and the
+  panel's height limit caps it all (past it the lists unfold into the body, the one scroll). Every row of both lists is two lines high, so two rows make the same panel
   in either tab. The Wi-Fi list keeps its order while the pointer is on it or a row is
   open. A row's second line only when it says something (Saved, Enterprise, progress, a failure in red); under
-  the pointer Connect (and Forget for saved ones) as buttons. One row opens at a time, with a card under it: a
-  click on the connected row shows its local address, band and channel and speed (`nmcli`, read when the card
-  opens; without it none of them), Forget and Disconnect, never the public address. A new Personal network's
+  the pointer Connect (and Forget for saved ones) as buttons; a busy row offers Cancel without the pointer. One
+  row opens at a time, as the head of a box (design "General rules" J): a click on the connected row shows its
+  local address, band and channel and speed (`nmcli`, read when the box opens; without it none of them), Forget
+  and Disconnect, never the public address. One attempt at a time: a connect, a key's connect or a join that
+  starts ends the one before (a try again on the same network goes on with it); Cancel ends an attempt at once,
+  its connection down (a join's nmcli run and its new profile too). A new Personal network's
   key is asked in a form under its row (joined through Quickshell, so without nmcli too): "At least 8
   characters" in the warning colour while too short, Join once it would do; while connecting the field is
   read-only and Join hides; a refused key says "Wrong password?" on the row and stays in the field, selected.
 - Part 2 (built): the system's `nmcli` for what Quickshell can't create: **WPA/WPA2-Enterprise (802.1X)**
   and hidden networks (`Network.join()`). nmcli is not bundled: it must match the running NetworkManager, like
   the systemd tools; without it a new Enterprise network says "Needs nmcli for 802.1X" and the "Other network" form says
-  nmcli is missing ("nmcli not found" and Cancel). A new Enterprise network in the list opens a form under its
+  nmcli is missing (Missing: "nmcli not found" and why, Cancel stays). A new Enterprise network in the list opens a form under its
   row, the "Other network" button one at the list's end: Name (SSID) and security (Open, WPA2/3, 802.1X) for
   "Other network"; for 802.1X PEAP or TTLS, inner authentication (PEAP: MSCHAPv2, GTC; TTLS: PAP, MSCHAPv2,
   MSCHAP, CHAP), username, password, CA certificate (System by default, a CA file, or None with "Server not
@@ -724,18 +729,22 @@ height, tab position and rise); the lip is clamped to the header, so the outline
 - Bluetooth through Quickshell.Bluetooth (`modules/network/Bluez.qml`): on/off, devices, connect, pair, cancel a
   pairing, forget, "Pair new device" (discovery for up to 60 s, the adapter visible meanwhile) and "Visible"
   (discoverable for 3 minutes, so a phone can find the machine and pair from its side; a search running then ends it
-  with the search). The Bluetooth tab lists the
-  paired devices, then under Nearby the devices not paired that BlueZ knows ("Paired" labels the first part only then); a row leads with its
-  type's icon (BlueZ's device icon name; an unknown type gets the Bluetooth glyph), a device not paired has its type
-  as second line, the connected one is lit with its battery and a green dot; under the pointer Forget (a paired one)
-  and Connect, or Disconnect. Devices without a name of their own stay out of the list (BLE adverts would flood it).
+  with the search). The Bluetooth tab lists the paired devices; a row leads with its type's icon (BlueZ's device
+  icon name; an unknown type gets the Bluetooth glyph), the connected one is lit with its battery and a green dot;
+  under the pointer Forget and Connect, or Disconnect; a pairing one offers Cancel without the pointer. Then the
+  action row "Pair new device": pressed, it becomes the head of its box, which searches ("Searching" on its second
+  line, the searching Bluetooth glyph) with Done at its end; Visible is the box's first row (a named switch, on
+  while the box opens), then the devices found, not paired, each with its type as second line. Done ends the
+  search and the visibility and closes the box; a device pairing keeps it open. Devices without a name of their
+  own stay out of the list (BLE adverts would flood it). A pairing request for a device of the box opens at its
+  row inside the box; any other comes in at the end of the panel.
 - The shell is BlueZ's pairing agent (`plugin/`, setting `bluetooth.agent`, on by default, and only while
   `bluetooth.enable` and the network module are on: `Bluez.agentWanted`; off leaves pairing to the system's own agent). Capability KeyboardDisplay, registered as the default agent, so it also gets
   pairings the other device starts and service requests. Covers numeric comparison (phones), passkey shown for
   typing on a keyboard, passkey and legacy PIN entry, incoming pairing and service authorization. With the
   island closed a request to confirm, authorize or show peeks with its answers (see "Pairing peek"); a code
   to type, or any request while the island is open, opens the network view on its Bluetooth tab with the
-  prompt at the top of the list, in the open-row shape (`PairKinds.code()` spaces a code for the peek and the
+  prompt as an open box (PairBox) at its device's row in the Pair new device box, else at the end of the panel (`PairKinds.code()` spaces a code for the peek and the
   prompt alike; a passkey field takes digits only, a legacy PIN 1-16 printable ASCII characters, as BlueZ counts
   bytes; a service request names its profile from `PairKinds.services`, none for an unknown UUID); `myelin ipc call bluetooth accept|reject|submit <code>` answers it too. A device that pairs from its side or asks for a service is trusted once
   accepted, so it reconnects without asking. One agent per process survives a hot reload and registers again
@@ -925,8 +934,8 @@ height, tab position and rise); the lip is clamped to the header, so the outline
   trip; no Launch <-> Notifications cycle): "Blender · couldn't start", "htop -d 5 · exited 1". A
   command's output goes to the journal through `systemd-cat -t myelin-run` when that is on PATH and
   it doesn't run in a terminal.
-- Actions: the app's name is a back chip in the field (Field `chip`, the `Pill` widget with an icon); the
-  text filters the actions (`Apps.actionsMatching`); the results' query and selected app are kept and put
+- Actions: the field's way back (Field `backTo`): a quiet back button on the lead column, the app's name on
+  the text column and a "/" before the text; the action rows have no lead; the text filters the actions (`Apps.actionsMatching`); the results' query and selected app are kept and put
   back on the way out.
 - Modes (owner 2026-12-11): the field has a mode of its own (apps, calculator, command), shown by its
   glyph and placeholder. Typing or pasting `=` or `$` first in the app search switches to that mode on the
@@ -1010,13 +1019,14 @@ height, tab position and rise); the lip is clamped to the header, so the outline
   word's first occurrence.
 - View (`modules/clipboard/ClipboardView.qml`): the search field (its `note` "Not recording" while
   `clipboard.watch` is off and entries are kept, a trash IconButton with `confirm` as its `trailing` item, gone while the history
-  is empty) over one list; no footer, no count, no pinned marker. Rows are ItemRows with `leadSlot`
-  (the kind: link and file glyphs, a Swatch, a Picture thumbnail or the image glyph until it is decoded,
-  the image-off glyph for `large`; text leaves the slot empty), `actionsOnSelect: false` (Pin or Unpin and
-  × only under the pointer, no HoverSelect: the pointer never selects) and `expanded` on the selected row
-  (not a placeholder): the title wraps to three lines, an image shows a Picture `previewHeight` high as
-  `media` with its text as the caption. The `large` row is muted, nothing on its right. Section
-  labels drop while a query is typed; titles and captions light `Clipboard.ranges`.
+  is empty) over one list; no footer, no count, no pinned marker; a Divider between Pinned and History.
+  Rows are ItemRows with the kind in the lead column (link, file and text glyphs, a Swatch, a Picture
+  thumbnail `thumbWidth` × `thumbHeight` or the image glyph until it is decoded, the image-off glyph for
+  `large`), Pin (Unpin on a pinned one) and × on the selected row and under the pointer (HoverSelect: a
+  pointer move selects), and `expanded` on the selected row (not a placeholder): the title wraps to three
+  lines, an image keeps its first line and shows a large Picture under it as `media`. The `large` row is
+  muted, its buttons dimmed. Section labels and the Divider drop while a query is typed; titles and captions
+  light `Clipboard.ranges`.
 - Keys: the search field takes them (Field `listKeys`). Up/Down wrap round (`ListPanel.move`,
   shared with the launcher), Tab/Shift+Tab, Ctrl+J/K and Ctrl+N/P stop at the ends, PageUp/PageDown move by a page.
   Enter and Shift+Enter follow `clipboard.onPick`; the view skips a `large` entry (nothing closes, and
@@ -1195,7 +1205,9 @@ height, tab position and rise); the lip is clamped to the header, so the outline
   empty, each one found (one not shown looks again when the panel opens, at most every 30 s, never on
   a timer). Each backend is a Scope in `Vpn.qml` (`VpnNm`, `VpnTailscale`, `VpnCommand`: `shown`,
   `present`, its `source` object and its actions); the view keys its lists by row ids and reads each
-  row through `Vpn.row(kind, id)`, so a re-list keeps the rows (and what the pointer holds).
+  row through `Vpn.row(kind, id)`, so a re-list keeps the rows (and what the pointer holds). The header's
+  switch is the one source's, or with several one for all (`Vpn.toggleAll`, `VpnModel.switched`: on the
+  first source that can be switched, off every connected one).
 - Nothing runs while the module is off; every command but the watchers (nmcli monitor, tailscale debug
   watch-ipn) and a continuous status runs under coreutils' `timeout`; no backend output
   goes to the log (only the kind of a failure and its exit code); secrets go to stdin (`Job.input`),
@@ -1203,7 +1215,8 @@ height, tab position and rise); the lip is clamped to the header, so the outline
 - NetworkManager: profiles by uuid (never by name), `nmcli monitor` as the trigger (300 ms debounce) plus
   a 60 s poll (30 s open); a missing secret is asked in the panel (the entry ids from nmcli's
   "password for '…' not given" warnings, else `vpn.secrets.password`) and piped as a passwd-file;
-  interactive logins (OpenConnect SSO) are left to nm-applet.
+  interactive logins (OpenConnect SSO) are left to nm-applet. A profile connecting can be cancelled: its
+  `connection down`, no failure shown. Tailscale and the command source have no cancel (no command for it).
 - Tailscale: `tailscale up` and `down` always bare (with any flag `up` demands every non-default flag of
   the user's); the exit node by `tailscale set --exit-node=<ip>`; `debug watch-ipn --peer-patches=false`
   as the trigger (1 s debounce), 60 s poll, 5 s/30 s once it gave up. The login link (AuthURL) stays in
@@ -1220,7 +1233,8 @@ height, tab position and rise); the lip is clamped to the header, so the outline
   source adds a note). One `ServerSource` per entry (Instantiator over the parsed `server.sources`
   text, so other settings changes keep them and their CPU memo); each reads every `interval` s while
   the panel shows, `server.background` s while closed (0: never). A failed read keeps the last data,
-  `stale` (dimmed). The dock icon is red for down/unreachable/auth/error/missing, never for a stopped
+  `stale` (its line dimmed: Section/PanelHeader `statusTone` "muted"); an error, unreachable or auth state
+  with a note shows the note as its line, red (`statusTone` "bad"). The dock icon is red for down/unreachable/auth/error/missing, never for a stopped
   service.
 - local: /proc through FileView (MYELIN_PROC for tests), CPU from two reads diffed (the first read has
   none), `df -P -B1`, `systemctl [--user] is-active -- <units>`. command: waybar-like JSON on the last
