@@ -23,17 +23,19 @@ import qs.widgets
 // skipped); launcher.tab "next" makes Tab/Shift+Tab move instead. Up/Down
 // (wrapping round), Ctrl+J/Ctrl+K, Ctrl+N/Ctrl+P and PageUp/PageDown move;
 // the pointer selects a row once it moves (HoverSelect). Right (or a click
-// on ›) lists the app's actions: the app's name moves into the field as a
-// back chip, typing filters the actions, Left or Backspace on the empty
-// filter (or the chip, or Esc) goes back to the results as they were. The
+// on ›) lists the app's actions: a back button and the app's name go into
+// the field before the text, typing filters the actions (rows without a
+// lead: none of them has an icon), Left or Backspace on the empty filter
+// (or the back button, or Esc) goes back to the results as they were. The
 // calculator shows one row, Enter copies the result (the row flashes), then
 // the island closes; Shift+Enter copies and keeps it open. "auto"
 // (launcher.calculator) puts a calculation typed in the app search on top
-// of the apps. The command mode shows the command, Enter runs it,
-// Shift+Enter runs it in launcher.terminal; on an empty field it lists the
-// commands run before (Recent), Enter runs the selected one. Esc empties
-// the field, on an empty one closes (island.escape "close": closes at
-// once); in an app's actions it goes back first. F1, or "?" on the empty
+// of the apps, the apps under a Divider and "Apps". The command mode shows
+// the command, Enter runs it, Shift+Enter runs it in launcher.terminal; on
+// an empty field it lists the commands run before (Recent), Enter runs the
+// selected one. No desktop entries at all: "No apps found" and why. Esc
+// empties the field, on an empty one closes (island.escape "close": closes
+// at once); in an app's actions it goes back first. F1, or "?" on the empty
 // app search, shows the keys (PanelView's key help, from `keys`); any key
 // closes it.
 ListPanel {
@@ -242,7 +244,7 @@ ListPanel {
         selectAt(Math.max(0, rows.findIndex(r => kindOf(r) === "app" && r.id === back.app.id)), false);
     }
 
-    // Left, Backspace on the empty field, the back chip: out of the actions,
+    // Left, Backspace on the empty field, the back button: out of the actions,
     // else back to the app search
     function back(): void {
         if (actionsOf)
@@ -357,6 +359,8 @@ ListPanel {
     field: search
     listBox: list
     count: rows.length
+    // Groups are parted by the Divider alone (no gap of the body's own)
+    spacing: 0
     // The top row comes before the list's rows
     topCount: topKind !== "" ? 1 : 0
     // Esc in an app's actions goes back to the results first
@@ -401,7 +405,7 @@ ListPanel {
         placeholder: root.actionsOf ? "Filter actions" : root.current === "calc" ? "Calculate" : root.current === "run" ? "Run a command" : "Search apps"
         glyph: root.current === "calc" ? Icons.equal : root.current === "run" ? Icons.terminal : Icons.search
         glyphLit: root.current !== "apps"
-        chip: root.actionsOf ? root.actionsOf.name : ""
+        backTo: root.actionsOf ? root.actionsOf.name : ""
         backOnLeft: root.actionsOf !== null
         backOnEmpty: root.actionsOf !== null || root.current !== "apps"
         keyFilter: event => root.ownKeys(event)
@@ -449,6 +453,11 @@ ListPanel {
         }
     }
 
+    // Between the calculation and the apps under it
+    Divider {
+        visible: listLabel.visible && root.topKind !== ""
+    }
+
     // Over the list: "Apps" under an "auto" calculation, "Recent" over the
     // commands run before
     Section {
@@ -458,9 +467,15 @@ ListPanel {
         title: root.recentShown ? "Recent" : "Apps"
     }
 
+    // The app search finds nothing: no desktop entries at all (whatever is
+    // typed), or none matching the text; an app's actions none matching
+    // the filter
     EmptyState {
-        visible: root.listRows.length === 0 && root.topKind === "" && root.current === "apps" && root.query.trim() !== ""
-        text: root.actionsOf ? "No actions match" : "No apps match"
+        readonly property bool noApps: !root.actionsOf && Apps.entries.length === 0
+
+        visible: root.listRows.length === 0 && root.topKind === "" && root.current === "apps" && (noApps || root.query.trim() !== "")
+        text: root.actionsOf ? "No actions match" : noApps ? "No apps found" : "No apps match"
+        reason: noApps ? "Nothing in the applications folders" : ""
     }
 
     // The rows are stable objects: a row stays while the query changes and
@@ -499,11 +514,11 @@ ListPanel {
             onClicked: root.activate(modelData, false)
 
             // The app's icon; a command the history glyph; an action row
-            // keeps its place empty, so the actions line up with the app
-            // names
+            // none (none of an app's actions has one: their text starts at
+            // the row's inset)
             lead: Item {
-                implicitWidth: Theme.rowIconSize
-                implicitHeight: Theme.rowIconSize
+                implicitWidth: row.kind === "action" ? 0 : Theme.rowIconSize
+                implicitHeight: row.kind === "action" ? 0 : Theme.rowIconSize
 
                 IconImage {
                     anchors.fill: parent

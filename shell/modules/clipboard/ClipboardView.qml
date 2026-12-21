@@ -10,27 +10,29 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// Clipboard: pinned entries, then the history, newest first; type to search
-// (every word, any case, accents ignored; the section labels drop and the
-// matched letters light). Each row's lead slot shows its kind: a link or file
-// glyph, a colour's swatch, an image's thumbnail, the image-off glyph for an
-// image too large to keep (a muted row); plain text leaves it empty. The
-// selected row (the first on open, then where the keys move it; the pointer
-// selects nothing) opens: its text to three lines, an image to a big picture
-// with its caption. Enter (or a click) does clipboard.onPick: paste into the
-// window below (default) or copy only; Shift+Enter does the other; an image
-// too large to keep takes neither. Alt+P pins or unpins (the selection
-// follows the pinned entry), Delete at the end of the search text removes
-// the entry (the selection moves to the next one); the pointer on a row
-// shows Pin (Unpin) and Remove as buttons. Up/Down (wrapping round),
-// Tab/Shift+Tab, Ctrl+J/Ctrl+K, Ctrl+N/Ctrl+P and PageUp/PageDown move. Esc
-// empties the field, on an empty one closes (island.escape "close": closes
-// at once). F1, or "?" on the empty field, shows the keys (PanelView's key
-// help, from `keys`); any key closes it. The trash at the field's end clears the
-// history: the first click arms it ("Clear history?" for 2 s), the second
-// clears; pinned entries stay. "Not recording" in the field while
-// clipboard.watch is off and entries are kept (none: "Clipboard history is
-// off" in the list's place).
+// Clipboard: pinned entries, then a Divider and the history, newest first;
+// type to search (every word, any case, accents ignored; the section labels
+// and the Divider drop and the matched letters light). Each row's lead shows
+// its kind, in the lead column: a link, file or text glyph, a colour's
+// swatch, an image's thumbnail (the image glyph until it is made), the
+// image-off glyph for an image too large to keep (a muted row). The
+// selected row (the first on open, then where the keys move it, or the
+// pointer moving onto a row: HoverSelect) shows Pin (Unpin) and Remove as
+// buttons at the end of its first line, as does a row under the pointer,
+// and opens: a text to three lines, an image keeps its first line and shows
+// a big picture under it. Enter (or a click) does clipboard.onPick: paste
+// into the window below (default) or copy only; Shift+Enter does the other;
+// an image too large to keep takes neither. Alt+P pins or unpins (the
+// selection follows the pinned entry), Delete at the end of the search text
+// removes the entry (the selection moves to the next one). Up/Down
+// (wrapping round), Tab/Shift+Tab, Ctrl+J/Ctrl+K, Ctrl+N/Ctrl+P and
+// PageUp/PageDown move. Esc empties the field, on an empty one closes
+// (island.escape "close": closes at once). F1, or "?" on the empty field,
+// shows the keys (PanelView's key help, from `keys`); any key closes it.
+// The trash at the field's end clears the history: the first click arms it
+// ("Clear history?" for 2 s), the second clears; pinned entries stay. "Not
+// recording" in the field while clipboard.watch is off and entries are kept
+// (none: "Clipboard history is off" and why in the list's place).
 ListPanel {
     id: root
 
@@ -135,6 +137,16 @@ ListPanel {
         trash.armed = true;
     }
 
+    // The pointer moved onto row `index` (HoverSelect): selected where it
+    // is, the list not scrolled ahead of it (as a move key does)
+    function point(index: int): void {
+        if (index < 0 || index >= results.length)
+            return;
+        selected = index;
+        selectedKey = results[index].key;
+        followKey = "";
+    }
+
     field: search
     listBox: list
     count: results.length
@@ -226,7 +238,8 @@ ListPanel {
 
     EmptyState {
         visible: root.results.length === 0
-        text: root.query !== "" ? "No match" : root.config.watch ? "Nothing copied yet" : "Clipboard history is off"
+        text: root.query !== "" ? "No entries match" : root.config.watch ? "Nothing copied yet" : "Clipboard history is off"
+        reason: root.query === "" && !root.config.watch ? "Copied text isn't kept" : ""
     }
 
     // Entries keep their objects across refreshes while unchanged, so their
@@ -236,6 +249,11 @@ ListPanel {
 
         values: root.results
         visible: root.results.length > 0
+
+        HoverSelect {
+            listView: list
+            onPicked: index => root.point(index)
+        }
 
         delegate: Item {
             id: cell
@@ -248,15 +266,16 @@ ListPanel {
             readonly property bool selected: index === root.selected
             // Only the selected row opens; a placeholder has nothing to show
             readonly property bool expanded: selected && kind !== "large"
-            // An open image row: the picture, its text as the caption
-            readonly property bool picture: expanded && kind === "image"
             // A label over the first pinned row, and over the first history
-            // row when pinned ones are above it; none while searching
+            // row when pinned ones are above it (a Divider over it); none
+            // while searching
             readonly property string section: root.query !== "" ? "" : index === 0 ? (pinned ? "Pinned" : "") : root.results[index - 1]?.db !== modelData.db ? "History" : ""
             readonly property string thumbnail: Clipboard.thumbnails[modelData.key] ?? ""
             readonly property string thumbnailUrl: thumbnail !== "" ? "file://" + thumbnail : ""
             readonly property var lit: root.query !== "" ? Clipboard.ranges(modelData, root.query) : []
-            readonly property string glyph: kind === "link" ? Icons.link : kind === "file" ? Icons.file : kind === "large" ? Icons.imageOff : kind === "image" && thumbnail === "" ? Icons.image : ""
+            // The kind's glyph; none for a colour (its swatch) and an image
+            // with its thumbnail
+            readonly property string glyph: kind === "link" ? Icons.link : kind === "file" ? Icons.file : kind === "large" ? Icons.imageOff : kind === "image" ? (thumbnail === "" ? Icons.image : "") : kind === "colour" ? "" : Icons.text
 
             width: list.width
             implicitHeight: column.implicitHeight
@@ -270,21 +289,21 @@ ListPanel {
                 width: parent.width
                 spacing: 0
 
+                // Between Pinned and History
+                Divider {
+                    visible: cell.section === "History"
+                }
+
                 Section {
                     visible: cell.section !== ""
-                    first: cell.index === 0
                     title: cell.section
                 }
 
                 ItemRow {
-                    leadSlot: true
-                    actionsOnSelect: false
                     selected: cell.selected
                     expanded: cell.expanded
-                    title: cell.picture ? "" : cell.modelData.text
-                    titleMatches: cell.picture ? [] : cell.lit
-                    subtitle: cell.picture ? cell.modelData.text : ""
-                    subtitleMatches: cell.picture ? cell.lit : []
+                    title: cell.modelData.text
+                    titleMatches: cell.lit
                     // A path keeps its start and its file name
                     titleElide: cell.kind === "file" ? Text.ElideMiddle : Text.ElideRight
                     // An image too large to keep: no data to show or take
@@ -292,29 +311,37 @@ ListPanel {
                     media: cell.kind === "image" ? preview : null
                     onClicked: root.pick(cell.modelData, root.paste)
 
-                    lead: [
+                    // In the lead column, also while open (the first line
+                    // stays); a thumbnail as wide as the column, in a
+                    // thumbnail's shape
+                    lead: Item {
+                        implicitWidth: Theme.rowIconSize
+                        implicitHeight: Theme.rowIconSize
+
                         Icon {
                             anchors.centerIn: parent
-                            visible: cell.glyph !== "" && !cell.picture
+                            visible: cell.glyph !== ""
                             width: Theme.iconMedium
                             height: Theme.iconMedium
-                            path: cell.glyph !== "" ? cell.glyph : Icons.image
+                            path: cell.glyph !== "" ? cell.glyph : Icons.text
                             color: Theme.inkMuted
-                        },
+                        }
+
                         Swatch {
                             anchors.centerIn: parent
                             visible: cell.kind === "colour"
                             color: cell.modelData.swatch !== "" ? cell.modelData.swatch : "transparent"
-                        },
+                        }
+
                         Picture {
                             anchors.centerIn: parent
-                            visible: cell.kind === "image" && cell.thumbnail !== "" && !cell.picture
-                            width: Theme.thumbWidth
-                            height: Theme.thumbHeight
-                            radius: Theme.thumbRadius
+                            visible: cell.kind === "image" && cell.thumbnail !== ""
+                            width: Theme.rowIconSize
+                            height: Math.round(Theme.rowIconSize * Theme.thumbHeight / Theme.thumbWidth)
+                            size: "small"
                             source: visible ? cell.thumbnailUrl : ""
                         }
-                    ]
+                    }
 
                     actions: [
                         Button {
@@ -331,15 +358,16 @@ ListPanel {
                 }
             }
 
-            // The open image row's picture: as high as Theme.previewHeight,
-            // as wide as the image's shape asks
+            // The open image row's picture, under its first line from the
+            // text's edge: as high as Theme.previewHeight, as wide as the
+            // image's shape asks, a large picture's corners
             Component {
                 id: preview
 
                 Picture {
                     implicitWidth: Math.round(Theme.previewHeight * cell.modelData.w / Math.max(1, cell.modelData.h))
                     implicitHeight: Theme.previewHeight
-                    radius: Theme.previewRadius
+                    size: "large"
                     source: cell.thumbnailUrl
                 }
             }

@@ -1,0 +1,291 @@
+    // tests/view-find: the launcher and the clipboard (cut into the gallery
+    // shell by test.sh; `root`, `body`, `screen` and `pointer` are the
+    // gallery's)
+    Runner {
+        id: t
+
+        property bool shown: false
+
+        prefix: "find: "
+
+        // A scenario of the gallery's file by name, `more` merged over it,
+        // on screen; waitFor its end (the gallery's settle included)
+        function scene(name: var, more: var): var {
+            const s = Object.assign({}, root.scenarios.find(x => x.name === name) ?? {
+                name: name
+            }, more ?? {});
+            shown = false;
+            root.show(s, () => t.shown = true);
+            return waitFor(() => t.shown, 20000, `the scene ${name}`);
+        }
+
+        function panel(id: string): var {
+            return body.item.panels[id];
+        }
+
+        // A key pressed and released on the focused item
+        function key(k: int, mods: int): void {
+            pointer.keyClick(k, mods ?? Qt.NoModifier);
+        }
+
+        // The pointer onto `item`'s middle, `dx` px on
+        function moveOnto(item: var, dx: int): void {
+            pointer.mouseMove(item, item.width / 2 + dx, item.height / 2);
+        }
+
+        // The clipboard's ItemRow of entry `i` (its delegate's row)
+        function clipRow(p: var, i: int): var {
+            const cell = p.listBox.itemAtIndex(i);
+            return cell ? piece(cell, "ItemRow") : null;
+        }
+
+        // The visible ones of `items`
+        function shownOf(items: var): var {
+            return items.filter(x => x.visible);
+        }
+
+        // The Label in `row` showing its title
+        function titleOf(row: var): var {
+            return pieces(row, "Label").find(l => l.visible && l.text === row.title) ?? null;
+        }
+
+        function xIn(item: var, top: var): real {
+            return Math.round(item.mapToItem(top, 0, 0).x);
+        }
+
+        function midY(item: var, top: var): real {
+            return Math.round(item.mapToItem(top, 0, 0).y + item.height / 2);
+        }
+
+        steps: [
+            // The launcher: a pointer moving onto an app with actions
+            // selects it, its › with it
+            () => scene("launcher/empty"),
+            () => {
+                const p = panel("launcher");
+                const l = p.bodyList;
+                const i = l.values.findIndex((v, k) => k > 1 && v.actions.length > 0);
+                ok("pointer: an app with actions past the second row", i > 1, i);
+                check("pointer: the first row selected at first", p.selected, 0);
+                t.target = i;
+                // Its first position only counts as the start
+                moveOnto(l.itemAtIndex(i), 0);
+                return hold(300);
+            },
+            () => {
+                const p = panel("launcher");
+                const l = p.bodyList;
+                check("pointer: the pointer coming onto a row selects nothing", p.selected, 0);
+                ok("pointer: the row under the resting pointer is hovered", l.itemAtIndex(t.target).hovered);
+                moveOnto(l.itemAtIndex(t.target), 4);
+                return waitFor(() => p.selected === t.target, 3000, "the launcher's row selected by a move");
+            },
+            () => {
+                const p = panel("launcher");
+                const l = p.bodyList;
+                check("pointer: a move selects the row", p.selected, t.target);
+                ok("pointer: its › shows", l.itemAtIndex(t.target).showActions);
+                ok("pointer: the first row's › went", l.itemAtIndex(0).hasActions && !l.itemAtIndex(0).showActions, [l.itemAtIndex(0).hasActions, l.itemAtIndex(0).showActions]);
+            },
+            // The clipboard: the same, its Pin and × with the selection
+            () => scene("clipboard/default"),
+            () => {
+                const p = panel("clipboard");
+                check("pointer: the clipboard's first entry selected at first", p.selected, 0);
+                ok("pointer: the selected entry's buttons show without the pointer", clipRow(p, 0).showActions);
+                moveOnto(clipRow(p, 3), 0);
+                return hold(300);
+            },
+            () => {
+                const p = panel("clipboard");
+                check("pointer: coming onto an entry selects nothing", p.selected, 0);
+                moveOnto(clipRow(p, 3), 4);
+                return waitFor(() => p.selected === 3, 3000, "the clipboard's entry selected by a move");
+            },
+            () => {
+                const p = panel("clipboard");
+                check("pointer: a move selects the entry", p.selected, 3);
+                check("pointer: the selection keeps the entry's key", p.selectedKey, p.results[3].key);
+                ok("pointer: its Pin and × show", clipRow(p, 3).showActions);
+                ok("pointer: the first entry's went", !clipRow(p, 0).showActions);
+            },
+            // No apps at all: "No apps found" and why
+            () => scene("launcher/no-apps"),
+            () => {
+                const p = panel("launcher");
+                const e = shownOf(pieces(p, "EmptyState"));
+                check("empty: no apps: one EmptyState", e.length, 1);
+                check("empty: no apps: its lines", e.length ? [e[0].text, e[0].reason] : null, ["No apps found", "Nothing in the applications folders"]);
+                check("empty: no apps: no rows", p.listRows.length, 0);
+            },
+            () => scene("launcher/no-match"),
+            () => {
+                const e = shownOf(pieces(panel("launcher"), "EmptyState"));
+                check("empty: no app matches", e.length ? [e[0].text, e[0].reason] : null, ["No apps match", ""]);
+            },
+            () => scene("clipboard/no-match"),
+            () => {
+                const e = shownOf(pieces(panel("clipboard"), "EmptyState"));
+                check("empty: no entry matches", e.length ? [e[0].text, e[0].reason] : null, ["No entries match", ""]);
+            },
+            () => scene("clipboard/watch-off-empty"),
+            () => {
+                const e = shownOf(pieces(panel("clipboard"), "EmptyState"));
+                check("empty: history off, and why", e.length ? [e[0].text, e[0].reason] : null, ["Clipboard history is off", "Copied text isn't kept"]);
+            },
+            // Esc, island.escape "clear" (the default): the text, then the
+            // island
+            () => scene("launcher/query"),
+            () => {
+                const p = panel("launcher");
+                check("escape: launcher open", IslandState.mode, "launcher");
+                p.field.forceActiveFocus();
+                key(Qt.Key_Escape);
+                check("escape: clear: Esc empties the field", p.field.text, "");
+                check("escape: clear: the island stays", IslandState.mode, "launcher");
+                key(Qt.Key_Escape);
+                check("escape: clear: Esc on the empty field closes", IslandState.mode, "rest");
+            },
+            () => scene("launcher/query", {
+                    settings: {
+                        island: {
+                            escape: "close"
+                        }
+                    }
+                }),
+            () => {
+                const p = panel("launcher");
+                p.field.forceActiveFocus();
+                key(Qt.Key_Escape);
+                check("escape: close: Esc closes at once", IslandState.mode, "rest");
+                check("escape: close: the text kept", p.field.text, "fi");
+            },
+            () => scene("clipboard/search", {
+                    settings: {
+                        island: {
+                            escape: "close"
+                        }
+                    }
+                }),
+            () => {
+                const p = panel("clipboard");
+                p.field.forceActiveFocus();
+                key(Qt.Key_Escape);
+                check("escape: close: the clipboard closes at once", IslandState.mode, "rest");
+            },
+            () => scene("clipboard/search"),
+            () => {
+                const p = panel("clipboard");
+                p.field.forceActiveFocus();
+                key(Qt.Key_Escape);
+                check("escape: clear: the clipboard's field empties", [p.field.text, IslandState.mode], ["", "clipboard"]);
+            },
+            // An app's actions: Esc goes back first (also under "close");
+            // the back button; the rows without a lead
+            () => scene("launcher/actions", {
+                    settings: {
+                        island: {
+                            escape: "close"
+                        }
+                    }
+                }),
+            () => {
+                const p = panel("launcher");
+                ok("back: the actions show", p.actionsOf !== null);
+                const rows = p.bodyList.values.map((v, i) => p.bodyList.itemAtIndex(i)).filter(r => r !== null);
+                ok("back: action rows", rows.length > 1, rows.length);
+                check("back: an action row has no lead: its title at the row's inset", rows.map(r => xIn(titleOf(r), r)), rows.map(() => Theme.rowPadding));
+                const b = shownOf(pieces(p.field, "IconButton"));
+                check("back: one back button in the field", b.map(x => x.name), ["Back to Firefox"]);
+                p.field.forceActiveFocus();
+                key(Qt.Key_Escape);
+                check("escape: in the actions Esc goes back first", [p.actionsOf, IslandState.mode, p.field.text], [null, "launcher", "firefox"]);
+                p.openActions(p.rows[0]);
+                return waitFor(() => shownOf(pieces(p.field, "IconButton")).length === 1, 3000, "the back button");
+            },
+            () => {
+                const p = panel("launcher");
+                shownOf(pieces(p.field, "IconButton"))[0].clicked();
+                check("back: the back button goes back", p.actionsOf, null);
+            },
+            // The launcher's calculation over its apps: a Divider between
+            () => scene("launcher/calc-auto-apps"),
+            () => {
+                const p = panel("launcher");
+                const d = shownOf(pieces(p.bodyScroll, "Divider"));
+                const s = shownOf(pieces(p.bodyScroll, "Section"));
+                check("divider: one between the calculation and Apps", d.length, 1);
+                ok("divider: under the calculation, over Apps", d.length === 1 && s.length === 1 && d[0].mapToItem(p, 0, 0).y < s[0].mapToItem(p, 0, 0).y, [d.length, s.length]);
+            },
+            // The clipboard's Pinned and History: a Divider between, over
+            // the first history entry's label
+            () => scene("clipboard/default"),
+            () => {
+                const p = panel("clipboard");
+                const firstHistory = p.results.findIndex(e => e.db === "history");
+                ok("divider: pinned entries above the history", firstHistory > 0, firstHistory);
+                const d = shownOf(pieces(p.listBox, "Divider"));
+                check("divider: one in the list", d.length, 1);
+                const cell = p.listBox.itemAtIndex(firstHistory);
+                const label = cell ? shownOf(pieces(cell, "Section"))[0] : null;
+                ok("divider: over History", d.length === 1 && label?.title === "History" && d[0].mapToItem(p, 0, 0).y < label.mapToItem(p, 0, 0).y, [label?.title]);
+                // Every entry led in the lead column: the titles at one edge
+                const xs = p.results.map((e, i) => clipRow(p, i)).filter(r => r !== null && r.visible).map(r => xIn(titleOf(r), r));
+                ok("lead: rows to compare", xs.length >= 4, xs.length);
+                check("lead: every entry's text at one edge", new Set(xs).size, 1);
+                check("lead: at the text column", xs[0], Theme.rowPadding + Theme.rowIconSize + Theme.rowPadding);
+                // ... each with something drawn there: a plain text the
+                // text glyph
+                const led = p.results.map((e, i) => clipRow(p, i)).filter(r => r !== null && r.visible).map(r => ["Icon", "Swatch", "Picture"].some(k => shownOf(pieces(r, k)).some(x => xIn(x, r) < Theme.rowPadding + Theme.rowIconSize)));
+                check("lead: every entry has a lead drawn", led.filter(x => !x).length, 0);
+                const text = p.results.findIndex(e => e.kind === "text");
+                const glyph = text >= 0 ? shownOf(pieces(clipRow(p, text), "Icon")).find(x => xIn(x, clipRow(p, text)) < Theme.rowPadding + Theme.rowIconSize) : null;
+                check("lead: plain text has the text glyph", glyph?.path, Icons.text);
+            },
+            () => scene("clipboard/search"),
+            () => {
+                check("divider: none while searching", shownOf(pieces(panel("clipboard").listBox, "Divider")).length, 0);
+            },
+            () => scene("clipboard/history-only"),
+            () => {
+                check("divider: none without pinned entries", shownOf(pieces(panel("clipboard").listBox, "Divider")).length, 0);
+            },
+            // The open image keeps its first line
+            () => scene("clipboard/selected-image"),
+            () => {
+                const p = panel("clipboard");
+                const r = clipRow(p, 1);
+                const entry = p.results[1];
+                check("open: the image selected", p.selected, 1);
+                ok("open: the row opens", r.expanded);
+                check("open: its text is the first line's title", [r.title, r.subtitle], [entry.text, ""]);
+                const pics = shownOf(pieces(r, "Picture"));
+                const thumb = pics.find(x => x.size === "small") ?? null;
+                const preview = pics.find(x => x.size === "large") ?? null;
+                ok("open: the thumbnail stays in the lead", thumb !== null);
+                ok("open: the preview shows", preview !== null);
+                const title = titleOf(r);
+                if (thumb && preview && title) {
+                    check("open: the thumbnail on the title's line", midY(thumb, r), midY(title, r));
+                    ok("open: the preview under the first line", preview.mapToItem(r, 0, 0).y >= title.mapToItem(r, 0, 0).y + title.height, [preview.mapToItem(r, 0, 0).y, title.mapToItem(r, 0, 0).y + title.height]);
+                    check("open: the preview from the text's edge", xIn(preview, r), xIn(title, r));
+                    check("open: the preview's corners are the large picture's", preview.radius, Theme.rowRadius);
+                    check("open: the thumbnail's are the small one's", thumb.radius, Theme.smallRadius);
+                    const remove = shownOf(pieces(r, "IconButton")).find(b => b.name === "Remove") ?? null;
+                    ok("open: its buttons show", r.showActions && remove !== null);
+                    if (remove)
+                        check("open: the buttons on the first line", midY(remove, r), midY(title, r));
+                }
+            },
+            () => scene("clipboard/open-image-confirm-clear"),
+            () => {
+                const p = panel("clipboard");
+                const trash = shownOf(pieces(p.field, "IconButton")).find(b => b.name === "Clear history") ?? null;
+                ok("open: the trash armed", trash?.armed === true, trash?.armed);
+                const r = clipRow(p, 1);
+                ok("open: the image still open, its first line kept", r.expanded && r.title === p.results[1].text, [r.expanded, r.title]);
+            }
+        ]
+
+        property int target: -1
+    }

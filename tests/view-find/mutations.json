@@ -1,0 +1,156 @@
+{
+ "find-launcher-no-hoverselect": [
+  [
+   "modules/launcher/LauncherView.qml",
+   "onPicked: index => root.selected = index + root.topCount",
+   "onPicked: index => {}"
+  ]
+ ],
+ "find-launcher-hoverselect-at-once": [
+  [
+   "patterns/HoverSelect.qml",
+   "            if (!moved)\n                return;\n",
+   ""
+  ]
+ ],
+ "find-clipboard-no-hoverselect": [
+  [
+   "modules/clipboard/ClipboardView.qml",
+   "onPicked: index => root.point(index)",
+   "onPicked: index => {}"
+  ]
+ ],
+ "find-clipboard-point-no-key": [
+  [
+   "modules/clipboard/ClipboardView.qml",
+   "        selectedKey = results[index].key;\n        followKey = \"\";\n",
+   "        followKey = \"\";\n"
+  ]
+ ],
+ "find-clipboard-actions-pointer-only": [
+  [
+   "modules/clipboard/ClipboardView.qml",
+   "                    selected: cell.selected\n",
+   "                    selected: cell.selected\n                    actionsOnSelect: false\n"
+  ]
+ ],
+ "find-no-apps-hidden": [
+  [
+   "modules/launcher/LauncherView.qml",
+   "(noApps || root.query.trim() !== \"\")",
+   "root.query.trim() !== \"\""
+  ]
+ ],
+ "find-no-apps-no-reason": [
+  [
+   "modules/launcher/LauncherView.qml",
+   "reason: noApps ? \"Nothing in the applications folders\" : \"\"",
+   "reason: \"\""
+  ]
+ ],
+ "find-no-apps-old-text": [
+  [
+   "modules/launcher/LauncherView.qml",
+   "noApps ? \"No apps found\" : \"No apps match\"",
+   "\"No apps match\""
+  ]
+ ],
+ "find-clipboard-no-match-old": [
+  [
+   "modules/clipboard/ClipboardView.qml",
+   "\"No entries match\"",
+   "\"No match\""
+  ]
+ ],
+ "find-clipboard-off-no-reason": [
+  [
+   "modules/clipboard/ClipboardView.qml",
+   "reason: root.query === \"\" && !root.config.watch ? \"Copied text isn't kept\" : \"\"",
+   "reason: \"\""
+  ]
+ ],
+ "find-esc-always-clears": [
+  [
+   "island/ListPanel.qml",
+   "readonly property bool escClears: escRule === \"clear\"",
+   "readonly property bool escClears: true"
+  ]
+ ],
+ "find-esc-never-clears": [
+  [
+   "island/ListPanel.qml",
+   "readonly property bool escClears: escRule === \"clear\"",
+   "readonly property bool escClears: false"
+  ]
+ ],
+ "find-esc-actions-not-first": [
+  [
+   "modules/launcher/LauncherView.qml",
+   "        if (!root.actionsOf)\n            return false;\n        root.closeActions();",
+   "        if (true)\n            return false;\n        root.closeActions();"
+  ]
+ ],
+ "find-no-back-button": [
+  [
+   "modules/launcher/LauncherView.qml",
+   "backTo: root.actionsOf ? root.actionsOf.name : \"\"",
+   "backTo: \"\""
+  ]
+ ],
+ "find-action-rows-lead": [
+  [
+   "modules/launcher/LauncherView.qml",
+   "implicitWidth: row.kind === \"action\" ? 0 : Theme.rowIconSize",
+   "implicitWidth: Theme.rowIconSize"
+  ]
+ ],
+ "find-launcher-no-divider": [
+  [
+   "modules/launcher/LauncherView.qml",
+   "visible: listLabel.visible && root.topKind !== \"\"",
+   "visible: false"
+  ]
+ ],
+ "find-clipboard-no-divider": [
+  [
+   "modules/clipboard/ClipboardView.qml",
+   "visible: cell.section === \"History\"",
+   "visible: false"
+  ]
+ ],
+ "find-clipboard-divider-any-label": [
+  [
+   "modules/clipboard/ClipboardView.qml",
+   "visible: cell.section === \"History\"",
+   "visible: cell.section !== \"\""
+  ]
+ ],
+ "find-clipboard-no-text-glyph": [
+  [
+   "modules/clipboard/ClipboardView.qml",
+   ": kind === \"colour\" ? \"\" : Icons.text",
+   ": \"\""
+  ]
+ ],
+ "find-open-image-loses-line": [
+  [
+   "modules/clipboard/ClipboardView.qml",
+   "visible: cell.kind === \"image\" && cell.thumbnail !== \"\"\n",
+   "visible: cell.kind === \"image\" && cell.thumbnail !== \"\" && !cell.expanded\n"
+  ]
+ ],
+ "find-open-image-caption": [
+  [
+   "modules/clipboard/ClipboardView.qml",
+   "                    title: cell.modelData.text\n",
+   "                    title: cell.expanded && cell.kind === \"image\" ? \"\" : cell.modelData.text\n                    subtitle: cell.expanded && cell.kind === \"image\" ? cell.modelData.text : \"\"\n"
+  ]
+ ],
+ "find-preview-small-corners": [
+  [
+   "modules/clipboard/ClipboardView.qml",
+   "                    size: \"large\"\n",
+   "                    size: \"large\"\n                    radius: Theme.smallRadius\n"
+  ]
+ ]
+}
