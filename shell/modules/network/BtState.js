@@ -13,11 +13,11 @@ function busy(s) {
 // shows its type there)
 function stateText(s) {
     if (s.pairing)
-        return "Pairing…";
+        return "Pairing";
     if (s.connecting)
-        return "Connecting…";
+        return "Connecting";
     if (s.disconnecting)
-        return "Disconnecting…";
+        return "Disconnecting";
     if (s.connected)
         return "Connected";
     return s.paired ? "Paired" : "";

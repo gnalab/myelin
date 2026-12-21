@@ -73,7 +73,7 @@ function merge(results) {
         }
         s.services = s.services.concat(services);
         if (failed || r.state === "loading") {
-            const what = `${r.kind.charAt(0).toUpperCase()}${r.kind.slice(1)}: ${r.state === "loading" ? "checking…" : stateText(r.state)}`;
+            const what = `${r.kind.charAt(0).toUpperCase()}${r.kind.slice(1)}: ${r.state === "loading" ? "checking" : stateText(r.state)}`;
             s.note = s.note ? `${s.note} · ${what}` : what;
         }
         s.stale = s.stale || r.stale;
@@ -103,7 +103,7 @@ function stateText(state) {
         auth: "access denied",
         error: "error",
         nodata: "no data",
-        loading: "checking…",
+        loading: "checking",
         missing: "missing"
     }[state] ?? state;
 }

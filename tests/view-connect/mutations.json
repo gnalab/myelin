@@ -1,0 +1,114 @@
+{
+ "connect-svc-join-keeps-result": [
+  [
+   "modules/network/Network.qml",
+   "        // An attempt that runs ends; the last result clears\n        endAttempts();\n",
+   ""
+  ]
+ ],
+ "connect-other-grows-list": [
+  [
+   "modules/network/WifiList.qml",
+   "readonly property real listRoom: rowsRoom + (rowBoxOpen ? rowBox.implicitHeight - Theme.rowHeightTall : 0)",
+   "readonly property real listRoom: rowsRoom + (boxOpen ? (otherOpen ? otherBox : rowBox).implicitHeight - Theme.rowHeightTall : 0)"
+  ]
+ ],
+ "connect-other-not-action": [
+  [
+   "modules/network/WifiList.qml",
+   "        visible: root.otherRowWanted\n        action: true\n",
+   "        visible: root.otherRowWanted\n"
+  ]
+ ],
+ "connect-never-unfolds": [
+  [
+   "modules/network/WifiList.qml",
+   "readonly property bool unfolded: listShown && foldedHeight + restHeight > room + 0.5",
+   "readonly property bool unfolded: false"
+  ]
+ ],
+ "connect-no-reveal": [
+  [
+   "modules/network/WifiList.qml",
+   "        if (withBox)\n            scroller.reveal(box, false);\n        const line = activeForm.focusedLine();\n        if (line)\n            scroller.reveal(line, false);\n",
+   ""
+  ]
+ ],
+ "connect-vpn-no-missing": [
+  [
+   "modules/vpn/VpnView.qml",
+   "        Missing {\n            tool: block.missing\n        }",
+   "        Missing {\n            tool: null\n        }"
+  ]
+ ],
+ "connect-vpn-missing-text": [
+  [
+   "modules/vpn/VpnModel.js",
+   "text: m ? `${m[1]} not found` : note,",
+   "text: note,"
+  ]
+ ],
+ "connect-service-lights": [
+  [
+   "modules/server/ServerView.qml",
+   "        clickable: false\n        title: service.name\n",
+   "        title: service.name\n"
+  ]
+ ],
+ "connect-wired-lights": [
+  [
+   "modules/network/NetworkView.qml",
+   "            clickable: false\n            title: \"Wired\"\n",
+   "            title: \"Wired\"\n"
+  ]
+ ],
+ "connect-kill-lights": [
+  [
+   "modules/vpn/VpnView.qml",
+   "            clickable: false\n            title: \"Kill switch\"\n",
+   "            title: \"Kill switch\"\n"
+  ]
+ ],
+ "connect-request-lights": [
+  [
+   "modules/network/PairBox.qml",
+   "    ItemRow {\n        clickable: false\n",
+   "    ItemRow {\n"
+  ]
+ ],
+ "connect-pair-code-line": [
+  [
+   "modules/network/PairBox.qml",
+   "return \"Code \" + PairKinds.code(",
+   "return PairKinds.code("
+  ]
+ ],
+ "connect-svc-cancel-join-no-down": [
+  [
+   "modules/network/Network.qml",
+   "        if (joinStage === \"up\")\n            downCommand([joinUuid]);\n",
+   ""
+  ]
+ ],
+ "connect-svc-cancel-network-no-down": [
+  [
+   "modules/network/Network.qml",
+   "            attemptCancelled = true;\n        downCommand(uuids);\n",
+   "            attemptCancelled = true;\n"
+  ]
+ ],
+ "connect-vpn-cancel-no-down": [
+  [
+   "modules/vpn/VpnNm.qml",
+   "        cancelJob.run();\n",
+   ""
+  ]
+ ],
+ "connect-vpn-cancel-fails": [
+  [
+   "modules/vpn/VpnNm.qml",
+   "if (what === \"up\" && cancelled === id && code !== 0) {",
+   "if (false) {"
+  ]
+ ]
+}

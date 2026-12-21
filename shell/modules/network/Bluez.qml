@@ -96,6 +96,13 @@ Singleton {
         searchTimer.restart();
     }
 
+    // Done in the Pair new device box: the search ends and this machine
+    // turns invisible
+    function finishSearch(): void {
+        stopSearch();
+        setVisible(false);
+    }
+
     function stopSearch(): void {
         searchTimer.stop();
         if (adapter && adapter.discovering)

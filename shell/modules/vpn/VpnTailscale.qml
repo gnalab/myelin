@@ -5,6 +5,7 @@ import qs.lib
 import qs.services
 
 import "TailscaleStatus.js" as TailscaleStatus
+import "VpnModel.js" as VpnModel
 
 // The VPN panel's Tailscale source: `tailscale status --json`, its exit
 // nodes as rows (vpn.exitNodes), the switch as a bare `tailscale up` /
@@ -52,8 +53,7 @@ Scope {
 
     readonly property var source: {
         const rows = TailscaleStatus.exitNodes(status, mode).map(r => busy && action === "pick" && actionId === r.id ? Object.assign(r, {
-                    connecting: true,
-                    detail: "Connecting…"
+                    connecting: true
                 }) : r);
         const notes = {
             missing: missingNote,
@@ -69,6 +69,8 @@ Scope {
             status: state,
             note: failed !== null ? failed.text : notes[state] ?? "",
             noteBad: failed !== null || state === "missing" || state === "daemon",
+            missing: state === "missing" ? VpnModel.missing(missingNote, "Exit nodes need it") : state === "daemon" ? VpnModel.missing("tailscaled isn't running", "Exit nodes need it") : null,
+            canCancel: false,
             hint: failed !== null ? failed.hint : "",
             connected: state === "ready" && running,
             connecting: state === "ready" && backend === "Starting" || busy && action === "up",

@@ -128,13 +128,13 @@ Singleton {
 
     function stateText(n: var): string {
         if (joining(n))
-            return "Joining…";
+            return "Joining";
         if (n.connected)
             return "Connected";
         if (n.state === "connecting")
-            return "Connecting…";
+            return "Connecting";
         if (n.state === "disconnecting")
-            return "Disconnecting…";
+            return "Disconnecting";
         if (failed(n))
             return takesKey(n) ? "Wrong password?" : "Failed";
         if (n.known)
@@ -191,6 +191,16 @@ Singleton {
                 return "Certificate: absolute path";
         }
         return "";
+    }
+
+    function busyWith(n: var): bool {
+        return n !== null && (joining(n) || n.state === "connecting");
+    }
+
+    function cancel(n: var): void {
+    }
+
+    function clearResult(): void {
     }
 
     function readDetails(): void {

@@ -55,6 +55,9 @@ Singleton {
     function search(): void {
     }
 
+    function finishSearch(): void {
+    }
+
     function setVisible(on: bool): void {
     }
 

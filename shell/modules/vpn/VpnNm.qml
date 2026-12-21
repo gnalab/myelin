@@ -5,6 +5,7 @@ import qs.lib
 
 import "../../lib/Exit.js" as Exit
 import "NmProfiles.js" as NmProfiles
+import "VpnModel.js" as VpnModel
 
 // The VPN panel's NetworkManager source: the VPN and WireGuard profiles
 // (`nmcli connection show`), each connected and disconnected by its uuid.
@@ -16,7 +17,9 @@ import "NmProfiles.js" as NmProfiles
 // nowhere. Every nmcli runs with LC_ALL=C, each but `nmcli monitor` under
 // coreutils' `timeout`;
 // what it writes is never logged (only the kind of a failure and its exit
-// code). Vpn.qml makes one and binds `live`, `viewing`, `listed`, `auto`.
+// code). A profile that connects can be cancelled (cancel(): `connection
+// down` beside the running up, whose failure then is none). Vpn.qml makes
+// one and binds `live`, `viewing`, `listed`, `auto`.
 Scope {
     id: root
 
@@ -41,6 +44,9 @@ Scope {
     property string action: ""
     // A failed action: { id, text }
     property var failed: null
+    // The profile whose connecting was cancelled (its up's end is no
+    // failure)
+    property string cancelled: ""
     // The profile asking for secrets: { id, asks: [{ id, label }], wrong }
     property var asking: null
     // Secrets went with the running up
@@ -61,7 +67,7 @@ Scope {
             return {
                 id: p.uuid,
                 name: p.name,
-                detail: bad ? failed.text : up ? "Connecting…" : p.type === "wireguard" ? "WireGuard" : "VPN",
+                detail: bad ? failed.text : p.type === "wireguard" ? "WireGuard" : "VPN",
                 current: p.active && p.state === "activated",
                 connecting: up,
                 offline: false,
@@ -77,6 +83,8 @@ Scope {
             status: state,
             note: state === "missing" ? missingNote : state === "daemon" ? "NetworkManager isn't running" : "",
             noteBad: state === "missing" || state === "daemon",
+            missing: state === "missing" ? VpnModel.missing(missingNote, "NetworkManager's VPN profiles need it") : state === "daemon" ? VpnModel.missing("NetworkManager isn't running", "VPN profiles need it") : null,
+            canCancel: true,
             hint: "",
             connected: on.length > 0,
             connecting: rows.some(r => r.connecting),
@@ -135,6 +143,16 @@ Scope {
         downJob.run();
     }
 
+    // Ends `id`'s connecting (one that runs here or that NetworkManager
+    // reports activating): `connection down` by its uuid
+    function cancel(id: string): void {
+        if (!shown || cancelJob.busy)
+            return;
+        cancelled = id;
+        cancelJob.command = ["timeout", "40", "nmcli", "--wait", "30", "connection", "down", "uuid", id];
+        cancelJob.run();
+    }
+
     // The values typed for `id`'s asks: { <entry id>: text }; used once
     function answer(id: string, values: var): void {
         if (asking === null || asking.id !== id)
@@ -157,6 +175,7 @@ Scope {
         if (!shown || busy)
             return;
         failed = null;
+        cancelled = "";
         if (secrets === "")
             asking = null;
         actionId = id;
@@ -191,7 +210,11 @@ Scope {
     function ended(what: string, code: int, err: string): void {
         const id = actionId;
         action = "";
-        if (code === 0) {
+        if (what === "up" && cancelled === id && code !== 0) {
+            // Cancelled: the up's failure is the cancel's doing
+            cancelled = "";
+            asking = null;
+        } else if (code === 0) {
             if (what === "up")
                 asking = null;
         } else {
@@ -265,6 +288,19 @@ Scope {
 
         environment: root.env
         onFinished: (code, out, err) => root.ended("down", code, err)
+    }
+
+    // Cancel's down, beside a running up (exit 10: it wasn't active)
+    Job {
+        id: cancelJob
+
+        environment: root.env
+        onFinished: (code, out, err) => {
+            if (code !== 0 && code !== 10)
+                root.fail("down", code, err);
+            if (root.shown)
+                root.list();
+        }
     }
 
     Supervised {

@@ -10,13 +10,16 @@ import qs.widgets
 
 import "ServerModel.js" as ServerModel
 
-// Server: read-only status of the servers in server.sources. Each server:
-// its name, the line of its numbers (server.metrics; dimmed while they are
-// stale) and a note, its state on the right (in bad while down, unreachable,
-// refused or failing), then its services (a dot and running / stopped /
-// pending / maintenance / unknown). One server shows as one block under a
-// hairline; several follow each other with a hairline between them, all in
-// one list that scrolls. Restart/reboot buttons are a separate decision.
+// Server: read-only status of the servers in server.sources. A server: its
+// name, a line under it (its numbers, server.metrics, and a note; what
+// failed alone when a read failed, got no answer or was refused), its
+// state word at its end (good while reachable, bad while down, unreachable,
+// refused or failing, muted while it checks or finds nothing), then its
+// services (a dot and running / stopped / pending / maintenance / unknown),
+// rows nothing happens on (they don't light). One server: its name and
+// state are the panel's header, its services the body. Several: a section
+// per server, Dividers between them, all in one list that scrolls.
+// Restart/reboot buttons are a separate decision.
 PanelView {
     id: root
 
@@ -27,11 +30,35 @@ PanelView {
 
     readonly property var servers: Server.servers
     readonly property bool single: servers.length === 1
+    readonly property var only: single ? servers[0] : null
+
+    // A server's line: what failed (a failed read, no answer, a refused
+    // login), else its numbers and its note
+    function line(s: var): string {
+        if (["error", "unreachable", "auth"].includes(s.state) && (s.note ?? "") !== "")
+            return s.note;
+        return [Server.summary(s), s.note ?? ""].filter(t => t !== "").join(" · ");
+    }
+
+    function stateColor(state: string): color {
+        return state === "ok" ? Theme.good : state === "loading" || state === "nodata" ? Theme.inkMuted : Theme.bad;
+    }
 
     Binding {
         target: Server
         property: "viewing"
         value: root.active
+    }
+
+    // One server: its name, its line and its state word
+    header: PanelHeader {
+        visible: root.single
+        title: root.only?.name ?? ""
+        status: root.only !== null ? root.line(root.only) : ""
+
+        trailing: StateWord {
+            serverState: root.only?.state ?? ""
+        }
     }
 
     EmptyState {
@@ -40,14 +67,67 @@ PanelView {
         reason: "server.sources is empty"
     }
 
+    // One server's services
     ListBox {
-        visible: root.servers.length > 0
-        values: root.servers.map(s => s.name)
+        visible: root.single && (root.only?.services ?? []).length > 0
+        values: root.single ? root.only.services.map(v => v.name) : []
+
+        delegate: ServiceRow {
+            required property string modelData
+
+            width: ListView.view ? ListView.view.width : implicitWidth
+            service: root.only?.services.find(v => v.name === modelData) ?? {
+                name: modelData,
+                state: "unknown"
+            }
+        }
+    }
+
+    // Several: a section per server
+    ListBox {
+        visible: root.servers.length > 1
+        values: root.servers.length > 1 ? root.servers.map(s => s.name) : []
 
         delegate: ServerBlock {}
     }
 
-    // A server: its head row, then its services
+    // A server's state as a word in its colour
+    component StateWord: Label {
+        property string serverState
+
+        text: ServerModel.stateText(serverState)
+        role: "secondary"
+        color: root.stateColor(serverState)
+        font.weight: Font.DemiBold
+    }
+
+    // A service: read-only, nothing happens on a click
+    component ServiceRow: ItemRow {
+        id: row
+
+        property var service
+
+        clickable: false
+        title: service.name
+
+        lead: StatusDot {
+            color: ({
+                    up: Theme.good,
+                    down: Theme.bad,
+                    pending: Theme.warn,
+                    maintenance: Theme.inkMuted
+                })[row.service.state] ?? Theme.dotIdle
+        }
+
+        trailing: Label {
+            text: ServerModel.serviceText(row.service.state)
+            role: "secondary"
+            color: Theme.inkMuted
+        }
+    }
+
+    // A server among several: a Divider before it (but the first), its
+    // section (name, line, state word), its services
     component ServerBlock: ColumnLayout {
         id: block
 
@@ -60,70 +140,31 @@ PanelView {
             services: [],
             stale: false
         }
-        readonly property string line: [Server.summary(s), s.note ?? ""].filter(t => t !== "").join(" · ")
 
         width: ListView.view ? ListView.view.width : implicitWidth
-        spacing: Theme.panelGap
+        spacing: Theme.rowGap
 
-        Hairline {
-            visible: !root.single && block.index > 0
+        Divider {
+            visible: block.index > 0
         }
 
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.leftMargin: Theme.gap
-            Layout.rightMargin: Theme.gap
+        Section {
+            title: block.s.name
+            status: root.line(block.s)
 
-            TitleBlock {
-                title: block.s.name
-                subtitle: block.line
-                subtitleColor: block.s.stale ? Theme.inkMuted : Theme.inkDim
-                titleSize: Theme.titleFontSize
-            }
-
-            Label {
-                text: ServerModel.stateText(block.s.state)
-                color: block.s.state === "ok" ? Theme.good : block.s.state === "loading" || block.s.state === "nodata" ? Theme.inkMuted : Theme.bad
-                font.pixelSize: Theme.smallFontSize
-                font.weight: Font.DemiBold
+            trailing: StateWord {
+                serverState: block.s.state
             }
         }
 
-        Hairline {
-            visible: root.single && block.s.services.length > 0
-        }
+        Repeater {
+            model: block.s.services
 
-        ColumnLayout {
-            Layout.fillWidth: true
-            visible: block.s.services.length > 0
-            spacing: Theme.rowGap
+            ServiceRow {
+                required property var modelData
 
-            Repeater {
-                model: block.s.services
-
-                ItemRow {
-                    id: row
-
-                    required property var modelData
-
-                    Layout.fillWidth: true
-                    title: modelData.name
-
-                    lead: StatusDot {
-                        color: ({
-                                up: Theme.good,
-                                down: Theme.bad,
-                                pending: Theme.warn,
-                                maintenance: Theme.inkMuted
-                            })[row.modelData.state] ?? Theme.dotIdle
-                    }
-
-                    trailing: Label {
-                        text: ServerModel.serviceText(row.modelData.state)
-                        color: Theme.inkMuted
-                        font.pixelSize: Theme.smallFontSize
-                    }
-                }
+                Layout.fillWidth: true
+                service: modelData
             }
         }
     }

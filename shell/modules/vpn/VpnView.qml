@@ -11,11 +11,16 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// VPN: the connection's state with its switch, then each source (Vpn.qml):
-// its note, its kill switch and its list (servers, profiles, exit nodes).
-// One source: the header's switch is its own and its list has the list's
-// title. Several: a section per source with its switch on the section's
-// line. No source: what the panel looks for.
+// VPN: a PanelHeader with the connection's state ("VPN connected", where to
+// under it) and, with one source, its switch at its end; then each source
+// (Vpn.qml): what is missing for it (Missing: its tool or daemon), its note
+// (a failure in bad, the command that helps in the code role), a login
+// (Tailscale logged out: an EmptyState and its button), its kill switch (a
+// named switch in a list: a row), then its list (servers, profiles, exit
+// nodes) under its section. One source: the list's section has the list's
+// title. Several: a section per source, its line under the title and its
+// switch at its end, Dividers between them. No source: what the panel looks
+// for.
 PanelView {
     id: root
 
@@ -40,20 +45,11 @@ PanelView {
     onActiveChanged: if (!active)
         Vpn.cancelAsks()
 
-    // The title and, with one source, its switch; the sources' lists split
-    // the room the rest leaves (PanelView)
-    header: RowLayout {
-        Layout.fillWidth: true
-        Layout.leftMargin: Theme.gap
-        Layout.rightMargin: Theme.gap
+    header: PanelHeader {
+        title: Vpn.title
+        status: Vpn.subtitle
 
-        TitleBlock {
-            title: Vpn.title
-            subtitle: Vpn.subtitle
-            titleSize: Theme.titleFontSize
-        }
-
-        Switch {
+        trailing: Switch {
             visible: root.only !== null && root.only.canToggle
             enabled: root.only !== null && !root.only.busy
             name: "VPN"
@@ -68,123 +64,138 @@ PanelView {
         reason: Vpn.findable
     }
 
-    ColumnLayout {
-        id: blocks
-
-        Layout.fillWidth: true
-        visible: root.sources.length > 0
-        spacing: Theme.panelGap
-
-        Repeater {
-            model: ScriptModel {
-                values: root.sources.map(s => s.kind)
-            }
-
-            SourceBlock {}
+    Repeater {
+        model: ScriptModel {
+            values: root.sources.map(s => s.kind)
         }
+
+        SourceBlock {}
     }
 
-    // One source: its section (several sources), note, kill switch, list
+    // One source: its section (several sources), what is missing or wrong,
+    // its login, its kill switch, its list
     component SourceBlock: ColumnLayout {
         id: block
 
         required property string modelData
+        required property int index
         readonly property var src: root.sources.find(s => s.kind === modelData) ?? null
         readonly property bool hasRows: src !== null && src.rows.length > 0
+        readonly property var missing: src?.missing ?? null
 
         Layout.fillWidth: true
-        spacing: 0
+        spacing: Theme.rowGap
 
+        // Several: a Divider before each section (the first parts it from
+        // the header)
+        Divider {
+            visible: !root.single
+        }
+
+        Section {
+            visible: !root.single
+            title: block.src?.title ?? ""
+            status: block.src !== null && block.src.connected ? block.src.subtitle : ""
+
+            trailing: Switch {
+                visible: block.src !== null && block.src.canToggle
+                enabled: block.src !== null && !block.src.busy
+                name: block.src?.title ?? ""
+                checked: block.src !== null && block.src.connected
+                onToggled: Vpn.toggle(block.modelData, !checked)
+            }
+        }
+
+        // Its tool or its daemon isn't there
+        Missing {
+            tool: block.missing
+        }
+
+        // Logged out: what it needs and the button that does it
+        EmptyState {
+            visible: block.missing === null && block.src !== null && block.src.canLogin
+            text: block.src?.note ?? ""
+            reason: `${block.src?.title ?? ""} needs a login`
+        }
+
+        Button {
+            Layout.alignment: Qt.AlignHCenter
+            visible: block.missing === null && block.src !== null && block.src.canLogin
+            enabled: block.src !== null && !block.src.busy
+            kind: "primary"
+            text: block.src?.loginText ?? ""
+            onClicked: Vpn.login(block.modelData)
+        }
+
+        // What is wrong or going on (no status, a failed action), and a
+        // command that helps
         ColumnLayout {
-            id: upper
+            id: note
 
             Layout.fillWidth: true
-            spacing: Theme.gapSmall
+            Layout.leftMargin: Theme.rowPadding
+            Layout.rightMargin: Theme.rowPadding
+            visible: block.missing === null && block.src !== null && !block.src.canLogin && (block.src.note !== "" || block.src.hint !== "")
+            spacing: Theme.gapTight
 
-            Section {
-                visible: !root.single
-                first: true
-                title: block.src?.title ?? ""
-
-                trailing: Switch {
-                    visible: block.src !== null && block.src.canToggle
-                    enabled: block.src !== null && !block.src.busy
-                    name: block.src?.title ?? ""
-                    checked: block.src !== null && block.src.connected
-                    onToggled: Vpn.toggle(block.modelData, !checked)
-                }
-            }
-
-            // What is wrong or going on (a missing command, no status, a
-            // failed action), and a command that helps
-            ColumnLayout {
+            Label {
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.gap
-                Layout.rightMargin: Theme.gap
-                visible: block.src !== null && (block.src.note !== "" || block.src.hint !== "" || block.src.canLogin)
-                spacing: Theme.gapTight
-
-                Label {
-                    Layout.fillWidth: true
-                    visible: text !== ""
-                    text: block.src?.note ?? ""
-                    textFormat: Text.PlainText
-                    color: block.src !== null && block.src.noteBad ? Theme.bad : Theme.inkDim
-                    font.pixelSize: Theme.smallFontSize
-                    wrapMode: Text.Wrap
-                }
-
-                Label {
-                    Layout.fillWidth: true
-                    visible: text !== ""
-                    text: block.src?.hint ?? ""
-                    textFormat: Text.PlainText
-                    role: "secondary"
-                    font.family: Theme.monoFont
-                    wrapMode: Text.WrapAnywhere
-                }
-
-                Button {
-                    visible: block.src !== null && block.src.canLogin
-                    enabled: block.src !== null && !block.src.busy
-                    kind: "primary"
-                    text: block.src?.loginText ?? ""
-                    onClicked: Vpn.login(block.modelData)
-                }
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.leftMargin: Theme.gap
-                Layout.rightMargin: Theme.gap
-                visible: block.src !== null && block.src.killSwitch !== null
-
-                Label {
-                    Layout.fillWidth: true
-                    text: "Kill switch"
-                }
-
-                Switch {
-                    name: "Kill switch"
-                    enabled: block.src !== null && !block.src.busy
-                    checked: block.src !== null && block.src.killSwitch === true
-                    onToggled: Vpn.setKillSwitch(block.modelData, !checked)
-                }
+                visible: text !== ""
+                text: block.src?.note ?? ""
+                textFormat: Text.PlainText
+                role: "secondary"
+                tone: block.src !== null && block.src.noteBad ? "bad" : ""
+                wrapMode: Text.Wrap
             }
 
             Label {
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.gap
-                visible: block.src !== null && !block.hasRows && block.src.emptyText !== ""
-                text: block.src?.emptyText ?? ""
-                role: "secondary"
+                visible: text !== ""
+                text: block.src?.hint ?? ""
+                textFormat: Text.PlainText
+                role: "code"
+                wrapMode: Text.WrapAnywhere
+            }
+        }
+
+        // A named switch in a list is a row; read-only, its switch is the
+        // control
+        ItemRow {
+            id: killRow
+
+            visible: block.src !== null && block.src.killSwitch !== null
+            clickable: false
+            title: "Kill switch"
+
+            lead: Icon {
+                path: Icons.shield
+                color: Theme.inkDim
             }
 
-            Section {
-                visible: root.single && block.hasRows
-                first: false
-                title: block.src?.listTitle ?? ""
+            trailing: Switch {
+                name: "Kill switch"
+                enabled: block.src !== null && !block.src.busy
+                checked: block.src !== null && block.src.killSwitch === true
+                onToggled: Vpn.setKillSwitch(block.modelData, !checked)
             }
+        }
+
+        Label {
+            Layout.fillWidth: true
+            Layout.leftMargin: Theme.rowPadding
+            visible: block.src !== null && !block.hasRows && block.src.emptyText !== ""
+            text: block.src?.emptyText ?? ""
+            role: "secondary"
+        }
+
+        // One source: its list parted from what is above it (the header)
+        Divider {
+            visible: root.single && block.hasRows
+        }
+
+        Section {
+            visible: root.single && block.hasRows
+            title: block.src?.listTitle ?? ""
         }
 
         ListBox {
@@ -200,11 +211,14 @@ PanelView {
 
     // A row of a source's list: lit while current; a click picks it (a
     // server, an exit node), or its buttons under the pointer connect and
-    // disconnect it (a profile). A row that asks for secrets opens a form
-    // under it: a password field per entry, Connect and Cancel; read-only
-    // while it connects, "Wrong password?" with the text selected when the
-    // secrets were refused. What was typed lives in the fields only, goes
-    // to Vpn.answer() once and goes with them when the form closes.
+    // disconnect it (a profile). Connecting: "Connecting" on its second line
+    // and, where the source can end it, Cancel without the pointer. A row
+    // that asks for secrets opens a box at the row (design "General rules"
+    // J): the row its head, a password line per entry, the action line
+    // (Cancel, Connect); read-only while it connects, "Wrong password?" with
+    // the text selected when the secrets were refused. What was typed lives
+    // in the fields only, goes to Vpn.answer() once and goes with them when
+    // the form closes.
     component VpnRow: ColumnLayout {
         id: vrow
 
@@ -237,7 +251,7 @@ PanelView {
         }
 
         width: ListView.view ? ListView.view.width : implicitWidth
-        spacing: Theme.gapSmall
+        spacing: 0
 
         onAskingChanged: if (asking)
             Qt.callLater(() => vrow.fields[0]?.forceActiveFocus())
@@ -248,96 +262,164 @@ PanelView {
         onWrongChanged: if (wrong)
             Qt.callLater(() => vrow.fields[0]?.selectAll())
 
-        ItemRow {
-            title: vrow.r.name
-            selected: vrow.r.current
-            actionsOnSelect: false
-            onClicked: {
-                if (vrow.src !== null && vrow.src.canPick && !vrow.r.current && !vrow.asking)
-                    Vpn.pick(vrow.kind, vrow.modelData);
+        // The form, as its FormFields take it: read-only while it connects
+        readonly property QtObject askForm: QtObject {
+
+            readonly property bool busy: vrow.r.connecting
+
+            function submit(): void {
+                vrow.submit();
             }
 
-            lead: StatusDot {
-                implicitWidth: Theme.statusDotSmall
-                implicitHeight: Theme.statusDotSmall
-                color: vrow.r.current ? Theme.accentInk : Theme.dotIdle
+            function cancel(): void {
+                vrow.cancel();
             }
 
-            trailing: Label {
-                text: vrow.r.detail
-                textFormat: Text.PlainText
-                color: vrow.r.error ? Theme.bad : vrow.r.offline ? Theme.warn : Theme.inkMuted
-                font.pixelSize: Theme.smallFontSize
+            function reveal(): void {
             }
-
-            // A profile's buttons, under the pointer
-            actions: [
-                Button {
-                    visible: vrow.src !== null && vrow.src.rowButtons && !vrow.r.current && !vrow.r.connecting && !vrow.asking
-                    text: "Connect"
-                    onClicked: Vpn.pick(vrow.kind, vrow.modelData)
-                },
-                Button {
-                    visible: vrow.src !== null && vrow.src.rowButtons && vrow.r.current
-                    text: "Disconnect"
-                    onClicked: Vpn.drop(vrow.kind, vrow.modelData)
-                }
-            ]
         }
 
-        ColumnLayout {
-            Layout.fillWidth: true
-            Layout.leftMargin: Theme.gap
-            Layout.rightMargin: Theme.gap
+        VpnItem {
+            owner: vrow
+            visible: !vrow.asking
+        }
+
+        Box {
+            kind: "open"
             visible: vrow.asking
-            spacing: Theme.gapSmall
 
-            Repeater {
-                model: ScriptModel {
-                    values: vrow.asks.map(a => a.id)
-                }
-                onItemAdded: (index, item) => vrow.fields = vrow.fields.concat([item])
-                onItemRemoved: (index, item) => vrow.fields = vrow.fields.filter(f => f !== item)
-
-                Field {
-                    required property string modelData
-                    readonly property string entry: modelData
-
-                    Layout.fillWidth: true
-                    boxed: true
-                    password: true
-                    placeholder: (vrow.asks.find(a => a.id === modelData) ?? {
-                            label: ""
-                        }).label
-                    readOnly: vrow.r.connecting
-                    onAccepted: vrow.submit()
-                    onCancelled: vrow.cancel()
-                }
+            VpnItem {
+                owner: vrow
+                head: true
             }
 
-            RowLayout {
+            ColumnLayout {
                 Layout.fillWidth: true
-                spacing: Theme.gap
+                Layout.topMargin: Theme.gapSmall
+                Layout.bottomMargin: Theme.gapSmall
+                spacing: Theme.gapMedium
 
-                Label {
+                Repeater {
+                    model: ScriptModel {
+                        values: vrow.asks.map(a => a.id)
+                    }
+                    onItemAdded: (index, item) => vrow.fields = vrow.fields.concat([(item as AskLine).field])
+                    onItemRemoved: (index, item) => vrow.fields = vrow.fields.filter(f => f !== (item as AskLine).field)
+
+                    AskLine {
+                        owner: vrow
+                    }
+                }
+
+                // The action line: a refusal at its start, the buttons at
+                // its end
+                RowLayout {
                     Layout.fillWidth: true
-                    text: vrow.wrong ? "Wrong password?" : ""
-                    role: "secondary"
-                    tone: "bad"
-                }
+                    Layout.leftMargin: Theme.rowPadding
+                    Layout.rightMargin: Theme.rowPadding
+                    spacing: Theme.gap
 
-                Button {
-                    text: "Cancel"
-                    onClicked: vrow.cancel()
-                }
+                    Label {
+                        Layout.fillWidth: true
+                        text: vrow.wrong ? "Wrong password?" : ""
+                        role: "secondary"
+                        tone: "bad"
+                    }
 
-                Button {
-                    kind: "primary"
-                    text: "Connect"
-                    enabled: !vrow.r.connecting
-                    onClicked: vrow.submit()
+                    Button {
+                        size: "form"
+                        text: "Cancel"
+                        onClicked: vrow.cancel()
+                    }
+
+                    Button {
+                        size: "form"
+                        kind: "primary"
+                        text: "Connect"
+                        enabled: !vrow.r.connecting
+                        onClicked: vrow.submit()
+                    }
                 }
             }
+        }
+    }
+
+    // The row itself; `head`: the head of its open box (the box is lit,
+    // not the row)
+    component VpnItem: ItemRow {
+        id: vitem
+
+        required property VpnRow owner
+        property bool head: false
+
+        title: vitem.owner.r.name
+        subtitle: vitem.owner.r.error ? vitem.owner.r.detail : vitem.owner.r.connecting ? "Connecting" : ""
+        subtitleColor: vitem.owner.r.error ? Theme.bad : Theme.inkMuted
+        selected: vitem.owner.r.current && !vitem.head
+        actionsOnSelect: false
+        onClicked: {
+            if (vitem.owner.src !== null && vitem.owner.src.canPick && !vitem.owner.r.current && !vitem.owner.asking && !vitem.owner.r.connecting)
+                Vpn.pick(vitem.owner.kind, vitem.owner.modelData);
+        }
+
+        lead: StatusDot {
+            implicitWidth: Theme.statusDotSmall
+            implicitHeight: Theme.statusDotSmall
+            color: vitem.owner.r.current ? Theme.accentInk : Theme.dotIdle
+        }
+
+        // Its detail (latency, kind, country); connecting, Cancel where
+        // the source can end it
+        trailing: [
+            Label {
+                visible: !vitem.owner.r.error && !vitem.owner.r.connecting
+                text: vitem.owner.r.detail
+                textFormat: Text.PlainText
+                role: "secondary"
+                tone: vitem.owner.r.offline ? "warn" : ""
+            },
+            Button {
+                visible: vitem.owner.r.connecting && vitem.owner.src !== null && vitem.owner.src.canCancel
+                text: "Cancel"
+                onClicked: Vpn.cancel(vitem.owner.kind, vitem.owner.modelData)
+            }
+        ]
+
+        // A profile's buttons, under the pointer
+        actions: [
+            Button {
+                visible: vitem.owner.src !== null && vitem.owner.src.rowButtons && !vitem.owner.r.current && !vitem.owner.r.connecting && !vitem.owner.asking
+                text: "Connect"
+                onClicked: Vpn.pick(vitem.owner.kind, vitem.owner.modelData)
+            },
+            Button {
+                visible: vitem.owner.src !== null && vitem.owner.src.rowButtons && vitem.owner.r.current
+                text: "Disconnect"
+                onClicked: Vpn.drop(vitem.owner.kind, vitem.owner.modelData)
+            }
+        ]
+    }
+
+    // A secret's line: its label, its password field
+    component AskLine: FormRow {
+        id: line
+
+        required property string modelData
+        required property VpnRow owner
+        readonly property alias field: askField
+
+        label: (line.owner.asks.find(a => a.id === line.modelData) ?? {
+                label: ""
+            }).label
+
+        FormField {
+            id: askField
+
+            readonly property string entry: line.modelData
+
+            Layout.fillWidth: true
+            form: line.owner.askForm
+            password: true
         }
     }
 }

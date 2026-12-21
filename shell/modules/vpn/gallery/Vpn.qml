@@ -21,11 +21,13 @@ Singleton {
                 note: "",
                 noteBad: false,
                 hint: "",
+                missing: null,
                 connected: false,
                 connecting: false,
                 busy: false,
                 canToggle: true,
                 canPick: true,
+                canCancel: false,
                 rowButtons: false,
                 subtitle: "",
                 listTitle: "Servers",
@@ -66,6 +68,9 @@ Singleton {
     }
 
     function drop(kind: string, id: string): void {
+    }
+
+    function cancel(kind: string, id: string): void {
     }
 
     function answer(kind: string, id: string, values: var): void {

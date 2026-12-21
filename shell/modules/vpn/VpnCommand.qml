@@ -5,6 +5,7 @@ import qs.lib
 import qs.services
 
 import "../../lib/Exit.js" as Exit
+import "VpnModel.js" as VpnModel
 import "WaybarJson.js" as WaybarJson
 
 // The VPN panel's command source (vpn.command.*): the status command's last
@@ -70,7 +71,7 @@ Scope {
             return {
                 id: s.name,
                 name: s.name,
-                detail: failed ? actionError : up ? "Connecting…" : s.latency + (isCurrent ? (s.latency !== "" ? " · " : "") + "current" : ""),
+                detail: failed ? actionError : s.latency + (isCurrent ? (s.latency !== "" ? " · " : "") + "current" : ""),
                 current: isCurrent,
                 connecting: up,
                 offline: false,
@@ -85,6 +86,11 @@ Scope {
             status: state,
             note: actionError !== "" && actionRow === "" ? actionError : note,
             noteBad: actionError !== "" && actionRow === "" || state === "missing",
+            missing: state !== "missing" ? null : present ? VpnModel.missing(note, "The VPN's state needs it (vpn.command.status)") : {
+                text: "No status command",
+                reason: "Set vpn.command.status"
+            },
+            canCancel: false,
             hint: "",
             connected: connected,
             connecting: connecting,

@@ -10,10 +10,11 @@ import "VpnModel.js" as VpnModel
 // The VPN panel's state: one source per backend (VpnNm, VpnTailscale,
 // VpnCommand), in the order of vpn.sources, or, with it empty, each one found.
 // A source is a plain object (a backend's `source`): kind, title, status,
-// note, hint, connected, connecting, busy, canToggle, canPick, rowButtons,
-// subtitle, listTitle, rows (id, name, detail, current, connecting, offline,
-// error, asks, wrong), emptyText, killSwitch (null: no switch), canLogin and
-// loginText. The view reads rows through row(kind, id), so a list keyed by ids
+// note, hint, missing (its tool or daemon that isn't there: { text, reason },
+// else null), connected, connecting, busy, canToggle, canPick, canCancel (a
+// row that connects can be cancelled), rowButtons, subtitle, listTitle, rows
+// (id, name, detail, current, connecting, offline, error, asks, wrong),
+// emptyText, killSwitch (null: no switch), canLogin and loginText. The view reads rows through row(kind, id), so a list keyed by ids
 // keeps its rows while they change. A backend not shown looks for itself when
 // the panel opens (at most every 30 s), never on a timer. Nothing runs while
 // the module is off (`live`). Typed secrets go straight through answer() to
@@ -70,6 +71,11 @@ Singleton {
 
     function drop(kind: string, id: string): void {
         call(kind, "drop", [id]);
+    }
+
+    // Ends a row's connecting (a source with canCancel)
+    function cancel(kind: string, id: string): void {
+        call(kind, "cancel", [id]);
     }
 
     // The values typed for a row's asks ({ <entry id>: text }), used once

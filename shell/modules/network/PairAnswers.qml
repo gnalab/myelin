@@ -16,6 +16,8 @@ RowLayout {
 
     // The code typed for a passkey or PIN request
     property string typed: ""
+    // The buttons' size (Button.size): "form" on a box's action line
+    property string size: "row"
 
     readonly property string request: Bluez.requestKind
     readonly property bool entry: PairKinds.entry.includes(request)
@@ -26,11 +28,13 @@ RowLayout {
     spacing: Theme.rowPadding
 
     Button {
+        size: root.size
         text: root.entry || root.display ? "Cancel" : "Reject"
         onClicked: Bluez.reject()
     }
 
     Button {
+        size: root.size
         visible: !root.display
         kind: "primary"
         text: root.entry || root.request === "confirm" ? "Pair" : "Allow"
