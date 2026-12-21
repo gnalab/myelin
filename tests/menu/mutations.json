@@ -1,0 +1,114 @@
+{
+ "menu-never-turns-up": [
+  [
+   "island/MenuLayer.qml",
+   "readonly property bool turnedUp: anchorRect.y + anchorRect.height + Theme.gapSmall + menu.height > Theme.surfaceHeight",
+   "readonly property bool turnedUp: false"
+  ]
+ ],
+ "menu-over-anchor": [
+  [
+   "island/MenuLayer.qml",
+   ": root.anchorRect.y + root.anchorRect.height + Theme.gapSmall",
+   ": root.anchorRect.y + Theme.gapSmall"
+  ]
+ ],
+ "menu-past-right-side": [
+  [
+   "island/MenuLayer.qml",
+   "x: Math.max(root.surfaceLeft, Math.min(root.anchorRect.x, root.surfaceRight - width))",
+   "x: Math.max(root.surfaceLeft, root.anchorRect.x)"
+  ]
+ ],
+ "menu-no-max-height": [
+  [
+   "island/MenuLayer.qml",
+   "maxHeight: Theme.panelMaxHeight",
+   "maxHeight: Infinity"
+  ]
+ ],
+ "menu-submenu-never-left": [
+  [
+   "island/MenuLayer.qml",
+   "openLeft: submenu !== null && x + width + Theme.gapSmall + submenu.width > root.surfaceRight",
+   "openLeft: false"
+  ]
+ ],
+ "menu-box-without-submenu": [
+  [
+   "patterns/Menu.qml",
+   "if (sub === null || !sub.shown)",
+   "if (true)"
+  ]
+ ],
+ "menu-rect-unbound": [
+  [
+   "island/Island.qml",
+   "value: body.menuBox.width > 0 ? Qt.rect(Math.floor(hitArea.x) + body.menuBox.x, hitArea.y + body.menuBox.y, body.menuBox.width, body.menuBox.height) : Qt.rect(0, 0, 0, 0)",
+   "value: Qt.rect(0, 0, 0, 0)"
+  ]
+ ],
+ "menu-not-held": [
+  [
+   "island/Island.qml",
+   " && !Peeks.holdsIsland && !IslandState.menuOpen",
+   " && !Peeks.holdsIsland"
+  ]
+ ],
+ "menu-open-not-set": [
+  [
+   "island/IslandState.qml",
+   "        menuSpec = spec;\n        menuOpen = true;\n",
+   "        menuSpec = spec;\n"
+  ]
+ ],
+ "menu-keys-pass-on": [
+  [
+   "island/MenuLayer.qml",
+   "Keys.onPressed: event => event.accepted = menu.shown",
+   "Keys.onPressed: event => event.accepted = false"
+  ]
+ ],
+ "menu-no-keyboard": [
+  [
+   "island/MenuLayer.qml",
+   "        menu.forceActiveFocus();\n",
+   ""
+  ]
+ ],
+ "menu-focus-not-back": [
+  [
+   "island/MenuLayer.qml",
+   "                back.forceActiveFocus();\n",
+   "                {}\n"
+  ]
+ ],
+ "menu-pick-twice": [
+  [
+   "island/MenuLayer.qml",
+   "            if (pick !== null)\n                pick(entry);\n",
+   "            if (pick !== null) {\n                pick(entry);\n                pick(entry);\n            }\n"
+  ]
+ ],
+ "menu-click-off-ignored": [
+  [
+   "island/MenuLayer.qml",
+   "            if (!root.onMenu(mouse.x, mouse.y))\n                IslandState.closeMenu();\n",
+   "            {}\n"
+  ]
+ ],
+ "menu-stays-on-state-change": [
+  [
+   "island/IslandState.qml",
+   "        // A menu belongs to the state it opened in\n        closeMenu();\n",
+   ""
+  ]
+ ],
+ "menu-spec-kept": [
+  [
+   "island/MenuLayer.qml",
+   "            IslandState.closeMenu();\n        }\n    }\n}",
+   "        }\n    }\n}"
+  ]
+ ]
+}

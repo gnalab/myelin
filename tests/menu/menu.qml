@@ -1,0 +1,285 @@
+    // tests/menu: the island's menu (cut into the real shell.qml by
+    // test.sh). Anchors are test items on the island's surface, placed in
+    // its window's coordinates; keys and clicks are QtQuick.Test's, sent to
+    // the island's window.
+    Runner {
+        id: t
+
+        // onPick's calls, the anchor, the TestCase in the island's window
+        property var picks: []
+        property Item anchor: null
+        property var tc: null
+
+        prefix: "menu: "
+
+        function layer(): var {
+            return IslandState.body.menuLayer;
+        }
+
+        function menu(): var {
+            return layer().menu;
+        }
+
+        // An item's rect in the island's window
+        function win(item: var): rect {
+            const p = item.mapToItem(null, 0, 0);
+            return Qt.rect(Math.round(p.x), Math.round(p.y), Math.round(item.width), Math.round(item.height));
+        }
+
+        // `inner` lies inside `outer` (rects, 1 px slack)
+        function inside(outer: rect, inner: rect): bool {
+            return inner.x >= outer.x - 1 && inner.y >= outer.y - 1 && inner.x + inner.width <= outer.x + outer.width + 1 && inner.y + inner.height <= outer.y + outer.height + 1;
+        }
+
+        // A w x h anchor at (x, y) of the island's window, with the keyboard
+        function anchorAt(x: real, y: real, w: real, h: real): var {
+            if (anchor !== null)
+                anchor.destroy();
+            const b = IslandState.body;
+            const p = b.mapFromItem(null, x, y);
+            anchor = anchorItem.createObject(b, {
+                x: p.x,
+                y: p.y,
+                width: w,
+                height: h
+            });
+            return anchor;
+        }
+
+        // `n` plain entries; with `sub`, the second one opens a submenu of
+        // three
+        function entries(n: int, sub: bool): var {
+            return Array.from({
+                length: n
+            }, (_, i) => sub && i === 1 ? {
+                    text: "More",
+                    hasChildren: true,
+                    children: [
+                        {
+                            text: "Sub 0"
+                        },
+                        {
+                            text: "Sub 1"
+                        },
+                        {
+                            text: "Sub 2"
+                        }
+                    ]
+                } : {
+                    text: `Entry ${i}`
+                });
+        }
+
+        // A menu of `n` entries at the anchor, once the anchor has the
+        // keyboard; waits until it shows. The island's window gets the
+        // keyboard first (a compositor gives the layer surface its Exclusive
+        // focus; offscreen a click catcher's window took it when it showed)
+        function open(n: int, sub: bool): var {
+            const w = IslandState.body.Window.window;
+            w.requestActivate();
+            picks = [];
+            let asked = false;
+            return waitFor(() => {
+                if (!asked) {
+                    if (!w.active)
+                        return false;
+                    t.anchor.forceActiveFocus();
+                    IslandState.openMenu({
+                        anchorItem: t.anchor,
+                        entries: t.entries(n, sub),
+                        onPick: e => t.picks = t.picks.concat([e.text])
+                    });
+                    asked = true;
+                }
+                return t.menu().shown && t.menu().height > 0;
+            }, 3000, "the menu");
+        }
+
+        function key(k: int, mods: int): void {
+            tc.keyClick(k, mods ?? Qt.NoModifier);
+        }
+
+        steps: [
+            () => waitFor(() => IslandState.body !== null && Theme.outputWidth > 0 && IslandState.body.width > 0, 10000, "the island"),
+            () => {
+                tc = testCase.createObject(IslandState.body);
+                // The island's window spans the output (the layer surface's
+                // anchors, which the offscreen copy drops) and the pointer is
+                // off the island (offscreen it starts on it)
+                const w = IslandState.body.Window.window;
+                w.width = Theme.outputWidth;
+                ok("setup: the window spans the surface", w.width === Theme.outputWidth && w.height === Theme.surfaceHeight, [w.width, w.height, Theme.outputWidth, Theme.surfaceHeight]);
+                const p = IslandState.body.mapFromItem(null, 2, w.height - 2);
+                tc.mouseMove(IslandState.body, p.x, p.y);
+                // A pinned panel to open menus over
+                IslandState.open("power", false);
+                return waitFor(() => IslandState.mode === "power", 3000, "power open");
+            },
+            // Without a menu the pinned panel closes on its own after
+            // island.closeDelay (the pointer is off the island)
+            () => waitFor(() => IslandState.mode === "rest", 3000, "the panel's own close"),
+            () => {
+                ok("hold: without a menu the panel closes on its own", IslandState.mode === "rest");
+                IslandState.open("power", false);
+                return waitFor(() => IslandState.mode === "power", 3000, "power open");
+            },
+            // Under the anchor, its start on the anchor's start
+            () => {
+                anchorAt(200, 120, 80, 22);
+                return open(5, true);
+            },
+            () => {
+                const m = menu();
+                const r = win(m);
+                const a = win(anchor);
+                check("place: the menu's start on the anchor's start", r.x, a.x);
+                ok("place: under the anchor", Math.abs(r.y - (a.y + a.height + Theme.gapSmall)) <= 1, [r.y, a.y + a.height + Theme.gapSmall]);
+                ok("place: as tall as its rows", r.height < Theme.panelMaxHeight, r.height);
+                ok("input: menuOpen", IslandState.menuOpen);
+                ok("input: the mask's rect holds the menu", inside(IslandState.menuRect, r), [IslandState.menuRect, r]);
+                ok("input: the menu has the keyboard", m.activeFocus);
+                // Held: past the close delay the panel stays
+                return hold(1200);
+            },
+            () => {
+                check("hold: the menu holds the pinned panel", IslandState.mode, "power");
+                // Keys the menu doesn't take stay with it: Ctrl+Tab doesn't
+                // switch the panel under it
+                key(Qt.Key_Tab, Qt.ControlModifier);
+                check("input: Ctrl+Tab doesn't reach the island", IslandState.mode, "power");
+                ok("input: ... and the menu stays", menu().shown);
+                // Down to "More", Right: its submenu beside it
+                key(Qt.Key_Down);
+                key(Qt.Key_Down);
+                key(Qt.Key_Right);
+                return waitFor(() => menu().submenu !== null && menu().submenu.shown && menu().submenu.width > 0, 3000, "the submenu");
+            },
+            () => {
+                const m = menu();
+                const r = win(m);
+                const s = win(m.submenu);
+                ok("place: the submenu on the right", s.x >= r.x + r.width, [r, s]);
+                ok("input: the mask's rect holds the submenu", inside(IslandState.menuRect, s), [IslandState.menuRect, s]);
+                // Esc: the submenu goes, the menu stays
+                key(Qt.Key_Escape);
+                ok("keys: Esc closes the submenu", m.submenu === null || !m.submenu.shown);
+                ok("keys: ... not the menu", m.shown);
+                key(Qt.Key_Escape);
+                ok("keys: Esc again closes the menu", !m.shown);
+                check("keys: ... not the island", IslandState.mode, "power");
+                ok("keys: menuOpen off, no spec", !IslandState.menuOpen && IslandState.menuSpec === null, [IslandState.menuOpen, IslandState.menuSpec]);
+                check("input: the mask's rect is empty again", IslandState.menuRect.width, 0);
+                ok("input: the keyboard back with the anchor", t.anchor.activeFocus);
+                // The panel closes on its own again
+                return waitFor(() => IslandState.mode === "rest", 3000, "the panel's own close");
+            },
+            () => {
+                ok("hold: closed, the panel closes on its own", IslandState.mode === "rest");
+                IslandState.open("power", false);
+                return waitFor(() => IslandState.mode === "power", 3000, "power open");
+            },
+            // A pick calls onPick once and closes the menu
+            () => {
+                anchorAt(200, 120, 80, 22);
+                return open(5, true);
+            },
+            () => {
+                key(Qt.Key_Down);
+                key(Qt.Key_Return);
+                check("keys: Enter picks, onPick once", picks, ["Entry 0"]);
+                ok("keys: the pick closes the menu", !menu().shown && IslandState.menuSpec === null);
+                return open(5, true);
+            },
+            () => {
+                key(Qt.Key_Down);
+                key(Qt.Key_Down);
+                key(Qt.Key_Right);
+                return waitFor(() => menu().submenu !== null && menu().submenu.shown, 3000, "the submenu");
+            },
+            () => {
+                key(Qt.Key_Down);
+                key(Qt.Key_Return);
+                check("keys: a pick in the submenu, onPick once", picks, ["Sub 1"]);
+                ok("keys: ... and the whole menu closes", !menu().shown && IslandState.menuSpec === null);
+                return open(5, false);
+            },
+            // A click on the island off the menu closes only the menu
+            () => {
+                const b = IslandState.body;
+                tc.mouseClick(b, b.width / 2, 4);
+                ok("input: a click off the menu closes it", !menu().shown && IslandState.menuSpec === null);
+                check("input: ... not the island", IslandState.mode, "power");
+                return open(5, false);
+            },
+            // A change of state closes it
+            () => {
+                IslandState.open("bar", false);
+                ok("input: a change of state closes the menu", !menu().shown && IslandState.menuSpec === null && !IslandState.menuOpen);
+                IslandState.open("power", false);
+                return waitFor(() => IslandState.mode === "power", 3000, "power open");
+            },
+            // Near the surface's bottom: above the anchor
+            () => {
+                anchorAt(200, Theme.surfaceHeight - 30, 80, 22);
+                return open(5, false);
+            },
+            () => {
+                const r = win(menu());
+                const a = win(anchor);
+                ok("place: near the bottom it turns up", r.y + r.height <= a.y, [r, a]);
+                ok("place: ... on the surface", r.y >= 0, r.y);
+                check("place: ... its start on the anchor's start", r.x, a.x);
+                IslandState.closeMenu();
+                // Many entries: the panel's maximum, then they scroll
+                anchorAt(200, 120, 80, 22);
+                return open(80, false);
+            },
+            // (its rows laid out)
+            () => waitFor(() => Math.round(t.menu().height) >= Theme.panelMaxHeight, 3000, "the long menu's height"),
+            () => {
+                const m = menu();
+                check("place: at most the panel's maximum", Math.round(m.height), Theme.panelMaxHeight);
+                const box = t.piece(m, "ScrollBox");
+                ok("place: its rows scroll", box !== null && box.scrolls, box?.scrolls);
+                ok("input: the mask's rect holds it", inside(IslandState.menuRect, win(m)), [IslandState.menuRect, win(m)]);
+                IslandState.closeMenu();
+                // At the surface's right edge: the menu stays on it, its
+                // submenu turns left
+                anchorAt(Theme.outputWidth - 60, 120, 50, 22);
+                return open(5, true);
+            },
+            () => {
+                const r = win(menu());
+                ok("place: never past the surface's right side", r.x + r.width <= Theme.outputWidth + 1, [r, Theme.outputWidth]);
+                key(Qt.Key_Down);
+                key(Qt.Key_Down);
+                key(Qt.Key_Right);
+                return waitFor(() => menu().submenu !== null && menu().submenu.shown && menu().submenu.width > 0, 3000, "the submenu");
+            },
+            () => {
+                const m = menu();
+                const r = win(m);
+                const s = win(m.submenu);
+                ok("place: at the right edge the submenu turns left", s.x + s.width <= r.x, [r, s]);
+                ok("place: ... on the surface", s.x >= 0, s.x);
+                ok("input: the mask's rect holds both", inside(IslandState.menuRect, r) && inside(IslandState.menuRect, s), [IslandState.menuRect, r, s]);
+                IslandState.closeMenu();
+                ok("input: closeMenu closes it", !m.shown);
+            }
+        ]
+    }
+
+    Component {
+        id: anchorItem
+
+        Item {}
+    }
+
+    Component {
+        id: testCase
+
+        TestCase {
+            name: "menu"
+            when: false
+        }
+    }

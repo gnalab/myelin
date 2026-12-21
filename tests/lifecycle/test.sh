@@ -315,10 +315,10 @@ look() {
   ipc call island close > /dev/null
   poll 5 mode_not look
   stop
-  # (IslandState.switchOf names no key for a shared panel: its refusal
-  # says "look is off ()")
+  # The refusal with both off names the modules' keys (IslandState.switchOf)
+  check "both off: the refusal names both keys" "$(grep -c 'island: look is off (probe_look_b.enable, probe_look_a.enable)' "$LOG")" 1
   # shellcheck disable=SC2030,SC2031
-  (ALLOW="$ALLOW|island: look is off \\(\\)" && problems look "$LOG")
+  (ALLOW="$ALLOW|island: look is off \\(probe_look_b\\.enable, probe_look_a\\.enable\\)" && problems look "$LOG")
 }
 
 # The probe modules: one variant per shell

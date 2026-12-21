@@ -82,7 +82,7 @@ PanelView {
 
             // A row that goes away with its menu open doesn't hold the island
             Component.onDestruction: if (menu.visible)
-                IslandState.trayMenuOpen = false
+                IslandState.menuOpen = false
 
             // qmllint disable incompatible-type
             QsMenuAnchor {
@@ -94,7 +94,7 @@ PanelView {
                 anchor.edges: Edges.Bottom | Edges.Right
                 anchor.gravity: Edges.Bottom | Edges.Left
 
-                onVisibleChanged: IslandState.trayMenuOpen = visible
+                onVisibleChanged: IslandState.menuOpen = visible
             }
             // qmllint enable incompatible-type
         }

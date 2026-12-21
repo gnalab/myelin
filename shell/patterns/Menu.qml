@@ -1,15 +1,16 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 
 import qs.theme
 
 // A list to pick one thing from, opened by a chip, a right click or a menu
 // button: a small island of its own over the panel (the island's surface,
-// corners and outline), its rows Theme.menuPadding in from its edges, the
-// right padding the scroll lane. Its host places it (at `anchor`, what
-// open() got: an item or a rect) and gives it the keyboard; it opens with the
-// checked entry current. As tall as its rows up to `maxHeight`, then they
+// corners and outline; its shadow with `shadow`), its rows Theme.menuPadding
+// in from its edges, the right padding the scroll lane. Its host places it
+// (at `anchor`, what open() got: an item or a rect) and gives it the
+// keyboard; it opens with the checked entry current. As tall as its rows up to `maxHeight`, then they
 // scroll (ScrollBox); as wide as its widest row up to `maxWidth`.
 //
 // `entries` are duck-typed (MenuRow): text, icon, enabled, isSeparator,
@@ -38,10 +39,26 @@ Item {
     property real maxHeight: Infinity
     property real maxWidth: Infinity
     property bool openLeft: false
+    // The island's shadow under it (its host says whether the island has
+    // one: island.shadow)
+    property bool shadow: false
     readonly property var anchor: own.anchor
     readonly property bool shown: own.shown
     // The open submenu (a Menu), else null
     readonly property var submenu: own.sub >= 0 ? subLoader.item : null
+    // It and its open submenus as one rect, in its own coordinates (for its
+    // host: where the input goes)
+    readonly property rect span: {
+        const sub = submenu;
+        if (sub === null || !sub.shown)
+            return Qt.rect(0, 0, width, height);
+        const s = sub.span;
+        const x0 = Math.min(0, subLoader.x + s.x);
+        const y0 = Math.min(0, subLoader.y + s.y);
+        const x1 = Math.max(width, subLoader.x + s.x + s.width);
+        const y1 = Math.max(height, subLoader.y + s.y + s.height);
+        return Qt.rect(x0, y0, x1 - x0, y1 - y0);
+    }
     readonly property var items: Array.from(entries ?? [])
     // Some row has an icon: every row keeps the lead column
     readonly property bool hasIcons: items.some(e => e?.isSeparator !== true && (e?.icon ?? "") !== "")
@@ -143,6 +160,7 @@ Item {
             made.maxHeight = Qt.binding(() => root.maxHeight);
             made.maxWidth = Qt.binding(() => root.maxWidth);
             made.openLeft = Qt.binding(() => root.openLeft);
+            made.shadow = Qt.binding(() => root.shadow);
             made.picked.connect(e => {
                 root.picked(e);
                 root.close();
@@ -183,6 +201,17 @@ Item {
         function loaded(): var {
             return subLoader.item;
         }
+    }
+
+    // The island's shadow (its offset, blur and colour, as IslandShape
+    // draws it)
+    RectangularShadow {
+        anchors.fill: parent
+        visible: root.shadow
+        offset.y: Theme.shadowOffset
+        blur: Theme.shadowBlur
+        radius: Theme.panelRadius
+        color: Theme.shadow
     }
 
     // The island's outline outside the border (Theme.shadowOutline,

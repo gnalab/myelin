@@ -2169,7 +2169,12 @@ beside it (`ScrollLane`)), the island's shell (`shell/island/`; `PanelView` is t
 panel: a header, one body that scrolls past the panel's maximum (its lists share the room, or
 unfold into it) and a footer; `ListPanel` one with a search field over one list of rows, the body's
 one list (`bodyList`, which takes the room the rest of the body leaves): the keys that move the
-selection and Esc on the field) and the views (`shell/island/views/`). Views
+selection and Esc on the field; `MenuLayer` the island's menu, a `Menu` over the panel that
+`IslandState.openMenu({ anchorItem, entries, current, onPick, source })` opens: its start on the
+trigger's start, under it, above it where the island's surface has no room left, up to the panel's
+maximum and then it scrolls, a submenu beside its row (on the left at the screen's right edge); while
+it shows it holds the island (`IslandState.menuOpen`), has the keyboard and closes on a pick, Esc
+(one level), a click elsewhere or a change of state) and the views (`shell/island/views/`). Views
 compose: they set no colour, size, radius or animation of their own (every size is a Theme token,
 which applies `island.scale` once through `Theme.px()`; `shell/widgets/` Icon, Label,
 ScrollingLabel (a line that scrolls while it doesn't fit), Hairline, Picture and Swatch are

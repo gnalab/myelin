@@ -42,23 +42,36 @@ PanelWindow {
 
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "myelin"
-    // A pinned state takes the keyboard (Escape, typing); niri and Hyprland
+    // A pinned state takes the keyboard (Escape, typing), and so does the
+    // island's menu (also over the hover-opened bar); niri and Hyprland
     // binds still fire. Rest, a peek and the hover-opened bar leave it alone,
     // and so does a panel while a window it opened has the keyboard
     // (body.lendsKeyboard: a file chooser).
-    WlrLayershell.keyboardFocus: !body.lendsKeyboard && (IslandState.pinned || body.wantsKeyboard) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: !body.lendsKeyboard && (IslandState.pinned || body.wantsKeyboard || IslandState.menuSpec !== null) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     // Empty while hidden over a fullscreen window: no notch to hover or
-    // click; and while lending the keyboard (see hitArea)
+    // click; and while lending the keyboard (see hitArea). The island's
+    // menu, which may reach past the hit area (a submenu beside it, a menu
+    // under the panel), joins it: a rect on the surface (a nested Region
+    // adds to its parent), bound to its numbers, not to an item (a Region's
+    // item follows only that item's own geometry, not a parent's move)
     mask: Region {
         item: IslandState.hidden || body.lendsKeyboard ? null : hitArea
+
+        Region {
+            x: IslandState.menuRect.x
+            y: IslandState.menuRect.y
+            width: IslandState.menuRect.width
+            height: IslandState.menuRect.height
+        }
     }
 
     // A pinned state closes on its own once the pointer is off the island,
     // unless something there still waits for the user: a text field, a peek
-    // source's request (Peeks.holdsIsland), an open tray menu, a window the
-    // panel opened (body.lendsKeyboard). Never with island.closeDelay 0.
-    readonly property bool autoClose: Settings.values.island.closeDelay > 0 && IslandState.pinned && !hover.hovered && !body.wantsKeyboard && !body.lendsKeyboard && !Peeks.holdsIsland && !IslandState.trayMenuOpen
+    // source's request (Peeks.holdsIsland), an open menu (IslandState
+    // .menuOpen), a window the panel opened (body.lendsKeyboard). Never with
+    // island.closeDelay 0.
+    readonly property bool autoClose: Settings.values.island.closeDelay > 0 && IslandState.pinned && !hover.hovered && !body.wantsKeyboard && !body.lendsKeyboard && !Peeks.holdsIsland && !IslandState.menuOpen
 
     // The island with its panel, plus the gap above it when it floats, so the
     // pointer can come from the top edge without leaving it. While the panel
@@ -100,6 +113,7 @@ PanelWindow {
         holeY: IslandState.hitRect.y
         holeWidth: IslandState.hitRect.width
         holeHeight: IslandState.hitRect.height
+        menuHole: IslandState.menuRect
     }
 
     // The hit area on the monitor, for the click catcher's hole and the
@@ -108,6 +122,14 @@ PanelWindow {
         target: IslandState
         property: "hitRect"
         value: Qt.rect(Math.floor(hitArea.x), hitArea.y, hitArea.width, hitArea.height)
+    }
+
+    // The island's menu on the monitor (body.menuBox is in the hit area's
+    // coordinates), for the mask and the click catcher
+    Binding {
+        target: IslandState
+        property: "menuRect"
+        value: body.menuBox.width > 0 ? Qt.rect(Math.floor(hitArea.x) + body.menuBox.x, hitArea.y + body.menuBox.y, body.menuBox.width, body.menuBox.height) : Qt.rect(0, 0, 0, 0)
     }
 
     // Hovering the notch opens the bar (island.hover.open); leaving closes it
@@ -125,7 +147,7 @@ PanelWindow {
     Timer {
         id: hoverClose
         interval: Settings.values.island.hover.leave
-        onTriggered: if (!hover.hovered && IslandState.hoverOpened && !IslandState.trayMenuOpen)
+        onTriggered: if (!hover.hovered && IslandState.hoverOpened && !IslandState.menuOpen)
             IslandState.close()
     }
 
@@ -161,10 +183,10 @@ PanelWindow {
                 autoCloseTimer.restart();
         }
 
-        // A tray menu closed with the pointer elsewhere: the hover-opened bar
+        // A menu closed with the pointer elsewhere: the hover-opened bar
         // closes as if the pointer had just left
-        function onTrayMenuOpenChanged(): void {
-            if (!IslandState.trayMenuOpen && !hover.hovered)
+        function onMenuOpenChanged(): void {
+            if (!IslandState.menuOpen && !hover.hovered)
                 hoverClose.restart();
         }
     }

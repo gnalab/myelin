@@ -114,7 +114,7 @@ Item {
 
     // An item that goes away with its menu open doesn't hold the island
     Component.onDestruction: if (menu.visible)
-        IslandState.trayMenuOpen = false
+        IslandState.menuOpen = false
 
     // qmllint disable incompatible-type
     QsMenuAnchor {
@@ -125,7 +125,7 @@ Item {
         anchor.edges: Edges.Bottom
         anchor.gravity: Edges.Bottom
 
-        onVisibleChanged: IslandState.trayMenuOpen = visible
+        onVisibleChanged: IslandState.menuOpen = visible
     }
     // qmllint enable incompatible-type
 }

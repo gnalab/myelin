@@ -29,6 +29,10 @@ import qs.island.views
 // IslandState reads this island through IslandState.body (a view's
 // `docked`), and so do the click catchers (lendsKeyboard).
 //
+// Over everything, the island's menu (MenuLayer, IslandState.openMenu): in
+// the hit area's place and coordinates, outside the panel's clipped frame;
+// `menuBox` is where it is.
+//
 // The root is the island's focus scope: it holds the keyboard focus whenever
 // no text field does (also after a focused field hides), and Escape that no
 // field took closes the island. Ctrl+Tab and Ctrl+Shift+Tab, which fields
@@ -142,6 +146,11 @@ FocusScope {
     // island included) down to the lip's end
     readonly property real hitWidth: Math.max(width, drawerWidth)
     readonly property real hitHeight: y + extent
+
+    // The island's menu, and where it is (with its open submenus) in the
+    // hit area's coordinates; empty while none shows
+    readonly property MenuLayer menuLayer: menus
+    readonly property rect menuBox: menus.box
 
     // The panel is latched at most bar - lipClearance wide (Theme), so the bar
     // never grows when a panel opens; if the bar narrows while a panel stays
@@ -326,5 +335,16 @@ FocusScope {
             output: root.output
             active: root.header === bar
         }
+    }
+
+    // The hit area's place, from this body's (Island centres the body in
+    // it, the gap above a floating island included)
+    MenuLayer {
+        id: menus
+
+        x: (root.width - root.hitWidth) / 2
+        y: -root.y
+        width: root.hitWidth
+        height: root.hitHeight
     }
 }

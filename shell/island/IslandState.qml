@@ -98,9 +98,17 @@ Singleton {
     // holds that part (or its module is off): the list then shows them all.
     property int barFoldCount: 0
 
-    // A tray item's menu is open: the island stays open under it (the tray
-    // module's TrayItem and TrayView set it)
-    property bool trayMenuOpen: false
+    // A menu is open: the island stays open under it. The island's own menu
+    // (openMenu) sets it, and so do the tray module's TrayItem and TrayView
+    // while a tray item's toolkit menu shows
+    property bool menuOpen: false
+    // The island's own menu (MenuLayer) while it shows: what openMenu() got;
+    // null: none. It has the keyboard then (Island, Focus)
+    property var menuSpec: null
+    // Where the island's menu is on its output, from the top-left corner
+    // (Island sets it): the island's input takes it too (its mask, the click
+    // catcher's second hole); empty while none shows
+    property rect menuRect: Qt.rect(0, 0, 0, 0)
 
     // The state a click on a peek opens (a notification's rules may name
     // another: the notifications module's clickTarget), by kind, from its
@@ -156,9 +164,35 @@ Singleton {
         return body?.panels[m]?.docked ?? true;
     }
 
-    // The setting that turns a state on, for warnings
+    // The setting that turns a state on, for warnings: a shared panel's are
+    // its modules' (enableAny)
     function switchOf(m: string): string {
-        return Views.byId(m)?.enable ?? "";
+        const view = Views.byId(m);
+        return view?.shared === true ? view.enableAny.join(", ") : view?.enable ?? "";
+    }
+
+    // Opens the island's menu over the panel (MenuLayer; design "General
+    // rules" B): `spec` { anchorItem (the trigger: the menu opens at it),
+    // entries (Menu's duck-typed entries), current (the row it opens on; by
+    // default the checked entry), onPick(entry) (called once for the entry
+    // picked, from the menu or a submenu), source (optional: its
+    // childrenOf(entry) and trigger(entry) in place of Menu's) }. One menu
+    // at a time: another one takes its place. It closes on a pick, Esc (one
+    // level), a click anywhere else, closeMenu() or a change of state.
+    function openMenu(spec: var): void {
+        if (!(spec?.anchorItem ?? null)) {
+            console.warn("island: openMenu needs an anchorItem");
+            return;
+        }
+        menuSpec = spec;
+        menuOpen = true;
+    }
+
+    function closeMenu(): void {
+        if (menuSpec === null)
+            return;
+        menuSpec = null;
+        menuOpen = false;
     }
 
     function open(m: string, byHover: bool): void {
@@ -213,6 +247,8 @@ Singleton {
         const from = mode;
         if (m === from && m !== "peek")
             return;
+        // A menu belongs to the state it opened in
+        closeMenu();
         const r = rank(m);
         const r0 = rank(from);
         motion = swap ? "swap" : r === 3 && r0 === 3 ? "switch" : r < r0 ? "close" : m === "peek" ? "peek" : "open";

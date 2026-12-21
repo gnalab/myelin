@@ -117,5 +117,12 @@
    "    header: Item {\n",
    "    Item {\n"
   ]
+ ],
+ "look-switch-unnamed": [
+  [
+   "island/IslandState.qml",
+   "return view?.shared === true ? view.enableAny.join(\", \") : view?.enable ?? \"\";",
+   "return view?.enable ?? \"\";"
+  ]
  ]
 }

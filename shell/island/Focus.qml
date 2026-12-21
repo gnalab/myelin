@@ -34,12 +34,12 @@ Singleton {
         island();
     }
 
-    // After IslandState.open/toggle pinned a state: the focus to the island's
-    // monitor when another one has it, and that output remembered for the way
-    // back (back())
+    // After IslandState.open/toggle pinned a state, or the island's menu
+    // opened (MenuLayer): the focus to the island's monitor when another one
+    // has it, and that output remembered for the way back (back())
     function island(): void {
         const name = IslandState.output;
-        if (IslandState.pinned && name !== "" && Compositor.focusedOutput !== "" && Compositor.focusedOutput !== name) {
+        if ((IslandState.pinned || IslandState.menuSpec !== null) && name !== "" && Compositor.focusedOutput !== "" && Compositor.focusedOutput !== name) {
             focusReturn = Compositor.focusedOutput;
             Compositor.focusOutput(name);
         }
@@ -62,7 +62,7 @@ Singleton {
     }
 
     // The pinned island closed (Escape, a pick, a launch, auto-close, a click
-    // outside): the focus goes back to the output island() took it from, and
+    // outside), or the menu of an unpinned one: the focus goes back to the output island() took it from, and
     // the compositor focuses that output's active window, the one that had
     // the focus. Without it the focus would stay on the window under the
     // island (and a paste would land there). Not after a click on another
@@ -93,6 +93,13 @@ Singleton {
                 root.back();
             else
                 root.keep();
+        }
+
+        // The island's menu over an unpinned state (the hover-opened bar)
+        // closed: the focus goes back as on a close
+        function onMenuSpecChanged(): void {
+            if (IslandState.menuSpec === null && !IslandState.pinned)
+                root.back();
         }
     }
 }
