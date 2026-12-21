@@ -252,15 +252,6 @@ docs() {
     slot_give "$gp"
     wait "$gp"
   }
-  sub() { # <file> <old> <new>: exactly once
-    "$PY" -B - "$@" <<'EOF'
-import sys
-p, a, b = sys.argv[1:4]
-s = open(p).read()
-assert s.count(a) == 1, f"{p}: {s.count(a)} matches of {a!r}"
-open(p, "w").write(s.replace(a, b))
-EOF
-  }
   # <name> <want text> <args...>: must fail, saying <want text>
   must_fail() {
     n=$1 w=$2 dd=$D/$1
@@ -291,22 +282,22 @@ assert d["defaults"]["island"]["closeDelay"] == 3000
 EOF
   ( BGJOBS=
     # In the Keys (a quickshell run each)
-    dcopy "$D/doc-missing"; sub "$D/doc-missing/shell/$CS" '            label: "Main monitor"
+    dcopy "$D/doc-missing"; edit "$D/doc-missing/shell/$CS" '            label: "Main monitor"
             doc: "the monitor' '            label: "Main monitor"
             hint: "the monitor'
     must_fail doc-missing "key island.output has no doc" --check $(A doc-missing)
   ) & track "docs/doc-missing"
   ( BGJOBS=
-    dcopy "$D/label-missing"; sub "$D/label-missing/shell/$CS" 'label: "Main monitor"' 'hint: "Main monitor"'
+    dcopy "$D/label-missing"; edit "$D/label-missing/shell/$CS" 'label: "Main monitor"' 'hint: "Main monitor"'
     must_fail label-missing "key island.output has no label" --check $(A label-missing)
   ) & track "docs/label-missing"
   ( BGJOBS=
-    dcopy "$D/no-step"; sub "$D/no-step/shell/$CS" '            value: 3000
+    dcopy "$D/no-step"; edit "$D/no-step/shell/$CS" '            value: 3000
             step: 100' '            value: 3000'
     must_fail no-step "key island.closeDelay is a number without \`integer\` or \`step\`" --check $(A no-step)
   ) & track "docs/no-step"
   ( BGJOBS=
-    dcopy "$D/doc-changed"; sub "$D/doc-changed/shell/$CS" 'doc: "row highlight and hover."' 'doc: "row highlight."'
+    dcopy "$D/doc-changed"; edit "$D/doc-changed/shell/$CS" 'doc: "row highlight and hover."' 'doc: "row highlight."'
     must_fail doc-changed "is not what the Keys say" --check $(A doc-changed)
     # Write mode writes what the check wants
     gen "$D/doc-changed" $(A doc-changed) > "$OUT/docs-write.log" 2>&1
@@ -315,7 +306,7 @@ EOF
       "$(grep -cF -- '- `palette.selection`: row highlight.' "$D/doc-changed/README.md")" 1
   ) & track "docs/doc-changed"
   ( BGJOBS=
-    dcopy "$D/default-changed"; sub "$D/default-changed/shell/$CS" '            value: 3000
+    dcopy "$D/default-changed"; edit "$D/default-changed/shell/$CS" '            value: 3000
             step: 100' '            value: 3001
             step: 100'
     must_fail default-changed '"closeDelay": 3001' --check $(A default-changed)
@@ -349,12 +340,12 @@ EOF
       '- `probe.interval`: seconds between two reads.' '"probe": { "enable": true, "interval": 30 }'; do
       expect "docs: module: README.md has $w" "$(grep -cF -- "$w" "$D/module/README.md" | sed 's/^[1-9][0-9]*$/yes/')" yes
     done
-    sub "$D/module/shell/modules/probe/Module.qml" 'doc: "seconds between two reads."' 'hint: "x"'
+    edit "$D/module/shell/modules/probe/Module.qml" 'doc: "seconds between two reads."' 'hint: "x"'
     must_fail module "key probe.interval has no doc" --check $(A module)
   ) & track "docs/module"
   # In the README (each on the saved dump: no quickshell)
   rd() { # <name> <old> <new> <want>
-    dcopy "$D/$1"; sub "$D/$1/README.md" "$2" "$3"
+    dcopy "$D/$1"; edit "$D/$1/README.md" "$2" "$3"
     must_fail "$1" "$4" --check --dump "$D/dump.json" --readme "$D/$1/README.md"
   }
   rd readme-edited '- `idle.dimOpacity`: how dark the dim gets (0 to 1).' '- `idle.dimOpacity`: how dark the dim gets.' "is not what the Keys say"
@@ -369,7 +360,7 @@ EOF
 ' "a block starts inside another"
   # In the generator
   gd() { # <name> <old> <new> <want>
-    dcopy "$D/$1"; sub "$D/$1/gen/docs.py" "$2" "$3"
+    dcopy "$D/$1"; edit "$D/$1/gen/docs.py" "$2" "$3"
     must_fail "$1" "$4" --check --dump "$D/dump.json" --readme "$D/$1/README.md"
   }
   gd gen-width 'WIDTH = 100' 'WIDTH = 90' "is not what the Keys say"
@@ -386,7 +377,7 @@ json.dump(d, open(sys.argv[2], "w"))
 EOF
   dcopy "$D/dump-nodoc"
   must_fail dump-nodoc "key palette.background has no doc" --check --dump "$D/dump-nodoc.json" --readme "$D/dump-nodoc/README.md"
-  dcopy "$D/gen-nodoc-off"; sub "$D/gen-nodoc-off/gen/docs.py" '        if not doc:
+  dcopy "$D/gen-nodoc-off"; edit "$D/gen-nodoc-off/gen/docs.py" '        if not doc:
             problems.append' '        if False:
             problems.append'
   must_fail gen-nodoc-off "is not what the Keys say" --check --dump "$D/dump-nodoc.json" --readme "$D/gen-nodoc-off/README.md"

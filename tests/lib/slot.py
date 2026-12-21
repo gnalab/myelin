@@ -54,15 +54,19 @@ def take(folder, n):
 def main():
     if len(sys.argv) != 5:
         sys.exit(__doc__)
-    folder, n, go, pidfifo = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
     # Ends with the shell that started it (PR_SET_PDEATHSIG): a test killed
     # before it handed over its pid leaves no slot taken
     parent = os.getppid()
     ctypes.CDLL(None, use_errno=True).prctl(1, signal.SIGKILL)
     if os.getppid() != parent:
         sys.exit(1)
-    with open(go, "w") as g:
-        take(folder, max(1, n))
+    # The go fifo first: whatever fails after it, the caller reads no "go"
+    # and gives up, instead of waiting for a writer that never comes
+    with open(sys.argv[3], "w") as g:
+        folder, n, pidfifo = sys.argv[1], int(sys.argv[2]), sys.argv[4]
+        if n < 1:
+            sys.exit(f"slot.py: {n} slots")
+        take(folder, n)
         g.write("go\n")
     with open(pidfifo) as p:
         line = p.readline().strip()

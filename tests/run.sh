@@ -74,6 +74,11 @@ for s in $SUITES; do
   [ -f "$T/$s/test.sh" ] || { echo "run.sh: no suite $s (tests/$s/test.sh)" >&2; exit 2; }
 done
 
+MAX_SHELLS=${MAX_SHELLS:-$(nproc)}
+case $MAX_SHELLS in
+'' | *[!0-9]*) MAX_SHELLS=0 ;;
+esac
+[ "$MAX_SHELLS" -ge 1 ] || { echo "run.sh: MAX_SHELLS must be a number of shells, 1 or more" >&2; exit 2; }
 RUNW=${W:-$(mktemp -d "${TMPDIR:-/tmp}/myelin-tests.XXXXXX")}
 mkdir -p "$RUNW"
 RUNW=$(cd "$RUNW" && pwd)
@@ -90,7 +95,6 @@ DBUS=${DBUS:-$(nix build --inputs-from "path:$R" "nixpkgs#dbus.out" --no-link --
 NSSW=${NSSW:-$(nix build --inputs-from "path:$R" "nixpkgs#nss_wrapper.out" --no-link --print-out-paths)} || exit 1
 # glib's gdbus, a D-Bus client for the suites that send a call
 GLIB=${GLIB:-$(nix build --inputs-from "path:$R" "nixpkgs#glib.bin" --no-link --print-out-paths)} || exit 1
-MAX_SHELLS=${MAX_SHELLS:-$(nproc)}
 SHELL_SLOTS=$RUNW/slots
 mkdir -p "$SHELL_SLOTS"
 export P G R RUNW UPDATE DBUS NSSW GLIB MAX_SHELLS SHELL_SLOTS
