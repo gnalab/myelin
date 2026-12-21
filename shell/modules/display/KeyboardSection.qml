@@ -49,8 +49,10 @@ PanelSection {
         }
     ])
 
-    onOpened: if (lead)
-        levelKeys.take()
+    // The panel opened on this section: the keys, the level not focused
+    function takeKeys(from: var): void {
+        levelKeys.take(null);
+    }
 
     LevelKeys {
         id: levelKeys

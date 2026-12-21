@@ -9,13 +9,15 @@ import qs.services
 Scope {
     id: root
 
-    // A brightness or keyboard light key peeks with the level it asked for.
-    // Changes made elsewhere (another tool, a firmware hotkey) move the
-    // sliders but don't peek.
+    // A brightness or keyboard light key peeks with the level it asked for
+    // and the device's output (a click on the peek gives that display's row
+    // the keys). Changes made elsewhere (another tool, a firmware hotkey)
+    // move the sliders but don't peek.
     function peekBrightness(kind: string, device: var): void {
         if (device !== null)
             Peeks.level(kind, {
-                level: Brightness.levelOf(device, device.target)
+                level: Brightness.levelOf(device, device.target),
+                output: device.output
             });
     }
 

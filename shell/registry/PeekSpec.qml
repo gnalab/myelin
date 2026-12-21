@@ -14,6 +14,11 @@ QtObject {
     property string rank
     // The panel a click on it opens, or "" for none
     property string opens
+    // The section of `opens` (a shared panel's PanelSection, by its
+    // objectName, e.g. "look.display") that takes the keyboard when a click
+    // opens that panel; "": the panel's lead. Not for a target other than
+    // `opens` (a notification's rules may name one).
+    property string section
     // Which peek.fullscreen class it follows over a fullscreen window:
     // "level", "critical", "normal", "low", "status" or "always"; empty
     // for a kind whose source decides (the notifications module's)

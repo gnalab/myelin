@@ -78,8 +78,12 @@ PanelSection {
         }
     ])
 
-    onOpened: if (lead)
-        levelKeys.take()
+    // The panel opened on this section: the keys, no level focused; a
+    // brightness peek's display's row (`from.output`) first, else the first
+    function takeKeys(from: var): void {
+        const at = from === null ? -1 : root.ordered.findIndex(d => Outputs.onOutput(d, from.output ?? ""));
+        levelKeys.take(at < 0 ? null : list.itemAtIndex(at)?.row ?? null);
+    }
 
     // Enter on the levels: the focused level's value (else the first's)
     // for typing

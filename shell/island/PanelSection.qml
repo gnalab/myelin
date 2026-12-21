@@ -31,7 +31,8 @@ Item {
     property string title: ""
     // The keys it takes: { keys, text } each, as KeyHelp's rows
     property var keys: []
-    // The item the keyboard goes to when Tab moves to this section
+    // The item the keyboard goes to when Tab moves to this section, and when
+    // the panel opens on it (takeKeys)
     property Item focusTarget: null
     // The panel is the open one (the panel sets it)
     property bool panelActive: false
@@ -40,6 +41,14 @@ Item {
     // The panel opened (became the active one), or closed
     signal opened
     signal closed
+
+    // The panel opened on this section (the lead, or the one a peek's click
+    // asked for: PeekSpec.section; after every section's opened()): it
+    // takes the keyboard. `from`: that peek's data, else null. A section
+    // may declare its own (no level focused, the peek's device first).
+    function takeKeys(from: var): void {
+        focusTarget?.forceActiveFocus();
+    }
 
     implicitHeight: column.implicitHeight
 

@@ -111,5 +111,61 @@
    "            opens: \"\"\n",
    2
   ]
+ ],
+ "look-peek-section-ignored": [
+  [
+   "island/views/SharedPanelView.qml",
+   "giveKeys(IslandState.opening);",
+   "giveKeys(null);"
+  ]
+ ],
+ "look-peek-no-opening": [
+  [
+   "island/IslandState.qml",
+   "        opening = from;\n",
+   ""
+  ]
+ ],
+ "look-peek-spec-no-section": [
+  [
+   "modules/display/Module.qml",
+   "            section: \"look.display\"\n",
+   ""
+  ]
+ ],
+ "look-peek-output-ignored": [
+  [
+   "modules/display/DisplaySection.qml",
+   "levelKeys.take(at < 0 ? null : list.itemAtIndex(at)?.row ?? null);",
+   "levelKeys.take(null);"
+  ]
+ ],
+ "look-peek-home-ignored": [
+  [
+   "modules/display/LevelKeys.qml",
+   "return Math.max(0, list.indexOf(home));",
+   "return 0;"
+  ]
+ ],
+ "look-lead-no-keys": [
+  [
+   "island/views/SharedPanelView.qml",
+   "            leadSection?.takeKeys(null);\n",
+   "            {}\n"
+  ]
+ ],
+ "look-keyboard-peek-focused": [
+  [
+   "modules/display/KeyboardSection.qml",
+   "    function takeKeys(from: var): void {\n        levelKeys.take(null);\n    }\n",
+   ""
+  ]
+ ],
+ "look-levels-quiet-once": [
+  [
+   "modules/display/LevelKeys.qml",
+   "        quiet = true;\n        forceActiveFocus();\n    }\n",
+   "        quiet = true;\n        forceActiveFocus();\n        quiet = false;\n    }\n"
+  ]
  ]
 }

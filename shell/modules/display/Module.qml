@@ -84,14 +84,16 @@ ModuleSpec {
             icon: "monitor"
         }
     ]
-    // A click on one opens the Look panel
+    // A click on one opens the Look panel, the keyboard on its level
     peeks: [
-        // A brightness key: { level }
+        // A brightness key: { level, output } (the display's output: its row
+        // takes the keys)
         PeekSpec {
             kind: "brightness"
             shape: "level"
             rank: "level"
             opens: "look"
+            section: "look.display"
             fullscreen: "level"
             present: d => ({
                     icon: "sun",
@@ -104,6 +106,7 @@ ModuleSpec {
             shape: "level"
             rank: "level"
             opens: "look"
+            section: "look.keyboard"
             fullscreen: "level"
             present: d => ({
                     icon: "keyboard",

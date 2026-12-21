@@ -22,7 +22,10 @@ import qs.patterns
 // section's title when more than one section has keys; Tab and Shift+Tab
 // move the keyboard to the next or previous section's `focusTarget`
 // (round from the last to the first), F1 shows the key help. It takes the
-// keyboard when it opens, so its keys and its sections' reach it.
+// keyboard when it opens, so its keys and its sections' reach it, then
+// hands it to one section (PanelSection.takeKeys): the one a peek's click
+// opened it on (IslandState.opening, PeekSpec.section) when that shows,
+// else the lead.
 PanelView {
     id: root
 
@@ -153,6 +156,18 @@ PanelView {
             else
                 s.closed();
         }
+        if (active)
+            giveKeys(IslandState.opening);
+    }
+
+    // The keyboard to the section `from` (IslandState.opening) names when it
+    // shows, else to the lead
+    function giveKeys(from: var): void {
+        const asked = from !== null && from.section !== "" ? shown.find(s => s.objectName === from.section) ?? null : null;
+        if (asked !== null)
+            asked.takeKeys(from.data);
+        else
+            leadSection?.takeKeys(null);
     }
 
     // The pinned lead and, when more sections follow, the Divider under it

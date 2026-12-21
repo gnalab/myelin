@@ -121,6 +121,11 @@ Singleton {
         targets[p.kind] = p.opens;
         return targets;
     }, {})
+    // While a click on a peek opens the peek's own target (openPeekTarget,
+    // for that call only): { section (its PeekSpec's), data (the peek's) },
+    // the shared panel's section that takes the keyboard (SharedPanelView);
+    // null otherwise
+    property var opening: null
 
     // The island's output name (shell.qml sets it)
     property string output: ""
@@ -386,7 +391,8 @@ Singleton {
     // it (peekTargets). Not through open(): its "opened" would put a clicked
     // notification back in the queue to peek again. A target that is off
     // falls back to the peek's own state; with that off too, or without a
-    // state behind it, the peek just ends.
+    // state behind it, the peek just ends. The peek's own state opens on its
+    // PeekSpec's section (`opening`).
     function openPeekTarget(target: string): void {
         if (mode !== "peek")
             return;
@@ -405,8 +411,14 @@ Singleton {
             closeWith("clicked");
             return;
         }
+        const from = m === own ? {
+            section: PeekKinds.byKind(peekKind)?.section ?? "",
+            data: peekData
+        } : null;
         endPeek("clicked");
+        opening = from;
         go(m, false);
+        opening = null;
         pinned = true;
     }
 

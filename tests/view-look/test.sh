@@ -17,7 +17,13 @@
 #              sections and back with Shift+Tab
 #   typing     a level's value typed (display, keyboard light with many
 #              levels; none for steps); the field keeps the keys
-#   peek       a click on the brightness peek opens the Look panel
+#   peek       a click on the brightness peek opens the Look panel, the
+#              keys on the levels (Right moves the brightness, not the
+#              wallpaper), the peek's display's row first (from DP-2: DP-2's);
+#              a keyboard light's peek on its level, unfocused (also when
+#              Tab left it focused the last time)
+#   lead       opened otherwise, the lead takes the keys (wallpaper off: the
+#              levels)
 # Run by tests/run.sh (or alone: sh tests/view-look/test.sh).
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)

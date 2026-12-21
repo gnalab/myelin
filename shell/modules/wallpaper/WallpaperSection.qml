@@ -344,7 +344,8 @@ PanelSection {
 
     // Opened: with the Chip "All screens" (openOn "island": the island's
     // screen, "All screens" when the Chip doesn't list it); without it the
-    // island's screen. The strip takes the keyboard when this is the lead.
+    // island's screen. The strip (focusTarget) takes the keyboard when the
+    // panel opens on this section (PanelSection.takeKeys).
     onOpened: {
         wheelSteps.sum = 0;
         pending = null;
@@ -352,8 +353,6 @@ PanelSection {
         target = config.perScreen && (!screenControl || config.openOn === "island" && targets.includes(IslandState.output)) ? IslandState.output : "";
         jumpTo(Wallpapers.pathFor(target));
         chip.focus = false;
-        if (lead)
-            keyScope.forceActiveFocus();
     }
     // Every way the panel closes makes a waiting set and ends a preview:
     // Esc, Enter (the pick shows once it loaded), a click outside, the

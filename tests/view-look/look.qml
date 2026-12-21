@@ -6,6 +6,8 @@
         id: t
 
         property bool shown: false
+        // The wallpaper's selection before a key
+        property int was: -1
 
         prefix: "look: "
 
@@ -254,6 +256,87 @@
             },
             () => {
                 check("peek: the Look panel open", IslandState.mode, "look");
+                return waitFor(() => panel().opacity === 1, 3000, "the Look panel shown");
+            },
+            () => {
+                // ... on the levels: Right moves the brightness, not the
+                // wallpaper
+                t.was = section("look.wallpaper").selected;
+                Brightness.calls = [];
+                key(Qt.Key_Right);
+                return hold(300);
+            },
+            () => {
+                check("peek: Right moves the brightness", callsOf("setLevel").map(a => a[0]), ["DELL U2720Q"]);
+                check("peek: Right leaves the wallpaper", section("look.wallpaper").selected, t.was);
+                // Opened another way the lead takes the keys: the levels
+                // with the wallpaper off
+                return scene("look/wallpaper-off");
+            },
+            () => {
+                Brightness.calls = [];
+                key(Qt.Key_Right);
+                return hold(300);
+            },
+            () => {
+                check("lead: wallpaper off, Right moves the display", callsOf("setLevel").map(a => a[0]), ["DELL U2720Q"]);
+                // Several displays: the peek's display's row takes the keys
+                return scene("display/linked", {
+                    steps: [["peek", "brightness", {
+                                level: 0.5,
+                                output: "DP-2"
+                            }]]
+                });
+            },
+            () => {
+                IslandState.openPeekTarget("");
+                return waitFor(() => IslandState.mode === "look" && panel().opacity === 1, 3000, "the DP-2 peek's click opening look");
+            },
+            () => {
+                check("peek: no level focused", rows("look.display").map(r => r.control.activeFocus), [false, false, false]);
+                Brightness.calls = [];
+                key(Qt.Key_Right);
+                return hold(300);
+            },
+            () => {
+                check("peek: from DP-2, Right moves DP-2's display", callsOf("setLevel").map(a => a[0]), ["LG HDR 4K"]);
+                // The keyboard light's peek: its level takes the keys,
+                // unfocused, also when Tab left the focus on it last time
+                return scene("display/laptop");
+            },
+            () => {
+                const w = section("look.wallpaper");
+                return waitFor(() => w.focusTarget.activeFocus, 3000, "the strip with the keys");
+            },
+            () => {
+                key(Qt.Key_Tab);
+                const kb = rows("look.keyboard")[0];
+                return waitFor(() => kb.control.activeFocus, 3000, "Tab: the keyboard light focused");
+            },
+            () => {
+                IslandState.close();
+                return waitFor(() => IslandState.mode === "rest", 3000, "the panel closed");
+            },
+            () => {
+                IslandState.peek("keyboard", {
+                    level: 0.5
+                }, 5000, -1);
+                return waitFor(() => IslandState.mode === "peek", 3000, "the keyboard peek");
+            },
+            () => {
+                IslandState.openPeekTarget("");
+                return waitFor(() => IslandState.mode === "look" && panel().opacity === 1, 3000, "the keyboard peek's click opening look");
+            },
+            () => {
+                const kb = rows("look.keyboard")[0];
+                check("keyboard peek: its section has the keys", holds(section("look.keyboard").focusTarget), true);
+                check("keyboard peek: the level not focused", kb.control.activeFocus, false);
+                Brightness.calls = [];
+                key(Qt.Key_Right);
+                return hold(300);
+            },
+            () => {
+                check("keyboard peek: Right moves the keyboard light", callsOf("setLevel").map(a => a[0]), ["Keyboard"]);
             }
         ]
     }
