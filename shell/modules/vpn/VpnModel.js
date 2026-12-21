@@ -2,6 +2,7 @@
 // fixture alike): the title, the subtitle and whether any is connected;
 // and a source's missing tool as the panel's Missing shows it.
 .pragma library
+.import "../../lib/Exit.js" as Exit
 
 // What the panel looks for with vpn.sources empty (its empty state's reason)
 var findable = "NetworkManager, Tailscale or vpn.command.status";
@@ -34,13 +35,13 @@ function subtitle(sources) {
     return sources.length === 1 ? sources[0].subtitle : "";
 }
 
-// A missing tool as Missing shows it ({ text, reason }): `note` is a
-// failure's text (Exit.missingText: "Command not found: <tool>"), `reason`
-// what it costs
+// A missing tool as Missing shows it (Exit.notFound): `note` is a failure's
+// text (Exit.missingText names the command; any other line, such as a
+// daemon not running, shows as it is), `reason` what it costs
 function missing(note, reason) {
-    const m = /^Command not found: (.+)$/.exec(note);
-    return {
-        text: m ? `${m[1]} not found` : note,
+    const cmd = Exit.missingCmd(note);
+    return cmd !== "" ? Exit.notFound(cmd, reason) : {
+        text: note,
         reason: reason
     };
 }

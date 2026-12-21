@@ -1887,10 +1887,10 @@ The modules' keys, by module:
   sliders (1 to 50).
 - `sound.max`: the highest volume set from the shell, in percent (100 to 150): above 100 boosts the
   output past its own full level; the sliders then mark 100 %.
-- `sound.mic`: while an app records from a microphone: on the sound panel the apps' names and the
-  default input's volume and mute; on the bar a mic glyph before the tray icons of the first `tray`
-  part (the tray module's: none without one, with `tray.enable` false or without that module),
-  naming the apps on hover and opening the sound panel on a click. `false` hides both.
+- `sound.mic`: while an app records from a microphone: on the sound panel the default input's volume
+  and mute; on the bar a mic glyph before the tray icons of the first `tray` part (the tray
+  module's: none without one, with `tray.enable` false or without that module), naming the apps on
+  hover and opening the sound panel on a click. `false` hides both.
 
 #### tray
 

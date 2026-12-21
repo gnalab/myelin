@@ -2,7 +2,7 @@
 
 // The join form's rules on the values typed, shared by Network.qml and its
 // gallery fixture: a WPA key's length, the fields a join still needs, the
-// inner authentication per EAP method.
+// inner authentication per EAP method; and when a network is busy.
 
 // Inner authentication (phase 2) per EAP method, as NetworkManager names
 // them: PEAP carries EAP methods, TTLS the plain ones
@@ -29,4 +29,12 @@ function pskHint(key) {
 // the SSID, a WPA key, for 802.1X the username, password and a picked CA file
 function joinMissing(o) {
     return o.ssid === "" || o.security === "psk" && o.password === "" || o.security === "eap" && (o.identity === "" || o.password === "" || o.ca === "file" && o.caPath === "");
+}
+
+// A network the view shows busy (Cancel ends it), from its flags { joining
+// (a join of it runs), attempted (the attempt is on it), connecting
+// (NetworkManager connecting it) }: Network.qml maps a network into them,
+// its gallery fixture a world's network
+function busy(s) {
+    return s.joining || s.attempted || s.connecting;
 }

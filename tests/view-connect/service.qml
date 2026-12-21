@@ -2,7 +2,10 @@
 // nmcli.sh as nmcli on PATH; it logs its argv to $FAKE/calls.log and acts
 // on $FAKE/up.plan): one attempt at a time (a second join clears the first's
 // result), Cancel as `connection down` (a join's, a network's, a VPN
-// profile's: no failure after it), a missing tool as Missing's text.
+// profile's: no failure after it), a missing tool as Missing's text. The
+// attempt on a network (begin/finish) with stand-in networks: Cancel ends it
+// at once, also when the down is refused or there is no profile yet; a try
+// again on the same network downs nothing; A then B downs A only.
 import QtQuick
 import Quickshell
 
@@ -32,6 +35,61 @@ ShellRoot {
             caPath: "",
             domain: ""
         });
+    }
+
+    // A WifiNetwork as Network's attempt reads it
+    component Net: QtObject {
+        property string name
+        property var nmSettings: []
+        property int state: -1
+        property bool connected: false
+        property bool stateChanging: false
+
+        signal connectionFailed
+    }
+
+    // Its `connection down` is refused (nmcli.sh)
+    Net {
+        id: refused
+
+        name: "Refused"
+        nmSettings: [
+            {
+                uuid: "u-refused",
+                forget: () => {}
+            }
+        ]
+    }
+
+    // No profile yet
+    Net {
+        id: fresh
+
+        name: "Fresh"
+    }
+
+    Net {
+        id: netA
+
+        name: "Alpha"
+        nmSettings: [
+            {
+                uuid: "u-alpha",
+                forget: () => {}
+            }
+        ]
+    }
+
+    Net {
+        id: netB
+
+        name: "Beta"
+        nmSettings: [
+            {
+                uuid: "u-beta",
+                forget: () => {}
+            }
+        ]
     }
 
     Runner {
@@ -113,6 +171,55 @@ ShellRoot {
             () => {
                 const l = lines();
                 ok("cancel: connection down of a network's profile", l.some(c => c === "connection down uuid u-cafe"), l.join(" | "));
+                // An attempt whose down is refused (polkit): Cancel ends it
+                // at once, with no failure
+                Network.begin(refused, false);
+                ok("attempt: busy with it", Network.busyWith(refused));
+                Network.cancel(refused);
+                ok("attempt: a cancel ends it at once", Network.attempt === null);
+                ok("attempt: not busy after the cancel", !Network.busyWith(refused));
+                check("attempt: no failure after the cancel", Network.failedName, "");
+                return hold(500);
+            },
+            () => readCalls(),
+            () => {
+                const l = lines();
+                ok("attempt: the refused down ran", l.some(c => c === "connection down uuid u-refused"), l.join(" | "));
+                ok("attempt: still ended after the refusal", Network.attempt === null);
+                check("attempt: no failure after the refusal", Network.failedName, "");
+                // No profile yet: nothing to down, the attempt ends all the
+                // same
+                Network.begin(fresh, false);
+                Network.cancel(fresh);
+                ok("attempt: a cancel without a profile ends it", Network.attempt === null);
+                check("attempt: no failure without a profile", Network.failedName, "");
+                // The same network tried again (a key retyped): it goes on
+                Network.begin(netA, false);
+                Network.begin(netA, true);
+                ok("retry: the attempt goes on", Network.attempt === netA);
+                return hold(500);
+            },
+            () => readCalls(),
+            () => {
+                const l = lines();
+                ok("retry: no down of its own profile", !l.some(c => c === "connection down uuid u-alpha"), l.join(" | "));
+                check("retry: no failure", Network.failedName, "");
+                // A then B: A's profile goes down, B is the attempt, A's end
+                // is no failure
+                Network.begin(netB, false);
+                ok("a then b: b is the attempt", Network.attempt === netB);
+                check("a then b: no failure of a", Network.failedName, "");
+                return hold(500);
+            },
+            () => readCalls(),
+            () => {
+                const l = lines();
+                ok("a then b: a's profile goes down", l.some(c => c === "connection down uuid u-alpha"), l.join(" | "));
+                ok("a then b: b's does not", !l.some(c => c === "connection down uuid u-beta"), l.join(" | "));
+                // B's own failure counts
+                Network.finish(false);
+                check("a then b: b's failure shows", Network.failedName, "Beta");
+                Network.clearResult();
                 return plan("hang");
             },
             // A VPN profile that connects: Cancel, and no failure after it
@@ -138,6 +245,7 @@ ShellRoot {
                 // text
                 const c = Vpn.source("command");
                 check("missing: the command's tool", c?.missing ?? null, {
+                    cmd: "myvpn-status",
                     text: "myvpn-status not found",
                     reason: "The VPN's state needs it (vpn.command.status)"
                 });

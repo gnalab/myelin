@@ -6,6 +6,8 @@ import Quickshell.Io
 
 import qs.generated
 
+import "../lib/Exit.js" as Exit
+
 // The commands the shell's features run, from the dependency table
 // (packaging/deps.json, listed in generated/Deps.qml): each is looked up on
 // PATH once at start, with one `sh` running `command -v`. A tool with a
@@ -33,15 +35,11 @@ Singleton {
         return found[cmd] ?? "";
     }
 
-    // A missing command in the words every feature uses (patterns/Missing):
-    // { cmd, text: "<cmd> not found", reason: `what`, what it costs } while
-    // available(cmd) is false, else null
+    // A missing command in the words every feature uses (patterns/Missing,
+    // Exit.notFound): { cmd, text: "<cmd> not found", reason: `what`, what it
+    // costs } while available(cmd) is false, else null
     function missing(cmd: string, what: string): var {
-        return available(cmd) ? null : {
-            cmd: cmd,
-            text: `${cmd} not found`,
-            reason: what
-        };
+        return available(cmd) ? null : Exit.notFound(cmd, what);
     }
 
     readonly property var commands: Deps.tools.reduce((all, t) => all.concat(t.cmds), [])

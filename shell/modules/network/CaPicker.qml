@@ -58,14 +58,13 @@ Scope {
             if (code === 0 && path !== "")
                 root.picked(path);
             else if (code !== 0 && code !== 1)
-                console.warn(`network: the CA file chooser (zenity) failed (${code}): ${errors.text.trim().split("\n").pop()}`);
+                console.warn(`network: the CA file chooser (zenity) failed (${code})`);
         }
 
         stdout: StdioCollector {
             id: answer
         }
-        stderr: StdioCollector {
-            id: errors
-        }
+        // Read and dropped: what zenity writes never goes to the log
+        stderr: StdioCollector {}
     }
 }

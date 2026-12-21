@@ -18,3 +18,20 @@ function kind(code) {
 function missingText(code, tool) {
     return `Command not found: ${code === -1 ? "timeout" : tool}`;
 }
+
+// The command a missingText line names, else "" (another line)
+function missingCmd(note) {
+    const m = /^Command not found: (.+)$/.exec(note);
+    return m ? m[1] : "";
+}
+
+// A missing command as patterns/Missing shows it: { cmd, text: "<cmd> not
+// found", reason: what it costs }. The one place of these words: Tools.missing
+// and every feature that learns of a missing command on its own use it.
+function notFound(cmd, reason) {
+    return {
+        cmd: cmd,
+        text: `${cmd} not found`,
+        reason: reason
+    };
+}

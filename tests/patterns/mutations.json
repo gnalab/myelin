@@ -212,8 +212,8 @@
  "tools-missing-inverted": [
   [
    "services/Tools.qml",
-   "return available(cmd) ? null : {",
-   "return !available(cmd) ? null : {"
+   "return available(cmd) ? null : Exit.notFound(cmd, what);",
+   "return !available(cmd) ? null : Exit.notFound(cmd, what);"
   ]
  ],
  "missing-always-shown": [

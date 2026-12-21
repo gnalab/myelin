@@ -9,7 +9,8 @@
 #   connection up uuid U ...   reads stdin to its end, then as $FAKE/up.plan
 #                         says: ok (exit 0), fail (a refused key, exit 4),
 #                         hang (waits, until a down of U ends it)
-#   connection down uuid U ...  ends a hanging up of U, exit 0
+#   connection down uuid U ...  ends a hanging up of U, exit 0; of
+#                         u-refused: polkit's refusal, exit 5
 # Anything else exits 2.
 echo "$*" >> "$FAKE/calls.log"
 [ "$1" = --wait ] && shift 2
@@ -30,6 +31,9 @@ monitor) exec sleep 600 ;;
     exec sleep 60 ;;
   esac
   exit 0 ;;
+"connection down uuid u-refused"*)
+  echo "Error: Not authorized to deactivate connections." >&2
+  exit 5 ;;
 "connection down uuid "*)
   shift 3
   for u in "$@"; do

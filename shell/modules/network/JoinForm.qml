@@ -11,6 +11,8 @@ import qs.services
 import qs.theme
 import qs.widgets
 
+import "../../lib/Exit.js" as Exit
+
 // The form lines of an open Wi-Fi box, under its head row (design "Connect"
 // G): every line a form line, its label on the label column. `kind` says
 // which: "" the connected network's details (Address, Band, Speed; Forget
@@ -251,11 +253,7 @@ ColumnLayout {
 
     // nmcli is missing: the form can't work
     Missing {
-        tool: root.nmcliMissing ? {
-            cmd: "nmcli",
-            text: "nmcli not found",
-            reason: "Wi-Fi needs NetworkManager"
-        } : null
+        tool: root.nmcliMissing ? Exit.notFound("nmcli", "Wi-Fi needs NetworkManager") : null
     }
 
     // The connected network's details

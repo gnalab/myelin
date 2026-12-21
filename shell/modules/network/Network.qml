@@ -25,10 +25,11 @@ import "JoinRules.js" as JoinRules
 // saves them into the profile. Secrets never go on a command line.
 //
 // One attempt at a time: a connect, a key's connect or a join that starts
-// ends the one before (cancel()) and clears its result (a refused key, a
-// join's error). cancel() ends an attempt on a network: a join's nmcli run
-// and its profile, else `nmcli connection down` for the network's profiles
-// (Quickshell can't stop an activation); a cancelled attempt is no failure.
+// ends the one before (cancel(); a try again on the same network goes on
+// with it) and clears its result (a refused key, a join's error). cancel()
+// ends an attempt on a network at once: a join's nmcli run and its profile,
+// else `nmcli connection down` for the network's profiles (Quickshell can't
+// stop an activation); a cancelled attempt is no failure.
 //
 // The connected network's details (local address, band and channel, rate)
 // come from nmcli too (readDetails()), only when the view asks; without nmcli
@@ -104,9 +105,10 @@ Singleton {
     readonly property bool online: Networking.connectivity === NetworkConnectivity.Full || Networking.connectivity === NetworkConnectivity.Unknown && allDevices.some(d => d.connected)
     readonly property bool limited: Networking.connectivity === NetworkConnectivity.Limited || Networking.connectivity === NetworkConnectivity.Portal
 
-    // The attempt being watched for failure, the profiles it had before, and
-    // whether a key was sent
-    property WifiNetwork attempt: null
+    // The attempt being watched for failure (a WifiNetwork; var, so a test
+    // can hand in a stand-in), the profiles it had before, and whether a key
+    // was sent
+    property var attempt: null
     property var settingsBefore: []
     property bool attemptWithKey: false
     // The attempt was cancelled: its end is no failure
@@ -285,15 +287,20 @@ Singleton {
         n.connectWithPsk(key);
     }
 
-    // Busy with `n`: joining it, the attempt on it, or NetworkManager
-    // connecting it: Cancel ends that
+    // Busy with `n` (JoinRules.busy): joining it, the attempt on it, or
+    // NetworkManager connecting it: Cancel ends that
     function busyWith(n: var): bool {
-        return n !== null && (joining(n) || attempt !== null && attempt.name === n.name || n.state === ConnectionState.Connecting);
+        return n !== null && JoinRules.busy({
+            joining: joining(n),
+            attempted: attempt !== null && attempt.name === n.name,
+            connecting: n.state === ConnectionState.Connecting
+        });
     }
 
     // Ends what runs for `n` (Cancel on its row): its join, else its
-    // activation (`nmcli connection down` of its profiles); the attempt on it
-    // ends with no failure
+    // activation (`nmcli connection down` of its profiles). The attempt on it
+    // ends at once with no failure, whether or not the down is allowed
+    // (polkit) or the network has a profile yet.
     function cancel(n: var): void {
         if (!n)
             return;
@@ -302,10 +309,12 @@ Singleton {
             return;
         }
         const uuids = Array.from(n.nmSettings ?? []).map(s => s.uuid).filter(u => u !== "");
+        if (attempt !== null && attempt.name === n.name) {
+            attemptCancelled = true;
+            finish(false);
+        }
         if (uuids.length === 0 || !nmcliAvailable)
             return;
-        if (attempt !== null && attempt.name === n.name)
-            attemptCancelled = true;
         downCommand(uuids);
     }
 
@@ -319,12 +328,13 @@ Singleton {
         stopper.running = true;
     }
 
-    // Another attempt starts: the one running ends, and the last result (a
-    // refused key, a join's error) clears
-    function endAttempts(): void {
+    // Another attempt starts: the one running ends (unless it is on `keep`,
+    // the network tried again), and the last result (a refused key, a join's
+    // error) clears
+    function endAttempts(keep: var): void {
         if (joinBusy)
             cancelJoin();
-        if (attempt !== null)
+        if (attempt !== null && attempt !== keep)
             cancel(attempt);
         clearResult();
     }
@@ -345,11 +355,17 @@ Singleton {
             n.forget();
     }
 
+    // A try again on the attempt's network (a key retyped) goes on with it:
+    // cancelling it would queue a `connection down` that can stop the new
+    // try. It keeps the profiles from before the first try, so a failure
+    // removes what either try created.
     function begin(n: var, withKey: bool): void {
-        endAttempts();
+        const again = attempt !== null && attempt === n;
+        endAttempts(n);
         attemptCancelled = false;
-        settingsBefore = Array.from(n.nmSettings);
-        attemptWithKey = withKey;
+        if (!again)
+            settingsBefore = Array.from(n.nmSettings);
+        attemptWithKey = withKey || again && attemptWithKey;
         attempt = n;
         attemptTimeout.restart();
     }
@@ -417,7 +433,7 @@ Singleton {
         if (!canJoin || joinMissing(o) || joinProblem(o) !== "")
             return false;
         // An attempt that runs ends; the last result clears
-        endAttempts();
+        endAttempts(null);
         joinId++;
         joinName = o.ssid;
         joinKind = o.security;
@@ -515,8 +531,9 @@ Singleton {
         if (aborted) {
             endJoin(false, abortError);
         } else if (code !== 0) {
-            console.warn(`network: nmcli connection ${joinStage} failed (${code}): ${Nmcli.errorLine(errors)}`);
-            endJoin(false, joinErrorText(code, errors));
+            const error = joinErrorText(code, errors);
+            console.warn(`network: nmcli connection ${joinStage} failed (${code}): ${error}`);
+            endJoin(false, error);
         } else if (joinStage === "add") {
             Qt.callLater(nextStep, joinId, "up");
         } else if (joinStage === "up") {
@@ -550,7 +567,9 @@ Singleton {
         joinFinished(ok);
     }
 
-    // nmcli runs with LC_ALL=C, so its messages are fixed English
+    // The kind of a join's failure, from the exit code and nmcli's known
+    // messages (it runs with LC_ALL=C, so they are fixed English); never
+    // nmcli's own line, which goes to the log and a notification from here
     function joinErrorText(code: int, errors: string): string {
         const common = Nmcli.commonError(code, errors);
         if (common !== "")
@@ -563,7 +582,7 @@ Singleton {
             if (/Secrets were required|802\.1X supplicant/.test(errors))
                 return joinKind === "eap" ? "Wrong username or password?" : "Wrong password?";
         }
-        return Nmcli.errorLine(errors) || `nmcli failed (exit ${code})`;
+        return `nmcli failed (exit ${code})`;
     }
 
     function deleteProfile(uuid: string): void {
@@ -708,10 +727,13 @@ Singleton {
             })
         // qmllint enable incompatible-type
 
-        // 10: gone already
+        // 10: gone already. The log gets the kind of failure, never nmcli's
+        // own line.
         onExited: code => {
-            if (code !== 0 && code !== 10)
-                console.warn(`network: nmcli connection delete failed (${code}): ${Nmcli.errorLine(removerErrors.text)}`);
+            if (code === 0 || code === 10)
+                return;
+            const kind = Nmcli.commonError(code, removerErrors.text);
+            console.warn(`network: nmcli connection delete failed (${code})${kind !== "" ? ": " + kind : ""}`);
         }
         // Also after a failed start, which sends no exited()
         onRunningChanged: if (!running)

@@ -193,8 +193,13 @@ Singleton {
         return "";
     }
 
+    // No attempt here: a world's network is busy joining or connecting
     function busyWith(n: var): bool {
-        return n !== null && (joining(n) || n.state === "connecting");
+        return n !== null && JoinRules.busy({
+            joining: joining(n),
+            attempted: false,
+            connecting: n.state === "connecting"
+        });
     }
 
     function cancel(n: var): void {

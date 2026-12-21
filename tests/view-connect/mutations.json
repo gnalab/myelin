@@ -2,7 +2,7 @@
  "connect-svc-join-keeps-result": [
   [
    "modules/network/Network.qml",
-   "        // An attempt that runs ends; the last result clears\n        endAttempts();\n",
+   "        // An attempt that runs ends; the last result clears\n        endAttempts(null);\n",
    ""
   ]
  ],
@@ -44,8 +44,8 @@
  "connect-vpn-missing-text": [
   [
    "modules/vpn/VpnModel.js",
-   "text: m ? `${m[1]} not found` : note,",
-   "text: note,"
+   "return cmd !== \"\" ? Exit.notFound(cmd, reason) : {",
+   "return {"
   ]
  ],
  "connect-service-lights": [
@@ -93,8 +93,8 @@
  "connect-svc-cancel-network-no-down": [
   [
    "modules/network/Network.qml",
-   "            attemptCancelled = true;\n        downCommand(uuids);\n",
-   "            attemptCancelled = true;\n"
+   "            return;\n        downCommand(uuids);\n",
+   "            return;\n"
   ]
  ],
  "connect-vpn-cancel-no-down": [
@@ -109,6 +109,34 @@
    "modules/vpn/VpnNm.qml",
    "if (what === \"up\" && cancelled === id && code !== 0) {",
    "if (false) {"
+  ]
+ ],
+ "connect-svc-next-keeps-attempt": [
+  [
+   "modules/network/Network.qml",
+   "        if (attempt !== null && attempt !== keep)\n            cancel(attempt);\n",
+   ""
+  ]
+ ],
+ "connect-svc-cancel-fails": [
+  [
+   "modules/network/Network.qml",
+   "        if (!attemptCancelled)\n            failedName = n.name;\n",
+   "        failedName = n.name;\n"
+  ]
+ ],
+ "connect-svc-cancel-keeps-attempt": [
+  [
+   "modules/network/Network.qml",
+   "            attemptCancelled = true;\n            finish(false);\n",
+   "            attemptCancelled = true;\n"
+  ]
+ ],
+ "connect-svc-retry-downs": [
+  [
+   "modules/network/Network.qml",
+   "        if (attempt !== null && attempt !== keep)\n",
+   "        if (attempt !== null)\n"
   ]
  ]
 }
