@@ -62,6 +62,14 @@ terminal
 history
 bell-off
 
+# Design v2.2: a plain-text clipboard entry's lead; the settings' Island and
+# Dock groups; back; a settings row's Open file
+text
+app-window
+panel-top
+arrow-left
+folder-open
+
 # Further panels (design)
 languages
 log-out

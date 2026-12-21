@@ -164,6 +164,21 @@ Singleton {
     // bell-off
     readonly property string bellOff: "M 10.268,21 A 2,2 0 0,0 13.732,21 M 17,17 L 4,17 A 1,1 0 0,1 3.26,15.327 C 4.59,13.956 6,12.499 6,8 A 6,6 0 0,1 6.258,6.258 M 2,2 L 22,22 M 8.668,3.01 A 6,6 0 0,1 18,8 C 18,10.687 18.77,12.653 19.707,14.05"
 
+    // text
+    readonly property string text: "M 21,5 L 3,5 M 15,12 L 3,12 M 17,19 L 3,19"
+
+    // app-window
+    readonly property string appWindow: "M 4,4 L 20,4 A 2,2 0 0,1 22,6 L 22,18 A 2,2 0 0,1 20,20 L 4,20 A 2,2 0 0,1 2,18 L 2,6 A 2,2 0 0,1 4,4 Z M 10,4 L 10,8 M 2,8 L 22,8 M 6,4 L 6,8"
+
+    // panel-top
+    readonly property string panelTop: "M 5,3 L 19,3 A 2,2 0 0,1 21,5 L 21,19 A 2,2 0 0,1 19,21 L 5,21 A 2,2 0 0,1 3,19 L 3,5 A 2,2 0 0,1 5,3 Z M 3,9 L 21,9"
+
+    // arrow-left
+    readonly property string arrowLeft: "M 12,19 L 5,12 L 12,5 M 19,12 L 5,12"
+
+    // folder-open
+    readonly property string folderOpen: "M 6,14 L 7.5,11.1 A 2,2 0 0,1 9.24,10 L 20,10 A 2,2 0 0,1 21.94,12.5 L 20.4,18.5 A 2,2 0 0,1 18.45,20 L 4,20 A 2,2 0 0,1 2,18 L 2,5 A 2,2 0 0,1 4,3 L 7.9,3 A 2,2 0 0,1 9.59,3.9 L 10.4,5.1 A 2,2 0 0,0 12.07,6 L 18,6 A 2,2 0 0,1 20,8 L 20,10"
+
     // languages
     readonly property string languages: "M 5,8 L 11,14 M 4,14 L 10,8 L 12,5 M 2,5 L 14,5 M 7,2 L 8,2 M 22,22 L 17,12 L 12,22 M 14,18 L 20,18"
 
