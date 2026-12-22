@@ -387,7 +387,7 @@ PanelView {
 
         IconButton {
             enabled: root.can.previous
-            icon: "skip-back"
+            icon.name: "skip-back"
             name: "Previous"
             onClicked: Media.previous()
         }
@@ -401,7 +401,7 @@ PanelView {
 
         IconButton {
             enabled: root.can.next
-            icon: "skip-forward"
+            icon.name: "skip-forward"
             name: "Next"
             onClicked: Media.next()
         }

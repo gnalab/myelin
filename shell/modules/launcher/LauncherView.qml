@@ -447,7 +447,7 @@ ListPanel {
         // Copies the result, like Enter
         actions: IconButton {
             visible: root.calcResult !== ""
-            icon: "copy"
+            icon.name: "copy"
             name: "Copy"
             onClicked: root.activate(root.rows[0], false)
         }
@@ -540,7 +540,7 @@ ListPanel {
             // The app's actions; Right does the same
             actions: IconButton {
                 visible: row.isApp && row.modelData.actions.length > 0
-                icon: "chevron-right"
+                icon.name: "chevron-right"
                 name: "Actions"
                 onClicked: root.openActions(row.modelData)
             }

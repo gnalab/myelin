@@ -44,8 +44,8 @@
  "system-mute-not-greyed": [
   [
    "modules/notifications/GroupBox.qml",
-   "                enabled: Notifications.muteBlocked === \"\"\n                icon: \"bell-off\"\n",
-   "                enabled: true\n                icon: \"bell-off\"\n"
+   "                enabled: Notifications.muteBlocked === \"\"\n                icon.name: \"bell-off\"\n",
+   "                enabled: true\n                icon.name: \"bell-off\"\n"
   ]
  ],
  "system-mute-no-reason": [
@@ -93,8 +93,8 @@
  "system-copy-noop": [
   [
    "island/views/SettingsRow.qml",
-   "            visible: row.asText && (row.hovered || row.selected)\n            icon: \"copy\"\n            name: \"Copy as JSON\"\n            onClicked: row.view.copy(row.modelData)\n",
-   "            visible: row.asText && (row.hovered || row.selected)\n            icon: \"copy\"\n            name: \"Copy as JSON\"\n            onClicked: {}\n"
+   "            visible: row.asText && (row.hovered || row.selected)\n            icon.name: \"copy\"\n            name: \"Copy as JSON\"\n            onClicked: row.view.copy(row.modelData)\n",
+   "            visible: row.asText && (row.hovered || row.selected)\n            icon.name: \"copy\"\n            name: \"Copy as JSON\"\n            onClicked: {}\n"
   ]
  ],
  "system-copy-hover-only": [

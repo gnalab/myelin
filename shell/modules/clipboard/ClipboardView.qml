@@ -228,11 +228,11 @@ ListPanel {
             id: trash
 
             visible: Clipboard.entries.length > 0
-            icon: "trash-2"
+            icon.name: "trash-2"
             name: "Clear history"
             confirm: true
             confirmText: "Clear history?"
-            onClicked: Clipboard.clearHistory()
+            onConfirmed: Clipboard.clearHistory()
         }
     }
 
@@ -344,12 +344,12 @@ ListPanel {
 
                     actions: [
                         Button {
-                            icon: cell.pinned ? "pin-off" : "pin"
+                            icon.name: cell.pinned ? "pin-off" : "pin"
                             text: cell.pinned ? "Unpin" : "Pin"
                             onClicked: root.togglePin(cell.modelData)
                         },
                         IconButton {
-                            icon: "x"
+                            icon.name: "x"
                             name: "Remove"
                             onClicked: root.remove(cell.modelData)
                         }

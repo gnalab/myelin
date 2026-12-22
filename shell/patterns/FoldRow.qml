@@ -34,7 +34,7 @@ Item {
         property var modelData
 
         text: modelData?.text ?? ""
-        icon: modelData?.icon ?? ""
+        icon.name: modelData?.icon ?? ""
         active: modelData?.checkState === Qt.Checked
         onClicked: root.picked(modelData)
     }

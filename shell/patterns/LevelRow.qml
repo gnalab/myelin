@@ -184,7 +184,7 @@ ColumnLayout {
             Layout.rightMargin: leads ? -Math.ceil(overhang / 2) : 0
             visible: root.toggles
             opacity: root.iconsShown ? 1 : 0
-            icon: root.icon
+            icon.name: root.icon
             name: root.toggleName
             onClicked: root.toggled()
         }

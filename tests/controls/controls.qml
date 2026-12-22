@@ -95,7 +95,7 @@ ShellRoot {
 
             x: 20
             y: 70
-            icon: "x"
+            icon.name: "x"
             name: "Remove"
             onClicked: root.iconClicks++
         }
@@ -105,7 +105,7 @@ ShellRoot {
 
             x: 60
             y: 70
-            icon: "x"
+            icon.name: "x"
             kind: "secondary"
         }
 
@@ -114,10 +114,10 @@ ShellRoot {
 
             x: 100
             y: 70
-            icon: "trash-2"
+            icon.name: "trash-2"
             confirm: true
             confirmText: "Clear?"
-            onClicked: root.iconClicks++
+            onConfirmed: root.iconClicks++
         }
 
         Chip {
@@ -138,7 +138,7 @@ ShellRoot {
             y: 400
             width: 160
             text: "GA102 High Definition Audio Controller Digital Stereo (HDMI)"
-            icon: "monitor"
+            icon.name: "monitor"
             chevron: true
         }
 
@@ -308,24 +308,24 @@ ShellRoot {
                 // Its buttons are quiet IconButtons
                 const buttons = t.pieces(st, IconButton);
                 eq("stepper: two IconButtons", buttons.length, 2);
-                eq("stepper: no fill at rest", buttons.map(b => b.color.a), [0, 0]);
+                eq("stepper: no fill at rest", buttons.map(b => b.background.color.a), [0, 0]);
             }, () => {
                 // IconButton: quiet at rest
                 holder.forceActiveFocus();
                 tc.mouseMove(nf, 1, 1);
-                eq("iconbutton: no fill at rest", ib.color.a, 0);
+                eq("iconbutton: no fill at rest", ib.background.color.a, 0);
                 eq("iconbutton: no hover fill at rest", fill(ib).shown, false);
-                eq("iconbutton: a legacy kind is plain", [legacy.color.a, legacy.lit], [0, false]);
+                eq("iconbutton: a legacy kind is plain", [legacy.background.color.a, legacy.lit], [0, false]);
                 centre(ib);
                 return t.waitFor(() => fill(ib).shown, 2000, "the hover fill");
             }, () => {
                 eq("iconbutton: hover shows the disc", fill(ib).shown, true);
                 tc.mouseMove(nf, 1, 1);
                 ib.active = true;
-                eq("iconbutton: active is the accent disc", hex(ib.color), hex(Theme.accentSoft));
+                eq("iconbutton: active is the accent disc", hex(ib.background.color), hex(Theme.accentSoft));
                 ib.active = false;
                 ib.kind = "active";
-                eq("iconbutton: kind active is lit", hex(ib.color), hex(Theme.accentSoft));
+                eq("iconbutton: kind active is lit", hex(ib.background.color), hex(Theme.accentSoft));
                 ib.kind = "plain";
                 tc.mouseClick(ib, ib.width / 2, ib.height / 2);
                 eq("iconbutton: a click", iconClicks, 1);
@@ -345,10 +345,10 @@ ShellRoot {
                 chip.chevron = true;
                 chipEvents = [];
                 tc.mouseClick(chip, chip.width / 2, chip.height / 2);
-                eq("chip: a click with chevron opens", chipEvents, ["clicked", "opened"]);
-                eq("chip: not lit", hex(chip.color), hex(Theme.fill));
+                eq("chip: a click with chevron opens", chipEvents.slice().sort(), ["clicked", "opened"]);
+                eq("chip: not lit", hex(chip.background.color), hex(Theme.fill));
                 chip.menuOpen = true;
-                eq("chip: lit while its menu is open", hex(chip.color), hex(Theme.accentSoft));
+                eq("chip: lit while its menu is open", hex(chip.background.color), hex(Theme.accentSoft));
                 chip.menuOpen = false;
                 eq("chip: opens is the chevron", oldChip.chevron, true);
                 // A chip narrower than its text: the text takes what the
@@ -366,7 +366,7 @@ ShellRoot {
                 eq("chip: the long text scrolls under the pointer", t.piece(longChip, ScrollingLabel).scrolling, true);
                 tc.mouseMove(longChip, longChip.width + 200, longChip.height + 200);
                 // A secondary button's border is the strongest fill
-                eq("button: a secondary button's border", hex(btn.border.color), hex(Theme.fillStrong));
+                eq("button: a secondary button's border", hex(btn.background.border.color), hex(Theme.fillStrong));
                 // Segmented: two heights, the fallback's hook
                 eq("segmented: row height", seg.height, Theme.controlHeight);
                 seg.size = "form";

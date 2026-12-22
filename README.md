@@ -2207,9 +2207,12 @@ compose: they set no colour, size, radius or animation of their own (every size 
 which applies `island.scale` once through `Theme.px()`); when one needs a new look, a control or
 pattern grows a property. Every `.qml` file says
 `pragma ComponentBehavior: Bound`: delegates and inline components read the file's ids, and model
-data through required properties (`nix/qmllint.sh` checks it too). Controls take their own clicks
-(their TapHandler grabs the press), so a row never needs to check where a click landed; every
-control shows the hover level under the pointer and the press shade while pressed (`HoverFill`).
+data through required properties (`nix/qmllint.sh` checks it too). Controls are built on Qt's
+templates (`QtQuick.Templates`: their keys, presses and signals are Qt's) with our look; an icon is
+`icon.name` (a Lucide name). They take their own clicks (the press is the control's), so a row never
+needs to check where a click landed; every control shows the hover level under the pointer and the
+press shade while pressed (`HoverFill`). A press takes no keyboard focus; the focus ring shows only
+after a key moved the focus there (Qt's `visualFocus`).
 
 Controls (`shell/controls/`):
 
@@ -2219,7 +2222,7 @@ Controls (`shell/controls/`):
   disc while lit; `kind` plain / active / danger (plus `active`). With `confirm` it turns into a
   red button with its confirm text on the first click and acts on the second.
 - `Chip`: the control height; `chevron` (it opens a Menu: a click emits `opened` too) and
-  `menuOpen` (lit while its Menu is open); `dot`, `icon`, `detail`. A name longer than the chip's
+  `menuOpen` (lit while its Menu is open); `dot`, `icon.name`, `detail`. A name longer than the chip's
   room is cut short and scrolls while the pointer is on the chip.
 - `Segmented`: a fixed set of two to four; `size` row / form, `tabs` (across a header); `fits`
   false beyond four or past its width.

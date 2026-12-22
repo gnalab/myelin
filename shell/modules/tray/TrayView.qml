@@ -89,7 +89,7 @@ PanelView {
 
             actions: IconButton {
                 visible: row.modelData.hasMenu
-                icon: "ellipsis"
+                icon.name: "ellipsis"
                 name: "Menu"
                 onClicked: row.openMenu()
             }

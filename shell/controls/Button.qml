@@ -1,55 +1,60 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Templates as T
 
 import qs.theme
 import qs.widgets
 
-// A button: a word, optionally after an icon, in a small frame. `kind`:
-// "secondary" (fill and a hairline border; everything you click once),
-// "primary" (accent fill; the one action a view exists for) or "danger".
-// `confirm`: the first click only arms it (danger look and confirmText) for
-// Theme.confirmTimeout, a second click while armed fires `clicked`; it also
-// disarms when hidden, and a view may set `armed` itself. `busy`: busyText
-// in place of the text, no clicks. The width fits the longest of the three
-// texts, so a swap never moves the layout. `size`: "row" (Theme.controlHeight,
-// beside a row's other controls) or "form" (Theme.formHeight, on a form's
-// line beside its boxed fields). The icon is Theme.iconSmall, Theme.buttonIconGap
-// before the text. Disabled: dimmed, no hover. Not keyboard-focusable yet.
-//
-// The tap grabs the press (WithinBounds), so a row under the button doesn't
-// see the click as its own.
-Rectangle {
+// A button: a word (`text`), optionally after an icon (`icon.name`, a Lucide
+// name), in a small frame; Qt's button with our look. `kind`: "secondary"
+// (fill and a hairline border; everything you click once), "primary" (accent
+// fill; the one action a view exists for) or "danger". `confirm`: a click
+// only arms it (danger look and confirmText) for Theme.confirmTimeout, a
+// second click while armed emits `confirmed` (`clicked` comes with every
+// click: a confirm button's view acts on `confirmed`); it also disarms when
+// hidden, and a view may set `armed` itself. The width fits the longer of
+// text and confirmText, so the swap never moves the layout. `size`: "row"
+// (Theme.controlHeight, beside a row's other controls) or "form"
+// (Theme.formHeight, on a form's line beside its boxed fields). The icon is
+// Theme.iconSmall, Theme.buttonIconGap before the text. Disabled: dimmed, no
+// hover. A press takes no keyboard focus; the button takes the press, so a
+// row under it doesn't see the click as its own.
+T.Button {
     id: root
 
-    property string text
-    // A Lucide name; "" for none
-    property string icon: ""
     property string kind: "secondary"
-    property bool busy: false
-    property string busyText: ""
     property bool confirm: false
     property string confirmText: ""
     property bool armed: false
     property string size: "row"
 
     readonly property string look: armed ? "danger" : kind
-    readonly property string shownText: busy && busyText !== "" ? busyText : armed && confirmText !== "" ? confirmText : text
+    readonly property string shownText: armed && confirmText !== "" ? confirmText : text
     readonly property int iconSize: Theme.iconSmall
 
-    signal clicked
+    // A confirm button's click while armed
+    signal confirmed
 
+    focusPolicy: Qt.NoFocus
+    hoverEnabled: true
+    padding: 0
     implicitHeight: size === "form" ? Theme.formHeight : Theme.controlHeight
-    implicitWidth: 2 * Theme.buttonPadding + (icon !== "" ? iconSize + Theme.buttonIconGap : 0) + Math.ceil(Math.max(textSize.advanceWidth, busySize.advanceWidth, confirmSize.advanceWidth))
-    radius: Theme.controlRadius
-    color: look === "primary" ? Theme.accent : look === "danger" ? Theme.badSoft : Theme.fill
-    border.width: 1
-    border.color: look === "primary" ? Theme.accent : look === "danger" ? Theme.badBorder : Theme.fillStrong
-    opacity: enabled || busy ? 1 : Theme.disabledOpacity
+    implicitWidth: 2 * Theme.buttonPadding + (icon.name !== "" ? iconSize + Theme.buttonIconGap : 0) + Math.ceil(Math.max(textSize.advanceWidth, confirmSize.advanceWidth))
+    opacity: enabled ? 1 : Theme.disabledOpacity
 
-    Accessible.role: Accessible.Button
     Accessible.name: shownText
 
+    onClicked: {
+        if (!confirm)
+            return;
+        if (!armed) {
+            armed = true;
+            return;
+        }
+        armed = false;
+        confirmed();
+    }
     onVisibleChanged: if (!visible)
         armed = false
 
@@ -67,66 +72,48 @@ Rectangle {
     }
 
     TextMetrics {
-        id: busySize
-
-        font: label.font
-        text: root.busyText
-    }
-
-    TextMetrics {
         id: confirmSize
 
         font: label.font
         text: root.confirmText
     }
 
-    HoverFill {
-        radius: root.radius
-        pressed: tap.pressed
-        shown: (hover.hovered || tap.pressed) && !root.busy
+    background: Rectangle {
+        radius: Theme.controlRadius
+        color: root.look === "primary" ? Theme.accent : root.look === "danger" ? Theme.badSoft : Theme.fill
+        border.width: 1
+        border.color: root.look === "primary" ? Theme.accent : root.look === "danger" ? Theme.badBorder : Theme.fillStrong
+
+        HoverFill {
+            radius: parent.radius
+            pressed: root.pressed
+            shown: root.hovered || root.pressed
+        }
     }
 
-    HoverHandler {
-        id: hover
-    }
+    contentItem: Item {
+        Row {
+            anchors.centerIn: parent
+            spacing: Theme.buttonIconGap
 
-    TapHandler {
-        id: tap
-
-        gesturePolicy: TapHandler.WithinBounds
-        onTapped: {
-            if (root.busy)
-                return;
-            if (root.confirm && !root.armed) {
-                root.armed = true;
-                return;
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.icon.name !== ""
+                width: root.iconSize
+                height: root.iconSize
+                name: root.icon.name !== "" ? root.icon.name : "x"
+                color: label.color
             }
-            root.armed = false;
-            root.clicked();
-        }
-    }
 
-    Row {
-        anchors.centerIn: parent
-        spacing: Theme.buttonIconGap
+            Label {
+                id: label
 
-        Icon {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: root.icon !== ""
-            width: root.iconSize
-            height: root.iconSize
-            name: root.icon !== "" ? root.icon : "x"
-            color: label.color
-        }
-
-        Label {
-            id: label
-
-            anchors.verticalCenter: parent.verticalCenter
-            text: root.shownText
-            elide: Text.ElideNone
-            color: root.look === "primary" ? Theme.inkOnAccent : root.look === "danger" ? Theme.bad : Theme.ink
-            font.pixelSize: Theme.smallFontSize
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.shownText
+                elide: Text.ElideNone
+                color: root.look === "primary" ? Theme.inkOnAccent : root.look === "danger" ? Theme.bad : Theme.ink
+                font.pixelSize: Theme.smallFontSize
+            }
         }
     }
 }

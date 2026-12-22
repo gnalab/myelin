@@ -471,7 +471,7 @@ PanelSection {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.maximumWidth: column.width
                 visible: root.screenControl
-                icon: root.target === "" ? "" : "monitor"
+                icon.name: root.target === "" ? "" : "monitor"
                 text: root.screenLabel(root.target)
                 chevron: true
                 menuOpen: root.screensOpen

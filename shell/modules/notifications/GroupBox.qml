@@ -113,14 +113,14 @@ Box {
             IconButton {
                 visible: hover.hovered
                 enabled: Notifications.muteBlocked === ""
-                icon: "bell-off"
+                icon.name: "bell-off"
                 name: "Mute " + box.group.appName + (enabled ? "" : " · " + Notifications.muteBlocked)
                 onClicked: Notifications.muteApp(box.group.key)
             }
 
             IconButton {
                 visible: hover.hovered
-                icon: "x"
+                icon.name: "x"
                 name: "Clear " + box.group.appName
                 onClicked: Notifications.dismissGroup(box.group.key)
             }

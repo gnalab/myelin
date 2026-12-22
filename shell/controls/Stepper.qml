@@ -91,7 +91,7 @@ Item {
         // Repeats since the press
         property int repeats: 0
 
-        icon: steps < 0 ? "minus" : "plus"
+        icon.name: steps < 0 ? "minus" : "plus"
         name: steps < 0 ? "Less" : "More"
         enabled: steps < 0 ? !root.atMin : !root.atMax
 

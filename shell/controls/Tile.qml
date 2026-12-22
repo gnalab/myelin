@@ -2,149 +2,142 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Templates as T
 
 import qs.theme
 import qs.widgets
 
-// An action as an icon over its label, without a frame (Power's actions):
-// the hover fill shows it can be clicked, a click emits `clicked`. Grabs the
-// press (WithinBounds) like the other controls. Tiles in a row share its
-// width evenly, whatever their labels. `lit` (a toggle that is on): the
-// accent's fill under an accent glyph and label; the pointer on it shows the
-// selection fill in its place. `holding` (a hold that runs it, the view
-// times it): a ring around the glyph fills to `progress` (0 to 1), glyph and
-// label in the accent ink over the hover fill. `armed` (a second click runs
-// it): glyph and label in bad. The view sets the label (`text`) for both.
-// Keyboard focus (a view gives it) shows the focus ring until the pointer
-// clicks the tile; keyUsed() shows it again.
-Rectangle {
+// An action as an icon (`icon.name`, a Lucide name) over its label
+// (`text`), without a frame (Power's actions): Qt's button with our look.
+// The hover fill shows it can be clicked, a click (or Space while it has the
+// focus) emits `clicked`. Tiles in a row share its width evenly, whatever
+// their labels. `lit` (a toggle that is on): the accent's fill under an
+// accent glyph and label; the pointer on it shows the selection fill in its
+// place. `holding` (a hold that runs it, the view times it): a ring around
+// the glyph fills to `progress` (0 to 1), glyph and label in the accent ink
+// over the hover fill. `armed` (a second click runs it): glyph and label in
+// bad. The view sets the label for both. A press takes no keyboard focus;
+// keyboard focus from the view's keys shows the focus ring until the pointer
+// clicks the tile.
+T.AbstractButton {
     id: root
 
-    property string text
-    // A Lucide name
-    required property string icon
     // A toggle (lit while on)
-    property bool checkable: false
+    property bool toggles: false
     property bool lit: false
     property bool holding: false
     property real progress: 0
     property bool armed: false
-    // The pointer is on it (a view's caption)
-    readonly property alias hovered: hover.hovered
-    // The pointer holds it down; false once it leaves the tile
-    readonly property alias pressed: tap.pressed
     // Its glyph's and label's colour
-    readonly property color ink: armed ? Theme.bad : lit || holding ? Theme.accentInk : hover.hovered ? Theme.ink : Theme.inkDim
+    readonly property color ink: armed ? Theme.bad : lit || holding ? Theme.accentInk : hovered ? Theme.ink : Theme.inkDim
 
-    function keyUsed(): void {
-        ring.keyUsed();
-    }
-
-    signal clicked
-
+    focusPolicy: Qt.NoFocus
+    hoverEnabled: true
+    padding: 0
     Layout.fillWidth: true
     Layout.preferredWidth: 1
     implicitWidth: Math.max(label.implicitWidth, Theme.tileIconSize) + 2 * Theme.rowPadding
     implicitHeight: Theme.tileHeight
-    radius: Theme.rowRadius
-    color: "transparent"
     opacity: enabled ? 1 : Theme.disabledOpacity
 
     Accessible.role: Accessible.Button
     Accessible.name: text
-    Accessible.checkable: root.checkable
+    Accessible.checkable: toggles
     Accessible.checked: lit
 
-    HoverFill {
-        radius: root.radius
-        color: Theme.accentLit
-        shown: root.lit && !hover.hovered && !tap.pressed
+    // A held key clicks once (Qt's Space, and Enter where the platform
+    // clicks with it): its repeats never reach the button, nor the view
+    Keys.onPressed: event => event.accepted = event.isAutoRepeat && [Qt.Key_Space, Qt.Key_Select, Qt.Key_Return, Qt.Key_Enter].includes(event.key)
+    Keys.onReleased: event => event.accepted = event.isAutoRepeat && [Qt.Key_Space, Qt.Key_Select, Qt.Key_Return, Qt.Key_Enter].includes(event.key)
+
+    // A pointer press hides the focus ring (a passive handler: the press
+    // stays the tile's)
+    PointHandler {
+        onActiveChanged: if (active)
+            ring.pointerUsed()
     }
 
-    HoverFill {
-        radius: root.radius
-        color: tap.pressed || root.lit ? Theme.selection : Theme.hover
-        shown: hover.hovered || tap.pressed || root.holding
-    }
+    background: Item {
+        HoverFill {
+            radius: Theme.rowRadius
+            color: Theme.accentLit
+            shown: root.lit && !root.hovered && !root.pressed
+        }
 
-    FocusRing {
-        id: ring
+        HoverFill {
+            radius: Theme.rowRadius
+            color: root.pressed || root.lit ? Theme.selection : Theme.hover
+            shown: root.hovered || root.pressed || root.holding
+        }
 
-        cornerRadius: root.radius
-    }
+        FocusRing {
+            id: ring
 
-    HoverHandler {
-        id: hover
-    }
-
-    TapHandler {
-        id: tap
-
-        gesturePolicy: TapHandler.WithinBounds
-        onTapped: {
-            ring.pointerUsed();
-            root.clicked();
+            control: root
+            cornerRadius: Theme.rowRadius
         }
     }
 
-    ColumnLayout {
-        id: column
+    contentItem: Item {
+        ColumnLayout {
+            id: column
 
-        anchors.centerIn: parent
-        spacing: Theme.gap
+            anchors.centerIn: parent
+            spacing: Theme.gap
 
-        Icon {
-            Layout.alignment: Qt.AlignHCenter
-            implicitWidth: Theme.tileIconSize
-            implicitHeight: Theme.tileIconSize
-            name: root.icon
-            color: root.ink
+            Icon {
+                Layout.alignment: Qt.AlignHCenter
+                implicitWidth: Theme.tileIconSize
+                implicitHeight: Theme.tileIconSize
+                name: root.icon.name
+                color: root.ink
 
-            // The hold ring: a track and the accent's arc from the top,
-            // clockwise. Around the glyph, outside the layout: the label
-            // stays where it is.
-            Canvas {
-                id: holdRing
+                // The hold ring: a track and the accent's arc from the top,
+                // clockwise. Around the glyph, outside the layout: the label
+                // stays where it is.
+                Canvas {
+                    id: holdRing
 
-                anchors.centerIn: parent
-                width: Theme.holdRingSize
-                height: Theme.holdRingSize
-                visible: root.holding
+                    anchors.centerIn: parent
+                    width: Theme.holdRingSize
+                    height: Theme.holdRingSize
+                    visible: root.holding
 
-                onPaint: {
-                    const ctx = getContext("2d");
-                    ctx.reset();
-                    const w = Theme.holdRingWidth;
-                    const c = width / 2;
-                    const r = c - w / 2;
-                    ctx.lineWidth = w;
-                    ctx.beginPath();
-                    ctx.arc(c, c, r, 0, 2 * Math.PI);
-                    ctx.strokeStyle = Theme.track;
-                    ctx.stroke();
-                    if (root.progress > 0) {
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.reset();
+                        const w = Theme.holdRingWidth;
+                        const c = width / 2;
+                        const r = c - w / 2;
+                        ctx.lineWidth = w;
                         ctx.beginPath();
-                        ctx.arc(c, c, r, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * Math.min(1, root.progress));
-                        ctx.lineCap = "round";
-                        ctx.strokeStyle = Theme.accentInk;
+                        ctx.arc(c, c, r, 0, 2 * Math.PI);
+                        ctx.strokeStyle = Theme.track;
                         ctx.stroke();
+                        if (root.progress > 0) {
+                            ctx.beginPath();
+                            ctx.arc(c, c, r, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * Math.min(1, root.progress));
+                            ctx.lineCap = "round";
+                            ctx.strokeStyle = Theme.accentInk;
+                            ctx.stroke();
+                        }
                     }
+
+                    // Repaints on anything the drawing reads
+                    readonly property var drawn: [root.progress, root.holding, Theme.track, Theme.accentInk, Theme.holdRingWidth, width]
+                    onDrawnChanged: requestPaint()
                 }
-
-                // Repaints on anything the drawing reads
-                readonly property var drawn: [root.progress, root.holding, Theme.track, Theme.accentInk, Theme.holdRingWidth, width]
-                onDrawnChanged: requestPaint()
             }
-        }
 
-        Label {
-            id: label
+            Label {
+                id: label
 
-            Layout.alignment: Qt.AlignHCenter
-            text: root.text
-            elide: Text.ElideNone
-            color: root.ink
-            font.pixelSize: Theme.smallFontSize
+                Layout.alignment: Qt.AlignHCenter
+                text: root.text
+                elide: Text.ElideNone
+                color: root.ink
+                font.pixelSize: Theme.smallFontSize
+            }
         }
     }
 }

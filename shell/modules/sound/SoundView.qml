@@ -241,7 +241,7 @@ PanelView {
             // row's inset
             Layout.maximumWidth: parent.width - 2 * Theme.rowPadding
             visible: Audio.ready
-            icon: Audio.ready ? root.kindIcons[Sinks.kind(Audio.sink)] : ""
+            icon.name: Audio.ready ? root.kindIcons[Sinks.kind(Audio.sink)] : ""
             text: Audio.ready ? Sinks.name(Audio.sink) : ""
             detail: root.battery >= 0 ? Format.percent(root.battery) : ""
             chevron: true

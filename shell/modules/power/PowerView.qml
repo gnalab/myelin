@@ -275,7 +275,6 @@ PanelView {
                 const t = list[RowFocus.focused(list)];
                 if (event.isAutoRepeat || t === undefined)
                     return true;
-                t.keyUsed();
                 if (holds(t.modelData))
                     startHold(t.modelData.id, "key");
                 else
@@ -393,8 +392,8 @@ PanelView {
                         progress: holding ? root.holdProgress : 0
                         armed: root.armedId === modelData.id
                         text: holding ? "Hold" : armed ? "Again" : modelData.label
-                        icon: root.icons[modelData.id] ?? "power"
-                        checkable: awake
+                        icon.name: root.icons[modelData.id] ?? "power"
+                        toggles: awake
                         lit: awake && Idle.keepAwake
                         onClicked: root.use(tile.modelData)
                         // The pointer holds it ("hold"): letting go or

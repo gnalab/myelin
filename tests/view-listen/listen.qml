@@ -182,7 +182,7 @@ import qs.widgets
                 const row = appRow("Firefox");
                 const toggle = piece(row, IconButton);
                 const lit = pieces(row, HoverFill).filter(h => h.visible && h.shown);
-                ok("rows: the toggle lights, nothing else", lit.length === 1 && toggle.children.includes(lit[0]), lit.length);
+                ok("rows: the toggle lights, nothing else", lit.length === 1 && toggle.background.children.includes(lit[0]), lit.length);
                 pointer.mouseMove(screen, -40, -40);
                 // A menu goes when the island switches to another panel
                 piece(panel("sound"), Chip, "outputs").click();

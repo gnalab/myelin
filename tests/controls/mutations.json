@@ -49,16 +49,16 @@
   ["controls/Stepper.qml", "                interval = Theme.stepRepeatInterval;", "                interval = Theme.stepRepeatInterval / 2;"]
  ],
  "stepper-quiet": [
-  ["controls/Stepper.qml", "component StepButton: IconButton {", "component StepButton: IconButton {\n        color: Theme.fillStrong"]
+  ["controls/Stepper.qml", "component StepButton: IconButton {", "component StepButton: IconButton {\n        active: true"]
  ],
  "iconbutton-quiet": [
-  ["controls/IconButton.qml", "color: lit && !armed ? Theme.accentSoft : \"transparent\"", "color: lit && !armed ? Theme.accentSoft : Theme.fillSubtle"]
+  ["controls/IconButton.qml", "color: root.lit && !root.armed ? Theme.accentSoft : \"transparent\"", "color: root.lit && !root.armed ? Theme.accentSoft : Theme.fillSubtle"]
  ],
  "iconbutton-active": [
   ["controls/IconButton.qml", "readonly property bool lit: active || kind === \"active\"", "readonly property bool lit: active"]
  ],
  "iconbutton-hover": [
-  ["controls/IconButton.qml", "shown: (hover.hovered || tap.pressed) && !root.armed", "shown: tap.pressed && !root.armed"]
+  ["controls/IconButton.qml", "shown: (root.hovered || root.pressed) && !root.armed", "shown: root.pressed && !root.armed"]
  ],
  "iconbutton-confirm": [
   ["controls/IconButton.qml", "onArmedChanged: if (confirmButton)", "onArmedChanged: if (false)"]
@@ -67,7 +67,7 @@
   ["controls/Chip.qml", "implicitHeight: Theme.controlHeight", "implicitHeight: Theme.chipPadding + Theme.controlHeight"]
  ],
  "chip-opened": [
-  ["controls/Chip.qml", "if (chevron)\n            opened();", "if (false)\n            opened();"]
+  ["controls/Chip.qml", "onClicked: if (chevron)\n        opened()", "onClicked: if (false)\n        opened()"]
  ],
  "chip-menuopen": [
   ["controls/Chip.qml", "readonly property bool lit: active || menuOpen", "readonly property bool lit: active"]
@@ -115,7 +115,7 @@
   ["controls/Chip.qml", "width: Math.max(0, Math.min(Math.ceil(implicitWidth), root.width - 2 * Theme.chipPadding - root.restWidth))", "width: Math.ceil(implicitWidth)"]
  ],
  "chip-no-hover-scroll": [
-  ["controls/Chip.qml", "            fit: \"name\"\n            // The pointer anywhere on the chip\n            hot: hover.hovered\n", "            fit: \"path\"\n"]
+  ["controls/Chip.qml", "                fit: \"name\"\n                // The pointer anywhere on the chip\n                hot: root.hovered\n", "                fit: \"path\"\n"]
  ],
  "button-border-faint": [
   ["controls/Button.qml", ": Theme.fillStrong", ": Theme.fillSubtle"]

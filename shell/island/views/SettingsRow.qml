@@ -187,7 +187,7 @@ ItemRow {
         },
         IconButton {
             visible: row.changedRow && !Settings.overridesBroken
-            icon: "rotate-ccw"
+            icon.name: "rotate-ccw"
             name: `Back to ${row.backTo}`
             onClicked: row.view.reset(row.modelData)
         },
@@ -202,7 +202,7 @@ ItemRow {
         },
         IconButton {
             visible: row.asText && (row.hovered || row.selected)
-            icon: "copy"
+            icon.name: "copy"
             name: "Copy as JSON"
             onClicked: row.view.copy(row.modelData)
         }
@@ -293,7 +293,7 @@ ItemRow {
             Chip {
                 id: outputChip
 
-                icon: "monitor"
+                icon.name: "monitor"
                 text: row.value === "" ? "Largest monitor" : parent.screen?.model || String(row.value)
                 chevron: true
                 menuOpen: IslandState.menuSpec?.anchorItem === outputChip
@@ -391,7 +391,7 @@ ItemRow {
 
             IconButton {
                 visible: !row.view.canOpen
-                icon: "copy"
+                icon.name: "copy"
                 name: "Copy as JSON"
                 onClicked: row.view.copy(row.modelData)
             }

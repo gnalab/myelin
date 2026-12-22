@@ -201,7 +201,7 @@ FocusScope {
             IconButton {
                 anchors.centerIn: parent
                 visible: root.backTo !== ""
-                icon: "chevron-left"
+                icon.name: "chevron-left"
                 name: "Back to " + root.backTo
                 onClicked: root.back()
             }
@@ -260,7 +260,7 @@ FocusScope {
 
         IconButton {
             visible: root.password
-            icon: root.revealed ? "eye-off" : "eye"
+            icon.name: root.revealed ? "eye-off" : "eye"
             name: root.revealed ? "Hide password" : "Show password"
             onClicked: root.revealed = !root.revealed
         }
