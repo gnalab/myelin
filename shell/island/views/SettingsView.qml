@@ -14,72 +14,42 @@ import qs.theme
 import qs.widgets
 import "../../services/Match.js" as Match
 
-// Settings: every key with the value in effect, grouped: the core's groups
-// (CoreSettings.groups) and one per module, named, with its glyph and placed
-// by its first panel (or, without a panel, by its first titled section);
-// its <module>.enable first. A module that is off shows only that switch. A
-// group's `advanced` keys sit under its Advanced row at its end, closed
-// until Enter, Right or a click opens it; opening a group closes it. A key
-// whose Key.needs isn't met is greyed with the reason in place of its key
-// path, or left out with `hide`.
-//
-// The root lists the groups; Enter, Right or a click opens one (the back
-// button, Left at the start of the text, Backspace or Esc on the empty field
-// go back). Typing searches the open group, or at the root every group
-// ("Group · Label" rows; Right opens the row's group with it selected),
-// advanced keys too: every word of the query in the label, the key path or
-// the group's title, folded (Match.fold); the matched letters light.
-//
-// Each row is a SettingsRow. A change applies at once and goes to
-// overrides.json (Settings.setOverride, written when the page closes at the
-// latest); Reset takes it back to the files' value. A list or map opens the
-// settings file (Copy in its place without a writable file or xdg-open).
-//
-// Read-only (declared) when settings.overrides is false, overrides.json
-// can't be used, or the user's settings.json isn't writable (a Nix store
-// link): a notice row first; values show as text, and the copy button (or
-// Ctrl+C on the selected row) puts the row as JSON on the clipboard, to
-// paste into the declared config. What overrides.json holds keeps its dot
-// and Reset (also while settings.overrides is false, so it can be cleaned
-// up); while overrides.json can't be used, Reset is hidden: nothing writes
-// over it.
+// The settings page: every key with its value in effect, in groups (the
+// core's and one per module, <module>.enable first; a module that is off
+// shows only that switch). Typing searches the open group, or at the root
+// every group (Match.fold). A change applies at once and goes to
+// overrides.json (Settings.setOverride). Read-only (settings.overrides
+// false, overrides.json broken, or settings.json not writable): values show
+// as text with a copy-as-JSON button; Reset stays for what overrides.json
+// holds unless it is broken (nothing writes over it).
 ListPanel {
     id: root
 
-    // The user's settings file, as the check on opening found it: "rw"
-    // (writable), "ro" (read-only: declared) or "none" (not there)
+    // "rw", "ro" (declared) or "none", as found on opening
     property string fileState: "none"
-    // Checks the file on each opening (the gallery turns it off and sets
-    // fileState itself)
+    // The gallery turns it off and sets fileState itself
     property bool probeFile: true
-    // Open file is offered: the user's file is there, writable, and
-    // xdg-open is on PATH
     property bool canOpen: fileState === "rw" && Tools.available("xdg-open")
     readonly property bool readOnly: !Settings.overridesOn || Settings.overridesBroken || fileState === "ro"
-    // The read-only notice row: { title, detail }; why (Settings: settings.
-    // overrides false or a broken overrides.json; else the file is declared)
+    // The read-only notice row: { title, detail }
     readonly property var notice: ({
             title: Settings.overridesBlocked || "Declared in settings.json",
             detail: "read-only"
         })
-    // The text the last copy put on the clipboard
     property string lastCopy: ""
-    // A refused change: { key, text } (the row shows the text), or null
+    // A refused change: { key, text }, or null
     property var refused: null
 
-    // The group open, by id; "" at the root
+    // The open group's id; "" at the root
     property string groupId: ""
-    // The keys left off the page now, joined by spaces: a module's while it
-    // is off (but its <module>.enable), a key whose needs with `hide` isn't
-    // met. A text, so the groups are made again only when it changes, not
-    // on every change of a value (a held stepper keeps its row)
+    // The keys left off the page (a module's while it is off, a `hide` key whose
+    // needs aren't met). A text, so the groups are rebuilt only when it changes
+    // (a held stepper keeps its row).
     readonly property string hiddenKeys: Settings.entries.filter(e => e.module !== "" && e.key !== `${e.module}.enable` && !Settings.isOn(`${e.module}.enable`) || e.needs?.hide && !Settings.needsMet(e.needs)).map(e => e.key).join(" ")
     readonly property var groups: buildGroups(Settings.entries, Views.all, hiddenKeys.split(" "))
     readonly property var current: groups.find(g => g.id === groupId) ?? null
-    // The group whose Advanced row is open, by id; "" for none
     property string advancedOpen: ""
     readonly property string query: search.text
-    // The query's words, folded
     readonly property var words: Match.fold(query).split(/\s+/).filter(w => w !== "")
     readonly property var results: {
         if (current === null && words.length === 0)
@@ -89,7 +59,6 @@ ListPanel {
         const pool = (current ? [current] : groups).reduce((all, g) => all.concat(g.rows, g.advanced), []);
         return pool.filter(r => words.every(w => r.folded.includes(w)));
     }
-    // A row to select once its group opens (Right on a search result)
     property string pendingKey: ""
     keys: {
         const rows = [
@@ -132,8 +101,6 @@ ListPanel {
     }
     helpQuestion: true
 
-    // What a key's value is: "bool", "enum", "number", "text", "list" (also
-    // a map) or "output" (island.output: a monitor)
     function kindOf(key: string): string {
         if (key === "island.output")
             return "output";
@@ -147,12 +114,9 @@ ListPanel {
         return typeof d === "number" ? "number" : "text";
     }
 
-    // The groups and their rows, the keys in `hidden` left out. A row:
-    // { kind, key, label, unit, step (a number's: stepOf; both as shownAs
-    // says), advanced, needs, group (its title), groupId, folded (what search
-    // looks in) }; a group: { kind "group", id, title, icon, rows, advanced
-    // (its advanced rows), fold (its Advanced row: { kind "advanced", id,
-    // title, rows (the advanced ones), groupId, group }), folded }.
+    // The groups and their rows (`hidden` left out): rows { kind, key, label,
+    // unit, step, advanced, needs, group, groupId, folded }, groups { kind
+    // "group", id, title, icon, rows, advanced, fold (its Advanced row), folded }
     function buildGroups(entries: var, views: var, hidden: var): var {
         const shown = entries.filter(e => !(hidden ?? []).includes(e.key));
         const word = e => e.key.split(".")[0];
@@ -201,9 +165,8 @@ ListPanel {
                 make(`core:${g.title}`, g.title, g.icon, shown.filter(e => e.module === "" && g.words.includes(word(e))));
                 continue;
             }
-            // One per module, by its first panel's place in the dock, or
-            // without one by its first titled section's (its shared
-            // panel's place, then the section's order)
+            // One per module, by its first panel's place in the dock, else its first
+            // titled section's
             const names = [...new Set(shown.filter(e => e.module !== "").map(e => e.module))];
             const info = n => {
                 const own = views.findIndex(v => v.module === n);
@@ -230,21 +193,16 @@ ListPanel {
             for (const m of placed)
                 make(`module:${m.name}`, m.title, m.icon, shown.filter(e => e.module === m.name));
         }
-        // A core first word no group names: a group of its own, last
         for (const w of [...new Set(shown.filter(e => e.module === "" && !coreWords.includes(word(e))).map(word))])
             make(`core:${w}`, Settings.titleOf(w), "settings", shown.filter(e => e.module === "" && word(e) === w));
         return out;
     }
 
-    // overrides.json gives the row a value; while settings.overrides is
-    // false, what it holds (ignored, but Reset still cleans it up)
+    // Reset shows for it, also while settings.overrides is false (to clean up)
     function changed(row: var): bool {
         return Settings.overridesOn ? Settings.isOverridden(row.key) : !Settings.schema.fileOnly.includes(row.key) && Settings.holdsIn(Settings.overrides, row.key);
     }
 
-    // The value as the page shows it in text: a number with its unit
-    // ("5%", "300 ms", "15 min"), on/off, a choice with a capital, a list's
-    // summary
     function valueText(row: var): string {
         const v = Settings.valueAt(row.key);
         switch (row.kind) {
@@ -255,8 +213,6 @@ ListPanel {
         case "number":
             return Format.withUnit(Settings.toShown(row.key, v), row.unit);
         case "list":
-            // Empty is "None", whatever an empty list stands for (a changed
-            // one has the dot)
             if (Array.isArray(v) && v.length === 0)
                 return "None";
             if (Array.isArray(v))
@@ -270,20 +226,17 @@ ListPanel {
         return Settings.titleOf(v);
     }
 
-    // A file as the warn line names it
     function fileName(path: string): string {
         return path === Settings.path ? "settings.json" : path === Settings.overridesPath ? "overrides.json" : path;
     }
 
-    // A value in a warn line: a string quoted, the rest as JSON
     function shown(v: var): string {
         const text = JSON.stringify(v) ?? String(v);
         return text.length > 40 ? text.slice(0, 39) + "…" : text;
     }
 
-    // The warn line of a value a file got wrong (Settings.issues), e.g.
-    // "300 in settings.json is above 150": the value in effect is the
-    // control's, not said again
+    // The warn line of a value a file got wrong, e.g. "300 in settings.json is
+    // above 150"
     function issueText(key: string, issue: var): string {
         const file = fileName(issue.path);
         if (issue.names)
@@ -294,10 +247,9 @@ ListPanel {
         return `${shown(v)} in ${file} ${why}`;
     }
 
-    // Sets a key from the page: "" or why not (shown on its row)
+    // "" or why not (shown on its row)
     function change(key: string, value: var): string {
         const why = Settings.setOverride(key, value);
-        // The key and the value are on the row already
         refused = why === "" ? null : {
             key: key,
             text: (why.startsWith(key + " ") ? why.slice(key.length + 1) : why).replace(/, not [^,]*$/, "")
@@ -305,7 +257,6 @@ ListPanel {
         return why;
     }
 
-    // Takes the row's key out of overrides.json
     function reset(row: var): void {
         if (!row?.key)
             return;
@@ -314,7 +265,6 @@ ListPanel {
             refused = null;
     }
 
-    // Puts the row on the clipboard as JSON, e.g. {"sound":{"max":150}}
     function copy(row: var): void {
         if (!row?.key)
             return;
@@ -323,9 +273,7 @@ ListPanel {
         Quickshell.clipboardText = lastCopy;
     }
 
-    // The row of `key` selected in its group, opened (its Advanced row too);
-    // its text field or its number takes the keyboard (the gallery and the
-    // tests)
+    // Selects `key`'s row, opened, and focuses its field (the gallery and tests)
     function editKey(key: string): void {
         const row = groups.reduce((all, g) => all.concat(g.rows, g.advanced), []).find(r => r.key === key);
         if (!row)
@@ -335,13 +283,10 @@ ListPanel {
         list.itemAtIndex(selected - topCount)?.edit();
     }
 
-    // The selected row's text field sets its text (its number: the typed
-    // one), as Enter on it does
     function acceptEdit(): void {
         list.itemAtIndex(selected - topCount)?.accept();
     }
 
-    // The keyboard back to the search field (a row's text field is done)
     function focusSearch(): void {
         search.forceActiveFocus();
     }
@@ -353,8 +298,6 @@ ListPanel {
         });
     }
 
-    // Opens group `id`, its Advanced row closed unless pendingKey is one of
-    // its advanced keys
     function openGroup(id: string): void {
         groupId = id;
         search.setText("");
@@ -365,15 +308,12 @@ ListPanel {
         selectAt(Math.max(0, i), false);
     }
 
-    // The open group's Advanced row opens, or closes (`open`: which), its
-    // row staying selected
     function foldAdvanced(open: bool): void {
         if (!current || current.advanced.length === 0)
             return;
         advancedOpen = open ? current.id : "";
     }
 
-    // Back to the groups, the one just left selected
     function back(): void {
         if (groupId === "")
             return;
@@ -383,10 +323,6 @@ ListPanel {
         selectAt(Math.max(0, groups.findIndex(g => g.id === was)), false);
     }
 
-    // Enter: a group opens; the Advanced row opens or closes; a row acts by
-    // its kind (a switch flips, a choice moves to the next one, wrapping, or
-    // opens its Menu where it is a Chip, as island.output does; a text takes
-    // the keyboard, a list opens its file)
     function activate(row: var): void {
         if (!row)
             return;
@@ -414,8 +350,6 @@ ListPanel {
             openFile();
     }
 
-    // Right: a group opens, so does the Advanced row; a search result opens
-    // its group, the row selected
     function forward(row: var): void {
         if (!row)
             return;
@@ -429,8 +363,6 @@ ListPanel {
         }
     }
 
-    // Ctrl+Left and Ctrl+Right: a number by its step (in the unit shown), a
-    // choice to the one before or after (no wrapping)
     function stepRow(row: var, steps: int): bool {
         if (!row?.key || readOnly || Settings.schema.fileOnly.includes(row.key) || !Settings.needsMet(row.needs))
             return false;
@@ -448,15 +380,12 @@ ListPanel {
         return true;
     }
 
-    // A number entry's step: its Key's step, else 1 (a whole number: the
-    // settings docs check wants a number key to have one or the other)
+    // Its Key's step, else 1 (the settings docs check wants one or the other)
     function stepOf(entry: var): real {
         return entry.step > 0 ? entry.step : 1;
     }
 
-    // The panel's own keys, before the search field's: the key help (F1,
-    // or "?" on the empty field), Ctrl+R, Ctrl+C (read-only), Ctrl+Left and
-    // Ctrl+Right
+    // The panel's own keys, before the search field's
     function ownKeys(event: var): bool {
         if (helpKey(event, query === ""))
             return true;
@@ -479,7 +408,6 @@ ListPanel {
     field: search
     listBox: list
     count: results.length
-    // Esc on the empty field in a group goes back to the groups first
     beforeCancel: () => {
         if (root.groupId === "" || root.query !== "")
             return false;
@@ -503,7 +431,6 @@ ListPanel {
             Settings.flush();
         }
     }
-    // Typing starts at the top
     onQueryChanged: {
         selected = 0;
         list.positionViewAtBeginning();
@@ -541,7 +468,6 @@ ListPanel {
         onBack: root.back()
     }
 
-    // Read-only: what makes it so, the lock as its lead
     ItemRow {
         id: noticeRow
 
@@ -579,8 +505,7 @@ ListPanel {
 
         values: root.results
         visible: root.results.length > 0
-        // A key's row has its path under the name: the list is cut through
-        // the middle of one of those
+        // A key's row has two lines: the list cuts through the middle of one
         rowHeight: root.results.every(r => r.kind === "group") ? Theme.rowHeight : Theme.rowHeightTall
 
         HoverSelect {

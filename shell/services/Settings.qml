@@ -8,62 +8,34 @@ import Quickshell.Io
 import qs.modulelist
 import qs.registry
 
-// Runtime settings from settings files, reloaded on change.
-//
-// Layers, later ones win: the keys' defaults < the system files
-// (myelin/settings.json in each $XDG_CONFIG_DIRS folder, else
-// /etc/xdg/myelin/settings.json; the NixOS module writes that one) < the
-// user's file ($XDG_CONFIG_HOME/myelin/settings.json, else
-// ~/.config/myelin/settings.json) < the settings page's changes,
-// overrides.json in the state folder ($XDG_STATE_HOME/myelin, else
-// ~/.local/state/myelin). The settings files merge into `below`; the
-// overrides go over them into `values`, unless a settings file sets
-// settings.overrides to false. Keys marked fileOnly (settings.*) come from
-// the files only. Every file is optional; every key has a default. Objects
-// merge key by key, anything else replaces. A bad value (wrong type, invalid
-// colour, outside its `rules`) or an unknown key is warned with its file and
-// the layers below decide. A name in an id list (an `among` rule) that none
-// has is left out of the list with a warning.
-//
-// The keys are the core's (registry/CoreSettings.qml) and the modules'
-// (each manifest's `settings`), each a Key; `schema` joins them. A module
-// owns the first words of its keys (ModuleSpec.prefixes) and may own
-// bar.<one of its bar parts>.*; no core key and no other module has them.
-// Every module gets <name>.enable unless it declares it. A key that breaks a
-// rule is left out with a warning at start (`schema.problems`).
+// Runtime settings, reloaded on change. Layers, later ones win: the keys'
+// defaults < the system files (myelin/settings.json in each $XDG_CONFIG_DIRS
+// folder, else /etc/xdg) < the user's file ($XDG_CONFIG_HOME/myelin/
+// settings.json) < the settings page's overrides.json in the state folder
+// (ignored while a settings file sets settings.overrides false). Objects merge
+// key by key, anything else replaces; a bad value or unknown key is warned
+// with its file and the layers below decide. The keys are the core's
+// (CoreSettings) and the modules' (ModuleSpec.settings, each under its own
+// prefixes), joined by `schema`; every module gets <name>.enable.
 Singleton {
     id: root
 
-    // What the bar's zones can hold (bar.left, bar.center, bar.right): the
-    // core's parts and the modules' (registry/BarParts.qml), a module's also
-    // while it is off
+    // What the bar's zones can hold: every part, a module's also while it is off
     readonly property list<string> barParts: BarParts.names
-    // The core's parts alone: no module may claim bar.<one of them>.*
     readonly property list<string> coreBarParts: BarParts.coreNames
 
-    // The sets of names an `among` rule takes: every view; the bar's parts
     readonly property var sets: ({
             views: Views.ids,
             barParts: Array.from(barParts)
         })
 
-    // Every key's default and rule: the core's and the modules' (their
-    // manifests' settings). { defaults, rules, fileOnly: the keys only a
-    // settings file sets, entries, problems: what is wrong with a key, one
-    // text each }
+    // { defaults, rules, fileOnly, entries, problems }: see build()
     readonly property var schema: build(CoreSettings.keys, Modules.all)
-    // Every key's default, as a tree
     readonly property var defaults: schema.defaults
-    // Every key's rule, by key path
     readonly property var rules: schema.rules
-    // Every key the schema took, in its order (the core's, then each
-    // module's, its <name>.enable first), for the settings page and the key
-    // docs: { key, module ("" for the core's), label, doc, unit, step (0:
-    // none given), integer, advanced, fileOnly, shownAs, needs (Key's, or
-    // null) }. A module's derived <name>.enable is labelled with its first
-    // panel's title, without a panel with its first titled section's.
+    // Every key in schema order, for the settings page: { key, module, label,
+    // doc, unit, step, integer, advanced, fileOnly, shownAs, needs }
     readonly property var entries: schema.entries
-    // The entries by key path
     readonly property var entryOf: {
         const out = {};
         for (const e of entries)
@@ -71,80 +43,50 @@ Singleton {
         return out;
     }
 
-    // What the user's file set, as parsed (the settings page reads it)
+    // The user's file as parsed (the settings page reads it)
     property var file: ({})
-    // What each system file set, as parsed, by path ({} while it is missing)
+    // Each system file as parsed, by path ({} while missing)
     property var systemFiles: ({})
-    // The defaults with the settings files' valid values merged over them
-    // (`values` without the overrides)
+    // The settings files merged over the defaults (`values` without overrides)
     property var below: merge(defaults, {}, "", [])
-    // `below` with the overrides' valid values merged over it
     property var values: merge(defaults, {}, "", [])
-    // Set once every file had its first read; until then a read only stores
-    // its layer, so the start merges and warns once
+    // Set after every file's first read: the start merges and warns once
     property bool started: false
-    // A settings file was read since the last merge (`schedule`)
     property bool filesDue: false
-    // What the layers got wrong, by key path, for the settings page: the
-    // topmost layer's refused value as { path (its file), value, text (as
-    // warned) }, or the names it left out of an id list as { path, names }.
-    // A layer above that holds a value the key takes clears it. Unknown keys
-    // are only logged.
+    // What the layers got wrong, by key path, for the settings page:
+    // { path, value, text } for a refused value, { path, names } for names left
+    // out of an id list. A higher layer with a good value clears it.
     property var issues: ({})
-    // The settings files' part of `issues` (the overrides' is added over it)
     property var fileIssues: ({})
 
-    // The user's file
     readonly property string path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/myelin/settings.json"
 
-    // The state folder, Quickshell's like lib/Paths.state (Settings can't
-    // import qs.lib: the settings check loads it without lib/)
+    // Settings can't import qs.lib: the settings check loads it without lib/
     readonly property string stateDir: Quickshell.stateDir
-    // The settings page's changes: a settings object like settings.json,
-    // only the keys the page changed
     readonly property string overridesPath: stateDir + "/overrides.json"
-    // What overrides.json holds, as parsed ({} while it is missing); kept
-    // also while it is ignored
+    // Kept also while it is ignored
     property var overrides: ({})
-    // Why overrides.json can't be used ("is not valid JSON", "can't be read:
-    // permission denied", ...), or "": its last good parse is kept and
-    // nothing writes over it
+    // Why overrides.json can't be used, or "": while set, its last good parse
+    // is kept and nothing writes over it
     property string overridesProblem: ""
     readonly property bool overridesBroken: overridesProblem !== ""
-    // Whether overrides.json applies: settings.overrides of the settings
-    // files (the overrides can't set it)
     readonly property bool overridesOn: below.settings.overrides
-    // Why overrides.json takes no change now, short, or "" when it does:
-    // "Declared in settings.json" while settings.overrides is false,
-    // "overrides.json <problem>" while it can't be used (the settings page's
-    // read-only notice, the notifications' Mute)
+    // The settings page's read-only notice, or "" when changes are taken
     readonly property string overridesBlocked: !overridesOn ? "Declared in settings.json" : overridesBroken ? "overrides.json " + overridesProblem : ""
-    // Why the last write of overrides.json failed, or "" (the change still
-    // holds in memory until the shell restarts)
+    // Why the last write failed, or "" (the change holds until a restart)
     property string saveError: ""
-    // The state folder was made (0700) before the first write
     property bool folderMade: false
-    // The texts of overrides.json this shell holds already: the last one it
-    // took from the file and those it wrote since (none after a read of one
-    // that isn't a settings object). A read of one of them is its own save
-    // or a stale one (the watch's read of an older save can arrive after a
-    // newer save): it merges nothing.
+    // The texts of overrides.json this shell holds already (read or written):
+    // reading one of them is its own save or a stale one and merges nothing
     property var knownTexts: []
-    // The overrides changed since the last write
     property bool unsaved: false
-    // A write is under way: the next one waits for it (two at once can
-    // land out of order)
+    // A write is under way: the next one waits (two at once can land out of order)
     property bool saving: false
-    // overrides.json is watched again since this shell's first write
     property bool watching: false
-    // overrides.json was written (the page and the tests)
     signal overridesSaved
 
-    // The system files, lowest priority first. XDG_CONFIG_DIRS lists the most
-    // important folder first, so it is read backwards; unset or empty, it is
-    // /etc/xdg. Relative folders are skipped (as the XDG spec says), a folder
-    // listed twice counts once at its more important place, and the user's
-    // own file is never a system file too.
+    // Lowest priority first: XDG_CONFIG_DIRS lists the most important first.
+    // Relative folders are skipped (XDG spec); the user's own file never counts.
     readonly property list<string> systemPaths: {
         const dirs = (Quickshell.env("XDG_CONFIG_DIRS") || "/etc/xdg").split(":");
         const out = [];
@@ -160,13 +102,10 @@ Singleton {
         return v === null ? "null" : Array.isArray(v) ? "array" : typeof v;
     }
 
-    // Merges `over` into a fresh copy of `def`, key by key: objects merge,
-    // anything else replaces. `def` has every key of `defaults` (the defaults
-    // or an earlier layer's merge), so a bad value in `over` falls back to
-    // `def`'s. `prefix` is the key path. Each problem goes into `found` as
-    // { key, text } or { key, unknown: true }, each name left out of an id
-    // list as { key, name }. Arrays are copied, so no one can change the
-    // defaults through `values`.
+    // Merges `over` into a copy of `def` (which has every key), so a bad value
+    // falls back to `def`'s. Problems go into `found` as { key, text },
+    // { key, unknown: true } or { key, name } (a name left out of an id list).
+    // Arrays are copied, so nothing can change the defaults through `values`.
     function merge(def: var, over: var, prefix: string, found: var): var {
         for (const k of Object.keys(over)) {
             if (!(k in def))
@@ -209,70 +148,55 @@ Singleton {
         return out;
     }
 
-    // What merging a settings object over the defaults finds (see merge)
     function review(obj: var): var {
         const found = [];
         merge(defaults, obj, "", found);
         return found;
     }
 
-    // What is wrong in a settings object, one text per problem, or [] when
-    // nothing is. A name left out of an id list is no problem (warnings()).
-    // The Nix build's settings check (nix/settings-check.nix) runs this over
-    // the file it writes and fails on any.
+    // One text per problem, [] when none; names left out are warnings(). The Nix
+    // build's settings check fails on any.
     function problems(obj: var): var {
         if (kind(obj) !== "object")
             return [`should hold an object, not ${kind(obj)}`];
         return review(obj).filter(p => p.name === undefined).map(p => p.unknown ? `unknown key ${p.key}` : `${p.key} ${p.text}`);
     }
 
-    // The names in a settings object's id lists that no view or part has
-    // (a module removed since the file was written), one text each: each is
-    // left out of its list, the rest of the list stays. The Nix build's
-    // settings check prints them and passes.
+    // Names in the id lists that no view or part has (left out of the list);
+    // the Nix build's settings check prints them and passes.
     function warnings(obj: var): var {
         if (kind(obj) !== "object")
             return [];
         return review(obj).filter(p => p.name !== undefined).map(dropText);
     }
 
-    // The text of a name left out of an id list (an entry of merge's `found`)
     function dropText(p: var): string {
         return `unknown name "${p.name}" in ${p.key}, left out (known: ${sets[rules[p.key].among].join(", ")})`;
     }
 
-    // The value in a tree of settings at a key path like "bar.left"
-    // (undefined past a value that isn't an object)
     function valueIn(tree: var, key: string): var {
         return key.split(".").reduce((o, w) => kind(o) === "object" ? o[w] : undefined, tree);
     }
 
-    // A word as a title: "display" -> "Display" (the settings page's group
-    // of a module or a core word without a title of its own, a choice)
     function titleOf(word: string): string {
         return word.charAt(0).toUpperCase() + word.slice(1);
     }
 
-    // What names and places a module without a panel on the settings page:
-    // its first titled section by order (SectionSpecs, or the sections of a
-    // Views.all entry), else null
+    // A module without a panel is named and placed by its first titled section
     function titledSection(sections: var): var {
         return Array.from(sections).filter(s => s.title !== "").sort((a, b) => a.order - b.order)[0] ?? null;
     }
 
-    // The value of `defaults` at a key path like "bar.left"
     function defaultAt(key: string): var {
         return valueIn(defaults, key);
     }
 
-    // The value of `values` at a key path like "island.hover.open"
     function valueAt(key: string): var {
         return valueIn(values, key);
     }
 
-    // Whether the key `needs` names holds what it wants (Key.needs; true
-    // without one): its value in effect is `value`, isn't `not`, or is a
-    // list holding `has`
+    // Key.needs holds (true without one): the key's value is `value`, isn't
+    // `not`, or is a list holding `has`
     function needsMet(needs: var): bool {
         if (!needs)
             return true;
@@ -283,22 +207,17 @@ Singleton {
         return needs.not !== undefined ? !same(needs.not) : same(needs.value);
     }
 
-    // What the settings page says while a key's needs aren't met: its
-    // `text`, else "Needs " and the needed key's label
     function needsText(needs: var): string {
         return needs.text || `Needs ${entryOf[needs.key]?.label ?? needs.key}`;
     }
 
-    // A number of `key` as the settings page shows it (its Key's shownAs:
-    // times the factor), clear of float noise (1.15 * 100 is 115, not
-    // 114.99999999999999); anything but a number (undefined, text) as it is
+    // A number as the settings page shows it (Key.shownAs), clear of float noise
+    // (1.15 * 100 is 115, not 114.99999999999999); anything else as it is
     function toShown(key: string, v: var): var {
         const a = entryOf[key]?.shownAs;
         return a && typeof v === "number" ? Number((v * a.factor).toPrecision(12)) : v;
     }
 
-    // A number the settings page shows (or took typed) as `key` holds it:
-    // divided by the factor, a whole number for an integer key
     function fromShown(key: string, v: real): real {
         const a = entryOf[key]?.shownAs;
         if (!a)
@@ -307,24 +226,18 @@ Singleton {
         return rules[key]?.integer ? Math.round(out) : out;
     }
 
-    // Whether a boolean setting is on (a missing key is off)
     function isOn(key: string): bool {
         return valueAt(key) === true;
     }
 
-    // Whether a module (by name) is on: its enable key (ModuleSpec.enableKey);
-    // off when no module has the name or the module has no such key
     function moduleOn(name: string): bool {
         const m = Array.from(Modules.all).find(x => x.name === name);
         return m !== undefined && isOn(m.enableKey);
     }
 
-    // `v`, a value of the default's kind, under `rule` (`def`: the default):
-    // { value, dropped, problem }. An array's items must be of the kind of
-    // the default's items, or strings for a list of `among` names (also with
-    // an empty default); names outside the `among` set are taken out of
-    // `value` (each named once in `dropped`) before `each`, `whole` and
-    // `nonEmpty` look at it. `problem` is what is wrong, or "".
+    // `v` under `rule`: { value, dropped, problem }. Array items must be of the
+    // default's item kind (strings for `among` names); names outside the set are
+    // taken out (into `dropped`) before `each`, `whole` and `nonEmpty` look.
     function vet(rule: var, def: var, v: var): var {
         const out = {
             value: v,
@@ -333,7 +246,6 @@ Singleton {
         };
         if (kind(v) === "array") {
             const d = def ?? [];
-            // Names of an `among` set are strings, also with an empty default
             const want = rule.element ?? (rule.among && !rule.field ? "string" : d.length > 0 ? kind(d[0]) : "");
             const bad = want === "" ? -1 : v.findIndex(x => kind(x) !== want);
             if (bad >= 0) {
@@ -381,7 +293,6 @@ Singleton {
         return out;
     }
 
-    // A Key's rule, as a `rules` entry
     function ruleOf(k: var): var {
         const rule = {};
         if ((k.oneOf ?? []).length > 0)
@@ -397,24 +308,18 @@ Singleton {
         return rule;
     }
 
-    // The schema (see `schema`): the core's keys (a list of Key), then each
-    // module's, checked
+    // The schema: the core's keys, then each module's, checked
     function build(core: var, modules: var): var {
         const defs = {};
         const rules = {};
         const problems = [];
-        // The keys only a settings file sets (Key.fileOnly)
         const fileOnly = [];
         const entries = [];
-        // The module whose keys are being added ("" for the core)
         let module = "";
-        // How to report a problem of each entry, in their order
         const sayOf = [];
-        // The module that owns each first word (or bar.<part>)
         const owner = {};
         const word = /^[A-Za-z][A-Za-z0-9_]*$/;
-        // Puts a key into defs and rules once its default passes its rule
-        // and its path is free; false (with a problem) when not
+        // Adds a key once its default passes its rule and its path is free
         const add = (k, rule, say) => {
             const r = vet(rule, k.value, k.value);
             if (r.problem !== "" || r.dropped.length > 0) {
@@ -457,20 +362,15 @@ Singleton {
             sayOf.push(say);
             return true;
         };
-        // The core's keys in their order (the order of `defaults`, so of the
-        // warnings too)
         const sayCore = text => problems.push(`core: ${text}`);
         for (const k of Array.from(core))
             add(k, ruleOf(k), sayCore);
-        // What the core owns: its first words, bar.<its keys> and bar.<its
-        // parts> (coreBarParts)
         const coreWords = Object.keys(defs);
         const coreBar = Object.keys(defs.bar ?? {});
         for (const m of modules) {
             module = m.name;
             const say = text => problems.push(`module ${m.name}: ${text}`);
             const prefixes = Array.from(m.prefixes);
-            // What it owns, and what it asked for but can't have
             const roots = [];
             const refused = [];
             const claim = (root, core) => {
@@ -531,9 +431,7 @@ Singleton {
                     add(k, rule, say);
             }
         }
-        // A key's needs names a key there is, and one of value, not, has;
-        // a shownAs has a factor and a step above 0. A wrong one is
-        // dropped (the key stays)
+        // A bad needs or shownAs is dropped; the key stays
         entries.forEach((e, i) => {
             const n = e.needs;
             if (n) {
@@ -570,9 +468,8 @@ Singleton {
         }
     }
 
-    // The text of a file as a settings object, or null (with a warning) when
-    // it isn't one. `quiet`: no warning for text that isn't JSON, read while
-    // a change settles (the read after it warns if it still isn't)
+    // A file's text as a settings object, or null with a warning. `quiet`: no
+    // warning for bad JSON while a change settles (the next read warns)
     function parse(text: string, name: string, quiet: bool): var {
         let parsed;
         try {
@@ -590,22 +487,18 @@ Singleton {
         return parsed;
     }
 
-    // Takes `text` as the user's file and merges at once (the gallery loads
-    // its scenarios' settings through this)
+    // The user's file from `text`, merged at once (the gallery)
     function load(text: string): void {
         if (readUser(text))
             apply();
     }
 
-    // Takes `text` as overrides.json and merges it at once, in memory only:
-    // nothing is written (the gallery and the tests)
+    // overrides.json from `text`, in memory only (the gallery and the tests)
     function loadOverrides(text: string): void {
         if (readOverrides(text))
             applyOverrides(true);
     }
 
-    // Stores `text` as the user's layer; false when it isn't a settings object
-    // (`quiet`: see parse)
     function readUser(text: string, quiet: bool): bool {
         const parsed = parse(text, path, quiet);
         if (parsed === null)
@@ -614,8 +507,7 @@ Singleton {
         return true;
     }
 
-    // Stores `text` as the system file at `p`'s layer; null: the file is
-    // missing. False when it isn't a settings object (`quiet`: see parse)
+    // `text` null: the file is missing
     function readSystem(p: string, text: var, quiet: bool): bool {
         const parsed = text === null ? {} : parse(text, p, quiet);
         if (parsed === null)
@@ -627,8 +519,6 @@ Singleton {
         return true;
     }
 
-    // Stores `text` as the overrides layer; false when it isn't a settings
-    // object (overridesProblem: the last good parse stays; `quiet`: see parse)
     function readOverrides(text: string, quiet: bool): bool {
         const parsed = parse(text, overridesPath, quiet);
         if (parsed === null) {
@@ -645,12 +535,9 @@ Singleton {
         return true;
     }
 
-    // overrides.json as read from the disk: merges when what it holds changed.
-    // A text the shell holds already (knownTexts) merges nothing, and so does
-    // a read while a write is under way: the write lands after it and wins
-    // (taking the read would leave the shell holding other values than the
-    // file). A text that isn't a settings object is known to none: the next
-    // read of it warns again, and a fixed file is taken whatever it holds.
+    // overrides.json as read: merges when it changed. A known text, or a read
+    // while a write is under way (the write lands after it and wins), merges
+    // nothing. A text that isn't a settings object warns on every read.
     function takeOverrides(text: string, quiet: bool): void {
         if (saving || knownTexts.includes(text))
             return;
@@ -664,9 +551,8 @@ Singleton {
             scheduleOverrides();
     }
 
-    // overrides.json couldn't be read: missing is an empty layer; any other
-    // error keeps the last good parse and marks it broken, so nothing
-    // writes over a file that wasn't read
+    // Missing is an empty layer; any other error keeps the last good parse and
+    // marks it broken, so nothing writes over a file that wasn't read
     function overridesFailed(error: int): void {
         if (error !== FileViewError.FileNotFound) {
             console.warn(`settings: ${overridesPath} can't be read (${FileViewError.toString(error)}); keeping its last good settings`);
@@ -681,8 +567,7 @@ Singleton {
         }
     }
 
-    // A settings file changed: merges once after the reads of this turn of
-    // the event loop (a reload of every file warns once, not once per file)
+    // Merges once per event-loop turn, so a reload of every file warns once
     function schedule(): void {
         if (!started)
             return;
@@ -690,8 +575,6 @@ Singleton {
         Qt.callLater(applyDue);
     }
 
-    // overrides.json changed: merges the overrides again (after the files,
-    // when they changed in the same turn)
     function scheduleOverrides(): void {
         if (started)
             Qt.callLater(applyDue);
@@ -704,8 +587,6 @@ Singleton {
             applyOverrides(true);
     }
 
-    // Merges the settings files into `below`, warning about each problem
-    // with the file it is in, then the overrides over them (applyOverrides)
     function apply(): void {
         if (!started)
             return;
@@ -725,10 +606,7 @@ Singleton {
         applyOverrides(true);
     }
 
-    // Merges overrides.json over `below` into `values`, unless the settings
-    // files turn it off (settings.overrides false). `warn`: warns about its
-    // problems with its path; a change from the page or IPC is checked before
-    // it is stored and merges without (the other keys warned at their read).
+    // `warn` false for a change from the page or IPC: it was checked already
     function applyOverrides(warn: bool): void {
         if (!started)
             return;
@@ -745,9 +623,8 @@ Singleton {
         values = next;
     }
 
-    // `layer` without the keys only a settings file sets (schema.fileOnly),
-    // each one it held warned when `warn`: the overrides can't turn off the
-    // page that writes them
+    // The overrides can't set fileOnly keys (they can't turn off the page that
+    // writes them)
     function withoutFileOnly(layer: var, warn: bool): var {
         let out = layer;
         for (const key of schema.fileOnly) {
@@ -765,9 +642,8 @@ Singleton {
         return out;
     }
 
-    // Merges `layer` (the file `name`) over `base`; `warn`: warns about each
-    // problem; `into` (an `issues` object, by key path) takes them: each
-    // problem replaces a lower layer's, a value the key takes clears it
+    // Merges `layer` (the file `name`) over `base`; its problems replace a lower
+    // layer's in `into`, a good value clears them
     function mergeLayer(base: var, layer: var, name: string, below: string, warn: bool, into: var): var {
         const found = [];
         const out = merge(base, layer, "", found);
@@ -798,7 +674,6 @@ Singleton {
         return out;
     }
 
-    // The key paths a settings object holds (its leaves), in its order
     function keysIn(tree: var, prefix: string): var {
         let out = [];
         for (const k of Object.keys(tree)) {
@@ -808,14 +683,11 @@ Singleton {
         return out;
     }
 
-    // Whether overrides.json gives `key` its value: it applies, holds a value
-    // the key takes, and the key isn't one only the files set
     function isOverridden(key: string): bool {
         return below.settings.overrides && !schema.fileOnly.includes(key) && holdsIn(overrides, key);
     }
 
-    // The system file that gives `key` its value (the most important one
-    // that holds it), or ""
+    // The most important system file that sets `key`, or ""
     function systemOf(key: string): string {
         const paths = Array.from(systemPaths);
         for (let i = paths.length - 1; i >= 0; i--) {
@@ -825,8 +697,7 @@ Singleton {
         return "";
     }
 
-    // The layer `key`'s value comes from: "override", "user", "system"
-    // (systemOf names the file) or "default"
+    // "override", "user", "system" or "default"
     function layerOf(key: string): string {
         if (isOverridden(key))
             return "override";
@@ -835,8 +706,6 @@ Singleton {
         return systemOf(key) !== "" ? "system" : "default";
     }
 
-    // Where `key`'s value comes from, as the log names it: a file's path or
-    // "the default"
     function sourceOf(key: string): string {
         switch (layerOf(key)) {
         case "override":
@@ -849,27 +718,21 @@ Singleton {
         return "the default";
     }
 
-    // Whether a settings object (one layer's file) holds `key`: a value the
-    // key takes (one refused with a warning counts as unset); for the
-    // settings page's layerOf (which layer a value comes from)
+    // `layer` sets `key` to a value it takes (a refused one counts as unset)
     function holdsIn(layer: var, key: string): bool {
         const x = valueIn(layer, key);
         return x !== undefined && !review(nest(key, x)).some(p => p.key === key && p.text !== undefined);
     }
 
-    // A watched settings file, read again 300 ms after the last change.
-    // Quickshell 0.3.2's FileView drops a change that lands during a read: an
-    // in-place save can leave a half-written read with no further event. The
-    // second read hands over nothing when it finds what the first one took.
+    // A watched settings file, read again 300 ms after the last change:
+    // Quickshell 0.3.2's FileView drops a change that lands during a read, so an
+    // in-place save can leave a half-written read with no further event.
     component SettingsFile: FileView {
         id: settingsFile
 
-        // A change is settling: a read now is quiet about text that isn't
-        // JSON (the second read warns if it still isn't)
         readonly property bool settling: recheck.running
-        // The second read is the next one
         property bool rechecking: false
-        // What the last read handed over: its text, or its error code
+        // Its text or error code
         property var taken: undefined
         property Timer recheck: Timer {
             interval: 300
@@ -879,8 +742,7 @@ Singleton {
             }
         }
 
-        // Whether a read (its text or error code) is news: not when the
-        // second read finds what the last one handed over
+        // False when the second read finds what the last one took
         function news(read: var): bool {
             const again = rechecking && read === taken;
             rechecking = false;
@@ -901,9 +763,7 @@ Singleton {
         id: view
 
         path: root.path
-        // The first read blocks (SettingsFile), so the first frame already
-        // has the file's values and the main output does not switch after
-        // start.
+        // The first read blocks, so the first frame has the file's values
         onLoaded: {
             const t = text();
             if (news(t) && root.readUser(t, settling)) {
@@ -911,7 +771,6 @@ Singleton {
                 root.schedule();
             }
         }
-        // Missing or deleted file: no user layer, without a warning
         onLoadFailed: error => {
             if (!news(error))
                 return;
@@ -921,7 +780,6 @@ Singleton {
         }
     }
 
-    // One watched file per system path, read like the user's
     Variants {
         id: systemViews
 
@@ -943,8 +801,6 @@ Singleton {
         }
     }
 
-    // overrides.json, read like the files (knownTexts makes a second read
-    // of the same text a no-op)
     SettingsFile {
         id: overridesView
 
@@ -962,13 +818,11 @@ Singleton {
         onSaved: {
             root.saving = false;
             root.saveError = "";
-            // A file (or folder) missing at the start isn't watched: watch it
-            // now that it exists
+            // A file missing at the start isn't watched: watch it now
             if (!root.watching) {
                 root.watching = true;
                 reload();
             }
-            // A change made while it wrote
             root.flush();
             root.overridesSaved();
         }
@@ -979,10 +833,7 @@ Singleton {
         }
     }
 
-    // Why `key` can't be set to `value` from the page or IPC, or "": the
-    // value is checked like a file's (review), and only a known key the page
-    // may change, of a value (not a list), while overrides.json applies and
-    // was read
+    // Why the page or IPC can't set `key` to `value`, or ""
     function refusal(key: string, value: var): string {
         if (!(key in rules))
             return `unknown key ${key}`;
@@ -999,20 +850,18 @@ Singleton {
         return p === undefined ? "" : `${key} ${p.text}`;
     }
 
-    // Why nothing changes overrides.json while it is broken
     function brokenText(): string {
         return `${overridesPath} ${overridesProblem}: fix or delete it`;
     }
 
-    // `value` at the key path `key` in a fresh settings object
     function nest(key: string, value: var): var {
         return key.split(".").reduceRight((o, w) => ({
                     [w]: o
                 }), value);
     }
 
-    // A copy of the settings object `tree` with `key` set to `value`, or
-    // taken out (undefined) with the objects that leaves empty
+    // `tree` with `key` set, or taken out (undefined) with the objects it leaves
+    // empty
     function edited(tree: var, key: string, value: var): var {
         const out = JSON.parse(JSON.stringify(tree));
         const words = key.split(".");
@@ -1037,9 +886,8 @@ Singleton {
         return out;
     }
 
-    // Sets `key` to `value` in overrides.json: "" or why not (refusal). A
-    // value equal to the files' (`below`) takes the key out instead, so the
-    // file holds only what differs. Applies at once; written soon (`flush`).
+    // "" or why not. A value equal to the files' takes the key out, so the file
+    // holds only what differs. Applies at once, written soon (`flush`).
     function setOverride(key: string, value: var): string {
         const why = refusal(key, value);
         if (why !== "")
@@ -1049,8 +897,6 @@ Singleton {
         return "";
     }
 
-    // Takes `key` out of overrides.json, also an unknown key and while
-    // settings.overrides is false: "" or why not
     function resetOverride(key: string): string {
         if (overridesBroken)
             return brokenText();
@@ -1058,7 +904,6 @@ Singleton {
         return "";
     }
 
-    // Empties overrides.json: "" or why not
     function resetAll(): string {
         if (overridesBroken)
             return brokenText();
@@ -1066,7 +911,6 @@ Singleton {
         return "";
     }
 
-    // Takes `next` as the overrides, merges it and writes it soon
     function commit(next: var): void {
         if (JSON.stringify(next) === JSON.stringify(overrides))
             return;
@@ -1076,9 +920,7 @@ Singleton {
         saveTimer.restart();
     }
 
-    // Writes overrides.json now when it changed (the page calls it when it
-    // closes): pretty JSON, keys in the order they were set. The first
-    // write waits for the state folder (made 0700).
+    // Writes overrides.json if it changed (the page calls it on close)
     function flush(): void {
         saveTimer.stop();
         if (!unsaved || overridesBroken || saving)
@@ -1089,8 +931,8 @@ Singleton {
         }
         const text = JSON.stringify(overrides, null, 2) + "\n";
         unsaved = false;
-        // FileView writes nothing and signals nothing for the text it holds
-        // already (a change undone before its write): saving would never end
+        // FileView signals nothing for the text it holds already: saving would
+        // never end
         if (text === overridesView.text())
             return;
         saving = true;
@@ -1098,9 +940,8 @@ Singleton {
         overridesView.setText(text);
     }
 
-    // A change from IPC: the value as JSON; for a text or enum key also as
-    // it is, unless it reads as a JSON string. A missing argument arrives as
-    // "undefined" and is refused.
+    // The value as JSON, or as it is for a text key. A missing IPC argument
+    // arrives as "undefined" and is refused.
     function setFromText(key: string, text: string): string {
         const why = refusal(key, defaultAt(key));
         if (why !== "")
@@ -1127,8 +968,8 @@ Singleton {
         onTriggered: root.flush()
     }
 
-    // Makes the state folder private (0700) before the first write:
-    // Quickshell makes it, and a FileView write would, with the umask's mode
+    // The state folder is made private (0700) before the first write;
+    // Quickshell and FileView would make it with the umask's mode
     Process {
         id: mkdir
 
@@ -1144,7 +985,6 @@ Singleton {
         }
     }
 
-    // The first read of every file (blocking), then the first merge
     function readAll(): void {
         for (const p of schema.problems)
             console.warn(`settings: ${p}`);
@@ -1154,8 +994,6 @@ Singleton {
         overridesView.text();
         started = true;
         apply();
-        // Overrides that win over a value a settings file sets: a declared
-        // config that doesn't take shows why
         const shadowed = keysIn(overrides, "").filter(k => isOverridden(k) && (holdsIn(file, k) || systemOf(k) !== ""));
         if (shadowed.length > 0)
             console.info(`settings: ${overridesPath} sets ${shadowed.join(", ")}, which win over the settings files`);
@@ -1163,7 +1001,6 @@ Singleton {
 
     Component.onCompleted: readAll()
 
-    // Re-reads every file (settings reload)
     function reloadAll(): void {
         view.reload();
         for (const v of systemViews.instances)
@@ -1175,31 +1012,27 @@ Singleton {
     IpcHandler {
         target: "settings"
 
-        // Re-reads every file (overrides.json too), for changes the file
-        // watch misses (a replaced symlink, a folder created after the shell
-        // started); the Nix modules call it after a switch.
+        // Also for what the file watch misses (a replaced symlink, a new folder);
+        // the Nix modules call it after a switch
         function reload(): void {
             root.reloadAll();
         }
-        // A key's value as JSON, a tab, and the layer it comes from
         function get(key: string): string {
             if (!(key in root.rules))
                 return `unknown key ${key}`;
             return JSON.stringify(root.valueAt(key)) + "\t" + root.layerOf(key);
         }
-        // Sets a key in overrides.json (as the settings page does): "" or why not
+        // "" or why not, as the settings page
         function set(key: string, value: string): string {
             return root.setFromText(key, value);
         }
-        // Takes a key out of overrides.json: "" or why not
         function reset(key: string): string {
             return root.resetOverride(key);
         }
-        // Empties overrides.json: "" or why not
         function resetAll(): string {
             return root.resetAll();
         }
-        // What overrides.json sets: one key, a tab and its JSON per line
+        // One key, a tab and its JSON per line
         function changes(): string {
             return root.keysIn(root.overrides, "").map(k => k + "\t" + JSON.stringify(root.valueIn(root.overrides, k))).join("\n");
         }

@@ -6,18 +6,15 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 
-// niri backend of Compositor, over niri's IPC socket ($NIRI_SOCKET) and, for
-// fullscreen, the focused toplevel (Quickshell.Wayland); nothing else uses it.
-// raw: niri's own workspace objects { id, idx, name, output, is_active,
-// is_focused, is_urgent, active_window_id }
+// niri backend of Compositor: niri's IPC socket, and the focused toplevel
+// (Quickshell.Wayland) for fullscreen. `raw`: niri's workspace objects.
 Singleton {
     id: root
 
     readonly property bool available: socketPath !== ""
     readonly property bool connected: events.connected
     property var raw: []
-    // In the shape Compositor expects. A workspace without an active window
-    // has no window at all.
+    // A workspace without an active window has no window at all
     readonly property var workspaces: raw.map(ws => ({
                 id: ws.id,
                 index: ws.idx,
@@ -29,44 +26,29 @@ Singleton {
                 empty: ws.active_window_id === null || ws.active_window_id === undefined
             }))
 
-    // The keyboard layouts: niri's names ("English (US)") and the active one
     property var layoutNames: []
     property int layoutIndex: 0
-    // The active layout changed (KeyboardLayoutSwitched); not when the
-    // layouts themselves change or the event stream (re)connects
+    // Not when the layouts change or the event stream (re)connects
     signal layoutSwitched
 
-    // Window id -> its workspace id (null: on none), from the window events.
-    // Changed in place: only windowCounts notifies.
+    // Window id -> workspace id; changed in place (only windowCounts notifies)
     property var windowSpaces: ({})
-    // Workspace id -> how many windows it holds (none: absent); reassigned
-    // only when a count changes, so a title change notifies no one
     property var windowCounts: ({})
 
-    // Only one workspace across all outputs is focused; its output is the focused one
     readonly property string focusedOutput: raw.find(ws => ws.is_focused)?.output ?? ""
 
     readonly property string socketPath: Quickshell.env("NIRI_SOCKET") ?? ""
 
-    // Fullscreen per output. niri's IPC has no fullscreen state, the
-    // wlr-foreign-toplevel protocol has, but it lists every workspace's windows
-    // on their monitor's output, also the hidden ones, so "a fullscreen
-    // toplevel on the output" would hide the island over every other
-    // workspace. Instead each output remembers the toplevel that last had the
-    // keyboard focus on it: the window in front there. A null active toplevel
-    // (the island itself took the focus) and focus on another output leave
-    // the entry alone; another workspace on the output settles it anew.
-    // Focusing a floating window over a fullscreen one counts as not
-    // fullscreen.
+    // Fullscreen per output. niri's IPC has no fullscreen state, and the
+    // foreign-toplevel protocol lists hidden workspaces' windows too, so each
+    // output remembers the toplevel that last had the focus on it (the window in
+    // front). A null active toplevel (the island took the focus) leaves it; a
+    // workspace switch settles it anew.
     property var lastFocused: ({})
-    // Outputs whose active workspace changed, until `settle` runs
     property list<string> switched: []
 
-    // Names of the outputs whose remembered toplevel is fullscreen there
     readonly property var fullscreenOutputs: Object.keys(lastFocused).filter(name => front(name)?.fullscreen ?? false)
 
-    // The toplevel remembered for the output `name` if it is still open and
-    // on it (the window in front there), else null
     function front(name: string): var {
         const t = lastFocused[name] ?? null;
         // qmllint disable missing-property
@@ -74,20 +56,16 @@ Singleton {
         // qmllint enable missing-property
     }
 
-    // Whether a window had the focus on the output `name` before the island
-    // took it: its remembered toplevel (null after a switch to an empty
-    // workspace) is still in front there. An output with no entry yet (none
-    // focused there since the shell started) counts as having one.
+    // A window had the focus on `name` before the island took it (an output not
+    // focused since start counts as having one)
     function hasWindow(name: string): bool {
         return !(name in lastFocused) || front(name) !== null;
     }
 
-    // The toplevel `t` (or null) is on the output `name`
     function isOn(t: var, name: string): bool {
         return t ? t.screens.some(s => s.name === name) : false;
     }
 
-    // Files the active toplevel under every output it is on
     function remember(t: var): void {
         if (!t)
             return;
@@ -97,11 +75,8 @@ Singleton {
         lastFocused = next;
     }
 
-    // The outputs in `switched` show another workspace now. Their entry is the
-    // active toplevel if it is on them, else nothing. Run a moment after the
-    // workspace event: the toplevel's focus comes over the Wayland
-    // connection, the workspace over the IPC socket, in either order, and
-    // clearing at once would drop a window focused just before the event.
+    // Run a moment after the workspace event: the focus comes over Wayland, the
+    // workspace over IPC, in either order
     function settleSwitched(): void {
         const t = ToplevelManager.activeToplevel;
         const next = Object.assign({}, lastFocused);
@@ -111,7 +86,6 @@ Singleton {
         lastFocused = next;
     }
 
-    // Outputs whose active workspace differs between two raw lists
     function markSwitched(before: var, after: var): void {
         const was = {};
         for (const ws of before) {
@@ -129,12 +103,10 @@ Singleton {
         settle.restart();
     }
 
-    // step 1: the next layout, -1: the previous one (niri wraps around)
     function switchLayout(step: int): void {
         send({ Action: { SwitchLayout: { layout: step > 0 ? "Next" : "Prev" } } });
     }
 
-    // Counts windowSpaces per workspace into windowCounts, when that changes
     function recount(): void {
         const counts = {};
         for (const id of Object.keys(windowSpaces)) {
@@ -165,7 +137,7 @@ Singleton {
         send({ Action: { PowerOnMonitors: {} } });
     }
 
-    // skip_confirmation: else niri asks again after the click in the power view
+    // skip_confirmation: else niri asks again after the power view's click
     function quit(): void {
         send({ Action: { Quit: { skip_confirmation: true } } });
     }
@@ -188,8 +160,7 @@ Singleton {
             const target = raw.find(ws => ws.id === id);
             if (!target)
                 return;
-            // Also sent when the focus only moves to another output, whose
-            // active workspace stays: markSwitched ignores that
+            // Also sent when only the focused output changes: markSwitched ignores that
             const before = raw;
             raw = raw.map(ws => Object.assign({}, ws, {
                 is_active: ws.output === target.output ? ws.id === id : ws.is_active,
@@ -200,8 +171,7 @@ Singleton {
             const { id, urgent } = event.WorkspaceUrgencyChanged;
             raw = raw.map(ws => ws.id === id ? Object.assign({}, ws, { is_urgent: urgent }) : ws);
         } else if (event.WorkspaceActiveWindowChanged) {
-            // Only whether a workspace has an active window (any window)
-            // matters: the focus moving between its windows changes nothing
+            // Only whether a workspace has an active window matters
             const { workspace_id, active_window_id } = event.WorkspaceActiveWindowChanged;
             const none = active_window_id === null || active_window_id === undefined;
             const target = raw.find(ws => ws.id === workspace_id);
@@ -214,7 +184,6 @@ Singleton {
             windowSpaces = spaces;
             recount();
         } else if (event.WindowOpenedOrChanged) {
-            // Mostly a title change: nothing to count then
             const w = event.WindowOpenedOrChanged.window;
             const ws = w.workspace_id ?? null;
             if (w.id in windowSpaces && windowSpaces[w.id] === ws)
@@ -240,8 +209,7 @@ Singleton {
         }
     }
 
-    // 200 ms: both event streams come from one compositor refresh, so they
-    // arrive well within it
+    // Both event streams come from one compositor refresh
     Timer {
         id: settle
         interval: 200
@@ -256,7 +224,6 @@ Singleton {
         }
     }
 
-    // The focused window moved to another output
     Connections {
         target: ToplevelManager.activeToplevel
 
@@ -267,7 +234,6 @@ Singleton {
 
     Component.onCompleted: remember(ToplevelManager.activeToplevel)
 
-    // Long-lived connection that streams events
     Socket {
         id: events
         path: root.socketPath
@@ -300,7 +266,7 @@ Singleton {
         onTriggered: events.connected = true
     }
 
-    // Short-lived connection for actions: one request and reply per line
+    // Actions: one request and reply per line
     Socket {
         id: requests
 

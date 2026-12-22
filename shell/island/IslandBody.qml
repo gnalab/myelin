@@ -7,39 +7,19 @@ import qs.registry
 import qs.theme
 import qs.island.views
 
-// The morphing island. The header is the rest notch, a peek or the bar: it
-// takes size, position and corner radius from its view and animates towards
-// them. Under the bar hangs the dock as a lip of its outline; the dock never
-// moves, and panels open below it, in the lip's sunken frame. IslandShape
-// draws all of it as one outline from the animated numbers here. Views
-// cross-fade inside the header and the panel; peeks have two views
-// (IslandState.peekSlot), so a new peek comes in while the old one fades.
-//
-// Motion: every number of the shape has a Behavior, so a change retargets
-// from wherever the shape is. Duration and curve come from
-// IslandState.motion, which IslandState.go() sets before the mode; a swap
-// takes the resize timing. A Behavior reads its duration when its target
-// moves, before bindings on the same change update: bind durations only to
-// IslandState.motion, never to the mode, the header or the panel.
-//
-// The panel views are the core's (static here) and the modules'
-// (modulelist/Panels.qml, while the module is on), found by registry id
-// (viewId). IslandState.body points here (`docked`, lendsKeyboard). The
-// island's menu (MenuLayer) lies over everything, in the hit area's
-// coordinates, outside the panel's clipped frame; `menuBox` is where it is.
-//
-// The root is the island's focus scope: it holds the keyboard focus whenever
-// no text field does, and an Escape no field took closes the island.
-// Ctrl+Tab and Ctrl+Shift+Tab step to the next or previous panel in the
-// dock's order.
+// The morphing island: the header (rest notch, peek or bar) and, under the
+// bar, the dock as a lip whose sunken frame holds the open panel; IslandShape
+// draws it as one outline from the animated numbers here. Every number has a
+// Behavior whose duration comes from IslandState.motion, which go() sets
+// before the mode: a Behavior reads its duration when its target moves, so
+// never bind a duration to the mode, the header or the panel. The root is
+// the island's focus scope (Escape no field took closes the island).
 FocusScope {
     id: root
 
     required property string output
 
-    // The panel views by their registry id (viewId): the core's, then the
-    // modules'; the first view of an id wins (a module's panel never takes
-    // a core view's place)
+    // The panel views by registry id; the first of an id wins (the core's)
     readonly property var panels: {
         const map = {};
         for (const list of [panelViews.children, modulePanels.children]) {
@@ -56,11 +36,8 @@ FocusScope {
     readonly property bool wantsKeyboard: panel ? panel.wantsKeyboard : false
     readonly property bool lendsKeyboard: panel ? panel.lendsKeyboard : false
 
-    // The lip a panel opens in: Theme.panelWidth and the frame's inset
-    // either side, never so wide the bar's corners lose their curve. Fixed
-    // while a panel is open: a switch to another panel keeps the width (only
-    // the height moves); it follows the bar again once the island is back at
-    // the bar or rest.
+    // The lip a panel opens in: Theme.panelWidth plus the frame's inset, never so
+    // wide the bar's corners lose their curve; kept while a panel is open
     property real panelWidth: 0
 
     Binding {
@@ -71,24 +48,17 @@ FocusScope {
         restoreMode: Binding.RestoreNone
     }
 
-    // The outline's animated numbers (IslandShape): the header's corner
-    // radius; the lip's width, the dock's band in it and the panel's frame
     property real cornerRadius: header.radius
     property real lipWidth: panel ? panelWidth : dock.implicitWidth
     property real lipBand: header === bar ? Theme.dockHeight + 2 * Theme.dockMargin : 0
-    // The panel's height; a filtering list retargets the running animation
-    // (resizeDuration) on every key, so the frame follows each key smoothly;
-    // no debounce (it makes the frame bounce)
+    // A filtering list retargets the running animation on every key; no
+    // debounce (it makes the frame bounce)
     property real frameHeight: panels[IslandState.mode]?.implicitHeight ?? 0
 
-    // The frame's inset grows with it, so the lip deepens smoothly
     readonly property real lipDepth: lipBand + frameHeight + Math.min(Theme.frameInset, frameHeight)
-    // The fillets at the top edge: full while the header hangs from it,
-    // shrinking as it floats down (the outline's; the idle dim's hole,
-    // DimShade, follows them)
+    // The fillets at the top edge: full while hanging, shrinking as it floats
     readonly property real filletR: Theme.edgeFillet * Math.max(0, 1 - y / Theme.floatGap)
 
-    // Height of the header and the lip together
     readonly property real extent: height + lipDepth
 
     focus: true
@@ -102,9 +72,8 @@ FocusScope {
         event.accepted = true;
     }
 
-    // A registry entry without a view opens only the bar; a view without an
-    // entry never opens. A module's panel has no view while the module is
-    // off (Panels.qml), so only the entries that are on are asked for one.
+    // A registry entry without a view opens only the bar; a module's panel has
+    // no view while its module is off
     Component.onCompleted: {
         for (const id of Views.ids) {
             if (IslandState.enabled(id) && !(id in panels))
@@ -116,8 +85,6 @@ FocusScope {
         }
         IslandState.body = root;
     }
-    // Hidden at rest over a fullscreen window: the notch fades out; a peek or
-    // an opened state fades it back in while the shape morphs
     opacity: IslandState.hidden ? 0 : 1
 
     Behavior on opacity {
@@ -127,33 +94,26 @@ FocusScope {
         }
     }
 
-    // The dock's x: centred, on a whole px so its glyphs stay sharp (the
-    // tab is placed from it, so it sits exactly on the open glyph)
+    // On a whole px so the glyphs stay sharp (the tab is placed from it)
     readonly property real dockX: Math.round((width - dock.width) / 2)
 
-    // The lip as drawn (IslandShape keeps it inside the header, also when a
-    // latched panel is wider than a bar that narrowed)
     readonly property real drawerWidth: outline.lipWidth
 
-    // The size of the island's hit area: the header or the lip, whichever
-    // is wider, from the top of the body's parent (the gap above a floating
-    // island included) down to the lip's end
+    // The hit area: the header or the lip, whichever is wider, from the top of
+    // the parent (a floating island's gap included)
     readonly property real hitWidth: Math.max(width, drawerWidth)
     readonly property real hitHeight: y + extent
 
-    // The island's menu, and where it is (with its open submenus) in the
-    // hit area's coordinates; empty while none shows
+    // The menu with its submenus, in hit-area coordinates; empty while none
     readonly property MenuLayer menuLayer: menus
     readonly property rect menuBox: menus.box
 
-    // The panel is latched at most bar - lipClearance wide (Theme), so the bar
-    // never grows when a panel opens; if the bar narrows while a panel stays
-    // open (a tray icon went), it keeps the room the latched lip needs
+    // The bar never grows when a panel opens; while a panel stays open over a
+    // narrowing bar it keeps the room the latched lip needs
     width: header === bar && panel ? Math.max(header.implicitWidth, lipWidth + Theme.lipClearance) : header.implicitWidth
     height: header.implicitHeight
     y: header.attached ? 0 : Theme.floatGap
 
-    // The shape's motion: the duration and curve of IslandState.motion
     component Morph: NumberAnimation {
         duration: Theme.morph(IslandState.motion)
         easing.type: Theme.morphCurve(IslandState.motion)
@@ -181,8 +141,6 @@ FocusScope {
         Morph {}
     }
 
-    // The outline, its edge at the top of the surface. Hanging from the edge
-    // the fillets are full; they shrink as the header floats down.
     IslandShape {
         id: outline
 
@@ -193,18 +151,13 @@ FocusScope {
         headerY: root.y
         cornerR: root.cornerRadius
         filletR: root.filletR
-        // Never wider than the header leaves room for: the lip grows out
-        // of the bar as the header widens and folds in as it narrows, so
-        // the header's bottom corners keep their curve all the way
-        // (IslandShape would square them to fit a wider lip)
+        // Never wider than the header leaves room for, so the header's bottom
+        // corners keep their curve
         lipW: Math.max(0, Math.min(root.lipWidth, root.width - Theme.lipClearance))
         lipDepth: root.lipDepth
         frameH: root.frameHeight
-        // Centred on the open icon (the last one while the frame closes); it
-        // reaches one px above the icon's disc, and rises and sinks with the
-        // frame. Placed from the glyph as drawn (the dock sits at dockX,
-        // whole px). It slides only on a panel switch; opened from the bar
-        // it is at its icon at once.
+        // Centred on the open icon (the last while closing), placed from the glyph
+        // as drawn; it slides only on a panel switch
         tabX: root.dockX + dock.openCentre - root.width / 2
 
         Behavior on tabX {
@@ -215,13 +168,10 @@ FocusScope {
                 easing.type: Theme.morphEasing
             }
         }
-        // No tab for a panel without a dock icon; while closing (no panel)
-        // the tab sinks with the frame where it was
         tabRise: dock.openShown || !root.panel ? Math.min(root.frameHeight, Theme.dockMargin + (Theme.dockHeight + Theme.dockItemSize) / 2 + 1) : 0
     }
 
-    // The dock's band of the lip: cut by it while it folds up, and faded
-    // with the bar, so the icons don't hang below the island while it closes
+    // Cut by the lip while it folds up, faded with the bar
     Item {
         id: dockBand
 
@@ -239,8 +189,6 @@ FocusScope {
             y: Theme.dockMargin
             opacity: root.header === bar ? 1 : 0
 
-            // In quickly with the bar, out more slowly as the lip folds up
-            // (only a close takes the bar away)
             Behavior on opacity {
                 NumberAnimation {
                     duration: IslandState.motion === "close" ? Theme.dockFadeOut : Theme.dockFadeIn
@@ -250,8 +198,6 @@ FocusScope {
         }
     }
 
-    // The panel in the frame. Views keep their final size, so the frame
-    // reveals them as it grows.
     Item {
         x: (root.width - width) / 2
         y: root.height + root.lipDepth - Math.min(Theme.frameInset, root.frameHeight) - height
@@ -279,8 +225,7 @@ FocusScope {
         }
     }
 
-    // Views keep their own size and stay centred, so the shape reveals them
-    // while it grows, never squeezes them
+    // Views keep their size and stay centred: the shape reveals them as it grows
     Item {
         anchors.fill: parent
         clip: true
@@ -289,8 +234,8 @@ FocusScope {
             id: rest
             anchors.centerIn: parent
             output: root.output
-            // Gone while hidden, so the dots don't flash under a peek that
-            // comes in over a fullscreen window
+            // Gone while hidden, so the dots don't flash under a peek over a fullscreen
+            // window
             active: root.header === rest && !IslandState.hidden
         }
 
@@ -316,11 +261,8 @@ FocusScope {
         }
     }
 
-    // The hit area's place, from this body's (Island centres the body in
-    // it, the gap above a floating island included). The menu is a popup in
-    // the window's overlay, not under the hit area: while the island lends
-    // the keyboard (its hit area not drawn) the menu would still show, so it
-    // closes
+    // The hit area's place. While the island lends the keyboard the menu would
+    // still show (it is a popup in the window's overlay), so it closes.
     MenuLayer {
         id: menus
 

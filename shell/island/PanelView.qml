@@ -6,44 +6,21 @@ import QtQuick.Layouts
 import qs.patterns
 import qs.theme
 
-// Base for the states that open a panel under the bar: an optional `header`
-// (a PanelHeader or the panel's main control), the body (the children, in a
-// padded column) and an optional `footer`, Theme.bodyGap apart. The panel is
-// as tall as they need, between Theme.panelMinHeight and
-// Theme.panelMaxHeight; past the maximum the body is the one scroll
-// (`bodyScroll`), header and footer keep their height.
-//
-// The body's lists (ListBox, at any depth) share the room the rest of the
-// body leaves, each folded to its share (ListBox.panelRoom); when that still
-// doesn't fit, they unfold into the body's scroll (`unfolded`). `bodyList`,
-// a long list (launcher, clipboard, settings), never unfolds: it takes what
-// the rest leaves and scrolls itself. Under a raised minimum an EmptyState
-// fills the free room (EmptyState.extra).
-//
-// `keys` are the panel's keys (KeyHelp's rows); the key help lists them and
-// then the shared keys it doesn't list itself, in place of the body and the
-// footer (a search field in the header stays: typing goes on into it). The
-// view hands each key to helpKey() before it acts on it: F1 opens the help,
-// so does `?` where the view types nothing (`helpQuestion`); while it shows
-// any key closes it.
-//
-// measure() sets the shares, the fold and the free room once the body's
-// layout settles, from heights that don't depend on them; also while the
-// panel is hidden (`measuring` reads its items as if shown). The panel's
-// height comes from the content alone, never from the frame it opens in.
+// Base for the states that open a panel under the bar: optional `header`,
+// the body (children) and optional `footer`, between Theme.panelMinHeight
+// and panelMaxHeight; past the maximum the body scrolls. The body's lists
+// share the room left (ListBox.panelRoom) and unfold into the scroll when
+// that doesn't fit; `bodyList` scrolls itself. The view hands every key to
+// helpKey() first (F1, `?`: the key help). measure() runs once the layout
+// settles, also while hidden; the height never depends on the frame.
 IslandView {
     id: root
 
-    // Its id in the registry (shell/registry/Views.qml); IslandBody finds
-    // the panel of a mode by it
     property string viewId: ""
-    // What its dock icon shows of its state, in place of the registry's icon,
-    // the dim ink and no count: { icon, color, count, pulses }, each
-    // optional (icon: a Lucide name; pulses: counts up to make the
-    // count pulse once); null: the registry's icon as it is
+    // What its dock icon shows instead of the registry's: { icon, color, count,
+    // pulses }, each optional; null: the registry's icon
     property var dockLive: null
-    // false: no dock icon (IslandState.docked); the panel still opens by
-    // keybind or IPC
+    // false: no dock icon; the panel still opens by keybind or IPC
     property bool docked: true
     property Item header: null
     property Item footer: null
@@ -51,16 +28,11 @@ IslandView {
     default property alias content: body.content
     property int padding: Theme.panelPadding
     property alias spacing: body.spacing
-    // Between the header and the body (a shared panel's pinned lead brings a
-    // Divider of its own instead)
     property real headerGap: Theme.bodyGap
-    // The panel's keys: { keys, text } each, or { title } over a group of
-    // them (KeyHelp's rows)
+    // KeyHelp's rows: { keys, text } or { title }
     property var keys: []
-    // `?` opens the key help too (somewhere the view types nothing), for
-    // the F1 row
+    // `?` opens the key help too (where the view types nothing)
     property bool helpQuestion: false
-    // The keys every panel shares, after the view's own
     readonly property var sharedKeys: [
         {
             keys: "Esc",
@@ -75,30 +47,20 @@ IslandView {
             text: "These keys"
         }
     ]
-    // What the key help lists: the view's keys, then the shared ones it
-    // doesn't list itself
     readonly property var helpRows: keys.concat(sharedKeys.filter(s => !keys.some(k => k.keys === s.keys)))
     readonly property bool helpShown: help.open
 
-    // The header's and the footer's room, their gap to the body included;
-    // none while the item is hidden (by its view: its slot's layout skips it)
-    // or there is none. Not item.visible: that reads false while the panel
-    // is hidden
+    // Header and footer room with their gaps; 0 while hidden by the view. Not
+    // item.visible: that reads false while the panel is hidden.
     readonly property real headerRoom: headerSlot.implicitHeight > 0 ? headerSlot.implicitHeight + headerGap : 0
     readonly property real footerRoom: footerSlot.implicitHeight > 0 ? footerSlot.implicitHeight + Theme.bodyGap : 0
-    // The most the body may take
     readonly property real bodyRoom: Theme.panelMaxHeight - 2 * padding - headerRoom - footerRoom
-    // As tall as the content wants (its lists as they are now; the key help
-    // in place of the body and the footer)
     readonly property real naturalHeight: 2 * padding + headerRoom + (help.open ? helpBox.contentHeight : body.contentHeight + footerRoom)
-    // The content is taller than the maximum: the body scrolls
     readonly property bool atMax: naturalHeight > Theme.panelMaxHeight + 0.5
     readonly property ScrollBox bodyScroll: body
 
-    // Measured (measure()): whether the lists unfold into the body
     property bool unfolded: false
-    // measure() reads which lists and empty states show: an item of a hidden
-    // view reads hidden whatever its own visibility
+    // measure() reads visibility; an item of a hidden view reads hidden
     property bool measuring: false
 
     width: parent ? parent.width : 0
@@ -113,15 +75,13 @@ IslandView {
         help.open = false;
     }
 
-    // A key the view got, before it acts on it; true when the key help took
-    // it (KeyHelp.keys): F1, `?` with `question` (the view types nothing
-    // now), any key while the help shows
+    // True when the key help took the key
     function helpKey(event: var, question: bool): bool {
         return help.keys(event, question);
     }
 
-    // The pieces under `item` (its children, depth first) that are `kind`;
-    // not inside a list (its rows) or inside another piece of that kind
+    // The pieces of `kind` under `item`, depth first, not inside a list or
+    // another piece of that kind
     function piecesIn(item: Item, kind: string): var {
         let out = [];
         for (const c of item.children) {
@@ -136,10 +96,7 @@ IslandView {
         return out;
     }
 
-    // The lists' shares, their fold and the free room, from the body's
-    // layout as it is now (settled first)
     function measure(): void {
-        // The body is hidden under the key help: measured once it is back
         if (help.open)
             return;
         body.settle();
@@ -152,7 +109,6 @@ IslandView {
             held += l.height;
         for (const e of empties)
             held += e.extra;
-        // The body without its lists and the empty states' extra room
         const rest = body.contentHeight - held;
         const share = lists.length > 0 ? Math.max(0, Math.floor((bodyRoom - rest) / lists.length)) : Infinity;
         let folded = 0, whole = 0;
@@ -174,8 +130,7 @@ IslandView {
             e.extra = Math.floor(free / empties.length);
     }
 
-    // measure() once the current changes are made (a timer of the panel's
-    // own, not Qt.callLater: none runs once the panel is gone)
+    // A timer of the panel's own, not Qt.callLater: none runs once it is gone
     function remeasure(): void {
         measureLater.restart();
     }
@@ -237,7 +192,6 @@ IslandView {
         data: root.footer !== null ? [root.footer] : []
     }
 
-    // The key help, in place of the body and the footer
     ScrollBox {
         id: helpBox
 

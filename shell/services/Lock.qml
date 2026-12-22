@@ -10,105 +10,66 @@ import Myelin.Logind
 
 import qs.lib
 
-// The lock screen's logic; shell/lock/ draws it. Locks on lock() (IPC, the
-// power view, the idle stage), on logind's Lock (loginctl lock-session),
-// before the system sleeps and at start when logind's LockedHint says the
-// session was locked (the locker crashed or restarted). Unlocks only when PAM
-// accepts the password or logind sends Unlock (lock.logindUnlock), and only
-// once the compositor confirmed the lock (an unlock before that is a protocol
-// error that kills the shell's connection). Fails closed: nothing here unlocks
-// on an error.
+// The lock screen's logic; shell/lock/ draws it. Locks on lock() (IPC, power
+// view, idle), logind's Lock, before sleep, and at start when logind's
+// LockedHint says the session was locked. Unlocks only when PAM accepts or
+// logind sends Unlock (lock.logindUnlock), and only once the compositor
+// confirmed the lock (earlier is a protocol error that kills the connection).
+// Fails closed: nothing here unlocks on an error.
 //
-// The wish (`wanted`) and the real lock are kept apart. LockScreen binds the
-// session lock to the wish, keeps it across a hot reload and reports the real
-// state back (`active`: the shell holds the session lock; `secure`: every
-// output is covered). When the real lock ends while the wish is still on
-// (the compositor ended it, another locker holds the session, a surface
-// failed), the wish follows reality, a running check ends, and the lock is
-// taken again a second later, then every 5 s: it never gives up. The first
-// two losses in a row are logged, the second also posts a critical
-// "Couldn't lock the screen" (Bus.notify: none without the notifications
-// module); later ones say nothing. The streak ends when a lock is secure, or
-// with unlock() (logind's Unlock), which stops the retries. A retry only
-// ever takes the lock: it never unlocks and never skips the password. Uses
-// the plugin's Logind (Myelin.Logind); nothing else does.
+// The wish (`wanted`) and the real lock (`active`, `secure`, from
+// LockScreen) are kept apart. A lock lost while wanted is taken again after
+// 1 s, then every 5 s, never given up; the second loss in a row also posts a
+// critical notification. A retry never unlocks and never skips the password.
 //
-// Caps Lock comes from the keyboards' Caps Lock LEDs
-// (/sys/class/leds/*::capslock/brightness, any lit one: on), read when the
-// lock appears, when the prompt wakes and on the Caps Lock key
-// (readCapsLock()). No LED (a virtual keyboard, a VM) or a failed read: off.
-// The read gets no key data and logs nothing.
+// The password lives only in `buffer` (mirrored by each surface's hidden
+// TextInput) and, between Enter and PAM's prompt, in `answer`; it is never
+// logged. Only its length leaves this file.
 //
-// The password lives only in `buffer` (shared by every monitor's surface,
-// each mirroring it in its hidden TextInput) and, between Enter and PAM's
-// prompt, in `answer`; it is never logged. Only its length leaves this file
-// (`length`, `checking`: the field's bullets).
-//
-// The lock screen rests (the clock) until a key or a click wakes the prompt;
-// 30 s after the last one it rests again, unless a check runs. When PAM
-// accepts, it unlocks at once once the lock is secure (`unlockPending` until
-// then); a lock(), the lock lost and the system going to sleep cancel an
-// unlock that waits.
-//
-// A check that hangs (PAM silent for lock.checkTimeout seconds after the
-// password or its last message) is given up: the conversation ends, the
-// prompt says so and the next Enter starts a new check. Giving up never
-// unlocks. (PAM's child is a fork of Quickshell; a log line in it can wait
-// forever on a lock the fork took along, e.g. pam_unix's on a wrong
-// password.)
+// A check PAM leaves silent for lock.checkTimeout s is given up, never
+// unlocking: PAM's child is a fork of Quickshell, and a log line in it can
+// wait forever on a lock the fork took along (pam_unix on a wrong password).
 Singleton {
     id: root
 
-    // The session should be locked (LockScreen realizes it)
     property bool wanted: false
-    // Reported by LockScreen
     property bool active: false
     property bool secure: false
 
-    // What is typed; cleared on Enter, Escape and when the lock ends
+    // Cleared on Enter, Escape and when the lock ends
     property string buffer: ""
     readonly property int length: buffer.length
-    // "idle" (nothing typed), "typing", "verifying" (PAM is checking),
-    // "wrong" (rejected, for a moment), "cleared" (Escape, for a moment)
+    // "idle", "typing", "verifying" (PAM checks), "wrong", "cleared" (Escape)
     property string state: "idle"
-    // The prompt is up (a key or a click woke the lock screen); false: at rest
     property bool prompt: false
-    // How many characters went to the check running (the dimmed bullets)
+    // Characters sent to the running check (the dimmed bullets)
     property int checking: 0
-    // Caps Lock is on (a keyboard's Caps Lock LED is lit; false without one)
+    // From the keyboards' Caps Lock LEDs (sysfs); false without one
     property bool capsLock: false
-    // PAM's own text (an info or error message, a prompt it asks next)
+    // PAM's own text (a message or its next prompt)
     property string message: ""
     property bool messageIsError: false
 
-    // The submitted password until PAM prompts for it
     property string answer: ""
-    // PAM's current prompt got its response (respond() leaves
-    // responseRequired set)
+    // respond() leaves responseRequired set, so this marks the prompt answered
     property bool answered: false
-    // PAM accepted (or logind asked) before the lock was secure
+    // PAM accepted before the lock was secure: unlocks once it is
     property bool unlockPending: false
-    // The lock was lost this many times in a row (0: not lost, or the
-    // streak ended: secure, or unlock())
+    // Losses in a row; a secure lock or unlock() ends the streak
     property int losses: 0
-    // Sleep waits for the lock: release the delay once it is secure
     property bool releaseOnSecure: false
-    // PAM services that were missing, warned about once each
     property var missingPam: ({})
     property bool started: false
 
     readonly property bool beforeSleep: Settings.values.lock.beforeSleep
-    // Seconds PAM may stay silent before the check is given up; 0: never
     readonly property int checkTimeout: Settings.values.lock.checkTimeout
 
-    // Locks the session; nothing when it is locked already
     function lock(): void {
         acquire();
     }
 
-    // Drops an unlock that waits for the compositor's confirmation: back to
-    // the prompt, nothing unlocks. Every lock, the lock lost and the system
-    // going to sleep run it first.
+    // Drops an unlock that waits for the compositor: back to the prompt. Every
+    // lock, a lost lock and sleep run it first.
     function cancelUnlock(): void {
         const waiting = unlockPending;
         unlockPending = false;
@@ -123,18 +84,14 @@ Singleton {
         if (active)
             return;
         resetInput();
-        // LockScreen takes the session lock right away and reports back
         wanted = true;
         if (!active)
             lost("could not take the session lock");
     }
 
-    // The real lock is gone (or never came) while it was wanted: taken
-    // again by the retry (a second, then every 5 s), never given up
     function lost(why: string): void {
         cancelUnlock();
-        // A check that runs belongs to the lock that is gone: its success
-        // would end the retries (unlock())
+        // A running check belongs to the lost lock: its success would end the retries
         if (pam.active)
             resetInput();
         wanted = false;
@@ -155,22 +112,19 @@ Singleton {
     }
 
     // A hot reload found the session locked by the previous generation
-    // (if the new lock didn't keep it, e.g. a surface failed to build, the
-    // usual warning and retry follow at once)
     function adopt(): void {
         wanted = true;
         if (!active)
             lost("the reload did not keep the session lock");
     }
 
-    // From LockScreen: the session lock's real state
     function report(isActive: bool, isSecure: bool): void {
         active = isActive;
         secure = isActive && isSecure;
     }
 
-    // Only for PAM's success and logind's Unlock: never on a failure. While
-    // the lock is lost (not active) it unlocks nothing; it ends the retries
+    // Only for PAM's success and logind's Unlock, never on a failure. While the
+    // lock is lost it unlocks nothing, it only ends the retries.
     function unlock(): void {
         if (!active) {
             retry.stop();
@@ -194,7 +148,6 @@ Singleton {
             lost("the session lock ended without an unlock");
             return;
         }
-        // Unlocked
         unlockPending = false;
         releaseOnSecure = false;
         pam.abort();
@@ -205,7 +158,6 @@ Singleton {
     onSecureChanged: {
         if (!secure)
             return;
-        // Locked: a streak of losses ends
         retry.stop();
         losses = 0;
         logind.setLockedHint(true);
@@ -217,8 +169,8 @@ Singleton {
             unlock();
     }
 
-    // Everything typed and a check that runs end (a check left running
-    // could still accept later, with nothing on screen)
+    // Clears the input and aborts a running check (it could accept later, with
+    // nothing on screen)
     function resetInput(): void {
         if (pam.active)
             pam.abort();
@@ -235,7 +187,6 @@ Singleton {
         checkTimer.stop();
     }
 
-    // A key or a click: the prompt comes up (or stays) for another 30 s
     function wake(): void {
         prompt = true;
         restTimer.restart();
@@ -244,14 +195,10 @@ Singleton {
     onPromptChanged: if (prompt)
         readCapsLock()
 
-    // Reads the Caps Lock LEDs again (asked again while it runs: once more
-    // afterwards)
     function readCapsLock(): void {
         capsRead.run();
     }
 
-    // From a surface's text field: the whole text after a change. Nothing
-    // while PAM checks or after it accepted (the field takes no input then)
     function input(text: string): void {
         if (text === buffer || state === "verifying")
             return;
@@ -263,8 +210,8 @@ Singleton {
         stateTimer.stop();
     }
 
-    // Escape; while PAM checks, it also gives up that check (a PAM module
-    // that hangs would otherwise leave no way to try again)
+    // Escape; while PAM checks it also gives up the check (a hung PAM module
+    // would leave no way to try again)
     function clear(): void {
         buffer = "";
         if (state === "verifying") {
@@ -278,12 +225,10 @@ Singleton {
         stateTimer.restart();
     }
 
-    // Enter: checks the typed password, or answers the prompt PAM waits on
     function submit(): void {
         if (!active || buffer === "")
             return;
         if (pam.active) {
-            // Still checking the last answer
             if (!pam.responseRequired || answered)
                 return;
             const text = buffer;
@@ -310,8 +255,7 @@ Singleton {
         }
     }
 
-    // PAM got something (the password, an answer) or said something: it has
-    // checkTimeout seconds for its next word
+    // PAM has checkTimeout seconds for its next word
     function awaitPam(): void {
         if (checkTimeout > 0)
             checkTimer.restart();
@@ -319,7 +263,6 @@ Singleton {
             checkTimer.stop();
     }
 
-    // PAM stayed silent too long: the check ends, unlocking nothing
     function giveUpCheck(): void {
         if (!pam.active)
             return;
@@ -335,9 +278,9 @@ Singleton {
         wake();
     }
 
-    // lock.pam's service, else /etc/pam.d's (the NixOS module's), else the
-    // package's own pam/myelin. PamContext checks the file before PAM sees
-    // it, so a missing service never falls through to PAM's "other".
+    // lock.pam's service, else /etc/pam.d's, else the package's pam/myelin.
+    // PamContext checks the file first, so a missing one never falls through to
+    // PAM's "other".
     function pamServices(): var {
         const c = Settings.values.lock.pam;
         const list = [];
@@ -352,7 +295,6 @@ Singleton {
         const list = pamServices();
         for (let i = 0; i < list.length; i++) {
             const [dir, service] = list[i];
-            // Known missing: skip it (Quickshell logs each failed start)
             if (missingPam[dir + "/" + service] && i + 1 < list.length)
                 continue;
             pam.configDirectory = dir;
@@ -372,7 +314,6 @@ Singleton {
     function pamAsked(): void {
         answered = false;
         if (pam.responseRequired) {
-            // The password prompt: answered with what was typed
             if (!pam.responseVisible && answer !== "") {
                 const text = answer;
                 answer = "";
@@ -381,8 +322,7 @@ Singleton {
                 awaitPam();
                 return;
             }
-            // A further prompt (a second factor): shown, the next Enter
-            // answers it
+            // A further prompt (a second factor): shown; the next Enter answers it
             checkTimer.stop();
             answer = "";
             message = pam.message;
@@ -413,9 +353,8 @@ Singleton {
         stateTimer.restart();
     }
 
-    // Before the system sleeps: lock, and let the sleep go ahead once the
-    // lock is secure (logind waits at most InhibitDelayMaxSec, 5 s by
-    // default). After the wake-up the delay is taken again.
+    // Before sleep: lock, then release the sleep delay once secure (logind waits
+    // at most InhibitDelayMaxSec). After the wake-up the delay is taken again.
     function sleeping(start: bool): void {
         if (!beforeSleep)
             return;
@@ -424,8 +363,7 @@ Singleton {
             logind.takeSleepDelay();
             return;
         }
-        // An unlock waiting now would run during the sleep, a check that
-        // runs could accept after it: the machine would wake up unlocked
+        // A waiting unlock or a running check could unlock during the sleep
         cancelUnlock();
         if (pam.active)
             resetInput();
@@ -471,9 +409,7 @@ Singleton {
                 root.unlock();
         }
         onPrepareForSleep: start => root.sleeping(start)
-        // Locked before this start: the previous run crashed or was
-        // restarted while locked (niri then shows its red screen until a new
-        // lock replaces the dead one)
+        // Locked before this start: the last run crashed or restarted while locked
         onAvailableChanged: {
             if (available && lockedHint && !root.active) {
                 console.info("lock: logind says the session is locked; locking again");
@@ -482,8 +418,6 @@ Singleton {
         }
     }
 
-    // Takes a lost lock again: a second after the first loss, `later` ms
-    // after each further one
     Timer {
         id: retry
 
@@ -496,8 +430,7 @@ Singleton {
         }
     }
 
-    // Back to rest after 30 s without a key, unless PAM is checking or waits
-    // on a further prompt
+    // Back to rest after 30 s without a key, unless PAM checks or waits
     Timer {
         id: restTimer
 
@@ -511,7 +444,6 @@ Singleton {
         }
     }
 
-    // lock.checkTimeout: PAM's time for its next word
     Timer {
         id: checkTimer
 
@@ -519,7 +451,6 @@ Singleton {
         onTriggered: root.giveUpCheck()
     }
 
-    // How long "wrong" and "cleared" show
     Timer {
         id: stateTimer
 

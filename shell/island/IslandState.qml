@@ -8,143 +8,84 @@ import qs.registry
 import qs.services
 import qs.theme
 
-// What the island shows. IPC, hover and events only go through here.
-//
-// A state is either pinned (opened on purpose: keybind/IPC, a dock click, a
-// peek click) or hover-opened (the bar, shown while the pointer is over the
-// notch, island.hover).
-// A pinned state takes the keyboard, closes on Escape and on a click outside,
-// and closes on its own a while after the pointer left it (Island.qml). A
-// hover-opened bar closes shortly after the pointer leaves. A peek is neither:
-// a compact view of one event that closes after a few seconds (a notification
-// without a timeout, e.g. a critical one, stays until clicked or dismissed,
-// a peek source's request until answered).
-// Which event peeks, and when, is Peeks.qml's choice; this only shows it.
+// What the island shows; IPC, hover and events go through here. A state is
+// pinned (opened on purpose: takes the keyboard, closes on Escape, a click
+// outside or a while after the pointer left) or hover-opened (the bar). A
+// peek is one event for a moment; Peeks decides which event peeks.
 Singleton {
     id: root
 
-    // Known modes (shell/registry/Views.qml); each has a view in IslandBody.
-    // "peek" opens only through peek().
+    // Known modes (registry/Views.qml); "peek" opens only through peek()
     readonly property var modes: Views.modes
 
     property string mode: "rest"
     readonly property bool expanded: mode !== "rest"
 
-    // How the island moves into the mode it shows (IslandBody's shape and
-    // the views read it): "open" to a higher state (rest < peek < bar <
-    // panel), "close" to a lower one, "switch" from panel to panel, "peek"
-    // for a peek coming in over the notch or changing its size, "swap" for a
-    // peek of the same size taking another's place (the shape stays, the
-    // content cross-fades), and "resize" once the morph is over (the shape
-    // following its content: a list filtering, a tray icon coming). Only
-    // go() writes it, and always before the mode: a Behavior reads its
-    // duration when its target moves, so the kind must be in place by then.
+    // How the island moves into the mode (open, close, switch, peek, swap, then
+    // resize once the morph is over). Only go() writes it, always before the
+    // mode: a Behavior reads its duration when its target moves.
     property string motion: "resize"
-    // A panel switch: 1 when the new panel's dock icon is right of the old
-    // one's, -1 left of it; 0 for anything else or a panel without an icon
+    // A panel switch: 1 when the new panel's dock icon is right of the old one's
     property int motionDir: 0
 
-    // The dock's icons as it shows them: the sections of dock.sections
-    // without the states that are off or not docked, empty ones dropped; and
-    // all of them in one row, left to right (a panel switch slides, Ctrl+Tab
-    // and the dock's scroll step in this order)
+    // The dock's icons by section (off or undocked states and empty sections
+    // dropped), and in one row: the order panel switches step and slide in
     readonly property var dockSections: Views.dockSections(Settings.values.dock.sections).map(s => s.items.filter(m => root.enabled(m) && root.docked(m))).filter(items => items.length > 0)
     readonly property var dockOrder: dockSections.reduce((all, items) => all.concat(items), [])
 
-    // Opened on purpose; see above
     property bool pinned: false
     readonly property bool hoverOpened: expanded && mode !== "peek" && !pinned
 
-    // What the peek shows: a kind of the registry (registry/PeekKinds.qml:
-    // the core's and the modules' level, status and wide kinds)
-    // with its event's data
     property string peekKind: ""
     property var peekData: ({})
-    // The level peeks (the registry's level kinds: a repeat key updates one
-    // in place) and the wide ones (two lines: the registry's wide kinds); a
-    // peek of the same width as the one showing swaps its content in place,
-    // another one morphs the shape
+    // Same-width peeks swap their content in place; others morph the shape
     readonly property var levelPeeks: PeekKinds.all.filter(p => p.shape === "level").map(p => p.kind)
     readonly property var widePeeks: PeekKinds.all.filter(p => p.shape === "wide").map(p => p.kind)
-    // Which of IslandBody's two peek views shows the peek (0 or 1): a peek
-    // taking another's place goes to the other one, so the old content
-    // fades out while the new one comes in
+    // Which of IslandBody's two peek views shows the peek (0 or 1)
     property int peekSlot: 0
-    // ms the current peek shows (its full time); 0 = until clicked or
-    // dismissed
+    // ms the current peek shows; 0 = until clicked or dismissed
     property int peekDuration: 0
-    // When its time last started (Date.now()), for the time it has left
     property real peekStartedAt: 0
-    // A peek pushed aside comes back with at least this many ms (or its whole
-    // time, if shorter)
     readonly property int peekMinRemaining: 1000
 
-    // A peek ended: its kind and data, why, and the ms it had left. Reasons:
-    // "timeout", "clicked" (its action ran, or a click opened its state:
-    // openPeekTarget), "dismissed" (right-click, close, Escape, the IPC's
-    // dismissPeek), "replaced" (another peek took its place) or "opened" (a
-    // state opened over it: open, toggle, IPC, a peek source). Left:
-    // what its timer had to run, the whole time while the pointer held it,
-    // 0 for one without a time.
-    // Sent before the mode changes, from endPeek() only.
+    // A peek ended: reason "timeout", "clicked", "dismissed", "replaced" or
+    // "opened" (a state opened over it); `remaining`: what its timer had left
+    // (0 without a time). Sent before the mode changes, from endPeek() only.
     signal peekEnded(kind: string, data: var, reason: string, remaining: int)
 
-    // The pointer is on the island (Island sets it through holdPeek()): a
-    // peek under it waits, also when a new event comes in meanwhile
+    // The pointer is on the island: a peek under it waits
     property bool peekHeld: false
 
-    // How many items, from the first, the bar's part that folds (the tray
-    // module's) draws; that part's list (the tray module's TrayView) shows
-    // the rest. BarView sets it from the part's `count`; 0 while no zone
-    // holds that part (or its module is off): the list then shows them all.
+    // How many items the bar's folding part (the tray) draws; its list shows the
+    // rest. 0 while no zone holds it: the list shows them all.
     property int barFoldCount: 0
 
-    // The island's own menu (MenuLayer) while it shows: what openMenu() got;
-    // null: none
+    // The island's menu (MenuLayer): what openMenu() got, or null
     property var menuSpec: null
-    // The island's own menu shows (a tray item's menu too: the tray module's
-    // TrayMenu opens it there): the island stays open under it, it has the
-    // keyboard (Island, Focus) and the click catcher maps for it
+    // While it shows the island stays open, has the keyboard and the click
+    // catcher maps
     readonly property bool menuShown: menuSpec !== null
-    // Where the island's menu is on its output, from the top-left corner
-    // (Island sets it): the island's input takes it too (its mask, the click
-    // catcher's second hole); empty while none shows
+    // The menu on the output (Island sets it), for the mask and the catcher
     property rect menuRect: Qt.rect(0, 0, 0, 0)
 
-    // The state a click on a peek opens (a notification's rules may name
-    // another: the notifications module's clickTarget), by kind, from its
-    // PeekSpec; "": none, the click ends the peek. Peek kinds are no views;
-    // the core's targets are checked against the registry at start.
+    // The state a click on a peek opens, by kind (PeekSpec.opens); "": none
     readonly property var peekTargets: PeekKinds.all.reduce((targets, p) => {
         targets[p.kind] = p.opens;
         return targets;
     }, {})
-    // While a click on a peek opens the peek's own target (openPeekTarget,
-    // for that call only): { section (its PeekSpec's), data (the peek's) },
-    // the shared panel's section that takes the keyboard (SharedPanelView);
-    // null otherwise
+    // Set only during openPeekTarget(): { section, data } for SharedPanelView
     property var opening: null
 
-    // The island's output name (shell.qml sets it)
     property string output: ""
-    // Where the island takes input on its output, from the top-left corner
-    // (Island sets it): the idle dim leaves it out while the countdown peeks
+    // The island's hit area on its output (Island sets it), for the idle dim
     property rect hitRect: Qt.rect(0, 0, 0, 0)
-    // A fullscreen window (a video) covers the island's output (the peek
-    // rules read it: peek.fullscreen)
     readonly property bool fullscreenWindow: output !== "" && Compositor.fullscreenOn(output)
-    // ... and island.fullscreen.hide is on
     readonly property bool fullscreen: Settings.values.island.fullscreen.hide && fullscreenWindow
-    // At rest over that window: the notch is not drawn and takes no input, the
-    // top edge opens nothing. Peeks and states opened on purpose still show;
-    // once they close, the island is hidden again.
+    // At rest over that window: the notch is hidden and takes no input
     readonly property bool hidden: fullscreen && mode === "rest"
 
-    // A state that can open: rest, peek and the bar always; a view when its
-    // registry entry's boolean setting (a module's <module>.enable) is true,
-    // or always when the entry names no setting (a core view with `enable`
-    // ""); a shared panel while any module with a section for it is on
-    // (its enableAny)
+    // Rest, peek and the bar always; a view while its enable key is on (none:
+    // always); a shared panel while any of its modules is on
     function enabled(m: string): bool {
         if (Views.fixed.includes(m))
             return true;
@@ -156,36 +97,25 @@ Singleton {
         return view.enable === "" || Settings.isOn(view.enable);
     }
 
-    // The island (its IslandBody sets this; there is one, on the main
-    // output): the panel views, by registry id, and whether the open panel
-    // lends the keyboard (ClickCatcher). Qt sets it back to null
-    // when that island is destroyed; a newer one (another main output) has
-    // set itself by then or does so when it completes.
+    // The island's IslandBody, on the main output (panels, lendsKeyboard). Qt
+    // nulls it when that island goes; a newer one sets itself on completion.
     property IslandBody body: null
 
-    // A state that is on has its dock icon unless its view says otherwise
-    // (PanelView.docked, e.g. media under media.dock "auto" while no player
-    // exists). Only the icon: the state still opens by keybind or IPC.
+    // A state's dock icon shows unless its view says otherwise (PanelView.docked)
     function docked(m: string): bool {
         return body?.panels[m]?.docked ?? true;
     }
 
-    // The setting that turns a state on, for warnings: a shared panel's are
-    // its modules' (enableAny)
+    // The setting that turns a state on, for warnings
     function switchOf(m: string): string {
         const view = Views.byId(m);
         return view?.shared === true ? view.enableAny.join(", ") : view?.enable ?? "";
     }
 
-    // Opens the island's menu over the panel (MenuLayer). `spec`:
-    // { anchorItem (the trigger: the menu opens at it), entries (Menu's
-    // duck-typed entries), current (the row it opens on; by default the
-    // checked entry), onPick(entry) (called once for the entry picked, from
-    // the menu or a submenu), source (optional: its childrenOf(entry) and
-    // trigger(entry) in place of Menu's), align (optional, "end": the menu's
-    // end on the trigger's end) }. One menu at a time: another one takes its
-    // place. It closes on a pick, Esc (one level), a click anywhere else,
-    // closeMenu() or a change of state.
+    // Opens the island's menu (MenuLayer). `spec`: { anchorItem, entries
+    // (Menu's), current, onPick(entry), source (optional childrenOf/trigger),
+    // align ("end": end on end) }. One menu at a time; it closes on a pick, Esc,
+    // a click elsewhere, closeMenu() or a change of state.
     function openMenu(spec: var): void {
         if (!(spec?.anchorItem ?? null)) {
             console.warn("island: openMenu needs an anchorItem");
@@ -226,7 +156,6 @@ Singleton {
         closeWith("dismissed");
     }
 
-    // Closes with a reason for a peek that is showing (see peekEnded)
     function closeWith(reason: string): void {
         closeSerial++;
         endPeek(reason);
@@ -234,20 +163,15 @@ Singleton {
         pinned = false;
     }
 
-    // Counts closes: a click whose press began before a close (Escape while
-    // the button is held) is dropped, so the island doesn't open again on
-    // release. Escape wins over everything else.
+    // Counts closes: a press that began before a close (Escape while held) is
+    // dropped, so the island doesn't reopen on release
     property int closeSerial: 0
 
-    // Where a mode stands: rest 0, peek 1, bar 2, a panel 3
     function rank(m: string): int {
         return m === "rest" ? 0 : m === "peek" ? 1 : m === "bar" ? 2 : 3;
     }
 
-    // The one place the mode changes: the kind of motion and its direction
-    // first, then the mode. A peek replacing a peek counts as a peek motion
-    // (its size may change), or with `swap` as a swap (same size); any other
-    // mode that stays leaves the motion.
+    // The one place the mode changes: motion and direction first, then the mode
     function go(m: string, swap: bool): void {
         const from = mode;
         if (m === from && m !== "peek")
@@ -265,7 +189,6 @@ Singleton {
         mode = m;
     }
 
-    // The one place a peek ends: tells peekEnded, stops its timer
     function endPeek(reason: string): void {
         if (mode !== "peek")
             return;
@@ -274,7 +197,6 @@ Singleton {
         peekEnded(peekKind, peekData, reason, left);
     }
 
-    // ms the peek showing has left (see peekEnded)
     function peekLeft(): int {
         if (peekDuration <= 0)
             return 0;
@@ -284,8 +206,7 @@ Singleton {
         return Math.max(Math.min(peekMinRemaining, interval), interval - (Date.now() - peekStartedAt));
     }
 
-    // Pin the bar open, or close whatever is pinned. A hover-opened bar or a
-    // peek gets pinned as the bar.
+    // Pins the bar open, or closes whatever is pinned
     function toggle(): void {
         if (pinned)
             close();
@@ -293,15 +214,12 @@ Singleton {
             open("bar", false);
     }
 
-    // Open a panel, or go back to the bar if it is already open
     function togglePanel(m: string): void {
         open(mode === m ? "bar" : m, false);
     }
 
-    // From a panel, the next (1) or previous (-1) one in the dock's order;
-    // with `wrap` past the last comes the first (Ctrl+Tab), without it the
-    // ends stay (the dock's scroll). A panel without a dock icon goes to the
-    // first or the last. Nothing from rest, a peek or the bar.
+    // From a panel, the next (1) or previous (-1) one in the dock's order; `wrap`
+    // goes round (Ctrl+Tab), else the ends stay (the dock's scroll)
     function stepPanel(delta: int, wrap: bool): void {
         const n = dockOrder.length;
         if (rank(mode) < 3 || n === 0)
@@ -312,13 +230,10 @@ Singleton {
             open(dockOrder[j], false);
     }
 
-    // Shows an event for a moment, only over the rest notch or another peek
-    // (Peeks decides whether it may). `duration` in ms, 0 = until clicked or
-    // dismissed; `first` > 0: the first run of its time is that long (a peek
-    // pushed aside coming back with what it had left). Over a peek: a repeat
-    // of the same level key updates it in place; anything else goes to the
-    // other peek view (peekSlot) after the motion is set ("swap" for the
-    // same width, else "peek").
+    // Only over the rest notch or another peek. `duration` ms, 0 = until clicked
+    // or dismissed; `first` > 0: the first run is that long (a peek coming back
+    // with what it had left). A repeat level key updates in place; anything else
+    // goes to the other peek view.
     function peek(kind: string, data: var, duration: int, first: int): void {
         if (mode !== "rest" && mode !== "peek")
             return;
@@ -340,8 +255,7 @@ Singleton {
         runPeekTimer(first > 0 ? first : peekDuration);
     }
 
-    // New data for the peek showing, if it is of `kind` (the idle
-    // countdown's next second): no motion, its full time again
+    // New data for a showing peek of `kind` (the idle countdown): no motion
     function updatePeek(kind: string, data: var): void {
         if (mode !== "peek" || peekKind !== kind)
             return;
@@ -349,15 +263,11 @@ Singleton {
         restartPeek();
     }
 
-    // The current peek gets its full time again (a repeat of the same
-    // notification); one without a time or under the pointer stays as it is
     function restartPeek(): void {
         if (mode === "peek")
             runPeekTimer(peekDuration);
     }
 
-    // Starts the peek's timer for `ms` (not under the pointer, not for a
-    // peek without a time)
     function runPeekTimer(ms: int): void {
         peekTimer.stop();
         if (!peekHeld && peekDuration > 0) {
@@ -367,8 +277,7 @@ Singleton {
         }
     }
 
-    // The pointer is on the peek: it stays until the pointer leaves, then gets
-    // its full time again
+    // The pointer holds the peek; leaving gives it its full time again
     function holdPeek(held: bool): void {
         peekHeld = held;
         if (mode !== "peek")
@@ -379,12 +288,9 @@ Singleton {
             restartPeek();
     }
 
-    // A click on the peek: `target` pinned, or with "" the full state behind
-    // it (peekTargets). Not through open(): its "opened" would put a clicked
-    // notification back in the queue to peek again. A target that is off
-    // falls back to the peek's own state; with that off too, or without a
-    // state behind it, the peek just ends. The peek's own state opens on its
-    // PeekSpec's section (`opening`).
+    // A click on the peek: opens `target`, or its PeekSpec's state, pinned. Not
+    // through open(): its "opened" would requeue a clicked notification. A
+    // target that is off falls back to the peek's own state, else the peek ends.
     function openPeekTarget(target: string): void {
         if (mode !== "peek")
             return;
@@ -392,7 +298,6 @@ Singleton {
         let m = target || own;
         if (m !== "" && (!modes.includes(m) || m === "rest" || m === "peek" || !enabled(m))) {
             const fallback = enabled(own) ? own : "";
-            // The peek's own state being off is the user's choice: no warning
             if (m !== own) {
                 const off = modes.includes(m) && !enabled(m) ? `, it is off (${switchOf(m)})` : "";
                 console.warn(`island: a peek click can't open ${m}${off} - ${fallback !== "" ? "opening " + fallback : "closing"}`);
@@ -414,10 +319,8 @@ Singleton {
         pinned = true;
     }
 
-    // A core kind's peek target that is no view could never open. A
-    // module's kind may open a panel of another module, which a build can
-    // leave out: no warning, a click on its peek just ends it
-    // (openPeekTarget).
+    // Warns about a core kind's target that is no view (a module's may name a
+    // panel the build left out: its click just ends the peek)
     function checkPeekTargets(): void {
         const core = Array.from(PeekKinds.core).map(p => p.kind);
         for (const kind of Object.keys(peekTargets)) {
@@ -430,7 +333,6 @@ Singleton {
 
     Component.onCompleted: Qt.callLater(checkPeekTargets)
 
-    // A state turned off while it is open closes
     Connections {
         target: Settings
 
@@ -440,7 +342,6 @@ Singleton {
         }
     }
 
-    // The morph is over: what changes size from now on follows its content
     Timer {
         id: decay
 
@@ -450,7 +351,6 @@ Singleton {
     Timer {
         id: peekTimer
 
-        // A toggle or a click may have opened something else meanwhile
         onTriggered: if (root.mode === "peek")
             root.closeWith("timeout")
     }

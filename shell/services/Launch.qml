@@ -5,85 +5,40 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Starts apps and commands for the launcher, links in notifications and the
-// settings page's Open file.
-//
-// A child started straight from the shell stays in myelin.service's cgroup, so
-// `systemctl --user restart myelin` (or a crash) would take it down. So each
-// launch runs through `systemd-run --user --scope` in a scope of its own
-// under app.slice, named app-myelin-<desktop id>-<random>.scope as systemd's
-// desktop environment conventions ask. Without systemd-run on PATH it starts
-// as a plain detached child (with a warning).
-//
-// The launched program gets the environment the shell was started with, minus
-// what the launcher added for the shell itself: `myelin` (packaging/myelin.in)
-// saves QT_PLUGIN_PATH, NIXPKGS_QT6_QML_IMPORT_PATH, QML_IMPORT_PATH,
-// XDG_DATA_DIRS, PATH and FONTCONFIG_FILE as MYELIN_ORIG_<name> (and
-// MYELIN_ORIG=1) before it and a wrapped quickshell (nixpkgs') prefix or set
-// them; each is put back here, or unset where it was unset. Without those (a
-// run from source) the variables stay as they are. QS_CONFIG_PATH, which
-// selects the shell's own config, is always removed: a Quickshell app started
-// from here would load myelin otherwise.
-//
-// A launch with `watch` (the launcher's apps and commands; not links from
-// notifications) is started by a short-lived `sh` watcher, which runs
-// outside the scope (in the shell's own cgroup): it starts the command line
-// in the background, checks every 100 ms for 2 s whether it still runs, and
-// if it ended by then takes its exit status; a command still running after
-// 2 s is left alone (the watcher exits 0). An exit status other than 0 emits
-// `failed`. With systemd-run's --scope the background process is the program
-// itself (systemd-run execs it), so its status is the program's. The
-// watcher's `env` and `sleep` are the shell's (Tools), not whatever the
-// launched program's PATH holds. A typed command's output goes to the
-// journal (`systemd-cat -t myelin-run`, when it is on PATH and the command
-// doesn't run in a terminal).
-//
-// Every launch is logged (console.info) with its command line, unless its
-// `keep` is false.
+// Starts apps, commands and links. Each runs in its own systemd scope under
+// app.slice (app-myelin-<id>-<random>.scope), so restarting or crashing the
+// shell doesn't take it down; without systemd-run, a plain child with a
+// warning. It gets the environment the shell started with: the variables the
+// launcher (packaging/myelin.in) and quickshell's wrapper changed are put
+// back from MYELIN_ORIG_<name>, and QS_CONFIG_PATH is removed (a Quickshell
+// app would load myelin). A `watch` launch runs under an `sh` watcher that
+// reports a non-zero exit within 2 s (`failed`). Every launch is logged with
+// its command line unless `keep` is false.
 Singleton {
     id: root
 
-    // The variables the launcher saves before it and a wrapped quickshell
-    // prefix or set them (FONTCONFIG_FILE: the shell's own fonts.conf with its
-    // fonts)
     readonly property list<string> wrapped: ["QT_PLUGIN_PATH", "NIXPKGS_QT6_QML_IMPORT_PATH", "QML_IMPORT_PATH", "XDG_DATA_DIRS", "PATH", "FONTCONFIG_FILE"]
 
-    // Tools on PATH, from Tools' look-up at start. Until it ran the launch
-    // assumes systemd-run is there and leaves systemd-cat out; "" once it ran
-    // and found none.
+    // Until Tools' look-up ran, systemd-run is assumed and systemd-cat left out
     readonly property string systemdRun: Tools.checked ? Tools.path("systemd-run") : "systemd-run"
     readonly property string systemdCat: Tools.path("systemd-cat")
-    // The watcher's tools, absolute once found (bare names until then)
     readonly property string envTool: Tools.path("env") || "env"
     readonly property string sleepTool: Tools.path("sleep") || "sleep"
     property bool warnedNoScope: false
 
-    // How long a watched launch is watched, in ms (polled every 100 ms)
     readonly property int watchMs: 2000
 
-    // A watched launch ended within watchMs with an exit status other than
-    // 0. kind: the launch's `watch` ("app": it couldn't start; "command": a
-    // typed command, `code` is its exit status); keep: the launch's `keep`
+    // `kind`: the launch's `watch` ("app" couldn't start, "command" exited `code`)
     signal failed(name: string, icon: string, code: int, kind: string, keep: bool)
 
     readonly property string home: Quickshell.env("HOME") ?? "/"
 
-    // Runs `command` (a list: program and arguments). `opts`:
-    // - id: the desktop id, for the scope's name ("run", "xdg-open" for the
-    //   shell's own launches)
-    // - name: the scope's description (the app's name)
-    // - workingDirectory: where it starts; $HOME when empty
-    // - terminal: a terminal's command line (a list) to run it inside, the
-    //   command appended
-    // - journal: its output goes to the journal (systemd-cat), not nowhere
-    // - watch: "app" or "command": watched for a failed start (see above),
-    //   with `icon` (an icon name or file) for the `failed` signal
-    // - keep: false for a command whose line must stay out of the log (one
-    //   typed with a leading space, a link holding a login code): the log
-    //   names only `name` and `why` (give it a `name` that doesn't hold it,
-    //   as the scope's description goes to the journal)
-    // - why: with keep false, the reason the log gives (default: "typed
-    //   with a leading space")
+    // `command`: program and arguments. `opts`: id (desktop id, for the scope),
+    // name, workingDirectory ($HOME), terminal (a command line to run it in),
+    // journal (output via systemd-cat), watch ("app"/"command") with icon, keep
+    // (false: the line stays out of the log, which names only `name` and `why`;
+    // the name goes to the journal as the scope's description, so it must not
+    // hold the line either)
     function run(command: var, opts: var): void {
         const o = opts ?? {};
         const argv = buildCommand(Array.from(command), o);
@@ -110,9 +65,8 @@ Singleton {
         });
     }
 
-    // The watcher: $1 env, $2 sleep, $3 polls of 100 ms, then the command
-    // line. A background job of a non-interactive sh ignores SIGINT and
-    // SIGQUIT; env gives them back their default.
+    // $1 env, $2 sleep, $3 polls of 100 ms, then the command line. A background
+    // job of a non-interactive sh ignores SIGINT and SIGQUIT; env restores them.
     readonly property string watchScript: 'e=$1; s=$2; n=$3; shift 3; "$e" --default-signal=INT,QUIT "$@" </dev/null >/dev/null 2>&1 & pid=$!; while [ "$n" -gt 0 ]; do "$s" 0.1; if ! kill -0 "$pid" 2>/dev/null; then wait "$pid"; exit $?; fi; n=$((n - 1)); done; exit 0'
 
     Component {
@@ -136,7 +90,6 @@ Singleton {
         }
     }
 
-    // The full command line run() starts (also for tests)
     function buildCommand(command: var, o: var): var {
         if (command.length === 0)
             return [];
@@ -157,7 +110,7 @@ Singleton {
         return scope.concat(["--"], argv);
     }
 
-    // Changes to the shell's environment for a launched program (null unsets)
+    // null unsets
     function environment(): var {
         const env = {
             QS_CONFIG_PATH: null,
@@ -172,10 +125,8 @@ Singleton {
         return env;
     }
 
-    // systemd's escaping of a string for a unit name (systemd.unit(5),
-    // "String Escaping for Inclusion in Unit Names"): ASCII letters, digits,
-    // ":", "_" and "." stay, "/" becomes "-", every other byte becomes \xNN
-    // (UTF-8), and so does a leading ".".
+    // systemd.unit(5) escaping: [A-Za-z0-9:_.] stay, "/" becomes "-", other bytes
+    // (and a leading ".") \xNN of their UTF-8
     function escapeUnit(s: string): string {
         let out = "";
         for (const ch of s) {
@@ -196,7 +147,6 @@ Singleton {
         try {
             return encodeURIComponent(ch).replace(/%([0-9A-F]{2})/g, (m, hex) => "\\x" + hex.toLowerCase());
         } catch (e) {
-            // A lone surrogate has no UTF-8 form
             return "\\x3f";
         }
     }

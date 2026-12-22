@@ -9,41 +9,20 @@ import qs.registry
 import qs.theme
 import qs.widgets
 
-// Peek: one row with only what changed, shown for a moment instead of the
-// bar, hanging from the top edge like the rest notch.
-//
-// A level peek (registry/PeekKinds.qml): an icon, the level as a slider and
-// its value; a repeat key moves the fill in place; muted: a grey fill and
-// "Muted". A status peek: the same shape with text in place of the slider
-// and a value after it. Its PeekSpec's `present` gives icon, level or text
-// and value from the event's data, and which of text and value is a fixed
-// label: it drops first when the two don't fit, then the name elides.
-//
-// A wide peek: a lead (NotificationIcon), two lines and a right slot, all
-// from its content (PeekContent, from PeekSpec.content). Controls in the
-// slot that take clicks are armed here, once the peek has been fully in for
-// the content's armDelay. With slotWraps, a slot that would leave the first
-// line fewer than three words takes a line of its own under the two lines
-// (slotBelow), and the peek grows by that line.
-//
-// The pointer on the peek holds it (Island) and takes no focus. A click goes
-// to the content; one it leaves opens what the PeekSpec opens (nothing until
-// armed; one that opens nothing ends the peek). Scrolling up or a middle
-// click dismisses it to the history; scrolling down does nothing. A
-// right-click goes to the content, then ends the peek.
-//
-// IslandBody has two of these (IslandState.peekSlot): this one follows
-// IslandState's peek while its slot is in use, and keeps what it showed
-// while it fades out.
+// Peek: one row with only what changed, shown for a moment in place of the
+// bar. A level or status peek shows what its PeekSpec.present makes of the
+// event's data; a wide peek shows its content (PeekContent: lead, two lines,
+// right slot). The pointer holds the peek; a click goes to the content, else
+// opens what the PeekSpec opens; scroll up or middle click dismisses.
+// IslandBody has two of these (IslandState.peekSlot), so one fades out
+// while the other comes in.
 IslandView {
     id: root
 
-    // 0 or 1: which of IslandBody's peek views this is
     required property int slot
 
     attached: true
 
-    // What it shows (IslandState.peekKind, peekData)
     property string kind: ""
     property var info: ({})
 
@@ -62,25 +41,19 @@ IslandView {
         restoreMode: Binding.RestoreNone
     }
 
-    // Its kind's PeekSpec
     readonly property PeekSpec spec: PeekKinds.byKind(kind)
     readonly property bool isLevel: spec?.shape === "level"
     readonly property bool isStatus: spec?.shape === "status"
     readonly property bool wide: IslandState.widePeeks.includes(kind)
-    // A level or status peek's look: what its PeekSpec.present makes of the
-    // data (the fields: see there)
     readonly property var look: isLevel || isStatus ? PeekKinds.look(kind, info) : ({})
-    // Left and right of the row
     readonly property int padding: wide ? Theme.notificationPeekPadding : Theme.peekPadding
-    // The right slot goes under the two lines: beside them it would leave
-    // the first line less than its first three words (see above)
+    // The right slot goes under the two lines: beside them the first line would
+    // keep fewer than three words
     readonly property bool slotBelow: wide && (content?.slotWraps ?? false) && content.present && content.slotShown && implicitWidth - 2 * padding - Theme.peekIconSize - 2 * wideRow.columnSpacing - Math.ceil(contentLoader.implicitWidth) < Math.ceil(threeWords.advanceWidth)
 
-    // A wide kind's content (PeekSpec.content), null for the others
     readonly property PeekContent content: contentLoader.item as PeekContent
-    // Its controls take clicks: the peek has been fully in for the
-    // content's armDelay with the same armKey (a new key or kind starts the
-    // wait again); until then they show disabled
+    // Its controls take clicks once the peek has been fully in for the content's
+    // armDelay with the same armKey; until then they show disabled
     property bool armed: false
     readonly property string armedFor: (content?.takesClicks ?? false) && active && opacity === 1 ? content.armKey : ""
 
@@ -100,13 +73,10 @@ IslandView {
         onTriggered: root.armed = true
     }
 
-    // The look's icon, a Lucide name
     function iconName(): string {
         return isLevel || isStatus ? String(look.icon ?? "") : "";
     }
 
-    // The two lines: the content's (empty for one gone while its peek fades
-    // out)
     function title(): string {
         return content ? content.title : "";
     }
@@ -115,13 +85,11 @@ IslandView {
         return content ? content.line : "";
     }
 
-    // The first `n` words of `text`
     function firstWords(text: string, n: int): string {
         return text.trim().split(/\s+/).slice(0, n).join(" ");
     }
 
-    // A click before the content's controls are armed was meant for what was
-    // there before: it does nothing
+    // A click before the controls are armed was meant for what was there before
     function clicked(): void {
         if ((content?.takesClicks ?? false) && !armed)
             return;
@@ -135,21 +103,19 @@ IslandView {
         IslandState.closeWith("dismissed");
     }
 
-    // Ends the peek; a notification stays in the history (the summary's
-    // stay there too: the notifications module's NotificationSource)
+    // Ends the peek; a notification stays in the history
     function dismissToHistory(): void {
         IslandState.closeWith("dismissed");
     }
 
-    // Wheel angle up not yet turned into a dismiss (touchpads send small
-    // steps): one notch (120) up dismisses; down takes back what came up
+    // Wheel angle not yet turned into a dismiss (touchpads send small steps):
+    // one notch (120) up dismisses
     property real wheelRest: 0
 
     onInfoChanged: wheelRest = 0
 
     function wheel(event: var): void {
-        // The direction the wheel or the fingers moved: with natural
-        // scrolling the deltas come inverted
+        // With natural scrolling the deltas come inverted
         const up = event.inverted ? -event.angleDelta.y : event.angleDelta.y;
         wheelRest = Math.max(0, wheelRest + up);
         if (wheelRest >= 120) {
@@ -185,8 +151,6 @@ IslandView {
         onWheel: event => root.wheel(event)
     }
 
-    // A level: shown, not moved here (a click goes to the peek: it opens
-    // what its PeekSpec names). Status: text in place of the slider.
     LevelRow {
         id: levelRow
 
@@ -203,7 +167,6 @@ IslandView {
         text: root.isStatus ? root.look.text ?? "" : ""
         textFit: root.look.textFit ?? "name"
         valueFit: root.look.valueFit ?? "name"
-        // Only once it shows: a new peek's level is there at once
         animated: root.active && root.opacity === 1
     }
 
@@ -214,8 +177,6 @@ IslandView {
         when: root.isStatus
     }
 
-    // The first line's first three words, the least it keeps beside the
-    // slot
     TextMetrics {
         id: threeWords
 
@@ -225,8 +186,6 @@ IslandView {
         text: root.firstWords(root.title(), 3)
     }
 
-    // A wide kind: lead, two lines, right slot (or the slot on a line of its
-    // own under the lines)
     GridLayout {
         id: wideRow
 
@@ -243,7 +202,6 @@ IslandView {
         NotificationIcon {
             Layout.row: 0
             Layout.column: 0
-            // Not the bell for content gone while its peek fades out
             opacity: root.content?.present ?? false ? 1 : 0
             size: Theme.peekIconSize
             radius: Theme.peekPictureRadius
@@ -279,9 +237,8 @@ IslandView {
             }
         }
 
-        // The right slot: the content's controls (armed: see above), left
-        // out while it has nothing to show. Synchronous: the content is
-        // there as soon as the kind is.
+        // Left out while it has nothing to show. Synchronous: the content is there
+        // as soon as the kind is.
         Loader {
             id: contentLoader
 
@@ -294,7 +251,6 @@ IslandView {
         }
     }
 
-    // What the content shows, and the pointer on the peek
     Binding {
         target: root.content
         property: "info"
