@@ -26,8 +26,6 @@ import qs.widgets
 ColumnLayout {
     id: root
 
-    virtual readonly property string piece: "Section"
-
     property string title: ""
     property string status: ""
     property string statusTone: ""

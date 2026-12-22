@@ -7,7 +7,7 @@
 //   hold(ms)                 the next step runs ms later (a time window: what
 //                            must not happen, or must have stopped)
 // or nothing (the next step at once). find/findAll look an item up by its
-// objectName or a test, piece/pieces by its shared piece's kind.
+// objectName or a test, piece/pieces by its QML type.
 // check/ok print one line per assert:
 //   PASS <prefix><name>
 //   FAIL <prefix><name> :: <detail>
@@ -85,15 +85,15 @@ QtObject {
         return findAll(root, match)[0] ?? null;
     }
 
-    // The items under `root` that are the shared piece `kind` (their `piece`
-    // property, the piece's type name), named `name` (objectName) when
-    // given; piece(): the first of them, or null
-    function pieces(root: var, kind: string, name: var): var {
-        return findAll(root, x => x.piece === kind && (name === undefined || x.objectName === name));
+    // The items under `root` of the QML type `type` (`x instanceof type`: a
+    // type built on it counts too), named `name` (objectName) when given;
+    // piece(): the first of them, or null
+    function pieces(root: var, type: var, name: var): var {
+        return findAll(root, x => x instanceof type && (name === undefined || x.objectName === name));
     }
 
-    function piece(root: var, kind: string, name: var): var {
-        return pieces(root, kind, name)[0] ?? null;
+    function piece(root: var, type: var, name: var): var {
+        return pieces(root, type, name)[0] ?? null;
     }
 
     // Runs `sh -c cmd`; returns { done, code, out, err }, filled in when it

@@ -70,7 +70,7 @@ ItemRow {
     // The NumberField under `item`, or null
     function numberField(item: var): var {
         for (const c of item?.children ?? []) {
-            const f = c.piece === "NumberField" ? c : numberField(c);
+            const f = c instanceof NumberField ? c : numberField(c);
             if (f)
                 return f;
         }

@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 
 import qs.island
+import qs.patterns
 
 // IPC "lookprobe": the shared panel look as the island has it
 Scope {
@@ -21,19 +22,19 @@ Scope {
             const found = [];
             const walk = item => {
                 for (const c of item?.children ?? []) {
-                    if (c.piece === "Divider" || view.shown.includes(c))
+                    if (c instanceof Divider || view.shown.includes(c))
                         found.push({
                             c: c,
                             y: c.mapToItem(view, 0, 0).y
                         });
-                    else if (c.piece !== "PanelSection")
+                    else if (!(c instanceof PanelSection))
                         walk(c);
                 }
             };
             walk(view.header);
             walk(view.bodyArea.parent);
             found.sort((a, b) => a.y - b.y);
-            return found.map(f => f.c.piece === "Divider" ? "|" : f.c.objectName + (f.c.lead ? "*" : "") + (f.c.parent === view.headArea ? "^" : "")).join(" ");
+            return found.map(f => f.c instanceof Divider ? "|" : f.c.objectName + (f.c.lead ? "*" : "") + (f.c.parent === view.headArea ? "^" : "")).join(" ");
         }
 
         // The body scrolled to its end and back: "atMax=<b> scrolls=<b>

@@ -44,8 +44,6 @@ import qs.theme
 IslandView {
     id: root
 
-    readonly property string piece: "PanelView"
-
     // Its id in the registry (shell/registry/Views.qml); IslandBody finds
     // the panel of a mode by it
     property string viewId: ""

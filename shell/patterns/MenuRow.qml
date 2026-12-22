@@ -22,8 +22,6 @@ import qs.widgets
 Item {
     id: root
 
-    readonly property string piece: "MenuRow"
-
     required property var entry
     property bool lead: false
     property bool lit: false

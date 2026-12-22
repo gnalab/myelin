@@ -243,7 +243,7 @@
             () => {
                 const m = menu();
                 check("place: at most the panel's maximum", Math.round(m.height), Theme.panelMaxHeight);
-                const box = t.piece(m, "ScrollBox");
+                const box = t.piece(m, ScrollBox);
                 ok("place: its rows scroll", box !== null && box.scrolls, box?.scrolls);
                 ok("input: the mask's rect holds it", inside(IslandState.menuRect, win(m)), [IslandState.menuRect, win(m)]);
                 IslandState.closeMenu();

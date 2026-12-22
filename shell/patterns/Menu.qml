@@ -28,8 +28,6 @@ import qs.theme
 Item {
     id: root
 
-    readonly property string piece: "Menu"
-
     property var entries: []
     property int current: -1
     property var childrenOf: e => e?.children ?? []

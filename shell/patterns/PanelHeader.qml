@@ -18,8 +18,6 @@ import qs.widgets
 Item {
     id: root
 
-    readonly property string piece: "PanelHeader"
-
     property string title: ""
     property string status: ""
     property string statusTone: ""

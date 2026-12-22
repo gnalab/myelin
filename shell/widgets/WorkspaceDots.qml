@@ -15,8 +15,6 @@ import qs.theme
 Row {
     id: root
 
-    readonly property string piece: "WorkspaceDots"
-
     required property string output
     // Clicking a dot focuses its workspace
     property bool interactive: false

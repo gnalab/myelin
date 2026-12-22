@@ -14,8 +14,6 @@ import qs.theme
 Item {
     id: root
 
-    readonly property string piece: "NotificationIcon"
-
     // An image URL (file:// or Quickshell's image-data URL), "" if none
     property string image: ""
     // A themed icon name, "" if none

@@ -8,7 +8,8 @@
 #                       of the installed shell, or of a copy made before
 #   cfgcopy <out> <qml> [splice]  the gallery's offscreen config ($G) with
 #                       <qml> as shell.qml, or with "splice": <qml>'s block cut
-#                       into the gallery shell before its last brace
+#                       into the gallery shell before its last brace, its
+#                       import lines to the shell's
 #   testlib <cfg>       lib/Runner.qml into <cfg>/testlib (import qs.testlib)
 #   edit <file> <old> <new>   a test's own change of a copy: <old> exactly
 #                       once, else the setup fails (exit 2)
@@ -81,9 +82,15 @@ cfgcopy() {
     "$PY" -B - "$1/shell.qml" "$2" <<'EOF' || exit 2
 import sys
 p, test = sys.argv[1:3]
-s = open(p).read()
+lines = open(p).read().splitlines(keepends=True)
+cut = open(test).read().splitlines(keepends=True)
+# The test's own import lines join the shell's, after its last one
+imports = [l for l in cut if l.startswith("import ") and l not in lines]
+last = max(i for i, l in enumerate(lines) if l.startswith("import "))
+lines[last + 1:last + 1] = imports
+s = "".join(lines)
 i = s.rstrip().rfind("}")
-open(p, "w").write(s[:i] + open(test).read() + "\n}\n")
+open(p, "w").write(s[:i] + "".join(l for l in cut if not l.startswith("import ")) + "\n}\n")
 EOF
   else
     cp "$2" "$1/shell.qml"

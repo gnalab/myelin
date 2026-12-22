@@ -25,8 +25,6 @@ import qs.theme
 Item {
     id: root
 
-    readonly property string piece: "ScrollingLabel"
-
     property alias text: label.text
     property alias color: label.color
     property alias font: label.font

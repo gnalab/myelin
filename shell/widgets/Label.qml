@@ -29,7 +29,6 @@ import qs.theme
 // with every digit as wide as the others (OpenType tnum), so the text
 // doesn't jitter or shift as it counts.
 Text {
-    readonly property string piece: "Label"
 
     property string role: "body"
     property string tone: ""

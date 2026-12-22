@@ -12,8 +12,6 @@ import qs.widgets
 RowLayout {
     id: root
 
-    readonly property string piece: "FormRow"
-
     property string label
     property color labelColor: Theme.inkDim
 

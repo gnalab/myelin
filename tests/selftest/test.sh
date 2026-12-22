@@ -92,7 +92,7 @@ runner() {
   newhome "$W/h-runner"
   runqml "$CFG" "$OUT/runner.log" 30
   qmllog runner "$OUT/runner.log"
-  expect "runner: DONE counts" "$(sed -n 's/.*qml: DONE //p' "$OUT/runner.log")" "10 0"
+  expect "runner: DONE counts" "$(sed -n 's/.*qml: DONE //p' "$OUT/runner.log")" "11 0"
   # A test that never ends: stopped at the timeout, reported
   newhome "$W/h-hang"
   sub hang runqml "$CFG" "$OUT/hang.log" 3 MODE=hang

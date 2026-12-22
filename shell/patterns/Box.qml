@@ -17,8 +17,6 @@ import qs.theme
 Rectangle {
     id: root
 
-    readonly property string piece: "Box"
-
     property string kind: "group"
     property bool opened: true
     property alias header: headerRow.data

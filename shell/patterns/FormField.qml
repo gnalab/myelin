@@ -11,8 +11,6 @@ import qs.controls
 Field {
     id: root
 
-    override readonly property string piece: "FormField"
-
     property var form: null
 
     boxed: true

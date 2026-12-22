@@ -1,3 +1,7 @@
+import qs.controls
+import qs.patterns
+import qs.widgets
+
     // tests/view-connect: the Connect views (network, vpn, server) in the
     // gallery (cut into the gallery shell by test.sh; `root`, `body`,
     // `pointer` and `screen` are the gallery's)
@@ -27,12 +31,12 @@
 
         // The visible ItemRow titled `title` under `under`
         function row(under: var, title: string): var {
-            return pieces(under, "ItemRow").find(r => r.visible && r.title === title) ?? null;
+            return pieces(under, ItemRow).find(r => r.visible && r.title === title) ?? null;
         }
 
         // The ItemRows under `under` that the pointer is on
         function hovered(under: var): var {
-            return pieces(under, "ItemRow").filter(r => r.visible && r.hovered);
+            return pieces(under, ItemRow).filter(r => r.visible && r.hovered);
         }
 
         // `item`'s top and bottom inside `flick`'s view
@@ -55,7 +59,7 @@
             () => scene("network/default"),
             () => {
                 const w = find(panel("network"), "wifi");
-                const list = pieces(w, "ScrollBox").find(s => s.visible);
+                const list = pieces(w, ScrollBox).find(s => s.visible);
                 const other = row(w, "Other network");
                 ok("action: Other network is an action row", other !== null && other.action, other?.action);
                 before = {
@@ -67,11 +71,11 @@
             },
             () => {
                 const w = find(panel("network"), "wifi");
-                const list = pieces(w, "ScrollBox").find(s => s.visible);
-                const box = pieces(w, "Box").find(b => b.visible && b.kind === "open") ?? null;
+                const list = pieces(w, ScrollBox).find(s => s.visible);
+                const box = pieces(w, Box).find(b => b.visible && b.kind === "open") ?? null;
                 ok("action: an open Box shows", box !== null);
-                check("action: the box's head is the action row", box ? pieces(box, "ItemRow")[0]?.title : null, "Other network");
-                ok("action: the action row itself is gone (it is the box's head)", row(w, "Other network") === pieces(box, "ItemRow")[0], row(w, "Other network"));
+                check("action: the box's head is the action row", box ? pieces(box, ItemRow)[0]?.title : null, "Other network");
+                ok("action: the action row itself is gone (it is the box's head)", row(w, "Other network") === pieces(box, ItemRow)[0], row(w, "Other network"));
                 check("action: the list keeps its room", list.height, before.room);
                 check("action: the list stays where it was", list.mapToItem(w, 0, 0).y, before.top);
                 ok("action: the box is under the list", box.mapToItem(w, 0, 0).y >= list.mapToItem(w, 0, 0).y + list.height - 0.5, [box.mapToItem(w, 0, 0).y, list.mapToItem(w, 0, 0).y, list.height]);
@@ -93,8 +97,8 @@
             () => {
                 const p = panel("network");
                 const w = find(p, "wifi");
-                const box = pieces(w, "Box").find(b => b.visible && b.kind === "open");
-                const head = pieces(box, "ItemRow")[0];
+                const box = pieces(w, Box).find(b => b.visible && b.kind === "open");
+                const head = pieces(box, ItemRow)[0];
                 ok("max: the panel at its maximum", p.atMax && p.implicitHeight === Theme.panelMaxHeight, [p.atMax, p.implicitHeight]);
                 check("max: the header stays where it was", p.header.mapToItem(p, 0, 0).y, before.header);
                 ok("max: the body is the one scroll", p.bodyScroll.scrolls, p.bodyScroll.contentHeight);
@@ -106,12 +110,12 @@
             () => scene("vpn/missing"),
             () => {
                 const p = panel("vpn");
-                const m = pieces(p, "Missing").find(x => x.visible) ?? null;
+                const m = pieces(p, Missing).find(x => x.visible) ?? null;
                 ok("missing: Missing shows", m !== null);
-                const labels = pieces(m, "Label").filter(l => l.visible && l.text !== "");
+                const labels = pieces(m, Label).filter(l => l.visible && l.text !== "");
                 check("missing: its line", labels.filter(l => l.role === "body").map(l => l.text), ["myvpn-status not found"]);
                 check("missing: what it costs", labels.filter(l => l.role === "secondary").map(l => l.text), ["The VPN's state needs it (vpn.command.status)"]);
-                check("missing: no switch", pieces(p.header, "Switch").filter(s => s.visible).length, 0);
+                check("missing: no switch", pieces(p.header, Switch).filter(s => s.visible).length, 0);
             },
             // Read-only rows don't light under the pointer: a server's
             // services, the wired row, the kill switch, a pairing request

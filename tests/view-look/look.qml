@@ -1,3 +1,6 @@
+import qs.controls
+import qs.patterns
+
     // tests/view-look: the Look panel, the wallpaper's and the display's
     // sections (cut into the gallery shell by test.sh; `root`, `body`,
     // `screen` and `pointer` are the gallery's). Brightness is the
@@ -47,12 +50,12 @@
 
         // A section's LevelRows, top to bottom
         function rows(name: string): var {
-            return pieces(section(name), "LevelRow").filter(r => r.visible).sort((a, b) => a.mapToItem(null, 0, 0).y - b.mapToItem(null, 0, 0).y);
+            return pieces(section(name), LevelRow).filter(r => r.visible).sort((a, b) => a.mapToItem(null, 0, 0).y - b.mapToItem(null, 0, 0).y);
         }
 
         // A row's link button
         function link(row: var): var {
-            return pieces(row, "IconButton").find(b => b.visible) ?? null;
+            return pieces(row, IconButton).find(b => b.visible) ?? null;
         }
 
         function texts(entries: var): var {
@@ -126,7 +129,7 @@
             },
             () => {
                 check("wallpaper off, nothing to adjust: the display section stays", present(), ["look.display"]);
-                check("wallpaper off, nothing to adjust: why", piece(section("look.display"), "EmptyState")?.visible, true);
+                check("wallpaper off, nothing to adjust: why", piece(section("look.display"), EmptyState)?.visible, true);
                 return scene("look/display-off", {
                     settings: {
                         display: {
@@ -229,7 +232,7 @@
                 return hold(200);
             },
             () => {
-                const field = piece(rows("look.display")[0], "NumberField");
+                const field = piece(rows("look.display")[0], NumberField);
                 check("typing: selected for typing", field?.editing, true);
                 check("typing: the field keeps the keys", holds(field), true);
                 Brightness.calls = [];
@@ -240,7 +243,7 @@
             },
             () => {
                 const kb = rows("look.keyboard")[0];
-                const field = piece(kb, "NumberField");
+                const field = piece(kb, NumberField);
                 check("typing: a keyboard light with many levels types", field?.visible, true);
                 kb.edit();
                 Brightness.calls = [];
@@ -250,7 +253,7 @@
                 return scene("display/laptop");
             },
             () => {
-                const field = piece(rows("look.keyboard")[0], "NumberField");
+                const field = piece(rows("look.keyboard")[0], NumberField);
                 check("typing: steps don't type", field?.visible ?? false, false);
                 // The brightness peek: a click opens the Look panel
                 return scene("peek/brightness");

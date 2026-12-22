@@ -2088,9 +2088,9 @@ The result protocol: every assert is one line in `$OUT/result.txt`, `PASS <name>
 `FAIL <name> :: <detail>`; the last line says `<suite>: <n> pass, <n> fail`; the exit status is
 non-zero on any `FAIL` or when no assert ran. A QML test uses `tests/lib/Runner.qml`: a list of
 steps (`ok`, `check`, `waitFor`, `hold`, `find`, `piece`, `run`), each assert a `PASS`/`FAIL` line
-in the log, then `DONE <passed> <failed>`. `piece(root, kind, name)` and `pieces` find the items
-of a shared piece by its kind (their `piece` property, the piece's type name) and, when given, their
-`objectName`. `runqml` stops the shell at `DONE` or at its timeout, and `qmllog` turns the log
+in the log, then `DONE <passed> <failed>`. `piece(root, Type, name)` and `pieces` find the items
+of a QML type (`instanceof`: a type built on it counts too) and, when given, their `objectName`; a
+test cut into a shell brings its own `import` lines. `runqml` stops the shell at `DONE` or at its timeout, and `qmllog` turns the log
 into results (`DONE_RE` changes the line it stops at, `QS_ARGS` adds arguments to quickshell,
 `TEST_PATH` replaces the PATH the launcher puts first; `poll <secs> <command>` retries a check until
 it holds). A log line that isn't an assert fails the run when it matches the fail list in
@@ -2206,9 +2206,7 @@ it shows it holds the island (`IslandState.menuShown`), has the keyboard and clo
 (one level), a click elsewhere or a change of state) and the views (`shell/island/views/`). Views
 compose: they set no colour, size, radius or animation of their own (every size is a Theme token,
 which applies `island.scale` once through `Theme.px()`); when one needs a new look, a control or
-pattern grows a property. Every file of `shell/controls/`, `shell/patterns/` and
-`shell/widgets/` declares `readonly property string piece: "<its type name>"`, the handle tests
-find a piece by (`nix/qmllint.sh` checks it). Every `.qml` file says
+pattern grows a property. Every `.qml` file says
 `pragma ComponentBehavior: Bound`: delegates and inline components read the file's ids, and model
 data through required properties (`nix/qmllint.sh` checks it too). Controls take their own clicks
 (their TapHandler grabs the press), so a row never needs to check where a click landed; every

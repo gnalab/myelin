@@ -14,8 +14,6 @@ import qs.widgets
 Item {
     id: root
 
-    readonly property string piece: "EmptyState"
-
     property string text: ""
     property string reason: ""
     property real extra: 0

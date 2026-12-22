@@ -20,8 +20,6 @@ import qs.theme
 ClippingRectangle {
     id: root
 
-    readonly property string piece: "Picture"
-
     property alias source: image.source
     property string size: "large"
     // A person's initial, shown without a picture, and its size

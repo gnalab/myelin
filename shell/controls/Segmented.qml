@@ -24,8 +24,6 @@ import qs.widgets
 Rectangle {
     id: root
 
-    virtual readonly property string piece: "Segmented"
-
     property var model: []
     property int current: 0
     property bool stretch: tabs

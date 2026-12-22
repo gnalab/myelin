@@ -16,8 +16,6 @@ import qs.theme
 Rectangle {
     id: root
 
-    readonly property string piece: "ScrollLane"
-
     required property Flickable flick
     property real edge: 0
     property real lane: 0

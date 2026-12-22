@@ -44,6 +44,7 @@ import QtTest
 "
   edit "$CFG/shell.qml" "import qs.services
 " "import qs.services
+import qs.patterns
 import qs.testlib
 import qs.theme
 "

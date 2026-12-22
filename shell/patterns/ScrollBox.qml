@@ -21,8 +21,6 @@ import qs.theme
 Item {
     id: root
 
-    readonly property string piece: "ScrollBox"
-
     default property alias content: column.data
     property alias spacing: column.spacing
     property real room: Infinity

@@ -13,8 +13,6 @@ import qs.widgets
 Item {
     id: root
 
-    readonly property string piece: "Divider"
-
     Layout.fillWidth: true
     implicitHeight: 2 * Theme.sectionLabelGap + line.implicitHeight
 

@@ -31,13 +31,13 @@ ShellRoot {
     function firstLine(): var {
         return {
             lead: t.find(openRow, "lead"),
-            title: t.find(openRow, x => x.piece === "Label" && x.text === openRow.title),
-            detail: t.find(openRow, x => x.piece === "Label" && x.text === "Detail"),
+            title: t.find(openRow, x => x instanceof Label && x.text === openRow.title),
+            detail: t.find(openRow, x => x instanceof Label && x.text === "Detail"),
             button: t.find(openRow, "button")
         };
     }
     function fillOf(row: var): var {
-        return t.piece(row, "SelectionFill");
+        return t.piece(row, SelectionFill);
     }
     // The pointer onto the middle of `item`
     function point(item: var): void {
@@ -234,7 +234,7 @@ ShellRoot {
                 // EmptyState: fills the taller parent, its lines in the
                 // middle both ways
                 eq("empty: fills the parent's height", empty.height, emptyBox.height);
-                const lines = t.findAll(empty, x => x.piece === "Label" && x.visible);
+                const lines = t.findAll(empty, x => x instanceof Label && x.visible);
                 eq("empty: two lines", lines.length, 2);
                 const a = lines[0].mapToItem(emptyBox, 0, 0).y;
                 const b = lines[1].mapToItem(emptyBox, 0, lines[1].height).y;
@@ -291,7 +291,7 @@ ShellRoot {
                 // A section's status line in its tone
                 bareSection.status = "Up 5d";
                 bareSection.statusTone = "muted";
-                const st = t.find(bareSection, x => x.piece === "Label" && x.text === "Up 5d");
+                const st = t.find(bareSection, x => x instanceof Label && x.text === "Up 5d");
                 eq("section: the status in its tone (muted)", String(st?.color), String(Theme.inkMuted));
                 bareSection.statusTone = "bad";
                 eq("section: the status in its tone (bad)", String(st?.color), String(Theme.bad));

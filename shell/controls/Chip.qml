@@ -23,8 +23,6 @@ import qs.widgets
 Rectangle {
     id: root
 
-    readonly property string piece: "Chip"
-
     property string text
     property string detail: ""
     // A Lucide name; "" for none

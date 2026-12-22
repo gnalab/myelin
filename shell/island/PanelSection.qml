@@ -14,8 +14,6 @@ import qs.theme
 Item {
     id: root
 
-    readonly property string piece: "PanelSection"
-
     // Its place in the panel, lowest first (gen.py sets it from the
     // SectionSpec)
     property int order: 0

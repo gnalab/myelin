@@ -18,8 +18,6 @@ import qs.widgets
 Section {
     id: root
 
-    override readonly property string piece: "KeyHelp"
-
     property var rows: []
     property bool open: false
     readonly property list<int> modifierKeys: [Qt.Key_Shift, Qt.Key_Control, Qt.Key_Alt, Qt.Key_AltGr, Qt.Key_Meta, Qt.Key_Super_L, Qt.Key_Super_R]

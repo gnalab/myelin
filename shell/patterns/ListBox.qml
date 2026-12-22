@@ -29,8 +29,6 @@ import qs.theme
 ListView {
     id: root
 
-    readonly property string piece: "ListBox"
-
     property var values: []
     property int maxRows: 0
     property int minRows: 0

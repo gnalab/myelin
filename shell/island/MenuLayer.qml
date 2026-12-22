@@ -29,8 +29,6 @@ import qs.theme
 Item {
     id: root
 
-    readonly property string piece: "MenuLayer"
-
     // The open menu (its entries, keys and state)
     readonly property Menu menu: islandMenu
     // The anchor's rect in this layer, taken when the menu opened

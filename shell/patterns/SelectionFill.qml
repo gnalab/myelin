@@ -12,8 +12,6 @@ import qs.theme
 Item {
     id: root
 
-    readonly property string piece: "SelectionFill"
-
     property bool selected: false
     property bool hovered: false
     property real radius: 0

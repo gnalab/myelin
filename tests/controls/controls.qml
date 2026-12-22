@@ -43,7 +43,7 @@ ShellRoot {
         typedValues = [];
     }
     function fill(item: Item): var {
-        return t.find(item, x => x.piece === "HoverFill");
+        return t.find(item, x => x instanceof HoverFill);
     }
     function centre(item: Item): void {
         tc.mouseMove(item, item.width / 2, item.height / 2);
@@ -293,7 +293,7 @@ ShellRoot {
                 st.forceActiveFocus();
                 tc.keyClick(Qt.Key_Return);
                 eq("stepper: Enter types", st.editing, true);
-                const field = t.piece(st, "NumberField");
+                const field = t.piece(st, NumberField);
                 field.type("7");
                 tc.keyClick(Qt.Key_Left);
                 tc.keyClick(Qt.Key_Left);
@@ -306,7 +306,7 @@ ShellRoot {
                 tc.keyClick(Qt.Key_Right);
                 eq("stepper: Right steps after typing", stepMoves, [5, 10]);
                 // Its buttons are quiet IconButtons
-                const buttons = t.pieces(st, "IconButton");
+                const buttons = t.pieces(st, IconButton);
                 eq("stepper: two IconButtons", buttons.length, 2);
                 eq("stepper: no fill at rest", buttons.map(b => b.color.a), [0, 0]);
             }, () => {
@@ -353,17 +353,17 @@ ShellRoot {
                 eq("chip: opens is the chevron", oldChip.chevron, true);
                 // A chip narrower than its text: the text takes what the
                 // rest leaves, elided; icon and chevron keep their size
-                const name = t.piece(longChip, "ScrollingLabel");
+                const name = t.piece(longChip, ScrollingLabel);
                 eq("chip: a long text is wider than the chip", longChip.implicitWidth > longChip.width, true);
                 eq("chip: the text gets what the rest leaves", Math.round(name.width), Math.round(longChip.width - 2 * Theme.chipPadding - longChip.restWidth));
                 eq("chip: the long text is cut short", name.truncated, true);
-                const chev = t.findAll(longChip, x => x.piece === "Icon" && x.visible && x.name === "chevron-down")[0] ?? null;
+                const chev = t.findAll(longChip, x => x instanceof Icon && x.visible && x.name === "chevron-down")[0] ?? null;
                 eq("chip: the chevron stays inside", chev !== null && chev.mapToItem(longChip, chev.width, 0).x <= longChip.width - Theme.chipPadding + 0.5, true);
                 eq("chip: still, away from the pointer", name.scrolling, false);
                 tc.mouseMove(longChip, longChip.width - 4, longChip.height / 2);
                 return t.waitFor(() => name.scrolling, 2000, "the long chip's text to scroll");
             }, () => {
-                eq("chip: the long text scrolls under the pointer", t.piece(longChip, "ScrollingLabel").scrolling, true);
+                eq("chip: the long text scrolls under the pointer", t.piece(longChip, ScrollingLabel).scrolling, true);
                 tc.mouseMove(longChip, longChip.width + 200, longChip.height + 200);
                 // A secondary button's border is the strongest fill
                 eq("button: a secondary button's border", hex(btn.border.color), hex(Theme.fillStrong));
@@ -403,25 +403,25 @@ ShellRoot {
                 const input = t.find(search, x => x.cursorPosition !== undefined);
                 eq("field: the search line's height", search.height, Theme.rowHeight);
                 eq("field: the text on the text column", Math.round(input.mapToItem(search, 0, 0).x), Theme.rowPadding + Theme.rowIconSize + Theme.rowPadding);
-                const glyph = t.find(search, x => x.piece === "Icon" && x.visible);
+                const glyph = t.find(search, x => x instanceof Icon && x.visible);
                 const mid = glyph.mapToItem(search, glyph.width / 2, 0).x;
                 t.ok("field: the glyph centred in the lead column (to a pixel)", Math.abs(mid - (Theme.rowPadding + Theme.rowIconSize / 2)) <= 1, mid);
-                eq("field: no back button", t.pieces(search, "IconButton").filter(b => b.visible).length, 0);
+                eq("field: no back button", t.pieces(search, IconButton).filter(b => b.visible).length, 0);
                 search.backTo = "Firefox";
-                const back = t.pieces(search, "IconButton").find(b => b.visible);
+                const back = t.pieces(search, IconButton).find(b => b.visible);
                 eq("field: the back button", back?.name, "Back to Firefox");
                 tc.mouseClick(back, back.width / 2, back.height / 2);
                 eq("field: back", backs, 1);
                 eq("field: the boxed height", boxed.height, Theme.formHeight);
                 const box = t.find(boxed, x => x.border !== undefined && x.radius === Theme.controlRadius);
                 eq("field: the box's corners", box?.radius, Theme.controlRadius);
-                eq("field: no Browse", t.pieces(boxed, "Button").filter(b => b.visible).length, 0);
+                eq("field: no Browse", t.pieces(boxed, Button).filter(b => b.visible).length, 0);
                 boxed.browse = true;
-                const browse = t.pieces(boxed, "Button").find(b => b.visible);
+                const browse = t.pieces(boxed, Button).find(b => b.visible);
                 eq("field: Browse at the form height", browse?.height, Theme.formHeight);
                 return t.waitFor(() => box.width < boxed.width - browse.width, 2000, "the box to leave Browse its room");
             }, () => {
-                const browse = t.pieces(boxed, "Button").find(b => b.visible);
+                const browse = t.pieces(boxed, Button).find(b => b.visible);
                 tc.mouseClick(browse, browse.width / 2, browse.height / 2);
                 eq("field: Browse clicked", browses, 1);
                 // Track: a pill

@@ -16,8 +16,6 @@ import qs.theme
 Rectangle {
     id: root
 
-    readonly property string piece: "Pill"
-
     property string text
     property string kind: "plain"
     property string icon: ""

@@ -14,6 +14,7 @@ import qs.patterns
 import qs.services
 import qs.testlib
 import qs.theme
+import qs.widgets
 
 ShellRoot {
     id: root
@@ -115,10 +116,10 @@ ShellRoot {
     }
     // The hidden chip FoldRow measures "+n" by
     function moreWidth(): real {
-        return fold.children.find(c => c.piece === "Chip" && !c.visible && c.text === "+" + fold.items.length).implicitWidth;
+        return fold.children.find(c => c instanceof Chip && !c.visible && c.text === "+" + fold.items.length).implicitWidth;
     }
     function moreChip(): var {
-        return t.findAll(fold, x => x.piece === "Chip" && x.visible && x.text.startsWith("+") && x.parent === fold)[0] ?? null;
+        return t.findAll(fold, x => x instanceof Chip && x.visible && x.text.startsWith("+") && x.parent === fold)[0] ?? null;
     }
 
     // How many of the FoldRow's items fold at `room`: the fewest of the last
@@ -432,25 +433,25 @@ ShellRoot {
         steps: [() => t.waitFor(() => fold.slots.length === 8 && fold.slots.every(s => s.implicitWidth > 0) && capped.slots.length === 8 && capped.slots.every(s => s.implicitWidth > 0) && scroll.height > 0, 5000, "the pieces laid out"), () => {
                 // A title entry: the first line, at the inset, never current
                 titled.open(anchorItem);
-                const rows = t.pieces(titled, "MenuRow");
+                const rows = t.pieces(titled, MenuRow);
                 eq("menu title: opens on the checked row, not the title", titled.current, 2);
                 eq("menu title: not usable", [titled.usable(0), titled.pick(0), titled.shown], [false, false, true]);
                 titled.press(Qt.Key_Up);
                 titled.press(Qt.Key_Up);
                 eq("menu title: Up stops under it", titled.current, 1);
                 const title = rows[0];
-                const label = t.findAll(title, x => x.piece === "Label" && x.visible)[0] ?? null;
+                const label = t.findAll(title, x => x instanceof Label && x.visible)[0] ?? null;
                 eq("menu title: its text at the inset", label !== null ? Math.round(label.mapToItem(title, 0, 0).x) : -1, Theme.rowPadding);
                 eq("menu title: shorter than a row", title.height < Theme.menuRowHeight, true);
                 // A dot before a row's detail
-                const dots = rows.map(r => t.findAll(r, x => x.piece === "StatusDot" && x.visible).length);
+                const dots = rows.map(r => t.findAll(r, x => x instanceof StatusDot && x.visible).length);
                 eq("menu dot: on the row that has one", dots, [0, 1, 0]);
                 titled.close();
                 // FoldRow max: no more than 3 show, the kept one among them,
                 // a dot on +n for a folded dot
                 eq("fold max: the last ones past max fold, the kept stays", capped.folded.map(root.textOf), ["Item 3", "Item 4", "Item 5", "Item 7", "Item 8"]);
                 eq("fold max: three show", capped.slots.filter(s => s.visible).length, 3);
-                const more = t.findAll(capped, x => x.piece === "Chip" && x.visible && x.text.startsWith("+") && x.parent === capped)[0] ?? null;
+                const more = t.findAll(capped, x => x instanceof Chip && x.visible && x.text.startsWith("+") && x.parent === capped)[0] ?? null;
                 eq("fold max: +5", more?.text, "+5");
                 eq("fold dot: +n has a dot for a folded one", more?.dot, true);
                 eq("fold host: not lit while shut", more?.menuOpen, false);
@@ -543,11 +544,11 @@ ShellRoot {
                 eq("menu: a pick in the submenu", [root.pickedLog, root.triggered, menu.shown, menu.submenu], [["Echo", "Sub two"], ["Echo", "Sub two"], false, null]);
                 // Past its maximum it scrolls, the current row in view
                 longMenu.open(anchorItem);
-                const lbox = t.piece(longMenu, "ScrollBox");
+                const lbox = t.piece(longMenu, ScrollBox);
                 eq("menu: stops at its maximum", [longMenu.height, lbox?.scrolls], [120, true]);
                 for (let i = 0; i < 11; i++)
                     longMenu.press(Qt.Key_Down);
-                const last = t.pieces(longMenu, "MenuRow").find(r => r.entry.text === "Entry 10");
+                const last = t.pieces(longMenu, MenuRow).find(r => r.entry.text === "Entry 10");
                 eq("menu: the current row scrolls into view", [longMenu.current, lbox !== null && last !== undefined && root.inView(lbox, last)], [10, true]);
                 longMenu.close();
             }, () => {
@@ -580,7 +581,7 @@ ShellRoot {
                 eq("fold: a px less folds", fold.folded.length > 0, true);
                 // Divider: the gap, a hairline, the gap
                 eq("divider: 8, a hairline, 8", divider.height, 2 * Theme.sectionLabelGap + 1);
-                eq("divider: its line between the gaps", t.piece(divider, "Hairline")?.y, Theme.sectionLabelGap);
+                eq("divider: its line between the gaps", t.piece(divider, Hairline)?.y, Theme.sectionLabelGap);
                 // Box: its padding above and below, none at the sides
                 eq("box: padding above and below its rows", box.height, 60 + Theme.rowGap + 2 * Theme.groupPadding);
                 const at = boxRow1.mapToItem(box, 0, 0);
@@ -614,7 +615,7 @@ ShellRoot {
                     reason: "The bar's synth needs it"
                 });
                 eq("tools: missing() of one that is there", Tools.missing("nmcli", "x"), null);
-                const es = t.piece(missingOn, "EmptyState");
+                const es = t.piece(missingOn, EmptyState);
                 eq("missing: shows the tool and what it costs", [missingOn.visible, es?.text, es?.reason], [true, "cava not found", "The bar's synth needs it"]);
                 eq("missing: hidden while the tool is there", missingOff.visible, false);
                 // FormField and Choice through their form
@@ -630,10 +631,10 @@ ShellRoot {
                 eq("choice: no pick while busy", root.chosenLog, ["a"]);
                 eq("form: read-only while busy", field.readOnly, true);
                 // PanelHeader
-                const titles = t.pieces(header, "Label").map(l => [l.text, l.visible]);
+                const titles = t.pieces(header, Label).map(l => [l.text, l.visible]);
                 eq("header: title and status", titles, [["VPN", true], ["Connected", true]]);
                 eq("header: at least a row high", header.height >= Theme.rowHeight, true);
-                eq("header: tabs take the title's place", [t.pieces(tabbed, "Label")[0]?.parent.visible, t.piece(tabbed, "Segmented")?.visible], [false, true]);
+                eq("header: tabs take the title's place", [t.pieces(tabbed, Label)[0]?.parent.visible, t.piece(tabbed, Segmented)?.visible], [false, true]);
             }]
     }
 }

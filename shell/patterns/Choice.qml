@@ -11,8 +11,6 @@ import qs.controls
 Segmented {
     id: root
 
-    override readonly property string piece: "Choice"
-
     property var options: []
     property string value
     property var form: null

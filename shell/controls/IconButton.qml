@@ -23,8 +23,6 @@ import qs.widgets
 Rectangle {
     id: root
 
-    readonly property string piece: "IconButton"
-
     // A Lucide name
     required property string icon
     property string name: ""

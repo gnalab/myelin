@@ -25,8 +25,6 @@ import qs.theme
 Item {
     id: root
 
-    readonly property string piece: "FoldRow"
-
     property var items: []
     property var keep: []
     property real max: Infinity

@@ -19,8 +19,6 @@ import qs.theme
 Item {
     id: root
 
-    readonly property string piece: "Icon"
-
     // A Lucide name, e.g. "wifi-off" (lucide.dev/icons); "" for none
     required property string name
     property color color: Theme.inkDim

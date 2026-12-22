@@ -1,3 +1,7 @@
+import qs.controls
+import qs.patterns
+import qs.widgets
+
     // tests/view-system: the notifications and settings panels (cut into
     // the gallery shell by test.sh; `root`, `body`, `screen` and `pointer`
     // are the gallery's). Notifications is the gallery's fixture; Settings
@@ -75,7 +79,7 @@
                 ok("dnd: the header is there", dnd !== null);
                 const row = dnd.steps;
                 ok("dnd: some steps folded", row.folded.length > 0, row.folded.length);
-                const more = pieces(row, "Chip").find(c => c.visible && c.text === "+" + row.folded.length) ?? null;
+                const more = pieces(row, Chip).find(c => c.visible && c.text === "+" + row.folded.length) ?? null;
                 ok("dnd: the +n chip counts them", more !== null, texts(row.folded));
                 ok("dnd: the minus never folds", !row.folded.some(e => e.kind === "less"));
                 ok("dnd: no ∞ among the steps", !dnd.entries.some(e => e.text === "∞"));
@@ -94,15 +98,15 @@
             () => {
                 const p = panel("notifications");
                 const f = p.footer;
-                ok("footer: a PanelFooter", f?.piece === "PanelFooter", f?.piece);
+                ok("footer: a PanelFooter", f instanceof PanelFooter, String(f));
                 ok("footer: shown", f.visible);
                 const n = Notifications.history.length;
                 check("footer: the count", f.count, n + (n === 1 ? " notification" : " notifications"));
-                const clear = pieces(f, "Button").find(b => b.text === "Clear all") ?? null;
+                const clear = pieces(f, Button).find(b => b.text === "Clear all") ?? null;
                 ok("footer: Clear all in it", clear !== null && clear.visible);
-                ok("footer: no Clear all in the body", !pieces(p.bodyScroll, "Button").some(b => b.text === "Clear all"));
+                ok("footer: no Clear all in the body", !pieces(p.bodyScroll, Button).some(b => b.text === "Clear all"));
                 // Every entry's actions fold into the island's menu
-                const acts = pieces(p, "FoldRow", "actions");
+                const acts = pieces(p, FoldRow, "actions");
                 ok("actions: each entry's +n opens the island's menu", acts.length > 0 && acts.every(r => r.menuHost === IslandState), acts.length);
             },
             // A selected entry's actions: the default one first and
@@ -151,14 +155,14 @@
                 }),
             () => {
                 const p = panel("notifications");
-                const shownButtons = () => pieces(p, "FoldRow", "actions").filter(r => r.visible).reduce((all, r) => all.concat(pieces(r, "Button").filter(b => b.visible)), []).sort((a, b) => a.mapToItem(null, 0, 0).x - b.mapToItem(null, 0, 0).x).map(b => [b.text, b.kind]);
+                const shownButtons = () => pieces(p, FoldRow, "actions").filter(r => r.visible).reduce((all, r) => all.concat(pieces(r, Button).filter(b => b.visible)), []).sort((a, b) => a.mapToItem(null, 0, 0).x - b.mapToItem(null, 0, 0).x).map(b => [b.text, b.kind]);
                 check("actions: the default first and primary", shownButtons(), [["Open", "primary"], ["Reply", "secondary"]]);
                 p.selectAt(1);
                 return hold(300);
             },
             () => {
                 const p = panel("notifications");
-                const shownButtons = pieces(p, "FoldRow", "actions").filter(r => r.visible).reduce((all, r) => all.concat(pieces(r, "Button").filter(b => b.visible)), []).sort((a, b) => a.mapToItem(null, 0, 0).x - b.mapToItem(null, 0, 0).x).map(b => [b.text, b.kind]);
+                const shownButtons = pieces(p, FoldRow, "actions").filter(r => r.visible).reduce((all, r) => all.concat(pieces(r, Button).filter(b => b.visible)), []).sort((a, b) => a.mapToItem(null, 0, 0).x - b.mapToItem(null, 0, 0).x).map(b => [b.text, b.kind]);
                 check("actions: without a default the first primary", shownButtons, [["Mark as read", "primary"], ["Later", "secondary"]]);
             },
             () => scene("notifications/empty"),
@@ -171,7 +175,7 @@
             () => scene("notifications/muted-open-many"),
             () => {
                 const p = panel("notifications");
-                const labels = pieces(p, "Label");
+                const labels = pieces(p, Label);
                 const key = labels.find(l => l.text === "com.example.UnknownTool") ?? null;
                 ok("muted: the unknown key shows", key !== null && key.visible);
                 check("muted: in the mono font", key?.font.family, Theme.monoFont);
@@ -182,23 +186,23 @@
             () => scene("notifications/muted-declared"),
             () => {
                 const p = panel("notifications");
-                const mute = pieces(p, "IconButton").find(b => b.name.startsWith("Mute Signal")) ?? null;
+                const mute = pieces(p, IconButton).find(b => b.name.startsWith("Mute Signal")) ?? null;
                 ok("declared: Mute is there", mute !== null);
                 check("declared: Mute greyed out", mute?.enabled, false);
                 ok("declared: Mute says why", mute !== null && mute.name.endsWith("Declared in settings.json"), mute?.name);
-                const unmute = pieces(p, "Button").filter(b => b.text === "Unmute" && b.visible);
+                const unmute = pieces(p, Button).filter(b => b.text === "Unmute" && b.visible);
                 check("declared: three Unmute", unmute.length, 3);
                 ok("declared: Unmute greyed out", unmute.every(b => !b.enabled));
-                const section = piece(p, "Section");
+                const section = piece(p, Section);
                 check("declared: the section's status", section?.status, "Declared in settings.json");
             },
             () => scene("notifications/muted-open"),
             () => {
                 const p = panel("notifications");
-                const mute = pieces(p, "IconButton").find(b => b.name.startsWith("Mute Signal")) ?? null;
+                const mute = pieces(p, IconButton).find(b => b.name.startsWith("Mute Signal")) ?? null;
                 check("declared: with overrides Mute works", mute?.enabled, true);
                 check("declared: and says nothing more", mute?.name, "Mute Signal");
-                ok("declared: Unmute works", pieces(p, "Button").filter(b => b.text === "Unmute" && b.visible).every(b => b.enabled));
+                ok("declared: Unmute works", pieces(p, Button).filter(b => b.text === "Unmute" && b.visible).every(b => b.enabled));
             },
             // The settings root: the changed count before the count
             () => scene("settings/changed-root"),
@@ -210,7 +214,7 @@
                 ok("changed: the changed count shown", changed !== null && changed.visible);
                 check("changed: its number", changed?.text, "1");
                 check("changed: in the accent", changed?.tone, "accent");
-                const count = pieces(row, "Label").find(l => l.visible && l.text === String(row.modelData.rows.length)) ?? null;
+                const count = pieces(row, Label).find(l => l.visible && l.text === String(row.modelData.rows.length)) ?? null;
                 ok("changed: the count of rows shown", count !== null);
                 ok("changed: before it", count !== null && changed.mapToItem(row, 0, 0).x < count.mapToItem(row, 0, 0).x);
                 const other = rowOf(p, m => m.id === "core:Island");
@@ -237,7 +241,7 @@
             () => {
                 const p = panel("settings");
                 const row = selectedRow(p);
-                const copy = pieces(row, "IconButton").find(b => b.visible && b.name === "Copy as JSON") ?? null;
+                const copy = pieces(row, IconButton).find(b => b.visible && b.name === "Copy as JSON") ?? null;
                 ok("copy: the selected row's copy button", copy !== null);
                 p.lastCopy = "";
                 copy?.clicked();
@@ -260,11 +264,11 @@
             () => {
                 const p = panel("settings");
                 const row = selectedRow(p);
-                const chip = piece(row, "Chip");
+                const chip = piece(row, Chip);
                 ok("choice: a Chip", chip !== null && chip.visible);
-                ok("choice: no Segmented shown", !pieces(row, "Segmented").some(s => s.visible));
+                ok("choice: no Segmented shown", !pieces(row, Segmented).some(s => s.visible));
                 const short = rowOf(p, m => m.key === "clipboard.onPick");
-                ok("choice: two short ones a Segmented", pieces(short, "Segmented").some(s => s.visible) && !pieces(short, "Chip").some(c => c.visible));
+                ok("choice: two short ones a Segmented", pieces(short, Segmented).some(s => s.visible) && !pieces(short, Chip).some(c => c.visible));
                 p.activate(p.results[p.selected]);
                 return waitFor(() => menu().shown, 3000, "the choices' Menu");
             },
@@ -273,7 +277,7 @@
                 const row = selectedRow(p);
                 const choices = Settings.rules[t.choiceKey].oneOf;
                 const m = menu();
-                check("choice: the Menu under the chip", IslandState.menuSpec?.anchorItem === piece(row, "Chip"), true);
+                check("choice: the Menu under the chip", IslandState.menuSpec?.anchorItem === piece(row, Chip), true);
                 check("choice: every choice", texts(m.items), choices.map(c => p.choiceText(c)));
                 check("choice: the value checked", checked(m.items), [p.choiceText(String(Settings.valueAt(t.choiceKey)))]);
                 t.choicePick = choices.find(c => c !== Settings.valueAt(t.choiceKey));
@@ -362,21 +366,21 @@
                 return scene("power/low");
             },
             () => {
-                const h = piece(panel("power"), "PanelHeader");
+                const h = piece(panel("power"), PanelHeader);
                 check("power low: the status line bad", h?.statusTone, "bad");
-                check("power low: the glyph not green", Qt.colorEqual(piece(h, "Icon").color, Theme.good), false);
+                check("power low: the glyph not green", Qt.colorEqual(piece(h, Icon).color, Theme.good), false);
                 return scene("power/charging");
             },
             () => {
-                const h = piece(panel("power"), "PanelHeader");
-                check("power charging: the glyph green", Qt.colorEqual(piece(h, "Icon")?.color, Theme.good), true);
+                const h = piece(panel("power"), PanelHeader);
+                check("power charging: the glyph green", Qt.colorEqual(piece(h, Icon)?.color, Theme.good), true);
                 check("power charging: the status line plain", h.statusTone, "");
                 return scene("power/laptop");
             },
             () => {
-                const h = piece(panel("power"), "PanelHeader");
+                const h = piece(panel("power"), PanelHeader);
                 check("power on battery: the status line plain", h?.statusTone, "");
-                check("power on battery: the glyph not green", Qt.colorEqual(piece(h, "Icon").color, Theme.good), false);
+                check("power on battery: the glyph not green", Qt.colorEqual(piece(h, Icon).color, Theme.good), false);
             }
         ]
 

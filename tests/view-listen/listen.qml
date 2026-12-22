@@ -1,3 +1,7 @@
+import qs.controls
+import qs.patterns
+import qs.widgets
+
     // tests/view-listen: the sound and media panels (cut into the gallery
     // shell by test.sh; `root`, `body`, `screen` and `pointer` are the
     // gallery's). Audio and Media are the gallery's fakes: their `calls`
@@ -45,7 +49,7 @@
 
         // An app's row (its ListBox delegate) in the sound panel
         function appRow(app: string): var {
-            const l = piece(panel("sound"), "ListBox", "apps");
+            const l = piece(panel("sound"), ListBox, "apps");
             for (let i = 0; i < l.count; i++) {
                 const row = l.itemAtIndex(i);
                 if (row?.modelData === app)
@@ -66,8 +70,8 @@
             () => scene("sound/default"),
             () => {
                 const p = panel("sound");
-                const volume = pieces(p, "LevelRow")[0];
-                const field = piece(volume, "NumberField");
+                const volume = pieces(p, LevelRow)[0];
+                const field = piece(volume, NumberField);
                 ok("typing: the volume's value is a field", field !== null && field.visible, field?.visible);
                 check("typing: in percent", [field?.value, field?.unit], [62, "%"]);
                 Audio.calls = [];
@@ -95,7 +99,7 @@
                     }
                 }),
             () => {
-                piece(panel("sound"), "Chip", "outputs").click();
+                piece(panel("sound"), Chip, "outputs").click();
                 return waitFor(() => menu().shown, 3000, "hide: the outputs' Menu");
             },
             () => {
@@ -107,14 +111,14 @@
             // it (manySinks: four outputs, the headset in use)
             () => scene("sound/bluetooth"),
             () => {
-                const chip = piece(panel("sound"), "Chip", "outputs");
+                const chip = piece(panel("sound"), Chip, "outputs");
                 ok("outputs: the chip has a chevron", chip?.chevron === true, chip?.chevron);
                 check("outputs: no menu yet", IslandState.menuShown, false);
                 chip.click();
                 return waitFor(() => menu().shown, 3000, "the outputs' Menu");
             },
             () => {
-                const chip = piece(panel("sound"), "Chip", "outputs");
+                const chip = piece(panel("sound"), Chip, "outputs");
                 const m = menu();
                 check("outputs: the Menu's anchor is the chip", IslandState.menuSpec?.anchorItem === chip, true);
                 check("outputs: one entry per output", texts(m.items), Audio.sinks.map(n => n.description));
@@ -129,7 +133,7 @@
                 return waitFor(() => !IslandState.menuShown, 3000, "the Menu closed by the pick");
             },
             () => {
-                const chip = piece(panel("sound"), "Chip", "outputs");
+                const chip = piece(panel("sound"), Chip, "outputs");
                 check("outputs: a pick sets the default output", last(Audio)?.map(a => a?.name ?? a), ["setDefaultSink", Audio.sinks[2].name]);
                 check("outputs: once", Audio.calls.length, 1);
                 check("outputs: the chip not lit once it closed", chip.menuOpen, false);
@@ -166,22 +170,22 @@
             },
             () => {
                 const row = appRow("Firefox");
-                const lit = pieces(row, "HoverFill").filter(h => h.visible && h.shown && h.opacity > 0);
+                const lit = pieces(row, HoverFill).filter(h => h.visible && h.shown && h.opacity > 0);
                 check("rows: an app's row never lights", lit.length, 0);
-                check("rows: no row fill of its own", findAll(row, x => x.piece === "ItemRow" || x.piece === "SelectionFill").length, 0);
+                check("rows: no row fill of its own", findAll(row, x => x instanceof ItemRow || x instanceof SelectionFill).length, 0);
                 // On its toggle, only the toggle lights
-                const toggle = piece(row, "IconButton");
+                const toggle = piece(row, IconButton);
                 pointer.mouseMove(toggle, toggle.width / 2, toggle.height / 2);
                 return waitFor(() => toggle.hovered, 3000, "the pointer on the toggle");
             },
             () => {
                 const row = appRow("Firefox");
-                const toggle = piece(row, "IconButton");
-                const lit = pieces(row, "HoverFill").filter(h => h.visible && h.shown);
+                const toggle = piece(row, IconButton);
+                const lit = pieces(row, HoverFill).filter(h => h.visible && h.shown);
                 ok("rows: the toggle lights, nothing else", lit.length === 1 && toggle.children.includes(lit[0]), lit.length);
                 pointer.mouseMove(screen, -40, -40);
                 // A menu goes when the island switches to another panel
-                piece(panel("sound"), "Chip", "outputs").click();
+                piece(panel("sound"), Chip, "outputs").click();
                 return waitFor(() => IslandState.menuShown, 3000, "the outputs' Menu");
             },
             () => {
@@ -197,11 +201,11 @@
             () => scene("media/chips-long"),
             () => {
                 const p = panel("media");
-                const row = piece(p, "FoldRow", "players");
+                const row = piece(p, FoldRow, "players");
                 check("chips: chips-long folds the last two", row.folded.map(e => e.text), ["Chromium (Profile 2)", "Celluloid Video Player"]);
-                const chips = pieces(row, "Chip").filter(c => c.visible);
+                const chips = pieces(row, Chip).filter(c => c.visible);
                 check("chips: two chips and +2", chips.map(c => c.text), ["Spotify", "Firefox Developer Edition", "+2"]);
-                const previous = pieces(p, "IconButton").find(b => b.name === "Previous");
+                const previous = pieces(p, IconButton).find(b => b.name === "Previous");
                 ok("chips: clear of the transport", chips.every(c => !overlapX(c, previous)) && row.mapToItem(null, row.width, 0).x <= previous.mapToItem(null, 0, 0).x, row.width);
                 check("chips: the current one lit", chips.filter(c => c.active).map(c => c.text), ["Spotify"]);
             },
@@ -210,8 +214,8 @@
             () => scene("media/more"),
             () => {
                 const p = panel("media");
-                const row = piece(p, "FoldRow", "players");
-                const chips = pieces(row, "Chip").filter(c => c.visible);
+                const row = piece(p, FoldRow, "players");
+                const chips = pieces(row, Chip).filter(c => c.visible);
                 check("chips: media.players chips and +5", chips.map(c => c.text), ["Spotify", "Firefox", "mpv", "+5"]);
                 Media.calls = [];
                 chips[3].click();
@@ -219,9 +223,9 @@
             },
             () => {
                 const p = panel("media");
-                const row = piece(p, "FoldRow", "players");
+                const row = piece(p, FoldRow, "players");
                 const m = menu();
-                const more = pieces(row, "Chip").find(c => c.visible && c.text === "+5");
+                const more = pieces(row, Chip).find(c => c.visible && c.text === "+5");
                 check("chips: the Menu under +5", IslandState.menuSpec?.anchorItem === more, true);
                 check("chips: the row's own Menu stays shut", row.menu.shown, false);
                 check("chips: the folded players in it", texts(m.items), row.folded.map(e => e.text));
@@ -239,25 +243,25 @@
             () => scene("media/playing"),
             () => {
                 const p = panel("media");
-                const bar = piece(p, "SeekBar");
+                const bar = piece(p, SeekBar);
                 pointer.mouseMove(bar, bar.width * 0.2, bar.height / 2);
                 return waitFor(() => bar.pointerValue >= 0, 3000, "the pointer on the seek bar");
             },
             () => {
                 const p = panel("media");
-                const bar = piece(p, "SeekBar");
+                const bar = piece(p, SeekBar);
                 const length = Media.player.length;
                 const want = p.clock(bar.pointerValue * length);
-                const elapsed = pieces(p, "Label").find(l => l.text === want && l.tone === "accent") ?? null;
+                const elapsed = pieces(p, Label).find(l => l.text === want && l.tone === "accent") ?? null;
                 ok("seek: the pointer's time in the elapsed slot, in the accent", elapsed !== null, want);
                 ok("seek: left of the total", elapsed !== null && elapsed.mapToItem(null, 0, 0).x < bar.mapToItem(null, bar.width / 2, 0).x);
-                check("seek: nothing floats over the bar", pieces(bar, "Label").length, 0);
+                check("seek: nothing floats over the bar", pieces(bar, Label).length, 0);
                 pointer.mouseMove(screen, -40, -40);
                 return waitFor(() => bar.pointerValue < 0, 3000, "the pointer gone");
             },
             () => {
                 const p = panel("media");
-                ok("seek: the elapsed time back in the plain ink", pieces(p, "Label").some(l => l.text === p.clock(p.elapsed) && l.tone === ""));
+                ok("seek: the elapsed time back in the plain ink", pieces(p, Label).some(l => l.text === p.clock(p.elapsed) && l.tone === ""));
             }
         ]
     }

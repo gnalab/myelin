@@ -23,21 +23,18 @@ ShellRoot {
             property int depth: 2
         }
 
-        // Stub pieces: two of kind Stub (one inside the other), and one of
-        // another kind named like the inner one
-        Item {
+        // Two Rectangles (one inside the other), and a Text named like the
+        // inner one
+        Rectangle {
             objectName: "a"
-            readonly property string piece: "Stub"
 
-            Item {
+            Rectangle {
                 objectName: "b"
-                readonly property string piece: "Stub"
             }
         }
 
-        Item {
+        Text {
             objectName: "b"
-            readonly property string piece: "Other"
         }
     }
 
@@ -71,9 +68,10 @@ ShellRoot {
                 t.check("check", {a: [1, 2]}, {a: [1, 2]});
                 t.check("find by objectName", t.find(tree, "leaf")?.depth, 2);
                 t.check("find by test", t.findAll(tree, x => x.depth === 2).length, 1);
-                t.check("pieces by kind", t.pieces(tree, "Stub").map(x => x.objectName), ["a", "b"]);
-                t.check("piece by kind and name", [t.piece(tree, "Stub", "b")?.piece, t.piece(tree, "Stub", "b")?.parent.objectName], ["Stub", "a"]);
-                t.check("no piece of a missing name", t.piece(tree, "Stub", "c"), null);
+                t.check("pieces by type", t.pieces(tree, Rectangle).map(x => x.objectName), ["a", "b"]);
+                t.check("piece by type and name", t.piece(tree, Rectangle, "b")?.parent.objectName, "a");
+                t.ok("a type's piece by name", t.piece(tree, Text, "b")?.parent === tree, "not the Text");
+                t.check("no piece of a missing name", t.piece(tree, Rectangle, "c"), null);
                 return t.waitFor(() => root.ticks >= 3, 5000, "three ticks");
             },
             () => {

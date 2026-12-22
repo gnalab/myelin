@@ -14,8 +14,6 @@ import qs.widgets
 RowLayout {
     id: root
 
-    readonly property string piece: "PanelFooter"
-
     property string count: ""
     property alias actions: actionsRow.data
     property alias trailing: trailingRow.data

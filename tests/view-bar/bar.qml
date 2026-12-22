@@ -1,3 +1,7 @@
+import qs.controls
+import qs.patterns
+import qs.widgets
+
     // tests/view-bar: the bar, the dock, the peeks and the tray (cut into
     // the gallery shell by test.sh; `root`, `body`, `screen` and `pointer`
     // are the gallery's). Tray is the gallery's fake: its `calls` list what
@@ -89,7 +93,7 @@
         }
 
         function buttons(): var {
-            return pieces(peek(), "Button").filter(b => b.visible).sort((a, b) => a.mapToItem(null, 0, 0).x - b.mapToItem(null, 0, 0).x);
+            return pieces(peek(), Button).filter(b => b.visible).sort((a, b) => a.mapToItem(null, 0, 0).x - b.mapToItem(null, 0, 0).x);
         }
 
         // The udiskie menu of every kind of entry (TrayMenu maps them)
@@ -311,14 +315,14 @@
             // Status peeks: the label drops first
             () => scene("peek/layout-long"),
             () => {
-                const lr = piece(peek(), "LevelRow");
+                const lr = piece(peek(), LevelRow);
                 check("layout-long: the label drops", [lr.labelDrops, lr.textFit], [true, "label"]);
                 const shownText = findAll(lr, it => it instanceof Text && it.visible).map(x => x.text);
                 ok("layout-long: \"Keyboard layout\" gone, the name stays", !shownText.includes("Keyboard layout") && shownText.includes("English (US, intl., with dead keys)"), shownText);
             },
             () => scene("peek/output-long"),
             () => {
-                const lr = piece(peek(), "LevelRow");
+                const lr = piece(peek(), LevelRow);
                 check("output-long: the label drops", [lr.labelDrops, lr.valueFit], [true, "label"]);
                 const shownText = findAll(lr, it => it instanceof Text && it.visible).map(x => x.text);
                 ok("output-long: \"now playing here\" gone", !shownText.includes("now playing here"), shownText);
@@ -326,12 +330,12 @@
             // A level peek's row shows the level, it takes no typing
             () => scene("peek/volume"),
             () => {
-                const lr = piece(peek(), "LevelRow");
+                const lr = piece(peek(), LevelRow);
                 check("volume: a level row without typing", [lr !== null, lr?.typing], [true, false]);
             },
             () => scene("peek/output"),
             () => {
-                const lr = piece(peek(), "LevelRow");
+                const lr = piece(peek(), LevelRow);
                 check("output: both fit, nothing drops", lr.labelDrops, false);
             },
             // Over a fullscreen window a normal notification waits, a
@@ -427,12 +431,12 @@
                 check("menu: disabled", m.items.map(e => e.enabled), [true, true, false, true, true, true, true]);
                 check("menu: checks only on checkable entries", m.items.map(e => e.checkState), [Qt.Unchecked, Qt.Unchecked, Qt.Unchecked, Qt.Checked, Qt.Unchecked, Qt.Unchecked, Qt.Unchecked]);
                 check("menu: submenus", m.items.map(e => e.hasChildren), [false, false, false, false, false, false, true]);
-                const rows = pieces(m, "MenuRow");
+                const rows = pieces(m, MenuRow);
                 check("menu: a MenuRow each", rows.length, m.items.length);
                 check("menu: rows as separators", rows.map(r => r.separator), [false, true, false, false, false, false, false]);
                 check("menu: rows usable", rows.map(r => r.usable), [true, false, false, true, true, true, true]);
                 // The check and the chevron icons drawn in the rows
-                const drawnIcon = (r, name) => findAll(r, it => it.piece === "Icon" && it.name === name && it.visible).length > 0;
+                const drawnIcon = (r, name) => findAll(r, it => it instanceof Icon && it.name === name && it.visible).length > 0;
                 check("menu: a check drawn on Notify only", rows.map(r => drawnIcon(r, "check")), [false, false, false, true, false, false, false]);
                 check("menu: › on Devices", rows.map(r => drawnIcon(r, "chevron-right")), [false, false, false, false, false, false, true]);
                 check("menu: nothing asked yet", trayCalls("triggered"), []);

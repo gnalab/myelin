@@ -1,3 +1,5 @@
+import qs.controls
+
     // tests/view-options: the settings page's Advanced row, needs and units
     // (cut into the gallery shell by test.sh; `root`, `body`, `screen` and
     // `pointer` are the gallery's). Settings is the real one, a scenario's
@@ -171,18 +173,18 @@
                 check("needs: greyed", row?.muted, true);
                 check("needs: what it needs in place of the key", row?.subtitle, "Needs Lock after");
                 check("needs: not in the code role", row?.subtitleMono, false);
-                const stepper = piece(row, "Stepper");
+                const stepper = piece(row, Stepper);
                 check("needs: its control greyed and still", [stepper?.enabled, stepper?.parent.opacity < 1], [false, true]);
                 check("needs: Ctrl+Right does nothing", [p.stepRow(row.modelData, 1), Settings.valueAt("idle.dim")], [false, 0]);
                 const other = keyRow("idle.monitorsOff");
-                check("needs: a row without needs as it is", [other?.muted, other?.subtitle, piece(other, "Stepper")?.enabled], [false, "idle.monitorsOff", true]);
+                check("needs: a row without needs as it is", [other?.muted, other?.subtitle, piece(other, Stepper)?.enabled], [false, "idle.monitorsOff", true]);
                 Settings.setOverride("idle.lock", 600);
                 return waitFor(() => !row.muted, 3000, "idle.dim no longer greyed");
             },
             () => {
                 const row = keyRow("idle.dim");
                 ok("needs: the same row (no rebuild)", row === t.kept);
-                check("needs: met, the key path back", [row.subtitle, piece(row, "Stepper").enabled], ["idle.dim", true]);
+                check("needs: met, the key path back", [row.subtitle, piece(row, Stepper).enabled], ["idle.dim", true]);
                 Settings.resetOverride("idle.lock");
                 // A needs with its own text
                 Settings.setOverride("notifications.peek", false);
@@ -200,24 +202,24 @@
             () => {
                 const p = page();
                 const row = keyRow("idle.lock");
-                const s = piece(row, "Stepper");
+                const s = piece(row, Stepper);
                 check("minutes: shown", [s.value, s.unit, s.step, s.min, s.max], [15, "min", 1, 0, 1440]);
                 check("minutes: as text", p.valueText(row.modelData), "15 min");
-                piece(s, "NumberField").type("20");
-                piece(s, "NumberField").accept();
+                piece(s, NumberField).type("20");
+                piece(s, NumberField).accept();
                 check("minutes: typed, written in seconds", Settings.valueAt("idle.lock"), 1200);
                 check("minutes: Ctrl+Right a minute", [p.stepRow(row.modelData, 1), Settings.valueAt("idle.lock")], [true, 1260]);
-                piece(s, "NumberField").type("5000");
-                piece(s, "NumberField").accept();
+                piece(s, NumberField).type("5000");
+                piece(s, NumberField).accept();
                 check("minutes: past the end the limit", [Settings.valueAt("idle.lock"), s.value], [86400, 1440]);
                 Settings.resetOverride("idle.lock");
-                const dim = piece(keyRow("idle.dimOpacity"), "Stepper");
+                const dim = piece(keyRow("idle.dimOpacity"), Stepper);
                 check("percent: dim", [dim.value, dim.unit, dim.step, dim.max], [60, "%", 5, 100]);
                 return scene("settings/choices");
             },
             () => {
                 const p = page();
-                const opacity = piece(keyRow("island.opacity"), "Stepper");
+                const opacity = piece(keyRow("island.opacity"), Stepper);
                 check("percent: opacity", [opacity.value, opacity.unit, opacity.step, opacity.min, opacity.max], [97, "%", 1, 80, 100]);
                 opacity.stepBy(1);
                 check("percent: + writes the fraction", Settings.valueAt("island.opacity"), 0.98);
@@ -225,16 +227,16 @@
                 Settings.resetOverride("island.opacity");
                 const row = keyRow("island.scale");
                 t.kept = row;
-                const scale = piece(row, "Stepper");
+                const scale = piece(row, Stepper);
                 check("percent: scale", [scale.value, scale.step, scale.min, scale.max], [115, 5, 80, 150]);
                 scale.stepBy(-1);
                 check("percent: − writes the fraction", Settings.valueAt("island.scale"), 1.1);
                 check("percent: Ctrl+Left a step", [p.stepRow(row.modelData, -1), Settings.valueAt("island.scale")], [true, 1.05]);
                 ok("rows: a value change keeps the row (a held stepper goes on)", keyRow("island.scale") === t.kept);
-                const radius = piece(keyRow("island.radius"), "Stepper");
+                const radius = piece(keyRow("island.radius"), Stepper);
                 check("percent: radius", [radius.value, radius.step, radius.max], [100, 10, 150]);
                 Settings.resetOverride("island.scale");
-                const delay = piece(keyRow("island.hover.delay"), "Stepper");
+                const delay = piece(keyRow("island.hover.delay"), Stepper);
                 check("ms: as it is, with a space", [delay.value, delay.unit, p.valueText(keyRow("island.hover.delay").modelData)], [120, "ms", "120 ms"]);
             }
         ]

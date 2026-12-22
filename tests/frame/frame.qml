@@ -1,3 +1,5 @@
+import qs.patterns
+
     // tests/frame: the panel frame (cut into the gallery shell by test.sh;
     // `root`, `body` and `screen` are the gallery's)
     Runner {
@@ -138,7 +140,7 @@
                 // launcher.rows rows and a half
                 check("rows: launcher.rows rows and a half", l.height, l.maxRows * (l.rowHeight + l.spacing) + l.rowHeight / 2);
                 // The scroll bar in the lane right of the list, in the panel
-                const bar = pieces(p, "ScrollLane").find(b => b.parent === p) ?? null;
+                const bar = pieces(p, ScrollLane).find(b => b.parent === p) ?? null;
                 const at = l.mapToItem(p, 0, 0);
                 ok("lane: the bar shows", bar !== null && bar.visible, bar?.visible);
                 check("lane: the bar is the panel's", bar?.parent === p, true);

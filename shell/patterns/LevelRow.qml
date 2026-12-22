@@ -54,8 +54,6 @@ import qs.widgets
 ColumnLayout {
     id: root
 
-    readonly property string piece: "LevelRow"
-
     property string form: titleInline ? "list" : "main"
     property bool titleInline: false
     property string title: ""
@@ -205,6 +203,7 @@ ColumnLayout {
         Slider {
             id: slider
 
+            objectName: "slider"
             Layout.fillWidth: true
             visible: root.text === "" && !root.stepped
             value: root.value
