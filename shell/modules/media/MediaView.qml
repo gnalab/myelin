@@ -61,8 +61,9 @@ PanelView {
             heldKey = player.dbusName + "\n" + player.trackTitle;
         }
     }
-    onLengthChanged: keep()
-    onElapsedChanged: keep()
+    // Later: `length` and `elapsed` depend on what keep() writes
+    onLengthChanged: Qt.callLater(keep)
+    onElapsedChanged: Qt.callLater(keep)
     onReportsChanged: keep()
     onPlayerChanged: {
         holdTimer.stop();
