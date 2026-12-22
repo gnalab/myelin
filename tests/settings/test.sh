@@ -246,13 +246,9 @@ docs() {
     mutate "$1/shell"
     mutate "$1"
   }
-  gen() { # <dir> <args...>: (its quickshell in a shell slot)
+  gen() { # <dir> <args...>
     dd=$1; shift
-    slot_take
-    (inhome "$PY" -B "$dd/nix/settings-check/docs.py" --quickshell "$W/myelin" "$@") &
-    gp=$!
-    slot_give "$gp"
-    wait "$gp"
+    (inhome "$PY" -B "$dd/nix/settings-check/docs.py" --quickshell "$W/myelin" "$@")
   }
   # <name> <want text> <args...>: must fail, saying <want text>
   must_fail() {

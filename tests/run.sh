@@ -1,6 +1,6 @@
 #!/bin/sh
 # sh tests/run.sh [options] [suite...]: the test suites (tests/<suite>/test.sh),
-# all at once, then a summary; exits non-zero when any suite fails or a
+# MAX_SHELLS at once, then a summary; exits non-zero when any suite fails or a
 # process the run started still runs at the end (lib/strays.sh).
 #   suite...      only these (default: every folder of tests/ with a test.sh)
 #   --mutations   then each suite's mutations (tests/<suite>/mutations.json),
@@ -14,10 +14,9 @@
 #                 what changed since that commit (a step's start)
 #   --update      suites rewrite their golden files instead of comparing
 #   -j N          mutations at once (default 6)
-# At most MAX_SHELLS (default: the number of cores) shells of the run run at
-# once, mutants' included: a suite's shell waits for a free slot
-# (lib/slot.py), which keeps the load near the core count.
-# A suite whose test.sh says "# needs: alone" runs after the others.
+# At most MAX_SHELLS (default: the number of cores) suites run at once
+# (xargs -P); a suite whose test.sh says "# needs: alone" runs after the
+# others.
 # Builds the package (and the gallery's offscreen config, for a suite whose
 # test.sh says "# needs: gallery") once and hands the store paths to the
 # suites (P, G; DBUS, NSSW and GLIB, the dbus, nss_wrapper and glib (bin)
@@ -71,6 +70,15 @@ if [ "${1:-}" = --mutant ]; then
   exit 0
 fi
 
+# One suite (run.sh calls itself with it, MAX_SHELLS at once): its output in
+# $RUNW/<suite>.txt, "<exit status> <seconds>" in $RUNW/<suite>.rc
+if [ "${1:-}" = --suite ]; then
+  s=$2 a=$(date +%s)
+  W=$RUNW/$s OUT=$RUNW/$s/out timeout -k 10 900 sh "$T/$s/test.sh" > "$RUNW/$s.txt" 2>&1
+  echo "$? $(($(date +%s) - a))" > "$RUNW/$s.rc"
+  exit 0
+fi
+
 MUTATIONS='' CHANGED='' UPDATE='' J=6 SUITES=''
 while [ $# -gt 0 ]; do
   case $1 in
@@ -104,7 +112,7 @@ MAX_SHELLS=${MAX_SHELLS:-$(nproc)}
 case $MAX_SHELLS in
 '' | *[!0-9]*) MAX_SHELLS=0 ;;
 esac
-[ "$MAX_SHELLS" -ge 1 ] || { echo "run.sh: MAX_SHELLS must be a number of shells, 1 or more" >&2; exit 2; }
+[ "$MAX_SHELLS" -ge 1 ] || { echo "run.sh: MAX_SHELLS must be a number of suites, 1 or more" >&2; exit 2; }
 RUNW=${W:-$(mktemp -d "${TMPDIR:-/tmp}/myelin-tests.XXXXXX")}
 mkdir -p "$RUNW"
 RUNW=$(cd "$RUNW" && pwd)
@@ -121,24 +129,16 @@ DBUS=${DBUS:-$(nix build --inputs-from "path:$R" "nixpkgs#dbus.out" --no-link --
 NSSW=${NSSW:-$(nix build --inputs-from "path:$R" "nixpkgs#nss_wrapper.out" --no-link --print-out-paths)} || exit 1
 # glib's gdbus, a D-Bus client for the suites that send a call
 GLIB=${GLIB:-$(nix build --inputs-from "path:$R" "nixpkgs#glib.bin" --no-link --print-out-paths)} || exit 1
-SHELL_SLOTS=$RUNW/slots
-mkdir -p "$SHELL_SLOTS"
-export P G R RUNW UPDATE DBUS NSSW GLIB MAX_SHELLS SHELL_SLOTS
+export P G R RUNW UPDATE DBUS NSSW GLIB
 
 now() { date +%s; }
 # A suite whose test.sh says "# needs: alone" checks timings that other
 # shells starting at the same moment would stretch: it runs after the
 # others, on its own
 alone() { grep -q '^# needs: .*alone' "$T/$1/test.sh"; }
-suite() {
-  a=$(now)
-  W=$RUNW/$1 OUT=$RUNW/$1/out timeout -k 10 900 sh "$T/$1/test.sh" > "$RUNW/$1.txt" 2>&1
-  echo "$? $(($(now) - a))" > "$RUNW/$1.rc"
-}
 t0=$(now)
-for s in $SUITES; do alone "$s" || suite "$s" & done
-wait
-for s in $SUITES; do ! alone "$s" || suite "$s"; done
+for s in $SUITES; do alone "$s" || echo "$s"; done | xargs -r -P "$MAX_SHELLS" -n 1 sh "$0" --suite
+for s in $SUITES; do ! alone "$s" || sh "$0" --suite "$s"; done
 failed=0
 for s in $SUITES; do
   read -r rc secs < "$RUNW/$s.rc"

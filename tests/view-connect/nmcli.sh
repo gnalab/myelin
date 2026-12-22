@@ -9,8 +9,10 @@
 #   connection up uuid U ...   reads stdin to its end, then as $FAKE/up.plan
 #                         says: ok (exit 0), fail (a refused key, exit 4),
 #                         hang (waits, until a down of U ends it)
-#   connection down uuid U ...  ends a hanging up of U, exit 0; of
-#                         u-refused: polkit's refusal, exit 5
+#   connection down uuid U ...  ends a hanging up of U, exit 0, also one
+#                         still on its way to hang (the down came first:
+#                         $FAKE/down-U tells it); of u-refused: polkit's
+#                         refusal, exit 5
 # Anything else exits 2. Each line it writes to stderr ends in
 # "(fake nmcli stderr)" (test.sh: no such line in the shell's log) and goes
 # to $FAKE/stderr.log too.
@@ -34,6 +36,10 @@ monitor) exec sleep 600 ;;
     exit 4 ;;
   hang)
     echo $$ > "$FAKE/up-$4.pid"
+    if [ -e "$FAKE/down-$4" ]; then
+      rm -f "$FAKE/down-$4" "$FAKE/up-$4.pid"
+      kill $$
+    fi
     exec sleep 60 ;;
   esac
   exit 0 ;;
@@ -44,9 +50,10 @@ monitor) exec sleep 600 ;;
   shift 3
   for u in "$@"; do
     [ "$u" = uuid ] && continue
+    [ "$(cat "$FAKE/up.plan" 2> /dev/null)" != hang ] || touch "$FAKE/down-$u"
     if [ -f "$FAKE/up-$u.pid" ]; then
       kill "$(cat "$FAKE/up-$u.pid")" 2> /dev/null
-      rm -f "$FAKE/up-$u.pid"
+      rm -f "$FAKE/up-$u.pid" "$FAKE/down-$u"
     fi
   done
   exit 0 ;;

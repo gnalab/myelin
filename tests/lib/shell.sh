@@ -14,12 +14,7 @@
 #   edit <file> <old> <new>   a test's own change of a copy: <old> exactly
 #                       once, else the setup fails (exit 2)
 #   launch <cfg> <log> [VAR=value...]   starts a shell in home $H; QS_PID
-#                       ($QS_ARGS: more quickshell options, e.g. --log-times);
-#                       first waits for a shell slot (slot_take)
-#   slot_take, slot_give <pid>   under run.sh, at most $MAX_SHELLS shells of
-#                       the run at once: slot_take blocks until a slot is
-#                       free and takes it, slot_give hands it to the process
-#                       <pid>, which holds it until it ends (lib/slot.py)
+#                       ($QS_ARGS: more quickshell options, e.g. --log-times)
 #   wait_ready          until the log says "Configuration Loaded" and `ipc show` answers
 #   poll <secs> <command...>  until the command succeeds (every 0.1 s)
 #   ipc <args...>       `ipc -p <cfg> <args>` against the last launched shell
@@ -116,36 +111,14 @@ open(p, "w").write(s.replace(old, new))
 EOF
 }
 
-# (QS_PID is quickshell's own pid: inhome execs it. The time a shell waits
-# for its slot counts for no timeout of the test: launch returns once the
-# shell started)
+# (QS_PID is quickshell's own pid: inhome execs it)
 launch() {
   CFG=$1 LOG=$2
   shift 2
-  slot_take
   # (QS_ARGS: options, split on purpose)
   # shellcheck disable=SC2086
   (inhome "$@" "$QS" ${QS_ARGS:-} -p "$CFG") > "$LOG" 2>&1 &
   QS_PID=$!
-  slot_give "$QS_PID"
-}
-
-# The shell slots of a run: run.sh sets SHELL_SLOTS (a folder) and
-# MAX_SHELLS; a suite run on its own has none and no limit. A holder
-# (lib/slot.py, a child of this shell) takes the slot, says "go" through one
-# fifo and reads the pid to hold it for through another.
-slot_take() {
-  [ -n "${SHELL_SLOTS:-}" ] || return 0
-  SLOT_F=$(mktemp -u "$W/.slot.XXXXXX")
-  mkfifo "$SLOT_F.go" "$SLOT_F.pid" || exit 2
-  "$PY" -B "$T/lib/slot.py" "$SHELL_SLOTS" "${MAX_SHELLS:?}" "$SLOT_F.go" "$SLOT_F.pid" &
-  read -r slot < "$SLOT_F.go"
-  [ "$slot" = go ] || { echo "shell.sh: no shell slot (lib/slot.py failed)" >&2; exit 2; }
-}
-slot_give() {
-  [ -n "${SHELL_SLOTS:-}" ] || return 0
-  echo "$1" > "$SLOT_F.pid"
-  rm -f "$SLOT_F.go" "$SLOT_F.pid"
 }
 
 
