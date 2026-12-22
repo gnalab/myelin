@@ -68,31 +68,22 @@ endif()
 set(MYELIN_SHELL_DIR "${CMAKE_INSTALL_FULL_DATADIR}/myelin")
 set(MYELIN_LAUNCHER "${CMAKE_INSTALL_FULL_BINDIR}/myelin")
 
-# The shell, staged in the build folder with its generated file written
-# afresh (a stale commit can't ship): the keyboard layouts' short names
-# ("English (US)" -> "en") for services/Xkb.qml (nix/xkb-layouts.py). Python
-# runs only here, at build time.
-set(stage "${CMAKE_CURRENT_BINARY_DIR}/shell")
-file(GLOB_RECURSE shell_files CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/shell/*")
-# The file list itself, rewritten only when it changes (a file added, removed
-# or renamed: CONFIGURE_DEPENDS re-runs the configure), so such a change
-# restages too, not only a newer file. The stage starts from an empty folder.
-list(JOIN shell_files "\n" shell_list)
-file(CONFIGURE OUTPUT "${stage}-files.txt" CONTENT "${shell_list}\n" @ONLY)
+# The shell, installed from the source tree, and its generated file, written
+# afresh at build time (a stale copy can't ship): the keyboard layouts' short
+# names ("English (US)" -> "en") for services/Xkb.qml (nix/xkb-layouts.py).
+# Python runs only here, at build time.
+set(xkb_layouts "${CMAKE_CURRENT_BINARY_DIR}/xkb-layouts.json")
 add_custom_command(
-    OUTPUT "${stage}.stamp"
-    COMMAND "${CMAKE_COMMAND}" -E rm -rf "${stage}"
-    COMMAND "${CMAKE_COMMAND}" -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/shell" "${stage}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/nix/xkb-layouts.py"
-        "${stage}/services/xkb-layouts.json" ${xkb_rules}
-    COMMAND "${CMAKE_COMMAND}" -E touch "${stage}.stamp"
-    DEPENDS ${shell_files} "${stage}-files.txt" ${xkb_rules}
-        "${CMAKE_CURRENT_SOURCE_DIR}/nix/xkb-layouts.py"
-    COMMENT "Staging the shell with its generated file"
+    OUTPUT "${xkb_layouts}"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/nix/xkb-layouts.py" "${xkb_layouts}" ${xkb_rules}
+    DEPENDS ${xkb_rules} "${CMAKE_CURRENT_SOURCE_DIR}/nix/xkb-layouts.py"
+    COMMENT "Writing the keyboard layouts' short names"
     VERBATIM
 )
-add_custom_target(myelin-shell ALL DEPENDS "${stage}.stamp")
-install(DIRECTORY "${stage}/" DESTINATION "${CMAKE_INSTALL_DATADIR}/myelin" USE_SOURCE_PERMISSIONS)
+add_custom_target(myelin-xkb-layouts ALL DEPENDS "${xkb_layouts}")
+install(DIRECTORY shell/ DESTINATION "${CMAKE_INSTALL_DATADIR}/myelin"
+    PATTERN xkb-layouts.json EXCLUDE)
+install(FILES "${xkb_layouts}" DESTINATION "${CMAKE_INSTALL_DATADIR}/myelin/services")
 
 # The island's default fonts (Adwaita Sans and Mono), for the shell only: the
 # launcher points FONTCONFIG_FILE at share/myelin/fonts.conf, which includes
