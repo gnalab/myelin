@@ -69,6 +69,7 @@
           ./nix
           ./packaging
           ./plugin
+          ./ruff.toml
           ./shell
           ./tests
         ];
@@ -187,7 +188,7 @@
           touch $out
         '';
         # Every Python file (*.py, or a python first line) passes ruff check
-        # with nix/ruff.toml
+        # with ruff.toml
         ruff = pkgs.runCommand "myelin-ruff" { nativeBuildInputs = [ pkgs.ruff ]; } ''
           cd ${lintSrc}
           files=$(find . -type f | sort | while IFS= read -r f; do
@@ -197,7 +198,7 @@
             esac
           done)
           [ -n "$files" ] || { echo "no Python files found" >&2; exit 1; }
-          ruff check --config ${./nix/ruff.toml} --no-cache $files
+          ruff check --no-cache $files
           touch $out
         '';
         # The gallery's scenarios and coverage.json: see nix/gallery/expand.py

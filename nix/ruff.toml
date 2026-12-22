@@ -1,4 +1,0 @@
-# Ruff's settings for the repo's Python: the flake's ruff check and the
-# formatter (`nix fmt`, nix/treefmt.nix) read this file
-[lint]
-select = ["E4", "E7", "E9", "F"]

@@ -1,5 +1,5 @@
 # The formatter `nix fmt` runs and the flake's format check: treefmt with
-# nixfmt for Nix, ruff for Python (nix/ruff.toml; the fakes in tests/fakes/bin
+# nixfmt for Nix, ruff for Python (ruff.toml; the fakes in tests/fakes/bin
 # that are Python scripts without .py) and clang-format for plugin/
 # (plugin/.clang-format)
 { pkgs }:
@@ -18,11 +18,7 @@ pkgs.treefmt.withConfig {
       };
       ruff = {
         command = "ruff";
-        options = [
-          "format"
-          "--config"
-          "${./ruff.toml}"
-        ];
+        options = [ "format" ];
         includes = [
           "*.py"
           "tests/fakes/bin/nmcli"
