@@ -189,7 +189,7 @@ Singleton {
 
     // With sh, in $HOME (`terminal`: inside launcher.terminal, else output to the
     // journal). A leading space leaves no trace of the text: not kept for Recent,
-    // not logged, named "Command".
+    // not logged, named "Command", its failure notice not saved.
     function runCommand(text: string, terminal: bool): void {
         const cmd = text.trim();
         if (cmd === "")

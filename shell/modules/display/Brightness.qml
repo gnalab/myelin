@@ -94,7 +94,8 @@ Singleton {
             onTriggered: root.kick(device)
         }
 
-        // Read on demand (readSysfs), so a read can't overlap a write's bookkeeping
+        // Read on demand (readSysfs), so a read can't overlap a write's bookkeeping;
+        // the watch only signals, readSysfs() reloads
         property FileView view: FileView {
             path: device.dir === "" ? "" : device.dir + (device.kind === "leds" ? "/brightness" : "/actual_brightness")
             preload: false

@@ -15,7 +15,8 @@ Scope {
     NotificationSource {}
 
     // A launch that failed within its first seconds: a low notification ("Blender · couldn't
-    // start", "htop -d 5 · exited 1"); peek only for a command typed with a leading space
+    // start", "htop -d 5 · exited 1"); for a command typed with a leading space only a
+    // peek, never kept in the history
     Connections {
         target: Launch
 
