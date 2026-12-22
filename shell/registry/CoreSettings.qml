@@ -191,8 +191,8 @@ Singleton {
             unit: "px"
             label: "Smallest panel"
             doc: "the height a panel never goes under, in px (whole) before `island.scale`. The default is "
-                + "the power panel with its tiles alone, the smallest panel, so no panel has a gap under its "
-                + "content; raise it for roomier small panels (the content stays at the top). Never past a "
+                + "the design's measure of the smallest panel, power with its tiles alone (ours is a little "
+                + "shorter, so that one shows a small gap under its tiles); raise it for roomier small panels (the content stays at the top). Never past a "
                 + "panel's 55 % of the output's height."
         },
         Key {

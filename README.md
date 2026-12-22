@@ -1491,9 +1491,9 @@ own `FONTCONFIG_FILE` loses it inside the shell; apps the launcher starts get it
 - `island.opacity`: how opaque the bar, the dock and peeks are, 0.8 to 1; panels are 0.01 less.
 - `island.radius`: multiplies every corner radius of the island, 0 to 1.5; 0 is square.
 - `island.minHeight`: the height a panel never goes under, in px (whole) before `island.scale`. The
-  default is the power panel with its tiles alone, the smallest panel, so no panel has a gap under
-  its content; raise it for roomier small panels (the content stays at the top). Never past a
-  panel's 55 % of the output's height.
+  default is the design's measure of the smallest panel, power with its tiles alone (ours is a
+  little shorter, so that one shows a small gap under its tiles); raise it for roomier small panels
+  (the content stays at the top). Never past a panel's 55 % of the output's height.
 - `island.scale`: multiplies every size of the island, 0.8 to 1.5, on top of the output's own scale:
   heights, widths, gaps, icons, radii, the shadow and the font size (`fonts.size` 12 at 1.15 is 14
   px text). `1` is the design's size. The limits that are parts of the output (the bar's 60 % of its
