@@ -183,10 +183,10 @@ Singleton {
             integer: true
             unit: "px"
             label: "Smallest panel"
-            doc: "the height a panel never goes under, in px (whole) before `island.scale`. The default is "
-                + "the design's measure of the smallest panel, power with its tiles alone (ours is a little "
-                + "shorter, so that one shows a small gap under its tiles); raise it for roomier small panels (the content stays at the top). Never past a "
-                + "panel's 55 % of the output's height."
+            doc: "the height a panel never goes under, in px (whole) before `island.scale`. The default "
+                + "leaves the smallest panel (power with its tiles alone) a small gap under its tiles; raise "
+                + "it for roomier small panels (the content stays at the top). Never past a panel's 55 % of "
+                + "the output's height."
         },
         Key {
             key: "island.scale"
@@ -197,7 +197,7 @@ Singleton {
             label: "Scale"
             doc: "multiplies every size of the island, 0.8 to 1.5, on top of the output's own scale: "
                 + "heights, widths, gaps, icons, radii, the shadow and the font size (`fonts.size` 12 at "
-                + "1.15 is 14 px text). `1` is the design's size. The limits that are parts of the output "
+                + "1.15 is 14 px text). The limits that are parts of the output "
                 + "(the bar's 60 % of its width, a panel's 55 % of its height, a peek's 40 %) stay as they "
                 + "are, and so do the side monitors' notch and the rest notch (apart from its edge fillets, "
                 + "which peeks share), and the lock screen (its own unit, a sixtieth of its screen's height)."
@@ -223,8 +223,7 @@ Singleton {
             max: 2
             label: "Speed"
             doc: "divides every duration of the island's motion, 0.5 to 2: `2` is twice as fast, `0.5` "
-                + "half as fast (the design calls it a multiplier; a speed that slows down when raised "
-                + "reads backwards)."
+                + "half as fast."
             advanced: true
         },
         Key {
@@ -315,14 +314,10 @@ Singleton {
             key: "bar.synth"
             value: true
             label: "Synth"
-            doc: "the synth, columns of up to four dots rising from the bar's bottom edge across its free "
-                + "space, following the spectrum of what plays (cava, at most 30 frames a second). The left "
-                + "channel sits left of the centre and the right one right of it, each with its low end "
-                + "next to the centre; a soft mask fades the dots out before every zone and the clock (or "
-                + "the caption while one shows), following their widths as they change. Drawn only while "
-                + "audio plays: it fades in over 400 ms when sound starts and out over 1200 ms once its "
-                + "levels fall silent; only with `island.motion` `\"full\"`. `false` hides it and cava "
-                + "doesn't run."
+            doc: "the synth: columns of dots rising from the bar's bottom edge across its free space, "
+                + "following the spectrum of what plays (cava), the left channel left of the centre and the "
+                + "right one right of it. Drawn only while audio plays, and only with `island.motion` "
+                + "`\"full\"`. `false` hides it and cava doesn't run."
         },
         Key {
             key: "bar.caption"
@@ -421,11 +416,8 @@ Singleton {
                 + "registry's groups, each view in its group at its `order`: find (`launcher`, "
                 + "`clipboard`), connect (`network`, `vpn`, `server`), listen (`sound`, `media`), look "
                 + "(`look`: the wallpaper's and the display's sections), system (`notifications`, `settings`, `power`). An unknown name is left out; "
-                + "an unknown "
-                + "key or a name listed twice drops the list to the layers below. The design writes the "
-                + "sections as the `dock` object itself (`\"dock\": { \"find\": [...] }`); here they are a "
-                + "list under `dock.sections`, because a list keeps its order through the settings layers "
-                + "and Nix, and `dock` keeps room for other keys.\n"
+                + "an unknown key or a name listed twice drops the list to the layers below. A list, so the "
+                + "order survives the settings layers and Nix.\n"
                 + "```json\n"
                 + "\"dock\": { \"sections\": [\n"
                 + "  { \"name\": \"find\", \"items\": [\"launcher\", \"clipboard\"] },\n"
