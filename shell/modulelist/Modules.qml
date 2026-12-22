@@ -39,4 +39,10 @@ Singleton {
         M_vpn.Module {},
         M_wallpaper.Module {}
     ]
+
+    // The `order` of the module `name`'s section number `index` (its
+    // SectionSpec), for that section's view in Panels.qml
+    function sectionOrder(name: string, index: int): int {
+        return all.find(m => m.name === name).sections[index].order;
+    }
 }

@@ -9,9 +9,10 @@ import QtQuick
 QtObject {
     // The shared panel's id: a core view with `shared: true`
     required property string panel
-    // Its place in that panel, lowest first, the same number as its
-    // section's `order` in modulelist/Panels.qml. The settings page places
-    // the module's group by it too, at the panel's place in the dock.
+    // Its place in that panel, lowest first (modulelist/Panels.qml gives its
+    // section view this order through Modules.sectionOrder). The settings
+    // page places the module's group by it too, at the panel's place in the
+    // dock.
     property int order
     // The name and the icon (a Lucide name) the settings page gives the
     // module's group when the module has no panel of its own: its first

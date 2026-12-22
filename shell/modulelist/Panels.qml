@@ -150,7 +150,7 @@ Item {
                 model: Settings.moduleOn("display") ? 1 : 0
 
                 M_display.KeyboardSection {
-                    order: 20
+                    order: Modules.sectionOrder("display", 0)
                 }
             }
 
@@ -158,7 +158,7 @@ Item {
                 model: Settings.moduleOn("display") ? 1 : 0
 
                 M_display.DisplaySection {
-                    order: 30
+                    order: Modules.sectionOrder("display", 1)
                 }
             }
 
@@ -166,7 +166,7 @@ Item {
                 model: Settings.moduleOn("wallpaper") ? 1 : 0
 
                 M_wallpaper.WallpaperSection {
-                    order: 10
+                    order: Modules.sectionOrder("wallpaper", 0)
                 }
             }
         }

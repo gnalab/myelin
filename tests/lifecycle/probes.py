@@ -106,7 +106,8 @@ def drop_blocks(name, head, marker, alias=None):
 
 # add(<module>, main, view, sections): the module's lines in the lists;
 # sections: the panel's section Repeaters it takes over, (old module, old
-# type, old order, its type, its order) each, so the gates keep their text
+# type, old section index, its type, its section index) each, so the gates
+# keep their text
 def add(m, main=False, view=None, sections=()):
     imp = "import qs.modules.%s as M_%s\n" % (m, m)
     list_edit("Modules.qml", "import qs.registry\n", "import qs.registry\n" + imp)
@@ -122,11 +123,9 @@ def add(m, main=False, view=None, sections=()):
                   "        model: Settings.moduleOn(\"%s\") ? 1 : 0\n\n        M_%s.%s {\n            id: %sView\n"
                   "            viewId: \"%s\"\n            active: root.current === %sView\n        }\n    }\n"
                   % (m, m, view, m, m, m))
-    for old, old_type, old_order, section, order in sections:
-        list_edit("Panels.qml", 'Settings.moduleOn("%s") ? 1 : 0\n\n                M_%s.%s {\n                    order: %d\n'
-                  % (old, old, old_type, old_order),
-                  'Settings.moduleOn("%s") ? 1 : 0\n\n                M_%s.%s {\n                    order: %d\n'
-                  % (m, m, section, order))
+    for old, old_type, old_index, section, index in sections:
+        line = 'Settings.moduleOn("%s") ? 1 : 0\n\n                M_%s.%s {\n                    order: Modules.sectionOrder("%s", %d)\n'
+        list_edit("Panels.qml", line % (old, old, old_type, old, old_index), line % (m, m, section, m, index))
 
 
 mods = {"none": [], "probe": ["probe", "probe_noen"], "dup": ["probe"],
@@ -137,8 +136,8 @@ for m in mods:
 # probes alone in the panel (in display's two section Repeaters); bare, no
 # section for look at all
 if variant == "look":
-    add("probe_look_b", sections=[("display", "KeyboardSection", 20, "ProbeLookB", 10)])
-    add("probe_look_a", sections=[("display", "DisplaySection", 30, "ProbeLookA", 20)])
+    add("probe_look_b", sections=[("display", "KeyboardSection", 0, "ProbeLookB", 0)])
+    add("probe_look_a", sections=[("display", "DisplaySection", 1, "ProbeLookA", 0)])
     add("probe_look", main=True)
     list_edit("Panels.qml", 'Settings.moduleOn("display") || Settings.moduleOn("wallpaper")',
               'Settings.moduleOn("probe_look_a") || Settings.moduleOn("probe_look_b")')

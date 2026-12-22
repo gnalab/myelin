@@ -125,5 +125,12 @@
    "return view?.shared === true ? view.enableAny.join(\", \") : view?.enable ?? \"\";",
    "return view?.enable ?? \"\";"
   ]
+ ],
+ "look-section-order-unread": [
+  [
+   "modulelist/Modules.qml",
+   "return all.find(m => m.name === name).sections[index].order;",
+   "return 0;"
+  ]
  ]
 }
