@@ -2355,7 +2355,9 @@ pinned version's or no file in `shell/` names it; a name with no file warns at r
 - `packaging/aur/` (`myelin`, `myelin-git`) and `packaging/obs/` (the Debian package for the Open
   Build Service: `debian/`, `myelin.dsc`, `_service`), written by hand; the flake checks
   `aur-srcinfo-current` (each `.SRCINFO` is `makepkg --printsrcinfo`'s), `aur-shellcheck` and
-  `debian-lint` (`nix/debian-lint.py`: dpkg and python-debian read the Debian files);
+  `debian-lint` (`nix/debian-lint.py`: dpkg and python-debian read the Debian files), and
+  `release-versions` (`VERSION` is each PKGBUILD's `pkgver` and the changelog's and `.dsc`'s
+  upstream version; the bundled Adwaita fonts are nixpkgs' version);
   `packaging/README.md` is the release checklist
 - `CMakeLists.txt`: the install (see Install), with `packaging/myelin.in` (the launcher `myelin`),
   `packaging/myelin.service.in` (the systemd user unit), `packaging/fonts.conf.in` (the shell's
