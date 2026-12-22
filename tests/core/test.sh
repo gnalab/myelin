@@ -12,12 +12,7 @@
 #            Log.warnOnce's lines: each tag and key's first, once, in order;
 #            Paths.state from the StateDir pragma, prepare() making it 700
 T=$(cd "$(dirname "$0")/.." && pwd)
-S=$T/core
-. "$T/lib/env.sh" core
-. "$T/lib/shell.sh"
-. "$T/lib/report.sh"
-trap cleanup EXIT
-: > "$OUT/result.txt"
+. "$T/lib/suite.sh" core
 PHASES=${PHASES:-tools nocava full lib}
 
 # The package's tools (the launcher's PATH list), and that list without

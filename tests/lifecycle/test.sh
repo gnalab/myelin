@@ -31,18 +31,13 @@
 #            declared twice warns "will not be used"
 # notify needs DBUS, NSSW and GLIB.
 T=$(cd "$(dirname "$0")/.." && pwd)
-S=$T/lifecycle
-. "$T/lib/env.sh" lifecycle
-. "$T/lib/shell.sh"
-. "$T/lib/report.sh"
+. "$T/lib/suite.sh" lifecycle
 . "$T/fakes/nss.sh"
 . "$T/fakes/dbus.sh"
 # The warnings a refused state gives (the module is off) are what this suite
 # provokes; offscreen wl-paste fails (no Wayland): the clipboard watcher's
 # restarts
 ALLOW='island: [a-z]+ is off \([a-z]+\.enable\)|clipboard: '
-trap cleanup EXIT
-: > "$OUT/result.txt"
 PHASES=${PHASES:-gate notify look none on off flip dup}
 
 # lifecopy <out> <variant>: the copy, the probes and their lines in modulelist/

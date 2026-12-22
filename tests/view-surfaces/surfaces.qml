@@ -1,23 +1,14 @@
     // tests/view-surfaces (cut into the gallery shell by test.sh; `root`,
     // `body`, `screen` are the gallery's)
-    Runner {
+    GalleryRunner {
         id: t
 
-        property bool shown: false
         // Saved between steps
         property var seen: ({})
 
         prefix: "surfaces: "
-
-        // A gallery scenario by name, `more` merged over it; waits for its end
-        function scene(name: var, more: var): var {
-            const s = Object.assign({}, root.scenarios.find(x => x.name === name) ?? {
-                name: name
-            }, more ?? {});
-            shown = false;
-            root.show(s, () => t.shown = true);
-            return waitFor(() => t.shown, 20000, `the scene ${name}`);
-        }
+        gallery: root
+        body: body
 
         // The lock screen on the gallery's screen (LockContent)
         function lock(): var {

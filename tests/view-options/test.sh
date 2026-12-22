@@ -21,25 +21,13 @@
 #             value change keeps the row (a held stepper goes on); ms as is
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
-S=$T/view-options
-. "$T/lib/env.sh" view-options
-. "$T/lib/shell.sh"
-. "$T/lib/report.sh"
-trap cleanup EXIT
-: > "$OUT/result.txt"
+. "$T/lib/suite.sh" view-options
 
 options() {
   CFG=$W/cfg-options
-  cfgcopy "$CFG" "$S/options.qml" splice
-  testlib "$CFG"
-  edit "$CFG/shell.qml" "import qs.widgets
-" "import qs.widgets
-import qs.testlib
-"
+  galleryqml "$CFG" "$S/options.qml"
   newhome "$W/h-options"
-  echo '{}' > "$H/config/myelin/settings.json"
-  runqml "$CFG" "$OUT/options.log" 120 GALLERY_HOLD=1 FONTCONFIG_FILE="$CFG/fonts.conf"
-  qmllog options "$OUT/options.log"
+  galleryrun options "$CFG" "$OUT/options.log" 120
 }
 
 job options options

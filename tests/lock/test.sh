@@ -28,17 +28,12 @@
 # service, giveup, flow and ipc are the fail-closed cases (checks.tests-lock);
 # service, giveup and flow need NSSW (PAM as the test user).
 T=$(cd "$(dirname "$0")/.." && pwd)
-S=$T/lock
-. "$T/lib/env.sh" lock
-. "$T/lib/shell.sh"
-. "$T/lib/report.sh"
+. "$T/lib/suite.sh" lock
 . "$T/lib/secrets.sh"
 . "$T/fakes/nss.sh"
 . "$T/fakes/pam.sh"
 . "$T/fakes/sysfs.sh"
 ALLOW=
-trap cleanup EXIT
-: > "$OUT/result.txt"
 PHASES=${PHASES:-service giveup flow ipc idle side}
 SECRET=hunter2Secret
 

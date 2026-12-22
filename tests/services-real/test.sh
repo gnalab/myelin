@@ -21,14 +21,9 @@
 #               qalc: answers, an echo of the text as no result, text that
 #               never goes to qalc, the "auto" gate
 T=$(cd "$(dirname "$0")/.." && pwd)
-S=$T/services-real
-. "$T/lib/env.sh" services-real
-. "$T/lib/shell.sh"
-. "$T/lib/report.sh"
+. "$T/lib/suite.sh" services-real
 . "$T/fakes/sysfs.sh"
 . "$T/fakes/nss.sh"
-trap cleanup EXIT
-: > "$OUT/result.txt"
 PHASES=${PHASES:-mute brightness calc account}
 
 # realcopy <out> <qml>: the installed shell offscreen, <qml> as shell.qml,

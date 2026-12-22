@@ -6,38 +6,12 @@ import qs.widgets
     // the gallery shell by test.sh; `root`, `body`, `screen` and `pointer`
     // are the gallery's). Notifications is the gallery's fixture; Settings
     // the real one, a scenario's settings and overrides loaded into it.
-    Runner {
+    GalleryRunner {
         id: t
 
-        property bool shown: false
-
         prefix: "system: "
-
-        // A gallery scenario by name, `more` merged over it; waits for its end
-        function scene(name: var, more: var): var {
-            const s = Object.assign({}, root.scenarios.find(x => x.name === name) ?? {
-                name: name
-            }, more ?? {});
-            shown = false;
-            root.show(s, () => t.shown = true);
-            return waitFor(() => t.shown, 20000, `the scene ${name}`);
-        }
-
-        function panel(id: string): var {
-            return body.item.panels[id];
-        }
-
-        function menu(): var {
-            return body.item.menuLayer.menu;
-        }
-
-        function texts(entries: var): var {
-            return Array.from(entries).map(e => e.text);
-        }
-
-        function checked(entries: var): var {
-            return Array.from(entries).filter(e => e.checkState === Qt.Checked).map(e => e.text);
-        }
+        gallery: root
+        body: body
 
         // The settings page's selected row (its ListBox delegate)
         function selectedRow(p: var): var {

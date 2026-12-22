@@ -1,5 +1,5 @@
-# tests/lib/env.sh: sourced by a suite's test.sh (`. "$T/lib/env.sh" <suite>`,
-# T the tests folder). Sets up the folders of one run and the environment
+# tests/lib/env.sh: sourced by suite.sh (`. "$T/lib/env.sh" <suite>`, T the
+# tests folder). Sets up the folders of one run and the environment
 # every shell of it starts with; nothing is written into the repo.
 #   R    the repo (default: the folder above tests/)
 #   T    the tests folder

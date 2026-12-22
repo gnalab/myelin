@@ -6,29 +6,15 @@ import qs.widgets
     // the gallery shell by test.sh; `root`, `body`, `screen` and `pointer`
     // are the gallery's). Tray is the gallery's fake: its `calls` list what
     // the items and their menu entries were asked.
-    Runner {
+    GalleryRunner {
         id: t
 
-        property bool shown: false
-
         prefix: "bar: "
-
-        // A gallery scenario by name, `more` merged over it; waits for its end
-        function scene(name: var, more: var): var {
-            const s = Object.assign({}, root.scenarios.find(x => x.name === name) ?? {
-                name: name
-            }, more ?? {});
-            shown = false;
-            root.show(s, () => t.shown = true);
-            return waitFor(() => t.shown, 20000, `the scene ${name}`);
-        }
+        gallery: root
+        body: body
 
         function bar(): var {
             return body.item.header;
-        }
-
-        function menu(): var {
-            return body.item.menuLayer.menu;
         }
 
         function zones(): var {

@@ -26,27 +26,15 @@
 #              setting emptied lists it again
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
-S=$T/view-find
-. "$T/lib/env.sh" view-find
-. "$T/lib/shell.sh"
-. "$T/lib/report.sh"
-trap cleanup EXIT
-: > "$OUT/result.txt"
+. "$T/lib/suite.sh" view-find
 
 find_() {
   CFG=$W/cfg-find
-  cfgcopy "$CFG" "$S/find.qml" splice
-  testlib "$CFG"
-  edit "$CFG/shell.qml" "import qs.widgets
-" "import qs.widgets
-import qs.testlib
-"
+  galleryqml "$CFG" "$S/find.qml"
   newhome "$W/h-find"
   mkdir -p "$H/state/myelin"
   cp "$CFG/gallery/launcher-usage.json" "$CFG/gallery/launcher-history.json" "$H/state/myelin/"
-  echo '{}' > "$H/config/myelin/settings.json"
-  runqml "$CFG" "$OUT/find.log" 120 GALLERY_HOLD=1 FONTCONFIG_FILE="$CFG/fonts.conf"
-  qmllog find "$OUT/find.log"
+  galleryrun find "$CFG" "$OUT/find.log" 120
 }
 
 job find find_

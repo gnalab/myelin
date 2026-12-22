@@ -32,26 +32,13 @@
 #             charging the glyph green, on battery above it neither
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
-S=$T/view-system
-. "$T/lib/env.sh" view-system
-. "$T/lib/shell.sh"
-. "$T/lib/report.sh"
-trap cleanup EXIT
-: > "$OUT/result.txt"
+. "$T/lib/suite.sh" view-system
 
 system() {
   CFG=$W/cfg-system
-  cfgcopy "$CFG" "$S/system.qml" splice
-  testlib "$CFG"
-  edit "$CFG/shell.qml" "import qs.widgets
-" "import qs.widgets
-import qs.modules.notifications
-import qs.testlib
-"
+  galleryqml "$CFG" "$S/system.qml" qs.modules.notifications
   newhome "$W/h-system"
-  echo '{}' > "$H/config/myelin/settings.json"
-  runqml "$CFG" "$OUT/system.log" 120 GALLERY_HOLD=1 FONTCONFIG_FILE="$CFG/fonts.conf"
-  qmllog system "$OUT/system.log"
+  galleryrun system "$CFG" "$OUT/system.log" 120
 }
 
 job system system

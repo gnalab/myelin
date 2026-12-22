@@ -28,12 +28,7 @@
 #   PanelHeader   title and status, at least a row high; tabs in their place
 # It also saves a picture of a Menu with its submenu open ($OUT/menu.png).
 T=$(cd "$(dirname "$0")/.." && pwd)
-S=$T/patterns
-. "$T/lib/env.sh" patterns
-. "$T/lib/shell.sh"
-. "$T/lib/report.sh"
-trap cleanup EXIT
-: > "$OUT/result.txt"
+. "$T/lib/suite.sh" patterns
 
 # PATH: sh and coreutils, a fake nmcli (Tools finds it) and the fake dconf
 # (GnomeTheme's watch waits on its plan); no cava

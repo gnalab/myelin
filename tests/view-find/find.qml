@@ -5,31 +5,13 @@ import qs.widgets
     // tests/view-find: the launcher and the clipboard (cut into the gallery
     // shell by test.sh; `root`, `body`, `screen` and `pointer` are the
     // gallery's)
-    Runner {
+    GalleryRunner {
         id: t
 
-        property bool shown: false
-
         prefix: "find: "
-
-        // A gallery scenario by name, `more` merged over it; waits for its end
-        function scene(name: var, more: var): var {
-            const s = Object.assign({}, root.scenarios.find(x => x.name === name) ?? {
-                name: name
-            }, more ?? {});
-            shown = false;
-            root.show(s, () => t.shown = true);
-            return waitFor(() => t.shown, 20000, `the scene ${name}`);
-        }
-
-        function panel(id: string): var {
-            return body.item.panels[id];
-        }
-
-        // A key pressed and released on the focused item
-        function key(k: int, mods: int): void {
-            pointer.keyClick(k, mods ?? Qt.NoModifier);
-        }
+        gallery: root
+        body: body
+        pointer: pointer
 
         // The pointer onto `item`'s middle, `dx` px on
         function moveOnto(item: var, dx: int): void {

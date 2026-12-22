@@ -16,12 +16,7 @@
 #              and warns once ("island: "); a transparent colour or an
 #              empty name draws nothing
 T=$(cd "$(dirname "$0")/.." && pwd)
-S=$T/widgets
-. "$T/lib/env.sh" widgets
-. "$T/lib/shell.sh"
-. "$T/lib/report.sh"
-trap cleanup EXIT
-: > "$OUT/result.txt"
+. "$T/lib/suite.sh" widgets
 
 pieces() {
   CFG=$W/cfg-pieces

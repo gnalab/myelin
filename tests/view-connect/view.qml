@@ -5,28 +5,15 @@ import qs.widgets
     // tests/view-connect: the Connect views (network, vpn, server) in the
     // gallery (cut into the gallery shell by test.sh; `root`, `body`,
     // `pointer` and `screen` are the gallery's)
-    Runner {
+    GalleryRunner {
         id: t
 
-        property bool shown: false
         // Measures taken in one step, read in the next
         property var before: ({})
 
         prefix: "view-connect: "
-
-        // A gallery scenario by name, `more` merged over it; waits for its end
-        function scene(name: var, more: var): var {
-            const s = Object.assign({}, root.scenarios.find(x => x.name === name) ?? {
-                name: name
-            }, more ?? {});
-            shown = false;
-            root.show(s, () => t.shown = true);
-            return waitFor(() => t.shown, 20000, `the scene ${name}`);
-        }
-
-        function panel(id: string): var {
-            return body.item.panels[id];
-        }
+        gallery: root
+        body: body
 
         // The visible ItemRow titled `title` under `under`
         function row(under: var, title: string): var {
@@ -36,12 +23,6 @@ import qs.widgets
         // The ItemRows under `under` that the pointer is on
         function hovered(under: var): var {
             return pieces(under, ItemRow).filter(r => r.visible && r.hovered);
-        }
-
-        // `item`'s top and bottom inside `flick`'s view
-        function inView(flick: var, item: var): bool {
-            const y = item.mapToItem(flick, 0, 0).y;
-            return y >= -0.5 && y + item.height <= flick.height + 0.5;
         }
 
         function moveOnto(item: var): void {

@@ -19,16 +19,11 @@
 #            name there (bus.qml)
 # pam and bus need NSSW and DBUS.
 T=$(cd "$(dirname "$0")/.." && pwd)
-S=$T/selftest
-. "$T/lib/env.sh" selftest
-. "$T/lib/shell.sh"
-. "$T/lib/report.sh"
+. "$T/lib/suite.sh" selftest
 . "$T/lib/secrets.sh"
 . "$T/fakes/nss.sh"
 . "$T/fakes/pam.sh"
 . "$T/fakes/dbus.sh"
-trap cleanup EXIT
-: > "$OUT/result.txt"
 
 # sub <name> <command...>: the command's results in a result file of its
 # own ($W/sub-<name>/result.txt), not the suite's

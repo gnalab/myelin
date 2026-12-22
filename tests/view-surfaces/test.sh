@@ -18,25 +18,13 @@
 #            where the island is
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
-S=$T/view-surfaces
-. "$T/lib/env.sh" view-surfaces
-. "$T/lib/shell.sh"
-. "$T/lib/report.sh"
-trap cleanup EXIT
-: > "$OUT/result.txt"
+. "$T/lib/suite.sh" view-surfaces
 
 surfaces() {
   CFG=$W/cfg-surfaces
-  cfgcopy "$CFG" "$S/surfaces.qml" splice
-  testlib "$CFG"
-  edit "$CFG/shell.qml" "import qs.widgets
-" "import qs.widgets
-import qs.testlib
-"
+  galleryqml "$CFG" "$S/surfaces.qml"
   newhome "$W/h-surfaces"
-  echo '{}' > "$H/config/myelin/settings.json"
-  runqml "$CFG" "$OUT/surfaces.log" 120 GALLERY_HOLD=1 FONTCONFIG_FILE="$CFG/fonts.conf"
-  qmllog surfaces "$OUT/surfaces.log"
+  galleryrun surfaces "$CFG" "$OUT/surfaces.log" 120
   # No ring in the shell: no file, no type
   expect "ring: no lock/Ring.qml" "$(ls "$CFG/lock/Ring.qml" 2> /dev/null | wc -l)" 0
   expect "ring: no Ring in the lock's files" "$(cat "$CFG"/lock/*.qml | grep -c 'Ring {\|lockRing')" 0

@@ -2,44 +2,21 @@ import qs.patterns
 
     // tests/frame: the panel frame (cut into the gallery shell by test.sh;
     // `root`, `body` and `screen` are the gallery's)
-    Runner {
+    GalleryRunner {
         id: t
 
-        property bool shown: false
         // The test's own panels (mixedPanel), made on the screen
         property var made: null
         // The test's shared panel (sharedPanel), made on the screen
         property var shared: null
 
         prefix: "frame: "
-
-        // A gallery scenario by name, `more` merged over it; waits for its end
-        function scene(name: var, more: var): var {
-            const s = Object.assign({}, root.scenarios.find(x => x.name === name) ?? {
-                name: name
-            }, more ?? {});
-            shown = false;
-            root.show(s, () => t.shown = true);
-            return waitFor(() => t.shown, 20000, `the scene ${name}`);
-        }
-
-        function panel(id: string): var {
-            return body.item.panels[id];
-        }
+        gallery: root
+        body: body
+        pointer: pointer
 
         function clamp(p: var): real {
             return Math.max(Theme.panelMinHeight, Math.min(p.naturalHeight, Theme.panelMaxHeight));
-        }
-
-        // `item`'s top and bottom are inside `flick`'s view
-        function inView(flick: var, item: var): bool {
-            const y = item.mapToItem(flick, 0, 0).y;
-            return y >= -0.5 && y + item.height <= flick.height + 0.5;
-        }
-
-        // A key pressed and released on the focused item
-        function key(k: int, mods: int): void {
-            pointer.keyClick(k, mods ?? Qt.NoModifier);
         }
 
         // The key help's rows as one line: a heading as "#<title>"

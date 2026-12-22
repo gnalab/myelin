@@ -5,7 +5,8 @@
 #
 # A suite is tests/<suite>/test.sh: it runs the package's shell offscreen in
 # fresh homes with tests/fakes first on PATH and writes a PASS or FAIL line per
-# assert to $OUT/result.txt (lib/env.sh, shell.sh, report.sh, Runner.qml).
+# assert to $OUT/result.txt (lib/suite.sh, env.sh, shell.sh, report.sh,
+# Runner.qml, GalleryRunner.qml).
 # It runs on its own too: sh tests/<suite>/test.sh, PHASES="<phase>..." for
 # some of the phases its header lists. "# needs: gallery" in it builds the
 # gallery's offscreen config ($G) first; "# needs: alone" runs it after the

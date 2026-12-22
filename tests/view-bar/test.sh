@@ -32,27 +32,13 @@
 #            closed, it lets go
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
-S=$T/view-bar
-. "$T/lib/env.sh" view-bar
-. "$T/lib/shell.sh"
-. "$T/lib/report.sh"
-trap cleanup EXIT
-: > "$OUT/result.txt"
+. "$T/lib/suite.sh" view-bar
 
 bar() {
   CFG=$W/cfg-bar
-  cfgcopy "$CFG" "$S/bar.qml" splice
-  testlib "$CFG"
-  edit "$CFG/shell.qml" "import qs.widgets
-" "import qs.widgets
-import qs.modules.notifications
-import qs.modules.tray
-import qs.testlib
-"
+  galleryqml "$CFG" "$S/bar.qml" qs.modules.notifications qs.modules.tray
   newhome "$W/h-bar"
-  echo '{}' > "$H/config/myelin/settings.json"
-  runqml "$CFG" "$OUT/bar.log" 180 GALLERY_HOLD=1 FONTCONFIG_FILE="$CFG/fonts.conf"
-  qmllog bar "$OUT/bar.log"
+  galleryrun bar "$CFG" "$OUT/bar.log" 180
 }
 
 job bar bar

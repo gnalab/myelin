@@ -21,12 +21,7 @@
 #   rebuilt  a MenuLayer that goes (the island rebuilt for a new output)
 #            closes the menu: menuShown off, no spec
 T=$(cd "$(dirname "$0")/.." && pwd)
-S=$T/menu
-. "$T/lib/env.sh" menu
-. "$T/lib/shell.sh"
-. "$T/lib/report.sh"
-trap cleanup EXIT
-: > "$OUT/result.txt"
+. "$T/lib/suite.sh" menu
 
 menu() {
   CFG=$W/cfg-menu

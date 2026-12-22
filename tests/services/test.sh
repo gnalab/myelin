@@ -9,14 +9,9 @@
 # needs: alone (the 250 ms tolerance holds only while no other shells start)
 # PHASES: scenario names and unit (default all).
 T=$(cd "$(dirname "$0")/.." && pwd)
-S=$T/services
-. "$T/lib/env.sh" services
-. "$T/lib/shell.sh"
-. "$T/lib/report.sh"
+. "$T/lib/suite.sh" services
 # (No log check of its own: compare.py counts every warning, the services'
 # own ones expected, a QML error never)
-trap cleanup EXIT
-: > "$OUT/result.txt"
 PHASES=${PHASES:-$("$PY" -B -c "import sys; sys.path.insert(0, '$S'); from scen import SCEN; print(' '.join(SCEN))") unit}
 mkdir -p "$OUT/logs"
 

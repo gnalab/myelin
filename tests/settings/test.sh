@@ -13,15 +13,10 @@
 #   probe    the engine with modules of every rule kind and modules that
 #            break the key rules (probe/, probe.qml)
 T=$(cd "$(dirname "$0")/.." && pwd)
-S=$T/settings
-. "$T/lib/env.sh" settings
-. "$T/lib/shell.sh"
-. "$T/lib/report.sh"
+. "$T/lib/suite.sh" settings
 # The warnings Settings gives are what this suite provokes: the cases assert
 # them where they matter
 ALLOW=' settings: '
-trap cleanup EXIT
-: > "$OUT/result.txt"
 PHASES=${PHASES:-engine ipc stepper cases probe}
 
 # listmodule <shell dir> <name>: the module listed first in the copy's

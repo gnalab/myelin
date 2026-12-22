@@ -23,27 +23,13 @@
 #             elapsed time's place, in the accent
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
-S=$T/view-listen
-. "$T/lib/env.sh" view-listen
-. "$T/lib/shell.sh"
-. "$T/lib/report.sh"
-trap cleanup EXIT
-: > "$OUT/result.txt"
+. "$T/lib/suite.sh" view-listen
 
 listen() {
   CFG=$W/cfg-listen
-  cfgcopy "$CFG" "$S/listen.qml" splice
-  testlib "$CFG"
-  edit "$CFG/shell.qml" "import qs.widgets
-" "import qs.widgets
-import qs.modules.media
-import qs.modules.sound
-import qs.testlib
-"
+  galleryqml "$CFG" "$S/listen.qml" qs.modules.media qs.modules.sound
   newhome "$W/h-listen"
-  echo '{}' > "$H/config/myelin/settings.json"
-  runqml "$CFG" "$OUT/listen.log" 120 GALLERY_HOLD=1 FONTCONFIG_FILE="$CFG/fonts.conf"
-  qmllog listen "$OUT/listen.log"
+  galleryrun listen "$CFG" "$OUT/listen.log" 120
 }
 
 job listen listen

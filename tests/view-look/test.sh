@@ -28,27 +28,13 @@
 #              the selection and Enter keeps it, "enter" sets only on Enter
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
-S=$T/view-look
-. "$T/lib/env.sh" view-look
-. "$T/lib/shell.sh"
-. "$T/lib/report.sh"
-trap cleanup EXIT
-: > "$OUT/result.txt"
+. "$T/lib/suite.sh" view-look
 
 look() {
   CFG=$W/cfg-look
-  cfgcopy "$CFG" "$S/look.qml" splice
-  testlib "$CFG"
-  edit "$CFG/shell.qml" "import qs.widgets
-" "import qs.widgets
-import qs.modules.display
-import qs.modules.wallpaper
-import qs.testlib
-"
+  galleryqml "$CFG" "$S/look.qml" qs.modules.display qs.modules.wallpaper
   newhome "$W/h-look"
-  echo '{}' > "$H/config/myelin/settings.json"
-  runqml "$CFG" "$OUT/look.log" 120 GALLERY_HOLD=1 FONTCONFIG_FILE="$CFG/fonts.conf"
-  qmllog look "$OUT/look.log"
+  galleryrun look "$CFG" "$OUT/look.log" 120
 }
 
 job look look

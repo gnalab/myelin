@@ -4,10 +4,9 @@ import qs.controls
     // (cut into the gallery shell by test.sh; `root`, `body`, `screen` and
     // `pointer` are the gallery's). Settings is the real one, a scenario's
     // settings and overrides loaded into it; what a step overrides it resets.
-    Runner {
+    GalleryRunner {
         id: t
 
-        property bool shown: false
         // A row delegate kept across a value change (the groups not made
         // again)
         property var kept: null
@@ -15,16 +14,8 @@ import qs.controls
         readonly property string lockGroup: "core:Lock and idle"
 
         prefix: "options: "
-
-        // A gallery scenario by name, `more` merged over it; waits for its end
-        function scene(name: var, more: var): var {
-            const s = Object.assign({}, root.scenarios.find(x => x.name === name) ?? {
-                name: name
-            }, more ?? {});
-            shown = false;
-            root.show(s, () => t.shown = true);
-            return waitFor(() => t.shown, 20000, `the scene ${name}`);
-        }
+        gallery: root
+        body: body
 
         function page(): var {
             return body.item.panels.settings;

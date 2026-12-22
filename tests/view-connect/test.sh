@@ -17,13 +17,8 @@
 #            log, argv or file of the shell's; nmcli's stderr in no log line
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
-S=$T/view-connect
-. "$T/lib/env.sh" view-connect
-. "$T/lib/shell.sh"
-. "$T/lib/report.sh"
+. "$T/lib/suite.sh" view-connect
 . "$T/lib/secrets.sh"
-trap cleanup EXIT
-: > "$OUT/result.txt"
 
 view() {
   CFG=$W/cfg-view
@@ -32,20 +27,12 @@ view() {
   # is the service phase's alone
   m=${MUT:-}
   case $m in connect-svc-*) MUT= ;; esac
-  cfgcopy "$CFG" "$S/view.qml" splice
+  galleryqml "$CFG" "$S/view.qml" qs.patterns
   MUT=$m
-  testlib "$CFG"
-  edit "$CFG/shell.qml" "import qs.widgets
-" "import qs.widgets
-import qs.patterns
-import qs.testlib
-"
   newhome "$W/h-view"
   mkdir -p "$H/state/myelin"
   cp "$CFG/gallery/launcher-usage.json" "$CFG/gallery/launcher-history.json" "$H/state/myelin/"
-  echo '{}' > "$H/config/myelin/settings.json"
-  runqml "$CFG" "$OUT/view.log" 120 GALLERY_HOLD=1 FONTCONFIG_FILE="$CFG/fonts.conf"
-  qmllog view-connect "$OUT/view.log"
+  galleryrun view-connect "$CFG" "$OUT/view.log" 120
 }
 
 SECRET=hunter2-wifi-key-7731

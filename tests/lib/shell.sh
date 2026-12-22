@@ -10,7 +10,14 @@
 #                       <qml> as shell.qml, or with "splice": <qml>'s block cut
 #                       into the gallery shell before its last brace, its
 #                       import lines to the shell's
-#   testlib <cfg>       lib/Runner.qml into <cfg>/testlib (import qs.testlib)
+#   testlib <cfg>       lib/Runner.qml and GalleryRunner.qml into
+#                       <cfg>/testlib (import qs.testlib)
+#   galleryqml <cfg> <qml> [module...]  cfgcopy's splice of <qml> and the
+#                       testlib; `import <module>` for each, then qs.testlib,
+#                       after the shell's qs.widgets
+#   galleryrun <name> <cfg> <log> <secs>  the gallery config held (no walk)
+#                       in home $H with empty settings, to its DONE; the log
+#                       into result.txt as <name>'s (qmllog)
 #   edit <file> <old> <new>   a test's own change of a copy: <old> exactly
 #                       once, else the setup fails (exit 2)
 #   launch <cfg> <log> [VAR=value...]   starts a shell in home $H; QS_PID
@@ -92,8 +99,30 @@ EOF
 # (copies out of the store keep their read-only modes: made writable)
 testlib() {
   mkdir -p "$1/testlib"
-  cp "$T/lib/Runner.qml" "$1/testlib/Runner.qml"
-  chmod u+w "$1/testlib/Runner.qml"
+  cp "$T/lib/Runner.qml" "$T/lib/GalleryRunner.qml" "$1/testlib/"
+  chmod u+w "$1/testlib/Runner.qml" "$1/testlib/GalleryRunner.qml"
+}
+
+# (gq_ names: a function's variables are its caller's too, e.g. a test.sh's m)
+galleryqml() {
+  gq_cfg=$1 gq_qml=$2
+  shift 2
+  cfgcopy "$gq_cfg" "$gq_qml" splice
+  testlib "$gq_cfg"
+  gq_imports=
+  for gq_mod in "$@" qs.testlib; do
+    gq_imports="${gq_imports}import $gq_mod
+"
+  done
+  edit "$gq_cfg/shell.qml" "import qs.widgets
+" "import qs.widgets
+$gq_imports"
+}
+
+galleryrun() {
+  echo '{}' > "$H/config/myelin/settings.json"
+  runqml "$2" "$3" "$4" GALLERY_HOLD=1 FONTCONFIG_FILE="$2/fonts.conf"
+  qmllog "$1" "$3"
 }
 
 edit() {

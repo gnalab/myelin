@@ -5,31 +5,20 @@ import qs.patterns
     // sections (cut into the gallery shell by test.sh; `root`, `body`,
     // `screen` and `pointer` are the gallery's). Brightness is the
     // gallery's fake: its `calls` list what the sections asked for.
-    Runner {
+    GalleryRunner {
         id: t
 
-        property bool shown: false
         // The wallpaper's selection before a key
         property int was: -1
 
         prefix: "look: "
+        gallery: root
+        body: body
+        pointer: pointer
 
-        // A gallery scenario by name, `more` merged over it; waits for its end
-        function scene(name: var, more: var): var {
-            const s = Object.assign({}, root.scenarios.find(x => x.name === name) ?? {
-                name: name
-            }, more ?? {});
-            shown = false;
-            root.show(s, () => t.shown = true);
-            return waitFor(() => t.shown, 20000, `the scene ${name}`);
-        }
-
+        // The Look panel (in place of GalleryRunner's panel(id))
         function panel(): var {
             return body.item.panels["look"];
-        }
-
-        function menu(): var {
-            return body.item.menuLayer.menu;
         }
 
         // A section by its name (look.wallpaper, look.display,
@@ -57,14 +46,6 @@ import qs.patterns
             return pieces(row, IconButton).find(b => b.visible) ?? null;
         }
 
-        function texts(entries: var): var {
-            return Array.from(entries).map(e => e.text);
-        }
-
-        function checked(entries: var): var {
-            return Array.from(entries).filter(e => e.checkState === Qt.Checked).map(e => e.text);
-        }
-
         // The fake's calls of `fn`, as [label, value]
         function callsOf(fn: string): var {
             return Brightness.calls.filter(c => c.fn === fn).map(c => c.args);
@@ -77,10 +58,6 @@ import qs.patterns
                     return true;
             }
             return false;
-        }
-
-        function key(k: int, mods: int): void {
-            pointer.keyClick(k, mods ?? Qt.NoModifier);
         }
 
         // What the picker asked of the wallpaper fixture since `calls` was

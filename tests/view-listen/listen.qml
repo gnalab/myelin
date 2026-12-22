@@ -6,39 +6,12 @@ import qs.widgets
     // shell by test.sh; `root`, `body`, `screen` and `pointer` are the
     // gallery's). Audio and Media are the gallery's fakes: their `calls`
     // list what the views asked for.
-    Runner {
+    GalleryRunner {
         id: t
 
-        property bool shown: false
-
         prefix: "listen: "
-
-        // A gallery scenario by name, `more` merged over it; waits for its end
-        function scene(name: var, more: var): var {
-            const s = Object.assign({}, root.scenarios.find(x => x.name === name) ?? {
-                name: name
-            }, more ?? {});
-            shown = false;
-            root.show(s, () => t.shown = true);
-            return waitFor(() => t.shown, 20000, `the scene ${name}`);
-        }
-
-        function panel(id: string): var {
-            return body.item.panels[id];
-        }
-
-        function menu(): var {
-            return body.item.menuLayer.menu;
-        }
-
-        // The entries' texts; the checked ones' texts
-        function texts(entries: var): var {
-            return Array.from(entries).map(e => e.text);
-        }
-
-        function checked(entries: var): var {
-            return Array.from(entries).filter(e => e.checkState === Qt.Checked).map(e => e.text);
-        }
+        gallery: root
+        body: body
 
         // The fake's last call: [fn, ...args]
         function last(fake: var): var {
