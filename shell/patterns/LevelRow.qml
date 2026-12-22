@@ -206,12 +206,13 @@ ColumnLayout {
             objectName: "slider"
             Layout.fillWidth: true
             visible: root.text === "" && !root.stepped
-            value: root.value
+            level: root.value
             to: root.to
             tick: root.tick
             muted: root.muted
             animated: root.animated
-            onMoved: value => root.moved(value)
+            // In whole percents
+            onMoved: root.moved(Math.round(value * 100) / 100)
         }
 
         Segmented {

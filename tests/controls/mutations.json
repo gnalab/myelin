@@ -76,10 +76,10 @@
   ["controls/Segmented.qml", "readonly property bool fits: model.length <= maxSegments &&", "readonly property bool fits: true &&"]
  ],
  "slider-snap": [
-  ["controls/Slider.qml", "const i = Math.round(f * (steps - 1));", "const i = f * (steps - 1);"]
+  ["controls/Slider.qml", "snapMode: stepped ? T.Slider.SnapAlways : T.Slider.NoSnap", "snapMode: T.Slider.NoSnap"]
  ],
  "slider-ends": [
-  ["controls/Slider.qml", "const i = Math.max(0, Math.min(steps - 1, stepIndex + n));", "const i = stepIndex + n;"]
+  ["controls/Slider.qml", "if (value !== was)", "if (true)"]
  ],
  "slider-ticks": [
   ["controls/Slider.qml", "model: root.stepped ? root.steps : 0", "model: 0"]

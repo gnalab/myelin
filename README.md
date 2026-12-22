@@ -2226,7 +2226,8 @@ Controls (`shell/controls/`):
   room is cut short and scrolls while the pointer is on the chip.
 - `Segmented`: a fixed set of two to four; `size` row / form, `tabs` (across a header); `fits`
   false beyond four or past its width.
-- `Slider`: `steps` (a tick at each, a press lands on the nearest); `length` main / list.
+- `Slider`: Qt's slider; the view sets `level`, reads `value` on `moved()` (keys and the wheel by
+  `step`, a drag smooth); `steps` (a tick at each, a press lands on the nearest); `length` main / list.
 - `NumberField`: a number that takes typing (Qt's text field, always the same field); a click on
   it, or Enter while it has the focus, selects the number in a box with its unit beside it; Enter
   or the focus leaving takes it (kept within min..max, a number out of range gives its limit,
@@ -2242,7 +2243,7 @@ Controls (`shell/controls/`):
   `browse` adds a Browse button beside the box (`browseClicked`); a `note` and a `trailing`
   control, and in a list field Delete at the end of the text is `deleteItem`.
 - `Switch`, `Tile`, `HoverFill` (the hover level, and the press shade while `pressed`),
-  `FocusRing` (the ring a control shows while it has the keyboard focus).
+  `FocusRing` (the ring a control shows while it has Qt's `visualFocus`).
 
 Patterns (`shell/patterns/`):
 

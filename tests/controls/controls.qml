@@ -170,9 +170,9 @@ ShellRoot {
             x: 20
             y: 190
             width: 200
-            onMoved: v => {
-                value = v;
-                root.sliderMoves = root.sliderMoves.concat([v]);
+            onMoved: {
+                level = value;
+                root.sliderMoves = root.sliderMoves.concat([value]);
             }
         }
 
@@ -406,21 +406,26 @@ ShellRoot {
             }, () => {
                 // Slider: steps snap, ticks at each
                 sl.steps = 3;
-                sl.value = 0;
+                sl.level = 0;
                 sliderMoves = [];
-                sl.moveTo(sl.width * 0.4);
+                tc.mouseClick(sl, sl.width * 0.4, sl.height / 2);
                 eq("slider: a press snaps to the nearest step", sliderMoves, [0.5]);
                 sl.stepBy(1);
-                eq("slider: a step up", sl.value, 1);
+                eq("slider: a step up", sl.level, 1);
                 sl.stepBy(1);
                 eq("slider: no step past the end", sliderMoves, [0.5, 1]);
                 sl.stepBy(-2);
-                eq("slider: two steps down", sl.value, 0);
+                eq("slider: two steps down", sl.level, 0);
                 eq("slider: a tick per step", t.findAll(sl, x => x.index !== undefined && x.height === Theme.sliderTickHeight).length, 3);
                 sl.steps = 0;
                 sliderMoves = [];
-                sl.moveTo(sl.width * 0.333);
-                eq("slider: no steps, whole percents", sliderMoves, [0.33]);
+                tc.mouseClick(sl, sl.width * 0.33, sl.height / 2);
+                eq("slider: no steps, a click in whole percents", sliderMoves, [0.33]);
+                sl.level = 0.33;
+                sl.stepBy(1);
+                eq("slider: a key by its step", Math.round(sl.level * 100), 38);
+                sl.level = 2;
+                eq("slider: a level past `to` fills the track", t.find(sl, x => x instanceof Track)?.value >= 1, true);
                 // Button: two heights
                 eq("button: row height", btn.height, Theme.controlHeight);
                 btn.size = "form";
