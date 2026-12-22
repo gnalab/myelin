@@ -323,7 +323,8 @@
               shellcheck -s bash -e SC2034,SC2154 ${./packaging/aur}/*/PKGBUILD
               touch $out
             '';
-        # A release's versions agree: VERSION with the AUR PKGBUILDs' pkgver and
+        # A release's versions agree: VERSION with the AUR package's pkgver
+        # (myelin-git's comes from its pkgver()) and
         # the Debian changelog's and .dsc's upstream version; the Adwaita fonts
         # the distro packages bundle with nixpkgs' adwaita-fonts (the Nix
         # package's)
@@ -333,10 +334,8 @@
             fonts=${pkgs.adwaita-fonts.version}
             bad=0
             say() { echo "$1" >&2; bad=1; }
-            for f in ${./packaging/aur}/*/PKGBUILD; do
-              got=$(sed -n 's/^pkgver=//p' "$f")
-              [ "$got" = "$v" ] || say "''${f#${./packaging}/}: pkgver $got, VERSION $v"
-            done
+            got=$(sed -n 's/^pkgver=//p' ${./packaging/aur/myelin/PKGBUILD})
+            [ "$got" = "$v" ] || say "aur/myelin/PKGBUILD: pkgver $got, VERSION $v"
             got=$(sed -n '1s/^myelin (\([^-)]*\).*/\1/p' ${./packaging/obs/debian/changelog})
             [ "$got" = "$v" ] || say "debian/changelog: $got, VERSION $v"
             got=$(sed -n 's/^Version: \([^-]*\).*/\1/p' ${./packaging/obs/myelin.dsc})

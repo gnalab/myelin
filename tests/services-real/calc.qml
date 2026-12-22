@@ -36,6 +36,9 @@ ShellRoot {
                 return t.ask("1/0");
             }, () => {
                 t.check("an answer repeating the text: no result", [Calculator.result, Calculator.error], ["", "no result"]);
+                return t.ask("2*(1/0)");
+            }, () => {
+                t.check("an answer still dividing by zero: no result", [Calculator.result, Calculator.error], ["", "no result"]);
                 return t.ask("5");
             }, () => {
                 t.check("a plain number: no result", [Calculator.result, Calculator.error], ["", "no result"]);

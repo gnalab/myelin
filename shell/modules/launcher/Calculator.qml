@@ -45,10 +45,12 @@ Singleton {
         return CalcRules.looksLikeMath(text);
     }
 
-    // qalc's answer only repeats the text (spaces and its minus sign aside)
+    // qalc's answer is none: it only repeats the text (spaces and its minus
+    // sign aside), or it still divides by zero (qalc answers 2*(1/0) with
+    // "2 / 0")
     function echoes(answer: string, text: string): bool {
         const bare = t => t.replace(/\s+/g, "").replace(/\u2212/g, "-");
-        return bare(answer) === bare(text);
+        return bare(answer) === bare(text) || /\/\s*0(?![\d.])/.test(answer);
     }
 
     function safeForQalc(text: string): bool {

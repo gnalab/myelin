@@ -2059,7 +2059,7 @@ the IPC targets each answers with), `services` (`lib/`'s Job and Supervised, cav
 against `expected/` event logs within 250 ms), `lock` (the Lock service and the lock screen over a fake
 session lock and test PAM services: nothing but the password unlocks, a lock(), sleep or a lost lock
 while an unlock waits for the lock to be secure cancels it, no unlock over IPC, the password in no
-log, file or process's arguments; the plugin's Keyboard offscreen; the idle dim and its countdown
+log, file or process's arguments; the idle dim and its countdown
 peek; the side strip and workspace stepping), `controls` (the shared controls: NumberField typing, the Stepper's
 typing and its held speed-up, IconButton quiet at rest, Chip at the control height, its chevron and
 a long name cut short and scrolling under the pointer, Segmented, Slider steps, Button and Field
@@ -2072,7 +2072,7 @@ HoverSelect leaving rows their hover, Section's header and status tone, EmptySta
 Look and System views, the settings page's Key-driven rows, the lock and idle surfaces, and the bar, dock, peeks
 and tray menu over the gallery's fixture services), and `services-real` (the
 real services those fixtures stand in for: Brightness over a fake sysfs, brightnessctl and ddcutil, the
-notifications' Mute over the real settings).
+notifications' Mute over the real settings, Account through getent (nss_wrapper), the Calculator over qalc).
 
 `tests/<name>/mutations.json` lists the suite's mutations: `{ "<name>": [[file, old, new, count?], ...] }`,
 `file` relative to `shell/` (or the repo, for `nix/`), `old` found exactly `count` (default 1) times. `--mutations` applies

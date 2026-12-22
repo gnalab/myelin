@@ -6,6 +6,7 @@ import Quickshell
 
 import qs.services
 
+import "../../lib/Exit.js" as Exit
 import "CalcRules.js" as CalcRules
 
 // Gallery fixture for modules/launcher/Calculator.qml: qalc's answers come
@@ -40,7 +41,7 @@ Singleton {
         interval: 150
         onTriggered: root.waited = true
     }
-    readonly property string error: result !== "" || pending ? "" : !qalcUsable ? "qalc not found" : forQalc ? "no result" : "not a calculation"
+    readonly property string error: result !== "" || pending ? "" : !qalcUsable ? Exit.notFound("qalc", "").text : forQalc ? "no result" : "not a calculation"
 
     // Copies nothing (the gallery's clipboard is the world's)
     function copy(text: string): void {}
