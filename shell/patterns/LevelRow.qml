@@ -10,8 +10,8 @@ import qs.theme
 import qs.widgets
 
 // A level: icon, slider and value. `form` "main" (icon on the lead column, optional title above) or
-// "list" (lead, title at Theme.levelTitleShare so a list's sliders line up, icon, slider, value;
-// `titleInline` means "list"). `toggles`: the icon is a mute button. `iconsShown` false hides icons (the
+// "list" (lead, title at Theme.levelTitleShare so a list's sliders line up, icon, slider, value).
+// `toggles`: the icon is a mute button. `iconsShown` false hides icons (the
 // software renderer draws them past a list's clip). `steps`: a Segmented of level names; a pick emits
 // index / (count - 1). `text`: a status line in the slider's place; `textFit`/`valueFit` pick which half
 // drops when both don't fit. `typing`: the percent takes typing (`field`, edit()), Enter emits `typed`.
@@ -19,8 +19,7 @@ import qs.widgets
 ColumnLayout {
     id: root
 
-    property string form: titleInline ? "list" : "main"
-    property bool titleInline: false
+    property string form: "main"
     property string title: ""
     property string subtitle: ""
     // A Lucide name

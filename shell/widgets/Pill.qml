@@ -11,34 +11,17 @@ Rectangle {
 
     property string text
     property string kind: "plain"
-    property string icon: ""
     property bool lit: false
 
-    // With an icon: a small gap, the icon, the text and the padding
-    implicitWidth: Math.ceil(label.implicitWidth) + Theme.pillPadding + (icon !== "" ? Theme.gapSmall + glyph.width + Theme.gapTight : Theme.pillPadding)
+    implicitWidth: Math.ceil(label.implicitWidth) + 2 * Theme.pillPadding
     implicitHeight: Theme.pillHeight
     radius: height / 2
     color: kind === "live" ? Theme.badFill : kind === "accent" ? Theme.accentSoft : lit ? Theme.fill : Theme.fillSubtle
 
-    Icon {
-        id: glyph
-
-        anchors.left: parent.left
-        anchors.leftMargin: Theme.gapSmall
-        anchors.verticalCenter: parent.verticalCenter
-        width: Theme.iconSmall
-        height: Theme.iconSmall
-        visible: root.icon !== ""
-        name: root.icon
-        color: label.color
-    }
-
     Label {
         id: label
 
-        anchors.horizontalCenter: root.icon !== "" ? undefined : parent.horizontalCenter
-        anchors.left: root.icon !== "" ? glyph.right : undefined
-        anchors.leftMargin: root.icon !== "" ? Theme.gapTight : 0
+        anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
         text: root.kind === "live" ? root.text.toUpperCase() : root.text
         textFormat: Text.PlainText

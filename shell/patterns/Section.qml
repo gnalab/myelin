@@ -10,7 +10,6 @@ import qs.widgets
 // A section: a header line (`title` per theme.labels, `status` under it in `statusTone`, `trailing` at
 // its end) and the content under it; no gap above, a Divider parts groups. `folds`: the header is a click
 // that opens and closes the content (`folded`, `toggled`). Without content it is the header alone.
-// `first` is read by nothing.
 ColumnLayout {
     id: root
 
@@ -19,7 +18,6 @@ ColumnLayout {
     property string statusTone: ""
     property bool folds: false
     property bool folded: false
-    property bool first: false
     property alias trailing: trailingRow.data
     default property alias content: body.data
     readonly property Item header: headerLine

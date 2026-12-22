@@ -35,7 +35,6 @@ Section {
     readonly property int keysWidth: Math.ceil(rows.reduce((w, r) => Math.max(w, metrics.advanceWidth(r.keys ?? "")), 0))
 
     visible: open
-    first: true
     title: "Keys"
 
     Label {
