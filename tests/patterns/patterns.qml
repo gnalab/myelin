@@ -43,7 +43,7 @@ ShellRoot {
     readonly property var entries: [
         {
             text: "Alpha",
-            icon: Icons.check
+            icon: "check"
         },
         {
             isSeparator: true

@@ -107,7 +107,7 @@ Item {
 
                             mode: modelData
                             title: Views.byId(modelData)?.title ?? modelData
-                            path: shows.path ?? Icons[Views.byId(modelData)?.icon] ?? ""
+                            icon: shows.icon ?? Views.byId(modelData)?.icon ?? ""
                             color: shows.color ?? Theme.inkDim
                             count: shows.count ?? 0
                             pulses: shows.pulses ?? 0

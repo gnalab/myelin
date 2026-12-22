@@ -6,7 +6,6 @@ import QtQuick.Layouts
 import qs.island
 import qs.lib
 import qs.patterns
-import qs.theme
 
 // The keyboard light in the Look panel, under "Keyboard": the only level of
 // its kind, so the main form (its icon, the bar, the value). With at most 4
@@ -68,7 +67,7 @@ PanelSection {
             LevelRow {
                 id: row
 
-                icon: Icons.keyboard
+                icon: "keyboard"
                 step: levelKeys.step
                 value: root.light?.level ?? 0
                 valueText: root.stepped ? root.stepNames[Math.round(Math.max(0, Math.min(1, value)) * (root.stepNames.length - 1))] : Format.percent(value)

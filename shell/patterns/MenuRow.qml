@@ -15,8 +15,8 @@ import qs.widgets
 // dot in Theme.good with `dot`: a player playing in the background), a check
 // while it is checked and a › when it opens a submenu. `lit`: the menu's
 // current row (the selection's fill, corners `radius`). A disabled entry is
-// dimmed and takes no pointer. `entry` is duck-typed: text, icon (an Icons
-// path, or an image source such as a tray's), enabled, isSeparator, isTitle,
+// dimmed and takes no pointer. `entry` is duck-typed: text, icon (a Lucide
+// name, or an image source such as a tray's), enabled, isSeparator, isTitle,
 // checkState, hasChildren, detail, dot.
 // `hovered` (the pointer moved onto it) and `clicked` go to the Menu.
 Item {
@@ -32,7 +32,7 @@ Item {
     readonly property bool title: entry?.isTitle === true
     readonly property bool usable: !separator && !title && entry?.enabled !== false
     readonly property string icon: entry?.icon ?? ""
-    // An image source (a url, a path) rather than an Icons path
+    // An image source (a url, a path) rather than a Lucide name
     readonly property bool iconIsImage: /^(\/|[a-z]+:)/.test(icon)
 
     signal hovered
@@ -91,7 +91,7 @@ Item {
                 width: Theme.iconMedium
                 height: Theme.iconMedium
                 visible: root.icon !== "" && !root.iconIsImage
-                path: root.iconIsImage ? "" : root.icon
+                name: root.iconIsImage ? "" : root.icon
             }
 
             Image {
@@ -129,7 +129,7 @@ Item {
             Layout.preferredWidth: Theme.iconSmall
             Layout.preferredHeight: Theme.iconSmall
             visible: root.entry?.checkState === Qt.Checked
-            path: Icons.check
+            name: "check"
             color: Theme.accentInk
         }
 
@@ -137,7 +137,7 @@ Item {
             Layout.preferredWidth: Theme.iconSmall
             Layout.preferredHeight: Theme.iconSmall
             visible: root.entry?.hasChildren === true
-            path: Icons.chevronRight
+            name: "chevron-right"
         }
     }
 

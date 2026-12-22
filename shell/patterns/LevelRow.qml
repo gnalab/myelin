@@ -20,8 +20,8 @@ import qs.widgets
 //           (Theme.levelTitleShare of the row, so the sliders of a list line
 //           up), the icon, the slider, the value; the subtitle under the
 //           slider, from the title's edge
-// The icon slot is the row's one toggle: with `toggles` the icon (an Icons
-// path) is a button that emits `toggled` (mute); else a plain icon. The
+// The icon slot is the row's one toggle: with `toggles` the icon (a Lucide
+// name) is a button that emits `toggled` (mute); else a plain icon. The
 // row itself never lights: only its button and its slider do, under the
 // pointer. The lead is dimmed while `muted`. `to`, `tick` and `step` go to
 // the slider (a level that can pass 100 %, its mark at 100 %; the wheel's
@@ -60,7 +60,7 @@ ColumnLayout {
     property bool titleInline: false
     property string title: ""
     property string subtitle: ""
-    // An Icons path
+    // A Lucide name
     property string icon: ""
     property string picture: ""
     property string glyph: ""
@@ -155,7 +155,7 @@ ColumnLayout {
                 visible: root.picture === ""
                 width: Theme.iconMedium
                 height: Theme.iconMedium
-                path: root.glyph || root.icon || Icons.x
+                name: root.glyph || root.icon || "x"
                 color: root.muted ? Theme.inkMuted : Theme.inkDim
             }
         }

@@ -276,14 +276,14 @@ decided.
   carrying `inkOnAccent`) and `accentInk` for text, glyphs, lines and dots alone on a surface; the
   selected segment of a toggle group stays `selection` grey. No role is named `on…` (a QML
   property `onFoo` beside `foo` reads as a handler and stays black).
-- **Icons: Lucide, converted to paths at build time (design).** Every glyph the island draws is a
-  Lucide icon (ISC); app and tray icons stay from the icon theme. nixpkgs has no lucide-static
-  (only the font); Qt's VectorImage/svgtoqml and IconImage can't recolour an icon at draw time.
-  So `nix/icons.nix` fetches lucide-static from npm (a release at least two weeks old) and
-  `nix/icons/gen.py` (svgelements) turns each listed icon into one SVG path; `widgets/Icon.qml`
-  strokes it with Shape/PathSvg in a role colour: sharp at any scale, no shader, no new Qt module.
-  The generated `shell/theme/Icons.qml` is committed (no build step for `quickshell -p shell`,
-  the lint, the gallery); the flake check `icons-current` catches drift.
+- **Icons: Lucide's SVG files (owner, 2026-12-22).** Every glyph the island draws is a Lucide icon
+  (ISC); app and tray icons stay from the icon theme. nixpkgs has no lucide-static (only the font),
+  so `nix/icons.nix` fetches it from npm (a release at least two weeks old) and `update-icons` copies
+  the icons the shell uses into `shell/icons/`, committed as they are; the folder is the list.
+  `widgets/Icon.qml` takes a Lucide name and draws the file with `ColorImage` (QtQuick.Controls.impl,
+  the image Qt's own control icons use), rendered for the screen's pixel ratio and tinted in a role
+  colour. The flake check `icons-current` compares each file with the pinned version's and fails on
+  one nothing names; a name with no file warns at run time.
 - **Five layers (design).** Theme (roles, sizes, motion, icons; with the primitives in
   `shell/widgets/`: Icon, Label, ScrollingLabel, Hairline, Picture, Swatch; beside it `shell/lib/`, small
   libraries that import only QtQuick, QtQml and Quickshell modules: Format, Markup, Log, Paths, StateFile, Job,
@@ -454,8 +454,7 @@ decided.
   "Keyboard layout" / the layout's name); too long for the peek, the label drops before the name elides
   (`textFit`/`valueFit` "label": layout, output). A level or status kind's `PeekSpec.present` turns its event's
   data (facts: `{ level, muted }`, `{ name, headphones }`) into the look (`PeekSpec.qml` lists its fields);
-  `PeekView` has no per-kind code, and `Peeks` warns once about an icon name that
-  `Icons` lacks. The pairing peek is wide (its content `PairingPeek`, see "Peek sources"): the
+  `PeekView` has no per-kind code; an icon name with no file warns once (`Icon`). The pairing peek is wide (its content `PairingPeek`, see "Peek sources"): the
   Bluetooth glyph, title and code read live from `Bluez` (empty once the request ended, while it fades out),
   the code spaced in threes with the digits typed on the device in `Theme.accentInk` (styled text),
   `PairAnswers` in the right slot.

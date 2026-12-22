@@ -17,14 +17,14 @@ import "PairKinds.js" as PairKinds
 // lit; a known service's name), a Code form line where a code is typed
 // here (a passkey takes digits only), then the action line: what is wrong
 // with the code at its start, the answers at its end at the form height
-// (PairAnswers). `lead`: the head's glyph (an Icons path; the device's type
+// (PairAnswers). `lead`: the head's glyph (a Lucide name; the device's type
 // where it is known). `nested`: it stands at its device's row in the Pair
 // new device box, the head that row (the device's name; what to do under
 // it).
 ColumnLayout {
     id: root
 
-    property string lead: Icons.bluetooth
+    property string lead: "bluetooth"
     property bool nested: false
     // A code is typed here
     readonly property bool codeOpen: PairKinds.entry.includes(Bluez.requestKind)
@@ -108,7 +108,7 @@ ColumnLayout {
         subtitleMatches: root.typedRange
 
         lead: Icon {
-            path: root.lead
+            name: root.lead
             color: Theme.accentInk
         }
     }

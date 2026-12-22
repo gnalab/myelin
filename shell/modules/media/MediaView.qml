@@ -224,7 +224,7 @@ PanelView {
             anchors.centerIn: parent
             width: Theme.iconMedium
             height: Theme.iconMedium
-            path: disc.icon
+            name: disc.icon
             color: Theme.inkOnAccent
         }
     }
@@ -259,7 +259,7 @@ PanelView {
             Icon {
                 anchors.centerIn: parent
                 visible: !cover.loaded
-                path: Icons.music
+                name: "music"
                 color: Theme.inkMuted
             }
         }
@@ -387,13 +387,13 @@ PanelView {
 
         IconButton {
             enabled: root.can.previous
-            icon: Icons.skipBack
+            icon: "skip-back"
             name: "Previous"
             onClicked: Media.previous()
         }
 
         PlayDisc {
-            icon: root.player?.isPlaying ? Icons.pause : Icons.play
+            icon: root.player?.isPlaying ? "pause" : "play"
             name: root.player?.isPlaying ? "Pause" : "Play"
             enabled: root.can.toggle
             onClicked: Media.togglePlaying()
@@ -401,7 +401,7 @@ PanelView {
 
         IconButton {
             enabled: root.can.next
-            icon: Icons.skipForward
+            icon: "skip-forward"
             name: "Next"
             onClicked: Media.next()
         }

@@ -10,7 +10,7 @@ QtObject {
     required property string name
     // The name the user sees
     property string title
-    // The name of the Icons property its dock icon shows
+    // The Lucide name of its dock icon
     property string icon
     // Its section in the default dock (one of Views.groups), or "" for none
     property string group

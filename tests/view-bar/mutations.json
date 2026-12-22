@@ -72,8 +72,8 @@
  "dock-dnd-bell": [
   [
    "modules/notifications/NotificationsView.qml",
-   "path: Notifications.dnd ? Icons.moon : undefined,",
-   "path: undefined,"
+   "icon: Notifications.dnd ? \"moon\" : undefined,",
+   "icon: undefined,"
   ]
  ],
  "dock-dnd-drops-count": [
@@ -163,8 +163,8 @@
  "peek-level-typing": [
   [
    "island/views/PeekView.qml",
-   "        enabled: false\n        icon: root.iconPath()\n",
-   "        enabled: false\n        typing: true\n        icon: root.iconPath()\n"
+   "        enabled: false\n        icon: root.iconName()\n",
+   "        enabled: false\n        typing: true\n        icon: root.iconName()\n"
   ]
  ],
  "peek-fullscreen-ignored": [

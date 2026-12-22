@@ -199,7 +199,7 @@ Item {
 
                 anchors.right: parent.right
                 visible: hover.hovered
-                icon: Icons.x
+                icon: "x"
                 name: "Dismiss"
                 onClicked: Notifications.dismiss(row.entry)
             }

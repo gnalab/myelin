@@ -80,8 +80,8 @@ stdenvNoCC.mkDerivation {
   meta = {
     description = about.summary;
     homepage = about.homepage;
-    # The shell's code; the Lucide icons in theme/Icons.qml (ISC, the ones
-    # from Feather MIT: theme/LUCIDE-LICENSE)
+    # The shell's code; the Lucide icons in shell/icons/ (ISC, the ones
+    # from Feather MIT: shell/icons/LUCIDE-LICENSE)
     license = with lib.licenses; [
       gpl3Only
       isc

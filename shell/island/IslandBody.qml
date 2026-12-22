@@ -110,9 +110,8 @@ FocusScope {
     }
 
     // A registry entry without a view opens only the bar; a view without an
-    // entry never opens; an icon that is no Icons name shows nothing. A
-    // module's panel has no view while the module is off (Panels.qml), so
-    // only the entries that are on are asked for one.
+    // entry never opens. A module's panel has no view while the module is
+    // off (Panels.qml), so only the entries that are on are asked for one.
     Component.onCompleted: {
         for (const id of Views.ids) {
             if (IslandState.enabled(id) && !(id in panels))
@@ -121,10 +120,6 @@ FocusScope {
         for (const id of Object.keys(panels)) {
             if (!Views.ids.includes(id))
                 console.warn(`island: the view ${id} has no entry in shell/registry/Views.qml`);
-        }
-        for (const v of Views.all) {
-            if (typeof Icons[v.icon] !== "string")
-                console.warn(`island: the view ${v.id}'s icon ${v.icon} is no name in theme/Icons.qml`);
         }
         IslandState.body = root;
     }

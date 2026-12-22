@@ -9,7 +9,7 @@ QtObject {
     id: root
 
     property bool hovered: false
-    // An Icons path, an image URL, or "" for none
+    // A Lucide name, an image URL, or "" for none
     property string icon: ""
     property string name: ""
     property string detail: ""

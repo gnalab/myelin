@@ -18,7 +18,7 @@ Item {
     property real room: 0
     property bool shown: false
 
-    // Tray icons are images; everything else is an Icons path
+    // Tray icons are images; everything else is a Lucide name
     readonly property bool image: /^(image|file|qrc|https?):|^\//.test(Caption.icon)
     readonly property real iconRoom: Caption.icon === "" ? 0 : Theme.iconSize + Theme.gap
 
@@ -48,7 +48,7 @@ Item {
         Icon {
             anchors.verticalCenter: parent.verticalCenter
             visible: Caption.icon !== "" && !caption.image
-            path: caption.image ? "" : Caption.icon
+            name: caption.image ? "" : Caption.icon
         }
 
         IconImage {

@@ -26,8 +26,8 @@ QtObject {
     // for a kind whose source decides (the notifications module's)
     property string fullscreen
     // A level or status peek's look from its event's data: data => ({ icon,
-    // value, muted, text, textFit, valueFit }). `icon` names an icon of
-    // theme/Icons.qml; a level peek reads `value` (the level, 0 to 1) and
+    // value, muted, text, textFit, valueFit }). `icon` is a Lucide name
+    // (Icon); a level peek reads `value` (the level, 0 to 1) and
     // `muted` (a grey fill, "Muted"), a status peek `text` (in place of the
     // level bar) and `value` (the text after it); `textFit` and `valueFit`
     // (Label fits, "name" when left out) say which of the two is a fixed

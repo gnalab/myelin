@@ -29,7 +29,7 @@ Item {
 
     readonly property string iconSource: icon !== "" ? Quickshell.iconPath(icon, true) : ""
     readonly property bool pictureShown: image !== "" && picture.status === Image.Ready
-    readonly property string glyph: /power|battery/i.test(app) ? Icons.battery : /bluetooth|blueman|bluez/i.test(app) ? Icons.bluetooth : Icons.bell
+    readonly property string glyph: /power|battery/i.test(app) ? "battery" : /bluetooth|blueman|bluez/i.test(app) ? "bluetooth" : "bell"
 
     implicitWidth: size
     implicitHeight: size
@@ -67,6 +67,6 @@ Item {
     Icon {
         anchors.centerIn: parent
         visible: root.fallback && !root.pictureShown && root.iconSource === ""
-        path: root.glyph
+        name: root.glyph
     }
 }

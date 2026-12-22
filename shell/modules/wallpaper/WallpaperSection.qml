@@ -260,7 +260,7 @@ PanelSection {
             anchorItem: chip,
             entries: targets.map(name => ({
                         text: screenLabel(name),
-                        icon: name === "" ? "" : Icons.monitor,
+                        icon: name === "" ? "" : "monitor",
                         checkState: name === target ? Qt.Checked : Qt.Unchecked,
                         name: name
                     })),
@@ -471,7 +471,7 @@ PanelSection {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.maximumWidth: column.width
                 visible: root.screenControl
-                icon: root.target === "" ? "" : Icons.monitor
+                icon: root.target === "" ? "" : "monitor"
                 text: root.screenLabel(root.target)
                 chevron: true
                 menuOpen: root.screensOpen

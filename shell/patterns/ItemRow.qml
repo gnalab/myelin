@@ -240,7 +240,7 @@ Rectangle {
                 visible: root.action
                 width: Theme.iconMedium
                 height: Theme.iconMedium
-                path: Icons.plus
+                name: "plus"
                 color: Theme.inkDim
             }
         }

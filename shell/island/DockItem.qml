@@ -15,8 +15,8 @@ import qs.widgets
 Item {
     id: root
 
-    // An Icons property
-    required property string path
+    // A Lucide name (Icon)
+    required property string icon
     required property string mode
     // Its view's registry title, for the caption
     property string title: ""
@@ -86,7 +86,7 @@ Item {
         anchors.centerIn: parent
         width: Theme.dockIconSize
         height: Theme.dockIconSize
-        path: root.path
+        name: root.icon
         color: root.open ? Theme.accentInk : root.color
     }
 
@@ -141,7 +141,7 @@ Item {
 
     CaptionSource {
         hovered: hover.hovered
-        icon: root.path
+        icon: root.icon
         name: root.title
     }
 

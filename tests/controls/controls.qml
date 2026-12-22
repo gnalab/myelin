@@ -95,7 +95,7 @@ ShellRoot {
 
             x: 20
             y: 70
-            icon: Icons.x
+            icon: "x"
             name: "Remove"
             onClicked: root.iconClicks++
         }
@@ -105,7 +105,7 @@ ShellRoot {
 
             x: 60
             y: 70
-            icon: Icons.x
+            icon: "x"
             kind: "secondary"
         }
 
@@ -114,7 +114,7 @@ ShellRoot {
 
             x: 100
             y: 70
-            icon: Icons.trash2
+            icon: "trash-2"
             confirm: true
             confirmText: "Clear?"
             onClicked: root.iconClicks++
@@ -138,7 +138,7 @@ ShellRoot {
             y: 400
             width: 160
             text: "GA102 High Definition Audio Controller Digital Stereo (HDMI)"
-            icon: Icons.monitor
+            icon: "monitor"
             chevron: true
         }
 
@@ -186,7 +186,7 @@ ShellRoot {
             y: 240
             width: 400
             underline: true
-            glyph: Icons.search
+            glyph: "search"
             placeholder: "Search"
             onBack: root.backs++
         }
@@ -357,7 +357,7 @@ ShellRoot {
                 eq("chip: a long text is wider than the chip", longChip.implicitWidth > longChip.width, true);
                 eq("chip: the text gets what the rest leaves", Math.round(name.width), Math.round(longChip.width - 2 * Theme.chipPadding - longChip.restWidth));
                 eq("chip: the long text is cut short", name.truncated, true);
-                const chev = t.findAll(longChip, x => x.piece === "Icon" && x.visible && x.path === Icons.chevronDown)[0] ?? null;
+                const chev = t.findAll(longChip, x => x.piece === "Icon" && x.visible && x.name === "chevron-down")[0] ?? null;
                 eq("chip: the chevron stays inside", chev !== null && chev.mapToItem(longChip, chev.width, 0).x <= longChip.width - Theme.chipPadding + 0.5, true);
                 eq("chip: still, away from the pointer", name.scrolling, false);
                 tc.mouseMove(longChip, longChip.width - 4, longChip.height / 2);

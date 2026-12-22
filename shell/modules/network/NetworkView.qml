@@ -51,7 +51,7 @@ PanelView {
         const wifi = Network.activeName !== "";
         const connected = wifi || Network.wiredConnected || Network.online;
         return {
-            path: !wifi && Network.wiredConnected ? Icons.ethernetPort : connected ? Icons.wifi : Icons.wifiOff,
+            icon: !wifi && Network.wiredConnected ? "ethernet-port" : connected ? "wifi" : "wifi-off",
             color: Network.limited ? Theme.bad : connected ? Theme.inkDim : Theme.inkMuted
         };
     }
@@ -70,13 +70,13 @@ PanelView {
         {
             id: "wifi",
             label: "Wi-Fi",
-            icon: Icons.wifi,
+            icon: "wifi",
             shown: showWifi
         },
         {
             id: "bluetooth",
             label: "Bluetooth",
-            icon: Icons.bluetooth,
+            icon: "bluetooth",
             shown: showBluetooth
         }
     ].filter(t => t.shown)
@@ -224,7 +224,7 @@ PanelView {
             muted: !Network.wiredLink
 
             lead: Icon {
-                path: Icons.ethernetPort
+                name: "ethernet-port"
                 color: Network.wiredConnected ? Theme.accentInk : Network.wiredLink ? Theme.inkDim : Theme.inkMuted
             }
         }

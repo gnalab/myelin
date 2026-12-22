@@ -110,11 +110,9 @@ IslandView {
         onTriggered: root.armed = true
     }
 
-    // The path of the look's icon; a name that is none in theme/Icons.qml
-    // shows nothing (Peeks warns about it)
-    function iconPath(): string {
-        const path = isLevel || isStatus ? Icons[String(look.icon ?? "")] : undefined;
-        return typeof path === "string" ? path : "";
+    // The look's icon, a Lucide name
+    function iconName(): string {
+        return isLevel || isStatus ? String(look.icon ?? "") : "";
     }
 
     // The two lines: the content's (empty for one gone while its peek fades
@@ -209,7 +207,7 @@ IslandView {
         anchors.verticalCenter: parent.verticalCenter
         visible: root.isLevel || root.isStatus
         enabled: false
-        icon: root.iconPath()
+        icon: root.iconName()
         value: root.isLevel ? root.look.value ?? 0 : 0
         muted: root.look.muted === true
         text: root.isStatus ? root.look.text ?? "" : ""

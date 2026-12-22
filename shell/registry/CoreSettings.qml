@@ -17,14 +17,14 @@ Singleton {
     id: root
 
     // The settings page's groups for the core's keys, in its order: { title,
-    // icon (an Icons name), words (the first words of the keys it holds) }.
+    // icon (a Lucide name), words (the first words of the keys it holds) }.
     // { modules: true } is where the modules' groups go, one per module (its
     // keys and its bar parts' bar.<part> keys) in the dock's order. Every
     // first word of a core key is in one group.
     readonly property var groups: [
         {
             title: "Island",
-            icon: "appWindow",
+            icon: "app-window",
             words: ["island"]
         },
         {
@@ -34,7 +34,7 @@ Singleton {
         },
         {
             title: "Dock",
-            icon: "panelTop",
+            icon: "panel-top",
             words: ["dock"]
         },
         {

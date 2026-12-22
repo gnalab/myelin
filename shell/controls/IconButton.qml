@@ -25,7 +25,7 @@ Rectangle {
 
     readonly property string piece: "IconButton"
 
-    // An Icons path
+    // A Lucide name
     required property string icon
     property string name: ""
     // "secondary", the kind before the quiet one, still reads as "plain"
@@ -82,7 +82,7 @@ Rectangle {
         visible: !root.armed
         width: Theme.iconSmall
         height: Theme.iconSmall
-        path: root.icon
+        name: root.icon
         color: root.lit ? Theme.accentInk : root.kind === "danger" ? Theme.bad : hover.hovered && root.enabled ? Theme.ink : Theme.inkDim
     }
 

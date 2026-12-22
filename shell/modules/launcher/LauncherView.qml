@@ -403,7 +403,7 @@ ListPanel {
         underline: true
         listKeys: true
         placeholder: root.actionsOf ? "Filter actions" : root.current === "calc" ? "Calculate" : root.current === "run" ? "Run a command" : "Search apps"
-        glyph: root.current === "calc" ? Icons.equal : root.current === "run" ? Icons.terminal : Icons.search
+        glyph: root.current === "calc" ? "equal" : root.current === "run" ? "terminal" : "search"
         glyphLit: root.current !== "apps"
         backTo: root.actionsOf ? root.actionsOf.name : ""
         backOnLeft: root.actionsOf !== null
@@ -439,7 +439,7 @@ ListPanel {
                 anchors.centerIn: parent
                 width: Theme.iconMedium
                 height: Theme.iconMedium
-                path: root.topKind === "run" ? Icons.terminal : Icons.equal
+                name: root.topKind === "run" ? "terminal" : "equal"
                 color: topRow.ink
             }
         }
@@ -447,7 +447,7 @@ ListPanel {
         // Copies the result, like Enter
         actions: IconButton {
             visible: root.calcResult !== ""
-            icon: Icons.copy
+            icon: "copy"
             name: "Copy"
             onClicked: root.activate(root.rows[0], false)
         }
@@ -532,7 +532,7 @@ ListPanel {
                     visible: row.kind === "recent"
                     width: Theme.iconMedium
                     height: Theme.iconMedium
-                    path: Icons.history
+                    name: "history"
                     color: Theme.inkDim
                 }
             }
@@ -540,7 +540,7 @@ ListPanel {
             // The app's actions; Right does the same
             actions: IconButton {
                 visible: row.isApp && row.modelData.actions.length > 0
-                icon: Icons.chevronRight
+                icon: "chevron-right"
                 name: "Actions"
                 onClicked: root.openActions(row.modelData)
             }

@@ -25,7 +25,7 @@ Rectangle {
     readonly property string piece: "Button"
 
     property string text
-    // An Icons path; "" for none
+    // A Lucide name; "" for none
     property string icon: ""
     property string kind: "secondary"
     property bool busy: false
@@ -117,7 +117,7 @@ Rectangle {
             visible: root.icon !== ""
             width: root.iconSize
             height: root.iconSize
-            path: root.icon !== "" ? root.icon : Icons.x
+            name: root.icon !== "" ? root.icon : "x"
             color: label.color
         }
 

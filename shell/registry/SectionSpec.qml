@@ -20,7 +20,7 @@ QtObject {
     // shared panel in generated/Panels.qml, a typed instance that exists
     // while the module is on
     property url view
-    // The name and the icon (an Icons property) the settings page gives the
+    // The name and the icon (a Lucide name) the settings page gives the
     // module's group when the module has no panel of its own: its first
     // section by `order` that sets a title
     property string title

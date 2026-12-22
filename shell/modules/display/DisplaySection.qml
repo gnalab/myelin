@@ -233,8 +233,8 @@ PanelSection {
                             id: level
 
                             form: root.many ? "list" : "main"
-                            glyph: root.many ? Icons.monitor : ""
-                            icon: root.many ? Icons.link : Icons.sun
+                            glyph: root.many ? "monitor" : ""
+                            icon: root.many ? "link" : "sun"
                             toggles: root.many
                             toggleName: "Link"
                             title: root.many ? entry.shown.name : ""

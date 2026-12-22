@@ -8,7 +8,7 @@
   dependencies, sources); their .SRCINFO is makepkg --printsrcinfo's
   (nix run .#update-packaging runs both);
 - packaging/obs/debian/control and copyright (with the licence texts of
-  shell/theme/LUCIDE-LICENSE and packaging/fonts/OFL.txt): whole files;
+  shell/icons/LUCIDE-LICENSE and packaging/fonts/OFL.txt): whole files;
 - packaging/obs/debian/rules: the block between its marker lines;
 - packaging/obs/debian/changelog: a new entry when VERSION is not its
   latest entry's version (--check only reports that);
@@ -300,7 +300,7 @@ def holders(text):
 
 def copyright_file(inputs):
     p = inputs.package
-    lucide = deps.read(inputs.path("shell", "theme", "LUCIDE-LICENSE"))
+    lucide = deps.read(inputs.path("shell", "icons", "LUCIDE-LICENSE"))
     ofl = deps.read(inputs.path("packaging", "fonts", "OFL.txt"))
     (_, fonts_url, _, _, _) = inputs.bundles()[0]
     lines = [
@@ -317,7 +317,7 @@ def copyright_file(inputs):
     c = p["copyright"]
     lines += [f"Copyright: {c}", "License: GPL-3", " On Debian systems the full text of the GNU General Public License version 3",
               " is in /usr/share/common-licenses/GPL-3.", ""]
-    lines += ["Files: shell/theme/Icons.qml shell/theme/LUCIDE-LICENSE"]
+    lines += ["Files: shell/icons/*"]
     hs = holders(lucide)
     lines += [f"Copyright: {hs[0]}"] + hs[1:]
     lines += ["License: ISC and Expat"] + license_body(lucide) + [""]

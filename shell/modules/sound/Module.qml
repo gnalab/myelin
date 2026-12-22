@@ -65,7 +65,7 @@ ModuleSpec {
         PanelSpec {
             name: "sound"
             title: "Sound"
-            icon: "volume2"
+            icon: "volume-2"
             group: "listen"
             order: 10
             view: Qt.resolvedUrl("SoundView.qml")
@@ -80,7 +80,7 @@ ModuleSpec {
             opens: "sound"
             fullscreen: "level"
             present: d => ({
-                    icon: d.muted === true ? "volumeX" : "volume2",
+                    icon: d.muted === true ? "volume-x" : "volume-2",
                     value: d.level,
                     muted: d.muted === true
                 })
@@ -93,7 +93,7 @@ ModuleSpec {
             opens: "sound"
             fullscreen: "status"
             present: d => ({
-                    icon: d.headphones ? "headphones" : "volume2",
+                    icon: d.headphones ? "headphones" : "volume-2",
                     text: d.name ?? "",
                     value: "now playing here",
                     valueFit: "label"

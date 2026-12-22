@@ -48,7 +48,7 @@ FocusScope {
     property alias readOnly: input.readOnly
     property alias maximumLength: input.maximumLength
     property string placeholder: ""
-    // An Icons path before the text; "" for none
+    // A Lucide name, drawn before the text; "" for none
     property string glyph: ""
     // The glyph in the accent (the launcher's calculator and command modes)
     property bool glyphLit: false
@@ -196,14 +196,14 @@ FocusScope {
                 visible: root.backTo === ""
                 width: Theme.iconMedium
                 height: Theme.iconMedium
-                path: root.glyph !== "" ? root.glyph : Icons.search
+                name: root.glyph !== "" ? root.glyph : "search"
                 color: root.glyphLit ? Theme.accentInk : Theme.inkDim
             }
 
             IconButton {
                 anchors.centerIn: parent
                 visible: root.backTo !== ""
-                icon: Icons.chevronLeft
+                icon: "chevron-left"
                 name: "Back to " + root.backTo
                 onClicked: root.back()
             }
@@ -262,7 +262,7 @@ FocusScope {
 
         IconButton {
             visible: root.password
-            icon: root.revealed ? Icons.eyeOff : Icons.eye
+            icon: root.revealed ? "eye-off" : "eye"
             name: root.revealed ? "Hide password" : "Show password"
             onClicked: root.revealed = !root.revealed
         }

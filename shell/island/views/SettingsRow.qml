@@ -152,7 +152,7 @@ ItemRow {
             visible: row.isGroup
             width: Theme.iconMedium
             height: Theme.iconMedium
-            path: row.isGroup ? Icons[row.modelData.icon] ?? "" : ""
+            name: row.isGroup ? row.modelData.icon : ""
             color: Theme.inkDim
         }
     }
@@ -182,12 +182,12 @@ ItemRow {
             visible: row.isHead
             width: Theme.iconSmall
             height: Theme.iconSmall
-            path: row.isFold && row.view.advancedOpen === row.modelData.id ? Icons.chevronDown : Icons.chevronRight
+            name: row.isFold && row.view.advancedOpen === row.modelData.id ? "chevron-down" : "chevron-right"
             color: Theme.inkMuted
         },
         IconButton {
             visible: row.changedRow && !Settings.overridesBroken
-            icon: Icons.rotateCcw
+            icon: "rotate-ccw"
             name: `Back to ${row.backTo}`
             onClicked: row.view.reset(row.modelData)
         },
@@ -202,7 +202,7 @@ ItemRow {
         },
         IconButton {
             visible: row.asText && (row.hovered || row.selected)
-            icon: Icons.copy
+            icon: "copy"
             name: "Copy as JSON"
             onClicked: row.view.copy(row.modelData)
         }
@@ -293,7 +293,7 @@ ItemRow {
             Chip {
                 id: outputChip
 
-                icon: Icons.monitor
+                icon: "monitor"
                 text: row.value === "" ? "Largest monitor" : parent.screen?.model || String(row.value)
                 chevron: true
                 menuOpen: IslandState.menuSpec?.anchorItem === outputChip
@@ -391,7 +391,7 @@ ItemRow {
 
             IconButton {
                 visible: !row.view.canOpen
-                icon: Icons.copy
+                icon: "copy"
                 name: "Copy as JSON"
                 onClicked: row.view.copy(row.modelData)
             }

@@ -257,7 +257,7 @@
                 check("lead: every entry has a lead drawn", led.filter(x => !x).length, 0);
                 const text = p.results.findIndex(e => e.kind === "text");
                 const glyph = text >= 0 ? shownOf(pieces(clipRow(p, text), "Icon")).find(x => xIn(x, clipRow(p, text)) < Theme.rowPadding + Theme.rowIconSize) : null;
-                check("lead: plain text has the text glyph", glyph?.path, Icons.text);
+                check("lead: plain text has the text glyph", glyph?.name, "text");
             },
             () => scene("clipboard/search"),
             () => {

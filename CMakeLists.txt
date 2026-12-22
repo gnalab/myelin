@@ -138,4 +138,4 @@ install(PROGRAMS "${CMAKE_CURRENT_BINARY_DIR}/myelin" DESTINATION "${CMAKE_INSTA
 configure_file(packaging/myelin.service.in myelin.service @ONLY)
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/myelin.service" DESTINATION "${MYELIN_SYSTEMD_USER_UNIT_DIR}")
 
-install(FILES LICENSE shell/theme/LUCIDE-LICENSE DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/myelin")
+install(FILES LICENSE shell/icons/LUCIDE-LICENSE DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/myelin")

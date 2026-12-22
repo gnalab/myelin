@@ -12,7 +12,7 @@ import qs.theme
 //
 // `lit` (brighter: the pointer is on it) is for the bar tray's +n, the one
 // use that still makes it clickable (it goes once that is a FoldRow); `icon`
-// (an Icons path before the text) has no use left.
+// (a Lucide name before the text) has no use left.
 Rectangle {
     id: root
 
@@ -38,7 +38,7 @@ Rectangle {
         width: Theme.iconSmall
         height: Theme.iconSmall
         visible: root.icon !== ""
-        path: root.icon
+        name: root.icon
         color: label.color
     }
 

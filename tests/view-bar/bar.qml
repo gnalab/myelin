@@ -246,13 +246,13 @@
             () => scene("bar/dock-dnd"),
             () => {
                 const it = dockItem("notifications");
-                check("dnd: the moon", it?.path, Icons.moon);
+                check("dnd: the moon", it?.icon, "moon");
                 ok("dnd: the count kept", it?.count > 0 && it?.count === Notifications.unread, [it?.count, Notifications.unread]);
             },
             () => scene("bar/dock-badge-many"),
             () => {
                 const it = dockItem("notifications");
-                ok("dnd off: the bell", it?.path !== Icons.moon, it?.path);
+                ok("dnd off: the bell", it?.icon !== "moon", it?.icon);
             },
             // A notification's long actions: a line of their own at the
             // text column, the primary first; the peek grows by that line
@@ -432,9 +432,9 @@
                 check("menu: rows as separators", rows.map(r => r.separator), [false, true, false, false, false, false, false]);
                 check("menu: rows usable", rows.map(r => r.usable), [true, false, false, true, true, true, true]);
                 // The check and the chevron icons drawn in the rows
-                const drawnIcon = (r, path) => findAll(r, it => it.path === path && it.visible).length > 0;
-                check("menu: a check drawn on Notify only", rows.map(r => drawnIcon(r, Icons.check)), [false, false, false, true, false, false, false]);
-                check("menu: › on Devices", rows.map(r => drawnIcon(r, Icons.chevronRight)), [false, false, false, false, false, false, true]);
+                const drawnIcon = (r, name) => findAll(r, it => it.piece === "Icon" && it.name === name && it.visible).length > 0;
+                check("menu: a check drawn on Notify only", rows.map(r => drawnIcon(r, "check")), [false, false, false, true, false, false, false]);
+                check("menu: › on Devices", rows.map(r => drawnIcon(r, "chevron-right")), [false, false, false, false, false, false, true]);
                 check("menu: nothing asked yet", trayCalls("triggered"), []);
                 ok("menu: the island's menu has the keyboard", m.activeFocus, m.activeFocus);
                 // The submenu beside

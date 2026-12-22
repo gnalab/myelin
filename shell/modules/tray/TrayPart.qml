@@ -74,7 +74,7 @@ BarPart {
             visible: tray.mic
             implicitWidth: Theme.trayIconSize
             implicitHeight: Theme.trayIconSize
-            path: Icons.mic
+            name: "mic"
             color: root.tint
 
             HoverHandler {
@@ -91,7 +91,7 @@ BarPart {
 
             CaptionSource {
                 hovered: micHover.hovered
-                icon: Icons.mic
+                icon: "mic"
                 name: "Microphone"
                 detail: Format.inUseBy(Bus.micApps)
             }

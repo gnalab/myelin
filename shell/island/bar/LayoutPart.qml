@@ -58,7 +58,7 @@ BarPart {
 
         CaptionSource {
             hovered: layoutHover.hovered
-            icon: Icons.keyboard
+            icon: "keyboard"
             name: "Keyboard layout"
             detail: Compositor.layoutName
         }

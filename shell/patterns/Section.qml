@@ -116,7 +116,7 @@ ColumnLayout {
                 visible: root.folds
                 implicitWidth: Theme.iconSmall
                 implicitHeight: Theme.iconSmall
-                path: root.folded ? Icons.chevronRight : Icons.chevronDown
+                name: root.folded ? "chevron-right" : "chevron-down"
                 color: Theme.inkDim
             }
         }

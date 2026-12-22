@@ -27,7 +27,7 @@ Rectangle {
 
     property string text
     property string detail: ""
-    // An Icons path; "" for none
+    // A Lucide name; "" for none
     property string icon: ""
     property bool chevron: opens
     // The name before `chevron`, kept for the views that still set it
@@ -115,7 +115,7 @@ Rectangle {
             visible: root.icon !== ""
             width: Theme.iconSmall
             height: Theme.iconSmall
-            path: root.icon !== "" ? root.icon : Icons.x
+            name: root.icon !== "" ? root.icon : "x"
             color: label.color
         }
 
@@ -149,7 +149,7 @@ Rectangle {
             visible: root.chevron
             width: Theme.iconSmall
             height: Theme.iconSmall
-            path: Icons.chevronDown
+            name: "chevron-down"
             color: label.color
         }
     }

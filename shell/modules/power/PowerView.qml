@@ -44,26 +44,26 @@ PanelView {
         {
             value: PowerProfile.PowerSaver,
             label: "Saver",
-            icon: Icons.leaf
+            icon: "leaf"
         },
         {
             value: PowerProfile.Balanced,
             label: "Balanced",
-            icon: Icons.scale
+            icon: "scale"
         },
         {
             value: PowerProfile.Performance,
             label: "Performance",
-            icon: Icons.gauge
+            icon: "gauge"
         }
     ].filter(p => p.value !== PowerProfile.Performance || Power.hasPerformance)
     readonly property var icons: ({
-            awake: Icons.coffee,
-            lock: Icons.lock,
-            sleep: Icons.moon,
-            restart: Icons.rotateCcw,
-            shutdown: Icons.power,
-            logout: Icons.logOut
+            awake: "coffee",
+            lock: "lock",
+            sleep: "moon",
+            restart: "rotate-ccw",
+            shutdown: "power",
+            logout: "log-out"
         })
     // Under the level: "about 3 h 10 min left", "charging · full in about
     // 40 min"; without UPower's estimate nothing on battery, "on AC" plugged
@@ -343,7 +343,7 @@ PanelView {
 
     header: PanelHeader {
         visible: Battery.present
-        glyph: Battery.charging ? Icons.batteryCharging : Icons.battery
+        glyph: Battery.charging ? "battery-charging" : "battery"
         glyphColor: Battery.charging ? Theme.good : Theme.inkDim
         title: Format.percent(Battery.batteryLevel)
         status: root.batteryDetail
@@ -393,7 +393,7 @@ PanelView {
                         progress: holding ? root.holdProgress : 0
                         armed: root.armedId === modelData.id
                         text: holding ? "Hold" : armed ? "Again" : modelData.label
-                        icon: root.icons[modelData.id] ?? Icons.power
+                        icon: root.icons[modelData.id] ?? "power"
                         checkable: awake
                         lit: awake && Idle.keepAwake
                         onClicked: root.use(tile.modelData)
@@ -408,7 +408,7 @@ PanelView {
 
                         CaptionSource {
                             hovered: tile.awake && tile.hovered
-                            icon: Icons.coffee
+                            icon: "coffee"
                             name: "Keep awake"
                             detail: Idle.keepAwake ? "on" : "off"
                         }

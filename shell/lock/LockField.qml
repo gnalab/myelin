@@ -127,7 +127,7 @@ Item {
             width: root.l(Theme.lockGlyphSize)
             height: root.l(Theme.lockGlyphSize)
             visible: root.caps
-            path: Icons.keyboard
+            name: "keyboard"
             color: Theme.warn
         }
 

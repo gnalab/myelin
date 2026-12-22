@@ -551,7 +551,7 @@ ListPanel {
     Field {
         id: search
 
-        glyph: root.groupId === "" ? Icons.search : ""
+        glyph: root.groupId === "" ? "search" : ""
         backTo: root.current ? root.current.title : ""
         underline: true
         listKeys: true
@@ -576,7 +576,7 @@ ListPanel {
         lead: Icon {
             width: Theme.iconMedium
             height: Theme.iconMedium
-            path: Icons.lock
+            name: "lock"
             color: Theme.inkDim
         }
     }

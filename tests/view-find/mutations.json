@@ -128,7 +128,7 @@
  "find-clipboard-no-text-glyph": [
   [
    "modules/clipboard/ClipboardView.qml",
-   ": kind === \"colour\" ? \"\" : Icons.text",
+   ": kind === \"colour\" ? \"\" : \"text\"",
    ": \"\""
   ]
  ],

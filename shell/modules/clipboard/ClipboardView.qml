@@ -212,7 +212,7 @@ ListPanel {
     Field {
         id: search
 
-        glyph: Icons.search
+        glyph: "search"
         underline: true
         listKeys: true
         placeholder: "Search clipboard"
@@ -228,7 +228,7 @@ ListPanel {
             id: trash
 
             visible: Clipboard.entries.length > 0
-            icon: Icons.trash2
+            icon: "trash-2"
             name: "Clear history"
             confirm: true
             confirmText: "Clear history?"
@@ -275,7 +275,7 @@ ListPanel {
             readonly property var lit: root.query !== "" ? Clipboard.ranges(modelData, root.query) : []
             // The kind's glyph; none for a colour (its swatch) and an image
             // with its thumbnail
-            readonly property string glyph: kind === "link" ? Icons.link : kind === "file" ? Icons.file : kind === "large" ? Icons.imageOff : kind === "image" ? (thumbnail === "" ? Icons.image : "") : kind === "colour" ? "" : Icons.text
+            readonly property string glyph: kind === "link" ? "link" : kind === "file" ? "file" : kind === "large" ? "image-off" : kind === "image" ? (thumbnail === "" ? "image" : "") : kind === "colour" ? "" : "text"
 
             width: list.width
             implicitHeight: column.implicitHeight
@@ -322,7 +322,7 @@ ListPanel {
                             visible: cell.glyph !== ""
                             width: Theme.iconMedium
                             height: Theme.iconMedium
-                            path: cell.glyph !== "" ? cell.glyph : Icons.text
+                            name: cell.glyph !== "" ? cell.glyph : "text"
                             color: Theme.inkMuted
                         }
 
@@ -344,12 +344,12 @@ ListPanel {
 
                     actions: [
                         Button {
-                            icon: cell.pinned ? Icons.pinOff : Icons.pin
+                            icon: cell.pinned ? "pin-off" : "pin"
                             text: cell.pinned ? "Unpin" : "Pin"
                             onClicked: root.togglePin(cell.modelData)
                         },
                         IconButton {
-                            icon: Icons.x
+                            icon: "x"
                             name: "Remove"
                             onClicked: root.remove(cell.modelData)
                         }

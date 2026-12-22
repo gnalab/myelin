@@ -24,7 +24,7 @@ Singleton {
 
     // The core's views (the settings page; every other panel is a
     // module's). id: the name for `island open` and dock.sections; title:
-    // the name the user sees; icon: the name of the Icons property the dock
+    // the name the user sees; icon: the Lucide name of the icon the dock
     // shows (a view's dockLive may show another, e.g. a muted speaker);
     // group: one of `groups`, or "" for a view that is in no default section
     // (a user can still put it in dock.sections); order: its place in its

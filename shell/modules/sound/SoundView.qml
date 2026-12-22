@@ -40,15 +40,15 @@ PanelView {
 
     // The dock's speaker: struck out while muted
     dockLive: ({
-            path: Audio.muted ? Icons.volumeX : Icons.volume2
+            icon: Audio.muted ? "volume-x" : "volume-2"
         })
 
     readonly property bool showApps: Audio.apps.length > 0
     readonly property bool showMic: Audio.micShown && Audio.micReady
     readonly property var kindIcons: ({
-            headphones: Icons.headphones,
-            display: Icons.monitor,
-            speaker: Icons.speaker
+            headphones: "headphones",
+            display: "monitor",
+            speaker: "speaker"
         })
     readonly property real battery: Audio.ready ? Audio.sinkBattery(Audio.sink) : -1
     // The outputs' Menu shows (opened by the chip)
@@ -212,7 +212,7 @@ PanelView {
 
             enabled: Audio.ready
             // The volume peek's icons; a click toggles mute
-            icon: Audio.muted ? Icons.volumeX : Icons.volume2
+            icon: Audio.muted ? "volume-x" : "volume-2"
             toggles: Audio.ready
             toggleName: Audio.muted ? "Unmute" : "Mute"
             value: Audio.volume
@@ -265,7 +265,7 @@ PanelView {
         LevelRow {
             id: micRow
 
-            icon: Audio.micMuted ? Icons.micOff : Icons.mic
+            icon: Audio.micMuted ? "mic-off" : "mic"
             toggles: true
             toggleName: Audio.micMuted ? "Unmute" : "Mute"
             value: Audio.micVolume
@@ -353,8 +353,8 @@ PanelView {
                 form: "list"
                 title: app.modelData
                 picture: Audio.appIcon(app.modelData)
-                glyph: Icons.music
-                icon: muted ? Icons.volumeX : Icons.volume2
+                glyph: "music"
+                icon: muted ? "volume-x" : "volume-2"
                 toggles: true
                 toggleName: muted ? "Unmute" : "Mute"
                 iconsShown: app.middleIn

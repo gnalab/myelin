@@ -23,7 +23,7 @@ Rectangle {
     readonly property string piece: "Tile"
 
     property string text
-    // An Icons path
+    // A Lucide name
     required property string icon
     // A toggle (lit while on)
     property bool checkable: false
@@ -99,7 +99,7 @@ Rectangle {
             Layout.alignment: Qt.AlignHCenter
             implicitWidth: Theme.tileIconSize
             implicitHeight: Theme.tileIconSize
-            path: root.icon
+            name: root.icon
             color: root.ink
 
             // The hold ring: a track and the accent's arc from the top,

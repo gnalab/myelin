@@ -56,7 +56,7 @@ PanelView {
     // notification that arrives while the bar or a panel is open; a moon in
     // its place during Do not disturb
     dockLive: ({
-            path: Notifications.dnd ? Icons.moon : undefined,
+            icon: Notifications.dnd ? "moon" : undefined,
             count: Settings.values.dock.badges ? Notifications.unread : 0,
             pulses: root.pulses
         })

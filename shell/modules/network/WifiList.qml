@@ -140,7 +140,7 @@ ColumnLayout {
     // Network.signalBars (1..4) as Wi-Fi arcs: the dot alone, then one, two,
     // three arcs
     function barsPath(count: int): string {
-        return [Icons.wifiZero, Icons.wifiLow, Icons.wifiHigh, Icons.wifi][Math.max(1, Math.min(4, count)) - 1];
+        return ["wifi-zero", "wifi-low", "wifi-high", "wifi"][Math.max(1, Math.min(4, count)) - 1];
     }
 
     // A row's second line: progress, a failure or its state (Connected,
@@ -448,12 +448,12 @@ ColumnLayout {
             opacity: net.iconsShown ? 1 : 0
 
             Icon {
-                path: Icons.wifi
+                name: "wifi"
                 color: Theme.dotIdle
             }
 
             Icon {
-                path: root.barsPath(Network.signalBars(net.modelData))
+                name: root.barsPath(Network.signalBars(net.modelData))
                 color: net.modelData.connected ? Theme.accentInk : Theme.ink
             }
         }
@@ -463,7 +463,7 @@ ColumnLayout {
             opacity: net.iconsShown ? 1 : 0
             implicitWidth: Theme.smallFontSize
             implicitHeight: Theme.smallFontSize
-            path: Icons.lock
+            name: "lock"
             color: Theme.inkMuted
         }
 

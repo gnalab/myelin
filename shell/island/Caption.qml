@@ -23,7 +23,7 @@ Singleton {
 
     // A caption shows (BarView cross-fades the clock out)
     property bool active: false
-    // What it shows: icon (an Icons path, an image URL, or ""), name (ink)
+    // What it shows: icon (a Lucide name, an image URL, or ""), name (ink)
     // and detail (dim, after a " · "). Kept after a reset, so the caption
     // fades out as it was.
     property string icon: ""

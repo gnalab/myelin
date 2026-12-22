@@ -6,8 +6,8 @@ import QtQuick.Layouts
 import qs.theme
 import qs.widgets
 
-// A panel's first line, what you're looking at: an optional `glyph` (an
-// Icons path; `glyphColor` its stroke) on the lead column, then the `title`
+// A panel's first line, what you're looking at: an optional `glyph` (a
+// Lucide name; `glyphColor` its colour) on the lead column, then the `title`
 // (bold) and its `status` line under it (`statusTone`: a Label tone for it,
 // as Section's), or `tabs` across the line in their place (a Segmented, its
 // content centred); at the end `trailing`, one switch or state word (a
@@ -51,7 +51,7 @@ Item {
                 anchors.centerIn: parent
                 width: Theme.iconMedium
                 height: Theme.iconMedium
-                path: root.glyph
+                name: root.glyph
             }
         }
 

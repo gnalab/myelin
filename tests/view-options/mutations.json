@@ -51,8 +51,8 @@
  "options-advanced-chevron-fixed": [
   [
    "island/views/SettingsRow.qml",
-   "path: row.isFold && row.view.advancedOpen === row.modelData.id ? Icons.chevronDown : Icons.chevronRight",
-   "path: Icons.chevronRight"
+   "name: row.isFold && row.view.advancedOpen === row.modelData.id ? \"chevron-down\" : \"chevron-right\"",
+   "name: \"chevron-right\""
   ]
  ],
  "options-advanced-changed-uncounted": [

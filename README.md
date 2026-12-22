@@ -376,8 +376,9 @@ command missing, naming what goes without it.
 |---|---|---|---|---|---|
 | quickshell 0.3.2 or later, required | runs the shell (built against the same Qt as myelin's plugin) | nothing runs | `quickshell` | `quickshell` | `quickshell` |
 | qtquick-layouts (`QtQuick.Layouts`), required | the island's rows, columns and grids | the shell doesn't start | `qt6-declarative` | `qml6-module-qtquick-layouts` | `qt6-qtdeclarative` |
-| qtquick-shapes (`QtQuick.Shapes`), required | the island's outline and the icons | the shell doesn't start | `qt6-declarative` | `qml6-module-qtquick-shapes` | `qt6-qtdeclarative` |
+| qtquick-shapes (`QtQuick.Shapes`), required | the island's outline and the lock screen's shade | the shell doesn't start | `qt6-declarative` | `qml6-module-qtquick-shapes` | `qt6-qtdeclarative` |
 | qtquick-effects (`QtQuick.Effects`), required | the island's shadow and the tray icons' tint | the shell doesn't start | `qt6-declarative` | `qml6-module-qtquick-effects` | `qt6-qtdeclarative` |
+| qtquick-controls-impl (`QtQuick.Controls.impl`), required | the icons (ColorImage) | the shell doesn't start | `qt6-declarative` | `qml6-module-qtquick-controls` | `qt6-qtdeclarative` |
 | qt-labs-folderlistmodel (`Qt.labs.folderlistmodel`), required | listing the wallpaper folder | the shell doesn't start | `qt6-declarative` | `qml6-module-qt-labs-folderlistmodel` | `qt6-qtdeclarative` |
 | cava (`cava`), optional | the bar's synth (its audio spectrum) | the bar's synth stays hidden | `cava` | `cava` | `cava` |
 | qalc (`qalc`), optional | the launcher's calculator | the launcher calculates nothing | `libqalculate` | `qalc` | `qalculate` |
@@ -1995,7 +1996,7 @@ bash nix/qmllint.sh shell $QML_DIRS        # same lint as `nix flake check`
 nix build .#plugin                         # the native QML modules alone
 nix run .#locktest                         # the lock screen in a nested niri (see Lock)
 nix run .#gallery                          # every state as PNGs for the design pass (below)
-nix run .#update-icons                     # regenerate shell/theme/Icons.qml (see Icons)
+nix run .#update-icons [-- <name>...]      # refresh or add the Lucide SVGs in shell/icons/ (see Icons)
 nix run .#update-modules                   # regenerate shell/generated/Modules.qml, Panels.qml, PartViews.qml, Mains.qml (see Layout)
 nix run .#update-deps                      # regenerate what derives from packaging/deps.json
 nix run .#update-packaging                 # regenerate the AUR and Debian packages' lists (see Layout)
@@ -2319,12 +2320,13 @@ Widgets (`shell/widgets/`), primitives every layer may use:
 
 ### Icons
 
-Every glyph the island draws is a [Lucide](https://lucide.dev) icon: `shell/theme/Icons.qml` holds
-one SVG path per icon (`Icons.wifiOff`, ...), which `widgets/Icon.qml` strokes in a role colour.
-App and tray icons come from the icon theme. `Icons.qml` and `LUCIDE-LICENSE` are generated from the
-npm package `lucide-static` (`nix/icons.nix`, `nix/icons/gen.py`) and committed. To add an icon, put
-its Lucide name in `nix/icons/names.txt` and run `nix run .#update-icons` in the repo; the flake
-check `icons-current` fails while the committed files differ from a fresh generation.
+Every glyph the island draws is a [Lucide](https://lucide.dev) icon: Lucide's own SVG files, in
+`shell/icons/` by their Lucide name, which `widgets/Icon.qml` draws by name (`Icon { name: "wifi-off" }`)
+and tints in a role colour with Qt's `ColorImage`. App and tray icons come from the icon theme. The
+folder is the list: `nix run .#update-icons -- <name>...` in the repo adds icons from the pinned npm
+package `lucide-static` (`nix/icons.nix`), a plain `nix run .#update-icons` copies every icon there
+again, and `git rm` removes one. The flake check `icons-current` fails when a file differs from the
+pinned version's or no file in `shell/` names it; a name with no file warns at run time.
 
 ## Layout
 
@@ -2437,12 +2439,12 @@ check `icons-current` fails while the committed files differ from a fresh genera
   its hole); not
   part of the island. `shell/pam/myelin`: the fallback PAM service
 - `shell/theme/`: colour roles, sizes and motion (`Theme`), sRGB <-> OKLab and libadwaita's
-  standalone colours (`Oklab.js`), the icons (`Icons`, generated, with `LUCIDE-LICENSE`); `shell/lib/`:
+  standalone colours (`Oklab.js`); `shell/icons/`: the Lucide icons, with `LUCIDE-LICENSE`; `shell/lib/`:
   small libraries (`Format`, `Markup`, `Log`, `Paths`, `StateFile`, `Job`, `Supervised`, `Nmcli`, `RowFocus`,
   `Reveal`, `Steps`, `WheelSteps`); `shell/controls/` and `shell/patterns/`: the controls and patterns the views
   are made of (see "Controls and patterns"); `shell/widgets/`: other shared pieces (icon, label,
   scrolling label, synth, seek bar)
-- `nix/icons.nix`, `nix/icons/`: `nix run .#update-icons` (the Lucide version, `names.txt`, `gen.py`)
+- `nix/icons.nix`: `nix run .#update-icons` (the Lucide version)
 - `plugin/`: the native QML modules (C++), built by the top-level CMake (on Nix apart, by
   `nix/plugin.nix`): `Myelin.Bluez`, the Bluetooth pairing agent, used only by
   `shell/modules/network/Bluez.qml`; `Myelin.Logind`, the logind session (lock and unlock requests, sleep,
@@ -2529,4 +2531,4 @@ section's objectName, e.g. `"look.display"`): that section's `takeKeys(data)` ge
 ## License
 
 GPL-3.0-only, see `LICENSE`. The icons are Lucide's (ISC; the ones Lucide took from Feather: MIT),
-see `shell/theme/LUCIDE-LICENSE`.
+see `shell/icons/LUCIDE-LICENSE`.

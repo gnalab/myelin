@@ -68,7 +68,7 @@
                 const g = p.groups.find(x => x.id === t.lockGroup);
                 check("advanced: the group's count leaves them out", g.rows.length, 9);
                 const row = rowOf(m => m.kind === "advanced");
-                check("advanced: the row", [row?.title, find(row, "rowCount")?.text, find(row, "chevron")?.path === Icons.chevronRight], ["Advanced", "4", true]);
+                check("advanced: the row", [row?.title, find(row, "rowCount")?.text, find(row, "chevron")?.name === "chevron-right"], ["Advanced", "4", true]);
                 ok("advanced: no key path under it", row.subtitle === "");
                 check("advanced: as tall as a key's row", row.height, keyRow("lock.clock")?.height);
                 p.activate(f);
@@ -77,7 +77,7 @@
             () => {
                 const p = page();
                 check("advanced: open, its keys after it", keysShown().slice(-4), ["lock.logindUnlock", "lock.checkTimeout", "lock.pam.directory", "lock.pam.service"]);
-                check("advanced: the chevron down", find(rowOf(m => m.kind === "advanced"), "chevron")?.path, Icons.chevronDown);
+                check("advanced: the chevron down", find(rowOf(m => m.kind === "advanced"), "chevron")?.name, "chevron-down");
                 p.activate(fold());
                 return waitFor(() => !keysShown().includes("lock.pam.service"), 3000, "Enter closing it");
             },

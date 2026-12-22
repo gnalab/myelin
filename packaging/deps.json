@@ -45,7 +45,7 @@
       "need": "required",
       "source": "package",
       "modules": ["QtQuick.Shapes"],
-      "feature": "the island's outline and the icons",
+      "feature": "the island's outline and the lock screen's shade",
       "without": "the shell doesn't start",
       "packages": { "nix": "kdePackages.qtdeclarative", "arch": "qt6-declarative", "debian": "qml6-module-qtquick-shapes", "fedora": "qt6-qtdeclarative" }
     },
@@ -58,6 +58,16 @@
       "feature": "the island's shadow and the tray icons' tint",
       "without": "the shell doesn't start",
       "packages": { "nix": "kdePackages.qtdeclarative", "arch": "qt6-declarative", "debian": "qml6-module-qtquick-effects", "fedora": "qt6-qtdeclarative" }
+    },
+    {
+      "id": "qtquick-controls-impl",
+      "kind": "qml-module",
+      "need": "required",
+      "source": "package",
+      "modules": ["QtQuick.Controls.impl"],
+      "feature": "the icons (ColorImage)",
+      "without": "the shell doesn't start",
+      "packages": { "nix": "kdePackages.qtdeclarative", "arch": "qt6-declarative", "debian": "qml6-module-qtquick-controls", "fedora": "qt6-qtdeclarative" }
     },
     {
       "id": "qt-labs-folderlistmodel",

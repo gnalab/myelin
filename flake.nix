@@ -107,8 +107,9 @@
         gallery = pkgs.callPackage ./nix/gallery.nix {
           myelin = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
         };
-        # `nix run .#update-icons` in the repo: regenerates shell/theme/Icons.qml
-        # and LUCIDE-LICENSE from nix/icons/names.txt (nix/icons.nix)
+        # `nix run .#update-icons [-- <name>...]` in the repo: copies Lucide's
+        # SVG files into shell/icons/, every one there and the names given
+        # (nix/icons.nix)
         update-icons = pkgs.callPackage ./nix/icons.nix { };
         # `nix run .#update-modules` in the repo: rewrites shell/generated/Modules.qml,
         # the list of shell/modules/*, Panels.qml, their panels' views,
@@ -231,17 +232,31 @@
                 ${./nix/gallery/coverage.json}
               touch $out
             '';
-        # The committed Icons.qml and LUCIDE-LICENSE are what nix/icons.nix
-        # generates (names.txt or the Lucide version changed without a
-        # `nix run .#update-icons`)
+        # Every shell/icons/*.svg and LUCIDE-LICENSE is the pinned Lucide
+        # version's file (nix/icons.nix), and every icon there is used: its
+        # name is a quoted string somewhere in shell/
         icons-current =
           let
-            generated = self.packages.${pkgs.stdenv.hostPlatform.system}.update-icons.generated;
+            lucide = self.packages.${pkgs.stdenv.hostPlatform.system}.update-icons;
           in
           pkgs.runCommand "myelin-icons-current" { nativeBuildInputs = [ pkgs.diffutils ]; } ''
-            if ! diff -u ${./shell/theme/Icons.qml} ${generated}/Icons.qml \
-              || ! diff -u ${./shell/theme/LUCIDE-LICENSE} ${generated}/LUCIDE-LICENSE; then
-              echo "shell/theme/Icons.qml or LUCIDE-LICENSE is stale: run nix run .#update-icons" >&2
+            for file in ${./shell/icons}/*.svg; do
+              name=$(basename "$file" .svg)
+              if [ ! -e "${lucide.src}/icons/$name.svg" ]; then
+                echo "shell/icons/$name.svg: Lucide ${lucide.version} has no icon $name" >&2
+                exit 1
+              fi
+              if ! diff -u "${lucide.src}/icons/$name.svg" "$file"; then
+                echo "shell/icons/$name.svg is not Lucide ${lucide.version}'s: run nix run .#update-icons" >&2
+                exit 1
+              fi
+              if ! grep -rqF --include='*.qml' --include='*.js' "\"$name\"" ${./shell}; then
+                echo "shell/icons/$name.svg: nothing in shell/ names it; git rm it" >&2
+                exit 1
+              fi
+            done
+            if ! diff -u ${lucide.src}/LICENSE ${./shell/icons/LUCIDE-LICENSE}; then
+              echo "shell/icons/LUCIDE-LICENSE is not Lucide ${lucide.version}'s: run nix run .#update-icons" >&2
               exit 1
             fi
             touch $out

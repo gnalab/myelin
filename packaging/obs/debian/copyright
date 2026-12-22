@@ -12,7 +12,7 @@ License: GPL-3
  On Debian systems the full text of the GNU General Public License version 3
  is in /usr/share/common-licenses/GPL-3.
 
-Files: shell/theme/Icons.qml shell/theme/LUCIDE-LICENSE
+Files: shell/icons/*
 Copyright: 2026 Lucide Icons and Contributors
  2013-present Cole Bemis
 License: ISC and Expat

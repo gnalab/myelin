@@ -8,7 +8,7 @@ import qs.widgets
 
 // One of a fixed set of two to four values or views: a track with the
 // chosen segment raised in the selection fill. `model`: labels, or
-// { label, icon } (an Icons path). A click on a segment emits
+// { label, icon } (a Lucide name). A click on a segment emits
 // `picked(index)`; the view sets `current`. The Left and Right keys pick the
 // segment before or after it while it has the keyboard focus (a view gives
 // it); the focus ring shows then, and hides again once the pointer picks one.
@@ -131,7 +131,7 @@ Rectangle {
                         visible: segment.icon !== ""
                         width: Theme.iconSmall
                         height: Theme.iconSmall
-                        path: segment.icon !== "" ? segment.icon : Icons.x
+                        name: segment.icon !== "" ? segment.icon : "x"
                         color: segment.chosen ? Theme.accentInk : Theme.inkDim
                     }
 

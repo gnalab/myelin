@@ -50,8 +50,8 @@ IslandView {
     // the panel of a mode by it
     property string viewId: ""
     // What its dock icon shows of its state, in place of the registry's icon,
-    // the dim ink and no count: { path, color, count, pulses }, each
-    // optional (path: an Icons property; pulses: counts up to make the
+    // the dim ink and no count: { icon, color, count, pulses }, each
+    // optional (icon: a Lucide name; pulses: counts up to make the
     // count pulse once); null: the registry's icon as it is
     property var dockLive: null
     // false: no dock icon (IslandState.docked); the panel still opens by

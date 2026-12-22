@@ -56,20 +56,20 @@ ColumnLayout {
     // icon and the type line of a device not paired; any other name gets
     // the Bluetooth glyph and no line
     readonly property var deviceTypes: ({
-            "audio-headset": [Icons.headphones, "Headset"],
-            "audio-headphones": [Icons.headphones, "Headphones"],
-            "audio-card": [Icons.speaker, "Speaker"],
-            "input-mouse": [Icons.mouse, "Mouse"],
-            "input-keyboard": [Icons.keyboard, "Keyboard"],
-            "input-gaming": [Icons.gamepad2, "Game controller"],
-            "input-tablet": [Icons.tablet, "Tablet"],
-            "phone": [Icons.smartphone, "Phone"],
-            "computer": [Icons.laptop, "Computer"],
-            "video-display": [Icons.monitor, "Display"],
-            "multimedia-player": [Icons.music, "Media player"],
-            "camera-photo": [Icons.camera, "Camera"],
-            "camera-video": [Icons.camera, "Camera"],
-            "printer": [Icons.printer, "Printer"]
+            "audio-headset": ["headphones", "Headset"],
+            "audio-headphones": ["headphones", "Headphones"],
+            "audio-card": ["speaker", "Speaker"],
+            "input-mouse": ["mouse", "Mouse"],
+            "input-keyboard": ["keyboard", "Keyboard"],
+            "input-gaming": ["gamepad-2", "Game controller"],
+            "input-tablet": ["tablet", "Tablet"],
+            "phone": ["smartphone", "Phone"],
+            "computer": ["laptop", "Computer"],
+            "video-display": ["monitor", "Display"],
+            "multimedia-player": ["music", "Media player"],
+            "camera-photo": ["camera", "Camera"],
+            "camera-video": ["camera", "Camera"],
+            "printer": ["printer", "Printer"]
         })
 
     // The lists folded, and the rest of this part (the box's own lines)
@@ -164,7 +164,7 @@ ColumnLayout {
         property bool iconShown: true
         readonly property bool busy: Bluez.busy(d)
         // [icon, type line]
-        readonly property var type: root.deviceTypes[d.icon] ?? [Icons.bluetooth, ""]
+        readonly property var type: root.deviceTypes[d.icon] ?? ["bluetooth", ""]
 
         // Two lines high with one line too: as high as a Wi-Fi row
         implicitHeight: Theme.rowHeightTall
@@ -176,7 +176,7 @@ ColumnLayout {
 
         lead: Icon {
             opacity: device.iconShown ? 1 : 0
-            path: device.type[0]
+            name: device.type[0]
             color: device.d.connected ? Theme.accentInk : Theme.inkDim
         }
 
@@ -257,7 +257,7 @@ ColumnLayout {
             visible: active && slot.inView
 
             sourceComponent: NestedRequest {
-                lead: (root.deviceTypes[slot.modelData.icon] ?? [Icons.bluetooth])[0]
+                lead: (root.deviceTypes[slot.modelData.icon] ?? ["bluetooth"])[0]
             }
         }
     }
@@ -338,7 +338,7 @@ ColumnLayout {
             subtitle: Bluez.searching ? "Searching" : ""
 
             lead: Icon {
-                path: Bluez.searching ? Icons.bluetoothSearching : Icons.bluetooth
+                name: Bluez.searching ? "bluetooth-searching" : "bluetooth"
                 color: Theme.accentInk
             }
 
@@ -358,7 +358,7 @@ ColumnLayout {
             subtitle: "Other devices can find this computer"
 
             lead: Icon {
-                path: Icons.eye
+                name: "eye"
                 color: Theme.inkDim
             }
 

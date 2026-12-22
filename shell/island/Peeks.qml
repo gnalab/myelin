@@ -4,10 +4,8 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-import qs.lib
 import qs.registry
 import qs.services
-import qs.theme
 
 // Which event peeks, and when: the one place for the peek rules. IslandState
 // shows a peek; the peek sources (PeekSource, `sources`: the modules' queues
@@ -69,20 +67,8 @@ Singleton {
     // what its PeekSpec.present reads. Shows for peek.hold.level. Refused
     // over an open state (IslandState.peek).
     function level(kind: string, data: var): void {
-        checkIcon(kind, data);
         if (Settings.values.peek.level && allowed(PeekKinds.byKind(kind)?.fullscreen ?? ""))
             IslandState.peek(kind, data, Settings.values.peek.hold.level, -1);
-    }
-
-    // A level or status event whose look (its PeekSpec.present) names an
-    // icon that is no name in theme/Icons.qml: PeekView shows none; warned
-    // once per kind and name
-    function checkIcon(kind: string, data: var): void {
-        if (PeekKinds.byKind(kind) === null)
-            return;
-        const name = String(PeekKinds.look(kind, data).icon ?? "");
-        if (typeof Icons[name] !== "string")
-            Log.warnOnce("island", `peek icon ${kind} ${name}`, `the ${kind} peek's icon "${name}" is no name in theme/Icons.qml`);
     }
 
     // The priority of the peek showing (priorities), -1 at rest: what the
@@ -110,7 +96,6 @@ Singleton {
     // The same, for `hold` ms (0: until it is ended or dismissed; the idle
     // countdown, which ends itself)
     function statusFor(kind: string, data: var, hold: int): void {
-        checkIcon(kind, data);
         if (!Settings.values.peek.status || !allowed(PeekKinds.byKind(kind)?.fullscreen ?? ""))
             return;
         const shown = shownPriority();

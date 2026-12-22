@@ -16,7 +16,7 @@ BarPart {
     id: root
 
     readonly property color tint: Battery.batteryLow ? Theme.bad : Battery.charging ? Theme.good : Theme.inkDim
-    readonly property string glyph: Battery.charging ? Icons.zap : Battery.batteryLow ? Icons.batteryWarning : Battery.batteryLevel > 2 / 3 ? Icons.batteryFull : Battery.batteryLevel > 1 / 3 ? Icons.batteryMedium : Icons.batteryLow
+    readonly property string glyph: Battery.charging ? "zap" : Battery.batteryLow ? "battery-warning" : Battery.batteryLevel > 2 / 3 ? "battery-full" : Battery.batteryLevel > 1 / 3 ? "battery-medium" : "battery-low"
 
     // The battery's caption: the level and UPower's estimate; without one
     // (UPower reports 0) only the level, "on AC" when plugged in
@@ -54,7 +54,7 @@ BarPart {
 
         Icon {
             anchors.verticalCenter: parent.verticalCenter
-            path: root.glyph
+            name: root.glyph
             color: root.tint
         }
 

@@ -117,7 +117,7 @@ ModuleSpec {
         PanelSpec {
             name: "launcher"
             title: "Launcher"
-            icon: "layoutGrid"
+            icon: "layout-grid"
             group: "find"
             order: 10
             view: Qt.resolvedUrl("LauncherView.qml")

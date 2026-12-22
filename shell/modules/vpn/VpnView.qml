@@ -170,7 +170,7 @@ PanelView {
             title: "Kill switch"
 
             lead: Icon {
-                path: Icons.shield
+                name: "shield"
                 color: Theme.inkDim
             }
 

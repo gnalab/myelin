@@ -1,40 +1,45 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Controls.impl
 
+import qs.lib
 import qs.theme
 
-// A line icon: one of the Icons paths (Lucide, on a 24x24 grid), scaled to
-// the item's size (Theme.iconSize unless set) and stroked in color. The stroke scales
-// with it: 2 on the grid is 1.33 px at 16. The box stays the same whatever
-// the path, so swapping paths (play/pause) never moves a layout.
+// A line icon: Lucide's SVG file shell/icons/<name>.svg (a 24x24 grid,
+// stroked 2 wide), drawn at the item's size (Theme.iconSize unless set) and
+// tinted in color. The stroke scales with it: 2 on the grid is 1.33 px at
+// 16. The box stays the same whatever the icon, so swapping icons
+// (play/pause) never moves a layout.
 //
-// Drawn by Qt's SVG renderer at the item's pixel size, as one stroked path:
-// a translucent colour blends once (a stroke drawn in pieces blends twice
-// where they overlap, and every corner shows as a brighter dot), and the
-// software renderer (the gallery) draws it the same way.
+// ColorImage (the image Qt's own control icons use) renders the SVG for the
+// screen's pixel ratio, then fills what it drew with the colour: a
+// translucent colour blends once, also where strokes overlap. A name with no
+// file draws nothing and warns once.
 Item {
     id: root
 
     readonly property string piece: "Icon"
 
-    // An Icons property, e.g. Icons.wifiOff
-    required property string path
+    // A Lucide name, e.g. "wifi-off" (lucide.dev/icons); "" for none
+    required property string name
     property color color: Theme.inkDim
-    // On the 24 grid
-    property real strokeWidth: 2
 
     implicitWidth: Theme.iconSize
     implicitHeight: Theme.iconSize
 
-    Image {
+    ColorImage {
         anchors.fill: parent
-        visible: root.path !== ""
-        // In device pixels: drawn for the screen, never stretched
-        sourceSize.width: Math.ceil(root.width * Screen.devicePixelRatio)
-        sourceSize.height: Math.ceil(root.height * Screen.devicePixelRatio)
-        smooth: true
-        // Percent-encoded: Qt.btoa(string) is deprecated and warns on every call
-        source: root.path === "" ? "" : "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${Qt.rgba(root.color.r, root.color.g, root.color.b, 1)}" stroke-opacity="${root.color.a}" stroke-width="${root.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"><path d="${root.path}"/></svg>`)
+        // A colour with no alpha would draw the file's own black
+        visible: root.name !== "" && root.color.a > 0
+        // In logical pixels: Qt renders an SVG at sourceSize times the
+        // screen's pixel ratio
+        sourceSize.width: root.width
+        sourceSize.height: root.height
+        source: root.name === "" ? "" : Qt.resolvedUrl(`../icons/${root.name}.svg`)
+        color: root.color
+
+        onStatusChanged: if (status === Image.Error)
+            Log.warnOnce("island", `icon ${root.name}`, `no icon "${root.name}" in shell/icons/`)
     }
 }
