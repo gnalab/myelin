@@ -83,6 +83,11 @@ Singleton {
             without: "the clipboard history breaks"
         },
         {
+            id: "getent",
+            cmds: ["getent"],
+            without: "the lock screen shows the login name, not the full name"
+        },
+        {
             id: "brightnessctl",
             cmds: ["brightnessctl"],
             without: "the built-in display's and the keyboard light's brightness can't be changed"

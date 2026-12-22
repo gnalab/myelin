@@ -1159,7 +1159,7 @@ height, tab position and rise); the lip is clamped to the header, so the outline
   suspend exist, off).
 - Face (design v2.2, S5): GDM's layout only (the ring and `lock.input` are gone): at rest the clock and
   date; any key (already typed) or a click brings up the prompt (the clock shrinks and moves up, the user's
-  picture from AccountsService or `~/.face` over their initial, the name from GECOS, the field: bullets, a
+  picture from AccountsService or `~/.face` over their initial, the name from GECOS (`getent passwd`, NSS), the field: bullets, a
   warn Caps Lock glyph at its end and the layout's short name, Tab switches layouts), back to rest after
   30 s without input unless PAM checks; `lock.clock` false goes straight to the prompt. One line under the
   field (PAM's text, else a wrong password, else "Checking"), its room kept when empty, a long one wrapping

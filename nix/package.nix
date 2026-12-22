@@ -16,6 +16,7 @@
   wtype,
   coreutils,
   gnugrep,
+  getent,
   brightnessctl,
   ddcutil,
   dconf,
@@ -36,6 +37,7 @@ let
       wl-clipboard
       wtype
       coreutils
+      getent
       brightnessctl
       ddcutil
       dconf

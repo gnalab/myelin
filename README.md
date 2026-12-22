@@ -371,7 +371,7 @@ the commands it runs and logs one warning per missing tool, saying what goes wit
 - Qt's QML modules `QtQuick.Layouts`, `QtQuick.Shapes`, `QtQuick.Effects`, `QtQuick.Controls`
   (for its `impl`), `QtQuick.Templates` and `Qt.labs.folderlistmodel`.
 - The Adwaita Sans and Mono fonts (the packages bundle them for the shell only).
-- coreutils, grep, findutils and systemd.
+- coreutils, grep, findutils, getent (glibc) and systemd.
 - brightnessctl (the built-in display's and the keyboard light's brightness). Built with systemd
   (as nixpkgs' is) it sets both through logind, no group needed. Debian's is built without systemd:
   install `brightness-udev` and add your user to the `video` group for the built-in display; the
@@ -989,7 +989,7 @@ the theme's ground colour (`lock.background: "wallpaper"`: the wallpaper, dimmed
 module is on), and the island's monitor the face, laid out like GNOME's login screen: at rest
 the clock and the date; any key (it is already typed) or a click
 brings up the prompt: the clock moves up, your picture (AccountsService's, else `~/.face`, else
-your initial) and name (from `/etc/passwd`), and the password field, a bullet per character. After
+your initial) and name (`getent passwd`), and the password field, a bullet per character. After
 30 s without a key it rests again. Type on any monitor (niri gives the keyboard to the lock surface
 under the cursor); dead keys and compose work. Enter checks the password (the field dims,
 "Checking"); a wrong one shakes the field ("Wrong password"); Escape clears what was typed and

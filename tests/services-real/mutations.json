@@ -54,5 +54,12 @@
    "text.replace(/\\u2212/g, \"-\")",
    "text"
   ]
+ ],
+ "real-account-gecos": [
+  [
+   "services/Account.qml",
+   "fullName = fields[4].split(\",\")[0].trim();",
+   "fullName = fields[0];"
+  ]
  ]
 }

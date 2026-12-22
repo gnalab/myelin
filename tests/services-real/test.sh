@@ -15,6 +15,9 @@
 #               as much; a brightness key's change() on the linked monitor's
 #               output leads with it, the backlight follows, and the key's
 #               peek names the monitor's output
+#   account     Account (account.qml) as the test user (fakes/nss.sh:
+#               USER=tester, "Test User" through nss_wrapper): the full
+#               name from getent, the picture from ~/.face
 #   calc        the launcher's Calculator (calc.qml) over the package's
 #               qalc: answers, an echo of the text as no result, text that
 #               never goes to qalc, the "auto" gate
@@ -26,9 +29,10 @@ S=$T/services-real
 . "$T/lib/shell.sh"
 . "$T/lib/report.sh"
 . "$T/fakes/sysfs.sh"
+. "$T/fakes/nss.sh"
 trap cleanup EXIT
 : > "$OUT/result.txt"
-PHASES=${PHASES:-mute brightness calc}
+PHASES=${PHASES:-mute brightness calc account}
 
 # realcopy <out> <qml>: the installed shell offscreen, <qml> as shell.qml,
 # the test lib
@@ -68,6 +72,18 @@ brightness() {
   qmllog brightness "$OUT/brightness.log"
 }
 
+account() {
+  CFG=$W/cfg-account
+  realcopy "$CFG" account.qml
+  newhome "$W/h-account"
+  nss_setup "$W/nss-account"
+  : > "$H/home/.face"
+  # (NSS_ENV: assignments, split on purpose)
+  # shellcheck disable=SC2086
+  runqml "$CFG" "$OUT/account.log" 60 $NSS_ENV USER=tester
+  qmllog account "$OUT/account.log"
+}
+
 calc() {
   CFG=$W/cfg-calc
   realcopy "$CFG" calc.qml
@@ -78,7 +94,7 @@ calc() {
 
 for ph in $PHASES; do
   case $ph in
-  mute | brightness | calc) job "$ph" "$ph" ;;
+  mute | brightness | calc | account) job "$ph" "$ph" ;;
   *) fail "services-real: phase $ph" "no such phase" ;;
   esac
 done

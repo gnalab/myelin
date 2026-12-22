@@ -1,4 +1,4 @@
-# Not in Depends: coreutils, findutils, grep (Essential on Debian); the bundled fonts.
+# Not in Depends: coreutils, findutils, grep, libc-bin (getent) (Essential on Debian); the bundled fonts.
 # Left out, not packaged for Debian or Ubuntu: tailscale
 Source: myelin
 Section: x11

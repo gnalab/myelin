@@ -17,6 +17,7 @@ pkgbase = myelin-git
 	depends = coreutils
 	depends = grep
 	depends = findutils
+	depends = glibc
 	depends = systemd
 	depends = brightnessctl
 	depends = qt6-base
