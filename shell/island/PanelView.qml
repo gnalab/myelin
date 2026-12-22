@@ -59,6 +59,8 @@ IslandView {
     readonly property real headerRoom: headerSlot.implicitHeight > 0 ? headerSlot.implicitHeight + headerGap : 0
     readonly property real footerRoom: footerSlot.implicitHeight > 0 ? footerSlot.implicitHeight + Theme.bodyGap : 0
     readonly property real bodyRoom: Theme.panelMaxHeight - 2 * padding - headerRoom - footerRoom
+    // The room inside its padding at its maximum (a pinned lead section sizes itself in it)
+    readonly property real innerMaxHeight: Theme.panelMaxHeight - 2 * padding
     readonly property real naturalHeight: 2 * padding + headerRoom + (help.open ? helpBox.contentHeight : body.contentHeight + footerRoom)
     readonly property bool atMax: naturalHeight > Theme.panelMaxHeight + 0.5
     readonly property ScrollBox bodyScroll: body

@@ -26,6 +26,7 @@
 #              levels)
 #   pick       wallpaper.pick: "move" sets after the pause, "preview" shows
 #              the selection and Enter keeps it, "enter" sets only on Enter
+#   room       the frames size in the panel's room inside its padding
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
 export SUITE=view-look

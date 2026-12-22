@@ -188,5 +188,19 @@
    "            if (previews)\n                Wallpapers.preview(it.path, target);\n",
    ""
   ]
+ ],
+ "look-frames-theme-room": [
+  [
+   "modules/wallpaper/WallpaperSection.qml",
+   "(panel()?.innerMaxHeight ?? 0)",
+   "(Theme.panelMaxHeight - 2 * Theme.panelPadding)"
+  ]
+ ],
+ "look-panel-inner-no-padding": [
+  [
+   "island/PanelView.qml",
+   "readonly property real innerMaxHeight: Theme.panelMaxHeight - 2 * padding",
+   "readonly property real innerMaxHeight: Theme.panelMaxHeight"
+  ]
  ]
 }

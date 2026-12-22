@@ -10,6 +10,8 @@ import qs.patterns
 
         // The wallpaper's selection before a key
         property int was: -1
+        // The wallpaper frames' room before a padding change
+        property real roomBefore: 0
 
         prefix: "look: "
         gallery: root
@@ -388,6 +390,18 @@ import qs.patterns
             },
             () => {
                 check("pick enter: then Enter", asked(), ["set"]);
+            },
+            // The frames take the panel's room inside its padding (PanelView.innerMaxHeight)
+            () => scene("wallpaper/default"),
+            () => {
+                const s = section("look.wallpaper");
+                const p = panel("look");
+                check("room: the panel's room inside its padding", p.innerMaxHeight, Theme.panelMaxHeight - 2 * p.padding);
+                t.roomBefore = s.frameRoom;
+                ok("room: the frames have room", s.frameRoom > 0, s.frameRoom);
+                p.padding += 10;
+                check("room: a wider padding leaves the frames less", s.frameRoom, t.roomBefore - 20);
+                p.padding -= 10;
             }
         ]
     }

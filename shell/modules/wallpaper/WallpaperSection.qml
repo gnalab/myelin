@@ -51,7 +51,8 @@ PanelSection {
     }
     readonly property real aspect: target === "" ? 16 / 9 : 16 / 9 * aspectOf(target) / aspectOf(IslandState.output)
 
-    readonly property real frameRoom: Theme.panelMaxHeight - 2 * Theme.panelPadding - caption.implicitHeight - column.spacing - 2 * Theme.gapSmall - (screenControl ? chip.implicitHeight + column.spacing : 0)
+    // The panel's room inside its padding (none before it is in one) less the caption and the chip
+    readonly property real frameRoom: Math.max(0, (panel()?.innerMaxHeight ?? 0) - caption.implicitHeight - column.spacing - 2 * Theme.gapSmall - (screenControl ? chip.implicitHeight + column.spacing : 0))
     // Strip width (the column's, also while it hides) less a sliver of each neighbour
     readonly property real frameMaxWidth: Math.max(0, column.width - 6 * Theme.wallpaperGap)
     // Landscape: the standard height; portrait: as high as a landscape frame is wide
