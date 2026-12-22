@@ -17,8 +17,8 @@ PHASES=${PHASES:-$("$PY" -B -c "import sys; sys.path.insert(0, '$S'); from scen 
 mkdir -p "$OUT/logs"
 
 # svccfg <out> <svc|unit>: a config of the installed shell's lib/ and
-#   svc:  driver.qml as shell.qml, services/Spectrum.qml, GnomeTheme.qml and
-#         cava.conf
+#   svc:  driver.qml as shell.qml, services/Spectrum.qml, GnomeTheme.qml,
+#         Tools.qml (GnomeTheme asks it for dconf) and cava.conf
 #   unit: unit.qml as shell.qml
 svccfg() {
   rm -rf "$1"
@@ -26,7 +26,7 @@ svccfg() {
   cp -r "$P/share/myelin/lib" "$1/lib"
   if [ "$2" = svc ]; then
     cp "$S/driver.qml" "$1/shell.qml"
-    for f in Spectrum.qml GnomeTheme.qml cava.conf; do cp "$P/share/myelin/services/$f" "$1/services/$f"; done
+    for f in Spectrum.qml GnomeTheme.qml Tools.qml cava.conf; do cp "$P/share/myelin/services/$f" "$1/services/$f"; done
   else
     cp "$S/unit.qml" "$1/shell.qml"
   fi

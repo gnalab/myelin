@@ -26,6 +26,8 @@ Singleton {
     Component.onCompleted: readKeys()
 
     function readKeys(): void {
+        if (!Tools.available("dconf"))
+            return;
         schemeRead.run();
         accentRead.run();
     }
@@ -90,7 +92,8 @@ Singleton {
 
     // When it exits (its session bus gone): the keys are read again and the
     // watch starts again 10 s later, for as long as it takes. Without dconf
-    // to run (not on PATH): no retries, dark and blue.
+    // on PATH (Tools) nothing runs; a dconf that can't start isn't retried:
+    // dark and blue.
     Supervised {
         id: watch
 
@@ -98,12 +101,12 @@ Singleton {
         property string key: ""
 
         command: ["dconf", "watch", root.dir]
-        wanted: true
+        wanted: Tools.available("dconf")
         backoff: [10000]
 
         onLine: text => root.watchLine(text)
         onRetrying: root.readKeys()
-        onFailedStart: console.warn("gnome theme: dconf could not be started (not on PATH?); using dark and blue")
+        onFailedStart: console.warn("gnome theme: dconf could not be started; using dark and blue")
         onCrashed: Log.warnOnce("gnome theme", "watch", "dconf watch stopped; retrying every 10 s (changes made meanwhile show on the next try)")
     }
 }

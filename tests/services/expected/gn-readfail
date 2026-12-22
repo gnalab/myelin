@@ -1,3 +1,16 @@
+0	warn tools: brightnessctl not found on PATH (optional, brightnessctl): the built-in display's and the keyboard light's brightness can't be changed
+0	warn tools: cliphist not found on PATH (optional, cliphist): the clipboard history keeps nothing
+0	warn tools: ddcutil not found on PATH (optional, ddcutil): external monitors get no brightness slider
+0	warn tools: getent not found on PATH (optional, getent): the lock screen shows the login name, not the full name
+0	warn tools: nmcli not found on PATH (optional, networkmanager): no WPA-Enterprise or hidden networks to join, no details of the connected Wi-Fi network, no NetworkManager VPN profiles in the VPN panel
+0	warn tools: pw-metadata not found on PATH (optional, pw-metadata): the Play on menu is hidden
+0	warn tools: qalc not found on PATH (optional, qalc): the launcher calculates nothing
+0	warn tools: systemctl, busctl, systemd-run, systemd-cat not found on PATH (required, systemd): no suspend or power off, apps end with the shell, and the Server panel's local units show as unknown
+0	warn tools: wl-copy, wl-paste not found on PATH (optional, wl-clipboard): the clipboard history keeps nothing and copies nothing
+0	warn tools: wtype not found on PATH (optional, wtype): a clipboard pick is copied, not pasted
+0	warn tools: xdg-open not found on PATH (optional, xdg-utils): links in notifications and the Tailscale login page open nothing; the settings page offers Copy in place of Open file
+0	warn tools: xdg-terminal-exec not found on PATH (optional, xdg-terminal-exec): the launcher can't start apps that need a terminal
+0	warn tools: zenity not found on PATH (optional, zenity): no Browse button; the CA file's path is typed
 10	start dconf-read-accent-color 1 cfg=other
 10	start dconf-read-color-scheme 1 cfg=other
 11	start dconf-watch 1 cfg=other
