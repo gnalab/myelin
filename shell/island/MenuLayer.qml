@@ -7,11 +7,10 @@ import qs.patterns
 import qs.services
 import qs.theme
 
-// The island's menu (design "General rules" B and J) on T.Menu: the
-// one Menu IslandState.openMenu() asks for, a popup in the island window's
-// overlay. Its coordinates are this layer's (the hit area's): `box` is where
-// the open menus are, for the island's input (Island's mask, the click
-// catcher's hole).
+// The island's menu on T.Menu: the one Menu IslandState.openMenu() asks
+// for, a popup in the island window's overlay. Its coordinates are this
+// layer's (the hit area's): `box` is where the open menus are, for the
+// island's input (Island's mask, the click catcher's hole).
 //
 // Placement: the menu's start on its anchor's start (with the spec's
 // `align: "end"` its end on the anchor's end), under it, Theme.gapSmall
@@ -114,8 +113,8 @@ Item {
                 pick(entry);
         }
         onClosed: {
-            // Qt gives the focus back with its popup reason; the reason it
-            // had keeps a focus ring shown before shown again
+            // Qt gives the focus back with its popup reason; putting back the
+            // reason it had shows a focus ring only where one showed before
             const back = own.back as T.Control;
             own.back = null;
             if (back !== null && back.activeFocus)

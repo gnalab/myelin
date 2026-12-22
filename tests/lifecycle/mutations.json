@@ -58,8 +58,8 @@
  "shell-none": [
   [
    "shell.qml",
-   "\n    // Each module's runtime Scope (its Main.qml), while the module is on\n    // (modulelist/Mains.qml). New children go after it: a hot reload matches\n    // children by position (LockScreen stays first).\n    Mains {}\n",
-   "\n"
+   "    Mains {}\n",
+   ""
   ]
  ],
  "nowarn-filter": [

@@ -14,7 +14,7 @@ import "../lib/Exit.js" as Exit
 // one says so. Features ask available(cmd) (there, or not looked up yet),
 // path(cmd) (found: its path, else "") or missing(cmd, what) (what a Missing
 // shows, else null). A tool added here goes into the packages too
-// (packaging/README.md).
+// (nix/package.nix, packaging/).
 Singleton {
     id: root
 

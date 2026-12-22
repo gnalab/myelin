@@ -177,15 +177,15 @@ Singleton {
         return view?.shared === true ? view.enableAny.join(", ") : view?.enable ?? "";
     }
 
-    // Opens the island's menu over the panel (MenuLayer; design "General
-    // rules" B): `spec` { anchorItem (the trigger: the menu opens at it),
-    // entries (Menu's duck-typed entries), current (the row it opens on; by
-    // default the checked entry), onPick(entry) (called once for the entry
-    // picked, from the menu or a submenu), source (optional: its
-    // childrenOf(entry) and trigger(entry) in place of Menu's), align
-    // (optional, "end": the menu's end on the trigger's end) }. One menu
-    // at a time: another one takes its place. It closes on a pick, Esc (one
-    // level), a click anywhere else, closeMenu() or a change of state.
+    // Opens the island's menu over the panel (MenuLayer). `spec`:
+    // { anchorItem (the trigger: the menu opens at it), entries (Menu's
+    // duck-typed entries), current (the row it opens on; by default the
+    // checked entry), onPick(entry) (called once for the entry picked, from
+    // the menu or a submenu), source (optional: its childrenOf(entry) and
+    // trigger(entry) in place of Menu's), align (optional, "end": the menu's
+    // end on the trigger's end) }. One menu at a time: another one takes its
+    // place. It closes on a pick, Esc (one level), a click anywhere else,
+    // closeMenu() or a change of state.
     function openMenu(spec: var): void {
         if (!(spec?.anchorItem ?? null)) {
             console.warn("island: openMenu needs an anchorItem");
@@ -312,18 +312,13 @@ Singleton {
             open(dockOrder[j], false);
     }
 
-    // Shows an event for a moment. Only over the rest notch or another peek,
-    // never over something the user opened; a second peek ends the first one
-    // and restarts the time. `duration` in ms, 0 = until clicked or
-    // dismissed. `first` > 0: the first run of its time is that long instead
-    // (a peek pushed aside coming back with what it had left); a repeat or
-    // the pointer leaving gives it its full time again. Events come through
-    // Peeks, which decides whether they may show.
-    //
-    // Over a peek: a repeat of the same level key updates it in place;
-    // anything else goes to the other peek view (peekSlot), after the motion
-    // is set, so the shape reads "swap" (same width: the content
-    // cross-fades) or "peek" (the shape morphs) when the view changes.
+    // Shows an event for a moment, only over the rest notch or another peek
+    // (Peeks decides whether it may). `duration` in ms, 0 = until clicked or
+    // dismissed; `first` > 0: the first run of its time is that long (a peek
+    // pushed aside coming back with what it had left). Over a peek: a repeat
+    // of the same level key updates it in place; anything else goes to the
+    // other peek view (peekSlot) after the motion is set ("swap" for the
+    // same width, else "peek").
     function peek(kind: string, data: var, duration: int, first: int): void {
         if (mode !== "rest" && mode !== "peek")
             return;

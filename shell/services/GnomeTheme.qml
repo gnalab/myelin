@@ -6,13 +6,12 @@ import Quickshell
 import qs.lib
 
 // GNOME's style and accent colour, the island's colours (Theme): the keys
-// color-scheme and accent-color of org.gnome.desktop.interface, read with the
-// dconf tool (README, Dependencies): once at start, then on every change
-// `dconf watch` reports. No GNOME session,
-// schema or GIO module is needed: `dconf read` reads the user's database
-// itself, and changes (GNOME Settings, `gsettings set`, `dconf write`) reach
-// `dconf watch` over the session bus from dconf's own service. Without dconf
-// or with a key unset: dark, blue.
+// color-scheme and accent-color of org.gnome.desktop.interface, read with
+// dconf once at start, then on every change `dconf watch` reports. No GNOME
+// session, schema or GIO module is needed: `dconf read` reads the user's
+// database itself, and changes (GNOME Settings, `gsettings set`, `dconf
+// write`) reach `dconf watch` over the session bus. Without dconf or with a
+// key unset: dark, blue.
 Singleton {
     id: root
 

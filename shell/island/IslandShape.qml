@@ -7,11 +7,11 @@ import QtQuick.Shapes
 import qs.services
 import qs.theme
 
-// The island's outline (design "Anatomy", "Dock shape D"): one shape in
-// the surface colour for the header (rest notch, peek or bar), with the dock
-// as a lip under the bar; the open panel's sunken frame rising into a tab
-// around its dock icon; the line between bar and dock; one shadow under all
-// of it, with a thin dark outline around the shape in Adwaita's set.
+// The island's outline: one shape in the surface colour for the header
+// (rest notch, peek or bar), with the dock as a lip under the bar; the open
+// panel's sunken frame rising into a tab around its dock icon; the line
+// between bar and dock; one shadow under all of it, with a thin dark outline
+// around the shape in Adwaita's set.
 //
 // The paths are a pure function of the properties below; IslandBody animates
 // them. Hanging from the top edge (headerY 0), the header is an edge sheet:

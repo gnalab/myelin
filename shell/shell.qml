@@ -80,7 +80,7 @@ ShellRoot {
 
     // The idle dim (idle.dim) on every monitor, from the dim stage until the
     // next input has lifted it; the island stays bright while the countdown
-    // peeks. In the place of the Variants it replaced: a hot reload matches
+    // peeks. It keeps its place among the children: a hot reload matches
     // children by position.
     IdleDim {
         mainOutput: root.mainScreen ? root.mainScreen.name : ""

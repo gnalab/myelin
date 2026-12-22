@@ -10,37 +10,27 @@ import qs.theme
 // (a PanelHeader or the panel's main control), the body (the children, in a
 // padded column) and an optional `footer`, Theme.bodyGap apart. The panel is
 // as tall as they need, between Theme.panelMinHeight and
-// Theme.panelMaxHeight (design "Framework", Panels A); the header and the
-// footer keep their height, and past the maximum the body between them is
-// the one scroll (a ScrollBox, `bodyScroll`; General rules L).
+// Theme.panelMaxHeight; past the maximum the body is the one scroll
+// (`bodyScroll`), header and footer keep their height.
 //
 // The body's lists (ListBox, at any depth) share the room the rest of the
-// body leaves, each folded to its share (ListBox.panelRoom); when the body
-// with its lists folded still doesn't fit (a list's minRows, a tall form),
-// the lists unfold into the body's scroll (`unfolded`). `bodyList`: the
-// body's one list, a long one (launcher, clipboard, settings): it never
-// unfolds, it takes what the rest leaves and scrolls itself. Under a raised
-// minimum the content stays at the top and an EmptyState in it fills the
-// free room (EmptyState.extra), its lines in the middle.
+// body leaves, each folded to its share (ListBox.panelRoom); when that still
+// doesn't fit, they unfold into the body's scroll (`unfolded`). `bodyList`,
+// a long list (launcher, clipboard, settings), never unfolds: it takes what
+// the rest leaves and scrolls itself. Under a raised minimum an EmptyState
+// fills the free room (EmptyState.extra).
 //
-// `keys` are the panel's keys, KeyHelp's rows; the key help lists them
-// with the keys every panel shares after them (Esc, Ctrl+Tab, F1; a row of
-// the view's own with the same keys says what that key does here instead)
-// in place of the body and the footer, under the header (a search field
-// stays: typing closes the help and goes on into it), and scrolls past the
-// panel's maximum. The view hands each key to helpKey() before it acts on
-// it: F1 opens the key help, so does `?` where the view says it types
-// nothing (`helpQuestion` says whether `?` can, for its row); while it
-// shows any key closes it. showHelp() opens it, hideHelp() closes it;
-// `helpShown` says it shows.
+// `keys` are the panel's keys (KeyHelp's rows); the key help lists them and
+// then the shared keys it doesn't list itself, in place of the body and the
+// footer (a search field in the header stays: typing goes on into it). The
+// view hands each key to helpKey() before it acts on it: F1 opens the help,
+// so does `?` where the view types nothing (`helpQuestion`); while it shows
+// any key closes it.
 //
-// The shares, the fold and the free room are measured once the body's
-// layout settles (measure()), from heights that don't depend on them: the
-// body less its lists and its EmptyStates' extra room, and the lists'
-// folded heights; also while the panel is hidden (it is measured before it
-// opens), its items' own visibility then read with the panel shown for the
-// moment (`measuring`). The panel's height comes from the content alone,
-// never from the frame it opens in (IslandBody's frameHeight follows it).
+// measure() sets the shares, the fold and the free room once the body's
+// layout settles, from heights that don't depend on them; also while the
+// panel is hidden (`measuring` reads its items as if shown). The panel's
+// height comes from the content alone, never from the frame it opens in.
 IslandView {
     id: root
 

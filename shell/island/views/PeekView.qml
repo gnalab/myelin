@@ -10,41 +10,31 @@ import qs.theme
 import qs.widgets
 
 // Peek: one row with only what changed, shown for a moment instead of the
-// bar. It hangs from the top edge like the rest notch.
+// bar, hanging from the top edge like the rest notch.
 //
-// A level peek (a level kind of the registry, registry/PeekKinds.qml): an
-// icon, the level as a slider and its value; a repeat key moves the fill in
-// place. Muted: a grey fill and "Muted". A status peek has the same shape
-// with text in place of the slider and a value after it ("WH-1000XM4 · now
-// playing here"). Its PeekSpec's `present` gives the icon, the level or the
-// text and the value from the event's data, and which of text and value is
-// a fixed label: it drops first when the two don't fit ("Keyboard layout",
-// "now playing here"), then the name elides.
+// A level peek (registry/PeekKinds.qml): an icon, the level as a slider and
+// its value; a repeat key moves the fill in place; muted: a grey fill and
+// "Muted". A status peek: the same shape with text in place of the slider
+// and a value after it. Its PeekSpec's `present` gives icon, level or text
+// and value from the event's data, and which of text and value is a fixed
+// label: it drops first when the two don't fit, then the name elides.
 //
-// A wide peek (a wide kind of the registry), one shape, one slot: a lead
-// (NotificationIcon: a picture, else an app's icon, else a glyph for its
-// kind), two lines and a right slot, the only part that changes. Its
-// content (PeekContent, loaded from PeekSpec.content: a module's, e.g. the
-// notifications module's NotificationPeek) gives the lead and the two lines
-// and fills the right slot; controls there that take clicks are armed here
-// (they wait until the peek has been fully in for the content's armDelay).
-// A slot that would leave the first line fewer than three words beside it
-// (a content with slotWraps: a notification's long actions) takes a line of
-// its own under the two lines, at the text column, and the peek grows by
-// that line (slotBelow).
+// A wide peek: a lead (NotificationIcon), two lines and a right slot, all
+// from its content (PeekContent, from PeekSpec.content). Controls in the
+// slot that take clicks are armed here, once the peek has been fully in for
+// the content's armDelay. With slotWraps, a slot that would leave the first
+// line fewer than three words takes a line of its own under the two lines
+// (slotBelow), and the peek grows by that line.
 //
-// The pointer: on it the peek waits (Island holds it) and takes no focus; it
-// grows only by the line a content's long actions take (slotBelow). A click
-// goes to the content (a notification's action); one it leaves opens what the
-// kind's PeekSpec opens (before the content is armed the click does nothing;
-// one that opens nothing ends). Scrolling up or a middle click dismisses it
-// to the history; scrolling down does nothing. A right-click goes to the
-// content (a notification is dismissed, out of the history too), then ends
-// the peek.
+// The pointer on the peek holds it (Island) and takes no focus. A click goes
+// to the content; one it leaves opens what the PeekSpec opens (nothing until
+// armed; one that opens nothing ends the peek). Scrolling up or a middle
+// click dismisses it to the history; scrolling down does nothing. A
+// right-click goes to the content, then ends the peek.
 //
 // IslandBody has two of these (IslandState.peekSlot): this one follows
-// IslandState's peek while its slot is the one in use, and keeps what it
-// showed while it fades out.
+// IslandState's peek while its slot is in use, and keeps what it showed
+// while it fades out.
 IslandView {
     id: root
 

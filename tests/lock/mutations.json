@@ -44,15 +44,15 @@
  "lock-no-retry": [
   [
    "services/Lock.qml",
-   "        retry.restart();\n    }\n\n    // A hot reload",
-   "    }\n\n    // A hot reload"
+   "        retry.restart();\n",
+   ""
   ]
  ],
  "lock-retry-stops-after-2": [
   [
    "services/Lock.qml",
-   "        retry.restart();\n    }\n\n    // A hot reload",
-   "        if (losses < 2)\n            retry.restart();\n    }\n\n    // A hot reload"
+   "        retry.restart();\n",
+   "        if (losses < 2)\n            retry.restart();\n"
   ]
  ],
  "lock-retry-fast": [

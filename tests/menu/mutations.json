@@ -79,8 +79,8 @@
  "menu-stays-on-state-change": [
   [
    "island/IslandState.qml",
-   "        // A menu belongs to the state it opened in\n        closeMenu();\n",
-   ""
+   "        closeMenu();\n        const r = rank(m);\n",
+   "        const r = rank(m);\n"
   ]
  ],
  "menu-spec-kept": [

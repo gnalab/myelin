@@ -14,32 +14,23 @@ import qs.registry
 // (myelin/settings.json in each $XDG_CONFIG_DIRS folder, else
 // /etc/xdg/myelin/settings.json; the NixOS module writes that one) < the
 // user's file ($XDG_CONFIG_HOME/myelin/settings.json, else
-// ~/.config/myelin/settings.json; hand-written or by home-manager) <
-// the settings page's changes, overrides.json in the state folder
-// ($XDG_STATE_HOME/myelin, else ~/.local/state/myelin). The settings files
-// merge first (`below`); the overrides go over them (`values`), unless a
-// settings file sets settings.overrides to false: then overrides.json is
-// ignored. Keys marked fileOnly (settings.*) are taken from the files only.
-// All of them use the same keys. Every file is optional and may set only some
-// keys; every key has a default. Objects merge key by key, anything else
-// replaces. A value of the wrong type, an invalid colour, a value outside its
-// allowed ones (`rules`) or an unknown key is reported with a warning naming
-// its file, and the value of the layers below is used instead. A name in a
-// list of ids (views, bar parts: an `among` rule) that none has is left out
-// of the list with a warning; the rest of the list stays.
+// ~/.config/myelin/settings.json) < the settings page's changes,
+// overrides.json in the state folder ($XDG_STATE_HOME/myelin, else
+// ~/.local/state/myelin). The settings files merge into `below`; the
+// overrides go over them into `values`, unless a settings file sets
+// settings.overrides to false. Keys marked fileOnly (settings.*) come from
+// the files only. Every file is optional; every key has a default. Objects
+// merge key by key, anything else replaces. A bad value (wrong type, invalid
+// colour, outside its `rules`) or an unknown key is warned with its file and
+// the layers below decide. A name in an id list (an `among` rule) that none
+// has is left out of the list with a warning.
 //
 // The keys are the core's (registry/CoreSettings.qml) and the modules'
-// (each manifest's `settings`; modulelist/Modules.qml lists the manifests),
-// each a Key: default, rule and docs in one place. `schema` joins them into
-// `defaults` and `rules`.
-// A module owns the first words of its keys (ModuleSpec.prefixes): no core
-// key and no other module has them. It may also own bar.<one of its bar
-// parts>.*, though no module does (a bar part's keys carry the module's
-// prefix: tray.max); the settings-modules probe still tests it.
-// Every module gets <name>.enable (true unless it declares that key
-// itself). A module key that breaks a rule is left
-// out, with a warning at start (`schema.problems`); so is a core key's (none
-// should be).
+// (each manifest's `settings`), each a Key; `schema` joins them. A module
+// owns the first words of its keys (ModuleSpec.prefixes) and may own
+// bar.<one of its bar parts>.*; no core key and no other module has them.
+// Every module gets <name>.enable unless it declares it. A key that breaks a
+// rule is left out with a warning at start (`schema.problems`).
 Singleton {
     id: root
 
@@ -66,12 +57,11 @@ Singleton {
     // Every key's rule, by key path
     readonly property var rules: schema.rules
     // Every key the schema took, in its order (the core's, then each
-    // module's, its <name>.enable first), for the settings page and the
-    // README's key reference: { key, module ("" for the core's), label, doc,
-    // unit, step (0: none given), integer, advanced, fileOnly, shownAs,
-    // needs (Key's, or null) }. A module's derived
-    // <name>.enable is labelled with its first panel's title, without a
-    // panel with its first titled section's (by order).
+    // module's, its <name>.enable first), for the settings page and the key
+    // docs: { key, module ("" for the core's), label, doc, unit, step (0:
+    // none given), integer, advanced, fileOnly, shownAs, needs (Key's, or
+    // null) }. A module's derived <name>.enable is labelled with its first
+    // panel's title, without a panel with its first titled section's.
     readonly property var entries: schema.entries
     // The entries by key path
     readonly property var entryOf: {
@@ -136,9 +126,9 @@ Singleton {
     property bool folderMade: false
     // The texts of overrides.json this shell holds already: the last one it
     // took from the file and those it wrote since (none after a read of one
-    // that isn't a settings object). A read of one of them is
-    // its own save or a stale one (the watch's read of an older save can
-    // arrive after a newer save): it merges nothing.
+    // that isn't a settings object). A read of one of them is its own save
+    // or a stale one (the watch's read of an older save can arrive after a
+    // newer save): it merges nothing.
     property var knownTexts: []
     // The overrides changed since the last write
     property bool unsaved: false
@@ -331,10 +321,10 @@ Singleton {
 
     // `v`, a value of the default's kind, under `rule` (`def`: the default):
     // { value, dropped, problem }. An array's items must be of the kind of
-    // the default's items, or strings for a list of `among` names (an
-    // earlier layer's empty array doesn't turn that off); its names outside its `among` set are taken out of `value` (each
-    // named once in `dropped`) before `each`, `whole` and `nonEmpty` look at
-    // it. `problem` is what is wrong, or "".
+    // the default's items, or strings for a list of `among` names (also with
+    // an empty default); names outside the `among` set are taken out of
+    // `value` (each named once in `dropped`) before `each`, `whole` and
+    // `nonEmpty` look at it. `problem` is what is wrong, or "".
     function vet(rule: var, def: var, v: var): var {
         const out = {
             value: v,
@@ -867,13 +857,10 @@ Singleton {
         return x !== undefined && !review(nest(key, x)).some(p => p.key === key && p.text !== undefined);
     }
 
-    // A watched settings file, read again once a change has settled.
-    // quickshell 0.3.2's FileView can lose a change: a read that starts
-    // while an editor is still writing gets half the text, and the change
-    // that completes it starts no new read while that one runs; the shell
-    // would keep the half-read state (overrides.json "not valid JSON", every
-    // set refused) until the next change. The second read, 300 ms after the
-    // last change, hands over nothing when it finds what the first one took.
+    // A watched settings file, read again 300 ms after the last change.
+    // Quickshell 0.3.2's FileView drops a change that lands during a read: an
+    // in-place save can leave a half-written read with no further event. The
+    // second read hands over nothing when it finds what the first one took.
     component SettingsFile: FileView {
         id: settingsFile
 
@@ -1062,8 +1049,8 @@ Singleton {
         return "";
     }
 
-    // Takes `key` out of overrides.json, also a key no module has any more
-    // and while settings.overrides is false: "" or why not
+    // Takes `key` out of overrides.json, also an unknown key and while
+    // settings.overrides is false: "" or why not
     function resetOverride(key: string): string {
         if (overridesBroken)
             return brokenText();

@@ -21,22 +21,22 @@ import Quickshell.Io
 // XDG_DATA_DIRS, PATH and FONTCONFIG_FILE as MYELIN_ORIG_<name> (and
 // MYELIN_ORIG=1) before it and a wrapped quickshell (nixpkgs') prefix or set
 // them; each is put back here, or unset where it was unset. Without those (a
-// run from source) the variables stay as they are. QS_CONFIG_PATH, which selects the shell's own config, is always
-// removed: a Quickshell app started from here would load myelin instead.
+// run from source) the variables stay as they are. QS_CONFIG_PATH, which
+// selects the shell's own config, is always removed: a Quickshell app started
+// from here would load myelin otherwise.
 //
 // A launch with `watch` (the launcher's apps and commands; not links from
-// notifications) is started by a short-lived `sh` watcher instead, which
-// runs outside the scope (in the shell's own cgroup): it starts the command
-// line in the background, checks every 100 ms for 2 s whether it still
-// runs, and if it ended by then takes its exit status; a command still
-// running after 2 s is left alone (the watcher exits 0). An exit status
-// other than 0 emits `failed`. With systemd-run's --scope the background
-// process is the program itself (systemd-run execs it), so its status is the
-// program's. The watcher's `env` (with --default-signal) and `sleep` are
-// coreutils' from the shell's PATH (the launcher's), found once at start (Tools),
-// not whatever the launched program's PATH holds. A typed command's
-// output goes to the journal (`systemd-cat -t myelin-run`, when it is on PATH
-// and the command doesn't run in a terminal).
+// notifications) is started by a short-lived `sh` watcher, which runs
+// outside the scope (in the shell's own cgroup): it starts the command line
+// in the background, checks every 100 ms for 2 s whether it still runs, and
+// if it ended by then takes its exit status; a command still running after
+// 2 s is left alone (the watcher exits 0). An exit status other than 0 emits
+// `failed`. With systemd-run's --scope the background process is the program
+// itself (systemd-run execs it), so its status is the program's. The
+// watcher's `env` and `sleep` are the shell's (Tools), not whatever the
+// launched program's PATH holds. A typed command's output goes to the
+// journal (`systemd-cat -t myelin-run`, when it is on PATH and the command
+// doesn't run in a terminal).
 //
 // Every launch is logged (console.info) with its command line, unless its
 // `keep` is false.

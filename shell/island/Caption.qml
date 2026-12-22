@@ -7,8 +7,7 @@ import Quickshell
 import qs.services
 import qs.theme
 
-// The caption slot (design Bar, "The caption slot"): the island's only
-// tooltip. A hovered item names itself (and its one fact) in the bar's
+// The caption slot: the island's only tooltip. A hovered item names itself (and its one fact) in the bar's
 // centre zone, in place of the clock; BarCaption draws it. Items call show()
 // and hide() through a CaptionSource, which also hides on destruction.
 //

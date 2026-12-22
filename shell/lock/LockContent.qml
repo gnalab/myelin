@@ -12,26 +12,23 @@ import qs.widgets
 // monitor has the keyboard (niri gives it to the lock surface under the
 // cursor).
 //
-// The face is GDM's layout: at rest the clock and the date; a key (already
-// typed) or a click brings up the prompt (Lock.prompt): the clock shrinks and
-// moves up, the picture and the name fade in, then the field; without
-// lock.clock the prompt is always up. Under the field one line, for what
-// only words can say: PAM's message, else a wrong password, else the check
-// running ("Checking"). Caps Lock is said once, by the field's glyph. The
-// line keeps its room when empty, and the column is placed by that one
-// line's height, so nothing moves as a message comes, goes or wraps (a long
-// one grows downward).
+// The face is GDM's layout: at rest the clock and the date; a key or a click
+// brings up the prompt (Lock.prompt): the clock shrinks and moves up, the
+// picture and the name fade in, then the field; without lock.clock the
+// prompt is always up. Under the field one line: PAM's message, else a wrong
+// password, else "Checking" (Caps Lock only by the field's glyph). The line
+// keeps its room when empty and the column is placed by one line's height,
+// so nothing moves as a message comes or goes (a long one grows downward).
 //
-// Sized in L, the lock's own unit: this item's height (its screen's) / 60;
-// Theme's lock sizes are multiples of it. island.scale and fonts.size don't
-// reach the lock.
+// Sized in L, the lock's unit: the screen's height / 60; Theme's lock sizes
+// are multiples of it (island.scale and fonts.size don't reach the lock).
 //
-// The field is a real TextInput, so dead keys and compose sequences work
-// (they arrive as input-method text, not as key events with text). It never
-// shows anything (NoEcho, transparent) and tells the input method the text is
-// sensitive. Tab switches the keyboard layout (with more than one). Painted at
-// once (no loaders, no async work on the default path): niri waits at most a
-// second for every lock surface.
+// The field is a real TextInput, so dead keys and compose work (they arrive
+// as input-method text, not key events). It shows nothing (NoEcho,
+// transparent) and tells the input method the text is sensitive. Tab
+// switches the layout (with more than one). Painted at once (no loaders, no
+// async work on the default path): niri waits at most a second for every
+// lock surface.
 Item {
     id: root
 

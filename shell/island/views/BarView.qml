@@ -11,32 +11,23 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// Normal bar: three zones of parts (bar.left, bar.center, bar.right: the
-// workspace dots, the clock, the keyboard layout, the battery;
-// registry/BarParts.qml, one file each in island/bar/; and the modules'
-// parts, modulelist/PartViews.qml, such as the tray) over the synth. The
-// state icons live in the dock under it. The centre is also the caption slot
-// (Caption, BarCaption): a hovered dot, clock, keyboard layout, battery, mic
-// glyph, tray item, `+n` or dock icon names itself there in place of the
-// centre zone, and so does a media title cut short (without full
-// island.motion).
+// The bar: three zones of parts (bar.left, bar.center, bar.right; the
+// core's in registry/BarParts.qml and island/bar/, the modules' in
+// modulelist/PartViews.qml) over the synth; the dock hangs under it. The
+// centre is also the caption slot (Caption, BarCaption): a hovered item
+// names itself there in place of the centre zone.
 //
-// The bar stays within Theme.barMaxWidth by folding the part that folds
-// (BarParts.folding: the tray module's part): the first one of the left,
-// centre and right zones gets the room its zone has left (Zone.foldRoom) and
-// draws only what fits there, the rest behind a +n chip; how many it draws
-// goes to IslandState.barFoldCount. Only that part folds: other parts too
-// wide for the limit still widen the bar. The tray folds first (its room is
-// counted from the centre's whole width); then the centre zone draws only
-// what the sides leave it (centreRoom: the clock elides), so the gap between
-// the zones (barGroupGap) never goes.
+// The bar stays within Theme.barMaxWidth by folding one part
+// (BarParts.folding: the tray's): the first zone holding it gives it the
+// room the zone has left (Zone.foldRoom); it draws what fits, the rest
+// behind a +n chip, and the count goes to IslandState.barFoldCount. Other
+// parts too wide still widen the bar. The tray folds first; then the centre
+// draws only what the sides leave it (centreRoom: the clock elides), so the
+// gap between the zones (barGroupGap) stays.
 //
-// Input: a workspace dot focuses its workspace, the wheel anywhere over the
-// zone holding the dots steps to the previous or next one; the keyboard
-// layout switches to the next one on a click, the next or previous one on
-// the wheel; the battery opens Power; a module's part takes its own input
-// (the tray's icons, its +n and the mic glyph). The rest of the bar takes
-// no clicks.
+// Input: a dot focuses its workspace and the wheel over the dots' zone steps
+// through them; the layout part switches layouts; the battery opens Power;
+// a module's part takes its own input. The rest of the bar takes no clicks.
 IslandView {
     id: root
 

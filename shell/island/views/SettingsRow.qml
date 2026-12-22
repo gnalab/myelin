@@ -13,24 +13,27 @@ import qs.widgets
 import "../../services/Match.js" as Match
 
 // One row of the settings page (SettingsView, as its list's delegate;
-// `view` is the page; design "System" F). A group: its glyph, title, the
-// number of its changed rows in the accent while some are, the count of its
-// rows and a chevron; a click opens it. A group's Advanced row: "Advanced",
-// the same counts of its advanced keys, a chevron (down while open); a
-// click opens or closes it. A key: its label ("Group · Label" in
-// a search over every group) with a dot after it while overrides.json
-// changes it, its key path in the code role under it (a list's summary in
-// its place; or the warn line: a refused change, or a value a file got
-// wrong; or, greyed with its control while its Key.needs isn't met, what
-// it needs), then Reset (quiet) while overrides.json changes it, and one
-// control for its kind, or its value as text (read-only, or a key only the
-// files set) with the copy button while it is under the pointer or
-// selected. A number shows as its Key's shownAs says (Settings.toShown;
-// what it sets goes back through Settings.fromShown). A choice is a
-// Segmented while it has two to four values that fit in half the row, else
-// a Chip with its Menu (IslandState.openMenu, the value in effect checked;
-// a pick sets it), as island.output is with the monitors
-// (Quickshell.screens; "Largest monitor" for "").
+// `view` is the page). A group: its glyph, title, the number of its changed
+// rows in the accent while some are, the count of its rows and a chevron; a
+// click opens it. A group's Advanced row: "Advanced", the same counts of its
+// advanced keys, a chevron (down while open); a click opens or closes it.
+//
+// A key: its label ("Group · Label" in a search over every group) with a
+// dot after it while overrides.json changes it, its key path in the code
+// role under it (a list's summary in its place; or the warn line: a refused
+// change, or a value a file got wrong; or, greyed with its control while
+// its Key.needs isn't met, what it needs), then Reset (quiet) while
+// overrides.json changes it, and one control for its kind, or its value as
+// text (read-only, or a key only the files set) with the copy button while
+// it is under the pointer or selected. A boolean is a switch. A number is a
+// Stepper (Key.step, else 1 for a whole number, within min..max; it takes
+// typing), shown as its Key's shownAs says (Settings.toShown; what it sets
+// goes back through Settings.fromShown). A text is a boxed field (Enter or
+// leaving it sets it, Esc puts it back). A choice is a Segmented while it
+// has two to four values that fit in half the row, else a Chip with its
+// Menu (IslandState.openMenu, the value in effect checked; a pick sets it),
+// as island.output is with the monitors (Quickshell.screens; "Largest
+// monitor" for "").
 ItemRow {
     id: row
 

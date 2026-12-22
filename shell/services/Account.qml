@@ -8,10 +8,10 @@ import Quickshell.Io
 import qs.lib
 
 // The user the lock screen shows: the login name ($USER), the full name (the
-// first field of the GECOS `getent passwd <login>` gives, so users from LDAP
-// or systemd-homed have theirs too; else the login) and the picture: AccountsService's for the login, else ~/.face, the first that can
-// be read ("" for none). Read once at start, so no lock frame waits for it; a
-// missing file is no error.
+// first GECOS field `getent passwd <login>` gives, so LDAP and systemd-homed
+// users have theirs too; else the login) and the picture (AccountsService's
+// for the login, else ~/.face; "" for none). Read once at start, so no lock
+// frame waits for it; a missing file is no error.
 Singleton {
     id: root
 

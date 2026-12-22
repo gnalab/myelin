@@ -20,43 +20,42 @@ import qs.lib
 // on an error.
 //
 // The wish (`wanted`) and the real lock are kept apart. LockScreen binds the
-// session lock to the wish, keeps the wish across a hot reload and reports the
-// real state back (`active`: the shell holds the session lock; `secure`: the
-// compositor covered every output). When the real lock ends while the wish
-// is still on (the compositor ended it, another locker holds the session, a
-// lock surface failed), the wish follows reality, a check that runs ends,
-// and the lock is taken again a second later, then every 5 s for as long as
-// it fails: it never gives up. The first loss of such a streak is logged;
-// the second is logged too and posts a critical notification, "Couldn't lock
-// the screen" (Bus.notify: none without the notifications module); later
-// ones say nothing. The streak ends when a lock is secure, or with unlock()
-// (logind's Unlock, if lock.logindUnlock lets it), which stops the retries.
-// A retry only ever takes the lock: it never unlocks and never skips the
-// password. Uses the plugin's Logind (Myelin.Logind); nothing else does.
+// session lock to the wish, keeps it across a hot reload and reports the real
+// state back (`active`: the shell holds the session lock; `secure`: every
+// output is covered). When the real lock ends while the wish is still on
+// (the compositor ended it, another locker holds the session, a surface
+// failed), the wish follows reality, a running check ends, and the lock is
+// taken again a second later, then every 5 s: it never gives up. The first
+// two losses in a row are logged, the second also posts a critical
+// "Couldn't lock the screen" (Bus.notify: none without the notifications
+// module); later ones say nothing. The streak ends when a lock is secure, or
+// with unlock() (logind's Unlock), which stops the retries. A retry only
+// ever takes the lock: it never unlocks and never skips the password. Uses
+// the plugin's Logind (Myelin.Logind); nothing else does.
 //
 // Caps Lock comes from the keyboards' Caps Lock LEDs
 // (/sys/class/leds/*::capslock/brightness, any lit one: on), read when the
-// lock appears, when the prompt wakes and when a lock surface sees the Caps
-// Lock key go down or up (readCapsLock()). No LED (a virtual keyboard, a VM):
-// off. The read gets no key data and logs nothing; a failed read is off.
+// lock appears, when the prompt wakes and on the Caps Lock key
+// (readCapsLock()). No LED (a virtual keyboard, a VM) or a failed read: off.
+// The read gets no key data and logs nothing.
 //
 // The password lives only in `buffer` (shared by every monitor's surface,
-// each of which mirrors it in its hidden TextInput) and, between Enter and
-// PAM's prompt, in `answer`; it is never logged. Only its length leaves this
-// file (`length`, `checking`: the field's bullets).
+// each mirroring it in its hidden TextInput) and, between Enter and PAM's
+// prompt, in `answer`; it is never logged. Only its length leaves this file
+// (`length`, `checking`: the field's bullets).
 //
-// The lock screen rests (the clock) until a key or a click wakes it
-// (`prompt`: the field); 30 s after the last one it rests again, unless a
-// check runs. When PAM accepts, it unlocks at once (once the lock is secure:
-// `unlockPending` until then). A lock(), the lock lost and the system going
-// to sleep meanwhile cancel an unlock that waits.
+// The lock screen rests (the clock) until a key or a click wakes the prompt;
+// 30 s after the last one it rests again, unless a check runs. When PAM
+// accepts, it unlocks at once once the lock is secure (`unlockPending` until
+// then); a lock(), the lock lost and the system going to sleep cancel an
+// unlock that waits.
 //
-// A check that hangs (PAM says nothing and gives no result within
-// lock.checkTimeout seconds of getting the password, or of its last message)
-// is given up: the conversation ends, the prompt says so and the next Enter
-// starts a new check. Giving up never unlocks. (PAM's child is a fork of
-// Quickshell; a log line in it can wait forever on a lock the fork took
-// along, e.g. pam_unix's on a wrong password.)
+// A check that hangs (PAM silent for lock.checkTimeout seconds after the
+// password or its last message) is given up: the conversation ends, the
+// prompt says so and the next Enter starts a new check. Giving up never
+// unlocks. (PAM's child is a fork of Quickshell; a log line in it can wait
+// forever on a lock the fork took along, e.g. pam_unix's on a wrong
+// password.)
 Singleton {
     id: root
 
@@ -497,8 +496,8 @@ Singleton {
         }
     }
 
-    // Back to rest after 30 s without a key (design v2.1, Surfaces), unless
-    // PAM is checking or waits on a further prompt
+    // Back to rest after 30 s without a key, unless PAM is checking or waits
+    // on a further prompt
     Timer {
         id: restTimer
 

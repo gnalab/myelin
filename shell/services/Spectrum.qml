@@ -5,11 +5,11 @@ import QtQuick
 import Quickshell
 import qs.lib
 
-// Spectrum of what the default output plays, from cava (`cava` on the shell's
-// PATH; README, Dependencies) with services/cava.conf. Runs only while something sets
-// `wanted` (the synth while it may show: the bar open, bar.synth, full
-// motion, the media module on). PipeWire's peak levels can't do this: mastered music is
-// peak-limited, so its peaks stay flat through the beat.
+// Spectrum of what the default output plays, from cava (on the shell's PATH)
+// with services/cava.conf. Runs only while something sets `wanted` (the synth
+// while it may show: the bar open, bar.synth, full motion, the media module
+// on). PipeWire's peak levels can't do this: mastered music is peak-limited,
+// so its peaks stay flat through the beat.
 Singleton {
     id: root
 

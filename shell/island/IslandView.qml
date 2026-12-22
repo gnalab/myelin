@@ -34,14 +34,14 @@ Item {
 
     Component.onCompleted: opacity = active ? 1 : 0
 
-    // Content arrives during the morph (design "Motion"): the view going
-    // away fades out linearly at once; the one coming in starts
-    // contentDelay later, while the shape is still landing. A peek swapping
-    // places with one of the same size (motion "swap") cross-fades instead:
-    // both at once, over crossFadeDuration, in place. Explicit animations,
-    // not a Behavior: a Behavior reads durations bound to `active` before
-    // they update, so each side got the other's timing. IslandState sets the
-    // motion before the mode, so it is current here.
+    // Content arrives during the morph: the view going away fades out
+    // linearly at once; the one coming in starts contentDelay later, while
+    // the shape is still landing. A peek swapping places with one of the
+    // same size (motion "swap") cross-fades instead: both at once, over
+    // crossFadeDuration, in place. Explicit animations, not a Behavior: a
+    // Behavior reads durations bound to `active` before they update, so each
+    // side would get the other's timing. IslandState sets the motion before
+    // the mode, so it is current here.
     onActiveChanged: {
         crossFade = IslandState.motion === "swap";
         const sideways = IslandState.motion === "switch";

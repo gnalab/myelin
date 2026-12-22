@@ -10,8 +10,8 @@ import qs.theme
 // the content's children fill its right slot (only as wide as they are).
 // With `slotWraps` the slot takes a line of its own under the two lines, at
 // the text column, when beside them it would leave the first line fewer
-// than three words (design: Label fit "action"); the frame sets `below`
-// then, and the peek grows by that line.
+// than three words; the frame sets `below` then, and the peek grows by that
+// line.
 // Arming is the frame's: controls that take clicks wait until the peek has
 // been fully in for `armDelay` with the same `armKey`, so a click meant for
 // what was there before never lands on them.

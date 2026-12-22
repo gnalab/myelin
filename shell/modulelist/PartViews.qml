@@ -1,5 +1,5 @@
-// Hand-written: a module with a bar part adds its import, its line in
-// `parts` and its Component here (see Modules.qml).
+// A module with a bar part adds its import, its line in `parts` and its
+// Component here (see Modules.qml).
 pragma ComponentBehavior: Bound
 
 import QtQuick

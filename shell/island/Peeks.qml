@@ -10,9 +10,10 @@ import qs.services
 // Which event peeks, and when: the one place for the peek rules. IslandState
 // shows a peek; the peek sources (PeekSource, `sources`: the modules' queues
 // and requests, the notifications module's NotificationSource among them)
-// keep what they have waiting. Events come in through level() and status() (a key or a switch,
-// of a kind whose PeekSpec has that shape) and pickLater() (what a source
-// has waiting changed, the island is at rest again).
+// keep what they have waiting. Events come in through level() and status()
+// (a key or a switch, of a kind whose PeekSpec has that shape) and
+// pickLater() (what a source has waiting changed, the island is at rest
+// again).
 //
 // One peek at a time. A level peek (a key pressed) shows at once, over any
 // peek, and never waits: one that can't show now is dropped. A status peek
@@ -25,8 +26,8 @@ import qs.services
 Singleton {
     id: root
 
-    // Lower goes first (a PeekSpec's rank names one). The design ranks a
-    // critical notification (and a prompt) above a level key; a key the user
+    // Lower goes first (a PeekSpec's rank names one). A critical
+    // notification (and a prompt) ranks above a level key; a key the user
     // just pressed still shows over one (it comes back after). A prompt, a
     // request that waits for an answer, goes before a critical notification.
     readonly property var priorities: ({

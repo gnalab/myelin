@@ -10,8 +10,8 @@ import qs.patterns
 // true`) and the modules fill with sections (ModuleSpec.sections, each a
 // SectionSpec and a file extending PanelSection). modulelist/Panels.qml
 // holds it with each section's Repeater inside, on while that section's
-// module is; this view orders them. It stacks the present sections by `order`, a Divider
-// between two, and makes the first the lead. A pinned lead is the panel's
+// module is; this view orders them. It stacks the present sections by
+// `order`, a Divider between two, and makes the first the lead. A pinned lead is the panel's
 // header (PanelView.header), the Divider under it: at the panel's maximum
 // the other sections scroll under it, in the panel's body. It tells each
 // section whether the panel is the open one (panelActive) and when it

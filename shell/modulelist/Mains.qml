@@ -1,5 +1,5 @@
-// Hand-written: a module with a Main.qml adds its import and its LazyLoader
-// here (see Modules.qml).
+// A module with a Main.qml adds its import and its LazyLoader here (see
+// Modules.qml).
 pragma ComponentBehavior: Bound
 
 import Quickshell

@@ -8,12 +8,12 @@ import Quickshell.Wayland
 // surface over one whole monitor: a press on it closes the island (the
 // menu, when one shows), and that press does not reach the window
 // below (the next one does). Neither niri nor Hyprland tells a layer surface
-// about clicks elsewhere, hence this. The main monitor's catcher leaves a hole
-// where the island is and one where its menu is; the other monitors'
-// catchers have none. Unmapped at
-// rest, so it costs nothing then, and while the open panel lends the
-// keyboard to a window it opened (IslandBody.lendsKeyboard: a file
-// chooser), which would get no click with a catcher over it.
+// about clicks elsewhere, hence this. The main monitor's catcher leaves a
+// hole where the island is and one where its menu is; the other monitors'
+// catchers have none. Unmapped at rest, so it costs nothing then, and while
+// the open panel lends the keyboard to a window it opened
+// (IslandBody.lendsKeyboard: a file chooser), which would get no click with
+// a catcher over it.
 // qmllint disable uncreatable-type
 PanelWindow {
     // qmllint enable uncreatable-type

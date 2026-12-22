@@ -7,38 +7,31 @@ import qs.registry
 import qs.theme
 import qs.island.views
 
-// The morphing island. The header is the Rest notch, a peek or the bar: it
+// The morphing island. The header is the rest notch, a peek or the bar: it
 // takes size, position and corner radius from its view and animates towards
 // them. Under the bar hangs the dock as a lip of its outline; the dock never
-// moves, and states with more to show open their panel below it, in the
-// lip's sunken frame. IslandShape draws all of it as one outline from the
-// animated numbers here. Views cross-fade inside the header and the panel.
-// Peeks have two views (IslandState.peekSlot): a peek taking another's place
-// comes in on the other one while the old content fades out.
+// moves, and panels open below it, in the lip's sunken frame. IslandShape
+// draws all of it as one outline from the animated numbers here. Views
+// cross-fade inside the header and the panel; peeks have two views
+// (IslandState.peekSlot), so a new peek comes in while the old one fades.
 //
-// Motion (design "Motion"): every number of the shape has a Behavior, so
-// a change retargets from wherever the shape is, never restarts. Their
-// duration and curve come from IslandState.motion (open, close, switch,
-// peek, swap, resize), which IslandState.go() sets before it changes the
-// mode; a swap takes the resize timing (the shape doesn't move). A
-// Behavior reads its duration when its target moves, before bindings on the
-// same change update: never bind a duration to the mode, the header or the
-// panel here, only to IslandState.motion.
+// Motion: every number of the shape has a Behavior, so a change retargets
+// from wherever the shape is. Duration and curve come from
+// IslandState.motion, which IslandState.go() sets before the mode; a swap
+// takes the resize timing. A Behavior reads its duration when its target
+// moves, before bindings on the same change update: bind durations only to
+// IslandState.motion, never to the mode, the header or the panel.
 //
-// The panel views: the core's, static instances here, and the modules'
-// panels (modulelist/Panels.qml, each there only while its module is on),
-// each found by its registry id (viewId).
-// IslandState reads this island through IslandState.body (a view's
-// `docked`), and so do the click catchers (lendsKeyboard).
-//
-// Over everything, the island's menu (MenuLayer, IslandState.openMenu): in
-// the hit area's place and coordinates, outside the panel's clipped frame;
-// `menuBox` is where it is.
+// The panel views are the core's (static here) and the modules'
+// (modulelist/Panels.qml, while the module is on), found by registry id
+// (viewId). IslandState.body points here (`docked`, lendsKeyboard). The
+// island's menu (MenuLayer) lies over everything, in the hit area's
+// coordinates, outside the panel's clipped frame; `menuBox` is where it is.
 //
 // The root is the island's focus scope: it holds the keyboard focus whenever
-// no text field does (also after a focused field hides), and Escape that no
-// field took closes the island. Ctrl+Tab and Ctrl+Shift+Tab, which fields
-// and views pass on, step to the next or previous panel in the dock's order.
+// no text field does, and an Escape no field took closes the island.
+// Ctrl+Tab and Ctrl+Shift+Tab step to the next or previous panel in the
+// dock's order.
 FocusScope {
     id: root
 
@@ -84,8 +77,8 @@ FocusScope {
     property real lipWidth: panel ? panelWidth : dock.implicitWidth
     property real lipBand: header === bar ? Theme.dockHeight + 2 * Theme.dockMargin : 0
     // The panel's height; a filtering list retargets the running animation
-    // (resizeDuration) on every key, so the frame follows smoothly instead of
-    // stepping one key behind (owner 2026-12-12: the debounce made it bounce)
+    // (resizeDuration) on every key, so the frame follows each key smoothly;
+    // no debounce (it makes the frame bounce)
     property real frameHeight: panels[IslandState.mode]?.implicitHeight ?? 0
 
     // The frame's inset grows with it, so the lip deepens smoothly
@@ -287,7 +280,7 @@ FocusScope {
     }
 
     // Views keep their own size and stay centred, so the shape reveals them
-    // while it grows instead of squeezing them
+    // while it grows, never squeezes them
     Item {
         anchors.fill: parent
         clip: true

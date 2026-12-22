@@ -4,13 +4,13 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// The one place that knows which compositor runs. Everything else asks this file
-// for workspaces and their window counts, the keyboard layout, the focused
-// output, which outputs show a fullscreen window, whether an output had a
-// window focused before the island, to focus an output (and
-// give the focus back to one) or an empty workspace, to switch the layout, to power the monitors
-// off and on and to log out; the backends (Niri, HyprlandIpc) are used only
-// here.
+// The one place that knows which compositor runs. Everything else asks this
+// file for workspaces and their window counts, the keyboard layout, the
+// focused output, which outputs show a fullscreen window, whether an output
+// had a window focused before the island, to focus an output (and give the
+// focus back to one) or an empty workspace, to switch the layout, to power
+// the monitors off and on and to log out; the backends (Niri, HyprlandIpc)
+// are used only here.
 //
 // Workspace: { id, index, name, output, active, focused, urgent, empty }
 // id is what focusWorkspace takes, index the order on its output, output the
@@ -47,9 +47,8 @@ Singleton {
 
     // Workspaces of one output, in the compositor's order: the ones the dots
     // show (workspaces.empty false leaves out the empty ones, except the
-    // active one)
-    // Each keeps `place`: its 1-based position among ALL of the output's
-    // workspaces (niri's idx), also when empty ones are left out
+    // active one). Each keeps `place`: its 1-based position among all of the
+    // output's workspaces (niri's idx), also when empty ones are left out
     function workspacesOn(output: string): var {
         const all = Settings.values.workspaces.empty;
         return workspaces.filter(ws => ws.output === output).sort((a, b) => a.index - b.index).map((ws, i) => Object.assign({}, ws, {
@@ -171,8 +170,8 @@ Singleton {
     // it). Sent at once, while the island still holds the keyboard: niri moves
     // the focus to that output's window as soon as the request arrives, and
     // the island's surface gives up the keyboard only with its next commit,
-    // so the island's own output never gets the focus in between (a waiting
-    // move showed that output's window focused for a frame or two).
+    // so the island's own output never gets the focus in between (waiting
+    // would show that output's window focused for a frame or two).
     function restoreFocus(name: string): void {
         restoreTarget = name;
         focusOutput(name);
