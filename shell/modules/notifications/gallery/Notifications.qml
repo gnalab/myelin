@@ -119,13 +119,8 @@ Singleton {
         return false;
     }
 
-    // Same as the real one
     function clickTarget(e: NotificationEntry): string {
-        if (e === null)
-            return "";
-        const same = (want, have) => want === undefined || want.toLowerCase() === have.toLowerCase();
-        const rule = config.clickOpens.find(r => same(r.app, e.appName) && same(r.summary, e.summary));
-        return rule ? rule.open : "";
+        return History.clickTarget(config.clickOpens, e);
     }
 
     function markSeen(): void {
@@ -160,9 +155,8 @@ Singleton {
         return History.appInfo(key, history, k => Fixture.apps.find(a => a.id.toLowerCase() === k.toLowerCase()) ?? null);
     }
 
-    // Same as the real one
     function styledText(markup: string): string {
-        return markup.replace(/<img\b[^>]*>/gi, "").replace(/\n/g, "<br>");
+        return History.styledText(markup);
     }
 
     function openLink(url: string): void {

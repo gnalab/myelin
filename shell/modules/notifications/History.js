@@ -96,6 +96,22 @@ function appInfo(key, history, lookup) {
     };
 }
 
+// `open` of the first notifications.clickOpens rule whose app and summary match `e` (whole text,
+// any case; a missing field matches all), or ""; "" for a null `e`
+function clickTarget(rules, e) {
+    if (e === null)
+        return "";
+    const same = (want, have) => want === undefined || want.toLowerCase() === have.toLowerCase();
+    const rule = rules.find(r => same(r.app, e.appName) && same(r.summary, e.summary));
+    return rule ? rule.open : "";
+}
+
+// Body markup for a StyledText label: line breaks kept, <img> removed (it could load any file or
+// URL)
+function styledText(markup) {
+    return markup.replace(/<img\b[^>]*>/gi, "").replace(/\n/g, "<br>");
+}
+
 // "Off", "On", "On until HH:mm" (today) or "On until ddd HH:mm". `until` in ms since the epoch
 // (0: no end), `now` a Date.
 function dndText(dnd, until, now) {
