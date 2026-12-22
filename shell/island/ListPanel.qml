@@ -11,15 +11,13 @@ import qs.theme
 // selection (the list scrolls ahead of it) and Esc on the field. The view
 // declares the field (`field`, a Field with `listKeys`), which is the
 // panel's header, and the list (`listBox`, a ListBox), the body's one list
-// (PanelView's bodyList: it takes the room the rest of the body leaves), says
-// how many rows the keys reach (`count`) and reads `selected`. `topCount`
-// rows the view shows over the list come first in `selected`; the list's
-// rows follow them.
+// (it takes the room the rest of the body leaves), says how many rows the
+// keys reach (`count`) and reads `selected`. `topCount` rows the view shows
+// over the list come first in `selected`; the list's rows follow them.
 PanelView {
     id: root
 
     header: field
-    bodyList: listBox
 
     property Field field: null
     property ListBox listBox: null

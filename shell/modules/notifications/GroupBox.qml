@@ -22,7 +22,6 @@ Box {
     readonly property int count: group.entries.length
     readonly property bool open: view?.openGroups[group.key] === true
     readonly property var app: Notifications.appInfo(group.key)
-    readonly property bool headerHovered: hover.hovered
 
     header: Item {
         Layout.fillWidth: true

@@ -124,7 +124,7 @@ import qs.patterns
             () => scene("settings/many-scrolled"),
             () => {
                 const p = panel("settings");
-                const l = p.bodyList;
+                const l = p.listBox;
                 check("max: settings/many-scrolled is its natural height, clamped", p.implicitHeight, clamp(p));
                 ok("max: within a row of the maximum", p.implicitHeight >= Theme.panelMaxHeight - (l.rowHeight + l.spacing) && p.implicitHeight <= Theme.panelMaxHeight, p.implicitHeight);
                 ok("max: the list scrolls itself", l.scrolls && !p.bodyScroll.scrolls, [l.scrolls, p.bodyScroll.scrolls]);
@@ -136,7 +136,7 @@ import qs.patterns
             () => scene("launcher/scrolled"),
             () => {
                 const p = panel("launcher");
-                const l = p.bodyList;
+                const l = p.listBox;
                 check("rows: the list's room is the panel's level", l.room, p.listRoom);
                 ok("rows: the list takes the room, n rows and a half", l.scrolls && halfRow(l) && l.height === l.heightIn(p.listRoom), [l.scrolls, l.height, p.listRoom]);
                 // The ScrollLane right of the list, in the panel
@@ -149,7 +149,7 @@ import qs.patterns
                 const hidden = panel("clipboard");
                 ok("hidden: a hidden panel keeps its header's room", !hidden.visible && hidden.headerRoom > 0, [hidden.visible, hidden.headerRoom]);
                 // ... and is measured while hidden: its list has its share
-                ok("hidden: a hidden panel's list has its room", isFinite(hidden.bodyList.room) && hidden.bodyList.room > 0, hidden.bodyList.room);
+                ok("hidden: a hidden panel's list has its room", isFinite(hidden.listBox.room) && hidden.listBox.room > 0, hidden.listBox.room);
                 check("lane: the bar in the lane", bar ? [Math.round(bar.x), Math.round(bar.y), bar.height] : null, [Math.round(at.x + l.width + Math.round((p.padding - Theme.scrollBarWidth) / 2)), Math.round(at.y), l.height]);
                 // Reveal: the selected row stays in the list's view
                 p.select(0);
@@ -157,14 +157,14 @@ import qs.patterns
             },
             () => {
                 const p = panel("launcher");
-                const l = p.bodyList;
+                const l = p.listBox;
                 ok("reveal: the first row in view", inView(l, l.itemAtIndex(0)));
                 p.select(p.count - 1);
                 return waitFor(() => l.itemAtIndex(p.count - 1) !== null && inView(l, l.itemAtIndex(p.count - 1)), 3000, "the last row in view");
             },
             () => {
                 const p = panel("launcher");
-                const l = p.bodyList;
+                const l = p.listBox;
                 ok("reveal: the last row in view", inView(l, l.itemAtIndex(p.count - 1)));
             },
             // The ghost: a query that replaces the selected row's object
@@ -174,7 +174,7 @@ import qs.patterns
             () => scene("launcher/light"),
             () => scene("launcher/query"),
             () => {
-                const l = panel("launcher").bodyList;
+                const l = panel("launcher").listBox;
                 const rows = l.contentItem.children.filter(c => c.index !== undefined);
                 check("ghost: one row per value", rows.length, l.values.length);
                 check("ghost: no row of a removed value", rows.filter(c => c.index < 0).map(c => c.title), []);

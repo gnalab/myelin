@@ -27,8 +27,6 @@ IslandView {
     property bool docked: true
     property Item header: null
     property Item footer: null
-    // The body's one list, where a view has one (ListPanel's)
-    property ListBox bodyList: null
     default property alias content: body.content
     property int padding: Theme.panelPadding
     property alias spacing: body.spacing

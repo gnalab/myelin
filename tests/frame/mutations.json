@@ -161,8 +161,8 @@
  "frame-ghost-binding": [
   [
    "island/ListPanel.qml",
-   "    bodyList: listBox\n",
-   "    bodyList: listBox\n\n    Binding {\n        target: root.listBox\n        property: \"currentIndex\"\n        value: root.selected - root.topCount\n    }\n"
+   "    header: field\n",
+   "    header: field\n\n    Binding {\n        target: root.listBox\n        property: \"currentIndex\"\n        value: root.selected - root.topCount\n    }\n"
   ],
   [
    "patterns/ListBox.qml",

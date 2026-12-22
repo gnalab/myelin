@@ -138,9 +138,6 @@ Singleton {
     // A title over a line of detail (Label's "title" role)
     readonly property int titleFontSize: px(unit + 1)
     readonly property int badgeFontSize: px(7)
-    // A pairing code: 22 at unit 12, in the mono font, letters spaced by 0.3 of the size
-    readonly property int codeFontSize: px(unit * 22 / 12)
-    readonly property real codeSpacing: Math.round(0.3 * codeFontSize)
     // The font unit: a size of k units is px(k * unit)
     readonly property int unit: Settings.values.fonts.size
     // theme.labels "caps": section labels in small letter-spaced capitals, else sentence-case bold
@@ -304,7 +301,6 @@ Singleton {
     readonly property int rowRadius: px(10 * radiusScale)
     // A box: an open row's card, a notification group's card
     readonly property int boxRadius: px(12 * radiusScale)
-    readonly property int openRowRadius: boxRadius
     readonly property int rowPadding: px(10)
     readonly property int rowGap: gapTight
     // An expanded row's title wraps to this many lines, at wrapLineHeight times the font's line height
@@ -534,10 +530,6 @@ Singleton {
     readonly property int layoutScrollGap: dockScrollGap
     // A danger button's (or power tile's) second click must come within this
     readonly property int confirmTimeout: 2000
-    // The settings page's step for a value in ms, and msStepLong above msStepLongFrom
-    readonly property int msStep: 10
-    readonly property int msStepLong: 100
-    readonly property int msStepLongFrom: 1000
     // A power tile held this long runs (power.confirm "hold"). A safety catch, not motion: island.speed
     // and island.motion don't change it.
     readonly property int holdTime: 600

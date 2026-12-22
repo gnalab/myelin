@@ -48,7 +48,7 @@ import qs.widgets
             () => scene("launcher/empty"),
             () => {
                 const p = panel("launcher");
-                const l = p.bodyList;
+                const l = p.listBox;
                 const i = l.values.findIndex((v, k) => k > 1 && v.actions.length > 0);
                 ok("pointer: an app with actions past the second row", i > 1, i);
                 check("pointer: the first row selected at first", p.selected, 0);
@@ -59,7 +59,7 @@ import qs.widgets
             },
             () => {
                 const p = panel("launcher");
-                const l = p.bodyList;
+                const l = p.listBox;
                 check("pointer: the pointer coming onto a row selects nothing", p.selected, 0);
                 ok("pointer: the row under the resting pointer is hovered", l.itemAtIndex(t.target).hovered);
                 moveOnto(l.itemAtIndex(t.target), 4);
@@ -67,7 +67,7 @@ import qs.widgets
             },
             () => {
                 const p = panel("launcher");
-                const l = p.bodyList;
+                const l = p.listBox;
                 check("pointer: a move selects the row", p.selected, t.target);
                 ok("pointer: its › shows", l.itemAtIndex(t.target).showActions);
                 ok("pointer: the first row's › went", l.itemAtIndex(0).hasActions && !l.itemAtIndex(0).showActions, [l.itemAtIndex(0).hasActions, l.itemAtIndex(0).showActions]);
@@ -194,7 +194,7 @@ import qs.widgets
             () => {
                 const p = panel("launcher");
                 ok("back: the actions show", p.actionsOf !== null);
-                const rows = p.bodyList.values.map((v, i) => p.bodyList.itemAtIndex(i)).filter(r => r !== null);
+                const rows = p.listBox.values.map((v, i) => p.listBox.itemAtIndex(i)).filter(r => r !== null);
                 ok("back: action rows", rows.length > 1, rows.length);
                 check("back: an action row has no lead: its title at the row's inset", rows.map(r => xIn(titleOf(r), r)), rows.map(() => Theme.rowPadding));
                 const b = shownOf(pieces(p.field, IconButton));
@@ -290,12 +290,12 @@ import qs.widgets
             // A wheel scroll under a still pointer moves the selection to the row now under it
             () => scene("launcher/empty"),
             () => {
-                const l = panel("launcher").bodyList;
+                const l = panel("launcher").listBox;
                 moveOnto(l.itemAtIndex(2), 0);
                 return hold(100);
             },
             () => {
-                const l = panel("launcher").bodyList;
+                const l = panel("launcher").listBox;
                 const r = l.itemAtIndex(2);
                 moveOnto(r, 4);
                 t.wheelAt = r.mapToItem(null, r.width / 2 + 4, r.height / 2);
@@ -304,13 +304,13 @@ import qs.widgets
             () => {
                 const p = panel("launcher");
                 check("wheel: the pointer's row selected first", p.selected, 2);
-                const r = p.bodyList.itemAtIndex(2);
+                const r = p.listBox.itemAtIndex(2);
                 pointer.mouseWheel(r, r.width / 2 + 4, r.height / 2, 0, -120);
                 return hold(600);
             },
             () => {
                 const p = panel("launcher");
-                const l = p.bodyList;
+                const l = p.listBox;
                 ok("wheel: the list scrolled", l.contentY > 0, l.contentY);
                 const at = l.mapFromItem(null, t.wheelAt.x, t.wheelAt.y);
                 const under = l.indexAt(at.x + l.contentX, at.y + l.contentY);
@@ -330,14 +330,14 @@ import qs.widgets
             // A pointer move after the scroll picks by the scrolled position once, not twice
             () => {
                 const p = panel("launcher");
-                ok("wheel: the list still scrolled", p.bodyList.contentY > 0, p.bodyList.contentY);
+                ok("wheel: the list still scrolled", p.listBox.contentY > 0, p.listBox.contentY);
                 check("wheel: a move after the scroll keeps the row under the pointer", p.selected, t.wheelUnder);
                 key(Qt.Key_Down);
                 return hold(200);
             },
             () => {
                 const p = panel("launcher");
-                const l = p.bodyList;
+                const l = p.listBox;
                 const lit = [];
                 for (let i = 0; i < l.count; i++) {
                     const r = l.itemAtIndex(i);

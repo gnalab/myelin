@@ -28,7 +28,7 @@ QtObject {
     // function(array) -> what is wrong across items, or ""; runs after `each` passed
     property var whole
     property string unit
-    // The page stepper's step; 0: 1 for a whole number, else 0.1
+    // The page stepper's step; 0: 1
     property real step
     property string label
     // What the key does, in Markdown: its description, read here in the source (the settings page shows
