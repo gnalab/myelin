@@ -174,10 +174,6 @@ Singleton {
         return n.known || n.security === WifiSecurityType.Open || n.security === WifiSecurityType.Owe || takesKey(n) || joinable(n);
     }
 
-    function needsPassword(n: var): bool {
-        return !n.known && takesKey(n);
-    }
-
     // A click asks for the key: new Personal network, or the last attempt on it
     // failed (key changed)
     function asksPassword(n: var): bool {

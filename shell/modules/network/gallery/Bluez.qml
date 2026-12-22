@@ -42,7 +42,6 @@ Singleton {
                 pairing: d.pairing ?? false
             })).sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired) || a.name.localeCompare(b.name))
     readonly property bool visible: data.visible ?? false
-    readonly property bool agentActive: true
 
     readonly property string requestKind: request.kind ?? ""
     readonly property string requestName: request.name ?? ""

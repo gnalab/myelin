@@ -47,9 +47,6 @@ Singleton {
     // prompts; without them another agent, bluetoothctl or blueman, answers
     // the requests)
     readonly property bool agentWanted: Settings.isOn("bluetooth.enable") && Settings.isOn("bluetooth.agent") && Settings.moduleOn("network")
-    // The agent is registered with BlueZ (false without bluetoothd, or while
-    // it isn't wanted)
-    readonly property bool agentActive: agent.registered
     // The open pairing request, "" for none: "confirm" (does the device show
     // requestCode?), "passkey" / "pin" (type the code, submit()),
     // "displayPasskey" / "displayPin" (type requestCode on the device,

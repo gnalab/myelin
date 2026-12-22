@@ -34,8 +34,6 @@ Scope {
     // { <id>: { score, at, lastUsed, name } }
     property var apps: ({})
     readonly property bool ready: usageFile.ready
-    // The file could not be read as usage: never written
-    readonly property bool broken: usageFile.broken
     // Launches before the file was read, in the same form
     property var pending: ({})
 
@@ -45,8 +43,6 @@ Scope {
     // The commands run, newest first (the Recent list)
     property var commands: []
     readonly property bool commandsReady: historyFile.ready
-    // The history file could not be read as one: never written
-    readonly property bool commandsBroken: historyFile.broken
     // Run before the history file was read, newest first
     property var pendingCommands: []
     readonly property string historyPath: Paths.state + "/launcher-history.json"
