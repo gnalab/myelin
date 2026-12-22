@@ -31,10 +31,35 @@ PanelView {
         value: root.active
     }
 
+    // For the key help (a password form's keys: FormField)
+    keys: [
+        {
+            keys: "Tab",
+            text: "The next line of a password form"
+        },
+        {
+            keys: "Enter",
+            text: "Connect with what was typed"
+        },
+        {
+            keys: "Esc",
+            text: "Cancel the password form, else close"
+        }
+    ]
+    helpQuestion: true
     // A password form takes the keys; closing the panel drops every form and what was typed
     wantsKeyboard: sources.some(s => s.rows.some(r => (r.asks ?? []).length > 0))
-    onActiveChanged: if (!active)
-        Vpn.cancelAsks()
+    onActiveChanged: {
+        if (active) {
+            hideHelp();
+            forceActiveFocus();
+        } else {
+            Vpn.cancelAsks();
+        }
+    }
+    Keys.onPressed: event => {
+        event.accepted = root.helpKey(event, true);
+    }
 
     header: PanelHeader {
         title: Vpn.title

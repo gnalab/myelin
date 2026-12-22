@@ -98,6 +98,7 @@ PanelView {
         }
     ])
     helpQuestion: true
+    helpClosesOnly: true
 
     onActiveChanged: {
         if (active)
@@ -265,11 +266,9 @@ PanelView {
             activate(e);
     }
 
-    // Handled keys show the fill and reveal the selection; with the key help open any key only
-    // closes it. Unhandled keys go on to the island.
+    // Handled keys show the fill and reveal the selection. Unhandled keys go on to the island.
     function press(event: var): bool {
-        const helpWasOpen = helpShown;
-        if (helpKey(event, true) || helpWasOpen)
+        if (helpKey(event, true))
             return true;
         revealAhead = false;
         const handled = handleKey(event);

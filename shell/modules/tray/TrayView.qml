@@ -16,6 +16,19 @@ PanelView {
 
     readonly property var items: Tray.shown.slice(IslandState.barFoldCount)
 
+    // No keys of its own: the key help lists the shared ones
+    helpQuestion: true
+    helpClosesOnly: true
+    onActiveChanged: {
+        if (active) {
+            hideHelp();
+            forceActiveFocus();
+        }
+    }
+    Keys.onPressed: event => {
+        event.accepted = root.helpKey(event, true);
+    }
+
     function openMenu(id: string): void {
         const i = items.findIndex(t => t.id === id);
         if (i < 0)

@@ -37,6 +37,27 @@ PanelView {
     readonly property real battery: Audio.ready ? Audio.sinkBattery(Audio.sink) : -1
     readonly property bool outputsOpen: IslandState.menuSpec?.anchorItem === chip
 
+    // For the key help; the Keys handler below implements them
+    keys: [
+        {
+            keys: "↑ ↓",
+            text: "Move between the sliders"
+        },
+        {
+            keys: "← →",
+            text: "Change the slider by sound.step (none focused: the volume)"
+        },
+        {
+            keys: "m",
+            text: "Mute or unmute it"
+        },
+        {
+            keys: "Enter",
+            text: "Type its value"
+        }
+    ]
+    helpQuestion: true
+    helpClosesOnly: true
     // Divider, Section and LevelRow have their own gaps
     spacing: 0
 
@@ -48,11 +69,17 @@ PanelView {
     }
 
     onActiveChanged: {
-        if (active)
+        if (active) {
+            hideHelp();
             forceActiveFocus();
+        }
     }
 
     Keys.onPressed: event => {
+        if (helpKey(event, true)) {
+            event.accepted = true;
+            return;
+        }
         if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
             return;
         if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {

@@ -180,5 +180,12 @@
    "const folded = hide.map(i => String(i).toLowerCase());",
    "const folded = hide.map(i => String(i));"
   ]
+ ],
+ "listen-help-closes-always-types": [
+  [
+   "patterns/KeyHelp.qml",
+   "            if (closesOnly)\n                return true;\n",
+   ""
+  ]
  ]
 }

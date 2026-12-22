@@ -19,7 +19,8 @@
 #              value: no row left over another (launcher/query)
 #   help       the key help, a page of every panel: the view's keys, then
 #              the shared ones (Esc, Ctrl+Tab, F1); F1 shows it in place of
-#              the body, any key closes it
+#              the body, any key closes it; sound, media, vpn, tray and
+#              server take F1 and ? as they open
 #   shared     a shared panel joins its sections' keys under their titles;
 #              Tab and Shift+Tab move between the sections' focus targets
 # needs: gallery

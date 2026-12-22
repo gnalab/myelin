@@ -12,6 +12,7 @@ import qs.widgets
         prefix: "listen: "
         gallery: root
         body: body
+        pointer: pointer
 
         // The fake's last call: [fn, ...args]
         function last(fake: var): var {
@@ -260,6 +261,19 @@ import qs.widgets
             () => {
                 const p = panel("media");
                 ok("seek: the elapsed time back in the plain ink", pieces(p, Label).some(l => l.text === p.clock(p.elapsed) && l.tone === ""));
+            },
+            // With the key help open a key only closes it: m mutes nothing
+            () => scene("sound/default"),
+            () => {
+                const p = panel("sound");
+                key(Qt.Key_F1);
+                check("help: F1 shows the sound panel's keys", p.helpShown, true);
+                Audio.calls = [];
+                key(Qt.Key_M);
+                check("help: m closes it", p.helpShown, false);
+                check("help: m with the help open mutes nothing", Audio.calls, []);
+                key(Qt.Key_M);
+                check("help: m afterwards mutes", last(Audio), ["toggleMute"]);
             }
         ]
     }

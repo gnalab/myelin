@@ -330,5 +330,61 @@
    "if (helpKey(event, false))",
    "if (helpKey(event, true))"
   ]
+ ],
+ "frame-help-sound-none": [
+  [
+   "modules/sound/SoundView.qml",
+   "if (helpKey(event, true)) {",
+   "if (false) {"
+  ]
+ ],
+ "frame-help-media-none": [
+  [
+   "modules/media/MediaView.qml",
+   "if (helpKey(event, true)) {",
+   "if (false) {"
+  ]
+ ],
+ "frame-help-vpn-none": [
+  [
+   "modules/vpn/VpnView.qml",
+   "event.accepted = root.helpKey(event, true);",
+   "event.accepted = false;"
+  ]
+ ],
+ "frame-help-tray-none": [
+  [
+   "modules/tray/TrayView.qml",
+   "event.accepted = root.helpKey(event, true);",
+   "event.accepted = false;"
+  ]
+ ],
+ "frame-help-server-none": [
+  [
+   "modules/server/ServerView.qml",
+   "event.accepted = root.helpKey(event, true);",
+   "event.accepted = false;"
+  ]
+ ],
+ "frame-help-tray-no-focus": [
+  [
+   "modules/tray/TrayView.qml",
+   "            hideHelp();\n            forceActiveFocus();\n",
+   "            hideHelp();\n"
+  ]
+ ],
+ "frame-help-vpn-no-focus": [
+  [
+   "modules/vpn/VpnView.qml",
+   "            hideHelp();\n            forceActiveFocus();\n",
+   "            hideHelp();\n"
+  ]
+ ],
+ "frame-help-server-question": [
+  [
+   "modules/server/ServerView.qml",
+   "event.accepted = root.helpKey(event, true);",
+   "event.accepted = root.helpKey(event, false);"
+  ]
  ]
 }

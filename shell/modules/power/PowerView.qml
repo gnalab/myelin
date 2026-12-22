@@ -96,6 +96,7 @@ PanelView {
         return rows;
     }
     helpQuestion: true
+    helpClosesOnly: true
 
     // Recreated tiles may never report their release
     onConfirmChanged: reset()
@@ -208,10 +209,9 @@ PanelView {
         Power.run(id);
     }
 
-    // With the key help open any key only closes it; unhandled keys go on to the island
+    // Unhandled keys go on to the island
     function press(event: var): bool {
-        const helpWasOpen = helpShown;
-        if (helpKey(event, true) || helpWasOpen) {
+        if (helpKey(event, true)) {
             if (helpShown) {
                 reset();
                 dropFocus();

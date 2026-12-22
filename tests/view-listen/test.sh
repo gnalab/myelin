@@ -23,6 +23,7 @@
 #             selects that player
 #   seek      the pointer on the seek bar puts the time under it in the
 #             elapsed time's place, in the accent
+#   help      with the sound panel's key help open, m only closes it
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
 export SUITE=view-listen

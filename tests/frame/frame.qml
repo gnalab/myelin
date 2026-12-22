@@ -358,6 +358,33 @@ import qs.patterns
                 check("help: showHelp() shows it", p.helpShown, true);
                 p.hideHelp();
                 check("help: hideHelp() closes it", p.helpShown, false);
+                // The key that closes the help does nothing else
+                key(Qt.Key_F1);
+                key(Qt.Key_Right);
+                check("help: power: the closing key moves no focus", [p.helpShown, p.tileItems().some(x => x.activeFocus)], [false, false]);
+            },
+            // Every panel has a key help: F1 (and ? where nothing types) on the panel as it opens,
+            // its own keys first
+            // (no flatMap in QML's JS engine)
+            ...[["sound/default", "sound"], ["media/playing", "media"], ["vpn/connected", "vpn"], ["tray/default", "tray"], ["server/default", "server"]].reduce((all, [name, id]) => all.concat([
+                    () => scene(name),
+                    () => {
+                        const p = panel(id);
+                        check(`help: ${id}: closed on opening`, p.helpShown, false);
+                        key(Qt.Key_F1);
+                        check(`help: ${id}: F1 shows it`, p.helpShown, true);
+                        const rows = helpLine(p).split(",");
+                        check(`help: ${id}: its keys, then the shared ones`, rows, p.keys.map(k => k.keys).concat(["Esc", "Ctrl+Tab", "F1 · ?"]).filter((k, i, all) => all.indexOf(k) === i));
+                        key(Qt.Key_F1);
+                        check(`help: ${id}: F1 again closes it`, p.helpShown, false);
+                        key(Qt.Key_Question, Qt.ShiftModifier);
+                        check(`help: ${id}: ? shows it`, p.helpShown, true);
+                    }
+                ]), []),
+            // A key that closes the help does only that where nothing types
+            () => {
+                key(Qt.Key_Escape);
+                check("help: server: Esc closes the help, not the panel", [panel("server").helpShown, IslandState.mode], [false, "server"]);
             },
             // A shared panel: its sections' keys, Tab and Shift+Tab
             () => {

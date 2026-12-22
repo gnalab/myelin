@@ -108,12 +108,40 @@ PanelView {
         value: root.active
     }
 
+    // For the key help; the Keys handler below implements them
+    keys: [
+        {
+            keys: "Space",
+            text: "Play or pause"
+        },
+        {
+            keys: "← →",
+            text: `Seek by ${seekStep} s; held: on`
+        },
+        {
+            keys: "Shift+← →",
+            text: "The previous or next track"
+        },
+        {
+            keys: "Tab",
+            text: "The next player"
+        }
+    ]
+    helpQuestion: true
+    helpClosesOnly: true
+
     onActiveChanged: {
-        if (active)
+        if (active) {
+            hideHelp();
             forceActiveFocus();
+        }
     }
 
     Keys.onPressed: event => {
+        if (helpKey(event, true)) {
+            event.accepted = true;
+            return;
+        }
         if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
             return;
         const shift = (event.modifiers & Qt.ShiftModifier) !== 0;

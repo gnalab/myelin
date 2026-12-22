@@ -35,6 +35,8 @@ IslandView {
     property var keys: []
     // `?` opens the key help too (where the view types nothing)
     property bool helpQuestion: false
+    // While the key help is open any key only closes it (KeyHelp.closesOnly)
+    property bool helpClosesOnly: false
     readonly property var sharedKeys: [
         {
             keys: "Esc",
@@ -278,6 +280,7 @@ IslandView {
             id: help
 
             rows: root.helpRows
+            closesOnly: root.helpClosesOnly
         }
     }
 }
