@@ -78,7 +78,7 @@ ShellRoot {
                 for (let i = 0; i < 7; i++)
                     st.stepBy(1);
                 eq("0.05 steps to 1.15", st.value, 1.15);
-                eq("shown", t.find(st, x => x.tabular !== undefined)?.text, "1.15");
+                eq("shown", t.find(st, x => x instanceof TextInput)?.text, "1.15");
                 // Whole numbers clamp at the ends
                 setup(48, 0, 50, 5);
                 st.stepBy(1);

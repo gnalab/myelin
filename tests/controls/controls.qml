@@ -257,7 +257,8 @@ ShellRoot {
                 nf.type("1,234");
                 tc.keyClick(Qt.Key_Return);
                 eq("number: 1,234 snaps to 1.25 (step 0.05)", typedValues, [1.25]);
-                // Esc, focus loss and a text that is no number leave it
+                // Esc and a text that is no number leave it; focus loss
+                // takes the number, as Enter does
                 field(40, 0, 100, 5);
                 nf.type("80");
                 tc.keyClick(Qt.Key_Escape);
@@ -266,8 +267,14 @@ ShellRoot {
                 eq("number: Esc ends typing", nf.editing, false);
                 nf.type("80");
                 holder.forceActiveFocus();
-                eq("number: focus loss types nothing", typedValues, []);
+                eq("number: focus loss takes the number", typedValues, [80]);
                 eq("number: focus loss ends typing", nf.editing, false);
+                eq("number: the focus where it went", holder.activeFocus, true);
+                field(40, 0, 100, 5);
+                nf.type("-");
+                holder.forceActiveFocus();
+                eq("number: focus loss on no number types nothing", typedValues, []);
+                eq("number: and shows the value again", t.find(nf, x => x instanceof TextInput)?.text, "40");
                 nf.type("");
                 tc.keyClick(Qt.Key_Return);
                 eq("number: Enter on no number types nothing", typedValues, []);
@@ -402,6 +409,8 @@ ShellRoot {
                 // Field: the search line on the rows' grid, the box, Browse
                 const input = t.find(search, x => x.cursorPosition !== undefined);
                 eq("field: the search line's height", search.height, Theme.rowHeight);
+                t.ok("field: the text a line tall", input.height >= input.contentHeight && input.contentHeight > 0, [input.height, input.contentHeight]);
+                t.ok("number: its text a line tall", t.find(nf, x => x instanceof TextInput).height > 0);
                 eq("field: the text on the text column", Math.round(input.mapToItem(search, 0, 0).x), Theme.rowPadding + Theme.rowIconSize + Theme.rowPadding);
                 const glyph = t.find(search, x => x instanceof Icon && x.visible);
                 const mid = glyph.mapToItem(search, glyph.width / 2, 0).x;

@@ -6,16 +6,16 @@
   ["controls/NumberField.qml", "return Steps.stepped(Math.round(v / step) * step, 0, step, min, max);", "return Steps.stepped(v, 0, 0.001, min, max);"]
  ],
  "number-esc": [
-  ["controls/NumberField.qml", "else if (event.key === Qt.Key_Escape)\n                        root.cancel();", "else if (event.key === Qt.Key_Escape)\n                        root.accept();"]
+  ["controls/NumberField.qml", "else if (event.key === Qt.Key_Escape)\n                    root.cancel();", "else if (event.key === Qt.Key_Escape)\n                    root.accept();"]
  ],
  "number-enter": [
-  ["controls/NumberField.qml", "if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)\n                        root.accept();", "if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)\n                        root.cancel();"]
+  ["controls/NumberField.qml", "if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)\n                    root.accept();", "if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)\n                    root.cancel();"]
  ],
  "number-focusloss": [
   ["controls/NumberField.qml", "onActiveFocusChanged: if (!activeFocus && root.editing)", "onActiveFocusChanged: if (false)"]
  ],
  "number-nan": [
-  ["controls/NumberField.qml", "if (input.text.trim() !== \"\" && isFinite(v))", "if (true)"]
+  ["controls/NumberField.qml", "const number = input.text.trim() !== \"\" && isFinite(v);", "const number = true;"]
  ],
  "number-typing": [
   ["controls/NumberField.qml", "if (!typing || editState.on)", "if (editState.on)"]
@@ -119,5 +119,11 @@
  ],
  "button-border-faint": [
   ["controls/Button.qml", ": Theme.fillStrong", ": Theme.fillSubtle"]
+ ],
+ "field-text-height": [
+  ["controls/Field.qml", "            implicitHeight: contentHeight + topPadding + bottomPadding\n            background: null", "            background: null"]
+ ],
+ "number-text-height": [
+  ["controls/NumberField.qml", "            implicitHeight: contentHeight + topPadding + bottomPadding\n            readOnly", "            readOnly"]
  ]
 }

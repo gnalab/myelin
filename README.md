@@ -2227,10 +2227,11 @@ Controls (`shell/controls/`):
 - `Segmented`: a fixed set of two to four; `size` row / form, `tabs` (across a header); `fits`
   false beyond four or past its width.
 - `Slider`: `steps` (a tick at each, a press lands on the nearest); `length` main / list.
-- `NumberField`: a number that takes typing; a click on it, or Enter while it has the focus,
-  selects the number in a box with its unit beside it; Enter takes it (kept within min..max, a
-  number out of range gives its limit, rounded to a multiple of its step) and emits `typed(v)`;
-  Esc, the focus leaving or a text that is no number leave it as it was. `typing: false` keeps it
+- `NumberField`: a number that takes typing (Qt's text field, always the same field); a click on
+  it, or Enter while it has the focus, selects the number in a box with its unit beside it; Enter
+  or the focus leaving takes it (kept within min..max, a number out of range gives its limit,
+  rounded to a multiple of its step) and emits `typed(v)`; Esc or a text that is no number leave
+  it as it was. `typing: false` keeps it
   a plain value; `editing` is true while typed.
 - `Stepper`: two quiet IconButtons (− and +) around a NumberField; held, a button repeats after
   400 ms every 100 ms, from 2 s on ten steps at a time; Enter types the value; nothing steps while

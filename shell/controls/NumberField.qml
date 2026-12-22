@@ -1,24 +1,25 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Templates as T
 
 import qs.lib
 import qs.theme
 import qs.widgets
 
-// A number that takes typing (design "General rules" F): `value` (its `unit`
-// after it, dimmer: "%" glued, any other after a space, as Format.unitText
-// writes it) from `min` to `max`, rounded to `step`. With `typing`, a click
-// on it, or Enter while it has the keyboard focus (a view gives it, or its
-// control calls edit()), selects the number for typing in a box, the unit
-// beside it; `editing` is true then, and the control it sits in leaves its
-// own keys and wheel alone. Enter takes the number: kept within min..max
-// (a number out of range shows its limit, never an error) and rounded to a
-// multiple of `step`, then `typed(v)` (the view sets `value`). Esc, or the
-// focus going elsewhere, leaves the value as it was. A text that is no
-// number is left like Esc. Focus goes back where it was before the typing.
-// type(text): the typing done at once (tests); accept() and cancel() are
-// Enter and Esc.
+// A number that takes typing (design "General rules" F): Qt's text field
+// holding `value`, its `unit` after it, dimmer ("%" glued, any other after a
+// space, as Format.unitText writes it), from `min` to `max`, rounded to
+// `step`. With `typing`, a click on it, or Enter while it has the keyboard
+// focus (a view gives it, or its control calls edit()), selects the number
+// for typing in a box; `editing` is true then, and the control it sits in
+// leaves its own keys and wheel alone. Enter takes the number, and so does
+// the focus going elsewhere: kept within min..max (a number out of range
+// shows its limit, never an error) and rounded to a multiple of `step`, then
+// `typed(v)` (the view sets `value`). Esc leaves the value as it was, and so
+// does a text that is no number ("", "-"). After Enter or Esc the focus goes
+// back where it was before the typing. type(text): the typing done at once
+// (tests); accept() and cancel() are Enter and Esc.
 Item {
     id: root
 
@@ -47,6 +48,7 @@ Item {
         if (!typing || editState.on)
             return;
         editState.back = Window.activeFocusItem;
+        // (set, not bound: a value that changes now leaves the typing alone)
         input.text = valueText;
         editState.on = true;
         input.forceActiveFocus();
@@ -63,8 +65,9 @@ Item {
         if (!editState.on)
             return;
         const v = Number(input.text.trim().replace(",", "."));
+        const number = input.text.trim() !== "" && isFinite(v);
         finish();
-        if (input.text.trim() !== "" && isFinite(v))
+        if (number)
             typed(snapped(v));
     }
 
@@ -73,16 +76,17 @@ Item {
             finish();
     }
 
-    // Typing ends: the focus back where it was
+    // Typing ends: the text back to the value, the focus back where it was
     function finish(): void {
         editState.on = false;
+        input.text = Qt.binding(() => root.valueText);
         const back = editState.back;
         editState.back = null;
         if (input.activeFocus && back)
             back.forceActiveFocus();
     }
 
-    implicitWidth: Math.max(shown.implicitWidth, typingRow.implicitWidth) + 2 * Theme.gapSmall
+    implicitWidth: typingRow.implicitWidth + 2 * Theme.gapSmall
     implicitHeight: Theme.controlHeight
 
     Accessible.role: Accessible.EditableText
@@ -109,31 +113,6 @@ Item {
         property Item back: null
     }
 
-    // The value, centred; a click types it
-    Row {
-        id: shown
-
-        anchors.centerIn: parent
-        visible: !root.editing
-
-        Label {
-            text: root.valueText
-            tabular: true
-        }
-
-        Label {
-            visible: root.unit !== ""
-            text: Format.unitText(root.unit)
-            color: Theme.inkMuted
-        }
-    }
-
-    TapHandler {
-        enabled: root.typing && !root.editing
-        gesturePolicy: TapHandler.WithinBounds
-        onTapped: root.edit()
-    }
-
     // The box while typing: the number selected, the unit beside it
     Rectangle {
         anchors.fill: parent
@@ -142,46 +121,68 @@ Item {
         color: Theme.fillSubtle
         border.width: 1
         border.color: Theme.accent
+    }
 
-        Row {
-            id: typingRow
+    Row {
+        id: typingRow
 
-            anchors.centerIn: parent
+        anchors.centerIn: parent
 
-            TextInput {
-                id: input
+        T.TextField {
+            id: input
 
-                // Digits, one sign, one decimal point (or comma)
-                validator: RegularExpressionValidator {
-                    regularExpression: /-?[0-9]*[.,]?[0-9]*/
-                }
-                color: Theme.ink
-                selectionColor: Theme.selection
-                selectedTextColor: Theme.ink
-                font.family: Theme.font
-                font.pixelSize: Theme.fontSize
-                font.features: Theme.tabularDigits
-
-                Keys.onPressed: event => {
-                    if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
-                        root.accept();
-                    else if (event.key === Qt.Key_Escape)
-                        root.cancel();
-                    else
-                        return;
-                    event.accepted = true;
-                }
-                // Left elsewhere (a click, another control): as it was
-                onActiveFocusChanged: if (!activeFocus && root.editing)
-                    root.cancel()
+            padding: 0
+            // Qt's text field takes no size from its text (its implicit resize
+            // is off): without these it is 0 tall and draws nothing
+            implicitWidth: contentWidth + leftPadding + rightPadding
+            implicitHeight: contentHeight + topPadding + bottomPadding
+            readOnly: !root.editing
+            activeFocusOnPress: false
+            text: root.valueText
+            // Digits, one sign, one decimal point (or comma)
+            validator: RegularExpressionValidator {
+                regularExpression: /-?[0-9]*[.,]?[0-9]*/
             }
+            color: Theme.ink
+            selectionColor: Theme.selection
+            selectedTextColor: Theme.ink
+            font.family: Theme.font
+            font.pixelSize: Theme.fontSize
+            font.features: Theme.tabularDigits
 
-            Label {
-                anchors.verticalCenter: input.verticalCenter
-                visible: root.unit !== ""
-                text: Format.unitText(root.unit)
-                color: Theme.inkMuted
+            Keys.onPressed: event => {
+                if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+                    root.accept();
+                else if (event.key === Qt.Key_Escape)
+                    root.cancel();
+                else
+                    return;
+                event.accepted = true;
             }
+            // Left elsewhere (a click, another control): the typed number
+            // taken, as Enter does, the focus left where it went
+            onActiveFocusChanged: if (!activeFocus && root.editing)
+                root.accept()
+        }
+
+        Label {
+            anchors.verticalCenter: input.verticalCenter
+            visible: root.unit !== ""
+            text: Format.unitText(root.unit)
+            color: Theme.inkMuted
+        }
+    }
+
+    // A click types (over the field, which takes no focus from a press
+    // itself: the focus before the typing is kept to go back to); while
+    // typing, presses go to the field
+    Item {
+        anchors.fill: parent
+
+        TapHandler {
+            enabled: root.typing && !root.editing
+            gesturePolicy: TapHandler.WithinBounds
+            onTapped: root.edit()
         }
     }
 }

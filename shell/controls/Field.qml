@@ -2,12 +2,13 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Templates as T
 
 import qs.theme
 import qs.widgets
 
-// A text field: an optional leading glyph, the text (a placeholder while
-// empty), an optional `note` on the right (a muted word about the list, e.g.
+// A text field: an optional leading glyph, the text (Qt's text field, its
+// placeholder ours: a muted label while empty), an optional `note` on the right (a muted word about the list, e.g.
 // "Not recording"), with `password` an eye button that shows the text
 // (hidden again when the field hides), and at the end the `trailing` item (a
 // control for the list under the field, e.g. the clipboard's trash). Two
@@ -223,15 +224,22 @@ FocusScope {
             color: Theme.inkMuted
         }
 
-        TextInput {
+        T.TextField {
             id: input
 
             Layout.fillWidth: true
+            padding: 0
+            // Qt's text field takes no size from its text (its implicit resize
+            // is off): without these it is 0 tall and draws nothing
+            implicitWidth: contentWidth + leftPadding + rightPadding
+            implicitHeight: contentHeight + topPadding + bottomPadding
+            background: null
             // Room for the eye button's height, so the row doesn't jump
             Layout.minimumHeight: root.password ? Theme.controlHeight : 0
             focus: true
             activeFocusOnTab: !root.listKeys
             verticalAlignment: TextInput.AlignVCenter
+            hoverEnabled: false
             echoMode: root.password && !root.revealed ? TextInput.Password : TextInput.Normal
             color: Theme.ink
             selectionColor: Theme.selection
