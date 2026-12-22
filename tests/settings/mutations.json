@@ -630,8 +630,8 @@
  "keys-advanced-dropped": [
   [
    "registry/CoreSettings.qml",
-   "                + \"reads backwards).\"\n            advanced: true\n",
-   "                + \"reads backwards).\"\n"
+   "                + \"half as fast.\"\n            advanced: true\n",
+   "                + \"half as fast.\"\n"
   ]
  ],
  "keys-needs-dropped": [
