@@ -95,14 +95,13 @@ in
       '')
     ];
 
+    # The package's unit (lib/systemd/user/myelin.service, from
+    # packaging/myelin.service.in: start, reload, restart, the session
+    # condition); the module adds a drop-in with what differs on NixOS
+    systemd.packages = [ cfg.package ];
     systemd.user.services.myelin = {
-      description = "myelin desktop shell";
-      partOf = [ "graphical-session.target" ];
-      after = [ "graphical-session.target" ];
+      # NixOS doesn't read [Install]: the start with the session comes from here
       wantedBy = [ "graphical-session.target" ];
-      # A notification can activate the unit before the compositor is up
-      # (outside a graphical session too): skip instead of failing in a loop
-      unitConfig.ConditionEnvironment = "WAYLAND_DISPLAY";
       # The shell calls the system's own tools (the package's systemTools,
       # nix/package.nix): they must match the running
       # NetworkManager and systemd, so the unit keeps the system's PATH
@@ -110,16 +109,8 @@ in
       environment.PATH = lib.mkForce "/run/wrappers/bin:/etc/profiles/per-user/%u/bin:/run/current-system/sw/bin";
       # A switch that changes only the settings reloads the unit (the running
       # shell re-reads every settings file) instead of restarting it. A switch
-      # that also changes the package restarts it anyway (a new ExecStart).
+      # that also changes the package restarts it anyway (a new unit file).
       reloadTriggers = lib.mkIf (cfg.settings != { }) [ settingsFile ];
-      serviceConfig = {
-        ExecStart = lib.getExe cfg.package;
-        # "-": the /etc file's rename is already seen by the shell's watch;
-        # a reload that can't reach the shell must not fail the switch
-        ExecReload = "-${lib.getExe cfg.package} ipc --any-display call settings reload";
-        Restart = "on-failure";
-        RestartSec = 2;
-      };
     };
   };
 }
