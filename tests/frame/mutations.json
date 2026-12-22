@@ -58,8 +58,8 @@
  "frame-room-on-box-open": [
   [
    "island/PanelView.qml",
-   "if (!parts.open || remeasureRooms || !isFinite(listRoom))",
-   "if (true)"
+   "const atRestNow = !parts.open || remeasureRooms || !isFinite(listRoom);",
+   "const atRestNow = true;"
   ],
   [
    "island/PanelView.qml",
@@ -70,8 +70,8 @@
  "frame-rooms-not-frozen": [
   [
    "island/PanelView.qml",
-   "if (!parts.open || remeasureRooms || !isFinite(listRoom))",
-   "if (true)"
+   "const atRestNow = !parts.open || remeasureRooms || !isFinite(listRoom);",
+   "const atRestNow = true;"
   ]
  ],
  "frame-no-free-room": [
