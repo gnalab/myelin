@@ -95,6 +95,21 @@
                 check("min: the panel is at the minimum", p.implicitHeight, Theme.panelMinHeight);
                 check("min: the frame follows it", body.item.frameHeight, p.implicitHeight);
             },
+            // island.minHeight raises the minimum (before island.scale), the
+            // content staying at the top
+            () => scene("power/no-profiles", {
+                    settings: {
+                        island: {
+                            minHeight: 200
+                        }
+                    }
+                }),
+            () => {
+                const p = panel("power");
+                check("minHeight: 200 is the minimum, times the scale", Theme.panelMinHeight, Theme.px(200));
+                check("minHeight: the panel is at it", p.implicitHeight, Theme.panelMinHeight);
+                check("minHeight: the frame follows it", body.item.frameHeight, p.implicitHeight);
+            },
             () => scene("vpn/empty"),
             () => {
                 const p = panel("vpn");

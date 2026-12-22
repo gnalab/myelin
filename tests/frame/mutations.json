@@ -23,8 +23,8 @@
  "frame-min-height": [
   [
    "theme/Theme.qml",
-   "panelMinHeight: Math.min(px(88), panelMaxHeight)",
-   "panelMinHeight: Math.min(px(80), panelMaxHeight)"
+   "panelMinHeight: Math.min(px(Settings.values.island.minHeight), panelMaxHeight)",
+   "panelMinHeight: Math.min(px(88), panelMaxHeight)"
   ]
  ],
  "frame-list-held-ignored": [

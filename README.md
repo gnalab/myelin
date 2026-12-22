@@ -1302,8 +1302,8 @@ The defaults:
   "theme": { "mode": "auto", "labels": "heading" },
   "island": {
     "output": "", "hover": { "open": true, "delay": 120, "leave": 350 }, "closeDelay": 3000,
-    "separator": "hairline", "shadow": true, "opacity": 0.97, "radius": 1, "scale": 1.15,
-    "motion": "full", "speed": 1, "fullscreen": { "hide": true }, "escape": "clear"
+    "separator": "hairline", "shadow": true, "opacity": 0.97, "radius": 1, "minHeight": 88,
+    "scale": 1.15, "motion": "full", "speed": 1, "fullscreen": { "hide": true }, "escape": "clear"
   },
   "peek": {
     "hold": { "level": 1200, "status": 1500 }, "level": true, "status": true, "fullscreen": "quiet"
@@ -1489,6 +1489,10 @@ own `FONTCONFIG_FILE` loses it inside the shell; apps the launcher starts get it
   outline); `false`: none.
 - `island.opacity`: how opaque the bar, the dock and peeks are, 0.8 to 1; panels are 0.01 less.
 - `island.radius`: multiplies every corner radius of the island, 0 to 1.5; 0 is square.
+- `island.minHeight`: the height a panel never goes under, in px (whole) before `island.scale`. The
+  default is the power panel with its tiles alone, the smallest panel, so no panel has a gap under
+  its content; raise it for roomier small panels (the content stays at the top). Never past a
+  panel's 55 % of the output's height.
 - `island.scale`: multiplies every size of the island, 0.8 to 1.5, on top of the output's own scale:
   heights, widths, gaps, icons, radii, the shadow and the font size (`fonts.size` 12 at 1.15 is 14
   px text). `1` is the design's size. The limits that are parts of the output (the bar's 60 % of its

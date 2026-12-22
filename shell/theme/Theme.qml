@@ -567,11 +567,11 @@ Singleton {
     readonly property real disabledOpacity: 0.4
     // Tallest a panel can be, its padding included: 55 % of the output's height
     readonly property int panelMaxHeight: Math.round(0.55 * screenHeight)
-    // Shortest: the design's measure of the smallest panel, power with its
-    // tiles alone (design "Framework", Panels A: 101 px at 1.15); ours is a
-    // little shorter, so that one shows a small gap under its tiles. Never
-    // past panelMaxHeight
-    readonly property int panelMinHeight: Math.min(px(88), panelMaxHeight)
+    // Shortest: island.minHeight, by default the design's measure of the
+    // smallest panel, power with its tiles alone (design "Framework", Panels
+    // A: 101 px at 1.15); ours is a little shorter, so that one shows a small
+    // gap under its tiles. Never past panelMaxHeight
+    readonly property int panelMinHeight: Math.min(px(Settings.values.island.minHeight), panelMaxHeight)
 
     // Lock screen (shell/lock/), in L, the lock's own unit: the height of
     // its screen / 60 (design "Lock2" F: 18 at 1080, 24 at 1440; neither
