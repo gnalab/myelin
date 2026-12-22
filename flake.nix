@@ -518,7 +518,7 @@
             theme.labels = "small";
             peek.fullscreen = "loud";
             launcher.frecency = 0;
-            launcher.rows = 0.5;
+            island.minHeight = -1;
             launcher.history = 2.5;
             launcher.shiftEnter = "tab";
             island.escape = "back";
@@ -544,7 +544,7 @@
             ''theme.labels should be one of "heading", "caps", not "small"''
             ''peek.fullscreen should be one of "quiet", "all", "none", not "loud"''
             "launcher.frecency should be at least 1, not 0"
-            "launcher.rows should be at least 1, not 0.5"
+            "island.minHeight should be at least 0, not -1"
             "launcher.history should be a whole number, not 2.5"
             ''launcher.shiftEnter should be one of "workspace", "run", not "tab"''
             ''island.escape should be one of "clear", "close", not "back"''

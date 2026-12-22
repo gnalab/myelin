@@ -75,7 +75,6 @@ default launcher.terminal = "xdg-terminal-exec"
 default launcher.calculator = "prefix"
 default launcher.run = true
 default launcher.tab = "mode"
-default launcher.rows = 8
 default launcher.frecency = 14
 default launcher.history = 20
 default launcher.shiftEnter = "workspace"
@@ -84,8 +83,6 @@ default media.players = 3
 default media.hide = []
 default media.dock = "always"
 default network.enable = true
-default network.rows = 3.5
-default network.rowsFixed = true
 default bluetooth.enable = true
 default bluetooth.agent = true
 default notifications.enable = true
@@ -131,7 +128,6 @@ default tray.tint = "accent"
 default tray.max = 6
 default vpn.enable = false
 default vpn.sources = []
-default vpn.rows = 6
 default vpn.exitNodes = "city"
 default vpn.command.name = "VPN"
 default vpn.command.status = []
@@ -153,7 +149,7 @@ default wallpaper.perScreen = true
 ## empty
 user {}
 ## good
-user {"island":{"output":"DP-1","closeDelay":5000,"hover":{"open":false},"separator":"groove","scale":1,"escape":"close"},"peek":{"hold":{"level":1500,"status":2000},"status":false},"theme":{"mode":"auto","labels":"caps"},"bar":{"right":["layout","tray","battery"],"battery":"always","layout":"off"},"workspaces":{"empty":false},"tray":{"hide":[],"tint":"color","max":0},"fonts":{"size":13,"ui":"JetBrains Mono","mono":"JetBrains Mono"},"dock":{"sections":[{"name":"find","items":["launcher","clipboard"]},{"name":"system","items":["power"]}]},"launcher":{"frecency":7,"rows":6,"history":0,"shiftEnter":"run","terminal":"\"my term\" -e"},"notifications":{"whileOpen":"after","peekClick":"panel","clickOpens":[{"app":"niri","open":"clipboard"}],"history":{"max":50}},"clipboard":{"max":50,"pasteKeys":"shift-insert"},"display":{"step":10,"ddc":false,"min":5,"keys":"all","exponent":1},"battery":{"low":20},"wallpaper":{"folder":"~/Walls","color":"#ff8800"}}
+user {"island":{"output":"DP-1","closeDelay":5000,"hover":{"open":false},"separator":"groove","scale":1,"escape":"close"},"peek":{"hold":{"level":1500,"status":2000},"status":false},"theme":{"mode":"auto","labels":"caps"},"bar":{"right":["layout","tray","battery"],"battery":"always","layout":"off"},"workspaces":{"empty":false},"tray":{"hide":[],"tint":"color","max":0},"fonts":{"size":13,"ui":"JetBrains Mono","mono":"JetBrains Mono"},"dock":{"sections":[{"name":"find","items":["launcher","clipboard"]},{"name":"system","items":["power"]}]},"launcher":{"frecency":7,"history":0,"shiftEnter":"run","terminal":"\"my term\" -e"},"notifications":{"whileOpen":"after","peekClick":"panel","clickOpens":[{"app":"niri","open":"clipboard"}],"history":{"max":50}},"clipboard":{"max":50,"pasteKeys":"shift-insert"},"display":{"step":10,"ddc":false,"min":5,"keys":"all","exponent":1},"battery":{"low":20},"wallpaper":{"folder":"~/Walls","color":"#ff8800"}}
 value fonts.ui = "JetBrains Mono"
 value fonts.mono = "JetBrains Mono"
 value fonts.size = 13
@@ -179,7 +175,6 @@ value display.ddc = false
 value display.keys = "all"
 value display.exponent = 1
 value launcher.terminal = "\"my term\" -e"
-value launcher.rows = 6
 value launcher.frecency = 7
 value launcher.history = 0
 value launcher.shiftEnter = "run"
@@ -193,7 +188,7 @@ value wallpaper.folder = "~/Walls"
 value wallpaper.color = "#ff8800"
 dock [{"name": "find", "items": ["launcher", "clipboard"]}, {"name": "system", "items": ["power"]}]
 ## bad
-user {"bar":{"left":"clock","battery":"sometimes"},"tray":{"tint":"grey","max":2.5},"colours":{"accent":"#ff8800"},"island":{"hover":{"delay":-1},"opacity":0.5,"scale":2,"escape":"back"},"wallpaper":{"color":"not a colour"},"theme":{"mode":"dim","labels":"small"},"peek":{"fullscreen":"loud"},"launcher":{"frecency":0,"rows":0.5,"history":2.5,"shiftEnter":"tab","terminal":"foot -e 'sh"},"clipboard":{"max":0,"pasteKeys":"insert"},"display":{"step":0},"battery":{"low":0.15}}
+user {"bar":{"left":"clock","battery":"sometimes"},"tray":{"tint":"grey","max":2.5},"colours":{"accent":"#ff8800"},"island":{"hover":{"delay":-1},"opacity":0.5,"scale":2,"escape":"back"},"wallpaper":{"color":"not a colour"},"theme":{"mode":"dim","labels":"small"},"peek":{"fullscreen":"loud"},"launcher":{"frecency":0,"history":2.5,"shiftEnter":"tab","terminal":"foot -e 'sh"},"clipboard":{"max":0,"pasteKeys":"insert"},"display":{"step":0},"battery":{"low":0.15}}
 log settings: unknown key colours, ignored (in $H/config/myelin/settings.json)
 log settings: theme.mode should be one of "auto", "dark", "light", not "dim"; using the default (in $H/config/myelin/settings.json)
 log settings: theme.labels should be one of "heading", "caps", not "small"; using the default (in $H/config/myelin/settings.json)
@@ -209,7 +204,6 @@ log settings: clipboard.max should be at least 1, not 0; using the default (in $
 log settings: clipboard.pasteKeys should be one of "shift-insert", "auto", "ctrl-v", "ctrl-shift-v", not "insert"; using the default (in $H/config/myelin/settings.json)
 log settings: display.step should be at least 1, not 0; using the default (in $H/config/myelin/settings.json)
 log settings: launcher.terminal should look like a command, its quotes closed (e.g. foot -e), not "foot -e 'sh"; using the default (in $H/config/myelin/settings.json)
-log settings: launcher.rows should be at least 1, not 0.5; using the default (in $H/config/myelin/settings.json)
 log settings: launcher.frecency should be at least 1, not 0; using the default (in $H/config/myelin/settings.json)
 log settings: launcher.history should be a whole number, not 2.5; using the default (in $H/config/myelin/settings.json)
 log settings: launcher.shiftEnter should be one of "workspace", "run", not "tab"; using the default (in $H/config/myelin/settings.json)
@@ -231,7 +225,6 @@ problem clipboard.max should be at least 1, not 0
 problem clipboard.pasteKeys should be one of "shift-insert", "auto", "ctrl-v", "ctrl-shift-v", not "insert"
 problem display.step should be at least 1, not 0
 problem launcher.terminal should look like a command, its quotes closed (e.g. foot -e), not "foot -e 'sh"
-problem launcher.rows should be at least 1, not 0.5
 problem launcher.frecency should be at least 1, not 0
 problem launcher.history should be a whole number, not 2.5
 problem launcher.shiftEnter should be one of "workspace", "run", not "tab"
@@ -584,7 +577,7 @@ value island.closeDelay = 4000
 user {"settings":{"overrides":true}}
 system {"settings":{"overrides":false}}
 ## kinds-bad
-user {"fonts":{"ui":5,"mono":5,"size":"x"},"theme":{"mode":5,"labels":5},"island":{"output":5,"hover":{"open":"x","delay":"x","leave":"x"},"closeDelay":"x","separator":5,"shadow":"x","opacity":"x","radius":"x","minHeight":"x","scale":"x","motion":5,"speed":"x","fullscreen":{"hide":"x"},"escape":5},"peek":{"hold":{"level":"x","status":"x"},"level":"x","status":"x","fullscreen":5},"bar":{"left":"x","center":"x","right":"x","synth":"x","caption":"x","battery":5,"layout":5},"workspaces":{"empty":"x"},"clock":{"time":5,"date":5,"bar":5},"dock":{"sections":"x","badges":"x"},"battery":{"low":"x"},"lock":{"background":5,"clock":"x","beforeSleep":"x","logindUnlock":"x","checkTimeout":"x","pam":{"directory":5,"service":5}},"idle":{"lock":"x","monitorsOff":"x","dim":"x","dimOpacity":"x","suspend":"x","inhibitWhenPlaying":"x"},"settings":{"enable":"x","overrides":"x"},"clipboard":{"enable":"x","watch":"x","history":5,"max":"x","images":"x","maxImages":"x","onPick":5,"pasteKeys":5,"terminals":"x","pasteDelay":"x"},"display":{"enable":"x","step":"x","min":"x","ddc":"x","keys":5,"exponent":"x"},"launcher":{"enable":"x","hide":"x","terminal":5,"calculator":5,"run":"x","tab":5,"rows":"x","frecency":"x","history":"x","shiftEnter":5},"media":{"enable":"x","players":"x","hide":"x","dock":5},"network":{"enable":"x","rows":"x","rowsFixed":"x"},"bluetooth":{"enable":"x","agent":"x"},"notifications":{"enable":"x","popups":5,"peek":"x","collapse":"x","peekClick":5,"whileOpen":5,"respectAppTimeout":"x","timeout":{"low":"x","normal":"x"},"stickyNormal":5,"repeekOnUpdate":5,"fullscreenWait":"x","clickOpens":"x","dnd":{"allowCritical":"x","duration":"x","steps":"x","morning":5},"history":{"keep":5,"persist":"x","max":"x","maxAgeDays":"x","group":"x","criticalFirst":"x","click":5},"muted":"x"},"power":{"enable":"x","actions":"x","confirm":5},"server":{"enable":"x","sources":"x","metrics":"x","background":"x"},"sound":{"enable":"x","step":"x","max":"x","hide":"x","mic":"x"},"tray":{"enable":"x","hide":"x","tint":5,"max":"x"},"vpn":{"enable":"x","sources":"x","rows":"x","exitNodes":5,"command":{"name":5,"status":"x","interval":"x","up":"x","down":"x","killSwitch":"x"}},"wallpaper":{"enable":"x","folder":5,"default":5,"fill":5,"color":5,"transition":"x","pick":5,"openOn":5,"rotate":5,"interval":"x","perScreen":"x"}}
+user {"fonts":{"ui":5,"mono":5,"size":"x"},"theme":{"mode":5,"labels":5},"island":{"output":5,"hover":{"open":"x","delay":"x","leave":"x"},"closeDelay":"x","separator":5,"shadow":"x","opacity":"x","radius":"x","minHeight":"x","scale":"x","motion":5,"speed":"x","fullscreen":{"hide":"x"},"escape":5},"peek":{"hold":{"level":"x","status":"x"},"level":"x","status":"x","fullscreen":5},"bar":{"left":"x","center":"x","right":"x","synth":"x","caption":"x","battery":5,"layout":5},"workspaces":{"empty":"x"},"clock":{"time":5,"date":5,"bar":5},"dock":{"sections":"x","badges":"x"},"battery":{"low":"x"},"lock":{"background":5,"clock":"x","beforeSleep":"x","logindUnlock":"x","checkTimeout":"x","pam":{"directory":5,"service":5}},"idle":{"lock":"x","monitorsOff":"x","dim":"x","dimOpacity":"x","suspend":"x","inhibitWhenPlaying":"x"},"settings":{"enable":"x","overrides":"x"},"clipboard":{"enable":"x","watch":"x","history":5,"max":"x","images":"x","maxImages":"x","onPick":5,"pasteKeys":5,"terminals":"x","pasteDelay":"x"},"display":{"enable":"x","step":"x","min":"x","ddc":"x","keys":5,"exponent":"x"},"launcher":{"enable":"x","hide":"x","terminal":5,"calculator":5,"run":"x","tab":5,"frecency":"x","history":"x","shiftEnter":5},"media":{"enable":"x","players":"x","hide":"x","dock":5},"network":{"enable":"x"},"bluetooth":{"enable":"x","agent":"x"},"notifications":{"enable":"x","popups":5,"peek":"x","collapse":"x","peekClick":5,"whileOpen":5,"respectAppTimeout":"x","timeout":{"low":"x","normal":"x"},"stickyNormal":5,"repeekOnUpdate":5,"fullscreenWait":"x","clickOpens":"x","dnd":{"allowCritical":"x","duration":"x","steps":"x","morning":5},"history":{"keep":5,"persist":"x","max":"x","maxAgeDays":"x","group":"x","criticalFirst":"x","click":5},"muted":"x"},"power":{"enable":"x","actions":"x","confirm":5},"server":{"enable":"x","sources":"x","metrics":"x","background":"x"},"sound":{"enable":"x","step":"x","max":"x","hide":"x","mic":"x"},"tray":{"enable":"x","hide":"x","tint":5,"max":"x"},"vpn":{"enable":"x","sources":"x","exitNodes":5,"command":{"name":5,"status":"x","interval":"x","up":"x","down":"x","killSwitch":"x"}},"wallpaper":{"enable":"x","folder":5,"default":5,"fill":5,"color":5,"transition":"x","pick":5,"openOn":5,"rotate":5,"interval":"x","perScreen":"x"}}
 log settings: fonts.ui should be string, not number; using the default (in $H/config/myelin/settings.json)
 log settings: fonts.mono should be string, not number; using the default (in $H/config/myelin/settings.json)
 log settings: fonts.size should be number, not string; using the default (in $H/config/myelin/settings.json)
@@ -661,7 +654,6 @@ log settings: launcher.terminal should be string, not number; using the default 
 log settings: launcher.calculator should be string, not number; using the default (in $H/config/myelin/settings.json)
 log settings: launcher.run should be boolean, not string; using the default (in $H/config/myelin/settings.json)
 log settings: launcher.tab should be string, not number; using the default (in $H/config/myelin/settings.json)
-log settings: launcher.rows should be number, not string; using the default (in $H/config/myelin/settings.json)
 log settings: launcher.frecency should be number, not string; using the default (in $H/config/myelin/settings.json)
 log settings: launcher.history should be number, not string; using the default (in $H/config/myelin/settings.json)
 log settings: launcher.shiftEnter should be string, not number; using the default (in $H/config/myelin/settings.json)
@@ -670,8 +662,6 @@ log settings: media.players should be number, not string; using the default (in 
 log settings: media.hide should be array, not string; using the default (in $H/config/myelin/settings.json)
 log settings: media.dock should be string, not number; using the default (in $H/config/myelin/settings.json)
 log settings: network.enable should be boolean, not string; using the default (in $H/config/myelin/settings.json)
-log settings: network.rows should be number, not string; using the default (in $H/config/myelin/settings.json)
-log settings: network.rowsFixed should be boolean, not string; using the default (in $H/config/myelin/settings.json)
 log settings: bluetooth.enable should be boolean, not string; using the default (in $H/config/myelin/settings.json)
 log settings: bluetooth.agent should be boolean, not string; using the default (in $H/config/myelin/settings.json)
 log settings: notifications.enable should be boolean, not string; using the default (in $H/config/myelin/settings.json)
@@ -717,7 +707,6 @@ log settings: tray.tint should be string, not number; using the default (in $H/c
 log settings: tray.max should be number, not string; using the default (in $H/config/myelin/settings.json)
 log settings: vpn.enable should be boolean, not string; using the default (in $H/config/myelin/settings.json)
 log settings: vpn.sources should be array, not string; using the default (in $H/config/myelin/settings.json)
-log settings: vpn.rows should be number, not string; using the default (in $H/config/myelin/settings.json)
 log settings: vpn.exitNodes should be string, not number; using the default (in $H/config/myelin/settings.json)
 log settings: vpn.command.name should be string, not number; using the default (in $H/config/myelin/settings.json)
 log settings: vpn.command.status should be array, not string; using the default (in $H/config/myelin/settings.json)
@@ -812,7 +801,6 @@ problem launcher.terminal should be string, not number
 problem launcher.calculator should be string, not number
 problem launcher.run should be boolean, not string
 problem launcher.tab should be string, not number
-problem launcher.rows should be number, not string
 problem launcher.frecency should be number, not string
 problem launcher.history should be number, not string
 problem launcher.shiftEnter should be string, not number
@@ -821,8 +809,6 @@ problem media.players should be number, not string
 problem media.hide should be array, not string
 problem media.dock should be string, not number
 problem network.enable should be boolean, not string
-problem network.rows should be number, not string
-problem network.rowsFixed should be boolean, not string
 problem bluetooth.enable should be boolean, not string
 problem bluetooth.agent should be boolean, not string
 problem notifications.enable should be boolean, not string
@@ -868,7 +854,6 @@ problem tray.tint should be string, not number
 problem tray.max should be number, not string
 problem vpn.enable should be boolean, not string
 problem vpn.sources should be array, not string
-problem vpn.rows should be number, not string
 problem vpn.exitNodes should be string, not number
 problem vpn.command.name should be string, not number
 problem vpn.command.status should be array, not string
@@ -888,7 +873,7 @@ problem wallpaper.rotate should be string, not number
 problem wallpaper.interval should be number, not string
 problem wallpaper.perScreen should be boolean, not string
 ## defaults-set
-user {"fonts":{"ui":"Adwaita Sans","mono":"Adwaita Mono","size":12},"theme":{"mode":"auto","labels":"heading"},"island":{"output":"","hover":{"open":true,"delay":120,"leave":350},"closeDelay":3000,"separator":"hairline","shadow":true,"opacity":0.97,"radius":1,"minHeight":88,"scale":1.15,"motion":"full","speed":1,"fullscreen":{"hide":true},"escape":"clear"},"peek":{"hold":{"level":1200,"status":1500},"level":true,"status":true,"fullscreen":"quiet"},"bar":{"left":["workspaces"],"center":["clock"],"right":["layout","tray","battery"],"synth":true,"caption":true,"battery":"auto","layout":"auto"},"workspaces":{"empty":true},"clock":{"time":"HH:mm","date":"ddd d MMM","bar":"{time} · {date}"},"dock":{"sections":[],"badges":true},"battery":{"low":15},"lock":{"background":"color","clock":true,"beforeSleep":true,"logindUnlock":true,"checkTimeout":15,"pam":{"directory":"","service":"myelin"}},"idle":{"lock":900,"monitorsOff":1200,"dim":0,"dimOpacity":0.6,"suspend":0,"inhibitWhenPlaying":false},"settings":{"enable":true,"overrides":true},"clipboard":{"enable":true,"watch":true,"history":"session","max":100,"images":true,"maxImages":50,"onPick":"paste","pasteKeys":"shift-insert","terminals":["Alacritty","kitty","foot","footclient","org.wezfurlong.wezterm","com.mitchellh.ghostty","org.gnome.Console","org.gnome.Ptyxis","org.kde.konsole","konsole","xterm","st","st-256color","com.raggesilver.BlackBox","rio"],"pasteDelay":100},"display":{"enable":true,"step":5,"min":1,"ddc":true,"keys":"focused","exponent":4},"launcher":{"enable":true,"hide":[],"terminal":"xdg-terminal-exec","calculator":"prefix","run":true,"tab":"mode","rows":8,"frecency":14,"history":20,"shiftEnter":"workspace"},"media":{"enable":true,"players":3,"hide":[],"dock":"always"},"network":{"enable":true,"rows":3.5,"rowsFixed":true},"bluetooth":{"enable":true,"agent":true},"notifications":{"enable":true,"popups":"queue","peek":true,"collapse":3,"peekClick":"action","whileOpen":"history","respectAppTimeout":true,"timeout":{"low":2500,"normal":5000},"stickyNormal":"cap","repeekOnUpdate":"summary","fullscreenWait":300,"clickOpens":[{"app":"niri","summary":"Screenshot captured","open":"clipboard"}],"dnd":{"allowCritical":true,"duration":0,"steps":[60,180],"morning":""},"history":{"keep":"dismissed","persist":true,"max":200,"maxAgeDays":7,"group":true,"criticalFirst":false,"click":"select"},"muted":[]},"power":{"enable":true,"actions":["awake","lock","sleep","restart","shutdown","logout"],"confirm":"hold"},"server":{"enable":false,"sources":[{"kind":"local"}],"metrics":["uptime","cpu","disk"],"background":60},"sound":{"enable":true,"step":5,"max":100,"hide":[],"mic":true},"tray":{"enable":true,"hide":[],"tint":"accent","max":6},"vpn":{"enable":false,"sources":[],"rows":6,"exitNodes":"city","command":{"name":"VPN","status":[],"interval":5,"up":[],"down":[],"killSwitch":[]}},"wallpaper":{"enable":true,"folder":"~/Pictures/Wallpapers","default":"","fill":"cover","color":"#000000","transition":400,"pick":"move","openOn":"all","rotate":"off","interval":30,"perScreen":true}}
+user {"fonts":{"ui":"Adwaita Sans","mono":"Adwaita Mono","size":12},"theme":{"mode":"auto","labels":"heading"},"island":{"output":"","hover":{"open":true,"delay":120,"leave":350},"closeDelay":3000,"separator":"hairline","shadow":true,"opacity":0.97,"radius":1,"minHeight":88,"scale":1.15,"motion":"full","speed":1,"fullscreen":{"hide":true},"escape":"clear"},"peek":{"hold":{"level":1200,"status":1500},"level":true,"status":true,"fullscreen":"quiet"},"bar":{"left":["workspaces"],"center":["clock"],"right":["layout","tray","battery"],"synth":true,"caption":true,"battery":"auto","layout":"auto"},"workspaces":{"empty":true},"clock":{"time":"HH:mm","date":"ddd d MMM","bar":"{time} · {date}"},"dock":{"sections":[],"badges":true},"battery":{"low":15},"lock":{"background":"color","clock":true,"beforeSleep":true,"logindUnlock":true,"checkTimeout":15,"pam":{"directory":"","service":"myelin"}},"idle":{"lock":900,"monitorsOff":1200,"dim":0,"dimOpacity":0.6,"suspend":0,"inhibitWhenPlaying":false},"settings":{"enable":true,"overrides":true},"clipboard":{"enable":true,"watch":true,"history":"session","max":100,"images":true,"maxImages":50,"onPick":"paste","pasteKeys":"shift-insert","terminals":["Alacritty","kitty","foot","footclient","org.wezfurlong.wezterm","com.mitchellh.ghostty","org.gnome.Console","org.gnome.Ptyxis","org.kde.konsole","konsole","xterm","st","st-256color","com.raggesilver.BlackBox","rio"],"pasteDelay":100},"display":{"enable":true,"step":5,"min":1,"ddc":true,"keys":"focused","exponent":4},"launcher":{"enable":true,"hide":[],"terminal":"xdg-terminal-exec","calculator":"prefix","run":true,"tab":"mode","frecency":14,"history":20,"shiftEnter":"workspace"},"media":{"enable":true,"players":3,"hide":[],"dock":"always"},"network":{"enable":true},"bluetooth":{"enable":true,"agent":true},"notifications":{"enable":true,"popups":"queue","peek":true,"collapse":3,"peekClick":"action","whileOpen":"history","respectAppTimeout":true,"timeout":{"low":2500,"normal":5000},"stickyNormal":"cap","repeekOnUpdate":"summary","fullscreenWait":300,"clickOpens":[{"app":"niri","summary":"Screenshot captured","open":"clipboard"}],"dnd":{"allowCritical":true,"duration":0,"steps":[60,180],"morning":""},"history":{"keep":"dismissed","persist":true,"max":200,"maxAgeDays":7,"group":true,"criticalFirst":false,"click":"select"},"muted":[]},"power":{"enable":true,"actions":["awake","lock","sleep","restart","shutdown","logout"],"confirm":"hold"},"server":{"enable":false,"sources":[{"kind":"local"}],"metrics":["uptime","cpu","disk"],"background":60},"sound":{"enable":true,"step":5,"max":100,"hide":[],"mic":true},"tray":{"enable":true,"hide":[],"tint":"accent","max":6},"vpn":{"enable":false,"sources":[],"exitNodes":"city","command":{"name":"VPN","status":[],"interval":5,"up":[],"down":[],"killSwitch":[]}},"wallpaper":{"enable":true,"folder":"~/Pictures/Wallpapers","default":"","fill":"cover","color":"#000000","transition":400,"pick":"move","openOn":"all","rotate":"off","interval":30,"perScreen":true}}
 ## rule fonts.size: below min
 user {"fonts":{"size":7}}
 log settings: fonts.size should be at least 8, not 7; using the default (in $H/config/myelin/settings.json)
@@ -1346,17 +1331,6 @@ problem launcher.calculator should be one of "prefix", "auto", "off", not "x-nop
 user {"launcher":{"tab":"x-nope"}}
 log settings: launcher.tab should be one of "mode", "next", not "x-nope"; using the default (in $H/config/myelin/settings.json)
 problem launcher.tab should be one of "mode", "next", not "x-nope"
-## rule launcher.rows: below min
-user {"launcher":{"rows":0}}
-log settings: launcher.rows should be at least 1, not 0; using the default (in $H/config/myelin/settings.json)
-problem launcher.rows should be at least 1, not 0
-## rule launcher.rows: at min
-user {"launcher":{"rows":1}}
-value launcher.rows = 1
-## rule launcher.rows: fraction
-user {"launcher":{"rows":1.5}}
-log settings: launcher.rows should be a whole number, not 1.5; using the default (in $H/config/myelin/settings.json)
-problem launcher.rows should be a whole number, not 1.5
 ## rule launcher.frecency: below min
 user {"launcher":{"frecency":0}}
 log settings: launcher.frecency should be at least 1, not 0; using the default (in $H/config/myelin/settings.json)
@@ -1405,13 +1379,6 @@ problem media.hide should hold only string values, not number
 user {"media":{"dock":"x-nope"}}
 log settings: media.dock should be one of "always", "auto", not "x-nope"; using the default (in $H/config/myelin/settings.json)
 problem media.dock should be one of "always", "auto", not "x-nope"
-## rule network.rows: below min
-user {"network":{"rows":0}}
-log settings: network.rows should be at least 1, not 0; using the default (in $H/config/myelin/settings.json)
-problem network.rows should be at least 1, not 0
-## rule network.rows: at min
-user {"network":{"rows":1}}
-value network.rows = 1
 ## rule notifications.popups: not one of
 user {"notifications":{"popups":"x-nope"}}
 log settings: notifications.popups should be one of "queue", "replace", not "x-nope"; using the default (in $H/config/myelin/settings.json)
@@ -1609,17 +1576,6 @@ problem tray.max should be a whole number, not 0.5
 user {"vpn":{"sources":[5]}}
 log settings: vpn.sources should hold only string values, not number; using the default (in $H/config/myelin/settings.json)
 problem vpn.sources should hold only string values, not number
-## rule vpn.rows: below min
-user {"vpn":{"rows":0}}
-log settings: vpn.rows should be at least 1, not 0; using the default (in $H/config/myelin/settings.json)
-problem vpn.rows should be at least 1, not 0
-## rule vpn.rows: at min
-user {"vpn":{"rows":1}}
-value vpn.rows = 1
-## rule vpn.rows: fraction
-user {"vpn":{"rows":1.5}}
-log settings: vpn.rows should be a whole number, not 1.5; using the default (in $H/config/myelin/settings.json)
-problem vpn.rows should be a whole number, not 1.5
 ## rule vpn.exitNodes: not one of
 user {"vpn":{"exitNodes":"x-nope"}}
 log settings: vpn.exitNodes should be one of "city", "all", "own", not "x-nope"; using the default (in $H/config/myelin/settings.json)

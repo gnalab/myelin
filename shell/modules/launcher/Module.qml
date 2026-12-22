@@ -66,16 +66,6 @@ ModuleSpec {
                 + "`\"next\"` (Tab and Shift+Tab move the selection like Down and Up)."
         },
         Key {
-            key: "launcher.rows"
-            value: 8
-            min: 1
-            integer: true
-            label: "Rows"
-            doc: "whole rows the list shows before it scrolls (a whole number, at least 1), then half of "
-                + "the next one under the fade, as a hint that the list scrolls (8: eight rows and half of "
-                + "the ninth). The panel's height limit still applies."
-        },
-        Key {
             key: "launcher.frecency"
             value: 14
             step: 1

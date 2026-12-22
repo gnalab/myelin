@@ -143,7 +143,7 @@ import qs.controls
             },
             () => {
                 const p = page();
-                check("on: its keys", keysShown(), ["vpn.enable", "vpn.sources", "vpn.rows", "vpn.exitNodes"]);
+                check("on: its keys", keysShown(), ["vpn.enable", "vpn.sources", "vpn.exitNodes"]);
                 ok("hidden: the command keys left out, no Advanced row", fold() === null && p.current.advanced.length === 0);
                 Settings.resetOverride("vpn.enable");
                 return waitFor(() => keysShown().length === 1, 3000, "VPN off again");
