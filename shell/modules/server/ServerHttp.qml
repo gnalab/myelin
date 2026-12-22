@@ -88,7 +88,7 @@ Scope {
         const x = new XMLHttpRequest();
         const entry = {
             x: x,
-            deadline: Date.now() + timeout,
+            deadline: clock.elapsedMs() + timeout,
             done: done
         };
         x.onreadystatechange = () => {
@@ -161,12 +161,17 @@ Scope {
         printErrors: false
     }
 
+    // The requests' deadlines count on it; never restarted
+    ElapsedTimer {
+        id: clock
+    }
+
     Timer {
         interval: 500
         repeat: true
         running: root.pending.length > 0
         onTriggered: {
-            const now = Date.now();
+            const now = clock.elapsedMs();
             const late = root.pending.filter(e => e.deadline <= now);
             root.pending = root.pending.filter(e => e.deadline > now);
             for (const e of late)

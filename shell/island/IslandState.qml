@@ -45,7 +45,6 @@ Singleton {
     property int peekSlot: 0
     // ms the current peek shows; 0 = until clicked or dismissed
     property int peekDuration: 0
-    property real peekStartedAt: 0
     readonly property int peekMinRemaining: 1000
 
     // A peek ended: reason "timeout", "clicked", "dismissed", "replaced" or
@@ -203,7 +202,7 @@ Singleton {
         if (!peekTimer.running)
             return peekDuration;
         const interval = peekTimer.interval;
-        return Math.max(Math.min(peekMinRemaining, interval), interval - (Date.now() - peekStartedAt));
+        return Math.max(Math.min(peekMinRemaining, interval), interval - peekClock.elapsedMs());
     }
 
     // Pins the bar open, or closes whatever is pinned
@@ -272,7 +271,7 @@ Singleton {
         peekTimer.stop();
         if (!peekHeld && peekDuration > 0) {
             peekTimer.interval = ms;
-            peekStartedAt = Date.now();
+            peekClock.restart();
             peekTimer.start();
         }
     }
@@ -346,6 +345,11 @@ Singleton {
         id: decay
 
         onTriggered: root.motion = "resize"
+    }
+
+    // Since peekTimer last started
+    ElapsedTimer {
+        id: peekClock
     }
 
     Timer {

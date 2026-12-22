@@ -37,7 +37,8 @@ Scope {
     // { text, hint }
     property var failed: null
     property bool watchDown: false
-    property real probedAt: 0
+    // probe() ran once; probeClock: since its last run
+    property bool probed: false
 
     readonly property string mode: Settings.values.vpn.exitNodes
     readonly property string user: Quickshell.env("USER") ?? "$USER"
@@ -87,9 +88,10 @@ Scope {
     }
 
     function probe(): void {
-        if (!live || shown || !auto || Date.now() - probedAt < 30000)
+        if (!live || shown || !auto || probed && probeClock.elapsedMs() < 30000)
             return;
-        probedAt = Date.now();
+        probed = true;
+        probeClock.restart();
         statusJob.run();
     }
 
@@ -163,6 +165,10 @@ Scope {
         Qt.callLater(probe)
     Component.onCompleted: if (live)
         Qt.callLater(probe)
+
+    ElapsedTimer {
+        id: probeClock
+    }
 
     Job {
         id: statusJob

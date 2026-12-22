@@ -42,7 +42,8 @@ Scope {
     // { id, asks: [{ id, label }], wrong }
     property var asking: null
     property bool sentSecrets: false
-    property real probedAt: 0
+    // probe() ran once; probeClock: since its last run
+    property bool probed: false
 
     readonly property var env: ({
             LC_ALL: "C"
@@ -98,9 +99,10 @@ Scope {
 
     // While not shown: at most once per 30 s
     function probe(): void {
-        if (!live || shown || !auto || Date.now() - probedAt < 30000)
+        if (!live || shown || !auto || probed && probeClock.elapsedMs() < 30000)
             return;
-        probedAt = Date.now();
+        probed = true;
+        probeClock.restart();
         listJob.run();
     }
 
@@ -239,6 +241,10 @@ Scope {
         Qt.callLater(probe)
     Component.onCompleted: if (live)
         Qt.callLater(probe)
+
+    ElapsedTimer {
+        id: probeClock
+    }
 
     Job {
         id: listJob

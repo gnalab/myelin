@@ -89,7 +89,7 @@ Scope {
             failedStart();
             if (proc.running || !retryFailedStart)
                 return;
-        } else if (resetAfter > 0 && Date.now() - proc.startedAt > resetAfter) {
+        } else if (resetAfter > 0 && runTime.elapsedMs() > resetAfter) {
             proc.failures = 0;
         }
         proc.failures++;
@@ -121,7 +121,6 @@ Scope {
 
         // This run started (false: the command could not be started)
         property bool began: false
-        property real startedAt: 0
         // A stop on request is on its way
         property bool stopping: false
         // Ends on their own in a row (failed starts too with retryFailedStart)
@@ -132,7 +131,7 @@ Scope {
 
         onStarted: {
             began = true;
-            startedAt = Date.now();
+            runTime.restart();
         }
         // Also after a failed start, which sends no exited()
         onRunningChanged: if (!running)
@@ -154,6 +153,11 @@ Scope {
                 }
             }
         }
+    }
+
+    // Since the current run started
+    ElapsedTimer {
+        id: runTime
     }
 
     Timer {
