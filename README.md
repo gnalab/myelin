@@ -1,32 +1,49 @@
 # myelin
 
-A desktop shell for niri and Hyprland in the style of Apple's Dynamic Island, built with
-[Quickshell](https://quickshell.org). At rest it is a small notch at the top of the screen. Hover
-it or press a key and it opens into a bar with your workspaces, the clock and the tray, and a
-dock of panels under it. Volume keys, notifications and status changes show for a moment as a
-peek, then the notch folds back.
+A desktop shell for niri and Hyprland that lives in one notch at the top of the screen.
 
-It looks like GNOME out of the box: libadwaita's colours, GNOME's accent colour and light or
-dark style followed live, Adwaita fonts.
+At rest myelin is a small notch. Hover it or press a key and it opens into a bar with your
+workspaces, the clock and the tray, and a dock of panels under it: apps, clipboard,
+notifications, sound, network, power. Volume keys, notifications and status changes show for a
+moment as a peek, then the notch folds back. It looks like GNOME from the first start, works from
+the keyboard, locks the screen and handles idle itself, and installs as one package that brings
+or recommends the tools it runs. Built with [Quickshell](https://quickshell.org), in the style
+of Apple's Dynamic Island.
+
+<!-- screenshot -->
+
+## Highlights
+
+- **One place for everything.** The bar and every panel open from the notch and fold back into
+  it; side monitors get a small notch with their own workspaces.
+- **Peeks instead of pop-ups.** Volume, brightness, notifications and Bluetooth pairing show for
+  a moment, then get out of the way.
+- **GNOME look out of the box.** libadwaita's colours, GNOME's accent colour and light or dark
+  style followed live, Adwaita fonts bundled.
+- **Keyboard-first.** Bind a key to any panel; Tab moves between panels, Escape closes, and the
+  launcher finds apps through typos and learns which ones you use.
+- **Lock screen and idle built in.** Dim, lock, monitors off and suspend, in place of swaylock
+  and swayidle.
+- **Every setting in the shell.** A searchable settings page that applies changes at once, over
+  plain JSON files you can also write from Nix.
+- **One package.** It brings what the shell needs and recommends the rest (the Nix package brings
+  everything); the log names any missing tool and what goes without it.
 
 ## Features
 
-- **Launcher**: apps by name, with typo tolerance and frecency; a calculator (`=`) and a
-  command mode (a command typed with a leading space leaves no trace).
+- **Launcher**: apps, a calculator (`=`) and a command mode (a command typed with a leading
+  space leaves no trace).
 - **Clipboard history**: text and images, pinned entries, paste into the focused window.
-- **Notifications**: the notification server, with peeks, a grouped history and Do not disturb.
+- **Notifications**: the notification server, a grouped history and Do not disturb.
 - **Sound**: volume, output switching, per-app volume, and moving an app to another output.
 - **Media**: the current player with cover art, seeking and player switching.
 - **Network**: Wi-Fi (also WPA-Enterprise and hidden networks) and Bluetooth, with pairing.
 - **Brightness**: the laptop panel, the keyboard light and external monitors over DDC/CI.
 - **Wallpaper**: a picker, per-monitor images and timed rotation.
 - **Power**: battery, power profiles, and lock, sleep, restart, shut down and log out.
-- **Lock screen and idle**: replaces swaylock and swayidle (dim, lock, monitors off, suspend).
 - **Tray**: system tray icons, folded into a list when the bar runs out of room.
 - **VPN** and **Server** panels (off by default): NetworkManager VPNs, Tailscale and your own
   commands; the state of your servers and their services.
-- **Settings page**: every setting in a searchable page inside the shell.
-- Side monitors get a small notch with their own workspaces.
 
 Every module can be turned off with `<module>.enable: false`.
 
