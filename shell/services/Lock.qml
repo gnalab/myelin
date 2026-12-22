@@ -6,8 +6,9 @@ import Quickshell
 import Quickshell.Services.Notifications
 import Quickshell.Services.Pam
 
-import Myelin.Keyboard
 import Myelin.Logind
+
+import qs.lib
 
 // The lock screen's logic; shell/lock/ draws it. Locks on lock() (IPC, the
 // power view, the idle stage), on logind's Lock (loginctl lock-session),
@@ -31,8 +32,13 @@ import Myelin.Logind
 // ones say nothing. The streak ends when a lock is secure, or with unlock()
 // (logind's Unlock, if lock.logindUnlock lets it), which stops the retries.
 // A retry only ever takes the lock: it never unlocks and never skips the
-// password. Uses the plugin's Logind (Myelin.Logind) and Keyboard
-// (Myelin.Keyboard, Caps Lock); nothing else does.
+// password. Uses the plugin's Logind (Myelin.Logind); nothing else does.
+//
+// Caps Lock comes from the keyboards' Caps Lock LEDs
+// (/sys/class/leds/*::capslock/brightness, any lit one: on), read when the
+// lock appears, when the prompt wakes and when a lock surface sees the Caps
+// Lock key go down or up (readCapsLock()). No LED (a virtual keyboard, a VM):
+// off. The read gets no key data and logs nothing; a failed read is off.
 //
 // The password lives only in `buffer` (shared by every monitor's surface,
 // each of which mirrors it in its hidden TextInput) and, between Enter and
@@ -70,8 +76,8 @@ Singleton {
     property bool prompt: false
     // How many characters went to the check running (the dimmed bullets)
     property int checking: 0
-    // Caps Lock is on (the seat's keyboard; false where unknown)
-    readonly property bool capsLock: keyboard.capsLock
+    // Caps Lock is on (a keyboard's Caps Lock LED is lit; false without one)
+    property bool capsLock: false
     // PAM's own text (an info or error message, a prompt it asks next)
     property string message: ""
     property bool messageIsError: false
@@ -181,8 +187,10 @@ Singleton {
     }
 
     onActiveChanged: {
-        if (active)
+        if (active) {
+            readCapsLock();
             return;
+        }
         if (wanted) {
             lost("the session lock ended without an unlock");
             return;
@@ -232,6 +240,15 @@ Singleton {
     function wake(): void {
         prompt = true;
         restTimer.restart();
+    }
+
+    onPromptChanged: if (prompt)
+        readCapsLock()
+
+    // Reads the Caps Lock LEDs again (asked again while it runs: once more
+    // afterwards)
+    function readCapsLock(): void {
+        capsRead.run();
     }
 
     // From a surface's text field: the whole text after a change. Nothing
@@ -430,8 +447,12 @@ Singleton {
             logind.releaseSleepDelay();
     }
 
-    Keyboard {
-        id: keyboard
+    // Prints "on" when a Caps Lock LED is lit; the sysfs root as $1
+    Job {
+        id: capsRead
+
+        command: ["sh", "-c", 'for f in "$1"/class/leds/*::capslock/brightness; do [ -r "$f" ] && read -r v < "$f" && [ "$v" != 0 ] && echo on && exit 0; done; true', "sh", Paths.sysfs]
+        onFinished: (code, out) => root.capsLock = out.trim() === "on"
     }
 
     PamContext {

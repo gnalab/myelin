@@ -384,8 +384,8 @@ the commands it runs and logs one warning per missing tool, saying what goes wit
   (terminal apps from the launcher), PipeWire's `pw-metadata` (Play on), libnotify
   (`notify-send`), qt6-imageformats and kimageformats (webp, tiff, avif, jxl and heif wallpapers).
 
-To build: a C++20 compiler, CMake, Ninja, Python 3, pkg-config, xkeyboard-config, Qt 6's base
-and declarative development files, wayland-client and xkbcommon. Each distro's package names are
+To build: a C++20 compiler, CMake, Ninja, Python 3, pkg-config, xkeyboard-config, and Qt 6's
+base and declarative development files. Each distro's package names are
 in `packaging/aur/myelin/PKGBUILD` and `packaging/obs/debian/control`.
 
 ## Peeks
@@ -996,7 +996,8 @@ under the cursor); dead keys and compose work. Enter checks the password (the fi
 gives up a check that is still running. A check PAM leaves without a word for `lock.checkTimeout`
 seconds (15; 0: no limit, for a fingerprint reader or a security key) is given up on its own:
 "Couldn't check the password, try again", and the next Enter checks anew; it never unlocks. Caps
-Lock shows a warn glyph at the field's end (only there: the line under the field stays free); with
+Lock shows a warn glyph at the field's end (only there: the line under the field stays free; read
+from the keyboards' Caps Lock LEDs, so a keyboard without one, or a VM's, shows none); with
 more than one keyboard layout the field shows the current one, and Tab switches. Text from PAM
 (e.g. a locked account) shows under the field, before anything else. The line under the field
 keeps its room, empty or not; a long message wraps downward. An accepted password unlocks at once
@@ -1958,7 +1959,7 @@ nix run .#update-settings-docs             # regenerate the settings key referen
 ```
 
 `nix develop` builds the plugin and sets `QML_IMPORT_PATH` to it, so `quickshell -p shell` finds
-`Myelin.Bluez`, `Myelin.Logind` and `Myelin.Keyboard`; after a change in `plugin/`, leave and re-enter the shell to
+`Myelin.Bluez` and `Myelin.Logind`; after a change in `plugin/`, leave and re-enter the shell to
 rebuild it.
 
 ### Gallery
@@ -2395,8 +2396,7 @@ pinned version's or no file in `shell/` names it; a name with no file warns at r
 - `plugin/`: the native QML modules (C++), built by the top-level CMake (on Nix apart, by
   `nix/plugin.nix`): `Myelin.Bluez`, the Bluetooth pairing agent, used only by
   `shell/modules/network/Bluez.qml`; `Myelin.Logind`, the logind session (lock and unlock requests, sleep,
-  LockedHint), and `Myelin.Keyboard`, Caps Lock from the seat's keyboard, both used only by
-  `shell/services/Lock.qml`
+  LockedHint), used only by `shell/services/Lock.qml`
 - `nix/locktest.nix`, `nix/locktest/`: `nix run .#locktest`
 - `nix/boot-check.nix`, `nix/boot-check/`: the flake checks `modules-none` and `modules-probe` boot
   the package's shell offscreen, without any module (`nix/tests/core-only/`, its empty module

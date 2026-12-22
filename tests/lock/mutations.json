@@ -320,5 +320,26 @@
    "        cancelUnlock();\n        if (pam.active)\n            resetInput();\n",
    "        cancelUnlock();\n"
   ]
+ ],
+ "lock-caps-appear-unread": [
+  [
+   "services/Lock.qml",
+   "        if (active) {\n            readCapsLock();\n            return;\n        }",
+   "        if (active) {\n            return;\n        }"
+  ]
+ ],
+ "lock-caps-wake-unread": [
+  [
+   "services/Lock.qml",
+   "    onPromptChanged: if (prompt)\n        readCapsLock()\n",
+   ""
+  ]
+ ],
+ "lock-caps-any-value": [
+  [
+   "services/Lock.qml",
+   "&& [ \"$v\" != 0 ] ",
+   ""
+  ]
  ]
 }

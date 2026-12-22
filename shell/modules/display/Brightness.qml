@@ -85,9 +85,6 @@ Singleton {
     // The display module is on (display.enable)
     readonly property bool live: Settings.moduleOn("display")
 
-    // Test-only: the sysfs root, for a fake tree in the offscreen tests
-    readonly property string sysfs: Quickshell.env("MYELIN_SYSFS") || "/sys"
-
     // Backlight and keyboard light (Device objects)
     property var sysDevices: []
     // DDC monitors, by bus number
@@ -556,7 +553,7 @@ Singleton {
                 d = deviceComponent.createObject(root, {
                     kind: w.kind,
                     name: w.name,
-                    dir: `${sysfs}/class/${w.kind}/${w.name}`,
+                    dir: `${Paths.sysfs}/class/${w.kind}/${w.name}`,
                     raw: Math.min(w.cur, w.max)
                 });
             }
@@ -776,7 +773,7 @@ Singleton {
     Job {
         id: scan
 
-        command: ["sh", "-c", 'for d in "$1"/class/backlight/* "$1"/class/leds/*::kbd_backlight; do [ -r "$d/max_brightness" ] || continue; read -r max < "$d/max_brightness" || continue; case $d in */class/leds/*) k=leds f=brightness t=- ;; *) k=backlight f=actual_brightness t=raw; [ -r "$d/type" ] && read -r t < "$d/type" ;; esac; cur=0; [ -r "$d/$f" ] && read -r cur < "$d/$f"; printf "%s %s %s %s %s\\n" "$k" "$t" "$max" "$cur" "${d##*/}"; done', "sh", root.sysfs]
+        command: ["sh", "-c", 'for d in "$1"/class/backlight/* "$1"/class/leds/*::kbd_backlight; do [ -r "$d/max_brightness" ] || continue; read -r max < "$d/max_brightness" || continue; case $d in */class/leds/*) k=leds f=brightness t=- ;; *) k=backlight f=actual_brightness t=raw; [ -r "$d/type" ] && read -r t < "$d/type" ;; esac; cur=0; [ -r "$d/$f" ] && read -r cur < "$d/$f"; printf "%s %s %s %s %s\\n" "$k" "$t" "$max" "$cur" "${d##*/}"; done', "sh", Paths.sysfs]
         onFinished: (code, out) => root.scanned(out)
     }
 

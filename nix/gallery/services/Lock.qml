@@ -37,6 +37,10 @@ Singleton {
     function wake(): void {
     }
 
+    // Caps Lock is the world's
+    function readCapsLock(): void {
+    }
+
     function input(text: string): void {
     }
 

@@ -9,6 +9,7 @@
 // check's give-up (lock.checkTimeout) 1 s where a step sets it. Never prints
 // the buffer or the password; ARGV gets every process's arguments and
 // environment while a check runs (test.sh looks for the password in it).
+// Caps Lock from a fake LED ($MYELIN_SYSFS, lit at the start).
 import QtQuick
 import Quickshell
 
@@ -19,6 +20,8 @@ ShellRoot {
     id: root
 
     readonly property string pamDir: Quickshell.env("PAMDIR") ?? ""
+    // The fake sysfs with the Caps Lock LED (fakes/sysfs.sh)
+    readonly property string sysfs: Quickshell.env("MYELIN_SYSFS") ?? ""
     readonly property string secret: "hunter2Secret"
     property bool secureNow: true
     // Lock.state's changes since the last clear
@@ -77,6 +80,11 @@ ShellRoot {
             pending: Lock.unlockPending,
             message: Lock.message
         };
+    }
+    // Sets the fake Caps Lock LED to `v`; waits for the write
+    function led(v: string): var {
+        const h = t.run(`echo ${v} > "${root.sysfs}/class/leds/input3::capslock/brightness"`);
+        return t.waitFor(() => h.done && h.code === 0, 5000, "the LED written");
     }
     function locked(): bool {
         return Lock.wanted && Lock.active;
@@ -305,8 +313,49 @@ ShellRoot {
                 return t.waitFor(() => root.locked() && Lock.secure, 5000, "the lock");
             },
             () => t.ok("lost during a check: locked in the end", root.locked() && Lock.state === "idle", root.st()),
-            // The keyboard (the plugin, offscreen): no Caps Lock
-            () => t.check("capsLock false offscreen", Lock.capsLock, false)
+            // Caps Lock from the fake LED (lit by test.sh, so on since the
+            // first lock): off once read again
+            () => {
+                t.ok("caps: on from the lit LED", Lock.capsLock, root.st());
+                return root.led("0");
+            },
+            () => {
+                Lock.readCapsLock();
+                return t.waitFor(() => !Lock.capsLock, 5000, "Caps Lock read off");
+            },
+            // Read when the lock appears, at rest
+            () => root.led("1"),
+            () => {
+                root.relock(true);
+                return t.waitFor(() => Lock.capsLock, 5000, "Caps Lock read on the lock");
+            },
+            () => {
+                t.ok("caps: on when the lock appeared, at rest", Lock.capsLock && !Lock.prompt && root.locked(), root.st());
+                return root.led("0");
+            },
+            // ... and when the prompt wakes
+            () => {
+                Lock.wake();
+                return t.waitFor(() => !Lock.capsLock, 5000, "Caps Lock read on the wake");
+            },
+            () => {
+                t.ok("caps: off after the prompt woke", !Lock.capsLock && Lock.prompt, root.st());
+                return root.led("1");
+            },
+            // No LED at all (a virtual keyboard): off
+            () => {
+                Lock.readCapsLock();
+                return t.waitFor(() => Lock.capsLock, 5000, "Caps Lock read again");
+            },
+            () => {
+                const h = t.run(`rm -r "${root.sysfs}/class/leds"`);
+                return t.waitFor(() => h.done && h.code === 0, 5000, "the LED gone");
+            },
+            () => {
+                Lock.readCapsLock();
+                return t.waitFor(() => !Lock.capsLock, 5000, "no LED read");
+            },
+            () => t.ok("caps: off without an LED", !Lock.capsLock, root.st())
         ]
     }
 

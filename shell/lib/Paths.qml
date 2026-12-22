@@ -6,7 +6,7 @@ import Quickshell
 import Quickshell.Io
 
 // Where myelin keeps its files, and the folder and files made private
-// before the first read. Every layer may use it; its imports follow the
+// before the first read; where it reads sysfs. Every layer may use it; its imports follow the
 // rule of shell/lib/ (README, "Controls and patterns").
 Singleton {
     id: root
@@ -16,6 +16,10 @@ Singleton {
     // ~/.local/state/myelin. Quickshell makes it when it is first read, with
     // the umask's mode; prepare() makes it private.
     readonly property string state: Quickshell.stateDir
+
+    // The sysfs root: $MYELIN_SYSFS for a fake tree in the offscreen tests,
+    // else /sys
+    readonly property string sysfs: Quickshell.env("MYELIN_SYSFS") || "/sys"
 
     // A path a user wrote, with "~" and "~/…" as the home folder
     function expand(p: string): string {

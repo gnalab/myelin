@@ -10,7 +10,9 @@
 #            notification and one log line per streak; unlock() ends the
 #            tries), the lock lost during a check; the password in no log,
 #            file of the home (state, cache, config) or process's
-#            arguments or environment (lib/secrets.sh)
+#            arguments or environment (lib/secrets.sh); Caps Lock from a
+#            fake LED (fakes/sysfs.sh), read when the lock appears and when
+#            the prompt wakes
 #   giveup   a check PAM never answers (giveup.qml, the "hang" service):
 #            given up after lock.checkTimeout, still locked, the next Enter
 #            checks anew; 0 waits; the password in no log or file
@@ -21,7 +23,6 @@
 #            compositor ends
 #   ipc      the whole shell: its lock target has lock and isLocked, no
 #            unlock; a call of unlock is refused, nothing unlocks
-#   keyboard the plugin's Keyboard offscreen (keyboard.qml)
 #   idle     the idle dim and the countdown peek (idle.qml)
 #   side     the side strip and workspace stepping (side.qml)
 # service, giveup, flow and ipc are the fail-closed cases the flake check
@@ -36,10 +37,11 @@ S=$T/lock
 . "$T/lib/secrets.sh"
 . "$T/fakes/nss.sh"
 . "$T/fakes/pam.sh"
+. "$T/fakes/sysfs.sh"
 ALLOW=
 trap cleanup EXIT
 : > "$OUT/result.txt"
-PHASES=${PHASES:-service giveup flow ipc keyboard idle side}
+PHASES=${PHASES:-service giveup flow ipc idle side}
 SECRET=hunter2Secret
 
 # lockcopy <out> <qml>: the installed shell offscreen, <qml> as shell.qml,
@@ -51,15 +53,17 @@ lockcopy() {
   testlib "$1"
 }
 
-# pamrun <name> <secs>: the phase's config ($CFG) with PAM as the test user
-# over the test services, to its DONE
+# pamrun <name> <secs> [assignment...]: the phase's config ($CFG) with PAM
+# as the test user over the test services, to its DONE
 pamrun() {
-  nss_setup "$W/nss-$1"
-  pam_dir "$W/pam-$1"
+  pam_name=$1 pam_secs=$2
+  shift 2
+  nss_setup "$W/nss-$pam_name"
+  pam_dir "$W/pam-$pam_name"
   # (NSS_ENV: assignments, split on purpose)
   # shellcheck disable=SC2086
-  runqml "$CFG" "$OUT/$1.log" "$2" $NSS_ENV PAMDIR="$W/pam-$1" ARGV="$OUT/$1-argv.txt"
-  qmllog "$1" "$OUT/$1.log"
+  runqml "$CFG" "$OUT/$pam_name.log" "$pam_secs" $NSS_ENV PAMDIR="$W/pam-$pam_name" ARGV="$OUT/$pam_name-argv.txt" "$@"
+  qmllog "$pam_name" "$OUT/$pam_name.log"
 }
 
 service() {
@@ -70,7 +74,8 @@ service() {
   # The retry after a second loss after 500 ms, not 5 s
   edit "$CFG/services/Lock.qml" '        readonly property int later: 5000' '        readonly property int later: 500'
   newhome "$W/h-service"
-  pamrun service 90
+  sysfs_caps "$W/sys-service" 1
+  pamrun service 90 MYELIN_SYSFS="$W/sys-service"
   # Each streak of losses logs its first, and its second (with the
   # notification), never more: 6 streaks, 3 of them with a second loss
   expect "service: a lost lock's first try again logged once per streak" \
@@ -131,20 +136,6 @@ ipcphase() {
   problems ipc "$OUT/ipc.log"
 }
 
-keyboard() {
-  CFG=$W/cfg-keyboard
-  rm -rf "$CFG"
-  mkdir -p "$CFG"
-  cp "$S/keyboard.qml" "$CFG/shell.qml"
-  chmod u+w "$CFG/shell.qml"
-  testlib "$CFG"
-  newhome "$W/h-keyboard"
-  runqml "$CFG" "$OUT/keyboard.log" 30
-  qmllog keyboard "$OUT/keyboard.log"
-  expect "keyboard: logs nothing of its own" \
-    "$(grep -i 'keyboard\|xkb\|wayland' "$OUT/keyboard.log" | grep -vc 'qml: \(PASS\|FAIL\|DONE\)\|Launching config\|cfg-keyboard')" 0
-}
-
 idle() {
   CFG=$W/cfg-idle
   lockcopy "$CFG" idle.qml
@@ -178,7 +169,7 @@ side() {
 
 for ph in $PHASES; do
   case $ph in
-  service | giveup | flow | keyboard | idle | side) job "$ph" "$ph" ;;
+  service | giveup | flow | idle | side) job "$ph" "$ph" ;;
   ipc) job ipc ipcphase ;;
   *) fail "lock: phase $ph" "no such phase" ;;
   esac

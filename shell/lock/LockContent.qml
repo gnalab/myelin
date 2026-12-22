@@ -87,9 +87,12 @@ Item {
 
         onTextChanged: Lock.input(text)
 
-        // Any key wakes the prompt; the key itself still types
+        // Any key wakes the prompt; the key itself still types. The Caps
+        // Lock key, down or up, has the LEDs read again (its LED follows)
         Keys.onPressed: event => {
             Lock.wake();
+            if (event.key === Qt.Key_CapsLock)
+                Lock.readCapsLock();
             if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                 Lock.submit();
                 event.accepted = true;
@@ -102,6 +105,11 @@ Item {
                     Compositor.switchLayout(1);
                 event.accepted = true;
             }
+        }
+
+        Keys.onReleased: event => {
+            if (event.key === Qt.Key_CapsLock)
+                Lock.readCapsLock();
         }
 
         Component.onCompleted: {

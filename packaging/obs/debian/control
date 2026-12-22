@@ -13,9 +13,7 @@ Build-Depends:
  pkgconf,
  xkb-data,
  qt6-base-dev,
- qt6-declarative-dev,
- libwayland-dev,
- libxkbcommon-dev
+ qt6-declarative-dev
 Standards-Version: 4.7.2
 Homepage: https://github.com/gnalab/myelin
 Rules-Requires-Root: no

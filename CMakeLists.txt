@@ -61,7 +61,7 @@ if(MYELIN_PLUGIN)
             OUTPUT_VARIABLE MYELIN_QML_DIR)
     endif()
 elseif(NOT MYELIN_QML_DIR)
-    message(FATAL_ERROR "MYELIN_PLUGIN is off: set MYELIN_QML_DIR to the QML folder that has Myelin/Bluez, Myelin/Logind and Myelin/Keyboard")
+    message(FATAL_ERROR "MYELIN_PLUGIN is off: set MYELIN_QML_DIR to the QML folder that has Myelin/Bluez and Myelin/Logind")
 endif()
 
 # The paths the launcher, fonts.conf and the unit hold, absolute

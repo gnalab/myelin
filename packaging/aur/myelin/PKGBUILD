@@ -13,9 +13,7 @@ depends=('quickshell>=0.3.2'
          'glibc'
          'systemd'
          'brightnessctl'
-         'qt6-base'
-         'wayland'
-         'libxkbcommon')
+         'qt6-base')
 makedepends=('cmake'
              'ninja'
              'python'
