@@ -128,8 +128,8 @@
  "spectrum-linear": [
   [
    "services/Spectrum.qml",
-   "Math.sqrt(Math.min(1, Number(v) / range))",
-   "Math.min(1, Number(v) / range)"
+   "map(v => curve(Number(v)))",
+   "map(v => Math.min(1, Number(v) / range))"
   ]
  ],
  "gn-ask-tools": [

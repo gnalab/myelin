@@ -15,20 +15,27 @@ Singleton {
 
     property bool wanted: false
     // 0..1 per band. Left half the left channel, right half the right; low
-    // frequencies in the centre, high ones at the edges. Square-rooted, so a
-    // quiet guitar or voice still lights a dot while loud bass stays below the
-    // top (cava's scale is fixed: cava.conf). Empty while nothing plays or
-    // cava doesn't run.
+    // frequencies in the centre, high ones at the edges. On a log curve
+    // (`curve`), so a quiet guitar or voice still lights a dot while loud music
+    // only nears the top (cava's scale is fixed: cava.conf). Empty while
+    // nothing plays or cava doesn't run.
     property list<real> bars: []
 
     // ascii_max_range in cava.conf
     readonly property int range: 100
+    // How hard the curve lifts quiet bands: a band at 1% of cava's range shows
+    // at about 15% height, 10% at about 52%, 50% at about 85%
+    readonly property real lift: 100
+
+    function curve(v: real): real {
+        return Math.log(1 + lift * Math.min(1, v / range)) / Math.log(1 + lift);
+    }
 
     function parse(line: string): void {
         // stdout also carries cava's terminal title and notes about its shader files
         if (!/^(\d+;)+$/.test(line))
             return;
-        bars = line.slice(0, -1).split(";").map(v => Math.sqrt(Math.min(1, Number(v) / range)));
+        bars = line.slice(0, -1).split(";").map(v => curve(Number(v)));
         silence.restart();
     }
 

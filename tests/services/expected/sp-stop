@@ -1,7 +1,7 @@
 301	act want 1
 312	start cava 1 cfg=cache
-315	bars 0.55,0.55
-518	bars 0.63,0.63
+315	bars 0.74,0.74
+518	bars 0.80,0.80
 1200	act want 0
 1201	bars -
 4501	act end
