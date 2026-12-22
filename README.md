@@ -2,7 +2,7 @@
 
 <!-- hero: replace with a desktop screenshot -->
 <p align="center">
-  <img src="assets/panel-sound.png" alt="The island open: bar, dock and the sound panel" width="760">
+  <img src="assets/desktop.png" alt="myelin on a desktop: the island open with the sound panel" width="720">
 </p>
 
 <p align="center">A desktop shell for niri and Hyprland that lives in one notch at the top of the screen.</p>
@@ -13,14 +13,20 @@ own lock screen and idle handling. Built with [Quickshell](https://quickshell.or
 
 ## Screenshots
 
-| | |
-|:-:|:-:|
-| ![Launcher](assets/panel-launcher.png) | ![Media](assets/panel-media.png) |
-| Launcher | Media |
-| ![Clipboard history](assets/panel-clipboard.png) | ![Notifications](assets/panel-notifications.png) |
-| Clipboard history | Notifications |
-| ![Bar in the light style](assets/bar-light.png) | ![Lock screen](assets/lock.png) |
-| Bar, light style | Lock screen |
+<table>
+  <tr>
+    <td align="center"><img src="assets/launcher.png" alt="Launcher" width="380"><br>Launcher</td>
+    <td align="center"><img src="assets/media.png" alt="Media" width="380"><br>Media</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/clipboard.png" alt="Clipboard history" width="380"><br>Clipboard history</td>
+    <td align="center"><img src="assets/notifications.png" alt="Notifications" width="380"><br>Notifications</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/bar.png" alt="The bar" width="380"><br>Bar</td>
+    <td align="center"><img src="assets/lock.png" alt="Lock screen" width="380"><br>Lock screen</td>
+  </tr>
+</table>
 
 ## Features
 
