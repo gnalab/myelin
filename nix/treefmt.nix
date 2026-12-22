@@ -25,11 +25,9 @@ pkgs.treefmt.withConfig {
         ];
         includes = [
           "*.py"
-          "tests/fakes/bin/fakejob"
           "tests/fakes/bin/nmcli"
           "tests/fakes/bin/systemctl"
           "tests/fakes/bin/tailscale"
-          "tests/fakes/bin/vpnfake"
         ];
       };
       clang-format = {

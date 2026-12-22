@@ -1,3 +1,0 @@
-#!/bin/sh
-# sleep for the programs the launcher starts (beside launched/env): returns at once
-exit 0
