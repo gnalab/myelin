@@ -1449,8 +1449,8 @@ modules' manifests; each key also needs a `label`, its name on the settings page
   hints.
 - `fonts.size`: the island's font size in px (whole, 8 to 24) before `island.scale`, also its unit:
   everything that holds text grows with it (the bar's and rows' heights, dock items, panel widths,
-  peeks); secondary text is 1 px smaller, small labels and key hints 2 px (then both scaled), and so
-  does the lock screen. The side notches keep their own sizes.
+  peeks); secondary text is 1 px smaller, small labels and key hints 2 px (then both scaled). The
+  side notches and the lock screen keep their own sizes.
 <!-- keys: end -->
 
 Adwaita Sans and Adwaita Mono come with myelin: the `myelin` launcher sets `FONTCONFIG_FILE` to a
@@ -1498,8 +1498,8 @@ own `FONTCONFIG_FILE` loses it inside the shell; apps the launcher starts get it
   heights, widths, gaps, icons, radii, the shadow and the font size (`fonts.size` 12 at 1.15 is 14
   px text). `1` is the design's size. The limits that are parts of the output (the bar's 60 % of its
   width, a panel's 55 % of its height, a peek's 40 %) stay as they are, and so do the side monitors'
-  notch and the rest notch (apart from its edge fillets, which peeks share). The lock screen scales
-  with it too (its sizes are font units).
+  notch and the rest notch (apart from its edge fillets, which peeks share), and the lock screen
+  (its own unit, a sixtieth of its screen's height).
 - `island.motion`: how the island moves. `"full"`: the shape morphs (open 200 ms, close 150 ms,
   panel to panel 180 ms, peeks 180 ms in) and content fades in during the morph, rising 4 px or
   sliding 12 px (times `island.scale`) towards the new dock icon; `"reduced"`: the shape jumps,

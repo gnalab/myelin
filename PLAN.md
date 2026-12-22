@@ -193,15 +193,15 @@ decided.
   (`dock.sections`), hidden tray items (`tray.hide`), hover opening and its delays
   (`island.hover.*`) and the low-battery threshold (`battery.low`) are settings; the defaults are the look
   before. Theme sizes and timings come in a later round.
-- **The look: GNOME's by default.** Adwaita Sans, section labels as sentence-case bold headings
+- **The look: GNOME's.** Adwaita Sans, section labels as sentence-case bold headings
   (`theme.labels`), a hairline between bar and dock (`island.separator`), Adwaita's popover shadow with
-  a 1 px dark outline; the colour set is `theme.source` (`"gnome"`: libadwaita's colours in GNOME's
-  style with GNOME's accent; `"palette"`: the palette and the classic shadow) and `theme.mode`. The
-  earlier look stays as option values (README, "the classic look").
+  a 1 px dark outline; the colours are libadwaita's in GNOME's style with GNOME's accent, `theme.mode`
+  overriding the style. The palette, `theme.source` and the classic look were cut (design v2.2): one
+  colour set until the theme generator.
 - **Colours from GNOME, live (owner, 2026-12-13).** `services/GnomeTheme.qml` reads
   `org.gnome.desktop.interface` `color-scheme` and `accent-color` with the `dconf` tool (on the
-  shell's `PATH`: on Nix the launcher's, elsewhere the system's): `dconf read` when the source turns on,
-  `dconf watch` while it is on. Not gsettings (it needs the schemas and GIO's dconf module where the
+  shell's `PATH`: on Nix the launcher's, elsewhere the system's): `dconf read` when the shell starts,
+  `dconf watch` from then on. Not gsettings (it needs the schemas and GIO's dconf module where the
   shell runs) and not the
   xdg-desktop-portal Settings interface (it needs a running portal): dconf reads the user's database
   itself and needs no GNOME session. Unset `color-scheme` is dark (a box that never ran GNOME),
@@ -271,8 +271,7 @@ decided.
   With no window to paste into it only copies; that is decided from the focus before the island opened
   (the island holding the keyboard hides the focused window).
 - **Colours by role (design).** Views use only `Theme`'s colour roles, filled from libadwaita's
-  colours (`theme.source` `"gnome"`) or mapped by hand from the palette (`"palette"`) until a
-  generator computes them (README "Colour roles"). The accent is two roles: `accent` for fills
+  colours until a generator computes them (README "Colour roles"). The accent is two roles: `accent` for fills
   (switches, slider and progress fills, primary buttons, badges, the active workspace; anything
   carrying `inkOnAccent`) and `accentInk` for text, glyphs, lines and dots alone on a surface; the
   selected segment of a toggle group stays `selection` grey. No role is named `on…` (a QML
@@ -309,7 +308,8 @@ decided.
   dock icon, group, the setting that turns each on); IslandState's modes and on/off checks, the dock's
   icons, the IPC (`island open`, `island views`) and the names `dock.sections` takes come from it; its `groups` are the default dock's sections, in the
   design's order (find, connect, listen, look, system: the dock order changed with it, wallpaper and
-  media moved; owner 2026-12-12). A view with group `""` is in no default section (the tray module's
+  media moved; owner 2026-12-12; design v2.2: wallpaper and display are one Look item, the shared look
+  panel). A view with group `""` is in no default section (the tray module's
   list: a user can still dock it), one with enable `""` is always on. The modules' panels (`ModuleSpec.panels`) join
   the core's views, on with their module (`<module>.enable`), sorted by group, `order`, then as listed; a
   panel whose id is taken, whose group is unknown or that has no title or icon is left out with an
@@ -334,8 +334,8 @@ decided.
   folds into `+n` to keep it; other parts too wide still widen it), panel content <= 55 % of the height, peeks <= 40 % of the width. The panel is
   `Theme.panelWidth`, 40u (552 px at 1.15; every board of the design shows it), never wider than the bar (the bar's
   minimum leaves room for it), and keeps its width while panels switch. A panel is as tall as its header, body and
-  footer, clamped to `panelMinHeight` (88 px before `island.scale`: the design's measure of the power panel with its
-  tiles alone; ours is a little shorter, so it shows a small gap under its tiles) and
+  footer, clamped to `panelMinHeight` (`island.minHeight`, 88 px before `island.scale`: the design's measure of the
+  power panel with its tiles alone; ours is a little shorter, so it shows a small gap under its tiles) and
   `panelMaxHeight`; past the maximum its body scrolls (`PanelView`).
   `island.scale` (default 1.15, the GNOME look: Adwaita's 39 px rows and 14 px text) multiplies the
   sizes and the font size on top of the output's scale, through one helper (`Theme.px`, whole px)
@@ -681,7 +681,7 @@ corners round, and the fillets shrink away as it leaves the edge. The dock is a 
 shoulders; with a panel the lip is the panel's width and holds the panel in a sunken frame that rises into a
 tab around the open panel's dock icon (that icon has no hover disc, its glyph takes the accent). A line
 (`island.separator`) parts bar and dock. One shadow for all of it: a blurred copy of the outline beside it
-(with `theme.source` "gnome" also a 1 px dark outline around the shape), never a `layer.effect` (the software renderer, used by the gallery, then draws nothing). The path is a function
+(and a 1 px dark outline around the shape), never a `layer.effect` (the software renderer, used by the gallery, then draws nothing). The path is a function
 of a few animated numbers in `IslandBody` (header size and position, corner radius, lip width and depth, frame
 height, tab position and rise); the lip is clamped to the header, so the outline never crosses itself.
 
@@ -1271,4 +1271,4 @@ height, tab position and rise); the lip is clamped to the header, so the outline
 ## Design files
 
 The design draft (HTML prototypes from a Claude Design handoff) is not in this repo. Recreate the look, not
-the structure. Colours in the draft are replaced by the colour set (libadwaita's colours or the palette).
+the structure. Colours in the draft are replaced by the colour set (libadwaita's colours).
