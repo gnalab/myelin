@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 // The Lock service (services/Lock.qml) on its own: the real singleton, a
 // stand-in for LockScreen that reports the wish back as the real lock
 // (report(wanted, secureNow): `secureNow` false is a compositor that hasn't

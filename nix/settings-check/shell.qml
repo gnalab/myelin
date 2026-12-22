@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 // The config of the Nix build's settings check (nix/settings-check.nix):
 // only services/Settings.qml, the registry (registry/, modulelist/Modules.qml
 // and the modules' manifests) from the package and this file, so no other service

@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 // PAM in the test sandbox: a PamContext over the test services (fakes/pam.sh)
 // as the test user (fakes/nss.sh): "ok" lets in, "no" refuses.
 import QtQuick

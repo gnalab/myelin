@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 // tests/view-connect: the Connect services under a fake nmcli (test.sh:
 // nmcli.sh as nmcli on PATH; it logs its argv to $FAKE/calls.log and acts
 // on $FAKE/up.plan): one attempt at a time (a second join clears the first's

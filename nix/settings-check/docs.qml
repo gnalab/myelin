@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 // The shell.qml of the key reference's generator (docs.py), in the same
 // light config as the settings check (config.sh): writes every settings key
 // as JSON to the file MYELIN_SETTINGS_DOCS names, then quits: entries

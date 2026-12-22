@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 import QtQuick
 import Quickshell
 
@@ -11,7 +12,9 @@ import "expected.js" as Expected
 // over (expected.js) over cases.js. Where the one entity table changes an
 // output on purpose, the change is listed below with its old and new text:
 // the old one must be what expected.js holds, the new one what the library
-// gives. Then Log.warnOnce (test.sh checks the log).
+// gives. Then Log.warnOnce (test.sh checks the log), and Paths: the state
+// folder from the StateDir pragma, made private by prepare() also when it
+// was there.
 ShellRoot {
     id: root
 
@@ -42,6 +45,9 @@ ShellRoot {
     ]
 
     property int used: 0
+    // Paths.prepare's exit code (-1: not yet) and the modes read after it
+    property int prepared: -1
+    property var modes: null
 
     function show(s) {
         return JSON.stringify(s);
@@ -89,6 +95,18 @@ ShellRoot {
                 Log.warnOnce("t", "constructor", "w7 again");
                 Log.warnOnce("constructor", "toString", "w8");
                 Log.warnOnce("a-b", "c", "w4 again");
+                t.check("Paths.state: the StateDir pragma's folder", Paths.state, Quickshell.env("XDG_STATE_HOME") + "/myelin");
+                // Quickshell made it on that read; open it up, as a umask would
+                const h = t.run(`chmod 755 "${Paths.state}"`);
+                return t.waitFor(() => h.done && h.code === 0, 5000, "the folder opened");
+            }, () => {
+                Paths.prepare(Paths.state, [Paths.state + "/f"], code => root.prepared = code);
+                return t.waitFor(() => root.prepared === 0, 5000, "prepare()");
+            }, () => {
+                root.modes = t.run(`stat -c %a "${Paths.state}" "${Paths.state}/f"`);
+                return t.waitFor(() => root.modes.done, 5000, "the modes");
+            }, () => {
+                t.check("prepare(): the folder 700 though it was there, the file 600", root.modes.out.trim().split("\n"), ["700", "600"]);
             }]
     }
 }

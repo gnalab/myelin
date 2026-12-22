@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 // Icon on its own (tests/widgets/test.sh): a known name draws its file, a
 // missing name draws nothing and warns once (test.sh counts the warning),
 // a transparent colour or an empty name draws nothing.

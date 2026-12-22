@@ -9,7 +9,8 @@
 #            them: no warning for any
 #   lib      lib/ (Format, Markup, Log) against the outputs of the functions
 #            it took over (lib.qml over cases.js and expected.js), and
-#            Log.warnOnce's lines: each tag and key's first, once, in order
+#            Log.warnOnce's lines: each tag and key's first, once, in order;
+#            Paths.state from the StateDir pragma, prepare() making it 700
 # Run by tests/run.sh (or alone: sh tests/core/test.sh). Phases: $PHASES
 # (default all).
 T=$(cd "$(dirname "$0")/.." && pwd)

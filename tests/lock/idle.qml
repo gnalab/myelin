@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 // The idle dim (lock/IdleDim.qml, a DimWindow per screen) and the countdown
 // peek (island/IdleCountdown.qml) over an Idle copy whose dim stage is
 // `testIdle` (test.sh), set here. The dim: a window per screen at once, the

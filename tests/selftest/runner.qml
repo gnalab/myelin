@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 // The Runner (lib/Runner.qml) itself: asserts, waitFor, hold, find, piece,
 // run, and DONE. MODE=hang: a step that waits past the shell's timeout
 // (runqml must stop it and report no DONE), and a tool started that runs on

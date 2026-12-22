@@ -1,4 +1,5 @@
 //@ pragma UseQApplication
+//@ pragma StateDir $BASE/myelin
 
 // Bound: the Variants delegates take modelData as a required property and
 // reach outer ids only qualified (root.x)

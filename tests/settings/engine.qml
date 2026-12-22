@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 // The settings engine (services/Settings.qml) in the settings check's light
 // config: one case per shell (CASE), each in its own home whose files
 // test.sh lays out before the start (user, system, overrides.json). The
@@ -198,8 +199,8 @@ ShellRoot {
                     eq("step", Settings.valueAt("sound.step"), 20);
                     eq("max", Settings.valueAt("sound.max"), 130);
                 }],
-            // A folder missing at the start, then made and the file written:
-            // not watched (made after the start), a reload sees it
+            // overrides.json missing at the start (Quickshell made its
+            // folder then), then written: a reload sees it
             later: [() => {
                     eq("none", Settings.valueAt("sound.step"), 5);
                     return sh(`mkdir -p "${stateDir}" && printf '{"sound":{"step":14}}' > "${ov}"`);
@@ -210,11 +211,12 @@ ShellRoot {
                     eq("after reload", Settings.valueAt("sound.step"), 14);
                 }],
             // set: at once; the file nested and pretty after the debounce,
-            // the folder made 0700
+            // the folder made 0700 (Quickshell makes it at start with the
+            // umask's mode: opened here, as a umask would)
             set: [() => cap({
-                        pre: `test -e "${stateDir}" && echo yes || echo no`
+                        pre: `chmod 755 "${stateDir}" && echo opened`
                     }), () => {
-                    eq("folder missing before", root.got.pre, "no");
+                    eq("folder there, opened", root.got.pre, "opened");
                     eq("set", Settings.setOverride("sound.step", 10), "");
                     eq("at once", Settings.valueAt("sound.step"), 10);
                     eq("layer", Settings.layerOf("sound.step"), "override");

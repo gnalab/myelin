@@ -107,9 +107,9 @@ Singleton {
     // The user's file
     readonly property string path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/myelin/settings.json"
 
-    // The state folder, as lib/Paths names it (Settings can't import qs.lib:
-    // the settings check loads it without lib/)
-    readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/myelin"
+    // The state folder, Quickshell's like lib/Paths.state (Settings can't
+    // import qs.lib: the settings check loads it without lib/)
+    readonly property string stateDir: Quickshell.stateDir
     // The settings page's changes: a settings object like settings.json,
     // only the keys the page changed
     readonly property string overridesPath: stateDir + "/overrides.json"
@@ -1140,12 +1140,12 @@ Singleton {
         onTriggered: root.flush()
     }
 
-    // Makes the state folder private (0700) before the first write; a
-    // folder made by FileView's write would take the umask's mode
+    // Makes the state folder private (0700) before the first write:
+    // Quickshell makes it, and a FileView write would, with the umask's mode
     Process {
         id: mkdir
 
-        command: ["sh", "-c", 'umask 077; mkdir -p "$1"', "sh", root.stateDir]
+        command: ["sh", "-c", 'umask 077; mkdir -p "$1" && chmod 700 "$1"', "sh", root.stateDir]
         onExited: code => {
             if (code !== 0) {
                 root.saveError = `can't make ${root.stateDir}`;

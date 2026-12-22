@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 // The display module's Brightness on its own (the real singleton): a fake
 // sysfs backlight ($MYELIN_SYSFS, written by the fake brightnessctl) and one DDC
 // monitor on DP-1 (the fake ddcutil, its value in $FAKE_DDC_DIR/cur), both

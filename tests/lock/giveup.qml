@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 // The Lock service gives up a check PAM never answers (lock.checkTimeout),
 // as service.qml runs it (a reported fake lock, the test PAM services of
 // $PAMDIR): "hang" asks for the password, then says nothing. With 1 s the

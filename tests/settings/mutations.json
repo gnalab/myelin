@@ -123,13 +123,6 @@
    "        path: root.overridesPath\n        atomicWrites: false\n"
   ]
  ],
- "overrides-noumask": [
-  [
-   "services/Settings.qml",
-   "'umask 077; mkdir -p \"$1\"'",
-   "'mkdir -p \"$1\"'"
-  ]
- ],
  "overrides-nowatch": [
   [
    "services/Settings.qml",
@@ -695,6 +688,13 @@
    "services/Settings.qml",
    "return a && typeof v === \"number\" ? ",
    "return a ? "
+  ]
+ ],
+ "settings-statedir-open": [
+  [
+   "services/Settings.qml",
+   "mkdir -p \"$1\" && chmod 700 \"$1\"",
+   "mkdir -p \"$1\""
   ]
  ]
 }

@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 // The notifications' Mute on the real services (Notifications.setMuted
 // over Settings): settings.json mutes Bar (test.sh); a mute goes into
 // overrides.json's notifications.muted, a list equal to settings.json's

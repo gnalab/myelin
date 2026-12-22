@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 // The settings engine with modules beside the real ones (probe/: keys of
 // every rule kind, a module singleton that reads Settings, and modules that
 // break the key rules, each refused with one problem): the schema, the

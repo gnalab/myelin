@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 // The shared patterns of patterns/ (Menu with a title entry and a dot,
 // FoldRow with max, a dot on +n and the island's menu through a stand-in
 // host, Divider, Box, ScrollBox, Missing and Tools.missing, FormField and

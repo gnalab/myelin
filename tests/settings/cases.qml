@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 // The settings files the engine gets, and what it makes of them: every case
 // of cases.json (a user file, maybe a system file) plus cases generated from
 // the keys' rules (each rule broken and at its edge), loaded one after

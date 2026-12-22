@@ -1,4 +1,5 @@
 //@ pragma UseQApplication
+//@ pragma StateDir $BASE/myelin
 // The side strip (island/SideStrip.qml) on output "X" and the stepping
 // through workspaces (Compositor.stepWorkspace) over FakeCompositorIpc as
 // the copy's Niri (NIRI_SOCKET set: the niri backend), whose workspaces are

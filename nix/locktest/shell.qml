@@ -1,4 +1,5 @@
 //@ pragma UseQApplication
+//@ pragma StateDir $BASE/myelin
 
 pragma ComponentBehavior: Bound
 

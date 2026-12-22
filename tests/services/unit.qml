@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 import QtQuick
 import Quickshell
 import qs.lib

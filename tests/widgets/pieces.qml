@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 // The shared pieces on their own (tests/widgets/test.sh): Label's fits,
 // ItemRow's hover and its open row, HoverSelect leaving the rows their
 // hover, Section's header, EmptyState's room. Real pointer moves (QtTest's

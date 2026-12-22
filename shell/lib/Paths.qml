@@ -11,8 +11,11 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    // The state folder: $XDG_STATE_HOME/myelin, else ~/.local/state/myelin
-    readonly property string state: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/myelin"
+    // The state folder: Quickshell's, which the root file's `//@ pragma
+    // StateDir $BASE/myelin` puts at $XDG_STATE_HOME/myelin, else
+    // ~/.local/state/myelin. Quickshell makes it when it is first read, with
+    // the umask's mode; prepare() makes it private.
+    readonly property string state: Quickshell.stateDir
 
     // A path a user wrote, with "~" and "~/…" as the home folder
     function expand(p: string): string {
@@ -20,16 +23,16 @@ Singleton {
         return p === "~" ? home : p.startsWith("~/") ? home + p.substring(1) : p;
     }
 
-    // Makes the folder `dir` (0700) and each of `files` (paths, empty, 600)
-    // where missing, then calls done(code): 0 when all are there, else the
-    // shell's exit code. FileView would create a missing file only on its
-    // first write, with the umask's modes. Each call runs its own process,
+    // Makes the folder `dir` (0700, also when it was there) and each of
+    // `files` (paths, empty, 600) where missing, then calls done(code): 0
+    // when all are there, else the shell's exit code. FileView would create
+    // a missing file only on its first write, with the umask's modes. Each call runs its own process,
     // so calls in the same turn don't cut each other short.
     function prepare(dir: string, files: var, done: var): void {
         const job = preparer.createObject(root, {
             done: done
         }) as Process;
-        job.command = ["sh", "-c", 'umask 077; mkdir -p "$1" || exit 1; shift; for f; do [ -e "$f" ] || : > "$f" || exit 1; done', "sh", dir].concat(files);
+        job.command = ["sh", "-c", 'umask 077; mkdir -p "$1" && chmod 700 "$1" || exit 1; shift; for f; do [ -e "$f" ] || : > "$f" || exit 1; done', "sh", dir].concat(files);
         job.running = true;
     }
 

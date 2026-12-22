@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 // A held Stepper button repeats at Qt's button rate (controls/Stepper.qml,
 // autoRepeat, Qt's default timing): nothing on the press, a step after
 // 300 ms, one every 100 ms, one more on the release, then none. One step at a time all along (no speed-up).

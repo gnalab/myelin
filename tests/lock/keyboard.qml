@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 // The plugin's Myelin.Keyboard (the lock screen's Caps Lock) offscreen, with
 // no Wayland seat: every instance loads, says unavailable and Caps Lock off,
 // and is made and destroyed again without a crash. (test.sh: it logs

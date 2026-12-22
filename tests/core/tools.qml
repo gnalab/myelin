@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 // The start-up tool check (services/Tools.qml) and the services reading it
 // (Launch, the launcher's Calculator, the network's Network), run with a
 // PATH that has wtype, qalc, coreutils and a fake nmcli but not cava or

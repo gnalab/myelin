@@ -26,7 +26,7 @@
 #   wipe <db>
 #   thumb <db> <id> <file>            an image entry's bytes into <file>
 #   exists <path>...                  prints the paths that exist, one per line
-#   init <dir>...                     makes the folders (700) where missing
+#   init <dir>...                     makes the folders 700 (also ones there)
 #   empty <dir>                       removes the files in <dir>
 #   remove <file>...
 #
@@ -342,7 +342,7 @@ thumb)
     fi
     mv -f "$3.part" "$3"
     ;;
-init) mkdir -p "$@" ;;
+init) mkdir -p "$@" && chmod 700 "$@" ;;
 empty)
     for f in "$1"/*; do
         if [ -f "$f" ]; then rm -f -- "$f"; fi

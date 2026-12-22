@@ -188,16 +188,17 @@ Scope {
     // file again
     function runPrepare(): void {
         const paths = [stateDir + "/", statePath].concat(persist ? [imageDir + "/", historyPath] : []);
-        prepare.command = ["sh", "-c", 'umask 077; for p; do case "$p" in */) mkdir -p "$p" ;; *) [ -e "$p" ] || : > "$p" ;; esac; done', "sh", ...paths];
+        prepare.command = ["sh", "-c", 'umask 077; for p; do case "$p" in */) mkdir -p "$p" && chmod 700 "$p" ;; *) [ -e "$p" ] || : > "$p" ;; esac; done', "sh", ...paths];
         prepare.running = true;
     }
 
     Component.onCompleted: runPrepare()
     Component.onDestruction: flush()
 
-    // Folders (given with a trailing /) 0700 and empty files 600 where
-    // missing, before FileView reads or writes them (runPrepare()); then the
-    // files load
+    // Folders (given with a trailing /) 0700 (also when they were there:
+    // Quickshell makes the state folder with the umask's mode) and empty
+    // files 600 where missing, before FileView reads or writes them
+    // (runPrepare()); then the files load
     Process {
         id: prepare
 

@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 // The launcher's Calculator on its own (the real singleton) over the
 // package's qalc: an answer, qalc's minus sign made ASCII, an answer that
 // only repeats the text (1/0) as no result, text that never goes to qalc,

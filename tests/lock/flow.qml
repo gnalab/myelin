@@ -1,3 +1,4 @@
+//@ pragma StateDir $BASE/myelin
 // The lock screen (lock/LockScreen.qml) over FakeSessionLock (fakes/qml:
 // the copy's session lock; FakeCtl says when it turns secure and ends it),
 // the real Lock service, PAM through the test services of $PAMDIR: the

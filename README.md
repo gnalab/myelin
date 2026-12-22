@@ -2129,9 +2129,10 @@ yellow `#c88800`, orange `#ed5b00`, red `#e62d42`, pink `#d56199`, purple `#9141
 The island is built in layers (design, "Components"), each using only the ones above it:
 `shell/theme/` (colour roles, sizes, motion, icons) beside `shell/lib/` (`qs.lib`, small
 libraries: `Format.percent`; `Markup.plain`, `firstLine`, `decode` and `escaped` for notification
-and tooltip markup; `Log.warnOnce`; `Paths.state`, the state folder, `Paths.expand`, a path with `~`
-as the home folder, and `Paths.prepare`, which makes
-a folder (0700) and its files (empty, 600) where missing, before they are read; `StateFile`, a state
+and tooltip markup; `Log.warnOnce`; `Paths.state`, the state folder (Quickshell's, set by the
+root file's `//@ pragma StateDir $BASE/myelin`), `Paths.expand`, a path with `~` as the home
+folder, and `Paths.prepare`, which makes a folder 0700 (also one that was there) and its files
+(empty, 600) where missing, before they are read; `StateFile`, a state
 file read once and written whole (the user gives `parse`, `serialize` and `loaded`; nothing is
 written before it was read, never when `parse` refused it, and saves in one turn write once); the
 types `Job`, a one-shot command (its `input` goes to stdin once, so secrets stay off the command
