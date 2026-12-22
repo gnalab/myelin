@@ -155,6 +155,7 @@ import qs.widgets
                 check("playon: then the outputs", texts(m.items).slice(1), Audio.sinks.map(n => n.description));
                 check("playon: the app's output checked", checked(m.items), [Audio.appOutput("Firefox").description]);
                 check("playon: the menu opens on it", m.current, 2);
+                check("playon: the output chip not lit by another menu", piece(panel("sound"), Chip, "outputs").menuOpen, false);
                 check("playon: nothing asked yet", Audio.calls, []);
                 m.pick(3);
                 return waitFor(() => !IslandState.menuShown, 3000, "the Menu closed by the pick");

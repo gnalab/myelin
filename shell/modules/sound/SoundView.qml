@@ -35,7 +35,7 @@ PanelView {
             speaker: "speaker"
         })
     readonly property real battery: Audio.ready ? Audio.sinkBattery(Audio.sink) : -1
-    readonly property bool outputsOpen: IslandState.menuSpec?.anchorItem === chip
+    readonly property bool outputsOpen: IslandState.menuAt(chip)
 
     // For the key help; the Keys handler below implements them
     keys: [
@@ -317,7 +317,7 @@ PanelView {
             ListView.onRemove: {
                 if (appRow.control.activeFocus)
                     root.forceActiveFocus();
-                if (IslandState.menuSpec?.anchorItem === playOnAnchor)
+                if (IslandState.menuAt(playOnAnchor))
                     IslandState.closeMenu();
             }
 

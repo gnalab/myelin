@@ -227,7 +227,7 @@ ItemRow {
                 visible: !parent.segmented
                 text: row.view.choiceText(String(row.value))
                 chevron: true
-                menuOpen: IslandState.menuSpec?.anchorItem === choiceChip
+                menuOpen: IslandState.menuAt(choiceChip)
                 onOpened: row.openMenu(choiceChip, parent.choices.map(c => ({
                             text: row.view.choiceText(c),
                             value: c
@@ -253,7 +253,7 @@ ItemRow {
                 icon.name: "monitor"
                 text: row.value === "" ? "Largest monitor" : parent.screen?.model || String(row.value)
                 chevron: true
-                menuOpen: IslandState.menuSpec?.anchorItem === outputChip
+                menuOpen: IslandState.menuAt(outputChip)
                 onOpened: row.openMenu(outputChip, [
                     {
                         text: "Largest monitor",

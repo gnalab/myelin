@@ -44,7 +44,7 @@ PanelSection {
     property var lastSet: null
     readonly property bool screenControl: config.perScreen && Wallpapers.screens.length > 1
     readonly property var targets: [""].concat(Wallpapers.screens.map(s => s.name))
-    readonly property bool screensOpen: IslandState.menuSpec?.anchorItem === chip
+    readonly property bool screensOpen: IslandState.menuAt(chip)
     // 16:9 when unknown
     function aspectOf(name: string): real {
         return Wallpapers.screens.find(s => s.name === name)?.aspect ?? 16 / 9;

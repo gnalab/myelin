@@ -129,6 +129,11 @@ Singleton {
         menuSpec = null;
     }
 
+    // The island's menu shows at `item` (its anchorItem)
+    function menuAt(item: Item): bool {
+        return menuSpec !== null && menuSpec.anchorItem === item;
+    }
+
     function open(m: string, byHover: bool): void {
         if (m === "peek") {
             console.warn("island: peek opens on events only, not by open()");

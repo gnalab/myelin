@@ -187,5 +187,19 @@
    "            if (closesOnly)\n                return true;\n",
    ""
   ]
+ ],
+ "listen-menu-at-never": [
+  [
+   "island/IslandState.qml",
+   "return menuSpec !== null && menuSpec.anchorItem === item;",
+   "return false;"
+  ]
+ ],
+ "listen-menu-at-any": [
+  [
+   "island/IslandState.qml",
+   "return menuSpec !== null && menuSpec.anchorItem === item;",
+   "return menuSpec !== null;"
+  ]
  ]
 }
