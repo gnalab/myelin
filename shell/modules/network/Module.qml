@@ -46,8 +46,7 @@ ModuleSpec {
             doc: "the shell is BlueZ's pairing agent (codes, devices pairing from their side, service "
                 + "requests). `false` for a system that runs its own agent (e.g. blueman); without any "
                 + "agent only devices that need no code pair. Also off while `bluetooth.enable` or the network "
-                + "module is off (the prompts live in the network view and the pairing peek). See "
-                + "Bluetooth pairing."
+                + "module is off (the prompts live in the network view and the pairing peek)."
             needs: ({ key: "bluetooth.enable", value: true })
         }
     ]

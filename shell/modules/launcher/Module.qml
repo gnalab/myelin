@@ -82,8 +82,7 @@ ModuleSpec {
             min: 1
             unit: "days"
             label: "Launches count half after"
-            doc: "days after which a launch counts half as much in the order of the apps (at least 1; see "
-                + "Launcher)."
+            doc: "days after which a launch counts half as much in the order of the apps (at least 1)."
             advanced: true
         },
         Key {

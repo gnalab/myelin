@@ -23,7 +23,7 @@ ModuleSpec {
             key: "clipboard.watch"
             value: true
             label: "Watch"
-            doc: "the shell stores what is copied (see Clipboard); `false` stores nothing new, the panel "
+            doc: "the shell stores what is copied; `false` stores nothing new, the panel "
                 + "still shows what is kept."
         },
         Key {
