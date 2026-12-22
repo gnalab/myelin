@@ -486,10 +486,7 @@ Singleton {
             dropDdc();
             return;
         }
-        if (scan.running)
-            scan.again = true;
-        else
-            scan.running = true;
+        scan.run();
         rescanDdc();
     }
 
@@ -771,27 +768,13 @@ Singleton {
     }
 
     // Lists the backlights and keyboard lights with their type, max and
-    // current value; names last (they are folder names)
-    Process {
+    // current value; names last (they are folder names). Asked again while
+    // running: runs once more afterwards (Job).
+    Job {
         id: scan
 
-        // Asked again while running: runs once more afterwards
-        property bool again: false
-
         command: ["sh", "-c", 'for d in "$1"/class/backlight/* "$1"/class/leds/*::kbd_backlight; do [ -r "$d/max_brightness" ] || continue; read -r max < "$d/max_brightness" || continue; case $d in */class/leds/*) k=leds f=brightness t=- ;; *) k=backlight f=actual_brightness t=raw; [ -r "$d/type" ] && read -r t < "$d/type" ;; esac; cur=0; [ -r "$d/$f" ] && read -r cur < "$d/$f"; printf "%s %s %s %s %s\\n" "$k" "$t" "$max" "$cur" "${d##*/}"; done', "sh", root.sysfs]
-        onRunningChanged: {
-            if (running)
-                return;
-            root.scanned(scanOut.text);
-            if (again) {
-                again = false;
-                running = true;
-            }
-        }
-
-        stdout: StdioCollector {
-            id: scanOut
-        }
+        onFinished: (code, out) => root.scanned(out)
     }
 
     Process {

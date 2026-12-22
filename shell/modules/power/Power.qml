@@ -2,7 +2,6 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Quickshell.Services.UPower
 
 import qs.lib
@@ -46,11 +45,11 @@ Singleton {
 
     // power-profiles-daemon present? A method call (not `busctl status`), so
     // D-Bus activates the daemon if it isn't running yet. Checked once, as
-    // Quickshell doesn't retry either. A missing busctl sends no exited(), so
-    // the switcher stays hidden.
-    Process {
-        running: true
+    // Quickshell doesn't retry either. A missing busctl (code -1) leaves the
+    // switcher hidden.
+    Job {
         command: ["busctl", "--system", "get-property", "org.freedesktop.UPower.PowerProfiles", "/org/freedesktop/UPower/PowerProfiles", "org.freedesktop.UPower.PowerProfiles", "ActiveProfile"]
-        onExited: code => root.profilesAvailable = code === 0
+        onFinished: code => root.profilesAvailable = code === 0
+        Component.onCompleted: run()
     }
 }

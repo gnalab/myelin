@@ -435,18 +435,6 @@ Singleton {
         }
     }
 
-    // The folder 0700 and an empty file 600 where missing, before FileView
-    // reads it (it would create both with the umask's modes on the first write)
-    Process {
-        running: true
-        command: ["sh", "-c", 'umask 077; mkdir -p "$1" && { [ -e "$2" ] || : > "$2"; }', "sh", root.stateDir, root.statePath]
-        onExited: code => {
-            if (code !== 0)
-                console.warn("wallpaper: could not create", root.statePath);
-            stateFile.path = root.statePath;
-        }
-    }
-
     FileView {
         id: stateFile
 
@@ -455,6 +443,14 @@ Singleton {
         printErrors: false
         onLoaded: root.loaded(root.parse(text()))
         onLoadFailed: root.loaded(root.parse(""))
+        // The folder 0700 and an empty file 600 where missing before the
+        // read (FileView would create both with the umask's modes on the
+        // first write)
+        Component.onCompleted: Paths.prepare(root.stateDir, [root.statePath], code => {
+            if (code !== 0)
+                console.warn("wallpaper: could not create", root.statePath);
+            stateFile.path = root.statePath;
+        })
     }
 
     Timer {

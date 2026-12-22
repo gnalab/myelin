@@ -284,15 +284,14 @@ Singleton {
     property bool emptying: false
 
     function nextThumbnail(): void {
-        if (thumbJob.running || thumbQueue.length === 0 || !ready || !viewing || emptying)
+        if (thumbJob.busy || thumbQueue.length === 0 || !ready || !viewing || emptying)
             return;
         const e = thumbQueue[0];
         thumbQueue = thumbQueue.slice(1);
         thumbJob.entry = e;
         thumbJob.file = `${thumbDir}/${e.key}.${e.fmt}`;
-        thumbJob.code = -1;
         thumbJob.command = ["sh", script, "thumb", dbPath(e.db), e.id, thumbJob.file];
-        thumbJob.running = true;
+        thumbJob.run();
     }
 
     // Helper runs, one at a time: `args` for clipboard.sh, `done(code,
@@ -311,13 +310,12 @@ Singleton {
     property var jobs: []
 
     function nextJob(): void {
-        if (job.running || job.current !== null || jobs.length === 0)
+        if (job.busy || job.current !== null || jobs.length === 0)
             return;
         job.current = jobs[0];
         jobs = jobs.slice(1);
-        job.code = -1;
         job.command = ["sh", script].concat(job.current.args);
-        job.running = true;
+        job.run();
     }
 
     // The keys for a paste (a keyArgs name): the setting, "auto" by autoKeys
@@ -575,43 +573,33 @@ Singleton {
         db: "pinned"
     }
 
-    Process {
+    // (code -1: the helper didn't start)
+    Job {
         id: job
 
         property var current: null
-        property int code: -1
 
-        onExited: c => code = c
-        onRunningChanged: {
-            if (running || current === null)
+        onFinished: (code, out, err) => {
+            if (current === null)
                 return;
             const done = current;
             current = null;
             if (code !== 0 && !done.quiet)
-                console.warn(`clipboard: ${done.args[0]} failed${jobErr.text.trim() ? ": " + jobErr.text.trim() : ""}`);
+                console.warn(`clipboard: ${done.args[0]} failed${err.trim() ? ": " + err.trim() : ""}`);
             if (done.done)
-                done.done(code, jobOut.text, jobErr.text);
+                done.done(code, out, err);
             Qt.callLater(root.nextJob);
-        }
-
-        stdout: StdioCollector {
-            id: jobOut
-        }
-        stderr: StdioCollector {
-            id: jobErr
         }
     }
 
-    Process {
+    Job {
         id: thumbJob
 
         property var entry: null
         property string file: ""
-        property int code: -1
 
-        onExited: c => code = c
-        onRunningChanged: {
-            if (running || entry === null)
+        onFinished: code => {
+            if (entry === null)
                 return;
             if (root.viewing) {
                 const t = Object.assign({}, root.thumbnails);

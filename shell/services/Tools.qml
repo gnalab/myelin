@@ -2,9 +2,9 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Io
 
 import qs.generated
+import qs.lib
 
 import "../lib/Exit.js" as Exit
 
@@ -44,24 +44,26 @@ Singleton {
 
     readonly property var commands: Deps.tools.reduce((all, t) => all.concat(t.cmds), [])
 
-    Process {
-        running: true
+    // An `sh` that can't start (code -1) looks nothing up: every command
+    // stays available, nothing is logged
+    Job {
         command: ["sh", "-c", 'for c; do command -v "$c"; done; true', "sh"].concat(root.commands)
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const found = {};
-                for (const line of text.split("\n")) {
-                    if (line.startsWith("/"))
-                        found[line.substring(line.lastIndexOf("/") + 1)] = line;
-                }
-                root.found = found;
-                root.checked = true;
-                for (const t of Deps.tools) {
-                    const missing = t.cmds.filter(c => !(c in found));
-                    if (missing.length > 0)
-                        console.warn(`tools: ${missing.join(", ")} not found on PATH (${t.need === "required" ? "required" : "optional"}, ${t.id}): ${t.without}`);
-                }
+        onFinished: (code, out) => {
+            if (code === -1)
+                return;
+            const found = {};
+            for (const line of out.split("\n")) {
+                if (line.startsWith("/"))
+                    found[line.substring(line.lastIndexOf("/") + 1)] = line;
+            }
+            root.found = found;
+            root.checked = true;
+            for (const t of Deps.tools) {
+                const missing = t.cmds.filter(c => !(c in found));
+                if (missing.length > 0)
+                    console.warn(`tools: ${missing.join(", ")} not found on PATH (${t.need === "required" ? "required" : "optional"}, ${t.id}): ${t.without}`);
             }
         }
+        Component.onCompleted: run()
     }
 }

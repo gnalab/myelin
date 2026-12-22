@@ -591,11 +591,11 @@ Singleton {
     }
 
     function nextDelete(): void {
-        if (remover.running || deleteQueue.length === 0)
+        if (remover.busy || deleteQueue.length === 0)
             return;
         remover.command = ["nmcli", "connection", "delete", "uuid", deleteQueue[0]];
         deleteQueue = deleteQueue.slice(1);
-        remover.running = true;
+        remover.run();
     }
 
     // Reads the connected network's details anew (the view asks when they
@@ -718,30 +718,22 @@ Singleton {
     }
 
     // A failed join's profile, with the secret NetworkManager saved
-    Process {
+    Job {
         id: remover
 
-        // qmllint disable incompatible-type
         environment: ({
                 LC_ALL: "C"
             })
-        // qmllint enable incompatible-type
 
-        // 10: gone already. The log gets the kind of failure, never nmcli's
-        // own line.
-        onExited: code => {
-            if (code === 0 || code === 10)
+        // 10: gone already; -1: nmcli didn't start (no line, as no exit
+        // code came). The log gets the kind of failure, never nmcli's own
+        // line. The next one after any end.
+        onFinished: (code, out, err) => {
+            Qt.callLater(root.nextDelete);
+            if (code === 0 || code === 10 || code === -1)
                 return;
-            const kind = Nmcli.commonError(code, removerErrors.text);
+            const kind = Nmcli.commonError(code, err);
             console.warn(`network: nmcli connection delete failed (${code})${kind !== "" ? ": " + kind : ""}`);
-        }
-        // Also after a failed start, which sends no exited()
-        onRunningChanged: if (!running)
-            Qt.callLater(root.nextDelete)
-
-        stdout: StdioCollector {}
-        stderr: StdioCollector {
-            id: removerErrors
         }
     }
 
