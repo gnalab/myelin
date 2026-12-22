@@ -13,32 +13,28 @@ import "JoinRules.js" as JoinRules
 
 // NetworkManager through Quickshell.Networking: wired state, Wi-Fi on/off,
 // scan, connect to saved, open and WPA/WPA2/WPA3-Personal networks (the key is
-// saved with the new profile), disconnect, forget. Saved profiles of any type
-// (Enterprise, hidden) connect from here too. No secret agent: a prompt
+// saved with the new profile), disconnect, forget. No secret agent: a prompt
 // NetworkManager raises later (key changed) shows up as a failed connect, and
 // the view asks again.
 //
-// New profiles Quickshell can't create (WPA/WPA2-Enterprise 802.1X, hidden
-// SSIDs) go through the system's nmcli (join()): it must match the running
-// NetworkManager, so it isn't bundled. `connection add` writes the profile
-// without secrets, `connection up ... passwd-file /dev/stdin` reads them from
-// the process's stdin and acts as a short-lived secret agent; NetworkManager
-// saves them into the profile. Secrets never go on a command line.
+// New profiles Quickshell can't create (802.1X, hidden SSIDs) go through the
+// system's nmcli (join(); not bundled, it must match the running
+// NetworkManager). `connection add` writes the profile without secrets;
+// `connection up ... passwd-file /dev/stdin` reads them from stdin as a
+// short-lived secret agent. Secrets never go on a command line.
 //
-// One attempt at a time: a connect, a key's connect or a join that starts
-// ends the one before (cancel(); a try again on the same network goes on
-// with it) and clears its result (a refused key, a join's error). cancel()
-// ends an attempt on a network at once: a join's nmcli run and its profile,
-// else `nmcli connection down` for the network's profiles (Quickshell can't
-// stop an activation); a cancelled attempt is no failure.
+// One attempt at a time: a new connect or join ends the one before (a retry
+// on the same network goes on with it) and clears its result. cancel() ends
+// an attempt at once: a join's nmcli run and its profile, else `nmcli
+// connection down` (Quickshell can't stop an activation); a cancel is no
+// failure.
 //
-// The connected network's details (local address, band and channel, rate)
-// come from nmcli too (readDetails()), only when the view asks; without nmcli
-// there are none. Never the public address: nothing here asks the internet.
+// The connected network's details come from nmcli (readDetails()), only when
+// the view asks. Never the public address: nothing here asks the internet.
 //
 // Quickshell.Networking's enums stay in this file; views get bools and
-// strings. It also exports a type named Network, which views would get instead
-// of this singleton if they imported it.
+// strings. Views must not import Quickshell.Networking: its type Network
+// would shadow this singleton.
 Singleton {
     id: root
 
@@ -68,17 +64,13 @@ Singleton {
     // SSID of the last attempt that failed; cleared when the next one starts
     property string failedName: ""
 
-    // Joining a new network through nmcli (join()), one at a time. Found by
-    // Tools' look-up at start (off until it ran), and cleared when nmcli
-    // fails to start for a join.
+    // nmcli for join(): found by Tools at start, cleared when it fails to start
     property bool nmcliAvailable: Tools.path("nmcli") !== ""
     property bool joinBusy: false
     // Why the last join failed, for the form; empty while busy, after
     // success and after a cancel
     property string joinError: ""
-    // A join may start: nmcli is there and no join runs (one step Process:
-    // a second join waits for the first; an attempt of part 1 ends when it
-    // starts)
+    // A join may start: nmcli is there and no join runs
     readonly property bool canJoin: nmcliAvailable && !joinBusy
     // zenity is there for the CA file's chooser (CaPicker): Browse… shows.
     // Found by Tools' look-up at start (off until it ran).
@@ -106,9 +98,8 @@ Singleton {
     readonly property bool online: Networking.connectivity === NetworkConnectivity.Full || Networking.connectivity === NetworkConnectivity.Unknown && allDevices.some(d => d.connected)
     readonly property bool limited: Networking.connectivity === NetworkConnectivity.Limited || Networking.connectivity === NetworkConnectivity.Portal
 
-    // The attempt being watched for failure (a WifiNetwork; var, so a test
-    // can hand in a stand-in), the profiles it had before, and whether a key
-    // was sent
+    // The attempt watched for failure (a WifiNetwork; var for a test's
+    // stand-in), its profiles before, and whether a key was sent
     property var attempt: null
     property var settingsBefore: []
     property bool attemptWithKey: false
@@ -219,9 +210,8 @@ Singleton {
         return failedName === n.name && !joining(n) && !n.connected && !n.stateChanging;
     }
 
-    // A row's second line: progress, a failure, or what the network needs
-    // from the user; "" when it has nothing to say (a new open or Personal
-    // network: the lock already tells them apart)
+    // A row's second line: progress, a failure, or what the network needs;
+    // "" for a new open or Personal network (the lock tells them apart)
     function stateText(n: var): string {
         if (joining(n))
             return "Joining";
@@ -298,10 +288,9 @@ Singleton {
         });
     }
 
-    // Ends what runs for `n` (Cancel on its row): its join, else its
-    // activation (`nmcli connection down` of its profiles). The attempt on it
-    // ends at once with no failure, whether or not the down is allowed
-    // (polkit) or the network has a profile yet.
+    // Cancel on `n`'s row: ends its join, else its activation (`nmcli
+    // connection down`). The attempt ends at once with no failure, whether
+    // or not the down is allowed (polkit).
     function cancel(n: var): void {
         if (!n)
             return;
@@ -329,9 +318,8 @@ Singleton {
         stopper.running = true;
     }
 
-    // Another attempt starts: the one running ends (unless it is on `keep`,
-    // the network tried again), and the last result (a refused key, a join's
-    // error) clears
+    // Another attempt starts: the running one ends (unless it is on `keep`)
+    // and the last result clears
     function endAttempts(keep: var): void {
         if (joinBusy)
             cancelJoin();
@@ -569,8 +557,8 @@ Singleton {
     }
 
     // The kind of a join's failure, from the exit code and nmcli's known
-    // messages (it runs with LC_ALL=C, so they are fixed English); never
-    // nmcli's own line, which goes to the log and a notification from here
+    // messages (fixed English under LC_ALL=C); never nmcli's own line, so
+    // none of it reaches the log or a notification
     function joinErrorText(code: int, errors: string): string {
         const common = Nmcli.commonError(code, errors);
         if (common !== "")
@@ -726,9 +714,8 @@ Singleton {
                 LC_ALL: "C"
             })
 
-        // 10: gone already; -1: nmcli didn't start (no line, as no exit
-        // code came). The log gets the kind of failure, never nmcli's own
-        // line. The next one after any end.
+        // 10: gone already; -1: nmcli didn't start. The log gets the kind of
+        // failure, never nmcli's own line.
         onFinished: (code, out, err) => {
             Qt.callLater(root.nextDelete);
             if (code === 0 || code === 10 || code === -1)

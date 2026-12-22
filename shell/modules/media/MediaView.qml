@@ -12,25 +12,14 @@ import qs.widgets
 
 import "Players.js" as Players
 
-// Media (design "Listen"): one card for the current player (Media.player),
-// the panel's main control and an exception to the pieces (design "Scales"
-// H): its cover (a large Picture, the music glyph without one; a click
-// brings the player's window up and closes the island), the title (scrolls
-// back and forth while it doesn't fit; without full motion it is cut short,
-// and the pointer on it puts it whole in the bar's caption slot), artist ·
-// album, a seek bar with the elapsed time left and the total right (the
-// pointer on the bar puts the time under it in the elapsed time's place, in
-// the accent), or the LIVE Pill without a length or for a stream playing at
-// its length (see atEnd). Under it the player's name, or with several
-// players a Chip each (the current one lit, a dot on one playing in the
-// background; a click makes it current) in a FoldRow: past media.players
-// chips, or past the room the transport leaves, the last ones fold into
-// "+n", which opens them as a Menu over the panel (IslandState.openMenu),
-// each with its state as detail (a pick makes it current). At the end the
-// transport: previous and next (quiet IconButtons) around play/pause (the
-// accent disc); what the player can't do is dimmed and takes no clicks.
-// Keys: Space plays or pauses, Left and Right seek by seekStep, Shift+Left
-// and Right go to the previous and next track, Tab makes the next player
+// The media panel: one card for the current player (Media.player). Cover (a
+// click raises the player's window and closes the island), title, artist ·
+// album, and a seek bar with elapsed and total time, or LIVE without a
+// length or for a stream (see atEnd). Under it the player's name, or with
+// several players a Chip each in a FoldRow (past media.players or the room,
+// the rest fold into "+n", a Menu). Then the transport; what the player
+// can't do is dimmed. Keys: Space plays or pauses, Left/Right seek by
+// seekStep, Shift+Left/Right change track, Tab makes the next player
 // current.
 PanelView {
     id: root
@@ -42,12 +31,10 @@ PanelView {
     readonly property var player: Media.player
     // The player reports a length now
     readonly property bool reports: Players.timed(player)
-    // A player's metadata can drop out (a browser on a stream does every few
-    // seconds; on an ad or a video switch it may not come back until play or
-    // pause): no length, position 0. The length last reported holds for as
-    // long as the track stays the same (by trackKey), and lengthHold ms more
-    // after it changed; only then it counts as without one. The place shown
-    // is the player's while it has one, else the last reported.
+    // A player's metadata can drop out (a browser on a stream every few
+    // seconds, or until play/pause after an ad): no length, position 0. The
+    // last reported length holds while trackKey stays the same, and
+    // lengthHold ms after it changed.
     readonly property int lengthHold: 3000
     property real heldLength: 0
     property real heldElapsed: 0
@@ -55,12 +42,9 @@ PanelView {
     property string heldKey: ""
     readonly property bool holding: !reports && heldLength > 0 && (heldKey === trackKey || holdTimer.running)
     // A stream that reports its running time as its length (a radio in a
-    // browser) plays at or past its end: doing so for longer than lengthHold
-    // makes it a stream, LIVE until the track or the player changes. A
-    // track ends within a second of its end; one of 10 s or less never
-    // counts (a short clip looping in a browser sits near its end too).
-    // A report that puts the place back inside the track again (a replay, a
-    // seek back, an ad over) ends it.
+    // browser) plays at its end: after lengthHold there it is LIVE until the
+    // track or player changes, or the position is inside the track again.
+    // Tracks of 10 s or less never count (a looping clip sits near its end).
     readonly property bool atEnd: reports && player.isPlaying && player.length > 10 && player.position >= player.length - 2
     readonly property bool inside: reports && player.position < player.length - 2
     readonly property string trackKey: player ? player.dbusName + "\n" + player.trackTitle : ""
@@ -87,10 +71,9 @@ PanelView {
     // Seconds the arrow keys seek
     readonly property int seekStep: 5
 
-    // What the player reports, kept while it reports (a length dropping to
-    // 0 is no report, so it never overwrites the one to hold). Asks the
-    // player itself: this runs from change handlers, where `reports` and
-    // `length` may not have caught up with the change yet
+    // Keeps what the player reports (a length of 0 never overwrites it).
+    // Asks the player itself: in change handlers `reports` and `length` may
+    // not have caught up yet
     function keep(): void {
         if (Players.timed(player)) {
             heldLength = player.length;
@@ -183,7 +166,7 @@ PanelView {
         players.openMore();
     }
 
-    // Play/pause: the accent disc (an exception, design "Scales" H)
+    // Play/pause: the accent disc
     component PlayDisc: Rectangle {
         id: disc
 
@@ -355,13 +338,11 @@ PanelView {
             role: "secondary"
         }
 
-        // Several: the chips, the last ones folded into "+n" (past
-        // media.players, or past the room)
+        // Several: the chips, the last ones folded into "+n"
         FoldRow {
             id: players
 
             objectName: "players"
-            // No more than media.players chips (past them "+n")
             max: Settings.values.media.players
             menuHost: IslandState
             visible: Media.players.length > 1

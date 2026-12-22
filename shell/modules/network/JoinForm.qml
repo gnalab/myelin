@@ -13,23 +13,20 @@ import qs.widgets
 
 import "../../lib/Exit.js" as Exit
 
-// The form lines of an open Wi-Fi box, under its head row (design "Connect"
-// G): every line a form line, its label on the label column. `kind` says
+// The form lines of an open Wi-Fi box, under its head row. `kind` says
 // which: "" the connected network's details (Address, Band, Speed; Forget
 // and Disconnect), "password" a new network's key (joined through
 // Quickshell), "enterprise" a new 802.1X network from the list, "other" a
 // hidden network (Name, Security, then the key or the 802.1X lines); the
-// last two join through nmcli, their optional lines always shown, the CA
-// file's field with Browse (`picker`, a CaPicker, while zenity is there).
-// The box ends with one action line: a hint, a warning or the failure at
-// its start (a refused key says so on the row instead), the buttons at its
-// end at the form height. A form that can't work without nmcli shows its
-// Missing in place of the lines, Cancel stays.
+// last two join through nmcli, the CA file's field with Browse (`picker`).
+// The box ends with an action line: a hint, warning or failure at its
+// start, the buttons at its end. Without nmcli where it is needed: a
+// Missing line and Cancel.
 //
-// The fields and the choices are kept here: a scan that re-sorts the list
-// or drops the network keeps what is typed. reset() empties them; what was
-// typed goes nowhere but to Network (the key on stdin through nmcli or
-// Quickshell), never into a log or a setting.
+// The fields live here, so a scan that re-sorts or drops the network keeps
+// what is typed; reset() empties them. What was typed goes only to Network
+// (the key on stdin through nmcli or Quickshell), never into a log or a
+// setting.
 ColumnLayout {
     id: root
 
@@ -406,8 +403,8 @@ ColumnLayout {
         }
     }
 
-    // The path field and Browse at the form height (Controls B), Browse
-    // while zenity is there
+    // The path field and Browse at the form height, Browse while zenity is
+    // there
     FormRow {
         label: "CA file"
         visible: root.showCaFile

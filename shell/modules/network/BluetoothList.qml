@@ -13,21 +13,15 @@ import qs.theme
 import qs.widgets
 
 // The Bluetooth tab's body: the paired devices in a list of `rowsRoom`
-// (kept with fewer while `rowsFixed`), each with its type's glyph, its state
-// (Connected, Paired; a busy one's progress) and its battery; under the
-// pointer Forget and Connect, or Disconnect; a pairing one offers Cancel
-// without the pointer. Then the action row "Pair new device": pressed, it
-// becomes the head of its box (design "General rules" J), which searches
-// ("Searching" on its second line) with Done at its end; Visible is the
-// box's first row, a named switch, on while the box opens (Bluez.search()
-// makes the machine visible) so a phone can find this computer, and
-// switchable there; then the devices found, not paired, in a list of the
-// same room. Done ends the search and the visibility, and closes the box; a
-// device pairing keeps it open. A pairing request for a device of the box
-// opens at its row, inside the box (PairBox); any other comes in at the
-// end of the panel (the view's). Off, blocked or no devices: an EmptyState
-// in the list's room. Past the panel's maximum the lists' rooms unfold into
-// the panel's body (General rules L).
+// (kept with fewer while `rowsFixed`), each with its type's glyph, state and
+// battery. Then the action row "Pair new device", which opens a box that
+// searches: a Visible switch (on while the box is open, so a phone can find
+// this computer), then the devices found in a list of the same room. Done
+// ends the search and the visibility and closes the box; a device pairing
+// keeps it open. A pairing request for a device of the box opens at its row
+// (PairBox); any other comes in at the end of the panel (the view's). Off,
+// blocked or no devices: an EmptyState in the list's room. Past the panel's
+// maximum the lists unfold into the panel's body.
 ColumnLayout {
     id: root
 
@@ -348,7 +342,7 @@ ColumnLayout {
             }
         }
 
-        // A named switch in a list is a row (Connect C)
+        // A named switch in a list is a row
         ItemRow {
             id: visibleRow
 

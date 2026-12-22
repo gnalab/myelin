@@ -16,11 +16,10 @@ import "JoinRules.js" as JoinRules
 // world.network: { wifi (a Wi-Fi device), enabled, hardware, wired: null |
 // { link, connected, speed (Mb/s) }, online, limited, nmcli, zenity (the
 // CA file's Browse…), failed (name of the last failed network), joinBusy,
-// joinName, joinError, details (the connected
-// network's: { address, frequency, channel, rate }, none without nmcli),
-// networks: [{ name, signal (0..1), security ("open", "owe", "wpa", "wpa2",
-// "sae", "eap", "wep"), known, connected, state ("", "connecting",
-// "disconnecting") }] }
+// joinName, joinError, details (the connected network's: { address,
+// frequency, channel, rate }, none without nmcli), networks: [{ name, signal
+// (0..1), security ("open", "owe", "wpa", "wpa2", "sae", "eap", "wep"),
+// known, connected, state ("", "connecting", "disconnecting") }] }
 Singleton {
     id: root
 

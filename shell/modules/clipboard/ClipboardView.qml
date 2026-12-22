@@ -10,29 +10,13 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// Clipboard: pinned entries, then a Divider and the history, newest first;
-// type to search (every word, any case, accents ignored; the section labels
-// and the Divider drop and the matched letters light). Each row's lead shows
-// its kind, in the lead column: a link, file or text glyph, a colour's
-// swatch, an image's thumbnail (the image glyph until it is made), the
-// image-off glyph for an image too large to keep (a muted row). The
-// selected row (the first on open, then where the keys move it, or the
-// pointer moving onto a row: HoverSelect) shows Pin (Unpin) and Remove as
-// buttons at the end of its first line, as does a row under the pointer,
-// and opens: a text to three lines, an image keeps its first line and shows
-// a big picture under it. Enter (or a click) does clipboard.onPick: paste
-// into the window below (default) or copy only; Shift+Enter does the other;
-// an image too large to keep takes neither. Alt+P pins or unpins (the
-// selection follows the pinned entry), Delete at the end of the search text
-// removes the entry (the selection moves to the next one). Up/Down
-// (wrapping round), Tab/Shift+Tab, Ctrl+J/Ctrl+K, Ctrl+N/Ctrl+P and
-// PageUp/PageDown move. Esc empties the field, on an empty one closes
-// (island.escape "close": closes at once). F1, or "?" on the empty field,
-// shows the keys (PanelView's key help, from `keys`); any key closes it.
-// The trash at the field's end clears the history: the first click arms it
-// ("Clear history?" for 2 s), the second clears; pinned entries stay. "Not
-// recording" in the field while clipboard.watch is off and entries are kept
-// (none: "Clipboard history is off" and why in the list's place).
+// The clipboard panel: pinned entries, a Divider, then the history, newest
+// first; typing searches (Clip.search). Each row's lead shows its kind (a
+// glyph, a colour's swatch, an image's thumbnail). The selected row shows Pin
+// and Remove and opens: text to three lines, an image with a big picture
+// under its first line. keyList below says what every key does. The trash
+// at the field's end clears the history after a second click within 2 s;
+// pinned entries stay. "Not recording" shows while clipboard.watch is off.
 ListPanel {
     id: root
 
@@ -48,8 +32,8 @@ ListPanel {
     property string lastQuery: ""
     readonly property bool paste: config.onPick === "paste"
     // The keys and what they do, following clipboard.onPick and
-    // island.escape; the key help lists them. Read with the key handling
-    // below (Field, ListPanel and this view's functions), which it describes.
+    // island.escape; the key help lists them. Keep it in step with the key
+    // handling below (Field, ListPanel and this view's functions).
     keys: [
         {
             keys: "↑ ↓ · Ctrl+J/K",
@@ -357,9 +341,8 @@ ListPanel {
                 }
             }
 
-            // The open image row's picture, under its first line from the
-            // text's edge: as high as Theme.previewHeight, as wide as the
-            // image's shape asks, a large picture's corners
+            // The open image row's picture under its first line,
+            // Theme.previewHeight high, as wide as the image's aspect asks
             Component {
                 id: preview
 

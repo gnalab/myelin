@@ -14,71 +14,47 @@ import "Outputs.js" as Outputs
 // Brightness of the displays and of the keyboard light.
 //
 // - Built-in panel: one backlight from /sys/class/backlight (type firmware
-//   before platform before raw; a laptop with a hybrid GPU can have several;
-//   one with max_brightness 0 is skipped, and so are ddcci* ones: the ddcci
-//   kernel driver's monitors, which DDC below covers). Its output is the first
-//   monitor named eDP*, LVDS* or DSI*.
-// - Keyboard light: the first /sys/class/leds/*::kbd_backlight (like
-//   `brightnessctl -d '*::kbd_backlight'`).
-// - External monitors (display.ddc): DDC/CI through ddcutil (README,
-//   Dependencies), VCP feature 10, one display per monitor that answers. Needs
-//   read/write access to /dev/i2c-* (NixOS: hardware.i2c.enable, which the
-//   myelin module turns on); without it one warning, no DDC displays.
+//   before platform before raw; max_brightness 0 and ddcci* skipped: DDC
+//   covers those monitors). Its output is the first monitor named eDP*,
+//   LVDS* or DSI*.
+// - Keyboard light: the first /sys/class/leds/*::kbd_backlight.
+// - External monitors (display.ddc): DDC/CI VCP 10 through ddcutil, one
+//   display per monitor that answers. Needs read/write access to /dev/i2c-*
+//   (NixOS: hardware.i2c.enable); without it one warning, no DDC displays.
 //
-// Backlight and keyboard light are written with `brightnessctl -q -d <name>
-// set <raw>` (argv; the levels, steps and floor below are ours, brightnessctl
-// gets the raw value). It writes the sysfs file when the user may (its udev
-// rule), else, when built with systemd, asks logind (Session.SetBrightness),
-// which refuses while another session is in the foreground. Reads stay on
-// sysfs (no process per read), and the scan below picks the backlight itself:
-// brightnessctl doesn't tell a backlight's type.
+// Sysfs devices are written with `brightnessctl -q -d <name> set <raw>`: it
+// writes the file when udev lets the user, else asks logind, which refuses
+// while another session is in the foreground. Reads stay on sysfs; the scan
+// picks the backlight itself (brightnessctl doesn't tell its type).
 //
-// Levels (0..1) follow display.exponent for the backlight: brightnessctl's
-// -e (level = (raw/max)^(1/exponent); exponent 1 is raw/max).
-// DDC monitors and the keyboard light are always linear: a monitor's VCP 10
-// is its own perceptual scale, and a keyboard light has a few steps only.
-// Backlight writes never go below display.min percent through the curve,
-// and never below one raw step, so the panel never goes black. Steps
-// (display.step percent) work like brightnessctl's relative ones: through
-// the curve, and a step that would change nothing moves one raw unit. A keyboard light with at most 10 steps moves one step.
+// Levels are 0..1. The backlight follows display.exponent like brightnessctl
+// -e (level = (raw/max)^(1/exponent)), never below display.min nor one raw
+// step (never black); DDC and the keyboard light are linear. A step
+// (display.step percent) that would change nothing moves one raw unit; a
+// keyboard light with at most 10 steps moves one step.
 //
-// Writes: one per device at a time; while one runs, only the newest value
-// waits. The value asked for (`wanted`) shows at once. A DDC monitor (100 ms
-// or more per write) is written ddcSettle ms after the last change (a drag
-// sends one value once it stops), and `waiting` holds until it answered.
-// Reads (sysfs watch and poll,
-// DDC getvcp) are dropped while a write runs or waits, and so is a read
-// that started before the last change (`generation`). A failed write drops
-// `wanted` and reads the device again. DDC jobs (getvcp, setvcp) of one bus
-// run one at a time; `ddcutil detect` waits until every bus is idle and
-// holds new jobs until it ends.
+// Writes: one per device at a time, only the newest waiting value kept; the
+// asked value (`wanted`) shows at once. DDC writes wait ddcSettle ms after
+// the last change, and `waiting` holds until the monitor answered. A read is
+// dropped while a write runs or waits, or when it started before the last
+// change (`generation`). A failed write drops `wanted` and reads again. DDC
+// jobs of one bus run one at a time; `ddcutil detect` waits for every bus
+// and holds new jobs until it ends.
 //
-// Reading changes made elsewhere (other tools, firmware hotkeys): sysfs files
-// are watched and polled every second; DDC monitors are read at start, after
-// a rescan, when the Look panel opens and after a failed write (the bus is
-// slow, so not polled). Such changes move the sliders but never peek: only
-// the key functions below return a display to peek.
+// Outside changes: sysfs is watched and polled every second; DDC (slow bus)
+// is read at start, after a rescan, on opening the Look panel and after a
+// failed write. They move the sliders but never peek: only the key
+// functions return a display to peek.
 //
-// Linking is per display (`linked`, the link button on its row in the
-// Look panel, kept until myelin restarts): a linked display moved through
-// lead() moves every other linked one by as much as it moved itself
-// (within its own range: a lead at its floor or at 100 % moves nobody
-// further), each keeping its offset from the level it had when it was
-// linked, so a display held at an end gets its offset back on the way
-// back; one held at an end that leads starts from where it is, its offset
-// gone (Links.js). An unlinked display moves alone. The brightness keys
-// follow it too: when a display they change is linked, the linked one on
-// their output (else the first linked one they change) leads and the
-// other linked displays follow it, whatever display.keys says.
+// Linking (`linked`, per display until restart): lead() on a linked display
+// moves every other linked one by as much, within its range, each keeping
+// its offset (Links.js). The keys follow it: the linked target on their
+// output (else the first) leads, whatever display.keys says.
 //
-// Rescans: at start, 2 s after the monitors change (and once more 10 s
-// later while a monitor still has no display: a monitor answers DDC a
-// while after it is plugged in), and when display.ddc changes.
-//
-// All of it only while the display module is on (`live`). Its Look panel
-// sections and the module's Main.qml touch this singleton only then; still
-// there after the module turned off, it scans, detects and polls nothing
-// and drops its DDC monitors, and turned on again it rescans.
+// Rescans: at start, 2 s after the monitors change (again 10 s later while a
+// monitor has no display: DDC answers late after a plug-in), and when
+// display.ddc changes. Only while the module is on (`live`): off, it scans
+// and polls nothing and drops its DDC monitors.
 Singleton {
     id: root
 
@@ -179,9 +155,8 @@ Singleton {
             onTriggered: root.kick(device)
         }
 
-        // Read on demand (readSysfs): reload() then text() reads the file
-        // right then, so a read can't overlap a write's bookkeeping. The
-        // watch only signals.
+        // Read on demand (readSysfs: reload() then text()), so a read can't
+        // overlap a write's bookkeeping; the watch only signals.
         property FileView view: FileView {
             path: device.dir === "" ? "" : device.dir + (device.kind === "leds" ? "/brightness" : "/actual_brightness")
             preload: false
@@ -297,12 +272,11 @@ Singleton {
         return there.length > 0 ? there : displays;
     }
 
-    // Applies `f(display)` (a raw value) to the key targets. Returns the
-    // display to peek: the one on `output` if it changed, else the first that
-    // changed; when none changed (already at the end), the one on `output`,
-    // else the first. null without displays. A linked target: the linked one
-    // on `output` (else the first linked target) leads, every linked display
-    // follows it (lead()), the unlinked targets move alone.
+    // Applies `f(display)` (a raw value) to the key targets; a linked one
+    // on `output` (else the first linked target) leads the linked group.
+    // Returns the display to peek: the changed one on `output`, else the
+    // first changed, else the one on `output`, else the first; null without
+    // displays.
     function change(output: string, f: var): var {
         const targets = keyTargets(output);
         const leader = Outputs.onOutputOrFirst(targets.filter(d => d.linked), output);
@@ -661,11 +635,10 @@ Singleton {
         }
     }
 
-    // Opening the view reads everything again, but only after the island's
-    // open animation: each DDC read starts a ddcutil process, and starting a
-    // process forks this (big) process on the UI thread, which made the
-    // morph stutter every time (owner 2026-12-12, three monitors). The DDC
-    // monitors are then read one after another, not all at once.
+    // Opening the view reads everything again after the island's open
+    // animation, the DDC monitors one after another: each read starts a
+    // ddcutil process, which forks this (big) process on the UI thread and
+    // would stutter the morph.
     onViewingChanged: {
         ddcStep.stop();
         if (viewing && live)
@@ -722,9 +695,8 @@ Singleton {
             Qt.callLater(rescan);
     }
 
-    // The first scan ran. It waits a turn: created from another binding
-    // (a Look panel section's), this singleton's own bindings (live) may not
-    // hold their values yet in onCompleted.
+    // The first scan ran. It waits a turn: created from another binding,
+    // this singleton's own bindings (live) may not hold yet in onCompleted.
     property bool started: false
 
     Component.onCompleted: Qt.callLater(() => {
@@ -768,8 +740,7 @@ Singleton {
     }
 
     // Lists the backlights and keyboard lights with their type, max and
-    // current value; names last (they are folder names). Asked again while
-    // running: runs once more afterwards (Job).
+    // current value; names last (they are folder names).
     Job {
         id: scan
 

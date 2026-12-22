@@ -13,32 +13,23 @@ import qs.theme
 import qs.widgets
 
 // The Wi-Fi tab's body: the networks in a list of `rowsRoom` (network.rows
-// two-line rows, the last one cut: a hint that there is more), then the
-// action row "Other network". With fewer rows, none or the radio off the
-// list keeps that room (`rowsFixed`), so what is under it never moves. Off,
-// blocked or nothing found yet: an EmptyState in the list's room (the radio
-// off: no Other network).
+// two-line rows), then the action row "Other network". Under `rowsFixed` the
+// list keeps that room with fewer rows, so what is under it never moves.
+// Off, blocked or nothing found yet: an EmptyState in the list's room.
 //
-// One box at a time opens where it was pressed (design "General rules" J):
-// a row opens its box at the row (the row its head, the box's lines under
-// it: the connected network's details, a new network's key or its 802.1X
-// join; JoinForm), the rows under it move down and the list's room grows by
-// the box; "Other network" becomes the head of its box under the list (the
-// hidden network's join), the list keeping its room. Past the panel's
-// maximum the list's room unfolds into the panel's body, which scrolls to
-// show the box from its head (General rules L). The box is outside the
-// rows, so a scan that re-sorts the list or drops its network keeps what is
-// typed; the rows keep their order while a box is open or the pointer is on
-// the list (a re-sort waits until both are gone), and a dropped network's
-// row stays while its box is open. A form keeps its values while Wi-Fi is
-// off.
+// One box at a time opens where it was pressed: a row's box under the row
+// (the connected network's details, or a JoinForm for a new network), the
+// list's room growing by it; "Other network" opens its box (a hidden
+// network's join) under the list. Past the panel's maximum the list unfolds
+// into the panel's body, which scrolls to show the box. The box lives
+// outside the rows, so a scan that re-sorts or drops its network keeps what
+// is typed; the rows keep their order while a box is open or the pointer is
+// on the list.
 //
-// One attempt at a time (General rules K): picking another network ends the
-// attempt on the open one and clears its result (Network); a busy row
-// offers Cancel without the pointer (Connect J). Closing the panel closes
-// the box and forgets what was typed, the list back at the top; a join
-// already running keeps its form until it ends, a failure meanwhile comes
-// back as a low notification.
+// One attempt at a time: picking another network ends the attempt on the
+// open one (Network). Closing the panel closes the box and forgets what was
+// typed; a join already running keeps its form until it ends, a failure
+// meanwhile comes back as a low notification.
 ColumnLayout {
     id: root
 
@@ -153,8 +144,7 @@ ColumnLayout {
     }
 
     // Opens a box (name "" with kind "other": the hidden network's form);
-    // what was typed in another one is dropped, the attempt on another
-    // network ends and its result clears (one attempt at a time)
+    // another box's text is dropped and its attempt ends
     function openRow(name: string, kind: string): void {
         if (openFor !== "" && openFor !== name || form !== kind)
             endAttempt();
@@ -191,8 +181,7 @@ ColumnLayout {
     }
 
     // Cancel, Esc, a second click on the details: the box closes (a running
-    // nmcli join is cancelled, its profile deleted) and the keyboard goes
-    // back
+    // nmcli join is cancelled) and the keyboard goes back
     function closeRow(): void {
         if (needsNmcli)
             Network.cancelJoin();
@@ -255,10 +244,8 @@ ColumnLayout {
             activeForm.focusFirst();
     }
 
-    // Asks for the open box (withBox: a box opened, or its height changed),
-    // then the focused field, to show. The asks of one pass of the event
-    // loop make one scroll (scrollOpen), with the sizes the layout settles
-    // on.
+    // Asks for the open box (withBox) and the focused field to show; the
+    // asks of one event loop pass make one scroll (scrollOpen), after layout.
     property bool boxAsked: false
 
     function showOpen(withBox: bool): void {
@@ -287,8 +274,7 @@ ColumnLayout {
     }
 
     // A join from the open form failed: the field selected, or with the
-    // panel closed a low notification (Bus.notify: none without a
-    // notifications provider) and the box closes
+    // panel closed a low notification and the box closes
     function failed(name: string, why: string): void {
         if (panel.active) {
             focusForm();
@@ -376,12 +362,9 @@ ColumnLayout {
         }
     }
 
-    // A part of the list (its rows at the top of its content), drawn only
-    // while some of it is in the list's view (`middleIn`: its middle,
-    // strictly above the bottom edge, so a row cut at its middle or above
-    // has none): the software renderer draws icons (Shapes) past the list's
-    // clip, and every row is made. Keeps its height either way. Unfolded,
-    // the whole list is in view.
+    // A row of the list, drawn only while some of it is in the list's view,
+    // its icons only while its middle is: the software renderer draws Shapes
+    // past the list's clip. Keeps its height either way.
     component InView: Item {
         id: slot
 
@@ -490,9 +473,8 @@ ColumnLayout {
         ]
     }
 
-    // Off, blocked, or nothing found yet (whatever box was open: it waits);
-    // as high as the list while fixed (and Other network's row with it while
-    // the radio is off)
+    // Off, blocked, or nothing found yet; as high as the list while fixed
+    // (plus Other network's row while the radio is off)
     EmptyState {
         id: empty
 

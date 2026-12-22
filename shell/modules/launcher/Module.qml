@@ -1,8 +1,7 @@
 // Launcher: the app search (Apps over the system's desktop entries, ordered
 // by how well they match and by AppUsage's frecency), the calculator
-// (Calculator: qalc) and the command mode as one
-// panel with a dock icon. Apps and commands start through the core's Launch,
-// which also starts the links of notifications.
+// (Calculator: qalc) and the command mode as one panel with a dock icon.
+// Apps and commands start through the core's Launch.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -20,9 +19,6 @@ ModuleSpec {
                 + "turns it off: the usage and command-history files are neither read nor written. Links in "
                 + "notifications still start, each in its own scope."
         },
-        // The pattern is Apps.splitCommand's grammar: words of plain
-        // characters, backslash pairs, '...' and "..." (a backslash pair
-        // inside), at least one character that isn't a space or a tab
         Key {
             key: "launcher.hide"
             value: []
@@ -31,6 +27,9 @@ ModuleSpec {
             doc: "apps the launcher never lists, by desktop entry id: its file name without `.desktop` "
                 + "(`org.gnome.Settings`), in any case."
         },
+        // The pattern is Apps.splitCommand's grammar: words of plain
+        // characters, backslash pairs, '...' and "..." (a backslash pair
+        // inside), at least one character that isn't a space or a tab
         Key {
             key: "launcher.terminal"
             value: "xdg-terminal-exec"

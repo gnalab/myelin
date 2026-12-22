@@ -12,46 +12,33 @@ import qs.services
 import "Clip.js" as Clip
 
 // Clipboard history: cliphist databases, filled by a watcher the shell runs
-// itself (`wl-paste --watch`, one clipboard.sh run per copy). All
-// cliphist calls go through that script (umask 077, the user's cliphist
-// settings ignored); cliphist, wl-clipboard, wtype, coreutils and grep come
-// with the package.
+// itself (`wl-paste --watch`, one clipboard.sh run per copy). All cliphist
+// calls go through that script (umask 077, the user's cliphist settings
+// ignored).
 //
-// - History: $XDG_RUNTIME_DIR/myelin/clipboard.db with clipboard.history
-//   "session" (RAM, gone at logout; survives a restart of the shell), else
-//   $XDG_STATE_HOME/myelin/clipboard.db. Newest first, at most clipboard.max
-//   entries, of them at most clipboard.maxImages images and 256 MiB of them
-//   (clipboard.sh). An image over cliphist's limit (5 MB) is kept as a
-//   placeholder entry (kind "large") that copies nothing.
-// - Pinned: $XDG_STATE_HOME/myelin/clipboard-pinned.db, kept across reboots,
-//   never trimmed. Pinning copies an entry there; unpinning one the history
-//   no longer has puts it back on top of the history.
-// - Password manager copies (offers with x-kde-passwordManagerHint, e.g.
-//   KeePassXC) are never stored. A program that clears the clipboard (empty
-//   text, Bitwarden's "Clear clipboard") removes its own copy, only that one
-//   (the rule is in clipboard.sh).
+// - History: $XDG_RUNTIME_DIR/myelin/clipboard.db under clipboard.history
+//   "session" (RAM, gone at logout), else $XDG_STATE_HOME/myelin/. Newest
+//   first, at most clipboard.max entries, clipboard.maxImages images and
+//   256 MiB of images. An image over cliphist's 5 MB limit is a placeholder
+//   entry (kind "large") that copies nothing.
+// - Pinned: $XDG_STATE_HOME/myelin/clipboard-pinned.db, never trimmed.
+//   Unpinning an entry the history no longer has puts it back on top.
+// - Password manager copies (x-kde-passwordManagerHint) are never stored. A
+//   program clearing the clipboard removes only its own copy (clipboard.sh).
 //
-// Entries come from Clip.parse (the fields and kinds are listed there). Ids
-// change when the same text is copied again (cliphist stores it anew on top),
-// so an entry is only good until the next refresh; copying one that is gone
-// fails and refreshes. `files` says which entries name a file that exists
-// (Clip.kindOf), checked after each list with a time limit.
+// Entries come from Clip.parse. Ids change when the same text is copied
+// again, so an entry is good only until the next refresh; copying one that
+// is gone fails and refreshes.
 //
-// Paste: the entry is copied (wl-copy), then once the island has given the
-// keyboard back (islandFocused false, at most 1 s) and the focus is back on
-// the monitor a keybind opened the island from (Compositor.restoreTarget
-// empty, the restore gives up by itself after 1 s), after
-// clipboard.pasteDelay ms, wtype sends clipboard.pasteKeys (Shift+Insert,
-// first putting the clipboard on the PRIMARY selection too; when that
-// fails, the "auto" keys) to the focused window. When that monitor had no
-// window focused before the island took the keyboard (Compositor.hasWindow:
-// an empty workspace), it only copies.
+// Paste: the entry is copied, then once the island gave the keyboard back
+// (islandFocused false, at most 1 s) and the focus is restored
+// (Compositor.restoreTarget empty), after clipboard.pasteDelay ms, wtype
+// sends clipboard.pasteKeys to the focused window. When that monitor had no
+// window focused (Compositor.hasWindow), it only copies.
 //
-// The first file that reads it (the clipboard panel) creates it, so with
-// clipboard.enable off at start it never exists and touches no database.
-// Turned off at run time, the watcher stops and the lists are not read
-// again (moduleOn); the singleton and the lists it has stay until the shell
-// restarts, and turned on again the watcher restarts.
+// Created by the first reader (the clipboard panel): with clipboard.enable
+// off at start it never touches a database. Turned off at run time, the
+// watcher stops and the lists are not read again (moduleOn).
 Singleton {
     id: root
 

@@ -11,33 +11,14 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// Launcher: one field in three modes, the glyph at its start says which:
-// apps (search), calculator (=) and command (a prompt). Typing searches the
-// apps (best match first, matched letters lit; an empty field lists them by
-// frecency), Enter starts the selected one and closes the island,
-// Shift+Enter starts it on a new empty workspace (launcher.shiftEnter "run":
-// runs the typed text as a command instead). "=" or "$" typed first switches
-// to the calculator or the command mode and is not kept in the text;
-// Backspace on the empty field goes back to apps. Tab steps through the
-// modes keeping the text (Shift+Tab backwards; modes turned off are
-// skipped); launcher.tab "next" makes Tab/Shift+Tab move instead. Up/Down
-// (wrapping round), Ctrl+J/Ctrl+K, Ctrl+N/Ctrl+P and PageUp/PageDown move;
-// the pointer selects a row once it moves (HoverSelect). Right (or a click
-// on ›) lists the app's actions: a back button and the app's name go into
-// the field before the text, typing filters the actions (rows without a
-// lead: none of them has an icon), Left or Backspace on the empty filter
-// (or the back button, or Esc) goes back to the results as they were. The
-// calculator shows one row, Enter copies the result (the row flashes), then
-// the island closes; Shift+Enter copies and keeps it open. "auto"
-// (launcher.calculator) puts a calculation typed in the app search on top
-// of the apps, the apps under a Divider and "Apps". The command mode shows
-// the command, Enter runs it, Shift+Enter runs it in launcher.terminal; on
-// an empty field it lists the commands run before (Recent), Enter runs the
-// selected one. No desktop entries at all: "No apps found" and why. Esc
-// empties the field, on an empty one closes (island.escape "close": closes
-// at once); in an app's actions it goes back first. F1, or "?" on the empty
-// app search, shows the keys (PanelView's key help, from `keys`); any key
-// closes it.
+// The launcher panel: one field in three modes, its leading glyph says
+// which: apps (search), calculator ("=" typed first) and command ("$" typed
+// first; the character is dropped). Apps list best match first (empty
+// field: by frecency); Right lists an app's actions, filtered by the text.
+// The calculator shows one row whose result Enter copies; launcher.calculator
+// "auto" puts a calculation typed in the app search above the apps. The
+// command mode shows the command, or on an empty field the Recent commands.
+// keyList below says what every key does in each mode.
 ListPanel {
     id: root
 
@@ -105,11 +86,10 @@ ListPanel {
     // The calculator's Shift+Enter: the row flashes, the island stays
     property bool keepAfterFlash: false
 
-    // The keys and what they do in the app search, an app's actions, the
-    // calculator and the command mode ("": nothing there; no `actions`: as
-    // in the app search), following the settings that change them; the key
-    // help lists the current mode's. Read with the key handling below
-    // (Field, ListPanel and this view's functions), which it describes.
+    // The keys and what they do per mode: apps, actions (missing: as in
+    // apps), calc, run ("": nothing there), following the settings. The key
+    // help lists the current mode's; keep it in step with the key handling
+    // below (Field, ListPanel and this view's functions).
     readonly property var keyList: {
         const modeTab = config.tab === "mode";
         const nextMode = modeTab && modes.length > 1 ? "The next or previous mode" : "";
@@ -253,12 +233,10 @@ ListPanel {
     }
 
     // Enter, or with `shift` Shift+Enter, on a row. A launch comes after
-    // close(): the close sends the keyboard focus back to the monitor a
-    // keybind opened the island from, and niri opens a new window on the
-    // focused monitor and workspace (launched first, it opened on the
-    // island's). Shift+Enter on an app then focuses an empty workspace there
-    // before the launch. The view stays as it is until the next open, so
-    // row and query still hold after close().
+    // close(): niri opens a new window on the focused monitor, and close()
+    // gives the focus back to the monitor the island was opened from.
+    // Shift+Enter on an app focuses an empty workspace there first. Row and
+    // query still hold after close() (the view resets on the next open).
     function activate(row: var, shift: bool): void {
         if (!row)
             return;
@@ -288,9 +266,8 @@ ListPanel {
             Apps.launchAction(row.app, row.action);
     }
 
-    // Shift+Enter: launcher.shiftEnter "run" keeps the earlier way in the
-    // app search (the typed text as a command); else the selected row's
-    // Shift+Enter
+    // Shift+Enter: under launcher.shiftEnter "run" the app search runs the
+    // typed text as a command; else the selected row's Shift+Enter
     function shiftActivate(): void {
         if (config.shiftEnter === "run" && current === "apps") {
             runTyped();
@@ -308,10 +285,9 @@ ListPanel {
     }
 
     // Tab and Shift+Tab under launcher.tab "mode": the next or previous mode,
-    // keeping the text. Taken even when apps is the only mode, so they never
-    // move the selection there. In an app's actions they stay with the
-    // search field and move like Down/Up. Ctrl+Tab is the island's (the next
-    // panel).
+    // keeping the text; taken even with one mode, so they never move the
+    // selection. In an app's actions they move like Down/Up. Ctrl+Tab is the
+    // island's.
     function ownKeys(event: var): bool {
         // A key queued behind a typed "=" or "$" acts on the switched mode
         switchOnText();
@@ -333,11 +309,9 @@ ListPanel {
     }
 
     // "=" or "$" typed (or pasted) first in the app search: that mode, the
-    // character dropped from the text. Called on the next turn of the event
-    // loop (before anything is drawn): text set from inside onQueryChanged
-    // never reaches `query`, which would keep the "=". The mode changes
-    // first, so the text change this makes finds the field out of the app
-    // search (a pasted "=$5" switches once).
+    // character dropped. Runs via Qt.callLater: text set inside
+    // onQueryChanged never reaches `query`. The mode changes first, so a
+    // pasted "=$5" switches once.
     function switchOnText(): void {
         if (actionsOf || current !== "apps")
             return;
@@ -465,9 +439,8 @@ ListPanel {
         title: root.recentShown ? "Recent" : "Apps"
     }
 
-    // The app search finds nothing: no desktop entries at all (whatever is
-    // typed), or none matching the text; an app's actions none matching
-    // the filter
+    // Nothing found: no desktop entries at all, none matching the text, or
+    // no action matching the filter
     EmptyState {
         readonly property bool noApps: !root.actionsOf && Apps.entries.length === 0
 
@@ -512,8 +485,7 @@ ListPanel {
             onClicked: root.activate(modelData, false)
 
             // The app's icon; a command the history glyph; an action row
-            // none (none of an app's actions has one: their text starts at
-            // the row's inset)
+            // none (its text starts at the row's inset)
             lead: Item {
                 implicitWidth: row.kind === "action" ? 0 : Theme.rowIconSize
                 implicitHeight: row.kind === "action" ? 0 : Theme.rowIconSize

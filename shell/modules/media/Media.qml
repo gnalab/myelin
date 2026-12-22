@@ -28,9 +28,7 @@ Singleton {
     // that goes up: { dbusName: n }; a player that goes away is forgotten
     property var stamps: ({})
     property int stampCount: 0
-    // Set while a view shows the position. MprisPlayer only says its
-    // position changed when asked to (or on a jump), so the Timer below asks
-    // once a second, and only while it is on screen.
+    // Set while a view shows the position (the Timer below polls it)
     property bool watchPosition: false
 
     // `p` is used or started now: it becomes the current one
@@ -145,8 +143,8 @@ Singleton {
         // qmllint enable missing-property
     }
 
-    // MPRIS doesn't send position updates while playing; ask once a second
-    // while the position is on screen, and right away when it opens
+    // MprisPlayer signals a position change only when asked (or on a jump):
+    // ask once a second while the position is on screen, and when it opens
     Timer {
         running: root.watchPosition && root.player !== null && root.player.isPlaying
         repeat: true

@@ -30,24 +30,21 @@
 #   empty <dir>                       removes the files in <dir>
 #   remove <file>...
 #
-# Clear rule (watch): a program "clears" the clipboard by offering text that
-# is empty (0 bytes) or a single NUL byte (Chromium's Bitwarden extension
-# writes "\u0000"). That removes the newest history entry, but only when it is
-# the one the last event stored: after a password manager copy (`sensitive`,
-# not stored) or a copy that wasn't stored (over the cap, only whitespace,
-# images off), the state file says "skipped" and a clear removes nothing. Copying a
-# blank line is not a clear. A selection that is gone (`nil`: its program
-# exited, or it was cleared) leaves the state file as it is and deletes
-# nothing itself: Firefox/Zen clear (Bitwarden's "Clear clipboard") as `nil`
-# followed by empty text, and the empty text must still find the copy.
+# Clear rule (watch): offering empty text or a single NUL byte (Chromium's
+# Bitwarden extension) clears the clipboard. That removes the newest history
+# entry only when the last event stored it: after a password manager copy
+# (`sensitive`) or a copy not stored (over the cap, only whitespace, images
+# off) the state file says "skipped" and a clear removes nothing. A blank line
+# is not a clear. A gone selection (`nil`) leaves the state file as it is:
+# Firefox/Zen clear as `nil` then empty text, and the empty text must still
+# find the copy.
 #
-# What is stored (watch): text when a text/plain type is offered (wl-paste
-# gives it on stdin), else the first of image/png, jpeg, gif, bmp, tiff (the
-# ones cliphist previews), else a text/uri-list (a file manager's copy) as
-# text. At most $cap bytes are read into memory: a bigger image is stored as
-# a placeholder text (PLACEHOLDER in Clip.js, a row "Image too large"),
-# bigger text is skipped. Copying what the history already has moves it to
-# the top (cliphist deletes the old copy; the search covers the whole history).
+# What is stored (watch): text when text/plain is offered (wl-paste gives it
+# on stdin), else the first of image/png, jpeg, gif, bmp, tiff, else a
+# text/uri-list as text. At most $cap bytes are read: a bigger image becomes
+# a placeholder (PLACEHOLDER in Clip.js, "Image too large"), bigger text is
+# skipped. A copy the history already has moves to the top (dedupe over the
+# whole history).
 
 set -u
 umask 077
@@ -68,10 +65,10 @@ budget=268435456
 # Pinned entries are never trimmed, and a pin of what is pinned already
 # replaces it
 pins=1000000000
-# Seconds a copy's data may take to arrive: a source that never ends or
-# stalls can't hold up the watcher (wl-paste waits for this script). Reading
-# stops one byte past $cap too; closing the pipe early is what any paste
-# does, the source gets EPIPE. A copy cut off before it ended is not stored.
+# Seconds a copy's data may take to arrive, so a stalling source can't hold
+# up the watcher (wl-paste waits for this script). Reading also stops one
+# byte past $cap (the source gets EPIPE, as on any paste). A copy cut off
+# before it ended is not stored.
 wait=10
 # Image entries prune() deleted, for the event line
 pruned=
@@ -118,13 +115,11 @@ watch() {
         ;;
     *)
         mktmp "$dir"
-        # The data is read either way, at most $cap + 1 bytes (within
-        # $wait); late: cut off by the time
+        # At most $cap + 1 bytes within $wait; late: cut off by the time
         late=0
         timeout "$wait" head -c $((cap + 1)) >"$tmp" || late=1
         bytes=$(wc -c <"$tmp")
-        # The offered types of the selection now (wl-paste gave text/plain
-        # on stdin when it is offered, else the first type)
+        # wl-paste gave text/plain on stdin when offered, else the first type
         types=$(wl-paste --list-types 2>/dev/null)
         if printf '%s\n' "$types" | grep -q '^text/plain'; then
             type=text
@@ -247,14 +242,12 @@ copy() {
     wl-copy --type "$type" <"$tmp"
 }
 
-# Puts what the clipboard holds now (the picked entry, set by `copy`) on the
-# PRIMARY selection as well, for a paste with Shift+Insert: terminals such as
-# Alacritty, foot, kitty and wezterm paste PRIMARY on it, other programs the
-# clipboard. Read from the clipboard, not decoded by id: the watcher stores
-# the pick's own copy again, and cliphist's dedupe deletes the old id. Read
-# like a fetch (at most $cap + 1 bytes, within $wait). Exit 1 when nothing
-# whole came, 3 when wl-copy --primary failed (no PRIMARY support): the
-# service then sends other keys, so a terminal never pastes an old PRIMARY.
+# Puts what the clipboard holds now (the pick `copy` set) on PRIMARY too, for
+# a Shift+Insert paste (many terminals paste PRIMARY on it). Read from the
+# clipboard, not decoded by id: the watcher stores the pick again and
+# cliphist's dedupe deletes the old id. Exit 1 when nothing whole came, 3
+# when wl-copy --primary failed (no PRIMARY support): the service then sends
+# other keys, so a terminal never pastes an old PRIMARY.
 primary() {
     # A password manager's offer that landed after the pick never goes to
     # PRIMARY (it would outlive the manager's own clearing); the paste then
@@ -270,9 +263,8 @@ primary() {
     fi
 }
 
-# Fails when <db> didn't take $tmp: its newest entry is the one from before
-# (<id before>). cliphist drops what is over its limit (an entry kept by an
-# earlier build with a higher one) or only whitespace without a word.
+# Fails when <db> didn't take $tmp: its newest entry is still <id before>.
+# cliphist silently drops what is over its limit or only whitespace.
 taken() {
     after=$(newest "$1")
     if [ -z "$after" ] || [ "$after" = "$2" ]; then
@@ -297,7 +289,7 @@ unpin() {
     ch "$pdb" decode "$id" >"$tmp" || exit 1
     [ -s "$tmp" ] || exit 1
     if ! inhistory "$hdb" "$pdb" "$id"; then
-        # Over the cap (kept by an earlier build): cliphist would drop it
+        # Over the cap: cliphist would drop it
         if [ "$(wc -c <"$tmp")" -gt "$cap" ]; then
             echo "clipboard.sh: the entry is over $cap bytes, too large for the history; it stays pinned" >&2
             exit 1

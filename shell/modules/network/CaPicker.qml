@@ -4,15 +4,13 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// The CA certificate's file chooser: zenity's file selection. GTK hands it
-// to the desktop portal's chooser where there is one (zenity 4 on GTK 4
-// reads GDK_DEBUG=portals, zenity 3 on GTK 3 GTK_USE_PORTAL=1), else it
-// shows its own. pick(start) opens it in the folder of `start` when that is
-// an absolute path, else in the home folder; the file chosen comes back as
+// The CA certificate's file chooser: zenity's file selection, through the
+// desktop portal's chooser where there is one (GDK_DEBUG=portals for GTK 4,
+// GTK_USE_PORTAL=1 for GTK 3). pick(start) opens it in the folder of an
+// absolute `start`, else in the home folder; the file chosen comes back as
 // picked(path). Cancel (exit 1) and an empty answer bring nothing; another
-// exit code warns. stop() ends it (zenity terminated, its dialog with it);
-// that exit is no failure. The Process kills zenity when the view goes (a
-// reload, the module turned off).
+// exit code warns. stop() ends it, no failure. The Process kills zenity when
+// the view goes.
 Scope {
     id: root
 

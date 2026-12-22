@@ -14,25 +14,18 @@ import qs.theme
 import "Outputs.js" as Outputs
 
 // The displays' brightness in the Look panel, under "Display" (one) or
-// "Displays" (several). Screens are peers (design Look A): one alone is
-// the only level of its kind, the main form with the sun and no name;
-// several are each a list row (the monitor glyph, the name, the link
-// button, the bar, the value), the island's screen first only in the
-// order, then the others in the order of the outputs, displays on no known
-// output after them. The island's screen is named by its label, every
-// other by its label and its output ("Built-in · eDP-1").
+// "Displays" (several). One alone is the main form (the sun, no name);
+// several are list rows (monitor glyph, name, link button, bar, value),
+// ordered as `ordered` says. The island's screen is named by its label,
+// every other by its label and output ("Built-in · eDP-1").
 //
-// Linking is per screen, in the row's one toggle slot: the link button,
-// lit while that screen is linked (Brightness.setLinked). Moving a linked
-// screen's bar moves every linked screen by as much, each keeping its own
-// value; an unlinked screen moves alone (Brightness.lead). A value takes
-// typing, the same way. A DDC monitor's value reads "…" until it took the
-// change (Brightness writes it once the bar stops). A display plugged in or
-// out fades its row in or out, the rows after it move.
+// The link button (the row's toggle) is lit while its screen is linked
+// (Brightness.setLinked); bar and typed value go through Brightness.lead. A
+// DDC monitor's value reads "…" until it took the change. Rows fade in and
+// out as displays come and go.
 //
-// Absent without a display, unless nothing else is in the panel (the
-// wallpaper module off, no keyboard light): then "No adjustable displays"
-// and why.
+// Absent without a display, unless nothing else is in the panel (wallpaper
+// module off, no keyboard light): then "No adjustable displays" and why.
 PanelSection {
     id: root
 

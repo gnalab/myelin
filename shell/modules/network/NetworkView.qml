@@ -13,34 +13,21 @@ import qs.widgets
 
 import "PairKinds.js" as PairKinds
 
-// Network: radios only (other connections are modules with their own
-// panels). Its header: the wired device's row while there is one (dimmed
-// without a cable) and a Divider, then a PanelHeader with Wi-Fi and
-// Bluetooth as tabs across it and the shown radio's switch at its end
-// (dimmed while the radio is blocked). A tab shows only with its device: no
-// Bluetooth adapter (or bluetooth.enable off), no Bluetooth tab; no Wi-Fi
-// device, no Wi-Fi tab. The body is the tab's: WifiList (the networks,
-// "Other network", the boxes that open in place) or BluetoothList (the
-// paired devices, "Pair new device" and its box). Each tab's list shows
-// `network.rows` rows, then scrolls (3.5: the fourth row cut, a hint that
-// there is more); every row in both lists is two lines high, so two rows
-// make the same panel in either tab. With fewer rows, none or the radio off
-// the list keeps that height (`network.rowsFixed`). No footer: the panel
-// ends with its action row. Past the panel's maximum the lists unfold into
-// the body, the one scroll, and the header stays (design "General rules" L).
+// The network panel (radios only). Header: the wired device's row while
+// there is one, a Divider, then Wi-Fi and Bluetooth tabs (each only with its
+// device) with the shown radio's switch. The body is the tab's WifiList or
+// BluetoothList, each `network.rows` two-line rows high, so either tab makes
+// the same panel. Past the panel's maximum the lists unfold into the body
+// (the one scroll) under the fixed header.
 //
-// A Bluetooth pairing request nobody pressed for opens the Bluetooth tab
-// and comes in at the end of the panel, an open box (PairBox: who asks and
-// the code as its second line, or a Code field, and the answers), so
-// nothing one might be about to click moves; one for a device of the Pair
-// new device box opens at its row there.
+// A Bluetooth pairing request nobody pressed for opens the Bluetooth tab as
+// a PairBox at the end of the panel, so nothing about to be clicked moves;
+// one for a device of the Pair new device box opens at its row there.
 //
-// Closing the panel closes the open box and forgets what was typed (the
-// Code field's too), the lists back at the top; a join already running
-// keeps its form until it ends. The CA file's chooser (CaPicker) ends
-// whenever the panel stops showing, and when a pairing request comes; while
-// it is open the panel lends it the keyboard (lendsKeyboard: the island
-// steps aside).
+// Closing the panel closes the open box and forgets what was typed; a join
+// already running keeps its form until it ends. The CA file's chooser
+// (CaPicker) ends when the panel stops showing or a pairing request comes;
+// while open it has the keyboard (lendsKeyboard).
 PanelView {
     id: root
 

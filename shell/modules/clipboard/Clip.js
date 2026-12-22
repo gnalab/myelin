@@ -12,19 +12,16 @@
 // - "image": cliphist's preview of image data. fmt, w, h, size (as cliphist
 //   gives it, "212 KiB"); text "png 800 × 500 · 212 KiB".
 // - "large": the placeholder clipboard.sh stores for an image over its cap
-//   (PLACEHOLDER and the image's type; anything after the type, such as the
-//   byte count earlier placeholders carry, is ignored). fmt; text "Image too
-//   large". It holds no image: picking it copies nothing.
+//   (PLACEHOLDER and the image's type; anything after the type is ignored).
+//   fmt; text "Image too large". It holds no image: picking it copies nothing.
 // - "link": the text is one URL (http, https, file) or mailto: address.
 // - "colour": one colour, #rgb, #rrggbb, #rrggbbaa, rgb()/rgba() or oklch().
 //   swatch: Qt's "#aarrggbb".
 // - "text": everything else.
-// A text or link entry may also name files: path (the first, `~` kept as
-// copied) and more (how many follow). Its text is one path starting with
-// `/` or `~/`, or file:// URLs only (a file manager's text/uri-list, which
-// cliphist lists on one line). Whether the path exists is not known here:
-// kindOf() makes it "file" once the service found it (Clipboard.files). One
-// file:// URL is therefore a "file" when it exists, else a "link".
+// A text or link entry may also name files: path (the first, `~` kept) and
+// more (how many follow), when its text is one path starting with `/` or
+// `~/`, or only file:// URLs (a text/uri-list). kindOf() makes it "file"
+// once Clipboard.files found the path; else it stays "text" or "link".
 // A preview cliphist cut short (it ends in "…") is always "text".
 
 // The text clipboard.sh stores in place of an image over its cap, followed by

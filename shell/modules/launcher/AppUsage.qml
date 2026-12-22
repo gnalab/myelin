@@ -6,28 +6,23 @@ import Quickshell
 import qs.lib
 import qs.services
 
-// How recently and often each app was launched from the launcher, for its
-// order (Apps): its frecency, launches that count half as much every
-// launcher.frecency days. Kept in $XDG_STATE_HOME/myelin/launcher-usage.json
-// (else ~/.local/state/myelin/): { version: 2, apps: { <desktop id>: { score,
-// at, lastUsed, name } } }, where score is the frecency at the time `at` and
-// lastUsed the last launch (both ms since the epoch). The folder is made 0700
-// and the file 600 before the first read, like the notification files.
+// How recently and often each app was launched, for the launcher's order
+// (Apps): its frecency, launches counting half every launcher.frecency days.
+// Kept in $XDG_STATE_HOME/myelin/launcher-usage.json (else
+// ~/.local/state/myelin/): { version: 2, apps: { <desktop id>: { score, at,
+// lastUsed, name } } }, score being the frecency at `at` (ms since the
+// epoch). A version 1 file ({ count, lastUsed } per app) reads as score =
+// count at lastUsed.
 //
-// A version 1 file ({ count, lastUsed } per app) is read as score = count at
-// lastUsed and written back in the current version on the next save.
-// Nothing is written before the file was read; a launch before that waits and
-// is added afterwards. An empty or missing file is a fresh start. A file that
-// is not valid JSON (or not one of these formats) is never overwritten:
-// counting goes on in memory and a warning says so.
+// Also the command mode's Recent list: launcher-history.json in the same
+// folder, { version: 1, commands: [...] }, newest first, no duplicates, at
+// most launcher.history. A command typed with a leading space is not kept
+// (like a shell's ignorespace).
 //
-// Also the commands run from the launcher's command mode, for its Recent list:
-// launcher-history.json in the same folder, { version: 1, commands: [...] },
-// newest first, no duplicates, at most launcher.history (0: none kept, and the
-// file is emptied; lowering it shortens the file at once). A command typed
-// with a leading space is not kept (like a shell's ignorespace). The same
-// rules: made 0700/600 before the first read, never written before it was
-// read, never overwritten when it isn't such a file.
+// Both files: folder 0700 and file 600 before the first read; nothing
+// written before the read (launches meanwhile wait); an empty or missing
+// file is a fresh start; one that isn't valid is never overwritten (memory
+// only, with a warning).
 Scope {
     id: root
 

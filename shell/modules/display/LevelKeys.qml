@@ -6,16 +6,13 @@ import QtQuick.Layouts
 import qs.lib
 import qs.services
 
-// The keys of a section's levels (KeyboardSection, DisplaySection): the
-// section's focusTarget, holding the keys while no level has them. Up and
-// Down move the keyboard focus between the levels' controls (from the
-// first); Left and Right step the focused one by its step (with none
-// focused, the first one takes the focus and the step); Enter types the
-// focused level's value (none focused: the first's; LevelRow.edit()).
-// Tab coming in from another section focuses the first level, its focus
-// ring showing; take() (the panel opening on this section) takes the keys
-// with no level focused, a given row in the first's place for the keys
-// above until a level takes the focus or the keys go.
+// The keys of a section's levels (KeyboardSection, DisplaySection), as the
+// section's focusTarget: Up and Down move the focus between the levels'
+// controls; Left and Right step the focused one (none focused: the first
+// takes the focus and the step); Enter types the focused level's value
+// (none: the first's). Tab coming in focuses the first level; take() (the
+// panel opening on this section) holds the keys with no level focused, its
+// row acting as the first until a level takes the focus.
 FocusScope {
     id: root
 
@@ -24,10 +21,9 @@ FocusScope {
     property var rows: () => []
     // A level's step for the keys and the wheel (display.step, a level)
     readonly property real step: Settings.values.display.step / 100
-    // take() gave it the keys, no level focused: the scope taking the focus
-    // is no Tab coming in until the keys go elsewhere in the window (the
-    // window losing the keys and getting them back gives the scope its
-    // focus again)
+    // take() gave it the keys: the scope's focus is no Tab coming in until
+    // the keys go elsewhere in the window (a window refocus gives the scope
+    // its focus again)
     property bool quiet: false
     // The row take() named: the keys above act on it in the first's place
     property Item home: null

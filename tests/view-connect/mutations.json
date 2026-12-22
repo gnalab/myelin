@@ -2,7 +2,7 @@
  "connect-svc-join-keeps-result": [
   [
    "modules/network/Network.qml",
-   "        // An attempt that runs ends; the last result clears\n        endAttempts(null);\n",
+   "        endAttempts(null);\n",
    ""
   ]
  ],
