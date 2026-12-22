@@ -33,13 +33,14 @@ import qs.widgets
 // its own under the two lines, at the text column, and the peek grows by
 // that line (slotBelow).
 //
-// The pointer: on it the peek waits (Island holds it) and never grows or
-// takes the focus. A click goes to the content (a notification's action);
-// one it leaves opens what the kind's PeekSpec opens (before the content is
-// armed the click does nothing; one that opens nothing ends). Scrolling up
-// or a middle click dismisses it to the history; scrolling down does
-// nothing. A right-click goes to the content (a notification is dismissed,
-// out of the history too), then ends the peek.
+// The pointer: on it the peek waits (Island holds it) and takes no focus; it
+// grows only by the line a content's long actions take (slotBelow). A click
+// goes to the content (a notification's action); one it leaves opens what the
+// kind's PeekSpec opens (before the content is armed the click does nothing;
+// one that opens nothing ends). Scrolling up or a middle click dismisses it
+// to the history; scrolling down does nothing. A right-click goes to the
+// content (a notification is dismissed, out of the history too), then ends
+// the peek.
 //
 // IslandBody has two of these (IslandState.peekSlot): this one follows
 // IslandState's peek while its slot is the one in use, and keeps what it

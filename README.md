@@ -497,8 +497,8 @@ the lock), a notification, or a Bluetooth pairing request. One peek shows at a t
   also with natural scrolling) or a middle click ends it and keeps the notification in the history;
   scrolling down does nothing, so a scroll meant for the window below never acts. A right-click
   dismisses a notification (out of the history too); `myelin ipc call island dismissPeek` ends the
-  peek and keeps it in the history. The pointer passing over a peek takes no focus and never grows
-  it.
+  peek and keeps it in the history. The pointer passing over a peek takes no focus; it grows the
+  peek only by the line long actions take.
 - `peek.level: false` turns the keys' peeks off; `peek.status: false` the status peeks;
   `notifications.peek: false` keeps notifications in the history only (critical ones still peek).
 - The output peek: the default output switched to another device, once the new one stayed the
@@ -1406,19 +1406,27 @@ JetBrains Mono doesn't come with myelin: any installed monospace font does.
 
 The gear in the dock, between the bell and power, or `myelin ipc call island open settings` opens
 the Settings panel (`settings.enable`; a customised `dock.sections` shows the gear only where it
-names `settings`). It shows every key but the advanced ones with the
-value in effect, in groups: Island, Bar, Dock, Peeks, Look, one per module (titled and ordered as
-its panel in the dock, or for a module without a panel as its first titled section, e.g. Display
-in the Look panel; its `<module>.enable` first), Settings, Lock and idle; each with its glyph, the
-number of its changed rows in the accent while overrides.json changes some, the count of its rows
-and a chevron. Enter, Right or a click opens a group; the field's back button, Left at the start
-of the field, Backspace on the empty field or Esc on it go back. Typing searches the open group, or at the root every group ("Group · Label" rows,
-Right opens the row's group): each word of the query in the label, the key path or the group's
-title, any case, accents ignored.
+names `settings`). It shows every key with the value in effect, in groups: Island, Bar, Dock,
+Peeks, Look, one per module (titled and ordered as its panel in the dock, or for a module without
+a panel as its first titled section, e.g. Display in the Look panel; its `<module>.enable` first),
+Settings, Lock and idle; each with its glyph, the number of its changed rows in the accent while
+overrides.json changes some, the count of its rows (the advanced ones left out) and a chevron. A
+module that is off shows only its switch. A group's advanced keys sit under its Advanced row at
+its end (their count, a chevron), closed until Enter, Right or a click opens it (Enter or a click
+again closes it; opening the group closes it). A key that needs another one's value (`needs` in
+the key list below) is greyed with its control, the reason in place of its key path ("Needs Lock
+after"), until that value is set; a few are left out instead (`vpn.command.*` until
+`vpn.sources` holds `"command"`). Enter, Right or a click opens a group; the field's back button,
+Left at the start of the field, Backspace on the empty field or Esc on it go back. Typing searches
+the open group, or at the root every group ("Group · Label" rows, Right opens the row's group,
+its Advanced row opened for an advanced key), advanced keys too: each word of the query in the
+label, the key path or the group's title, any case, accents ignored.
 
 A row has its label, its key path under it and a control: a switch, a segmented control (one of a
 few values that fit; more, or too wide: a chip that opens a menu of them; `island.output` a chip
-with a menu of the monitors), a stepper (by the key's step, within its range, with its unit; held, it repeats) or a
+with a menu of the monitors), a stepper (by the key's step, within its range, with its unit; held, it repeats;
+a few keys show in a handier unit: idle times in minutes, fractions such as `island.scale` as
+percents glued to the number, typed in that unit too, and written back as the file holds them) or a
 text field (Enter or leaving it sets the text, Esc puts it back; a text the key doesn't take shows
 why under the label and changes nothing; a colour has its swatch). A list, a map and the palette
 show a summary and Open file, which opens the user's settings.json with `xdg-open` (while it is
@@ -2077,7 +2085,7 @@ no session or system bus, and the fakes of `tests/fakes/` first on its PATH, the
 does. `nix flake check` runs the settings suite and the test lib's own (`selftest`) in the build
 sandbox (`tests-settings`), the lock suite's fail-closed phases (`tests-lock`), the shared pieces'
 suites, controls, patterns and widgets (`tests-pieces`), and the views' suites, frame, menu,
-view-find, view-connect, view-listen, view-look, view-system, view-surfaces and view-bar, over the gallery's
+view-find, view-connect, view-listen, view-look, view-system, view-options, view-surfaces and view-bar, over the gallery's
 offscreen config, with services-real (`tests-views`).
 
 ```sh
@@ -2145,9 +2153,9 @@ on "+n" and a menu host, Divider, Box, ScrollBox, Missing and `Tools.missing`, F
 Choice, PanelHeader), `widgets` (Label's value fit, ItemRow's hover, open row and muted actions,
 HoverSelect leaving rows their hover, Section's header and status tone, EmptyState's room),
 `frame` and `menu` (the island's frame and its menu layer), `view-find`, `view-connect`,
-`view-listen`, `view-look`, `view-system`, `view-surfaces`, `view-bar` (the Find, Connect, Listen, Look and System
-views, the lock and idle surfaces, and the bar, dock, peeks and tray menu over the gallery's fixture
-services), and `services-real` (the
+`view-listen`, `view-look`, `view-system`, `view-options`, `view-surfaces`, `view-bar` (the Find, Connect, Listen,
+Look and System views, the settings page's Key-driven rows, the lock and idle surfaces, and the bar, dock, peeks
+and tray menu over the gallery's fixture services), and `services-real` (the
 real services those fixtures stand in for: Brightness over a fake sysfs, busctl and ddcutil, the
 notifications' Mute over the real settings).
 

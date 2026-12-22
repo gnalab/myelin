@@ -449,7 +449,7 @@ decided.
   them). `PeekView` draws the frame;
   the notifications module's contents `NotificationPeek.qml` and `SummaryPeek.qml` (`PeekContent`) give the lead,
   the lines and the right slot, and take the notification's click and right-click. Passing over takes no focus and
-  never changes the size. Status peeks (`PeekSpec.shape` "status": output, layout) are level-sized:
+  changes the size only by the line long actions take. Status peeks (`PeekSpec.shape` "status": output, layout) are level-sized:
   `LevelRow` with `text` in place of the slider and `valueText` ("WH-1000XM4" / "now playing here",
   "Keyboard layout" / the layout's name); too long for the peek, the label drops before the name elides
   (`textFit`/`valueFit` "label": layout, output). A level or status kind's `PeekSpec.present` turns its event's
@@ -664,8 +664,9 @@ decided.
    toggle|next|previous` acts on the current one, for media keys that should follow the view
 10. VPN (optional module): status, server switcher
 11. Server (optional module): status from a Prometheus URL, read-only
-12. Settings (core, `settings.enable`; `island/views/SettingsView.qml`): every key the page shows (not
-   `advanced`) with the value in effect, in groups (`CoreSettings.groups`, then one per module in the
+12. Settings (core, `settings.enable`; `island/views/SettingsView.qml`): every key with the value in
+   effect (`advanced` ones under the group's closed Advanced row, a key whose `needs` isn't met greyed
+   or hidden, `shownAs` units; a module that is off shows only its switch), in groups (`CoreSettings.groups`, then one per module in the
    dock's order); a control per kind (switch, segmented, stepper, text field, a list's summary with Open
    file); changes go to overrides.json (dot and Reset); read-only for a declared config. See README
    "The settings page"
