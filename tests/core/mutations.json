@@ -278,5 +278,12 @@
    "writableLocation(StandardPaths.GenericCacheLocation)",
    "writableLocation(StandardPaths.GenericConfigLocation)"
   ]
+ ],
+ "apps-terminal-args-dropped": [
+  [
+   "modules/launcher/Apps.qml",
+   "`exec ${text} \"$@\"`",
+   "`exec ${text} $@`"
+  ]
  ]
 }

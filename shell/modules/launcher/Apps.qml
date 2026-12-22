@@ -127,65 +127,20 @@ Singleton {
         });
     }
 
-    // launcher.terminal as argv; warns once when it is the missing default
+    // launcher.terminal around a command (terminalFor); warns once when it is the default and
+    // xdg-terminal-exec is missing
     function terminal(): var {
-        const argv = splitCommand(Settings.values.launcher.terminal);
-        if (argv[0] === "xdg-terminal-exec" && !Tools.available("xdg-terminal-exec"))
+        const text = Settings.values.launcher.terminal;
+        if (text.trim() === "xdg-terminal-exec" && !Tools.available("xdg-terminal-exec"))
             Log.warnOnce("launch", "terminal", "an app needs a terminal: install xdg-terminal-exec or set launcher.terminal");
-        return argv;
+        return terminalFor(text);
     }
 
-    // launcher.terminal's grammar (its pattern accepts what this splits): words
-    // split on spaces and tabs; '...' literal; in "..." a backslash escapes only
-    // " \ ` $; outside, it keeps the next character. No variables, ~, globbing or
-    // shell. null for an unclosed quote or a trailing backslash.
-    function splitCommand(text: string): var {
-        const words = [];
-        let word = null;
-        let i = 0;
-        while (i < text.length) {
-            const c = text[i];
-            if (c === " " || c === "\t") {
-                if (word !== null)
-                    words.push(word);
-                word = null;
-                i++;
-                continue;
-            }
-            word = word ?? "";
-            if (c === "\\") {
-                if (i + 1 >= text.length)
-                    return null;
-                word += text[i + 1];
-                i += 2;
-            } else if (c === "'") {
-                const end = text.indexOf("'", i + 1);
-                if (end < 0)
-                    return null;
-                word += text.slice(i + 1, end);
-                i = end + 1;
-            } else if (c === '"') {
-                i++;
-                while (text[i] !== '"') {
-                    if (i >= text.length)
-                        return null;
-                    if (text[i] === "\\" && i + 1 < text.length && '"\\`$'.includes(text[i + 1])) {
-                        word += text[i + 1];
-                        i += 2;
-                    } else {
-                        word += text[i];
-                        i++;
-                    }
-                }
-                i++;
-            } else {
-                word += c;
-                i++;
-            }
-        }
-        if (word !== null)
-            words.push(word);
-        return words;
+    // The argv start that runs a command inside `text`, a shell command line: `sh -c 'exec <text> "$@"' sh`,
+    // the command's words appended as they are. sh reads `text` (quotes, $variables, ~, globs), never the
+    // command.
+    function terminalFor(text: string): var {
+        return ["sh", "-c", `exec ${text} "$@"`, "sh"];
     }
 
     // With sh, in $HOME (`terminal`: inside launcher.terminal, else output to the

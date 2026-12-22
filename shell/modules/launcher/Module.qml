@@ -27,9 +27,8 @@ ModuleSpec {
             doc: "apps the launcher never lists, by desktop entry id: its file name without `.desktop` "
                 + "(`org.gnome.Settings`), in any case."
         },
-        // The pattern is Apps.splitCommand's grammar: words of plain
-        // characters, backslash pairs, '...' and "..." (a backslash pair
-        // inside), at least one character that isn't a space or a tab
+        // The pattern refuses an unclosed '...' or "..." (a backslash pair
+        // inside), a trailing backslash and a value of spaces and tabs only
         Key {
             key: "launcher.terminal"
             value: "xdg-terminal-exec"
@@ -37,9 +36,9 @@ ModuleSpec {
             hint: "a command, its quotes closed (e.g. foot -e)"
             label: "Terminal"
             doc: "the command an app with `Terminal=true` and a command run with Shift+Enter run in; the "
-                + "command is appended. Words split on spaces; quotes group (`'…'` as written, `\"…\"` with "
-                + "`\\` before `\"`, `\\`, `` ` `` or `$`), a backslash keeps the next character; no "
-                + "variables or `~`. E.g. `\"foot -e\"`, `\"kitty --\"`, `\"alacritty -e\"`."
+                + "command follows as its arguments, as they are. A shell command line, read by `sh`: quotes, "
+                + "`$VARIABLES`, `~` and globs expand. E.g. `\"foot -e\"`, `\"kitty --\"`, "
+                + "`\"alacritty -e\"`."
         },
         Key {
             key: "launcher.calculator"

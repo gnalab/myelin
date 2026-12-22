@@ -1,12 +1,7 @@
-# Design handoff: reference only, 13 MB of images
-/design/
-/design.zip
-/*.zip
+.claude
+.idea
+design
 
 result
 result-*
-.qmlls.ini
-.idea/
-
-# Claude: open work, day logs, files exchanged with the owner
-/.claude/
+*.zip
