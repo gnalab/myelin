@@ -7,29 +7,24 @@ import Quickshell.Io
 
 import qs.services
 
-import "Calc.js" as Calc
+import "CalcRules.js" as CalcRules
 
-// The launcher's calculator. The built-in parser (Calc.js: numbers, + - * / ^
-// %, parentheses; no eval) answers at once. What it can't read goes to qalc
-// (libqalculate's CLI: units, functions, conversions) when launcher.qalc is on
-// and qalc is on PATH: 150 ms after the last change, one process at a time,
-// stopped on new input and after 2 s.
-//
-// qalc can run commands and read or write files (command(), load(), export(),
-// plot()), and it reads escapes and quotes inside the text; anything with
-// those names (in any case, anywhere: "2export(" is a call too) or with a
-// quote or backslash never goes to qalc.
+// The launcher's calculator: qalc (libqalculate's CLI) answers each text,
+// 150 ms after the last change, one process at a time, stopped on new input
+// and after 2 s. An answer that only repeats the text (qalc's "1 / 0" for
+// 1/0, "5" for 5) is no result. Which text counts as a calculation in the
+// app search and which may go to qalc: CalcRules.js.
 Singleton {
     id: root
 
-    // What to calculate (the launcher sets it in its calculator mode)
+    // What to calculate (the launcher sets it in its calculator mode and
+    // for a calculation in the app search)
     property string expression: ""
 
-    readonly property var builtin: Calc.evaluate(expression)
     // qalc found by Tools' look-up at start (not before it ran)
-    readonly property bool qalcUsable: Settings.values.launcher.qalc && Tools.path("qalc") !== ""
-    // The built-in can't read it, qalc may
-    readonly property bool forQalc: !builtin.parsed && qalcUsable && safeForQalc(expression)
+    readonly property bool qalcUsable: Tools.path("qalc") !== ""
+    // The text goes to qalc
+    readonly property bool forQalc: qalcUsable && safeForQalc(expression)
 
     // qalc's last answer, for `qalcFor`
     property string qalcFor: ""
@@ -37,28 +32,27 @@ Singleton {
     property bool qalcFailed: false
 
     // The result to show and copy, "" while there is none
-    readonly property string result: builtin.ok ? builtin.text : forQalc && qalcFor === expression && !qalcFailed ? qalcText : ""
-    // The result is qalc's (the launcher says "via qalc")
-    readonly property bool viaQalc: !builtin.ok && result !== ""
+    readonly property string result: forQalc && qalcFor === expression && !qalcFailed ? qalcText : ""
     // Still waiting for qalc
     readonly property bool pending: forQalc && qalcFor !== expression
     // qalc is working on it (from 150 ms after the last change: the
     // launcher shows "…" only then, so typing doesn't flicker)
     readonly property bool waiting: pending && qalc.running
     // Why there is no result ("" while there is one or one is pending)
-    readonly property string error: result !== "" || pending ? "" : builtin.parsed || !forQalc ? builtin.error : "no result"
-
-    // The built-in's answer for any text (the launcher's "auto" mode)
-    function evaluate(text: string): var {
-        return Calc.evaluate(text);
-    }
+    readonly property string error: result !== "" || pending ? "" : Tools.missing("qalc", "")?.text ?? (forQalc ? "no result" : "not a calculation")
 
     function looksLikeMath(text: string): bool {
-        return Calc.looksLikeMath(text);
+        return CalcRules.looksLikeMath(text);
+    }
+
+    // qalc's answer only repeats the text (spaces and its minus sign aside)
+    function echoes(answer: string, text: string): bool {
+        const bare = t => t.replace(/\s+/g, "").replace(/\u2212/g, "-");
+        return bare(answer) === bare(text);
     }
 
     function safeForQalc(text: string): bool {
-        return text.trim() !== "" && !/["'\\]/.test(text) && !/(command|export|load|plot)/i.test(text);
+        return CalcRules.safeForQalc(text);
     }
 
     // Puts `text` (the result) on the clipboard. Quickshell owns the
@@ -116,7 +110,7 @@ Singleton {
                 return;
             const text = answer.text.trim().split("\n")[0] ?? "";
             root.qalcFor = runningFor;
-            root.qalcFailed = code !== 0 || text === "";
+            root.qalcFailed = code !== 0 || text === "" || root.echoes(text, runningFor);
             // qalc writes a minus as U+2212; an ASCII one pastes anywhere
             root.qalcText = text.replace(/\u2212/g, "-");
         }

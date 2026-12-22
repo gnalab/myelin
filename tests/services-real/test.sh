@@ -1,6 +1,7 @@
 #!/bin/sh
-# The real services behind the Look and notifications panels, where the
-# view suites have the gallery's fixtures in their place. Each phase runs an
+# The real services behind the Look and notifications panels and the
+# launcher's calculator, where the view suites have the gallery's fixtures in
+# their place. Each phase runs an
 # offscreen copy of the installed shell with its own test as shell.qml:
 #   mute        Notifications.muteApp/unmuteApp (mute.qml) over the real
 #               Settings: a mute writes notifications.muted into
@@ -14,6 +15,9 @@
 #               as much; a brightness key's change() on the linked monitor's
 #               output leads with it, the backlight follows, and the key's
 #               peek names the monitor's output
+#   calc        the launcher's Calculator (calc.qml) over the package's
+#               qalc: answers, an echo of the text as no result, text that
+#               never goes to qalc, the "auto" gate
 # Run by tests/run.sh (or alone: sh tests/services-real/test.sh). Phases:
 # $PHASES (default all).
 T=$(cd "$(dirname "$0")/.." && pwd)
@@ -24,7 +28,7 @@ S=$T/services-real
 . "$T/fakes/sysfs.sh"
 trap cleanup EXIT
 : > "$OUT/result.txt"
-PHASES=${PHASES:-mute brightness}
+PHASES=${PHASES:-mute brightness calc}
 
 # realcopy <out> <qml>: the installed shell offscreen, <qml> as shell.qml,
 # the test lib
@@ -64,9 +68,17 @@ brightness() {
   qmllog brightness "$OUT/brightness.log"
 }
 
+calc() {
+  CFG=$W/cfg-calc
+  realcopy "$CFG" calc.qml
+  newhome "$W/h-calc"
+  runqml "$CFG" "$OUT/calc.log" 60
+  qmllog calc "$OUT/calc.log"
+}
+
 for ph in $PHASES; do
   case $ph in
-  mute | brightness) job "$ph" "$ph" ;;
+  mute | brightness | calc) job "$ph" "$ph" ;;
   *) fail "services-real: phase $ph" "no such phase" ;;
   esac
 done

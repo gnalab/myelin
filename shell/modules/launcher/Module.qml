@@ -1,6 +1,6 @@
 // Launcher: the app search (Apps over the system's desktop entries, ordered
 // by how well they match and by AppUsage's frecency), the calculator
-// (Calculator with Calc.js, qalc when installed) and the command mode as one
+// (Calculator: qalc) and the command mode as one
 // panel with a dock icon. Apps and commands start through the core's Launch,
 // which also starts the links of notifications.
 pragma ComponentBehavior: Bound
@@ -47,15 +47,9 @@ ModuleSpec {
             value: "prefix"
             oneOf: ["prefix", "auto", "off"]
             label: "Calculator"
-            doc: "`\"prefix\"` (`=` typed first switches to the calculator), `\"auto\"` (also any typed "
-                + "text that is a calculation, its result above the apps; qalc only in the calculator) or "
+            doc: "`\"prefix\"` (`=` typed first switches to the calculator), `\"auto\"` (also typed "
+                + "text of digits, operators and parentheses only, its result above the apps) or "
                 + "`\"off\"` (`=` is plain text)."
-        },
-        Key {
-            key: "launcher.qalc"
-            value: true
-            label: "qalc"
-            doc: "use qalc, when it is on `PATH`, for what the built-in calculator can't read."
         },
         Key {
             key: "launcher.run"

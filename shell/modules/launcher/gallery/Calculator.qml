@@ -6,12 +6,12 @@ import Quickshell
 
 import qs.services
 
-import "Calc.js" as Calc
+import "CalcRules.js" as CalcRules
 
-// Gallery fixture for modules/launcher/Calculator.qml: the real built-in parser
-// (Calc.js), qalc's part from the world instead of a process.
+// Gallery fixture for modules/launcher/Calculator.qml: qalc's answers come
+// from the world instead of a process.
 //
-// world.calculator: { qalc (usable), pending (qalc still working: `waiting`
+// world.calculator: { qalc (found), pending (qalc still working: `waiting`
 // 150 ms after the text changed, like the real one), answers:
 // { <expression>: <qalc's answer> } (missing: qalc found no result) }
 Singleton {
@@ -20,12 +20,10 @@ Singleton {
     property string expression: ""
 
     readonly property var data: Fixture.world.calculator ?? {}
-    readonly property var builtin: Calc.evaluate(expression)
-    readonly property bool qalcUsable: Settings.values.launcher.qalc && (data.qalc ?? true)
-    readonly property bool forQalc: !builtin.parsed && qalcUsable && safeForQalc(expression)
+    readonly property bool qalcUsable: data.qalc ?? true
+    readonly property bool forQalc: qalcUsable && safeForQalc(expression)
 
-    readonly property string result: builtin.ok ? builtin.text : forQalc && !pending ? (data.answers ?? {})[expression] ?? "" : ""
-    readonly property bool viaQalc: !builtin.ok && result !== ""
+    readonly property string result: forQalc && !pending ? (data.answers ?? {})[expression] ?? "" : ""
     readonly property bool pending: forQalc && (data.pending ?? false)
     readonly property bool waiting: pending && waited
 
@@ -42,21 +40,16 @@ Singleton {
         interval: 150
         onTriggered: root.waited = true
     }
-    readonly property string error: result !== "" || pending ? "" : builtin.parsed || !forQalc ? builtin.error : "no result"
+    readonly property string error: result !== "" || pending ? "" : !qalcUsable ? "qalc not found" : forQalc ? "no result" : "not a calculation"
 
     // Copies nothing (the gallery's clipboard is the world's)
     function copy(text: string): void {}
 
-    function evaluate(text: string): var {
-        return Calc.evaluate(text);
-    }
-
     function looksLikeMath(text: string): bool {
-        return Calc.looksLikeMath(text);
+        return CalcRules.looksLikeMath(text);
     }
 
-    // Same as the real one
     function safeForQalc(text: string): bool {
-        return text.trim() !== "" && !/["'\\]/.test(text) && !/(command|export|load|plot)/i.test(text);
+        return CalcRules.safeForQalc(text);
     }
 }

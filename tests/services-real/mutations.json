@@ -33,5 +33,26 @@
    "level: Brightness.levelOf(device, device.target),\n                output: device.output\n",
    "level: Brightness.levelOf(device, device.target)\n"
   ]
+ ],
+ "real-calc-echo-kept": [
+  [
+   "modules/launcher/Calculator.qml",
+   " || root.echoes(text, runningFor);",
+   ";"
+  ]
+ ],
+ "real-calc-auto-words": [
+  [
+   "modules/launcher/CalcRules.js",
+   "/^[0-9.\\s+\\-*\\/^%()]+$/.test(s) && ",
+   ""
+  ]
+ ],
+ "real-calc-minus-kept": [
+  [
+   "modules/launcher/Calculator.qml",
+   "text.replace(/\\u2212/g, \"-\")",
+   "text"
+  ]
  ]
 }

@@ -82,7 +82,7 @@
     { "view": "launcher", "branch": "a move key scrolls ahead: rows past the selection show (Theme.scrollAhead)", "scenarios": ["launcher/scroll-ahead"] },
     { "view": "launcher", "branch": "app actions: the back button and the app's name in the field, rows without a lead, filter", "scenarios": ["launcher/actions", "launcher/actions-filter"] },
     { "view": "launcher", "branch": "long names: generic name shrinks, then the name elides", "scenarios": ["launcher/long-names"] },
-    { "view": "launcher", "branch": "calculator: result, qalc, pending, incomplete, no result, empty, auto, auto with apps", "scenarios": ["launcher/calc", "launcher/calc-qalc", "launcher/calc-pending", "launcher/calc-error", "launcher/calc-no-result", "launcher/calc-empty", "launcher/calc-auto", "launcher/calc-auto-apps"] },
+    { "view": "launcher", "branch": "calculator: result, units, pending, qalc missing, no result, empty, auto, auto with apps", "scenarios": ["launcher/calc", "launcher/calc-qalc", "launcher/calc-pending", "launcher/calc-error", "launcher/calc-no-result", "launcher/calc-empty", "launcher/calc-auto", "launcher/calc-auto-apps"] },
     { "view": "launcher", "branch": "calculator: the copy flash before closing", "unreachable": "100 ms between Enter and the close; the key harness checks it" },
     { "view": "launcher", "branch": "run command, empty field with Recent", "scenarios": ["launcher/run", "launcher/run-recent"] },
     { "view": "launcher", "branch": "key help (F1, ?): app search, command mode", "scenarios": ["launcher/keys", "launcher/keys-run"] },

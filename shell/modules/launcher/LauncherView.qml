@@ -72,7 +72,7 @@ ListPanel {
                     command: c
                 })) : []
     // "auto": a calculation typed in the app search gets the top row
-    readonly property var autoCalc: current === "apps" && !actionsOf && config.calculator === "auto" && Calculator.looksLikeMath(query) ? Calculator.evaluate(query) : null
+    readonly property bool autoCalc: current === "apps" && !actionsOf && config.calculator === "auto" && Calculator.looksLikeMath(query)
 
     // The row above the list, "" for none: "calc" (the calculator's
     // result), "auto" (a calculation in the app search), "run" (the command)
@@ -195,15 +195,14 @@ ListPanel {
             })).filter(r => r.text !== "")
     helpQuestion: helpMode === "apps"
 
-    // The top row's look: its text, muted (no result yet, or none), a qalc
-    // answer, and the result Enter copies ("" for none)
-    readonly property string calcResult: topKind === "calc" ? Calculator.result : topKind === "auto" && autoCalc.ok ? autoCalc.text : ""
+    // The top row's look: its text, muted (no result yet, or none), and the
+    // result Enter copies ("" for none)
+    readonly property string calcResult: topKind === "calc" || topKind === "auto" ? Calculator.result : ""
     readonly property string topText: {
         switch (topKind) {
         case "calc":
-            return Calculator.result !== "" ? Calculator.result : Calculator.waiting ? "…" : Calculator.pending ? "" : Calculator.error;
         case "auto":
-            return autoCalc.ok ? autoCalc.text : autoCalc.error;
+            return Calculator.result !== "" ? Calculator.result : Calculator.waiting ? "…" : Calculator.pending ? "" : Calculator.error;
         case "run":
             return runText;
         default:
@@ -394,7 +393,7 @@ ListPanel {
     Binding {
         target: Calculator
         property: "expression"
-        value: root.active && root.calcMode ? root.calcText : ""
+        value: !root.active ? "" : root.calcMode ? root.calcText : root.autoCalc ? root.query.trim() : ""
     }
 
     Field {
@@ -426,7 +425,6 @@ ListPanel {
         // A command or a calculation: code, in the mono font
         mono: true
         title: root.topText
-        subtitle: root.topKind === "calc" && Calculator.viaQalc ? "via qalc" : ""
         onClicked: root.activate(root.rows[0], false)
         onFlashed: if (root.active && !root.keepAfterFlash)
             IslandState.close()

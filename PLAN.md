@@ -870,11 +870,13 @@ height, tab position and rise); the lip is clamped to the header, so the outline
   empty stay apart; `MYELIN_ORIG=1` marks the snapshot), and a launch restores each (unset where it was
   unset) and drops the `MYELIN_ORIG*` variables and `QS_CONFIG_PATH`. A run from source has no snapshot
   and leaves them as they are.
-- Calculator (`modules/launcher/Calculator.qml`, `Calc.js`): a recursive-descent parser, no eval; `^` right-
-  associative and above a sign, `%` remainder, division by zero an error row. What it can't parse goes to
-  `qalc -t -- <text>` (`launcher.qalc`, only in the calculator mode, not in "auto"): 150 ms debounce, one
-  process, stopped on new input and after 2 s; `waiting` (the row's "…") is true while that process runs,
-  so the ellipsis never flickers while typing, and `viaQalc` marks its answers ("via qalc"). qalc's command(), export(), load() and plot() run commands or
+- Calculator (`modules/launcher/Calculator.qml`; owner, 2026-12-22: qalc only, no parser of ours): every
+  text goes to `qalc -t -- <text>` (argv): 150 ms debounce, one process, stopped on new input and after
+  2 s; `waiting` (the row's "…") is true while that process runs, so the ellipsis never flickers while
+  typing. An answer equal to the text (spaces and qalc's minus aside: `1/0` comes back as `1 / 0`) is no
+  result. "auto" asks qalc only for text `CalcRules.looksLikeMath` passes (a regex: digits, spaces,
+  `. + - * / ^ %` and parentheses, a digit and an operator), as qalc reads plain words as units
+  (`steam` answers a number). qalc's command(), export(), load() and plot() run commands or
   touch files, also as `2export(` or via `\u` escapes, so text containing those names, a quote or a
   backslash never goes to it. The result is copied through `Calculator.copy` (Quickshell.clipboardText)
   while the island still has the keyboard; the row flashes (`ItemRow.flash()`, `Theme.flashDuration`) and

@@ -676,16 +676,14 @@ the calculator, a prompt for commands. The placeholder says what it does: "Searc
   skipped, and then its `=` or `$` is plain text. In an app's actions Tab and Shift+Tab move like
   Down and Up. `launcher.tab: "next"` makes them move everywhere.
 - The calculator shows one row with the result, selected: `2*(3+4)` shows 14. Enter (or the
-  copy button on the row) copies it, the row lights for a moment and the island closes. The
-  built-in knows numbers, `+ - * /`, `^` (power, `-2^2` is -4, `2^3^2` is 512), `%`
-  (remainder) and parentheses. [qalc](https://qalculate.github.io/) (part of the package)
-  answers the rest (`5 km to mi`, `sqrt(2)`), and the row then says "via qalc"; while qalc
-  works the row shows "…" (from 150 ms after the last key). An unfinished calculation shows
-  why, in a lighter colour; one qalc can't answer shows "no result". Text with `command`,
-  `export`, `load`, `plot`, a quote or a backslash never goes to qalc, as those can run
-  commands or touch files. With `launcher.calculator: "auto"` a calculation typed in the app
-  search gets the top row, the matching apps follow under "Apps" (qalc only in the calculator
-  mode).
+  copy button on the row) copies it, the row lights for a moment and the island closes.
+  [qalc](https://qalculate.github.io/) (part of the package) answers (`2^3^2`, `5 km to mi`,
+  `sqrt(2)`); while it works the row shows "…" (from 150 ms after the last key). Text qalc
+  can't answer, or answers only by repeating it (`1/0`), shows "no result" in a lighter colour.
+  Text with `command`, `export`, `load`, `plot`, a quote or a backslash never goes to qalc, as
+  those can run commands or touch files. With `launcher.calculator: "auto"` text of digits,
+  operators and parentheses only (`12*7`, not a plain number) typed in the app search gets the
+  top row, the matching apps follow under "Apps".
 - The command mode shows one row with the command: `notify-send hi`, Enter runs it with
   `sh -c` in `$HOME`, its output goes to the journal (`journalctl --user -t myelin-run`, when
   `systemd-cat` is there); Shift+Enter runs it in `launcher.terminal`. On an empty field the
@@ -1299,8 +1297,7 @@ The defaults:
   "display": { "enable": true, "step": 5, "min": 1, "ddc": true, "keys": "focused", "exponent": 4 },
   "launcher": {
     "enable": true, "hide": [], "terminal": "xdg-terminal-exec", "calculator": "prefix",
-    "qalc": true, "run": true, "tab": "mode", "rows": 8, "frecency": 14, "history": 20,
-    "shiftEnter": "workspace"
+    "run": true, "tab": "mode", "rows": 8, "frecency": 14, "history": 20, "shiftEnter": "workspace"
   },
   "media": { "enable": true, "players": 3, "hide": [], "dock": "always" },
   "network": { "enable": true, "rows": 3.5, "rowsFixed": true },
@@ -1679,10 +1676,9 @@ The modules' keys, by module:
   run in; the command is appended. Words split on spaces; quotes group (`'…'` as written, `"…"` with
   `\` before `"`, `\`, `` ` `` or `$`), a backslash keeps the next character; no variables or `~`.
   E.g. `"foot -e"`, `"kitty --"`, `"alacritty -e"`.
-- `launcher.calculator`: `"prefix"` (`=` typed first switches to the calculator), `"auto"` (also any
-  typed text that is a calculation, its result above the apps; qalc only in the calculator) or
-  `"off"` (`=` is plain text).
-- `launcher.qalc`: use qalc, when it is on `PATH`, for what the built-in calculator can't read.
+- `launcher.calculator`: `"prefix"` (`=` typed first switches to the calculator), `"auto"` (also
+  typed text of digits, operators and parentheses only, its result above the apps) or `"off"` (`=`
+  is plain text).
 - `launcher.run`: the command mode (`$` typed first); off, `$` is plain text (and
   `launcher.shiftEnter: "run"` runs nothing).
 - `launcher.tab`: `"mode"` (Tab switches between apps, calculator and command, Shift+Tab back) or
@@ -2336,8 +2332,8 @@ pinned version's or no file in `shell/` names it; a name with no file warns at r
   `NotificationPeek` and `SummaryPeek`, its peeks' contents, with `NotificationPeeks`, what they
   and the source read of the queue), `power` (`Power`, the session's actions and the profile of
   power-profiles-daemon; `PowerView`), `launcher` (`Apps`, the search and ranking, with `AppUsage`,
-  the frecency and command history files; `Calculator`, with `Calc.js`, the calculator;
-  `LauncherView`), `clipboard` (`Clipboard`, the clipboard history, with `clipboard.sh`, the
+  the frecency and command history files; `Calculator`, the calculator (qalc), with `CalcRules.js`,
+  its text rules, shared with the fixture; `LauncherView`), `clipboard` (`Clipboard`, the clipboard history, with `clipboard.sh`, the
   watcher's per-copy script and every cliphist call; `Clip.js`, the entries' parsing and search,
   shared with the gallery fixture; `ClipboardView`), `tray` (`Tray`, the status notifier items;
   `TrayPart`, its bar part, the part that folds, with `TrayItem`, one icon; `TrayView`, the list of
