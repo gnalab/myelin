@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 // A section a module adds to a shared panel: a panel the core declares once

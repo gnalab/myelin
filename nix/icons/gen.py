@@ -58,6 +58,7 @@ def icon(name):
 
 
 lines = [
+    "pragma ComponentBehavior: Bound",
     "pragma Singleton",
     "",
     "import Quickshell",

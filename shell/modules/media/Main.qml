@@ -1,5 +1,7 @@
 // The media module's runtime, while it is on: Bus's media provider and the
 // `media` IPC target
+pragma ComponentBehavior: Bound
+
 import Quickshell
 import Quickshell.Io
 

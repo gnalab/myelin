@@ -2,6 +2,8 @@
 // as a panel with a dock icon. Off by default. Sources: this machine (local),
 // Prometheus, node_exporter, Glances, Uptime Kuma and a status command of the
 // user's.
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 import qs.registry

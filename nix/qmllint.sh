@@ -2,8 +2,9 @@
 # Lint the config the way quickshell resolves it: every directory under the
 # config root is the module `qs.<dir>`, and files with `pragma Singleton` are
 # singletons. Builds that module tree with qmldir files in a temp dir and runs
-# qmllint on it. First checks that every shared piece declares its `piece` and
-# that no module or view reads a setting by its string path.
+# qmllint on it. First checks that every shared piece declares its `piece`,
+# that no module or view reads a setting by its string path and that every
+# file says `pragma ComponentBehavior: Bound`.
 #
 # Usage: qmllint.sh <config dir> <qml import dir>...
 set -euo pipefail
@@ -43,6 +44,14 @@ if [ -d "$src/modules" ] || [ -d "$src/island/views" ]; then
     echo "${reads//"$src/"/shell/}" | sed 's/$/: read Settings.values.<key path>, not valueAt()/'
     exit 1
   fi
+fi
+
+# Every file says `pragma ComponentBehavior: Bound`: its delegates and inline
+# components read the file's ids, and model data through required properties
+missing=$(find "$src" -name '*.qml' | sort | xargs -r grep -L '^pragma ComponentBehavior: Bound$' || true)
+if [ -n "$missing" ]; then
+  echo "${missing//"$src/"/shell/}" | sed 's/$/: add pragma ComponentBehavior: Bound/'
+  exit 1
 fi
 
 find "$tmp/qs" -type d | while read -r dir; do

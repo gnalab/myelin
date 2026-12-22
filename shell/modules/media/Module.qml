@@ -2,6 +2,8 @@
 // for now playing with its seek bar, chips that pick the current player),
 // the `media` IPC target, and whether a player plays (Bus.mediaPlaying, for
 // idle.inhibitWhenPlaying).
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 import qs.registry

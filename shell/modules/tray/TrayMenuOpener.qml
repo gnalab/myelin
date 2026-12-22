@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import Quickshell
 
 // One level of a tray item's menu as it comes over D-Bus (DBusMenu):

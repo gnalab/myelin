@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 // A part of the bar: the core's (BarParts.qml lists them) and those a module

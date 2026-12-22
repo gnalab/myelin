@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Shapes
 
@@ -5,7 +7,7 @@ import qs.island
 
 // The idle dim's shade: black over the whole item but `hole` (the island's
 // hit area while the countdown peeks, so the peek stays readable; empty:
-// none). The hole is the island's own outline (IslandShape.Outline, from
+// none). The hole is the island's own outline (IslandOutline, from
 // IslandState.body's header: a peek has no lip), so the dim reaches into
 // the corners of a rounded peek and around its fillets at the top edge;
 // without an island body, the hit area's rectangle. One shape with the
@@ -36,7 +38,7 @@ Item {
         return outline.shape(hole.width, hole.height - body.y, body.y, body.cornerRadius, filletR, 0, 0, 0, 0, 0).outline;
     }
 
-    IslandShape.Outline {
+    IslandOutline {
         id: outline
     }
 

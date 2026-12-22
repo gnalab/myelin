@@ -2,6 +2,8 @@
 // of the bar that folds into `+n` (TrayPart, with the mic glyph while an app
 // records), the list of the icons the bar has no room for (TrayView, no
 // default dock section) and the `tray` IPC target (Main.qml).
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 import qs.registry

@@ -2,6 +2,8 @@
 // and the microphone while an app records (Audio.qml, PipeWire) as a panel
 // with a dock icon, set by the volume keys (`volume` IPC), with the volume
 // and output peeks.
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 import qs.registry

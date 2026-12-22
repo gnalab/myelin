@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 // The microphone's provider for Bus (Bus.mic): an instance binds `shown` and

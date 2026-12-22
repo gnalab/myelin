@@ -1,5 +1,7 @@
 // The sound module's runtime, while it is on: the volume and output peeks,
 // the `volume` IPC target of the volume keys, Bus's microphone provider
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
 import Quickshell.Io

@@ -2,6 +2,8 @@
 // itself with clipboard.sh and cliphist's databases; Clip.js parses and
 // searches the entries) and its panel with a dock icon. Turned off, the
 // watcher stops and another history tool can take over.
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 import qs.registry

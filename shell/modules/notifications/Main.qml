@@ -3,6 +3,8 @@
 // notifications provider) and the `notifications` IPC target. The server
 // itself is Notifications' (gated on the module there: the singleton
 // outlives this Scope).
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
 import Quickshell.Io

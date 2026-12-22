@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 // A kind of peek (the compact view of one event; PeekKinds lists them). A

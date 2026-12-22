@@ -2,6 +2,8 @@
 // bluetooth.enable) as a panel with a dock icon, and the shell as BlueZ's
 // pairing agent: a pairing request peeks with its answers, or opens the panel
 // on its Bluetooth part.
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 import qs.registry

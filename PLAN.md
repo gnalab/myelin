@@ -1213,7 +1213,7 @@ height, tab position and rise); the lip is clamped to the header, so the outline
   "idle" ("Locking in N s", from `Idle.lockAt`) and updates it in place every second
   (`IslandState.updatePeek`); the main monitor's dim leaves the island's hit area (`IslandState.hitRect`)
   unpainted (`lock/DimShade`: a layer mask only stops input), so the peek stays readable; the hole is the
-  island's own outline (`IslandShape.Outline`, with its fillets as the island draws them).
+  island's own outline (`IslandOutline`, with its fillets as the island draws them).
 - Tested: offscreen with a fake compositor lock, the real plugin against a fake logind on a private bus, PAM
   through test services; `nix run .#locktest` (nested niri) before the real session.
 

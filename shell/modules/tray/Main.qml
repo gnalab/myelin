@@ -1,4 +1,6 @@
 // The tray module's runtime, while it is on: the `tray` IPC target
+pragma ComponentBehavior: Bound
+
 import Quickshell
 import Quickshell.Io
 

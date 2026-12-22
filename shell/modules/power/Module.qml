@@ -2,6 +2,8 @@
 // out) and the power profile of power-profiles-daemon (Power.qml) as a panel
 // with a dock icon, under the battery's line. The battery stays the core's
 // (services/Battery.qml): the bar reads it.
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 import qs.registry

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 // Gallery fixture for modules/tray/TrayMenuOpener.qml: the fixture's menus

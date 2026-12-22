@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 // A module's manifest: shell/modules/<name>/Module.qml is one ModuleSpec. It

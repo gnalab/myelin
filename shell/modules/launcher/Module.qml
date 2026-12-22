@@ -3,6 +3,8 @@
 // (Calculator with Calc.js, qalc when installed) and the command mode as one
 // panel with a dock icon. Apps and commands start through the core's Launch,
 // which also starts the links of notifications.
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 import qs.registry

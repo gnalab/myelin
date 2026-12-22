@@ -2207,9 +2207,11 @@ compose: they set no colour, size, radius or animation of their own (every size 
 which applies `island.scale` once through `Theme.px()`); when one needs a new look, a control or
 pattern grows a property. Every file of `shell/controls/`, `shell/patterns/` and
 `shell/widgets/` declares `readonly property string piece: "<its type name>"`, the handle tests
-find a piece by (`nix/qmllint.sh` checks it). Controls take their own clicks (their TapHandler
-grabs the press), so a row never needs to check where a click landed; every control shows the
-hover level under the pointer and the press shade while pressed (`HoverFill`).
+find a piece by (`nix/qmllint.sh` checks it). Every `.qml` file says
+`pragma ComponentBehavior: Bound`: delegates and inline components read the file's ids, and model
+data through required properties (`nix/qmllint.sh` checks it too). Controls take their own clicks
+(their TapHandler grabs the press), so a row never needs to check where a click landed; every
+control shows the hover level under the pointer and the press shade while pressed (`HoverFill`).
 
 Controls (`shell/controls/`):
 
@@ -2335,7 +2337,8 @@ check `icons-current` fails while the committed files differ from a fresh genera
   content, a module's), `Island`
   (layer surface, input mask, hover, auto-close), `IslandBody` (the morphing island, Escape),
   `IslandShape` (its outline: edge sheet or floating bar, the dock's lip, the panel's frame
-  and tab, the separator, the shadow), `Dock` and `DockItem` (the icons under the bar), `Caption`
+  and tab, the separator, the shadow), `IslandOutline` (that outline's paths from its numbers,
+  drawing nothing; the idle dim cuts its hole with it), `Dock` and `DockItem` (the icons under the bar), `Caption`
   and `CaptionSource` (the caption slot in the bar's centre and what a hovered item puts there),
   `ClickCatcher` (closes a pinned state on a click outside), `Focus` (moves the keyboard focus
   to a pinned island on another monitor and back), `views/` (one file per state), `bar/` (the

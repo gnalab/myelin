@@ -2,6 +2,8 @@
 // and the keyboard light (Brightness.qml) as two sections of the shared Look
 // panel (Keyboard, then Display, under the wallpaper), set by the brightness
 // keys (`brightness` IPC) with a level peek.
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 import qs.registry

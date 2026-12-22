@@ -3,6 +3,8 @@
 // (the first section of the shared Look panel), the `wallpaper` IPC target,
 // rotation and the picks kept per monitor; the lock screen's wallpaper
 // background comes from it (Bus).
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 import qs.registry

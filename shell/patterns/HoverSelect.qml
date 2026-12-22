@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 // Selects a list's row under the pointer only once the pointer moves: a list

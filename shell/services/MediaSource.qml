@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 // The media players' provider for Bus (Bus.media): an instance binds

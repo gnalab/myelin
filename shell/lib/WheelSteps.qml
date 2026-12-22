@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 // Wheel events as steps: the deltas add up to one notch (120, a mouse

@@ -4,6 +4,8 @@
 // the Notifications panel with the dock's bell, Do not disturb and muted
 // apps (notifications.muted), the `notifications` IPC target, and the
 // notifications the shell itself posts (a launch that failed, Bus.notify).
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 import qs.registry

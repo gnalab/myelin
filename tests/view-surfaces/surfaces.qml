@@ -153,6 +153,6 @@
         ]
     }
 
-    IslandShape.Outline {
+    IslandOutline {
         id: outline
     }

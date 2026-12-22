@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 // What one hoverable item puts in the caption slot (Caption): set `hovered`

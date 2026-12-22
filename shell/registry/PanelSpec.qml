@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 // A panel a module brings: one island view, its dock icon and its place in the

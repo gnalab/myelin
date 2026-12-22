@@ -674,6 +674,7 @@ def header(source):
 
 def render(modules):
     lines = header("Module.qml") + [
+        "pragma ComponentBehavior: Bound",
         "pragma Singleton",
         "",
         "import QtQuick",
@@ -781,6 +782,8 @@ def render_panels(panels, shared):
 
 def render_parts(parts):
     lines = header("Module.qml") + [
+        "pragma ComponentBehavior: Bound",
+        "",
         "import QtQuick",
         "",
     ]
@@ -822,7 +825,7 @@ def render_parts(parts):
 
 
 def render_mains(mains):
-    lines = header("Main.qml") + ["import Quickshell", ""]
+    lines = header("Main.qml") + ["pragma ComponentBehavior: Bound", "", "import Quickshell", ""]
     if mains:
         lines += ["import qs.services"]
         lines += [f"import qs.modules.{m} as M_{m}" for m in mains]

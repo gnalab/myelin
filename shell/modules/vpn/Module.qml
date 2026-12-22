@@ -2,6 +2,8 @@
 // switch and server lists, as a panel with a dock icon. Off by default.
 // Sources: NetworkManager's VPN and WireGuard profiles (nmcli), Tailscale
 // (its exit nodes), a status command of the user's (vpn.command.*).
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 import qs.registry

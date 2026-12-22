@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 // The wallpaper's provider for Bus (Bus.wallpaper): an instance overrides

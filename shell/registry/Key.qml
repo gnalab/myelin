@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 // One settings key: its default, the rule its values follow and its docs, in

@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 // Base of a part of the bar (registry/BarParts.qml names them): what a

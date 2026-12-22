@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 // The notifications' provider for Bus (Bus.notifications): an instance
