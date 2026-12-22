@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
 
+import qs.lib
 import qs.services
 
 import "History.js" as History
@@ -195,7 +196,7 @@ Singleton {
             time: now
         });
         const file = filePath(icon);
-        e.liveImage = file !== "" ? "file://" + file : "";
+        e.liveImage = Paths.url(file);
         e.inHistory = d.transient !== true;
         if (!e.inHistory && !mayPeek(e)) {
             e.destroy();
@@ -445,7 +446,7 @@ Singleton {
         e.urgency = n.urgency;
         e.expireTimeout = n.expireTimeout;
         e.resident = n.resident;
-        e.liveImage = image.startsWith("image://qsimage/") ? image : imageFile !== "" ? "file://" + imageFile : iconFile !== "" ? "file://" + iconFile : "";
+        e.liveImage = image.startsWith("image://qsimage/") ? image : imageFile !== "" ? Paths.url(imageFile) : Paths.url(iconFile);
         const value = hints.value;
         e.progress = typeof value === "number" && value >= 0 ? Math.min(100, Math.round(value)) : -1;
         e.stackTag = String(hints["x-canonical-private-synchronous"] ?? hints["x-dunst-stack-tag"] ?? "");
@@ -654,8 +655,8 @@ Singleton {
         id: store
 
         persist: root.persist
-        onHistoryLoaded: list => root.restore(list)
-        onStateLoaded: state => {
+        restoreHistory: list => root.restore(list)
+        restoreState: state => {
             root.dnd = state.dnd === true;
             root.dndUntil = typeof state.dndUntil === "number" ? state.dndUntil : 0;
             root.checkDnd();

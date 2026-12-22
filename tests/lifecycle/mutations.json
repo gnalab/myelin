@@ -132,5 +132,12 @@
    "return all.find(m => m.name === name).sections[index].order;",
    "return 0;"
   ]
+ ],
+ "notif-state-any-json": [
+  [
+   "modules/notifications/NotificationStore.qml",
+   "return data !== null && typeof data === \"object\" && !Array.isArray(data) ? data : null;",
+   "return data;"
+  ]
  ]
 }

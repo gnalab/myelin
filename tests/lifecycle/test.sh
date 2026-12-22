@@ -182,6 +182,10 @@ notify() {
   # once a peek ends)
   NH='"island": { "hover": { "open": false } }'
   printf '{ "notifications": { "enable": false }, %s }\n' "$NH" > "$H/config/myelin/settings.json"
+  # A state file that isn't one: left as it is, Do not disturb not saved
+  sf=$H/state/myelin/notifications-state.json
+  mkdir -p "$H/state/myelin"
+  printf '[1]\n' > "$sf"
   # shellcheck disable=SC2086
   launch "$CFG" "$OUT/notify.log" $NSS_ENV DBUS_SESSION_BUS_ADDRESS="$BUS"
   wait_ready >> "$OUT/result.txt" || { stop; dbus_stop; return; }
@@ -241,9 +245,11 @@ notify() {
   poll 5 grep -q 'first one' "$hf"
   check "the history has the one before" "$(grep -c 'first one' "$hf" 2> /dev/null)" 1
   check "dropped while off: not in the history" "$(grep -c 'while off' "$hf" 2> /dev/null)" 0
+  check "a state file that isn't one: kept after dnd changes" "$(cat "$sf")" "[1]"
+  check "a state file that isn't one: one warning" "$(grep -c 'notifications-state.json is not a notification state file' "$LOG")" 1
   stop
   dbus_stop
-  problems notify "$LOG"
+  (ALLOW="$ALLOW|notifications-state.json is not a notification state file" && problems notify "$LOG")
 }
 
 look() {

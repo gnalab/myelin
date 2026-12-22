@@ -2,10 +2,11 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Quickshell.Wayland
 
 import qs.lib
+
+import "../../lib/Json.js" as Json
 
 // Files of Notifications:
 // - $XDG_STATE_HOME/myelin/notifications.json (else ~/.local/state/myelin/): the history with
@@ -15,31 +16,31 @@ import qs.lib
 //   entry's image (image-data dies with the notification, screenshot tools overwrite their file).
 //
 // Folders are made 0700 and files 600 before the first write (FileView would use the umask);
-// later writes keep the mode. Nothing here logs a notification's text.
+// later writes keep the mode. A file that isn't in its format is left as it is and never written.
+// Nothing here logs a notification's text.
 Scope {
     id: root
 
     property bool persist: true
+    // Called once a file was read: with the history's entries ([entry fields], [] for none) and the
+    // state ({ dnd, dndUntil }, {} for none). Callbacks, not signals: a signal's var argument arrives
+    // as a QVariant copy.
+    property var restoreHistory: entries => {}
+    property var restoreState: state => {}
 
     readonly property string stateDir: Paths.state
-    readonly property string imageDir: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/myelin/notification-images"
+    readonly property string imageDir: Paths.cache + "/notification-images"
     readonly property string historyPath: stateDir + "/notifications.json"
     readonly property string statePath: stateDir + "/notifications-state.json"
 
-    // Folders and files exist with their modes and both files were read; nothing is written
+    // Folders and files exist with their modes and the files were read; nothing is written
     // before, so an early save can't wipe the history
-    readonly property bool ready: prepared && stateRead && historyRead
+    readonly property bool ready: prepared && stateFile.ready && (!persist || historyFile.ready)
     property bool prepared: false
-    property bool stateRead: false
-    property bool historyRead: false
 
-    // Contents once read: [entry fields] and { dnd, dndUntil }
-    signal historyLoaded(var entries)
-    signal stateLoaded(var state)
-
-    // A save is written on the next event-loop turn, shared by that turn's changes. Never wait
-    // longer: a reload or exit interrupts the engine before cleanup code could write, losing the
-    // change (a dismissed entry would come back).
+    // The latest data handed over; a save is written on the next event-loop turn, shared by that
+    // turn's changes (StateFile). Never wait longer: a reload or exit interrupts the engine before
+    // cleanup code could write, losing the change (a dismissed entry would come back).
     property var historyData: null
     property var stateData: null
 
@@ -47,40 +48,19 @@ Scope {
         if (!persist)
             return;
         historyData = entries;
-        historyTimer.restart();
+        historyFile.save();
     }
 
     function saveState(state: var): void {
         stateData = state;
-        stateTimer.restart();
+        stateFile.save();
     }
 
-    // Writes pending data, blocking. Best effort: on reload or exit the engine is usually
+    // Writes pending saves, blocking. Best effort: on reload or exit the engine is usually
     // interrupted before this runs.
     function flush(): void {
-        historyFile.blockWrites = true;
-        stateFile.blockWrites = true;
-        if (historyTimer.running) {
-            historyTimer.stop();
-            writeHistory();
-        }
-        if (stateTimer.running) {
-            stateTimer.stop();
-            writeState();
-        }
-    }
-
-    function writeHistory(): void {
-        if (ready && persist && historyData !== null)
-            historyFile.setText(JSON.stringify({
-                version: 1,
-                entries: historyData
-            }));
-    }
-
-    function writeState(): void {
-        if (ready && stateData !== null)
-            stateFile.setText(JSON.stringify(stateData));
+        historyFile.flush();
+        stateFile.flush();
     }
 
     // Image files to delete in one go
@@ -95,17 +75,17 @@ Scope {
     }
 
     function deleteDoomed(): void {
-        if (doomed.length === 0 || remover.running)
+        if (doomed.length === 0 || remover.busy)
             return;
         remover.command = ["rm", "-f", "--", ...doomed];
         doomed = [];
-        remover.running = true;
+        remover.run();
     }
 
     // Deletes image files not in `keep` (a crash or reload can leave some behind)
     function sweepImages(keep: var): void {
         sweepKeep = keep;
-        sweeper.running = true;
+        sweeper.run();
     }
     property var sweepKeep: []
 
@@ -159,69 +139,64 @@ Scope {
     onPersistChanged: {
         if (persist) {
             prepared = false;
-            historyRead = false;
             runPrepare();
         } else {
-            historyTimer.stop();
             historyData = null;
             jobs = [];
             finishJob("");
             historyFile.path = "";
-            dropper.running = true;
+            dropper.run();
         }
     }
 
-    // Built here, not bound: a binding on `persist` may update after onPersistChanged ran, and
-    // the old list would create the history file again
+    // The state folder 0700 even when present (Quickshell makes it with the umask) and the image
+    // folder 0700, missing files empty 600; then the files load. Built here, not bound: a binding on
+    // `persist` may update after onPersistChanged ran, and the old list would create the history
+    // file again.
     function runPrepare(): void {
-        const paths = [stateDir + "/", statePath].concat(persist ? [imageDir + "/", historyPath] : []);
-        prepare.command = ["sh", "-c", 'umask 077; for p; do case "$p" in */) mkdir -p "$p" && chmod 700 "$p" ;; *) [ -e "$p" ] || : > "$p" ;; esac; done', "sh", ...paths];
-        prepare.running = true;
+        const persisting = persist;
+        let left = persisting ? 2 : 1;
+        let failed = false;
+        const done = code => {
+            failed = failed || code !== 0;
+            if (--left > 0)
+                return;
+            if (failed)
+                console.warn("notifications: could not create", root.stateDir, "or", root.imageDir);
+            stateFile.path = root.statePath;
+            if (root.persist)
+                historyFile.path = root.historyPath;
+            root.prepared = true;
+        };
+        Paths.prepare(stateDir, persisting ? [statePath, historyPath] : [statePath], done);
+        if (persisting)
+            Paths.prepare(imageDir, [], done);
     }
 
     Component.onCompleted: runPrepare()
     Component.onDestruction: flush()
 
-    // Folders (trailing /) chmod 0700 even when present (Quickshell makes the state folder with
-    // the umask), missing files created empty 600; then the files load
-    Process {
-        id: prepare
-
-        onExited: (code, status) => {
-            if (code !== 0)
-                console.warn("notifications: could not create", root.stateDir, "or", root.imageDir);
-            stateFile.path = root.statePath;
-            if (root.persist)
-                historyFile.path = root.historyPath;
-            else
-                root.historyRead = true;
-            root.prepared = true;
-        }
-    }
-
     // Persist turned off
-    Process {
+    Job {
         id: dropper
 
         command: ["rm", "-rf", "--", root.historyPath, root.imageDir]
     }
 
-    Process {
+    Job {
         id: remover
 
-        onExited: Qt.callLater(root.deleteDoomed)
+        onFinished: Qt.callLater(root.deleteDoomed)
     }
 
-    Process {
+    Job {
         id: sweeper
 
         command: ["find", root.imageDir, "-maxdepth", "1", "-type", "f"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                for (const path of text.split("\n")) {
-                    if (path !== "" && !root.sweepKeep.includes(path))
-                        root.deleteImage(path);
-                }
+        onFinished: (code, out) => {
+            for (const path of out.split("\n")) {
+                if (path !== "" && !root.sweepKeep.includes(path))
+                    root.deleteImage(path);
             }
         }
     }
@@ -230,70 +205,58 @@ Scope {
     onReadyChanged: {
         if (!ready)
             return;
-        writeHistory();
-        writeState();
+        if (persist && historyData !== null)
+            historyFile.save();
+        if (stateData !== null)
+            stateFile.save();
         Qt.callLater(nextJob);
     }
 
-    function parse(text: string): var {
+    // The history file's entries: [] for an empty file, null when it isn't a history
+    function parseHistory(text: string): var {
         if (text.trim() === "")
-            return null;
-        try {
-            return JSON.parse(text);
-        } catch (e) {
-            return undefined;
-        }
+            return [];
+        const data = Json.parse(text);
+        return data !== null && typeof data === "object" && Array.isArray(data.entries) ? data.entries : null;
     }
 
-    FileView {
+    function historyLoaded(entries: var): void {
+        if (entries === null)
+            console.warn("notifications:", historyPath, "is not a notification history; the history isn't saved until the file is fixed or removed");
+        restoreHistory(entries ?? []);
+    }
+
+    // The state file's object: {} for an empty file, null when it isn't one
+    function parseState(text: string): var {
+        if (text.trim() === "")
+            return {};
+        const data = Json.parse(text);
+        return data !== null && typeof data === "object" && !Array.isArray(data) ? data : null;
+    }
+
+    function stateLoaded(state: var): void {
+        if (state === null)
+            console.warn("notifications:", statePath, "is not a notification state file; Do not disturb isn't saved until the file is fixed or removed");
+        restoreState(state ?? {});
+    }
+
+    StateFile {
         id: historyFile
 
-        // Only this shell writes it
-        watchChanges: false
-        printErrors: false
-        onLoaded: {
-            const data = root.parse(text());
-            if (data === undefined)
-                console.warn("notifications: the history file is not valid JSON; starting empty");
-            root.historyLoaded(data && Array.isArray(data.entries) ? data.entries : []);
-            root.historyRead = true;
-        }
-        onLoadFailed: {
-            root.historyLoaded([]);
-            root.historyRead = true;
-        }
+        parse: text => root.parseHistory(text)
+        serialize: () => JSON.stringify({
+            version: 1,
+            entries: root.historyData
+        })
+        loaded: value => root.historyLoaded(value)
     }
 
-    FileView {
+    StateFile {
         id: stateFile
 
-        watchChanges: false
-        printErrors: false
-        onLoaded: {
-            const data = root.parse(text());
-            if (data === undefined)
-                console.warn("notifications: the state file is not valid JSON; using the defaults");
-            root.stateLoaded(data && typeof data === "object" ? data : {});
-            root.stateRead = true;
-        }
-        onLoadFailed: {
-            root.stateLoaded({});
-            root.stateRead = true;
-        }
-    }
-
-    Timer {
-        id: historyTimer
-
-        interval: 0
-        onTriggered: root.writeHistory()
-    }
-
-    Timer {
-        id: stateTimer
-
-        interval: 0
-        onTriggered: root.writeState()
+        parse: text => root.parseState(text)
+        serialize: () => JSON.stringify(root.stateData)
+        loaded: value => root.stateLoaded(value)
     }
 
     // A grab that never finishes (image never loads, surface never drawn)
