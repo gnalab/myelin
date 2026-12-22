@@ -7,43 +7,40 @@ import Quickshell
 import qs.lib
 import qs.theme
 
+import "ListHeight.js" as ListHeight
+
 // A panel's list of rows, compared by identity (a row that stays the same object keeps its delegate).
-// Folded it is as tall as its rows within `panelRoom`, `maxRows` and `minRows`; held, it cuts its last row
-// through the middle so it never looks like it ends, and scrolls with a fade and a ScrollLane in the
-// `lane`. `unfolded`: as tall as all rows, the panel body's ScrollBox (`scroller`) is the one scroll.
+// As tall as its rows within the `room` its PanelView gives it (ListHeight.of: past it the last row is cut
+// through the middle so it never looks like it ends); then it scrolls with a fade and a ScrollLane in the
+// `lane`, or inside its right edge while the panel's body (`scroller`) scrolls too.
 // It never has a current item: a ListView's current item could outlive its row and stay drawn.
 ListView {
     id: root
 
     property var values: []
-    property int maxRows: 0
-    property int minRows: 0
-    // One row's height for the caps; a view of taller rows sets its own
+    // One row's height, the step of the cut; a view of taller rows sets its own
     property real rowHeight: Theme.rowHeight
     property real lane: Theme.panelPadding
     // Set by its PanelView
-    property real panelRoom: Infinity
-    property bool unfolded: false
+    property real room: Infinity
     property ScrollBox scroller: null
     property Item laneHost: null
 
-    readonly property real foldedHeight: folded(panelRoom)
-    readonly property bool scrolls: !unfolded && contentHeight > height + 0.5
+    readonly property real taken: heightIn(room)
+    readonly property bool scrolls: contentHeight > height + 0.5
+    // The body scrolls too: the lane goes inside the list's right edge
+    readonly property bool nested: scroller !== null && scroller.scrolls
 
-    // The height in `space`: all rows while they fit, else whole rows and half of the next; never under
-    // minRows rows
-    function folded(space: real): real {
-        const step = rowHeight + spacing;
-        const cap = maxRows > 0 ? Math.min(space, maxRows * step + rowHeight / 2) : space;
-        const h = contentHeight <= cap + 0.5 ? contentHeight : Math.max(0, Math.floor((cap - rowHeight / 2) / step)) * step + rowHeight / 2;
-        const least = minRows > 0 ? Math.min(contentHeight, minRows * step - spacing) : 0;
-        return Math.max(least, h);
+    // The height in `space`
+    function heightIn(space: real): real {
+        return ListHeight.of(contentHeight, space, rowHeight, spacing, Theme.rowHeightTall);
     }
 
     Layout.fillWidth: true
-    Layout.preferredHeight: unfolded ? contentHeight : foldedHeight
+    Layout.preferredHeight: taken
     clip: true
-    interactive: !unfolded
+    // A short list leaves the wheel to the body
+    interactive: scrolls
     spacing: Theme.rowGap
     boundsBehavior: Flickable.StopAtBounds
     currentIndex: -1
@@ -68,12 +65,12 @@ ListView {
         revealedRow = itemAtIndex(index);
     }
 
+    // In the list's own view, then in the body's while that scrolls too
     function showRevealed(): void {
+        Reveal.index(root, revealedIndex, revealedAhead);
         const row = itemAtIndex(revealedIndex);
-        if (unfolded && scroller && row)
+        if (nested && row)
             scroller.reveal(row, revealedAhead > 0);
-        else if (!unfolded)
-            Reveal.index(root, revealedIndex, revealedAhead);
     }
 
     onMovementStarted: revealedRow = null
@@ -91,9 +88,11 @@ ListView {
         flick: root
     }
 
-    // Drawn in the panel, since the list clips its children; its place is summed up the ancestors so
-    // each is a dependency
+    // Drawn in the panel's lane, since the list clips its children; its place is summed up the ancestors
+    // so each is a dependency. Inside the list's right edge (the list's own child, clipped with it) while
+    // the body scrolls, so the two bars never meet.
     ScrollLane {
+        readonly property bool inLane: root.laneHost !== null && !root.nested
         readonly property point at: {
             let x = 0, y = 0;
             for (let p = root; p !== null && p !== root.laneHost; p = p.parent) {
@@ -103,12 +102,12 @@ ListView {
             return Qt.point(x, y);
         }
 
-        parent: root.laneHost ?? root
+        parent: inLane ? root.laneHost : root
         flick: root
-        edge: root.laneHost ? at.x + root.width : root.width
-        lane: root.laneHost ? root.lane : 0
-        y: root.laneHost ? at.y : 0
+        edge: inLane ? at.x + root.width : root.width
+        lane: inLane ? root.lane : 0
+        y: inLane ? at.y : 0
         height: root.height
-        visible: scrolls && !root.unfolded && root.visible
+        visible: scrolls && root.visible
     }
 }

@@ -6,11 +6,15 @@
 #              Theme.panelMaxHeight): a short world at the minimum (the
 #              EmptyState fills the free room), a long one at the maximum
 #              (atMax, the list at its room, cut through a row's middle)
-#   unfold     a list in a mixed body keeps its fold under the maximum; past
-#              it the list unfolds (as tall as its rows, no scroll of its
-#              own) and the body is the one scroll
-#   reveal     the selected row stays in view: the list's own scroll, or the
-#              body's when the list is unfolded
+#   share      the body's lists share the room its other parts leave: a
+#              short one takes its rows, the others what it leaves, each
+#              room the panel's level; a temporary Box changes no list's
+#              height (the panel grows, then the body scrolls), a list at
+#              its floor (two rows and a half of its own rows) with the
+#              body scrolling too, each bar in its own place
+#   reveal     the selected row stays in view: the list's own scroll, then
+#              the body's while that scrolls too; the wheel over a list at
+#              its end or too short to scroll scrolls the body
 #   ghost      after a query moves the rows, the list draws one row per
 #              value: no row left over another (launcher/query)
 #   help       the key help, a page of every panel: the view's keys, then

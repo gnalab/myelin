@@ -37,6 +37,32 @@ import qs.widgets
         }
 
         steps: [
+            // The apps' list takes the room under the volume and the chip,
+            // cut through a row's middle; the keys reach its last app: in
+            // the list's view (and the body's while that scrolls too)
+            () => scene("sound/apps-many", {
+                    settings: {
+                        island: {
+                            scale: 1.5
+                        }
+                    }
+                }),
+            () => {
+                const p = panel("sound");
+                const l = piece(p, ListBox, "apps");
+                check("apps: the list's room is the panel's level", l.room, p.listRoom);
+                ok("apps: the list in it, scrolling", l.scrolls && l.height === l.heightIn(p.listRoom), [l.scrolls, l.height, p.listRoom]);
+                p.focusAt(p.rows().length - 1);
+                return waitFor(() => {
+                    const last = l.itemAtIndex(l.count - 1);
+                    return last !== null && inView(l, last) && inView(p.bodyScroll.flick, last);
+                }, 3000, "apps: the last app in view");
+            },
+            () => {
+                const l = piece(panel("sound"), ListBox, "apps");
+                ok("apps: the last app's slider has the keyboard", l.itemAtIndex(l.count - 1).row.control.activeFocus);
+                ok("apps: the list scrolled to it", l.contentY > l.originY, l.contentY);
+            },
             // Typing a level: 35 sets the volume to 0.35; past the top it
             // is the top; an app's too
             () => scene("sound/default"),

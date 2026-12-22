@@ -160,6 +160,20 @@
    "[n.name]"
   ]
  ],
+ "listen-apps-unfolded": [
+  [
+   "modules/sound/SoundView.qml",
+   "        values: Audio.apps\n",
+   "        values: Audio.apps\n        Layout.preferredHeight: contentHeight\n"
+  ]
+ ],
+ "listen-apps-reveal-body-only": [
+  [
+   "modules/sound/SoundView.qml",
+   "            appList.reveal(i - appsFrom, true);\n",
+   "            root.bodyScroll.reveal(appList, true);\n"
+  ]
+ ],
  "sound-hide-case": [
   [
    "lib/Hide.js",

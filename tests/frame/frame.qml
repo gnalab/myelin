@@ -9,6 +9,8 @@ import qs.patterns
         property var made: null
         // The test's shared panel (sharedPanel), made on the screen
         property var shared: null
+        // Measures taken in one step, read in the next
+        property var before: ({})
 
         prefix: "frame: "
         gallery: root
@@ -37,20 +39,42 @@ import qs.patterns
             return Math.abs(n - Math.round(n)) < 0.01;
         }
 
+        // The floor of a list: two rows and a half, by its own rows
+        function floorOf(l: var): real {
+            return 2 * (l.rowHeight + l.spacing) + l.rowHeight / 2;
+        }
+
+        // n values
+        function count(n: int): var {
+            return Array.from({
+                length: n
+            }, (_, i) => i);
+        }
+
+        // The ScrollLane of `flick` under `under`
+        function laneOf(under: var, flick: var): var {
+            return pieces(under, ScrollLane).find(b => b.flick === flick) ?? null;
+        }
+
+        // What the body's other parts leave its lists
+        function freeOf(p: var): real {
+            const lists = [p.list, p.tall].filter(l => l.visible);
+            return p.bodyRoom - (p.bodyScroll.contentHeight - lists.reduce((a, l) => a + l.height, 0));
+        }
+
         // A test panel of `top` px of content, then a ListBox of `rows`
-        // rows (at least `minRows`), `padding` round it (or an EmptyState
-        // alone: `empty`), shown; a while for its measure
-        function mixed(top: int, rows: int, minRows: int, empty: bool, padding: var): var {
+        // rows, a temporary Box, a growable ScrollBox of `tall` tall rows,
+        // `padding` round it (or an EmptyState alone: `empty`), shown; a
+        // while for its measure
+        function mixed(top: int, rows: int, tall: int, empty: bool, padding: var): var {
             if (made)
                 made.destroy();
             made = mixedPanel.createObject(screen, {
                 width: Theme.panelWidth,
                 active: true,
                 lead: top,
-                rows: Array.from({
-                    length: rows
-                }, (_, i) => i),
-                minRows: minRows,
+                rows: count(rows),
+                tallRows: count(tall),
                 empty: empty,
                 padding: padding ?? Theme.panelPadding
             });
@@ -103,7 +127,7 @@ import qs.patterns
                 const l = p.bodyList;
                 check("max: settings/many-scrolled is its natural height, clamped", p.implicitHeight, clamp(p));
                 ok("max: within a row of the maximum", p.implicitHeight >= Theme.panelMaxHeight - (l.rowHeight + l.spacing) && p.implicitHeight <= Theme.panelMaxHeight, p.implicitHeight);
-                ok("max: the list scrolls itself", l.scrolls && !l.unfolded && !p.bodyScroll.scrolls, [l.scrolls, l.unfolded, p.bodyScroll.scrolls]);
+                ok("max: the list scrolls itself", l.scrolls && !p.bodyScroll.scrolls, [l.scrolls, p.bodyScroll.scrolls]);
                 ok("max: the list is n rows and a half", halfRow(l), l.height);
                 check("max: half of a row as tall as the list's", l.rowHeight, l.itemAtIndex(l.count - 1)?.height);
                 ok("max: the list ends inside the panel's padding", l.mapToItem(p, 0, 0).y + l.height <= p.implicitHeight - p.padding + 0.5, [l.mapToItem(p, 0, 0).y, l.height, p.implicitHeight]);
@@ -113,7 +137,8 @@ import qs.patterns
             () => {
                 const p = panel("launcher");
                 const l = p.bodyList;
-                check("rows: launcher.rows rows and a half", l.height, l.maxRows * (l.rowHeight + l.spacing) + l.rowHeight / 2);
+                check("rows: the list's room is the panel's level", l.room, p.listRoom);
+                ok("rows: the list takes the room, n rows and a half", l.scrolls && halfRow(l) && l.height === l.heightIn(p.listRoom), [l.scrolls, l.height, p.listRoom]);
                 // The ScrollLane right of the list, in the panel
                 const bar = pieces(p, ScrollLane).find(b => b.parent === p) ?? null;
                 const at = l.mapToItem(p, 0, 0);
@@ -124,7 +149,7 @@ import qs.patterns
                 const hidden = panel("clipboard");
                 ok("hidden: a hidden panel keeps its header's room", !hidden.visible && hidden.headerRoom > 0, [hidden.visible, hidden.headerRoom]);
                 // ... and is measured while hidden: its list has its share
-                ok("hidden: a hidden panel's list has its share", isFinite(hidden.bodyList.panelRoom) && hidden.bodyList.panelRoom > 0, hidden.bodyList.panelRoom);
+                ok("hidden: a hidden panel's list has its room", isFinite(hidden.bodyList.room) && hidden.bodyList.room > 0, hidden.bodyList.room);
                 check("lane: the bar in the lane", bar ? [Math.round(bar.x), Math.round(bar.y), bar.height] : null, [Math.round(at.x + l.width + Math.round((p.padding - Theme.scrollBarWidth) / 2)), Math.round(at.y), l.height]);
                 // Reveal: the selected row stays in the list's view
                 p.select(0);
@@ -156,47 +181,144 @@ import qs.patterns
                 check("ghost: no current item", l.currentItem, null);
                 check("ghost: one row at each place", new Set(rows.map(c => Math.round(c.y))).size, rows.length);
             },
-            // A mixed body under the maximum: the list keeps its fold
+            // A short list: as tall as its rows; its room is the panel's
+            // level all the same, the rest of the body (it grows by itself)
             () => mixed(100, 3, 0, false),
             () => {
                 const l = made.list;
-                check("unfold: a short mixed body is its natural height", made.implicitHeight, clamp(made));
-                ok("unfold: not under the maximum", !l.unfolded && !made.unfolded && !made.atMax, [l.unfolded, made.unfolded, made.atMax]);
-                check("unfold: the list as tall as its rows", l.height, l.contentHeight);
+                check("short: a short mixed body is its natural height", made.implicitHeight, clamp(made));
+                ok("short: under the maximum", !made.atMax && !made.bodyScroll.scrolls, [made.atMax, made.bodyScroll.scrolls]);
+                check("short: the list as tall as its rows", l.height, l.contentHeight);
+                check("short: its room is the panel's level", l.room, made.listRoom);
+                ok("short: the level is the rest of the body", made.listRoom > l.contentHeight + l.rowHeight && Math.abs(made.listRoom - freeOf(made)) < 0.5, [made.listRoom, l.contentHeight, freeOf(made)]);
             },
-            // ... and a long list in it: the list scrolls itself, the body
-            // doesn't
+            // ... a long one takes the rest, cut through a row's middle
             () => mixed(100, 30, 0, false),
             () => {
                 const l = made.list;
-                ok("fold: the list takes the rest, folded", !l.unfolded && l.scrolls && !made.bodyScroll.scrolls, [l.unfolded, l.scrolls, made.bodyScroll.scrolls]);
-                ok("fold: inside the maximum", made.implicitHeight <= Theme.panelMaxHeight && made.implicitHeight > Theme.panelMaxHeight - (l.rowHeight + l.spacing), made.implicitHeight);
-                ok("fold: n rows and a half", halfRow(l), l.height);
-                // Scrolled to its end, then a long mixed body: the rest
-                // leaves the list two rows, less than its minRows, so the
-                // list unfolds and the body is the one scroll
-                l.positionViewAtEnd();
-                ok("fold: scrolled", l.contentY > l.originY, l.contentY);
-                made.minRows = 3;
-                made.lead = Theme.panelMaxHeight - 2 * Theme.panelPadding - 2 * Theme.rowHeight;
+                ok("long: the list scrolls itself, the body doesn't", l.scrolls && !made.bodyScroll.scrolls, [l.scrolls, made.bodyScroll.scrolls]);
+                ok("long: inside the maximum, within a row of it", made.implicitHeight <= Theme.panelMaxHeight && made.implicitHeight > Theme.panelMaxHeight - (l.rowHeight + l.spacing), made.implicitHeight);
+                ok("long: n rows and a half", halfRow(l), l.height);
+            },
+            // Two lists, one short: the short one takes its rows, the long
+            // one what that leaves, cut through a tall row's middle
+            () => mixed(60, 3, 30, false),
+            () => {
+                const l = made.list, s = made.tall;
+                check("share: the short list as tall as its rows", l.height, l.contentHeight);
+                ok("share: the long one gets what the short one leaves", Math.abs(made.listRoom - (freeOf(made) - l.contentHeight)) < 0.5, [made.listRoom, freeOf(made), l.contentHeight]);
+                check("share: both lists' room is the level", [l.room, s.room], [made.listRoom, made.listRoom]);
+                ok("share: the long one n tall rows and a half", s.scrolls && halfRow(s) && s.height === s.heightIn(made.listRoom), [s.scrolls, s.height, made.listRoom]);
+                ok("share: the body doesn't scroll", !made.bodyScroll.scrolls, made.bodyScroll.contentHeight);
+                before = {
+                    l: l.height,
+                    s: s.height,
+                    top: l.mapToItem(made, 0, 0).y,
+                    room: made.listRoom
+                };
+                made.boxHeight = 3 * Theme.rowHeight;
+                return hold(500);
+            },
+            // A temporary Box opening between them: no list's height
+            // changes; the panel grows to its maximum, the body scrolls
+            () => {
+                const l = made.list, s = made.tall;
+                ok("box: the box shows", made.box.visible);
+                check("box: the lists keep their heights", [l.height, s.height], [before.l, before.s]);
+                check("box: the list above stays put", l.mapToItem(made, 0, 0).y, before.top);
+                ok("box: the panel at its maximum, the body scrolls", made.atMax && made.implicitHeight === Theme.panelMaxHeight && made.bodyScroll.scrolls, [made.atMax, made.implicitHeight, made.bodyScroll.scrolls]);
+                // The short list's rows grow while the box shows: it takes
+                // them, up to its room; the other keeps its height
+                made.rows = count(5);
                 return hold(500);
             },
             () => {
-                const l = made.list;
-                ok("unfold: past the maximum the list unfolds", l.unfolded && made.unfolded, [l.unfolded, made.unfolded]);
-                check("unfold: as tall as its rows", l.height, l.contentHeight);
-                check("unfold: no scroll of its own", l.interactive, false);
-                check("unfold: the list shows from its top", l.contentY, l.originY);
-                ok("unfold: the panel at its maximum", made.atMax && made.implicitHeight === Theme.panelMaxHeight, [made.atMax, made.implicitHeight]);
-                ok("unfold: the body is the one scroll", made.bodyScroll.scrolls, made.bodyScroll.contentHeight);
-                // Reveal maps into the body's scroll
-                l.reveal(15, false);
-                return waitFor(() => inView(made.bodyScroll.flick, l.itemAtIndex(15)), 3000, "row 15 in the body's view");
+                const l = made.list, s = made.tall;
+                check("box: a short list grows to its rows", l.height, l.contentHeight);
+                check("box: the rooms stay while the box shows", [made.listRoom, s.height], [before.room, before.s]);
+                made.boxHeight = 0;
+                return hold(500);
             },
             () => {
+                const l = made.list, s = made.tall;
+                ok("box: closed, the level again", Math.abs(made.listRoom - (freeOf(made) - l.contentHeight)) < 0.5, [made.listRoom, freeOf(made), l.contentHeight]);
+                ok("box: the long list in it", s.height === s.heightIn(made.listRoom) && s.height < before.s, [s.height, before.s]);
+            },
+            // A box under a short list: the panel grows by it, the list
+            // keeps its height; past the maximum the body scrolls
+            () => mixed(100, 3, 0, false),
+            () => {
+                before = {
+                    l: made.list.height,
+                    panel: made.implicitHeight
+                };
+                made.boxHeight = 2 * Theme.rowHeight;
+                return hold(500);
+            },
+            () => {
+                ok("grow: the panel grows by the box", made.implicitHeight > before.panel + 2 * Theme.rowHeight && !made.atMax && !made.bodyScroll.scrolls, [made.implicitHeight, before.panel, made.atMax]);
+                check("grow: the list keeps its height", made.list.height, before.l);
+                made.boxHeight = Theme.panelMaxHeight;
+                return hold(500);
+            },
+            () => {
+                ok("grow: past the maximum the body scrolls", made.atMax && made.bodyScroll.scrolls, [made.atMax, made.bodyScroll.scrolls]);
+                check("grow: the list keeps its height", made.list.height, before.l);
+            },
+            // The other parts leave the lists less than their floors: each
+            // at two rows and a half of its own rows, the panel at its
+            // maximum, the body scrolls the rest
+            () => mixed(Theme.panelMaxHeight - 2 * Theme.panelPadding - 2 * Theme.rowHeight, 30, 30, false),
+            () => {
+                const l = made.list, s = made.tall, b = made.bodyScroll;
+                check("floor: the list at two rows and a half", l.height, floorOf(l));
+                check("floor: the tall list at two tall rows and a half", s.height, floorOf(s));
+                ok("floor: both lists scroll, the body too", l.scrolls && s.scrolls && b.scrolls && made.atMax, [l.scrolls, s.scrolls, b.scrolls, made.atMax]);
+                // The lists' bars inside their right edges, the body's in
+                // the panel's lane, right of them
+                const lb = laneOf(made, l), sb = laneOf(made, s.flick), bb = laneOf(made, b.flick);
+                ok("lanes: the three bars show", lb?.visible && sb?.visible && bb?.visible, [lb?.visible, sb?.visible, bb?.visible]);
+                const lx = lb ? lb.mapToItem(l, 0, 0).x : -1, sx = sb ? sb.mapToItem(s, 0, 0).x : -1;
+                ok("lanes: the list's bar inside its right edge", lx >= 0 && lx + lb.width <= l.width + 0.5, [lx, l.width]);
+                ok("lanes: the tall list's bar inside its right edge", sx >= 0 && sx + sb.width <= s.width + 0.5, [sx, s.width]);
+                ok("lanes: the body's bar right of the lists", bb && bb.mapToItem(made, 0, 0).x >= l.mapToItem(made, 0, 0).x + l.width - 0.5, bb?.mapToItem(made, 0, 0).x);
+                // A row past the list's view: in its view, then the body's
+                b.contentY = 0;
+                l.reveal(29, false);
+                return waitFor(() => l.itemAtIndex(29) !== null && inView(l, l.itemAtIndex(29)) && inView(b.flick, l.itemAtIndex(29)), 3000, "row 29 in the list's and the body's view");
+            },
+            () => {
+                const l = made.list, b = made.bodyScroll;
+                ok("nested: the row in the list's view", inView(l, l.itemAtIndex(29)), l.contentY);
+                ok("nested: the row in the body's view", inView(b.flick, l.itemAtIndex(29)), b.contentY);
+                // The same in a growable ScrollBox
+                b.contentY = 0;
+                made.tall.reveal(made.tallRow(29), false);
+                return waitFor(() => inView(made.tall.flick, made.tallRow(29)) && inView(b.flick, made.tallRow(29)), 3000, "tall row 29 in the list's and the body's view");
+            },
+            () => {
+                const s = made.tall, b = made.bodyScroll;
+                ok("nested: a tall row in its list's view", inView(s.flick, made.tallRow(29)), s.contentY);
+                ok("nested: a tall row in the body's view", inView(b.flick, made.tallRow(29)), b.contentY);
                 const l = made.list;
-                ok("reveal: unfolded, the row in the body's view", inView(made.bodyScroll.flick, l.itemAtIndex(15)), made.bodyScroll.contentY);
-                check("reveal: the list itself didn't scroll", l.contentY, l.originY);
+                // The wheel over a list at its end scrolls the body
+                b.contentY = 0;
+                pointer.mouseWheel(l, l.width / 2, Theme.rowHeight / 2, 0, -120);
+                return hold(400);
+            },
+            () => {
+                ok("wheel: at a list's end the body scrolls", made.bodyScroll.contentY > 0, made.bodyScroll.contentY);
+            },
+            // ... and over a list too short to scroll
+            () => mixed(Theme.panelMaxHeight - 2 * Theme.panelPadding - 2 * Theme.rowHeight, 2, 30, false),
+            () => {
+                const l = made.list;
+                ok("wheel: a short list, the body scrolls", !l.scrolls && made.bodyScroll.scrolls, [l.scrolls, made.bodyScroll.scrolls]);
+                pointer.mouseWheel(l, l.width / 2, Theme.rowHeight / 2, 0, -120);
+                return hold(400);
+            },
+            () => {
+                ok("wheel: over a short list the body scrolls", made.bodyScroll.contentY > 0, made.bodyScroll.contentY);
             },
             // Under a raised minimum an EmptyState fills the free room, its
             // lines in the middle
@@ -341,10 +463,17 @@ import qs.patterns
 
             property int lead: 0
             property var rows: []
-            property int minRows: 0
+            property var tallRows: []
             property bool empty: false
+            property real boxHeight: 0
             readonly property ListBox list: listBox
+            readonly property ScrollBox tall: tallBox
+            readonly property Box box: openBox
             readonly property EmptyState emptyState: emptyBox
+
+            function tallRow(i: int): Item {
+                return tallRepeater.itemAt(i);
+            }
 
             Rectangle {
                 Layout.fillWidth: true
@@ -365,12 +494,47 @@ import qs.patterns
 
                 visible: mp.rows.length > 0
                 values: mp.rows
-                minRows: mp.minRows
 
                 delegate: Rectangle {
                     width: ListView.view.width
                     height: Theme.rowHeight
                     color: "transparent"
+                }
+            }
+
+            // Nothing in its place at rest, its gap too
+            Box {
+                id: openBox
+
+                kind: "open"
+                temporary: true
+                restRoom: -mp.spacing
+                visible: mp.boxHeight > 0
+
+                Item {
+                    Layout.fillWidth: true
+                    implicitHeight: mp.boxHeight
+                }
+            }
+
+            ScrollBox {
+                id: tallBox
+
+                grows: true
+                rowHeight: Theme.rowHeightTall
+                spacing: Theme.rowGap
+                visible: mp.tallRows.length > 0
+
+                Repeater {
+                    id: tallRepeater
+
+                    model: mp.tallRows
+
+                    delegate: Rectangle {
+                        Layout.fillWidth: true
+                        implicitHeight: Theme.rowHeightTall
+                        color: "transparent"
+                    }
                 }
             }
         }

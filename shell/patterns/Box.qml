@@ -8,11 +8,16 @@ import qs.theme
 // Rows in a box: `kind` "group" (a notification app's entries, faint fill) or "open" (a row grown to
 // show its details, lit like a selection). Padding above and below only, so the fill reaches the panel's
 // edge and rows sit where rows do. An optional `header` line; `opened` false shows the header alone.
+// `temporary`: a box that opens on a press in a panel (a form, a search); while one shows, its PanelView
+// keeps the lists' rooms, and it measures the panel at rest with `restRoom` in its place (the row it
+// stands for; negative takes a gap away).
 Rectangle {
     id: root
 
     property string kind: "group"
     property bool opened: true
+    property bool temporary: false
+    property real restRoom: 0
     property alias header: headerRow.data
     default property alias content: body.data
 

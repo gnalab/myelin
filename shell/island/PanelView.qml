@@ -8,11 +8,14 @@ import qs.theme
 
 // Base for the states that open a panel under the bar: optional `header`,
 // the body (children) and optional `footer`, between Theme.panelMinHeight
-// and panelMaxHeight; past the maximum the body scrolls. The body's lists
-// share the room left (ListBox.panelRoom) and unfold into the scroll when
-// that doesn't fit; `bodyList` scrolls itself. The view hands every key to
-// helpKey() first (F1, `?`: the key help). measure() runs once the layout
-// settles, also while hidden; the height never depends on the frame.
+// and panelMaxHeight. The body's lists (each ListBox, each growable
+// ScrollBox) share the room its other parts leave at rest: every list gets
+// `listRoom`, the level where the short ones take their rows and the others
+// share the rest evenly (each sized in it by ListHeight.of). While a
+// temporary Box shows, the rooms stay: the panel grows, and past its maximum
+// the body scrolls too. The view hands every key to helpKey() first (F1, `?`:
+// the key help). measure() runs once the layout settles, also while hidden;
+// the height never depends on the frame.
 IslandView {
     id: root
 
@@ -24,6 +27,7 @@ IslandView {
     property bool docked: true
     property Item header: null
     property Item footer: null
+    // The body's one list, where a view has one (ListPanel's)
     property ListBox bodyList: null
     default property alias content: body.content
     property int padding: Theme.panelPadding
@@ -59,9 +63,12 @@ IslandView {
     readonly property bool atMax: naturalHeight > Theme.panelMaxHeight + 0.5
     readonly property ScrollBox bodyScroll: body
 
-    property bool unfolded: false
+    // The room every list of the body gets (Infinity: not measured yet)
+    property real listRoom: Infinity
     // measure() reads visibility; an item of a hidden view reads hidden
     property bool measuring: false
+    // The next measure() sets listRoom even while a temporary Box shows
+    property bool remeasureRooms: false
 
     width: parent ? parent.width : 0
     visible: opacity > 0 || measuring
@@ -80,20 +87,64 @@ IslandView {
         return help.keys(event, question);
     }
 
-    // The pieces of `kind` under `item`, depth first, not inside a list or
-    // another piece of that kind
-    function piecesIn(item: Item, kind: string): var {
-        let out = [];
+    // A list: a ListBox or a growable ScrollBox
+    function isList(item: Item): bool {
+        return (item as ListBox) !== null || ((item as ScrollBox)?.grows ?? false);
+    }
+
+    // A temporary Box that shows
+    function isOpenBox(item: Item): bool {
+        return ((item as Box)?.temporary ?? false) && item.visible;
+    }
+
+    // The shown parts under `item` into `out`, depth first: its lists (`boxed`
+    // ones inside an open temporary Box), the open temporary Boxes, the
+    // EmptyStates; `out.open` when a temporary Box shows, one in a growable
+    // ScrollBox too. Nothing inside a list or another ListView.
+    function partsIn(item: Item, boxed: bool, out: var): var {
         for (const c of item.children) {
             const p = c as Item;
-            if (!p)
+            if (!p || !p.visible)
                 continue;
-            if ((p as ListBox) && kind === "ListBox" || (p as EmptyState) && kind === "EmptyState")
-                out.push(p);
-            else if (!(p as ListView))
-                out = out.concat(piecesIn(p, kind));
+            if (isList(p)) {
+                (boxed ? out.boxed : out.lists).push(p);
+                out.open = out.open || (p as ScrollBox) !== null && boxIn(p);
+            } else if ((p as EmptyState) !== null) {
+                out.empties.push(p);
+            } else if (isOpenBox(p)) {
+                out.boxes.push(p);
+                out.open = true;
+                partsIn(p, true, out);
+            } else if ((p as ListView) === null) {
+                partsIn(p, boxed, out);
+            }
         }
         return out;
+    }
+
+    // An open temporary Box under `item`
+    function boxIn(item: Item): bool {
+        for (const c of item.children) {
+            const p = c as Item;
+            if (p && p.visible && (isOpenBox(p) || boxIn(p)))
+                return true;
+        }
+        return false;
+    }
+
+    // The level where lists of `contents` fill `free`: the lists under it
+    // take their content, the others share what is left evenly; with room to
+    // spare, the most the longest may grow to (no list: all of it)
+    function level(contents: var, free: real): real {
+        const c = contents.slice().sort((a, b) => a - b);
+        let left = Math.max(0, free);
+        for (let i = 0; i < c.length - 1; i++) {
+            const even = left / (c.length - i);
+            if (c[i] > even)
+                return even;
+            left -= c[i];
+        }
+        return left;
     }
 
     function measure(): void {
@@ -101,38 +152,50 @@ IslandView {
             return;
         body.settle();
         measuring = true;
-        const lists = (bodyList ? [bodyList] : piecesIn(body, "ListBox")).filter(l => l.visible);
-        const empties = piecesIn(body, "EmptyState").filter(e => e.visible);
+        const parts = partsIn(body, false, {
+            lists: [],
+            boxed: [],
+            boxes: [],
+            empties: [],
+            open: false
+        });
         measuring = false;
         let held = 0;
-        for (const l of lists)
-            held += l.height;
-        for (const e of empties)
+        for (const l of parts.lists)
+            held += l.taken;
+        for (const e of parts.empties)
             held += e.extra;
+        // The other parts, then the same at rest: each open box's room as the row it stands for
         const rest = body.contentHeight - held;
-        const share = lists.length > 0 ? Math.max(0, Math.floor((bodyRoom - rest) / lists.length)) : Infinity;
-        let folded = 0, whole = 0;
-        for (const l of lists) {
-            folded += l.folded(share);
-            whole += l.contentHeight;
-        }
-        const unfold = bodyList === null && lists.length > 0 && rest + folded > bodyRoom + 0.5;
-        const natural = 2 * padding + headerRoom + footerRoom + rest + (unfold ? whole : folded);
-        const free = empties.length > 0 ? Math.max(0, Theme.panelMinHeight - natural) : 0;
-        unfolded = unfold;
-        for (const l of lists) {
-            l.panelRoom = share;
-            l.unfolded = unfold;
+        let atRest = rest;
+        for (const b of parts.boxes)
+            atRest -= b.implicitHeight - b.restRoom;
+        if (!parts.open || remeasureRooms || !isFinite(listRoom))
+            listRoom = level(parts.lists.map(l => l.contentHeight), bodyRoom - atRest);
+        remeasureRooms = false;
+        let natural = 2 * padding + headerRoom + footerRoom + rest;
+        for (const l of parts.lists)
+            natural += l.heightIn(listRoom);
+        const free = parts.empties.length > 0 ? Math.max(0, Theme.panelMinHeight - natural) : 0;
+        for (const l of parts.lists.concat(parts.boxed)) {
+            l.room = listRoom;
             l.scroller = body;
-            l.laneHost = root;
+            if ((l as ListBox) !== null)
+                (l as ListBox).laneHost = root;
         }
-        for (const e of empties)
-            e.extra = Math.floor(free / empties.length);
+        for (const e of parts.empties)
+            e.extra = Math.floor(free / parts.empties.length);
     }
 
     // A timer of the panel's own, not Qt.callLater: none runs once it is gone
     function remeasure(): void {
         measureLater.restart();
+    }
+
+    // remeasure(), the rooms too while a temporary Box shows
+    function remeasureAll(): void {
+        remeasureRooms = true;
+        remeasure();
     }
 
     Timer {
@@ -144,6 +207,10 @@ IslandView {
 
     Component.onCompleted: remeasure()
     onBodyRoomChanged: remeasure()
+    onActiveChanged: {
+        if (active)
+            remeasureAll();
+    }
     onHelpShownChanged: {
         helpBox.contentY = 0;
         remeasure();
@@ -154,6 +221,10 @@ IslandView {
 
         function onPanelMinHeightChanged(): void {
             root.remeasure();
+        }
+
+        function onPanelMaxHeightChanged(): void {
+            root.remeasureAll();
         }
     }
 

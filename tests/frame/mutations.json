@@ -30,35 +30,54 @@
  "frame-list-held-ignored": [
   [
    "island/PanelView.qml",
-   "            held += l.height;\n",
+   "            held += l.taken;\n",
    ""
   ]
  ],
  "frame-share-ignored": [
   [
    "island/PanelView.qml",
-   "            l.panelRoom = share;\n",
+   "            l.room = listRoom;\n",
    ""
   ]
  ],
- "frame-never-unfolds": [
+ "frame-room-is-content": [
   [
    "island/PanelView.qml",
-   "const unfold = bodyList === null && lists.length > 0 && rest + folded > bodyRoom + 0.5;",
-   "const unfold = false;"
+   "            l.room = listRoom;\n",
+   "            l.room = l.contentHeight;\n"
   ]
  ],
- "frame-always-unfolds": [
+ "frame-no-give-back": [
   [
    "island/PanelView.qml",
-   "const unfold = bodyList === null && lists.length > 0 && rest + folded > bodyRoom + 0.5;",
-   "const unfold = bodyList === null && lists.length > 0;"
+   "            if (c[i] > even)\n",
+   "            if (true)\n"
+  ]
+ ],
+ "frame-room-on-box-open": [
+  [
+   "island/PanelView.qml",
+   "if (!parts.open || remeasureRooms || !isFinite(listRoom))",
+   "if (true)"
+  ],
+  [
+   "island/PanelView.qml",
+   "            atRest -= b.implicitHeight - b.restRoom;\n",
+   "            atRest -= 0;\n"
+  ]
+ ],
+ "frame-rooms-not-frozen": [
+  [
+   "island/PanelView.qml",
+   "if (!parts.open || remeasureRooms || !isFinite(listRoom))",
+   "if (true)"
   ]
  ],
  "frame-no-free-room": [
   [
    "island/PanelView.qml",
-   "e.extra = Math.floor(free / empties.length);",
+   "e.extra = Math.floor(free / parts.empties.length);",
    "e.extra = 0;"
   ]
  ],
@@ -78,44 +97,58 @@
  ],
  "frame-whole-rows": [
   [
-   "patterns/ListBox.qml",
-   "Math.floor((cap - rowHeight / 2) / step)) * step + rowHeight / 2;",
-   "Math.floor((cap + spacing) / step)) * step - spacing;"
+   "patterns/ListHeight.js",
+   "Math.floor((room - rowHeight / 2) / step)) * step + rowHeight / 2;",
+   "Math.floor((room + gap) / step)) * step - gap;"
   ]
  ],
- "frame-max-rows-whole": [
+ "frame-no-snap": [
   [
-   "patterns/ListBox.qml",
-   "Math.min(space, maxRows * step + rowHeight / 2)",
-   "Math.min(space, maxRows * step - spacing)"
+   "patterns/ListHeight.js",
+   "const h = content <= room + 0.5 ? content : Math.max(0, Math.floor((room - rowHeight / 2) / step)) * step + rowHeight / 2;",
+   "const h = Math.min(content, room);"
   ]
  ],
- "frame-min-rows-ignored": [
+ "frame-no-floor": [
   [
-   "patterns/ListBox.qml",
-   "return Math.max(least, h);",
-   "return h;"
+   "patterns/ListHeight.js",
+   "    return Math.max(floor, h);\n",
+   "    return h;\n"
   ]
  ],
- "frame-unfolded-keeps-fold": [
+ "frame-floor-from-row-height": [
   [
-   "patterns/ListBox.qml",
-   "Layout.preferredHeight: unfolded ? contentHeight : foldedHeight",
-   "Layout.preferredHeight: foldedHeight"
+   "patterns/ScrollBox.qml",
+   "ListHeight.of(column.implicitHeight, space, rowHeight, spacing, Theme.rowHeightTall)",
+   "ListHeight.of(column.implicitHeight, space, Theme.rowHeight, spacing, Theme.rowHeightTall)"
   ]
  ],
- "frame-unfolded-flicks": [
+ "frame-list-unfolds": [
   [
    "patterns/ListBox.qml",
-   "interactive: !unfolded",
-   "interactive: true"
+   "Layout.preferredHeight: taken",
+   "Layout.preferredHeight: contentHeight"
   ]
  ],
- "frame-reveal-own-scroll": [
+ "frame-reveal-no-body-chain": [
   [
    "patterns/ListBox.qml",
-   "if (unfolded && scroller && row)",
+   "if (nested && row)",
    "if (false)"
+  ]
+ ],
+ "frame-scrollbox-reveal-no-body-chain": [
+  [
+   "patterns/ScrollBox.qml",
+   "if (nested && typeof target !== \"number\")",
+   "if (false)"
+  ]
+ ],
+ "frame-reveal-body-only": [
+  [
+   "patterns/ListBox.qml",
+   "        Reveal.index(root, revealedIndex, revealedAhead);\n",
+   ""
   ]
  ],
  "frame-ghost-current-row": [
@@ -140,22 +173,36 @@
  "frame-lane-inside": [
   [
    "patterns/ListBox.qml",
-   "lane: root.laneHost ? root.lane : 0",
+   "lane: inLane ? root.lane : 0",
    "lane: 0"
   ]
  ],
  "frame-lane-in-list": [
   [
    "island/PanelView.qml",
-   "            l.laneHost = root;\n",
-   ""
+   "(l as ListBox).laneHost = root;",
+   "{}"
   ]
  ],
  "frame-lane-hidden": [
   [
    "patterns/ListBox.qml",
-   "visible: scrolls && !root.unfolded && root.visible",
+   "visible: scrolls && root.visible",
    "visible: false"
+  ]
+ ],
+ "frame-lane-nested-outside": [
+  [
+   "patterns/ListBox.qml",
+   "readonly property bool inLane: root.laneHost !== null && !root.nested",
+   "readonly property bool inLane: root.laneHost !== null"
+  ]
+ ],
+ "frame-scrollbox-lane-nested-outside": [
+  [
+   "patterns/ScrollBox.qml",
+   "lane: root.nested ? 0 : root.lane",
+   "lane: root.lane"
   ]
  ],
  "frame-settings-short-rows": [

@@ -16,7 +16,7 @@ import "Sinks.js" as Sinks
 // sound.max with a mark at 100 %) and the output chip, which opens the outputs Menu (a pick sets
 // the default). Body: the microphone while an app records (sound.mic) and the playing apps, each a
 // LevelRow in a ListBox; a right click on an app opens "Play on" (with pw-metadata and more than
-// one output). Past the panel's maximum the app list unfolds into the body scroll.
+// one output). The app list takes the room the panel leaves it, then scrolls.
 //
 // Keys: Up/Down move focus between sliders, Left/Right change the focused one (none: the volume),
 // m mutes it, Enter types its value. Wheel and arrows step by sound.step.
@@ -254,17 +254,12 @@ PanelView {
         title: "Apps"
     }
 
-    // Shows all rows; past the panel's maximum it unfolds into the body scroll
     ListBox {
         id: appList
-
-        // Its own flickable, or the body's once unfolded
-        readonly property Flickable scroll: unfolded ? root.bodyScroll.flick : appList
 
         objectName: "apps"
         visible: root.showApps
         values: Audio.apps
-        minRows: values.length
 
         delegate: Item {
             id: app
@@ -273,12 +268,16 @@ PanelView {
             readonly property LevelRow row: appRow
             // Play on anchor (openPlayOn moves it to the click)
             readonly property Item anchor: playOnAnchor
-            // Row middle within the scroll; icons hide past that (the software renderer draws them
-            // past a clip)
+            // Row middle within the list's view and the body's; icons hide past that (the software
+            // renderer draws them past a clip)
             readonly property bool middleIn: {
-                const f = appList.scroll;
+                const b = root.bodyScroll.flick;
                 // Dependencies: mapToItem() alone tracks no changes
-                void [y, f.contentHeight];
+                void [y, appList.contentY, appList.y, b.contentY, b.contentHeight];
+                return middleWithin(appList) && middleWithin(b);
+            }
+
+            function middleWithin(f: Flickable): bool {
                 const middle = mapToItem(f.contentItem, 0, height / 2).y;
                 return middle >= f.contentY && middle <= f.contentY + f.height;
             }

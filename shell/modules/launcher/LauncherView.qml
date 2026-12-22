@@ -414,7 +414,6 @@ ListPanel {
         id: list
 
         values: root.listRows
-        maxRows: root.config.rows
         visible: count > 0
 
         HoverSelect {

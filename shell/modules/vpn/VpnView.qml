@@ -7,7 +7,6 @@ import Quickshell
 import qs.island
 import qs.controls
 import qs.patterns
-import qs.services
 import qs.theme
 import qs.widgets
 
@@ -186,7 +185,6 @@ PanelView {
         ListBox {
             visible: block.hasRows
             values: block.src !== null ? block.src.rows.map(r => r.id) : []
-            maxRows: Settings.values.vpn.rows
 
             delegate: VpnRow {
                 kind: block.modelData

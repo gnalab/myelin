@@ -198,14 +198,14 @@
  "scroll-no-room": [
   [
    "patterns/ScrollBox.qml",
-   "implicitHeight: Math.min(column.implicitHeight, room)",
-   "implicitHeight: column.implicitHeight"
+   "Theme.rowHeightTall) : Math.min(column.implicitHeight, space);",
+   "Theme.rowHeightTall) : column.implicitHeight;"
   ]
  ],
  "scroll-bar-inside": [
   [
    "patterns/ScrollBox.qml",
-   "edge: root.width\n        lane: root.lane\n",
+   "edge: root.width\n        lane: root.nested ? 0 : root.lane\n",
    "edge: root.width\n        lane: 0\n"
   ]
  ],
