@@ -12,8 +12,11 @@ import qs.theme
 import qs.widgets
 
 // The clipboard panel: pinned entries, a Divider, then the history; typing
-// searches. The selected row opens and shows Pin and Remove. keyList says what
-// every key does; the trash clears the history after a second click.
+// searches. The selected row shows Pin and Remove; it opens (its whole text,
+// an image's preview) when a key or a click selected it, not the pointer
+// passing over it, and only keys and clicks scroll the list to it. keyList
+// says what every key does; the trash clears the history after a second
+// click.
 ListPanel {
     id: root
 
@@ -25,6 +28,8 @@ ListPanel {
     // The pinned copy to select once the pinned list has it
     property string followKey: ""
     property string lastQuery: ""
+    // The pointer picked the selection (HoverSelect): its row stays closed, the list stays put
+    property bool pointed: false
     readonly property bool paste: config.onPick === "paste"
     // Keep in step with the key handling (Field, ListPanel, this view's functions)
     keys: [
@@ -103,13 +108,27 @@ ListPanel {
         trash.armed = true;
     }
 
-    // Selected where it is: the list doesn't scroll ahead as a move key does
+    // The pointer's pick: selected where it is, closed; the list doesn't scroll
     function point(index: int): void {
         if (index < 0 || index >= results.length)
             return;
+        pointed = true;
         selected = index;
         selectedKey = results[index].key;
         followKey = "";
+    }
+
+    // A click on a row: selected and open, then picked
+    function clicked(index: int): void {
+        point(index);
+        pointed = false;
+        pick(results[index], paste);
+    }
+
+    // reveal(), unless the pointer picked the selection
+    function revealSelection(ahead: bool): void {
+        if (!pointed)
+            reveal(ahead);
     }
 
     field: search
@@ -122,6 +141,7 @@ ListPanel {
         if (active) {
             trash.armed = false;
             hideHelp();
+            pointed = false;
             selected = 0;
             selectedKey = "";
             followKey = "";
@@ -134,6 +154,7 @@ ListPanel {
         let i = -1;
         if (search.text !== lastQuery) {
             followKey = "";
+            pointed = false;
             list.positionViewAtBeginning();
         } else {
             i = followKey !== "" ? results.findIndex(e => e.key === followKey) : -1;
@@ -149,14 +170,15 @@ ListPanel {
         selected = Math.max(0, i);
         selectedKey = results.length > 0 ? results[selected].key : "";
     }
-    // The last call of a turn sets reveal's argument
+    // The last call of a turn sets revealSelection's argument
     onSelectedByKeys: {
+        pointed = false;
         selectedKey = results[selected].key;
         followKey = "";
-        Qt.callLater(reveal, true);
+        Qt.callLater(revealSelection, true);
     }
-    onSelectedChanged: Qt.callLater(reveal, false)
-    onSelectedKeyChanged: Qt.callLater(reveal, false)
+    onSelectedChanged: Qt.callLater(revealSelection, false)
+    onSelectedKeyChanged: Qt.callLater(revealSelection, false)
 
     Binding {
         target: Clipboard
@@ -222,7 +244,7 @@ ListPanel {
             readonly property bool pinned: modelData.db === "pinned"
             readonly property string kind: Clipboard.kindOf(modelData)
             readonly property bool selected: index === root.selected
-            readonly property bool expanded: selected && kind !== "large"
+            readonly property bool expanded: selected && !root.pointed && kind !== "large"
             // Labels: Pinned over the first row, History when pinned rows are above; none while searching
             readonly property string section: root.query !== "" ? "" : index === 0 ? (pinned ? "Pinned" : "") : root.results[index - 1]?.db !== modelData.db ? "History" : ""
             readonly property string thumbnail: Clipboard.thumbnails[modelData.key] ?? ""
@@ -261,7 +283,7 @@ ListPanel {
                     titleElide: cell.kind === "file" ? Text.ElideMiddle : Text.ElideRight
                     muted: cell.kind === "large"
                     media: cell.kind === "image" ? preview : null
-                    onClicked: root.pick(cell.modelData, root.paste)
+                    onClicked: root.clicked(cell.index)
 
                     lead: Item {
                         implicitWidth: Theme.rowIconSize

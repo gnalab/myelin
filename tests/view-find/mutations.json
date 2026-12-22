@@ -185,5 +185,33 @@
  ],
  "hover-fill-in-list": [
   ["patterns/ItemRow.qml", "hover.hovered && !hoverSelects && (clickable || hasActions)", "hover.hovered && (clickable || hasActions)"]
+ ],
+ "find-clipboard-hover-opens": [
+  [
+   "modules/clipboard/ClipboardView.qml",
+   "selected && !root.pointed && kind !== \"large\"",
+   "selected && kind !== \"large\""
+  ]
+ ],
+ "find-clipboard-hover-reveals": [
+  [
+   "modules/clipboard/ClipboardView.qml",
+   "        if (!pointed)\n            reveal(ahead);\n",
+   "        reveal(ahead);\n"
+  ]
+ ],
+ "find-clipboard-key-stays-pointed": [
+  [
+   "modules/clipboard/ClipboardView.qml",
+   "    onSelectedByKeys: {\n        pointed = false;\n",
+   "    onSelectedByKeys: {\n"
+  ]
+ ],
+ "find-clipboard-click-stays-closed": [
+  [
+   "modules/clipboard/ClipboardView.qml",
+   "        pointed = false;\n        pick(results[index], paste);\n",
+   "        pick(results[index], paste);\n"
+  ]
  ]
 }

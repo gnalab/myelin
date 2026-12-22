@@ -94,6 +94,64 @@ import qs.widgets
                 ok("pointer: its Pin and × show", clipRow(p, 3).showActions);
                 ok("pointer: the first entry's went", !clipRow(p, 0).showActions);
             },
+            // A pointer pick neither opens the row nor scrolls the list (a row cut at the list's
+            // lower edge stays cut); a key opens it
+            () => scene("clipboard/many"),
+            () => {
+                const p = panel("clipboard");
+                const l = p.listBox;
+                let cut = -1;
+                for (let i = 1; i < l.count && cut < 0; i++) {
+                    const r = l.itemAtIndex(i);
+                    const top = r ? r.y - l.contentY : Infinity;
+                    if (r && top < l.height - 4 && top + r.height > l.height && p.results[i].kind !== "large")
+                        cut = i;
+                }
+                ok("open: a row cut at the list's lower edge", cut > 0, cut);
+                t.target = cut;
+                t.startY = l.contentY;
+                const r = l.itemAtIndex(cut);
+                const visible = l.height - (r.y - l.contentY);
+                pointer.mouseMove(r, r.width / 2, visible / 2);
+                return hold(300);
+            },
+            () => {
+                const p = panel("clipboard");
+                const r = p.listBox.itemAtIndex(t.target);
+                const visible = p.listBox.height - (r.y - p.listBox.contentY);
+                pointer.mouseMove(r, r.width / 2 + 4, visible / 2);
+                return waitFor(() => p.selected === t.target, 3000, "the cut row selected by the pointer");
+            },
+            () => hold(300),
+            () => {
+                const p = panel("clipboard");
+                check("open: the pointer's pick doesn't open the row", clipRow(p, t.target).expanded, false);
+                check("open: nor scroll the list", p.listBox.contentY, t.startY);
+                ok("open: its Pin and × show", clipRow(p, t.target).showActions);
+                p.field.forceActiveFocus();
+                key(Qt.Key_Down);
+                return hold(300);
+            },
+            () => {
+                const p = panel("clipboard");
+                check("open: Down selects the next row", p.selected, t.target + 1);
+                ok("open: a key opens it", clipRow(p, t.target + 1).expanded || p.results[t.target + 1].kind === "large", p.results[t.target + 1].kind);
+                ok("open: and scrolls to it", p.listBox.contentY > t.startY, [p.listBox.contentY, t.startY]);
+                key(Qt.Key_Up);
+                return hold(300);
+            },
+            () => {
+                const p = panel("clipboard");
+                ok("open: Up back: the row the pointer picked opens", clipRow(p, t.target).expanded);
+            },
+            // A click opens the row it picks
+            () => scene("clipboard/default"),
+            () => {
+                const p = panel("clipboard");
+                const r = clipRow(p, 3);
+                pointer.mouseClick(r, r.width / 3, r.height / 2);
+                check("open: a click selects and opens its row", [p.selected, p.pointed, clipRow(p, 3).expanded], [3, false, true]);
+            },
             // No apps at all: "No apps found" and why
             () => scene("launcher/no-apps"),
             () => {
@@ -379,4 +437,5 @@ import qs.widgets
         property int wheelUnder: -1
 
         property int target: -1
+        property real startY: 0
     }

@@ -19,9 +19,11 @@
 #              launcher's calculation and its Apps
 #   lead       every clipboard entry has a lead (plain text the text glyph),
 #              so every title starts at one edge
-#   open       the open image keeps its first line (thumbnail, text,
-#              buttons), the preview under it from the text's edge with a
-#              large picture's corners; also while the trash is armed
+#   open       a pointer pick selects a row without opening it or scrolling
+#              the list; a key or a click opens it; the open image keeps its
+#              first line (thumbnail, text, buttons), the preview under it
+#              from the text's edge with a large picture's corners; also
+#              while the trash is armed
 #   hide       launcher.hide leaves an app out by its id in any case; the
 #              setting emptied lists it again
 # needs: gallery
