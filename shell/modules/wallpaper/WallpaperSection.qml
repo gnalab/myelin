@@ -351,7 +351,7 @@ PanelSection {
         Image {
             anchors.fill: parent
             visible: status === Image.Ready
-            source: frame.image && Math.abs(frame.index - root.selected) <= root.near ? Wallpapers.url(frame.image.path) : ""
+            source: frame.image && Math.abs(frame.index - root.selected) <= root.near ? Paths.url(frame.image.path) : ""
             sourceSize: Qt.size(2 * root.frameWidth, 2 * root.frameHeight)
             asynchronous: true
             fillMode: Image.PreserveAspectCrop

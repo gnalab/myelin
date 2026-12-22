@@ -26,11 +26,6 @@ Singleton {
     readonly property var probes: []
     property var calls: []
 
-    // Same as the real one
-    function url(p: string): string {
-        return p === "" ? "" : "file://" + p.split("/").map(encodeURIComponent).join("/");
-    }
-
     function pathFor(output: string): string {
         return path;
     }

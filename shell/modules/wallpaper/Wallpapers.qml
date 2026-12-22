@@ -4,10 +4,11 @@ pragma Singleton
 import QtQuick
 import Qt.labs.folderlistmodel
 import Quickshell
-import Quickshell.Io
 
 import qs.lib
 import qs.services
+
+import "../../lib/Json.js" as Json
 
 // Wallpaper picks: the images in wallpaper.folder (FolderListModel, not recursive, watched) and the
 // path each output shows; WallpaperWindow draws them. A folder missing at start or on a
@@ -60,13 +61,8 @@ Singleton {
 
     readonly property string stateDir: Paths.state
     readonly property string statePath: stateDir + "/wallpaper.json"
-    readonly property string runtimeBase: Quickshell.env("XDG_RUNTIME_DIR") ?? ""
-    readonly property string runDir: runtimeBase !== "" ? runtimeBase + "/myelin" : stateDir + "/run"
-    readonly property string loginMarker: runDir + "/wallpaper-login"
+    readonly property string loginMarker: Paths.run + "/wallpaper-login"
 
-    property bool stateRead: false
-    // The file could not be read as picks: never written
-    property bool broken: false
     // Checked with `test -d` for `checkedDir`: FolderListModel given a missing folder lists the
     // shell's own folder at start, and later stays empty and never gets ready
     property bool dirExists: false
@@ -77,17 +73,12 @@ Singleton {
     readonly property bool listed: dirChecked && (!dirExists || folder.status !== FolderListModel.Loading && samePath(String(folder.folder), dir))
     // relist() ran after `listed`
     property bool itemsCurrent: false
-    readonly property bool ready: stateRead && itemsCurrent
+    readonly property bool ready: stateFile.ready && itemsCurrent
 
     property var pending: []
 
     // Picks decoded one after another: [{ file, done }]
     property var probes: []
-
-    // Names may hold "#", "?", "%"
-    function url(p: string): string {
-        return p === "" ? "" : "file://" + p.split("/").map(encodeURIComponent).join("/");
-    }
 
     function samePath(u: string, p: string): bool {
         const strip = s => s.length > 1 && s.endsWith("/") ? s.substring(0, s.length - 1) : s;
@@ -234,12 +225,14 @@ Singleton {
     }
 
     function save(): void {
-        if (!stateRead || broken)
-            return;
-        stateFile.setText(JSON.stringify({
+        stateFile.save();
+    }
+
+    function serialize(): string {
+        return JSON.stringify({
             path: path,
             outputs: outputs
-        }));
+        });
     }
 
     function probe(file: string, done: var): void {
@@ -250,7 +243,7 @@ Singleton {
             }
         ]);
         if (probes.length === 1)
-            probeImage.source = url(file);
+            probeImage.source = Paths.url(file);
     }
 
     function probed(ok: bool): void {
@@ -264,7 +257,7 @@ Singleton {
         if (previewHeld && !probes.some(pr => pr.file === previewPath))
             stopPreview();
         if (probes.length > 0)
-            probeImage.source = url(probes[0].file);
+            probeImage.source = Paths.url(probes[0].file);
     }
 
     // { path, outputs }, empty for an empty file, null when not in this format
@@ -274,12 +267,7 @@ Singleton {
                 path: "",
                 outputs: {}
             };
-        let data;
-        try {
-            data = JSON.parse(text);
-        } catch (e) {
-            return null;
-        }
+        const data = Json.parse(text);
         if (data === null || typeof data !== "object" || Array.isArray(data))
             return null;
         const p = data.path ?? "";
@@ -299,13 +287,11 @@ Singleton {
 
     function loaded(data: var): void {
         if (data === null) {
-            broken = true;
             console.warn("wallpaper:", statePath, "is not a wallpaper state file; picks last until the shell exits, the file stays as it is");
-        } else {
-            path = data.path;
-            outputs = data.outputs;
+            return;
         }
-        stateRead = true;
+        path = data.path;
+        outputs = data.outputs;
     }
 
     // While the folder is reread the last list stays, so the picker doesn't flash empty
@@ -331,20 +317,21 @@ Singleton {
     }
     onDirChanged: checkDir()
     Component.onCompleted: checkDir()
+    Component.onDestruction: stateFile.flush()
 
     // One at a time; one that ends after the setting changed starts the next
     function checkDir(): void {
-        if (dirCheck.running)
+        if (dirCheck.busy)
             return;
         checkingDir = dir;
         dirCheck.command = ["test", "-d", dir];
-        dirCheck.running = true;
+        dirCheck.run();
     }
 
-    Process {
+    Job {
         id: dirCheck
 
-        onExited: code => {
+        onFinished: code => {
             if (root.checkingDir !== root.dir) {
                 Qt.callLater(root.checkDir);
                 return;
@@ -357,7 +344,7 @@ Singleton {
     FolderListModel {
         id: folder
 
-        folder: root.url(root.dir)
+        folder: Paths.url(root.dir)
         nameFilters: root.formats.map(f => "*." + f)
         caseSensitive: false
         sortCaseSensitive: false
@@ -387,14 +374,12 @@ Singleton {
         }
     }
 
-    FileView {
+    StateFile {
         id: stateFile
 
-        // Only this shell writes it
-        watchChanges: false
-        printErrors: false
-        onLoaded: root.loaded(root.parse(text()))
-        onLoadFailed: root.loaded(root.parse(""))
+        parse: text => root.parse(text)
+        serialize: () => root.serialize()
+        loaded: value => root.loaded(value)
         // Folder 0700 and empty file 600 before the read (FileView would use the umask)
         Component.onCompleted: Paths.prepare(root.stateDir, [root.statePath], code => {
             if (code !== 0)
@@ -414,13 +399,13 @@ Singleton {
     readonly property bool loginRoll: moduleOn && ready && config.rotate === "login"
 
     onLoginRollChanged: if (loginRoll)
-        loginCheck.running = true
+        loginCheck.run()
 
-    Process {
+    Job {
         id: loginCheck
 
-        command: ["sh", "-c", 'umask 077; mkdir -p "$1" || exit 2; b=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null); [ -f "$2" ] && [ "$(cat "$2")" = "$b" ] && exit 1; printf "%s\\n" "$b" > "$2" || exit 2', "sh", root.runDir, root.loginMarker]
-        onExited: code => {
+        command: ["sh", "-c", 'umask 077; mkdir -p "$1" || exit 2; b=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null); [ -f "$2" ] && [ "$(cat "$2")" = "$b" ] && exit 1; printf "%s\\n" "$b" > "$2" || exit 2', "sh", Paths.run, root.loginMarker]
+        onFinished: code => {
             if (code === 1)
                 return;
             if (code !== 0)

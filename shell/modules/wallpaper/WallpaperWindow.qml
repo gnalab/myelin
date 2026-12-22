@@ -89,7 +89,7 @@ PanelWindow {
         back.z = 1;
         if (front)
             front.z = 0;
-        back.source = Wallpapers.url(p);
+        back.source = Paths.url(p);
     }
 
     function loaded(ok: bool): void {
