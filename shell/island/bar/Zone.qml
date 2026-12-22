@@ -7,8 +7,10 @@ import QtQuick
 // would pass barMaxWidth, read only by the zone holding the part that folds
 // (foldAt, its index there; -1 elsewhere). `room`: the widest the zone may
 // draw (the centre's: what the sides and the gaps between the zones leave);
-// each part gets what the others leave of it (BarPart.maxWidth), which a
-// part that gives way (the clock) elides to.
+// each part gets what the others as drawn leave of it (BarPart.maxWidth),
+// which a part that gives way (the clock) elides to. The budget and the
+// bar's room count the parts' natural widths (naturalWidth), never what
+// they give way to.
 Item {
     id: zone
 
@@ -30,26 +32,43 @@ Item {
     // (bindings reading itemAt() miss slots that come later)
     property var slotList: []
 
+    // The zone with room enough: its shown slots' natural widths and the
+    // spacings between them
+    readonly property real naturalWidth: {
+        let w = 0;
+        let n = 0;
+        for (let i = 0; i < slotList.length; i++) {
+            const slot = slotList[i] as Slot;
+            if (slot && slot.shown) {
+                n++;
+                w += slot.naturalWidth;
+            }
+        }
+        return n === 0 ? 0 : w + spacing * (n - 1);
+    }
     // The room the part that folds has: the budget less the other shown
-    // parts, the spacings and its own divider. Never reads its own slot's
-    // width or the zone's (a binding loop).
-    readonly property real foldRoom: {
-        if (foldAt < 0)
-            return 0;
+    // parts' natural widths, the spacings and its own divider. Never reads
+    // its own slot's width or the zone's (a binding loop).
+    readonly property real foldRoom: foldAt < 0 ? 0 : roomAt(foldAt, budget, true)
+
+    // What `total` leaves the part at `index`: less the other shown slots
+    // (their natural widths, or as drawn), the spacings between them and
+    // its own divider
+    function roomAt(index: int, total: real, natural: bool): real {
         let others = 0;
         let n = 1;
         for (let i = 0; i < slotList.length; i++) {
             const slot = slotList[i] as Slot;
-            if (!slot || i === foldAt)
+            if (!slot || i === index)
                 continue;
             if (slot.shown) {
                 n++;
-                others += slot.implicitWidth;
+                others += natural ? slot.naturalWidth : slot.implicitWidth;
             }
         }
-        const own = slotList[foldAt] as Slot;
+        const own = slotList[index] as Slot;
         const divider = own && own.divided ? 1 + spacing : 0;
-        return budget - others - spacing * (n - 1) - divider;
+        return total - others - spacing * (n - 1) - divider;
     }
     // How many items the part that folds draws (0 without one here)
     readonly property int foldCount: {
@@ -98,7 +117,7 @@ Item {
                 Binding {
                     target: slot.part
                     property: "maxWidth"
-                    value: zone.room - (zone.implicitWidth - slot.implicitWidth)
+                    value: zone.roomAt(slot.index, zone.room, false)
                 }
             }
         }

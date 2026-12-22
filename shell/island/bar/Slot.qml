@@ -18,6 +18,8 @@ Row {
     readonly property bool shown: part !== null && part.shown
     readonly property bool status: BarParts.isStatus(modelData)
     readonly property bool divided: shown && owner.dividedAt(index)
+    // Its width with room enough (its divider and its part's naturalWidth)
+    readonly property real naturalWidth: shown ? (divided ? 1 + spacing : 0) + part.naturalWidth : 0
     // Also checks the name: while the settings change, foldAt may point
     // at a slot that is about to go
     readonly property bool folds: owner.foldAt === index && modelData === BarParts.folding

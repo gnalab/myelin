@@ -161,8 +161,9 @@ IslandView {
     }
 
     // A side zone's room: both sides are as wide as the wider one, around
-    // the centre's whole width and its gaps (at least clockWidth)
-    readonly property real sideBudget: (Theme.barMaxWidth - Math.max(Theme.clockWidth, centerZone.implicitWidth + 2 * Theme.barGroupGap)) / 2 - Theme.barPadding
+    // the centre's whole width (its natural width: the clock not elided)
+    // and its gaps (at least clockWidth)
+    readonly property real sideBudget: (Theme.barMaxWidth - Math.max(Theme.clockWidth, centerZone.naturalWidth + 2 * Theme.barGroupGap)) / 2 - Theme.barPadding
 
     // Centred in the room between the side zones
     BarCaption {

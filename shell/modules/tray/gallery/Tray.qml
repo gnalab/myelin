@@ -14,7 +14,7 @@ import qs.services
 // { text, icon, enabled, separator, check ("checkbox" or "radio"), checked,
 // children }; hasMenu is true with one unless the world says otherwise.
 // activate(), secondaryActivate(), scroll() and an entry's triggered() only
-// add to `calls`, for tests.
+// add to `calls`, for tests; menusPending holds menus' entries back.
 Singleton {
     id: root
 
@@ -24,6 +24,17 @@ Singleton {
 
     function called(fn: string, args: var): void {
         calls = Fixture.called(calls, fn, args);
+    }
+
+    // Tests: while on, a menu asked for gets its entries only at
+    // feedMenus() (the gallery's TrayMenuOpener), as from a slow app
+    property bool menusPending: false
+
+    signal menusFed
+
+    function feedMenus(): void {
+        menusPending = false;
+        menusFed();
     }
 
     // A world menu's entries as a tray menu's (QsMenuEntry's fields), for

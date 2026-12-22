@@ -590,8 +590,10 @@ decided.
    item's menu is the island's `Menu` (`TrayMenu`: the app's entries through `QsMenuOpener`, labels as
    plain text, separators, disabled and checkable entries, submenus), under the icon with its start on
    the icon's, under a list row with its end on the row's (`IslandState.openMenu` `align: "end"`); a
-   pick closes the island and clicks the entry once. The tray folds first; only then does the centre
-   zone get less than it needs (the clock elides), so the gap between the zones (`barGroupGap`) stays. The synth in the free space (on by default, `bar.synth`; it takes no
+   pick closes the island and clicks the entry once; entries that come after another menu opened show
+   nothing. The tray folds first (counted from the parts' natural widths, `BarPart.naturalWidth`); only
+   then does the centre zone get less than it needs (the clock elides and takes only its elided width),
+   so the gap between the zones (`barGroupGap`) stays. The synth in the free space (on by default, `bar.synth`; it takes no
    clicks): columns of up to four dots rising from the bar's bottom edge, following the output's
    spectrum from cava (stereo: the left channel left of the centre, the right one right of it, the low
    ends next to the centre), under a soft mask that fades them out before every zone and the centre (the

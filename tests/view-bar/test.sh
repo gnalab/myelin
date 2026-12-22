@@ -8,6 +8,7 @@
 #   zones    bar/everything-max: the gap (barGroupGap) on both sides of the
 #            clock, the bar within its limit; on a narrower output the tray
 #            folds all the way first, then the clock elides, the gap stays
+#            (the tray in the centre beside an elided clock too)
 #   caption  a caption's value (a workspace's windows) as wide as it is;
 #            the name, the workspace's own name included, gives way
 #   pressed  a held dock icon has the press shade over its disc, only while
@@ -24,7 +25,8 @@
 #            the row's end: the entries' plain labels, separators, disabled,
 #            checks on checkable entries only, a submenu; a MenuRow each; a
 #            pick (in the submenu too) closes the island and calls the
-#            entry's triggered once; disabled entries and Esc call nothing
+#            entry's triggered once; disabled entries and Esc call nothing;
+#            entries that come after another menu opened don't take its place
 #   keyboard a tray icon's menu over the bar the pointer opened (not
 #            pinned) has the keyboard while it shows and holds the island;
 #            closed, it lets go

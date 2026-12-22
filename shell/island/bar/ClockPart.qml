@@ -6,11 +6,13 @@ import qs.widgets
 
 // The clock (clock.bar); the caption gives the long date and the week. On
 // a bar at its limit it elides to the room its zone leaves it (maxWidth),
-// after the tray has folded: the gap between the zones stays.
+// after the tray has folded, and takes only that width: the gap between the
+// zones stays.
 BarPart {
     id: root
 
-    implicitWidth: clock.implicitWidth
+    naturalWidth: clock.implicitWidth
+    implicitWidth: Math.max(0, Math.min(naturalWidth, maxWidth))
     implicitHeight: clock.implicitHeight
 
     Label {

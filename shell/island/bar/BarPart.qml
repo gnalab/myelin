@@ -1,7 +1,8 @@
 import QtQuick
 
 // Base of a part of the bar (registry/BarParts.qml names them): what a
-// zone's slot loads. A part is as big as what it draws (its implicit size).
+// zone's slot loads. A part is as big as what it draws (its implicit size);
+// naturalWidth is what it would draw with room enough.
 Item {
     // It has something to show; one that doesn't takes no room (a battery
     // part without a battery, dots without workspaces, an empty tray
@@ -14,7 +15,10 @@ Item {
     // to IslandState.barFoldCount)
     property int count: 0
     // The widest it may draw: what its zone's room (Zone.room) leaves it
-    // after the other parts there. Its implicit width stays what it needs;
-    // only a part that gives way reads this (the clock elides to it).
+    // after the other parts there as drawn. Only a part that gives way
+    // reads this (the clock elides to it: its implicit width at most this)
     property real maxWidth: Infinity
+    // Its width with room enough: what the bar's room and the folding are
+    // counted from (never the width it gives way to, which they decide)
+    property real naturalWidth: implicitWidth
 }

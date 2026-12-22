@@ -171,6 +171,36 @@
                 ok("tray in the centre: it folds before the clock elides", clockLabel()?.truncated === false, [clockLabel()?.width, clockLabel()?.implicitWidth, IslandState.barFoldCount]);
                 ok("tray in the centre: it folds", IslandState.barFoldCount < Tray.items.length, [IslandState.barFoldCount]);
             },
+            // Narrower with the tray in the centre and a clock twice as
+            // long: the tray folds all the way, then the clock elides and
+            // takes only its elided width, the tray beside it within the gap
+            () => scene("bar/everything-max", {
+                    settings: Fixture.merge(root.scenarios.find(x => x.name === "bar/everything-max").settings ?? {}, {
+                        bar: {
+                            center: ["clock", "tray"],
+                            right: ["layout", "battery"]
+                        },
+                        clock: {
+                            bar: "{date} · {time} · {date}"
+                        }
+                    }),
+                    world: Object.assign({}, root.scenarios.find(x => x.name === "bar/everything-max").world, {
+                        screen: {
+                            width: 853,
+                            height: 480
+                        }
+                    })
+                }),
+            () => {
+                gapsOk("tray in the centre, narrow");
+                ok("tray in the centre, narrow: the clock elides", clockLabel()?.truncated === true, [clockLabel()?.width, clockLabel()?.implicitWidth]);
+                check("tray in the centre, narrow: the tray folded first", IslandState.barFoldCount, 0);
+                // The centre as drawn, centred in its room
+                const centre = sides().centre;
+                const c = drawn(centre);
+                const mid = bar().width / 2;
+                ok("tray in the centre, narrow: the centre within its room", c[0] >= mid - centre.room / 2 - 0.5 && c[1] <= mid + centre.room / 2 + 0.5, [c, mid, centre.room]);
+            },
             // Narrower: the tray folded as far as it goes, the clock elides
             // and the gap stays
             () => scene("bar/everything-max", {
@@ -455,6 +485,38 @@
             () => {
                 check("esc: nothing triggered", trayCalls("triggered"), []);
                 check("esc: the list stays", IslandState.mode, "tray");
+                // A menu whose entries come late: another menu opens
+                // meanwhile, the entries then don't take its place
+                Tray.menusPending = true;
+                trayView().openMenu("udiskie");
+                return hold(200);
+            },
+            () => {
+                check("late: nothing shown before the entries", IslandState.menuShown, false);
+                IslandState.openMenu({
+                    anchorItem: trayView(),
+                    entries: [
+                        {
+                            text: "Other"
+                        }
+                    ],
+                    source: t
+                });
+                return waitFor(() => menu().shown, 3000, "the other menu");
+            },
+            () => {
+                Tray.feedMenus();
+                return hold(300);
+            },
+            () => {
+                check("late: the other menu stays", [IslandState.menuSpec?.source === t, menu().items.map(e => e.text)], [true, ["Other"]]);
+                menu().press(Qt.Key_Escape);
+                return waitFor(() => !IslandState.menuShown, 3000, "the other menu closed by Esc");
+            },
+            () => hold(300),
+            () => {
+                check("late: the late entries show nothing after", IslandState.menuShown, false);
+                check("late: nothing triggered", trayCalls("triggered"), []);
             },
             // Q8: the bar opened by the pointer (not pinned): a tray icon's
             // menu takes the keyboard while it shows (Focus brings it over

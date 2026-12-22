@@ -19,7 +19,8 @@ import qs.island
 // with `align` "end"); while it shows it follows the app: a label, an icon
 // or a check changes in place, entries added or removed show it anew. It
 // goes when the menu closes (a pick, Esc, a click elsewhere, the island
-// changing state) or this item goes. Nothing of the menu is logged.
+// changing state, another menu opening) or this item goes; entries that come
+// after another menu opened show nothing. Nothing of the menu is logged.
 Item {
     id: root
 
@@ -163,12 +164,18 @@ Item {
     }
 
     // Entries that never came don't keep it wanted past the state it was
-    // opened in
+    // opened in, nor past another menu opening meanwhile (entries that come
+    // later would take that menu's place)
     Connections {
         target: IslandState
 
         function onModeChanged(): void {
             if (!root.shown)
+                root.close();
+        }
+
+        function onMenuSpecChanged(): void {
+            if (IslandState.menuSpec !== null && IslandState.menuSpec.source !== handlers)
                 root.close();
         }
     }

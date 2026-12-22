@@ -16,14 +16,14 @@
  "bar-tray-folds-after-clock": [
   [
    "island/views/BarView.qml",
-   "Math.max(Theme.clockWidth, centerZone.implicitWidth + 2 * Theme.barGroupGap)) / 2",
-   "Math.max(Theme.clockWidth, Math.min(Theme.clockWidth, centerZone.implicitWidth) + 2 * Theme.barGroupGap)) / 2"
+   "Math.max(Theme.clockWidth, centerZone.naturalWidth + 2 * Theme.barGroupGap)) / 2",
+   "Math.max(Theme.clockWidth, Math.min(Theme.clockWidth, centerZone.naturalWidth) + 2 * Theme.barGroupGap)) / 2"
   ]
  ],
  "bar-zone-room-unbounded": [
   [
    "island/bar/Zone.qml",
-   "value: zone.room - (zone.implicitWidth - slot.implicitWidth)",
+   "value: zone.roomAt(slot.index, zone.room, false)",
    "value: Infinity"
   ]
  ],
@@ -32,6 +32,13 @@
    "island/bar/ClockPart.qml",
    "width: Math.max(0, Math.min(Math.ceil(implicitWidth), root.maxWidth))",
    "width: Math.ceil(implicitWidth)"
+  ]
+ ],
+ "bar-clock-part-whole": [
+  [
+   "island/bar/ClockPart.qml",
+   "implicitWidth: Math.max(0, Math.min(naturalWidth, maxWidth))",
+   "implicitWidth: naturalWidth"
   ]
  ],
  "caption-value-gives-way": [
@@ -230,6 +237,13 @@
    "align: \"start\""
   ]
  ],
+ "tray-menu-late-takes-over": [
+  [
+   "modules/tray/TrayMenu.qml",
+   "            if (IslandState.menuSpec !== null && IslandState.menuSpec.source !== handlers)\n                root.close();\n",
+   ""
+  ]
+ ],
  "menu-align-ignored": [
   [
    "island/MenuLayer.qml",
@@ -254,7 +268,7 @@
  "caption-workspace-name-in-detail": [
   [
    "island/bar/WorkspacesPart.qml",
-   "return /^\\d+$/.test(name) || name === \"\" ? title : title + \" · \" + name;",
+   "return /^\\d+$/.test(name) || name === \"\" ? title : title + \" \u00b7 \" + name;",
    "return title;"
   ]
  ]
