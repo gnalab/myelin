@@ -133,8 +133,8 @@
  "overrides-nofolderwait": [
   [
    "services/Settings.qml",
-   "        if (!folderMade) {\n            mkdir.running = true;\n            return;\n        }",
-   "        if (!folderMade)\n            mkdir.running = true;"
+   "                root.flush();\n            });\n            return;\n        }",
+   "                root.flush();\n            });\n        }"
   ]
  ],
  "overrides-nofileonly": [
@@ -672,8 +672,8 @@
  "settings-statedir-open": [
   [
    "services/Settings.qml",
-   "mkdir -p \"$1\" && chmod 700 \"$1\"",
-   "mkdir -p \"$1\""
+   "Paths.prepare(stateDir, [], code => {",
+   "Paths.prepare(stateDir + \"/x\", [], code => {"
   ]
  ]
 }

@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
+import qs.lib
 import qs.modulelist
 import qs.registry
 
@@ -59,10 +60,9 @@ Singleton {
     property var issues: ({})
     property var fileIssues: ({})
 
-    readonly property string path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/myelin/settings.json"
+    readonly property string path: Paths.config + "/settings.json"
 
-    // Settings can't import qs.lib: the settings check loads it without lib/
-    readonly property string stateDir: Quickshell.stateDir
+    readonly property string stateDir: Paths.state
     readonly property string overridesPath: stateDir + "/overrides.json"
     // Kept also while it is ignored
     property var overrides: ({})
@@ -85,18 +85,9 @@ Singleton {
     property bool watching: false
     signal overridesSaved
 
-    // Lowest priority first: XDG_CONFIG_DIRS lists the most important first.
-    // Relative folders are skipped (XDG spec); the user's own file never counts.
-    readonly property list<string> systemPaths: {
-        const dirs = (Quickshell.env("XDG_CONFIG_DIRS") || "/etc/xdg").split(":");
-        const out = [];
-        for (const dir of dirs) {
-            const p = dir.replace(/\/+$/, "") + "/myelin/settings.json";
-            if (dir.startsWith("/") && p !== path && !out.includes(p))
-                out.push(p);
-        }
-        return out.reverse();
-    }
+    // Lowest priority first (Paths.configs lists the most important first);
+    // the user's own file never counts
+    readonly property list<string> systemPaths: Paths.configs.map(d => d + "/settings.json").filter(p => p !== path).reverse()
 
     function kind(v: var): string {
         return v === null ? "null" : Array.isArray(v) ? "array" : typeof v;
@@ -925,8 +916,18 @@ Singleton {
         saveTimer.stop();
         if (!unsaved || overridesBroken || saving)
             return;
+        // The state folder is made private (0700) before the first write;
+        // Quickshell and FileView would make it with the umask's mode
         if (!folderMade) {
-            mkdir.running = true;
+            Paths.prepare(stateDir, [], code => {
+                if (code !== 0) {
+                    root.saveError = `can't make ${root.stateDir}`;
+                    console.warn(`settings: ${root.saveError}; the change holds until the shell restarts`);
+                    return;
+                }
+                root.folderMade = true;
+                root.flush();
+            });
             return;
         }
         const text = JSON.stringify(overrides, null, 2) + "\n";
@@ -966,23 +967,6 @@ Singleton {
 
         interval: 300
         onTriggered: root.flush()
-    }
-
-    // The state folder is made private (0700) before the first write;
-    // Quickshell and FileView would make it with the umask's mode
-    Process {
-        id: mkdir
-
-        command: ["sh", "-c", 'umask 077; mkdir -p "$1" && chmod 700 "$1"', "sh", root.stateDir]
-        onExited: code => {
-            if (code !== 0) {
-                root.saveError = `can't make ${root.stateDir}`;
-                console.warn(`settings: ${root.saveError}; the change holds until the shell restarts`);
-                return;
-            }
-            root.folderMade = true;
-            root.flush();
-        }
     }
 
     function readAll(): void {
