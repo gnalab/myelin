@@ -24,6 +24,8 @@
 #              Tab left it focused the last time)
 #   lead       opened otherwise, the lead takes the keys (wallpaper off: the
 #              levels)
+#   pick       wallpaper.pick: "move" sets after the pause, "preview" shows
+#              the selection and Enter keeps it, "enter" sets only on Enter
 # Run by tests/run.sh (or alone: sh tests/view-look/test.sh).
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
@@ -41,6 +43,7 @@ look() {
   edit "$CFG/shell.qml" "import qs.widgets
 " "import qs.widgets
 import qs.modules.display
+import qs.modules.wallpaper
 import qs.testlib
 "
   newhome "$W/h-look"

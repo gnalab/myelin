@@ -138,5 +138,33 @@
    "            visible: root.typing && !root.stepped",
    "            visible: false && !root.stepped"
   ]
+ ],
+ "sound-hide-ignored": [
+  [
+   "modules/sound/SoundView.qml",
+   "Sinks.shown(Audio.sinks, Settings.values.sound.hide, current)",
+   "Audio.sinks"
+  ]
+ ],
+ "sound-hide-current-too": [
+  [
+   "modules/sound/Sinks.js",
+   "nodes.filter(n => n === current || !names",
+   "nodes.filter(n => !names"
+  ]
+ ],
+ "sound-hide-by-node-only": [
+  [
+   "modules/sound/Sinks.js",
+   " && !names.includes(name(n).toLowerCase())",
+   ""
+  ]
+ ],
+ "sound-hide-case": [
+  [
+   "modules/sound/Sinks.js",
+   "const names = hide.map(i => String(i).toLowerCase());",
+   "const names = hide.map(i => String(i));"
+  ]
  ]
 }

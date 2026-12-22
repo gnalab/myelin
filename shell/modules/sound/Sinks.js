@@ -28,6 +28,13 @@ function name(node) {
     return node.description || node.nickname || node.name;
 }
 
+// The outputs to list: all but those `hide` (sound.hide) names by node name
+// or list name, in any case; `current` (the one in use) always
+function shown(nodes, hide, current) {
+    const names = hide.map(i => String(i).toLowerCase());
+    return nodes.filter(n => n === current || !names.includes((n.name ?? "").toLowerCase()) && !names.includes(name(n).toLowerCase()));
+}
+
 // What it is, for its icon: "headphones" (headphones or a headset, by its
 // form factor or its icon name), "display" (a TV, or HDMI or DisplayPort:
 // a monitor's speakers), else "speaker"

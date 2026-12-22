@@ -81,6 +81,12 @@
             pointer.keyClick(k, mods ?? Qt.NoModifier);
         }
 
+        // What the picker asked of the wallpaper fixture since `calls` was
+        // emptied: "set" (one monitor or all) and "preview"
+        function asked(): var {
+            return Wallpapers.calls.map(c => c.fn === "setAll" ? "set" : c.fn).filter(f => f !== "stopPreview");
+        }
+
         function round2(x: real): real {
             return Math.round(x * 100) / 100;
         }
@@ -337,6 +343,72 @@
             },
             () => {
                 check("keyboard peek: Right moves the keyboard light", callsOf("setLevel").map(a => a[0]), ["Keyboard"]);
+            },
+            // wallpaper.pick: "move" sets after the pause and Enter closes;
+            // "preview" shows the selection, Enter keeps it (the preview
+            // held while the pick is saved); "enter" only selects
+            () => scene("wallpaper/default", {
+                    settings: {
+                        wallpaper: {
+                            pick: "move"
+                        }
+                    }
+                }),
+            () => waitFor(() => section("look.wallpaper").focusTarget.activeFocus, 3000, "pick move: the strip with the keys"),
+            () => {
+                Wallpapers.calls = [];
+                key(Qt.Key_Right);
+                return hold(400);
+            },
+            () => {
+                check("pick move: a move", asked(), ["set"]);
+                key(Qt.Key_Return);
+                return waitFor(() => IslandState.mode === "rest", 3000, "pick move: Enter closes");
+            },
+            () => {
+                check("pick move: then Enter", asked(), ["set"]);
+            },
+            () => scene("wallpaper/default", {
+                    settings: {
+                        wallpaper: {
+                            pick: "preview"
+                        }
+                    }
+                }),
+            () => waitFor(() => section("look.wallpaper").focusTarget.activeFocus, 3000, "pick preview: the strip with the keys"),
+            () => {
+                Wallpapers.calls = [];
+                key(Qt.Key_Right);
+                return hold(400);
+            },
+            () => {
+                check("pick preview: a move", asked(), ["preview"]);
+                key(Qt.Key_Return);
+                return waitFor(() => IslandState.mode === "rest", 3000, "pick preview: Enter closes");
+            },
+            () => {
+                check("pick preview: then Enter", asked(), ["preview", "preview", "set"]);
+            },
+            () => scene("wallpaper/default", {
+                    settings: {
+                        wallpaper: {
+                            pick: "enter"
+                        }
+                    }
+                }),
+            () => waitFor(() => section("look.wallpaper").focusTarget.activeFocus, 3000, "pick enter: the strip with the keys"),
+            () => {
+                Wallpapers.calls = [];
+                key(Qt.Key_Right);
+                return hold(400);
+            },
+            () => {
+                check("pick enter: a move", asked(), []);
+                key(Qt.Key_Return);
+                return waitFor(() => IslandState.mode === "rest", 3000, "pick enter: Enter closes");
+            },
+            () => {
+                check("pick enter: then Enter", asked(), ["set"]);
             }
         ]
     }

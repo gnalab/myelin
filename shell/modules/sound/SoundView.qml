@@ -7,6 +7,7 @@ import qs.controls
 import qs.island
 import qs.lib
 import qs.patterns
+import qs.services
 import qs.theme
 
 import "Sinks.js" as Sinks
@@ -106,7 +107,7 @@ PanelView {
     // The outputs as Menu entries (kind icon, name, a Bluetooth output's
     // battery as detail), `current` checked; `node` is the output
     function outputEntries(current: var): var {
-        return Audio.sinks.map(n => {
+        return Sinks.shown(Audio.sinks, Settings.values.sound.hide, current).map(n => {
             const b = Audio.sinkBattery(n);
             return {
                 text: Sinks.name(n),

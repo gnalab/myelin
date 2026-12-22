@@ -167,5 +167,26 @@
    "        quiet = true;\n        forceActiveFocus();\n    }\n",
    "        quiet = true;\n        forceActiveFocus();\n        quiet = false;\n    }\n"
   ]
+ ],
+ "look-pick-enter-moves": [
+  [
+   "modules/wallpaper/WallpaperSection.qml",
+   "readonly property bool confirms: config.pick !== \"move\"",
+   "readonly property bool confirms: config.pick === \"preview\""
+  ]
+ ],
+ "look-pick-enter-previews": [
+  [
+   "modules/wallpaper/WallpaperSection.qml",
+   "readonly property bool previews: config.pick === \"preview\"",
+   "readonly property bool previews: config.pick !== \"move\""
+  ]
+ ],
+ "look-pick-enter-no-hold": [
+  [
+   "modules/wallpaper/WallpaperSection.qml",
+   "            if (previews)\n                Wallpapers.preview(it.path, target);\n",
+   ""
+  ]
  ]
 }

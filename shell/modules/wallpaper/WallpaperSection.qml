@@ -40,19 +40,19 @@ import qs.widgets
 // panel's next section; Shift+Tab from the Chip back to the strip. F1 shows
 // the panel's keys; any key closes them.
 //
-// What a move does, by wallpaper.confirm:
-// - false: the selected image is set after a short pause (one set per pause,
+// What a move does, by wallpaper.pick:
+// - "move": the selected image is set after a short pause (one set per pause,
 //   not per key while a key repeats), on "All screens" for every monitor
 //   (their own picks dropped). Enter (or a click on the middle) closes the
 //   island; Esc and every other close just close. A set still waiting for
 //   its pause is made before the panel closes or the picker goes to another
 //   screen.
-// - true: with wallpaper.preview the desktop shows the selected image after
-//   the pause (on every monitor for "All screens"); Enter (or a click on the
-//   middle) keeps it and closes ("All screens" sets every monitor and drops
-//   their own picks); Esc, and closing without Enter (a click outside,
-//   auto-close, another state), puts back the image before. Going to
-//   another screen ends the preview.
+// - "preview" and "enter": "preview" shows the selected image on the
+//   desktop after the pause (on every monitor for "All screens"), "enter"
+//   nothing; Enter (or a click on the middle) keeps it and closes ("All
+//   screens" sets every monitor and drops their own picks); Esc, and closing
+//   without Enter (a click outside, auto-close, another state), puts back
+//   the image before. Going to another screen ends the preview.
 //
 // Thumbnails load only for the frames within `near` of the selection; the
 // others are plain tiles until they come near. An empty folder shows an
@@ -62,6 +62,11 @@ PanelSection {
     id: root
 
     readonly property var config: Settings.values.wallpaper
+    // wallpaper.pick: confirms, a move only selects and Enter keeps it
+    // ("preview", "enter"); previews, the desktop shows the selection
+    // meanwhile ("preview")
+    readonly property bool confirms: config.pick !== "move"
+    readonly property bool previews: config.pick === "preview"
     readonly property var items: Wallpapers.items
     property int selected: 0
     // The selected image's path, so a change in the folder keeps the selection on it
@@ -71,7 +76,7 @@ PanelSection {
     // The output the picker sets; "": every output ("All screens", or
     // perScreen off)
     property string target: ""
-    // Without wallpaper.confirm: the move waiting for its pause, { path,
+    // With wallpaper.pick "move": the move waiting for its pause, { path,
     // target }, else null; and the last one set while open, which the
     // selection on another screen follows while Wallpapers still checks it
     property var pending: null
@@ -128,7 +133,7 @@ PanelSection {
         ] : []).concat([
         {
             keys: "← → ↑ ↓ · wheel",
-            text: config.confirm ? "Move by one" : screenControl ? "Move by one and set it (All screens: every monitor)" : "Move by one and set it"
+            text: confirms ? "Move by one" : screenControl ? "Move by one and set it (All screens: every monitor)" : "Move by one and set it"
         },
         {
             keys: "PgUp · PgDn",
@@ -140,15 +145,15 @@ PanelSection {
         },
         {
             keys: "Enter",
-            text: config.confirm ? "Keep it and close" : "Close"
+            text: confirms ? "Keep it and close" : "Close"
         },
         {
             keys: "click",
-            text: config.confirm ? "Move to an image; on the middle one: keep it" : "Move to an image; on the middle one: close"
+            text: confirms ? "Move to an image; on the middle one: keep it" : "Move to an image; on the middle one: close"
         },
         {
             keys: "Esc",
-            text: config.confirm ? "Put back the one before and close" : "Close"
+            text: confirms ? "Put back the one before and close" : "Close"
         }
     ])
 
@@ -175,7 +180,7 @@ PanelSection {
         slide.stop();
         slide.to = selected;
         slide.start();
-        if (!config.confirm)
+        if (!confirms)
             pending = {
                 path: selectedPath,
                 target: target
@@ -263,8 +268,8 @@ PanelSection {
         });
     }
 
-    // Enter: with wallpaper.confirm keeps the selected image, else makes a
-    // waiting set (never one without a move: the picker opens on "All
+    // Enter: with a move that only selects keeps the selected image, else
+    // makes a waiting set (never one without a move: the picker opens on "All
     // screens", and closing it with Enter must not drop every monitor's own
     // pick); then closes
     function pick(): void {
@@ -272,11 +277,11 @@ PanelSection {
         if (!it)
             return;
         pause.stop();
-        if (config.confirm) {
+        if (confirms) {
             // The held preview becomes the picked image, so the desktop
             // doesn't flash back to the old one while the pick is checked
             // and saved
-            if (config.preview)
+            if (previews)
                 Wallpapers.preview(it.path, target);
             put(it.path, target);
         } else {
@@ -371,19 +376,19 @@ PanelSection {
         jumpTo(items[i >= 0 ? i : Math.min(selected, items.length - 1)].path);
     }
 
-    // The set (wallpaper.confirm: the preview) follows the selection after a
-    // pause, not every key press
+    // The set (wallpaper.pick "preview": the preview) follows the selection
+    // after a pause, not every key press
     Timer {
         id: pause
 
         interval: 150
         onTriggered: {
-            if (!root.config.confirm) {
+            if (!root.confirms) {
                 root.flush();
                 return;
             }
             const it = root.items[root.selected];
-            if (root.panelActive && root.config.preview && it)
+            if (root.panelActive && root.previews && it)
                 Wallpapers.preview(it.path, root.target);
         }
     }

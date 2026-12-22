@@ -60,19 +60,13 @@ ModuleSpec {
             doc: "ms of the crossfade to a new image (0 to 5000; 0: at once)."
         },
         Key {
-            key: "wallpaper.confirm"
-            value: false
-            label: "Confirm"
-            doc: "`false`: moving in the picker sets the image after a short pause (on All screens every "
-                + "monitor's), Enter and Esc close it; `true`: moving only selects, Enter keeps the image and "
-                + "Esc puts back the one before (see `wallpaper.preview`)."
-        },
-        Key {
-            key: "wallpaper.preview"
-            value: true
-            label: "Preview"
-            doc: "with `wallpaper.confirm`: the desktop shows the image selected in the picker before Enter; "
-                + "`false`: only after it."
+            key: "wallpaper.pick"
+            value: "move"
+            oneOf: ["move", "preview", "enter"]
+            label: "Set on"
+            doc: "what a move in the picker does: `\"move\"` sets the image after a short pause (on All "
+                + "screens every monitor's), Enter and Esc close; `\"preview\"` shows it on the desktop, Enter "
+                + "keeps it and Esc puts back the one before; `\"enter\"` only selects, Enter sets it."
         },
         Key {
             key: "wallpaper.openOn"

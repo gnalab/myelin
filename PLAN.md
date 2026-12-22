@@ -241,8 +241,8 @@ decided.
   (`wallpaper.perScreen` on; `false` sets every monitor at once, the earlier default). The other way is a
   setting: `wallpaper.rotate` (timed, login). Moving sets the image (owner, 2026-12-15): each move, after
   a short pause, on the chosen monitor, on "All screens" every monitor; Enter and Esc only close. The
-  earlier way (moving previews with `wallpaper.preview`, Enter keeps, Esc puts back) is
-  `wallpaper.confirm: true`. The picker opens on "All screens" (owner, 2026-12-15); the island's monitor is
+  earlier way (moving previews, Enter keeps, Esc puts back) is `wallpaper.pick: "preview"`; `"enter"`
+  sets on Enter with no preview. The picker opens on "All screens" (owner, 2026-12-15); the island's monitor is
   `wallpaper.openOn: "island"`. An upright monitor's frames are the landscape ones turned (owner,
   2026-12-15): the long side as wide as a landscape frame.
 - **Brightness keys call myelin (owner, 2026-12-11):** `myelin ipc call brightness up|down|kbdUp|kbdDown`
@@ -259,8 +259,8 @@ decided.
   Where it conflicts with earlier choices: a pinned panel still closes `island.closeDelay` after
   the pointer leaves (the design's "a click- or key-opened panel never closes on leave" becomes a
   setting, `island.closeDelay: 0`; the hover-opened bar takes the design's hover intent, 120/350 ms); the wallpaper
-  applied on Enter (the desktop showing the selection before, `wallpaper.preview`), now
-  `wallpaper.confirm: true` (moving sets it by default, see Wallpaper drawn by the shell); the bar gains clicks (battery opens
+  applied on Enter (the desktop showing the selection before), now
+  `wallpaper.pick: "preview"` (moving sets it by default, see Wallpaper drawn by the shell); the bar gains clicks (battery opens
   Power, `+n` the tray list, the layout name switches on a click or scroll).
 - **Clipboard paste key (owner, 2026-12-13):** a paste sends Shift+Insert (`clipboard.pasteKeys`
   `"shift-insert"`), which works in terminals and other programs alike. Since many terminals (Alacritty,
@@ -1102,10 +1102,10 @@ height, tab position and rise); the lip is clamped to the header, so the outline
   to it (Enter or Space opens the Menu) and on to the panel's next section; it starts on "All screens"
   (`wallpaper.openOn`). A tall screen's frames are the landscape
   ones turned (`frameScale` at most the aspect ratio), smaller still where they don't fit the panel's
-  maximum height. Without `wallpaper.confirm` a move records `pending` ({ path, target }) and sets it
+  maximum height. With `wallpaper.pick` `"move"` a move records `pending` ({ path, target }) and sets it
   after 150 ms (`setAll` on "All screens"); going to another screen and the view going inactive (any
   close, another state) set a waiting one first, and nothing is set without a move (Enter right after
-  opening on "All screens" must not drop every monitor's own pick); no preview. With it, `wallpaper.preview` shows the selection on the desktop after
+  opening on "All screens" must not drop every monitor's own pick); no preview. With `"preview"` the desktop shows the selection after
   150 ms; the view going inactive ends the preview; after Enter the preview stays until the pick is
   checked, so the desktop doesn't flash back.
 - `wallpaper.perScreen`: picks per output name; the service takes output names as arguments (`Main.qml`

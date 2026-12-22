@@ -8,6 +8,8 @@
 #   outputs   the output chip opens the outputs as the island's Menu under
 #             it, the one in use checked, the chip lit while it shows; a
 #             pick sets the default output
+#   hide      sound.hide leaves outputs out by node name or shown name in
+#             any case; the one in use stays
 #   playon    a right click on an app's row opens Play on as a Menu at the
 #             click, "Play on" its first line, the app's output checked; a
 #             pick moves the app's stream there

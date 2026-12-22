@@ -85,6 +85,24 @@
                 app.field.accept();
                 check("typing: an app's level", last(Audio), ["setAppVolume", "Firefox", 0.2]);
             },
+            // sound.hide leaves outputs out of the Menu, by node name or by
+            // the name they show in any case; the one in use stays
+            () => scene("sound/bluetooth", {
+                    settings: {
+                        sound: {
+                            hide: ["alsa_output.pci-0000_01_00.1.hdmi-stereo", "SCARLETT 2i2 usb", "WH-1000XM4"]
+                        }
+                    }
+                }),
+            () => {
+                piece(panel("sound"), "Chip", "outputs").click();
+                return waitFor(() => menu().shown, 3000, "hide: the outputs' Menu");
+            },
+            () => {
+                check("hide: the hidden outputs left out, the one in use kept", texts(menu().items), ["Built-in Audio Analog Stereo", "WH-1000XM4"]);
+                IslandState.closeMenu();
+                return waitFor(() => !IslandState.menuShown, 3000, "hide: the Menu closed");
+            },
             // The output chip opens the outputs as the island's Menu under
             // it (manySinks: four outputs, the headset in use)
             () => scene("sound/bluetooth"),

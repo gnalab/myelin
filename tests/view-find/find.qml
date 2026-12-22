@@ -180,6 +180,23 @@
                 key(Qt.Key_Escape);
                 check("escape: clear: the clipboard's field empties", [p.field.text, IslandState.mode], ["", "clipboard"]);
             },
+            // launcher.hide leaves an app out by its desktop id, any case;
+            // the setting changed alone lists it again
+            () => scene("launcher/query", {
+                    settings: {
+                        launcher: {
+                            hide: ["FireFox"]
+                        }
+                    }
+                }),
+            () => {
+                const p = panel("launcher");
+                check("hide: Firefox left out", p.apps.some(i => i.id === "firefox"), false);
+                ok("hide: Files still listed", p.apps.some(i => i.name === "Files"), p.apps.map(i => i.id));
+                Settings.load(JSON.stringify(root.baseSettings));
+                root.appliedSettings = "";
+                return waitFor(() => panel("launcher").apps.some(i => i.id === "firefox"), 3000, "hide: Firefox listed again once launcher.hide is empty");
+            },
             // An app's actions: Esc goes back first (also under "close");
             // the back button; the rows without a lead
             () => scene("launcher/actions", {

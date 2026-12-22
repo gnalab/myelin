@@ -9,9 +9,9 @@ import "../../services/Match.js" as Match
 
 // The launcher's apps: the system's desktop entries (Quickshell's
 // DesktopEntries: Type=Application, not Hidden or NoDisplay, rescanned when
-// the files change), searched and ordered by how well they match (Match.js)
-// and how recently and often they were launched (AppUsage), and started
-// through Launch.
+// the files change) but those launcher.hide names, searched and ordered by
+// how well they match (Match.js) and how recently and often they were
+// launched (AppUsage), and started through Launch.
 //
 // An item (in `entries` and search results) is { entry (the DesktopEntry),
 // id, name, generic, icon, actions, keys }, where keys holds the search texts
@@ -26,6 +26,8 @@ Singleton {
     // qmllint enable missing-property
 
     property var entries: []
+    // launcher.hide, folded: desktop ids never listed
+    readonly property var hidden: Settings.values.launcher.hide.map(i => String(i).toLowerCase())
 
     // The commands run from the command mode, newest first (AppUsage)
     readonly property var commands: usage.commands
@@ -33,7 +35,7 @@ Singleton {
     function rebuild(): void {
         const items = [];
         for (const e of applications) {
-            if (!e)
+            if (!e || hidden.includes(e.id.toLowerCase()))
                 continue;
             items.push({
                 entry: e,
@@ -49,6 +51,7 @@ Singleton {
     }
 
     onApplicationsChanged: Qt.callLater(rebuild)
+    onHiddenChanged: Qt.callLater(rebuild)
     Component.onCompleted: rebuild()
 
     // A rescan may change entries in place without changing the list

@@ -899,8 +899,8 @@ up while the shell runs.
   every monitor and drops their own picks. Enter, a click on the middle image, Esc or any other
   close (a click outside, the island closing on its own, another state) closes the island; a
   move still waiting for its pause is set first; without a move nothing is set.
-- `wallpaper.confirm: true` sets only on Enter: moving selects, and the desktop shows the
-  selected image after the pause (`wallpaper.preview`; `false`: only after Enter). Enter, or a
+- `wallpaper.pick: "preview"` sets only on Enter: moving selects, and the desktop shows the
+  selected image after the pause (`"enter"`: only after Enter). Enter, or a
   click on the middle image, keeps it (on the chosen monitor; "All screens" sets every monitor
   and drops their own picks) and closes the island. Esc, or closing the picker any other way than
   Enter, puts back the image before; going to another monitor ends the preview.
@@ -1336,8 +1336,9 @@ The defaults:
   },
   "display": { "enable": true, "step": 5, "min": 1, "ddc": true, "keys": "focused", "exponent": 4 },
   "launcher": {
-    "enable": true, "terminal": "xdg-terminal-exec", "calculator": "prefix", "qalc": true,
-    "run": true, "tab": "mode", "rows": 8, "frecency": 14, "history": 20, "shiftEnter": "workspace"
+    "enable": true, "hide": [], "terminal": "xdg-terminal-exec", "calculator": "prefix",
+    "qalc": true, "run": true, "tab": "mode", "rows": 8, "frecency": 14, "history": 20,
+    "shiftEnter": "workspace"
   },
   "media": { "enable": true, "players": 3, "hide": [], "dock": "always" },
   "network": { "enable": true, "rows": 3.5, "rowsFixed": true },
@@ -1362,7 +1363,7 @@ The defaults:
     "enable": false, "sources": [{ "kind": "local" }], "metrics": ["uptime", "cpu", "disk"],
     "background": 60
   },
-  "sound": { "enable": true, "step": 5, "max": 100, "mic": true },
+  "sound": { "enable": true, "step": 5, "max": 100, "hide": [], "mic": true },
   "tray": { "enable": true, "hide": [], "tint": "accent", "max": 6 },
   "vpn": {
     "enable": false, "sources": [], "rows": 6, "exitNodes": "city",
@@ -1372,8 +1373,8 @@ The defaults:
   },
   "wallpaper": {
     "enable": true, "folder": "~/Pictures/Wallpapers", "default": "", "fill": "cover",
-    "color": "#000000", "transition": 400, "confirm": false, "preview": true, "openOn": "all",
-    "rotate": "off", "interval": 30, "perScreen": true
+    "color": "#000000", "transition": 400, "pick": "move", "openOn": "all", "rotate": "off",
+    "interval": 30, "perScreen": true
   }
 }
 ```
@@ -1710,6 +1711,8 @@ The modules' keys, by module:
 - `launcher.enable`: the Launcher panel and its dock icon: apps, the calculator and the command
   mode. `false` turns it off: the usage and command-history files are neither read nor written.
   Links in notifications still start, each in its own scope.
+- `launcher.hide`: apps the launcher never lists, by desktop entry id: its file name without
+  `.desktop` (`org.gnome.Settings`), in any case.
 - `launcher.terminal`: the command an app with `Terminal=true` and a command run with Shift+Enter
   run in; the command is appended. Words split on spaces; quotes group (`'…'` as written, `"…"` with
   `\` before `"`, `\`, `` ` `` or `$`), a backslash keeps the next character; no variables or `~`.
@@ -1894,6 +1897,9 @@ The modules' keys, by module:
   sliders (1 to 50).
 - `sound.max`: the highest volume set from the shell, in percent (100 to 150): above 100 boosts the
   output past its own full level; the sliders then mark 100 %.
+- `sound.hide`: outputs the sound panel's output Menu and Play on leave out, by PipeWire node name
+  (`pactl list short sinks`) or by the name they show, in any case; the output in use still shows.
+  The volume keys and the output peek are not affected.
 - `sound.mic`: while an app records from a microphone: on the sound panel the default input's volume
   and mute; on the bar a mic glyph before the tray icons of the first `tray` part (the tray
   module's: none without one, with `tray.enable` false or without that module), naming the apps on
@@ -1967,11 +1973,9 @@ The modules' keys, by module:
 - `wallpaper.color`: behind the image, and alone while there is none: anything Qt reads as a colour
   (`#rrggbb`, `#aarrggbb`, names like `red`).
 - `wallpaper.transition`: ms of the crossfade to a new image (0 to 5000; 0: at once).
-- `wallpaper.confirm`: `false`: moving in the picker sets the image after a short pause (on All
-  screens every monitor's), Enter and Esc close it; `true`: moving only selects, Enter keeps the
-  image and Esc puts back the one before (see `wallpaper.preview`).
-- `wallpaper.preview`: with `wallpaper.confirm`: the desktop shows the image selected in the picker
-  before Enter; `false`: only after it.
+- `wallpaper.pick`: what a move in the picker does: `"move"` sets the image after a short pause (on
+  All screens every monitor's), Enter and Esc close; `"preview"` shows it on the desktop, Enter
+  keeps it and Esc puts back the one before; `"enter"` only selects, Enter sets it.
 - `wallpaper.openOn`: where the picker's screen control starts (more than one monitor,
   `wallpaper.perScreen`): `"all"` (All screens) or `"island"` (the island's monitor). Needs
   `wallpaper.perScreen` on; the settings page greys it until then.

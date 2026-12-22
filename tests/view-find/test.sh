@@ -23,6 +23,8 @@
 #   open       the open image keeps its first line (thumbnail, text,
 #              buttons), the preview under it from the text's edge with a
 #              large picture's corners; also while the trash is armed
+#   hide       launcher.hide leaves an app out by its id in any case; the
+#              setting emptied lists it again
 # Run by tests/run.sh (or alone: sh tests/view-find/test.sh).
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)

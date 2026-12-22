@@ -152,5 +152,26 @@
    "                    size: \"large\"\n",
    "                    size: \"large\"\n                    radius: Theme.smallRadius\n"
   ]
+ ],
+ "launcher-hide-ignored": [
+  [
+   "modules/launcher/Apps.qml",
+   "            if (!e || hidden.includes(e.id.toLowerCase()))\n",
+   "            if (!e)\n"
+  ]
+ ],
+ "launcher-hide-case": [
+  [
+   "modules/launcher/Apps.qml",
+   "Settings.values.launcher.hide.map(i => String(i).toLowerCase())",
+   "Settings.values.launcher.hide.map(i => String(i))"
+  ]
+ ],
+ "launcher-hide-no-rebuild": [
+  [
+   "modules/launcher/Apps.qml",
+   "    onHiddenChanged: Qt.callLater(rebuild)\n",
+   ""
+  ]
  ]
 }

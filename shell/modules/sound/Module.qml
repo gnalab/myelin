@@ -40,6 +40,15 @@ ModuleSpec {
                 + "output past its own full level; the sliders then mark 100 %."
         },
         Key {
+            key: "sound.hide"
+            value: []
+            element: "string"
+            label: "Hidden outputs"
+            doc: "outputs the sound panel's output Menu and Play on leave out, by PipeWire node name "
+                + "(`pactl list short sinks`) or by the name they show, in any case; the output in use "
+                + "still shows. The volume keys and the output peek are not affected."
+        },
+        Key {
             key: "sound.mic"
             value: true
             label: "Microphone"

@@ -79,8 +79,8 @@ Singleton {
     property string path: ""
     property var outputs: ({})
 
-    // The picker's preview (wallpaper.preview): shown instead of the pick on
-    // previewOutput ("" = every output) while set
+    // The picker's preview (wallpaper.pick "preview"): shown instead of the
+    // pick on previewOutput ("" = every output) while set
     property string previewPath: ""
     property string previewOutput: ""
     // The preview ended while its pick was still being checked: it goes once

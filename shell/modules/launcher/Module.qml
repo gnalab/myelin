@@ -23,6 +23,14 @@ ModuleSpec {
         // characters, backslash pairs, '...' and "..." (a backslash pair
         // inside), at least one character that isn't a space or a tab
         Key {
+            key: "launcher.hide"
+            value: []
+            element: "string"
+            label: "Hidden apps"
+            doc: "apps the launcher never lists, by desktop entry id: its file name without `.desktop` "
+                + "(`org.gnome.Settings`), in any case."
+        },
+        Key {
             key: "launcher.terminal"
             value: "xdg-terminal-exec"
             pattern: /^(?=[\s\S]*[^ \t])(?:[^'"\\]|\\[\s\S]|'[^']*'|"(?:[^"\\]|\\[\s\S])*")*$/
