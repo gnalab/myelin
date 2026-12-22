@@ -123,16 +123,6 @@ ModuleSpec {
             advanced: true
         },
         Key {
-            key: "notifications.dedupeWindow"
-            value: 3000
-            step: 500
-            min: 0
-            unit: "ms"
-            label: "Repeats within"
-            doc: "ms in which the same app, text and urgency again is dropped (the peek showing it gets "
-                + "its time again); 0: off."
-        },
-        Key {
             key: "notifications.clickOpens"
             value: [{ app: "niri", summary: "Screenshot captured", open: "clipboard" }]
             each: r => {

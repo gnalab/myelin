@@ -29,6 +29,8 @@ Singleton {
     id: root
 
     readonly property var config: Settings.values.notifications
+    // ms in which the same app, text and urgency again is dropped
+    readonly property int dedupeWindow: 3000
 
     // Every entry, newest first (an update keeps a progress notification in
     // its place): the history and the transient ones that only peek
@@ -532,15 +534,13 @@ Singleton {
 
         // The same again within the window: dropped (untracked, so
         // Quickshell closes it), the one showing gets its time again
-        if (config.dedupeWindow > 0) {
-            const same = entries.find(x => x.appKey === key && x.summary === n.summary && x.body === n.body && x.urgency === n.urgency && now - x.time < config.dedupeWindow);
-            if (same) {
-                // Its next peek gets its full time
-                same.remaining = -1;
-                if (same === showing)
-                    repeated(same);
-                return;
-            }
+        const same = entries.find(x => x.appKey === key && x.summary === n.summary && x.body === n.body && x.urgency === n.urgency && now - x.time < dedupeWindow);
+        if (same) {
+            // Its next peek gets its full time
+            same.remaining = -1;
+            if (same === showing)
+                repeated(same);
+            return;
         }
 
         const e = entryComponent.createObject(root, {

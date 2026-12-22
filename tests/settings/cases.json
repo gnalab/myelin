@@ -74,7 +74,7 @@
  {"name": "colour-bad-short", "user": {"wallpaper": {"color": "#12"}}},
  {"name": "colour-bad-word", "user": {"wallpaper": {"color": "blue-ish"}}},
  {"name": "colour-bad-empty", "user": {"wallpaper": {"color": ""}}},
- {"name": "cut-keys", "user": {"theme": {"source": "palette"}, "palette": {"accent": "#ff8800"}}},
+ {"name": "cut-keys", "user": {"theme": {"source": "palette"}, "palette": {"accent": "#ff8800"}, "notifications": {"dedupeWindow": 0}}},
  {"name": "tray-hide", "user": {"tray": {"hide": ["a", "B"]}}},
  {"name": "tray-hide-kind", "user": {"tray": {"hide": [1]}}},
  {"name": "power-actions", "user": {"power": {"actions": ["lock", "ghost", "lock"]}}},

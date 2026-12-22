@@ -618,7 +618,7 @@ runs, nothing reaches the shell any more, but the name stays the shell's until i
   text moves it to the top of the history, unless it carries a progress value (a download keeps
   its place). A notification with the same stack tag (`x-canonical-private-synchronous`,
   `x-dunst-stack-tag`) from the same app replaces the earlier one. The same notification again
-  within `notifications.dedupeWindow` is dropped.
+  (app, text and urgency) within 3 s is dropped; the peek showing it gets its time again.
 - Transient notifications peek but stay out of the history.
 
 Files (they hold message texts: codes, chats). The folders are made 0700 and the files 600:
@@ -1345,7 +1345,7 @@ The defaults:
   "notifications": {
     "enable": true, "popups": "queue", "peek": true, "collapse": 3, "peekClick": "action",
     "whileOpen": "history", "respectAppTimeout": true, "timeout": { "low": 2500, "normal": 5000 },
-    "stickyNormal": "cap", "repeekOnUpdate": "summary", "fullscreenWait": 300, "dedupeWindow": 3000,
+    "stickyNormal": "cap", "repeekOnUpdate": "summary", "fullscreenWait": 300,
     "clickOpens": [{ "app": "niri", "summary": "Screenshot captured", "open": "clipboard" }],
     "dnd": { "allowCritical": true, "duration": 0, "steps": [60, 180], "morning": "" },
     "history": {
@@ -1793,8 +1793,6 @@ The modules' keys, by module:
 - `notifications.fullscreenWait` (advanced): s; a notification held back by a fullscreen window
   peeks once the window is gone only if it came within this long, else it stays in the history only.
   `0`: none peeks afterwards.
-- `notifications.dedupeWindow`: ms in which the same app, text and urgency again is dropped (the
-  peek showing it gets its time again); 0: off.
 - `notifications.clickOpens` (advanced): what a click on the peek of a notification without actions
   opens, as rules `{ "app": …, "summary": …, "open": … }`. `app` is the app name the notification
   carries (niri's own: `"niri"`), `summary` its title; each is compared as the whole text, any case,
