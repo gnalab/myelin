@@ -134,5 +134,8 @@
  ],
  "number-tab-stops": [
   ["controls/NumberField.qml", "activeFocusOnTab: false", "activeFocusOnTab: true"]
+ ],
+ "number-press-out-kept": [
+  ["controls/NumberField.qml", "        visible: root.editing\n\n        PointHandler {", "        visible: false\n\n        PointHandler {"]
  ]
 }

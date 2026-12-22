@@ -169,6 +169,20 @@ Item {
         }
     }
 
+    // While typing, a press anywhere outside the field ends the typing as Enter does; the press still
+    // reaches what is under it (a slider drag then shows in the number)
+    Item {
+        parent: root.Window.contentItem
+        anchors.fill: parent
+        z: 1000000
+        visible: root.editing
+
+        PointHandler {
+            onActiveChanged: if (active && !root.contains(root.mapFromItem(null, point.scenePosition)))
+                root.accept()
+        }
+    }
+
     // A click starts typing (the field itself takes no focus from a press, so the focus before typing is
     // kept to go back to); while typing, presses go to the field
     Item {

@@ -8,9 +8,11 @@
 #            Button and Field forms, Track a pill, HoverFill's levels
 #   hold     hold.qml: a held Stepper button's repeat, its steps and their
 #            times (Qt's: 300 ms, then every 100 ms, one more on release)
+#   pressout press-out.qml: a press outside a typing NumberField (slider
+#            drag, button, empty spot) ends the typing and still acts
 T=$(cd "$(dirname "$0")/.." && pwd)
 . "$T/lib/suite.sh" controls
-PHASES=${PHASES:-pieces hold}
+PHASES=${PHASES:-pieces hold pressout}
 
 # qmltest <name> <qml> <timeout s>: the qml as shell.qml of a copy of the
 # installed shell, to its DONE
@@ -29,6 +31,7 @@ for ph in $PHASES; do
   case $ph in
   pieces) job pieces qmltest pieces controls.qml 60 ;;
   hold) job hold qmltest hold hold.qml 60 ;;
+  pressout) job pressout qmltest pressout press-out.qml 60 ;;
   *) fail "controls: phase $ph" "no such phase" ;;
   esac
 done
