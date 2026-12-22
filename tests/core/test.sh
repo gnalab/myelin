@@ -60,8 +60,7 @@ open(out, "w").write(s.replace("//MODULEIMPORTS//", imports))
 EOF
   # nmcli: there (Network reads only that it is)
   mkdir -p "$W/nmcli"
-  printf '#!/bin/sh\nexit 0\n' > "$W/nmcli/nmcli"
-  chmod +x "$W/nmcli/nmcli"
+  ln -sf "$FAKEBIN/nmcli" "$W/nmcli/nmcli"
   newhome "$W/h-tools"
   runqml "$CFG" "$OUT/tools.log" 30 TEST_PATH="$NOCAVA$BASE:$W/nmcli" FAKEDIR="$W/dconf-plans"
   qmllog tools "$OUT/tools.log"

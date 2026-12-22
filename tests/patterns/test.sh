@@ -35,8 +35,7 @@ export SUITE=patterns
 # (GnomeTheme's watch waits on its plan); no cava
 BASE=$(dirname "$(command -v sh)"):$(dirname "$(command -v cat)")
 mkdir -p "$W/bin" "$W/plans"
-printf '#!/bin/sh\nexit 0\n' > "$W/bin/nmcli"
-chmod +x "$W/bin/nmcli"
+ln -sf "$FAKEBIN/nmcli" "$W/bin/nmcli"
 ln -sf "$FAKEBIN/dconf" "$W/bin/dconf"
 echo 'exec sleep 600' > "$W/plans/dconf-watch.plan"
 

@@ -1,159 +1,72 @@
-#!/usr/bin/env -S python3 -I
-# nmcli for the tests. argv to $FAKE/calls.log; stdin (a passwd-file) only
-# to $FAKE/stdin.last. Profiles in $FAKE/nm.json: [{ name, uuid, type,
-# active, state, up, down }]; up: ok (default), secrets (vpn.secrets.password
-# "s3cr t-PW"), secrets2 (and vpn.secrets.cert-pass "c3rt"), sso, polkit,
-# timeout3, gone, slow (1 s then ok); down: ok, exit8, fail5. $FAKE/nm.mode:
-# ok, daemon (every call exits 8), missing (exits 127). `monitor` prints a
-# line whenever $FAKE/nm.json changes and ticks $FAKE/nm-alive.
-import json
-import os
-import sys
-import time
-
-F = os.environ["FAKE"]
-args = sys.argv[1:]
-with open(os.path.join(F, "calls.log"), "a") as f:
-    f.write(" ".join(["nmcli"] + args) + "\n")
-
-
-def get(n, d=""):
-    try:
-        return open(os.path.join(F, n)).read().strip()
-    except OSError:
-        return d
-
-
-def load():
-    try:
-        return json.load(open(os.path.join(F, "nm.json")))
-    except (OSError, ValueError):
-        return []
-
-
-def save(ps):
-    tmp = os.path.join(F, "nm.json.tmp")
-    json.dump(ps, open(tmp, "w"))
-    os.replace(tmp, os.path.join(F, "nm.json"))
-
-
-def esc(v):
-    return v.replace("\\", "\\\\").replace(":", "\\:")
-
-
-mode = get("nm.mode", "ok")
-if mode == "missing":
-    sys.exit(127)
-if mode == "daemon":
-    print("Error: NetworkManager is not running.", file=sys.stderr)
-    sys.exit(8)
-if os.environ.get("LC_ALL") != "C":
-    print("Error: LC_ALL is not C", file=sys.stderr)
-    sys.exit(99)
-if args[:1] == ["monitor"]:
-    last = None
-    while True:
-        s = get("nm.json")
-        if s != last:
-            if last is not None:
-                print("Work: connection profile changed", flush=True)
-            last = s
-        with open(os.path.join(F, "nm-alive"), "a") as f:
-            f.write("x")
-        time.sleep(0.2)
-if args[:4] == ["-t", "-f", "NAME,UUID,TYPE,ACTIVE,DEVICE,STATE", "connection"]:
-    print("Wired:uuid-eth:802-3-ethernet:yes:enp1s0:activated")
-    for p in load():
-        print(
-            ":".join(
-                [
-                    esc(p["name"]),
-                    p["uuid"],
-                    p.get("type", "vpn"),
-                    "yes" if p.get("active") else "no",
-                    "tun0" if p.get("active") else "",
-                    p.get("state", "activated" if p.get("active") else ""),
-                ]
-            )
-        )
-    sys.exit(0)
-if (
-    args[:2] == ["--wait", "30"]
-    and args[2:4] in (["connection", "up"], ["connection", "down"])
-    and args[4] == "uuid"
-):
-    what, uuid = args[3], args[5]
-    ps = load()
-    p = next((x for x in ps if x["uuid"] == uuid), None)
-    if p is None:
-        print(f"Error: unknown connection '{uuid}'.", file=sys.stderr)
-        sys.exit(10)
-    secrets = {}
-    if args[6:8] == ["passwd-file", "/dev/stdin"]:
-        data = sys.stdin.read()
-        with open(os.path.join(F, "stdin.last"), "w") as f:
-            f.write(data)
-        for line in data.splitlines():
-            k, _, v = line.partition(":")
-            secrets[k] = v
-    print("TOKEN=leak123", file=sys.stderr)
-    m = p.get(what, "ok")
-    if what == "up":
-        need = {
-            "secrets": {"vpn.secrets.password": "s3cr\\040t-PW"},
-            "secrets2": {
-                "vpn.secrets.password": "s3cr\\040t-PW",
-                "vpn.secrets.cert-pass": "c3rt",
-            },
-            "sso": {"vpn.secrets.cookie": "x"},
-        }.get(m, {})
-        if need:
-            if args[6:8] == ["passwd-file", "/dev/stdin"] or m == "sso":
-                missing = [k for k in need if k not in secrets]
-                for k in missing:
-                    print(
-                        f"Warning: password for '{k}' not given in 'passwd-file' and nmcli cannot ask without '--ask' option.",
-                        file=sys.stderr,
-                    )
-                if missing or any(secrets[k] != v for k, v in need.items()):
-                    print(
-                        "Error: Connection activation failed: Secrets were required, but not provided.",
-                        file=sys.stderr,
-                    )
-                    sys.exit(4)
-            else:
-                print(
-                    "Error: Connection activation failed: Secrets were required, but not provided.",
-                    file=sys.stderr,
-                )
-                sys.exit(4)
-        elif m == "polkit":
-            print(
-                "Error: Connection activation failed: Not authorized to control networking.",
-                file=sys.stderr,
-            )
-            sys.exit(4)
-        elif m == "timeout3":
-            print("Error: Timeout expired (30 seconds)", file=sys.stderr)
-            sys.exit(3)
-        elif m == "gone":
-            save([x for x in ps if x["uuid"] != uuid])
-            print(f"Error: unknown connection '{uuid}'.", file=sys.stderr)
-            sys.exit(10)
-        elif m == "slow":
-            time.sleep(1)
-        p["active"] = True
-        p["state"] = "activated"
-    else:
-        if m == "exit8":
-            sys.exit(8)
-        if m == "fail5":
-            print("Error: Connection deactivation failed.", file=sys.stderr)
-            sys.exit(5)
-        p["active"] = False
-        p["state"] = ""
-    save(ps)
-    print("Connection successfully activated")
-    sys.exit(0)
-print("Error: fake nmcli: unknown call", file=sys.stderr)
-sys.exit(2)
+#!/bin/sh
+# nmcli for the tests. With $FAKE set, its argv (never its stdin: a key comes
+# that way) to $FAKE/calls.log, one line per call as it came (without
+# "nmcli"); with $FAKE unset it writes no file. Answers:
+#   -t -f NAME,UUID,TYPE,ACTIVE,DEVICE,STATE connection show
+#                         the lines of $FAKE/nm.profiles (none without it)
+#   monitor               waits
+#   connection add|modify|delete ...   exit 0
+#   connection up uuid U ...   reads stdin to its end, then as $FAKE/up.plan
+#                         says: ok (exit 0, also without the file), fail (a
+#                         refused key, exit 4), hang (waits, until a down of
+#                         U ends it)
+#   connection down uuid U ...  ends a hanging up of U, exit 0, also one
+#                         still on its way to hang (the down came first:
+#                         $FAKE/down-U tells it); of u-refused: polkit's
+#                         refusal, exit 5
+# Anything else exits 2. Each line it writes to stderr ends in
+# "(fake nmcli stderr)" (tests/view-connect: no such line in the shell's
+# log) and goes to $FAKE/stderr.log too.
+[ -z "${FAKE:-}" ] || echo "$*" >> "$FAKE/calls.log"
+# err <line>: one line to stderr
+err() {
+  if [ -n "${FAKE:-}" ]; then
+    echo "$1 (fake nmcli stderr)" | tee -a "$FAKE/stderr.log" >&2
+  else
+    echo "$1 (fake nmcli stderr)" >&2
+  fi
+}
+# plan: $FAKE/up.plan's word, empty without it
+plan() {
+  [ -z "${FAKE:-}" ] || cat "$FAKE/up.plan" 2> /dev/null
+}
+[ "$1" = --wait ] && shift 2
+case "$*" in
+"-t -f NAME,UUID,TYPE,ACTIVE,DEVICE,STATE connection show")
+  [ -z "${FAKE:-}" ] || cat "$FAKE/nm.profiles" 2> /dev/null
+  exit 0 ;;
+monitor) exec sleep 600 ;;
+"connection add "* | "connection modify "* | "connection delete "*) exit 0 ;;
+"connection up uuid "*)
+  cat > /dev/null
+  case $(plan) in
+  fail)
+    err "Error: Connection activation failed: Secrets were required, but not provided."
+    exit 4 ;;
+  hang)
+    echo $$ > "$FAKE/up-$4.pid"
+    if [ -e "$FAKE/down-$4" ]; then
+      rm -f "$FAKE/down-$4" "$FAKE/up-$4.pid"
+      kill $$
+    fi
+    exec sleep 60 ;;
+  esac
+  exit 0 ;;
+"connection down uuid u-refused"*)
+  err "Error: Not authorized to deactivate connections."
+  exit 5 ;;
+"connection down uuid "*)
+  shift 3
+  [ -n "${FAKE:-}" ] || exit 0
+  for u in "$@"; do
+    [ "$u" = uuid ] && continue
+    [ "$(plan)" != hang ] || touch "$FAKE/down-$u"
+    if [ -f "$FAKE/up-$u.pid" ]; then
+      kill "$(cat "$FAKE/up-$u.pid")" 2> /dev/null
+      rm -f "$FAKE/up-$u.pid" "$FAKE/down-$u"
+    fi
+  done
+  exit 0 ;;
+esac
+err "nmcli (fake): unknown call"
+exit 2

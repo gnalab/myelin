@@ -1,5 +1,5 @@
 //@ pragma StateDir $BASE/myelin
-// tests/view-connect "service" phase, under nmcli.sh as nmcli. Also the
+// tests/view-connect "service" phase, under the fake nmcli. Also the
 // attempt on a network (begin/finish) with stand-in networks: Cancel ends it
 // at once, also when the down is refused or there is no profile yet; a try
 // again on the same network downs nothing; A then B downs A only. A join's
@@ -46,7 +46,7 @@ ShellRoot {
         signal connectionFailed
     }
 
-    // Its `connection down` is refused (nmcli.sh)
+    // Its `connection down` is refused (the fake nmcli)
     Net {
         id: refused
 

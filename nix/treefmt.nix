@@ -21,7 +21,6 @@ pkgs.treefmt.withConfig {
         options = [ "format" ];
         includes = [
           "*.py"
-          "tests/fakes/bin/nmcli"
           "tests/fakes/bin/systemctl"
           "tests/fakes/bin/tailscale"
         ];

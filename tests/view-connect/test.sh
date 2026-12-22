@@ -15,13 +15,14 @@
 #            pairing request) don't light under the pointer; a VPN password
 #            box keeps the other lists' heights, its focused field scrolls
 #            into the list's view
-#   service  the services under a fake nmcli (nmcli.sh, in an offscreen copy
-#            of the installed shell with service.qml as shell.qml): one
-#            attempt at a time (a second join clears the first's error),
-#            Cancel runs `connection down` (a join's profile, a network's, a
-#            VPN profile's, with no failure after it), a missing status
-#            command as Missing's text; the key typed for the joins in no
-#            log, argv or file of the shell's; nmcli's stderr in no log line
+#   service  the services under the fake nmcli (one VPN profile), in an
+#            offscreen copy of the installed shell with service.qml as
+#            shell.qml: one attempt at a time (a second join clears the
+#            first's error), Cancel runs `connection down` (a join's
+#            profile, a network's, a VPN profile's, with no failure after
+#            it), a missing status command as Missing's text; the key typed
+#            for the joins in no log, argv or file of the shell's; nmcli's
+#            stderr in no log line
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
 export SUITE=view-connect
@@ -51,17 +52,17 @@ service() {
   chmod -R u+w "$CFG"
   testlib "$CFG"
   cp "$S/service.qml" "$CFG/shell.qml"
-  # nmcli: the suite's own fake; the status command isn't there
+  # nmcli: the fake's one VPN profile, Office (u-office), not active; the
+  # status command isn't there
   F=$W/fake-service
-  rm -rf "$F" "$W/nmcli"
-  mkdir -p "$F" "$W/nmcli"
-  cp "$S/nmcli.sh" "$W/nmcli/nmcli"
-  chmod +x "$W/nmcli/nmcli"
+  rm -rf "$F"
+  mkdir -p "$F"
+  echo "Office:u-office:vpn:no::" > "$F/nm.profiles"
   newhome "$W/h-service"
   cat > "$H/config/myelin/settings.json" << 'EOF'
 { "vpn": { "enable": true, "sources": ["nm", "command"], "command": { "status": ["myvpn-status"] } } }
 EOF
-  runqml "$CFG" "$OUT/service.log" 90 TEST_PATH="$W/nmcli:$TPATH" FAKE="$F" SECRET="$SECRET"
+  runqml "$CFG" "$OUT/service.log" 90 TEST_PATH="$TPATH" FAKE="$F" SECRET="$SECRET"
   qmllog "view-connect service" "$OUT/service.log"
   secret_check "view-connect service: the key" "$SECRET" "$OUT/service.log" "$F/calls.log" "$H/state" "$H/cache" "$H/config"
   # nmcli's stderr never reaches the log (the fake's lines are marked)
