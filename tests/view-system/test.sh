@@ -11,6 +11,9 @@
 #   footer    Clear all in the footer with "n notifications"; none while the
 #             history is empty; the entries' actions fold into the island's
 #             menu
+#   reveal    the selected entry scrolls into view with its card's padding
+#             under it, a move with Theme.scrollAhead tall rows past it, the
+#             first entry with the list at its top
 #   muted     a muted app without a name shows its key in the code role, a
 #             named one in the body font
 #   declared  settings.overrides false: Mute and Unmute greyed out, the

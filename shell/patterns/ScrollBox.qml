@@ -42,14 +42,20 @@ Item {
     // `target`: an item of the content or a y; `ahead` (a move key): Theme.scrollAhead rows past it. An
     // item: in the body's view next, while that scrolls too
     function reveal(target: var, ahead: bool): void {
+        revealBy(target, ahead ? Theme.scrollAheadOneLine : 0, 0);
+    }
+
+    // reveal() with `ahead` px past the target on each side and `below` px more under it (a box's
+    // padding)
+    function revealBy(target: var, ahead: real, below: real): void {
         let top = target, bottom = target;
         if (typeof target !== "number") {
             top = target.mapToItem(view.contentItem, 0, 0).y;
             bottom = top + target.height;
         }
-        view.contentY = Reveal.span(view.contentY, view.height, view.contentHeight, view.originY, top, bottom, ahead ? Theme.scrollAheadOneLine : 0);
+        view.contentY = Reveal.span(view.contentY, view.height, view.contentHeight, view.originY, top, bottom + below, ahead);
         if (nested && typeof target !== "number")
-            scroller.reveal(target, ahead);
+            scroller.revealBy(target, ahead, below);
     }
 
     // Lays the content out now: a layout's sizes are only current after its polish

@@ -169,6 +169,42 @@ import qs.widgets
                 const section = piece(p, Section);
                 check("declared: the section's status", section?.status, "Declared in settings.json");
             },
+            // The selection in view: its card's padding under it; a move (moveBy) with
+            // Theme.scrollAhead tall rows past it; the first entry: the list at its top
+            () => scene("notifications/many"),
+            () => {
+                const p = panel("notifications");
+                const f = p.bodyScroll.flick;
+                ok("reveal: grouped, a card's padding under each entry", p.grouped && p.boxInset > 0, p.boxInset);
+                ok("reveal: the list scrolls", f.contentHeight > f.height, [f.contentHeight, f.height]);
+                p.selectAt(5);
+                return hold(300);
+            },
+            () => {
+                const p = panel("notifications");
+                const f = p.bodyScroll.flick;
+                const r = p.selectedRow;
+                const bottom = r.mapToItem(f.contentItem, 0, 0).y + r.height;
+                ok("reveal: the list moved to the entry", f.contentY > 0, f.contentY);
+                check("reveal: the entry and its card's padding at the lower edge", Math.round(f.contentY + f.height - bottom), p.boxInset);
+                p.moveBy(1);
+                return hold(300);
+            },
+            () => {
+                const p = panel("notifications");
+                const f = p.bodyScroll.flick;
+                const r = p.selectedRow;
+                const bottom = r.mapToItem(f.contentItem, 0, 0).y + r.height;
+                const max = f.contentHeight - f.height;
+                ok("reveal: a move: the list not at its end", f.contentY < max - 0.5, [f.contentY, max]);
+                check("reveal: a move: the padding and scrollAhead tall rows under it", Math.round(f.contentY + f.height - bottom), Math.round(p.boxInset + Theme.scrollAhead * Theme.rowHeightTall));
+                p.selectAt(0);
+                return hold(300);
+            },
+            () => {
+                const f = panel("notifications").bodyScroll.flick;
+                check("reveal: the first entry: the list at its top", f.contentY, 0);
+            },
             () => scene("notifications/muted-open"),
             () => {
                 const p = panel("notifications");

@@ -222,5 +222,26 @@
    "title: Settings.overridesBlocked || \"Declared in settings.json\",",
    "title: Settings.overridesOn ? \"Declared in settings.json\" : \"Read-only\","
   ]
+ ],
+ "system-notif-reveal-no-inset": [
+  [
+   "patterns/ScrollBox.qml",
+   "top, bottom + below, ahead);",
+   "top, bottom, ahead);"
+  ]
+ ],
+ "system-notif-reveal-no-ahead": [
+  [
+   "modules/notifications/NotificationsView.qml",
+   "revealAhead ? Theme.scrollAhead * Theme.rowHeightTall : 0, boxInset",
+   "0, boxInset"
+  ]
+ ],
+ "system-notif-first-not-top": [
+  [
+   "modules/notifications/NotificationsView.qml",
+   "        if (selectedIndex <= 0)\n            bodyScroll.flick.contentY = 0;\n        else\n",
+   "        if (false)\n            bodyScroll.flick.contentY = 0;\n        else\n"
+  ]
  ]
 }

@@ -5,7 +5,6 @@ import QtQuick.Layouts
 
 import qs.controls
 import qs.island
-import qs.lib
 import qs.patterns
 import qs.services
 import qs.theme
@@ -210,15 +209,12 @@ PanelView {
     // when the row moves or grows.
     function reveal(): void {
         const r = selectedRow;
-        const f = bodyScroll.flick;
         if (!revealPending || r === null || !active)
             return;
-        if (selectedIndex <= 0) {
-            f.contentY = 0;
-            return;
-        }
-        const top = r.mapToItem(f.contentItem, 0, 0).y;
-        f.contentY = Reveal.span(f.contentY, f.height, f.contentHeight, f.originY, top, top + r.height + boxInset, revealAhead ? Theme.scrollAhead * Theme.rowHeightTall : 0);
+        if (selectedIndex <= 0)
+            bodyScroll.flick.contentY = 0;
+        else
+            bodyScroll.revealBy(r, revealAhead ? Theme.scrollAhead * Theme.rowHeightTall : 0, boxInset);
     }
 
     function rowSelected(r: Item): void {
