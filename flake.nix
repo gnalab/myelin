@@ -335,7 +335,7 @@
             '';
         # VERSION matches aur/myelin's pkgver and the Debian changelog's and
         # .dsc's upstream version (myelin-git's comes from its pkgver()); the
-        # Adwaita fonts the distro packages bundle match nixpkgs' adwaita-fonts
+        # Adwaita fonts the OBS package bundles match nixpkgs' adwaita-fonts
         release-versions = pkgs.runCommand "myelin-release-versions" { } ''
           v=${pkgs.lib.fileContents ./VERSION}
           fonts=${pkgs.adwaita-fonts.version}
@@ -347,7 +347,7 @@
           [ "$got" = "$v" ] || say "debian/changelog: $got, VERSION $v"
           got=$(sed -n 's/^Version: \([^-]*\).*/\1/p' ${./packaging/obs/myelin.dsc})
           [ "$got" = "$v" ] || say "myelin.dsc: $got, VERSION $v"
-          for got in $(grep -rhoE 'adwaita-fonts-[0-9][0-9.]*[0-9]' ${./packaging/aur} ${./packaging/obs} | sort -u); do
+          for got in $(grep -rhoE 'adwaita-fonts-[0-9][0-9.]*[0-9]' ${./packaging/obs} | sort -u); do
             [ "$got" = "adwaita-fonts-$fonts" ] || say "packaging bundles $got, nixpkgs has adwaita-fonts $fonts"
           done
           [ "$bad" = 0 ]

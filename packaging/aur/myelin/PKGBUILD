@@ -5,18 +5,17 @@
 # AUR clone): makepkg writes into its folder.
 # A release: VERSION, pkgver, pkgrel=1, obs/myelin.dsc (Version,
 # DEBTRANSFORM-TAR), obs/_service, a debian/changelog entry (dch -v
-# <version>-1); tag v<version>, then the tarball's sha256 first in sha256sums.
-# The flake check release-versions compares them. New Adwaita fonts: _fonts
-# and its sha256 in both PKGBUILDs, obs/_service, obs/debian/rules,
-# obs/debian/copyright.
+# <version>-1); tag v<version>, then the tarball's sha256 in sha256sums.
+# The flake check release-versions compares them.
 pkgname=myelin
 pkgver=0.1.0
 pkgdesc='Dynamic-Island-style desktop shell for niri and Hyprland'
 arch=('x86_64' 'aarch64')
 url='https://github.com/gnalab/myelin'
-license=('GPL-3.0-only AND ISC AND MIT AND OFL-1.1')
+license=('GPL-3.0-only AND ISC AND MIT')
 depends=('quickshell>=0.3.2'
          'qt6-declarative'
+         'adwaita-fonts'
          'coreutils'
          'grep'
          'findutils'
@@ -45,20 +44,16 @@ optdepends=('cava: the bar'\''s synth (its audio spectrum)'
             'tailscale: the VPN panel'\''s Tailscale section'
             'networkmanager: the network panel'\''s Wi-Fi (NetworkManager), joining WPA-Enterprise and hidden networks (nmcli) and the VPN panel'\''s VPN profiles'
             'zenity: Browse… for the 802.1X CA certificate (a file chooser)')
-_fonts=adwaita-fonts-50.0
-source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz"
-        "https://download.gnome.org/sources/adwaita-fonts/50/$_fonts.tar.xz")
-sha256sums=('TODO-release-sha256'
-            '4c927fbfeec1c503801ba510c2c94e0054c82c522cf7ba0d3be5d4d41fcf5c86')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha256sums=('TODO-release-sha256')
 pkgrel=1
 
-# The release tarball and the Adwaita fonts it bundles for the shell only
-# (share/myelin/fonts with its own fonts.conf)
+# The release tarball; the shell's fonts (Adwaita Sans and Mono) come from
+# adwaita-fonts, installed system-wide
 build() {
   cmake -B build -S "$pkgname-$pkgver" -G Ninja \
     -DCMAKE_INSTALL_PREFIX=/usr \
-    -DCMAKE_BUILD_TYPE=None \
-    -DMYELIN_FONTS_DIR="$srcdir/$_fonts"
+    -DCMAKE_BUILD_TYPE=None
   cmake --build build
 }
 

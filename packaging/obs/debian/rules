@@ -2,7 +2,7 @@
 # The generic CMake install with the Adwaita fonts bundled for the shell
 # only (share/myelin/fonts with its own fonts.conf).
 
-# The Adwaita fonts release the package bundles (the AUR packages' too)
+# The Adwaita fonts release the package bundles
 FONTS_TARBALL := adwaita-fonts-50.0.tar.xz
 
 # The fonts tarball sits beside the package's other sources: on the Open
