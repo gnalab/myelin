@@ -24,12 +24,10 @@
 #                       (or to a line matching $DONE_RE)
 # Every copy gets the mutation $MUT (mut.py), where its files are.
 
-# The package's launcher with the fakes first on PATH: it prefixes the
-# package's own tools (packaging/myelin.in), which would shadow a fake of the
-# same name, so the copy puts $TPATH's fakes back in front just before exec;
-# TEST_PATH (an inhome assignment) is the whole PATH instead, the package's
-# tools left out (a test of a missing tool). Written anew on every run
-# (sourcing this file), whole (a rename), before any shell starts.
+# The launcher prefixes the package's tools (packaging/myelin.in), which would
+# shadow a fake of the same name: the copy puts the fakes back in front just
+# before exec. TEST_PATH (an inhome assignment) replaces the whole PATH, the
+# package's tools left out (a test of a missing tool).
 launcher() {
   sed -e "s|^exec |PATH=\"\${TEST_PATH:-$FAKEBIN\${EXTRA_FAKES:+:\$EXTRA_FAKES}:\$PATH}\"; export PATH\nexec |" "$P/bin/myelin" > "$W/myelin.t"
   grep -q "^PATH=\"\${TEST_PATH:-$FAKEBIN" "$W/myelin.t" || { echo "shell.sh: no exec line in $P/bin/myelin" >&2; exit 2; }
@@ -51,8 +49,7 @@ shellcopy() {
   mutate "$1"
 }
 
-# (a light config of another folder than the package's is made of a copy
-# the suite mutated already)
+# (a copy given as [shell dir] is mutated already)
 lightcopy() {
   rm -rf "${1:?}"
   sh "$R/nix/settings-check/config.sh" "${2:-$P/share/myelin}" "$1" > /dev/null || exit 2
@@ -60,7 +57,6 @@ lightcopy() {
   [ -n "${2:-}" ] || mutate "$1"
 }
 
-# pkgcopy <out>: a plain copy of the installed shell (writable), mutated
 pkgcopy() {
   rm -rf "${1:?}"
   cp -r "$P/share/myelin" "$1"
@@ -111,7 +107,7 @@ open(p, "w").write(s.replace(old, new))
 EOF
 }
 
-# (QS_PID is quickshell's own pid: inhome execs it)
+# (QS_PID is quickshell's own pid: inhome execs)
 launch() {
   CFG=$1 LOG=$2
   shift 2
@@ -126,8 +122,7 @@ ipc() {
   (inhome "$TO" 10 "$QS" ipc -p "$CFG" "$@") 2>&1
 }
 
-# Up to 60 s, every 0.1 s: the shell's config loaded and its IPC answering
-# (a shell that quit fails at once)
+# (up to 60 s; a shell that quit fails at once)
 wait_ready() {
   i=0
   until grep -q 'Configuration Loaded' "$LOG" && ipc show 2> /dev/null | grep -q '^target '; do
@@ -164,8 +159,7 @@ settings() {
   ipc call settings reload > /dev/null
 }
 
-# stop: ends the last launched shell and what it started (a killed shell
-# leaves its processes running, the tools it watches included)
+# (a killed shell leaves its processes running: they are killed too)
 stop() {
   kill -STOP "$QS_PID" 2> /dev/null
   below=$(below "$QS_PID")
@@ -184,9 +178,8 @@ below() {
       END { n = split(kids[top], q, " "); for (i = 1; i <= n; i++) { print q[i]; m = split(kids[q[i]], r, " "); for (j = 1; j <= m; j++) q[++n] = r[j] } }'
 }
 
-# A Runner test (lib/Runner.qml) in <cfg>, run until its DONE line, its
-# timeout or its exit, whichever comes first; the shell is stopped then
-# (never left to Qt.quit). A missing DONE is reported by report.sh.
+# (stops at DONE, the timeout or the shell's exit; report.sh reports a
+# missing DONE)
 runqml() {
   cfg=$1 log=$2 secs=$3
   shift 3

@@ -7,8 +7,7 @@
 # fakes' starts) are compared with expected/<scenario> (compare.py: the same
 # events, as often, each within 250 ms).
 # needs: alone (the 250 ms tolerance holds only while no other shells start)
-# Run by tests/run.sh (or alone: sh tests/services/test.sh). Scenarios:
-# $PHASES (default all, and unit).
+# PHASES: scenario names and unit (default all).
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/services
 . "$T/lib/env.sh" services

@@ -21,7 +21,6 @@
 #             selects that player
 #   seek      the pointer on the seek bar puts the time under it in the
 #             elapsed time's place, in the accent
-# Run by tests/run.sh (or alone: sh tests/view-listen/test.sh).
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/view-listen

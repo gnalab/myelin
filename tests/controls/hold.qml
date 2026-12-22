@@ -1,9 +1,7 @@
 //@ pragma StateDir $BASE/myelin
-// A held Stepper button repeats at Qt's button rate (controls/Stepper.qml,
-// autoRepeat, Qt's default timing): nothing on the press, a step after
-// 300 ms, one every 100 ms, one more on the release, then none. One step at a time all along (no speed-up).
-// The times are checked as never early. A click without a hold steps once.
-// Real pointer events (QtTest's TestCase, never run as a test case itself).
+// tests/controls "hold" phase: a held Stepper button steps at Qt's autoRepeat
+// rate, one step at a time (no speed-up); times checked as never early. A
+// click without a hold steps once. Pointer events through QtTest's TestCase.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -24,7 +22,6 @@ ShellRoot {
     // A timer may fire this much early (Qt's coarse timers: 5 % of its
     // interval), each of a row of them
     readonly property int early: 25
-    // Qt's button repeat: the first after this long, then one every interval
     readonly property int delay: 300
     readonly property int interval: 100
 

@@ -29,8 +29,7 @@
 #            on, a hot reload of it answers anew, its view listed and opened;
 #            off: never created; flip: off and on in one turn; dup: a target
 #            declared twice warns "will not be used"
-# Run by tests/run.sh (or alone: sh tests/lifecycle/test.sh). Phases: $PHASES
-# (default all). notify needs DBUS, NSSW and GLIB (run.sh builds them).
+# notify needs DBUS, NSSW and GLIB.
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/lifecycle
 . "$T/lib/env.sh" lifecycle

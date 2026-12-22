@@ -15,7 +15,6 @@
 #   Icon       (icon.qml) a known name draws; a missing one draws nothing
 #              and warns once ("island: "); a transparent colour or an
 #              empty name draws nothing
-# Run by tests/run.sh (or alone: sh tests/widgets/test.sh).
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/widgets
 . "$T/lib/env.sh" widgets

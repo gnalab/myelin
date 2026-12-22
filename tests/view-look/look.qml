@@ -14,8 +14,7 @@ import qs.patterns
 
         prefix: "look: "
 
-        // A scenario of the gallery's file by name, `more` merged over it,
-        // on screen; waitFor its end (the gallery's settle included)
+        // A gallery scenario by name, `more` merged over it; waits for its end
         function scene(name: var, more: var): var {
             const s = Object.assign({}, root.scenarios.find(x => x.name === name) ?? {
                 name: name

@@ -30,7 +30,6 @@
 #   keyboard a tray icon's menu over the bar the pointer opened (not
 #            pinned) has the keyboard while it shows and holds the island;
 #            closed, it lets go
-# Run by tests/run.sh (or alone: sh tests/view-bar/test.sh).
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/view-bar

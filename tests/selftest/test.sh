@@ -17,9 +17,7 @@
 #            in, one that refuses (pam.qml)
 #   bus      a private D-Bus (fakes/dbus.sh): a NotificationServer owns its
 #            name there (bus.qml)
-# pam and bus need NSSW and DBUS, the nss_wrapper and dbus packages (run.sh
-# builds them).
-# Run by tests/run.sh (or alone: sh tests/selftest/test.sh).
+# pam and bus need NSSW and DBUS.
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/selftest
 . "$T/lib/env.sh" selftest

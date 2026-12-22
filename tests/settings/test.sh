@@ -14,8 +14,6 @@
 #            break the key rules (probe/, probe.qml)
 #   docs     the key reference's generator (nix/settings-check/docs.py):
 #            what must fail, says why; what must pass
-# Run by tests/run.sh (or alone: sh tests/settings/test.sh). Phases: $PHASES
-# (default all).
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/settings
 . "$T/lib/env.sh" settings

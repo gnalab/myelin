@@ -15,7 +15,6 @@
 #            VPN profile's, with no failure after it), a missing status
 #            command as Missing's text; the key typed for the joins in no
 #            log, argv or file of the shell's; nmcli's stderr in no log line
-# Run by tests/run.sh (or alone: sh tests/view-connect/test.sh).
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/view-connect

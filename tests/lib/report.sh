@@ -7,7 +7,7 @@
 #     "LOAD" too when the config didn't load: a mutation runner counts those apart),
 #   - a line (not an assert) matches $FAILS, unless it also matches $ALLOW
 #     (a suite's allow-list: an extended regex, e.g. the warnings it provokes).
-# (the boot check's list: nix/boot-check/shellenv.sh)
+# ($FAILS: the boot check's list, nix/boot-check/shellenv.sh)
 . "$R/nix/boot-check/shellenv.sh"
 . "$T/lib/strays.sh"
 FAILS=$SHELL_FAILS
@@ -21,10 +21,9 @@ expect() {
   if [ "$2" = "$3" ]; then pass "$1"; else fail "$1" "got [$2] want [$3]"; fi
 }
 
-# The asserts of a shell's log (a Runner test's or any shell's that prints
-# PASS/FAIL lines) into result.txt, plus its problems.
-# qmllog <name> <log> [nodone]: "nodone" for a shell that runs no Runner;
-# a Runner test's prefix starts with <name>
+# qmllog <name> <log> [nodone]: a shell log's PASS/FAIL lines and problems
+# into result.txt; "nodone" for a shell that runs no Runner. A Runner test's
+# prefix starts with <name>.
 qmllog() {
   name=$1 log=$2
   sed -n 's/.*qml: \(PASS .*\)$/\1/p; s/.*qml: \(FAIL .*\)$/\1/p' "$log" >> "$OUT/result.txt"
@@ -35,15 +34,13 @@ qmllog() {
       fail "$name: LOAD the config did not load" "$(grep -m 3 -E 'ERROR|error|Error' "$log" | tr '\n' ' ')"
     fi
   elif [ "${3:-}" != nodone ] && ! grep -qF "qml: PASS $name" "$log" && ! grep -qF "qml: FAIL $name" "$log"; then
-    # A DONE but none of this test's asserts (its Runner's prefix starts
-    # with the name): another test ran in its place
+    # (another test ran in its place)
     fail "$name: no assert of its own" "see $log"
   fi
   problems "$name" "$log"
 }
 
-# problems <name> <log>: the log lines matching $FAILS (not asserts, not
-# allowed) as FAILs
+# problems <name> <log>: a FAIL per log line matching $FAILS, not $ALLOW
 problems() {
   grep -E "$FAILS" "$2" | grep -vE 'qml: (PASS|FAIL|DONE) ' | { if [ -n "$ALLOW" ]; then grep -vE "$ALLOW"; else cat; fi; } |
     while IFS= read -r line; do fail "$1: log" "$line"; done
@@ -79,14 +76,13 @@ EOF
   BGJOBS=
 }
 
-# leftovers: a FAIL for every process of this suite still running (strays.sh),
-# which it then ends
+# leftovers: a FAIL per process of this suite still running, then ends it
 leftovers() {
   endstrays "$W" | while IFS= read -r line; do fail "$SUITE: left running" "$line"; done
 }
 
-# summary: the counts, the FAIL lines; non-zero on any FAIL or no assert
-# (after waiting for the background jobs, and checking for leftovers)
+# summary: waits for the jobs, checks leftovers, prints the counts and FAIL
+# lines; non-zero on any FAIL or no assert
 summary() {
   bgwait
   leftovers

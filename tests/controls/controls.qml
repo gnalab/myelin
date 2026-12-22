@@ -1,9 +1,6 @@
 //@ pragma StateDir $BASE/myelin
-// The shared controls (controls/, widgets/Track.qml) in a copy of the
-// installed shell: NumberField's typing, the Stepper's typing and keys,
-// IconButton, Chip, Segmented, Slider steps, Button and Field forms, Track,
-// HoverFill. Real pointer and key events (QtTest's TestCase, never run as a
-// test case itself).
+// tests/controls "pieces" phase. Real pointer and key events through QtTest's
+// TestCase, never run as a test case itself.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -31,7 +28,6 @@ ShellRoot {
     function eq(name: string, got: var, want: var): bool {
         return t.check(name, got, want);
     }
-    // A colour as text, to compare two colours
     function hex(c: color): string {
         return String(c);
     }
@@ -58,8 +54,7 @@ ShellRoot {
         visible: true
         color: "black"
 
-        // Holds the focus before a typing, to see it come back (a Qt
-        // control: it has a focus reason)
+        // Holds the focus before a typing, to see it come back
         T.Control {
             id: holder
 
@@ -237,7 +232,7 @@ ShellRoot {
 
         prefix: "pieces: "
         steps: [() => t.waitFor(() => nf.width > 0 && st.width > 0 && search.width > 0, 5000, "the controls laid out"), () => {
-                // NumberField: typing 35, then Enter
+                // NumberField
                 field(50, 0, 100, 5);
                 holder.forceActiveFocus();
                 // (it has the focus already: the reason is set, as a Tab gives it)
@@ -251,7 +246,6 @@ ShellRoot {
                 eq("number: typing ends", nf.editing, false);
                 eq("number: the focus back", holder.activeFocus, true);
                 eq("number: ... with its Tab reason (its ring shows again)", holder.focusReason, Qt.TabFocusReason);
-                // Out of range: the limit, never an error
                 field(50, 0, 100, 5);
                 nf.type("999");
                 tc.keyClick(Qt.Key_Return);
@@ -324,7 +318,6 @@ ShellRoot {
                 eq("stepper: the focus back on the stepper", st.activeFocus, true);
                 tc.keyClick(Qt.Key_Right);
                 eq("stepper: Right steps after typing", stepMoves, [5, 10]);
-                // Its buttons are quiet IconButtons
                 const buttons = t.pieces(st, IconButton);
                 eq("stepper: two IconButtons", buttons.length, 2);
                 eq("stepper: no fill at rest", buttons.map(b => b.background.color.a), [0, 0]);
@@ -384,7 +377,6 @@ ShellRoot {
             }, () => {
                 eq("chip: the long text scrolls under the pointer", t.piece(longChip, ScrollingLabel).scrolling, true);
                 tc.mouseMove(longChip, longChip.width + 200, longChip.height + 200);
-                // A secondary button's border is the strongest fill
                 eq("button: a secondary button's border", hex(btn.background.border.color), hex(Theme.fillStrong));
                 // Segmented: a click picks; Left and Right step within the
                 // ends, the ring shown until the pointer picks
@@ -474,7 +466,6 @@ ShellRoot {
                 const browse = t.pieces(boxed, Button).find(b => b.visible);
                 tc.mouseClick(browse, browse.width / 2, browse.height / 2);
                 eq("field: Browse clicked", browses, 1);
-                // Track: a pill
                 eq("track: a pill", track.radius, track.height / 2);
                 // HoverFill: the hover level, the press shade
                 eq("hoverfill: the hover level", hex(hf.color), hex(Theme.lift));

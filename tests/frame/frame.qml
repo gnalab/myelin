@@ -13,8 +13,7 @@ import qs.patterns
 
         prefix: "frame: "
 
-        // A scenario of the gallery's file by name, `more` merged over it,
-        // on screen; waitFor its end (the gallery's settle included)
+        // A gallery scenario by name, `more` merged over it; waits for its end
         function scene(name: var, more: var): var {
             const s = Object.assign({}, root.scenarios.find(x => x.name === name) ?? {
                 name: name
@@ -137,9 +136,8 @@ import qs.patterns
             () => {
                 const p = panel("launcher");
                 const l = p.bodyList;
-                // launcher.rows rows and a half
                 check("rows: launcher.rows rows and a half", l.height, l.maxRows * (l.rowHeight + l.spacing) + l.rowHeight / 2);
-                // The scroll bar in the lane right of the list, in the panel
+                // The ScrollLane right of the list, in the panel
                 const bar = pieces(p, ScrollLane).find(b => b.parent === p) ?? null;
                 const at = l.mapToItem(p, 0, 0);
                 ok("lane: the bar shows", bar !== null && bar.visible, bar?.visible);
@@ -235,8 +233,7 @@ import qs.patterns
                 made.destroy();
                 made = null;
             },
-            // The key help, a page of every panel: power's keys, then the
-            // shared ones; F1 shows it in place of the body, any key closes it
+            // The key help
             () => scene("power/no-profiles"),
             () => {
                 const p = panel("power");
@@ -249,9 +246,7 @@ import qs.patterns
                 key(Qt.Key_F1);
                 check("help: F1 shows it", p.helpShown, true);
                 check("help: the body steps aside", p.bodyScroll.visible, false);
-                // Once laid out, the panel is as tall as the help: its
-                // label and a line per row at least (the body alone is
-                // shorter)
+                // (the body alone is shorter)
                 const tall = 2 * p.padding + p.headerRoom + (p.helpRows.length + 1) * Theme.headerHeight;
                 return waitFor(() => p.naturalHeight >= tall && p.implicitHeight === Math.min(p.naturalHeight, Theme.panelMaxHeight), 3000, `the panel as tall as the help (${tall} at least)`);
             },
@@ -265,9 +260,7 @@ import qs.patterns
                 p.hideHelp();
                 check("help: hideHelp() closes it", p.helpShown, false);
             },
-            // A shared panel joins its sections' keys, each group under its
-            // section's title, a Tab line over them; Tab and Shift+Tab move
-            // the keyboard between the sections' focus targets
+            // A shared panel: its sections' keys, Tab and Shift+Tab
             () => {
                 shared = sharedPanel.createObject(screen, {
                     width: Theme.panelWidth,

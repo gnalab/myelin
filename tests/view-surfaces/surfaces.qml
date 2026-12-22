@@ -1,6 +1,5 @@
-    // tests/view-surfaces: the lock screen and the idle dim (design "Lock2";
-    // cut into the gallery shell by test.sh; `root`, `body`, `screen` are the
-    // gallery's)
+    // tests/view-surfaces (cut into the gallery shell by test.sh; `root`,
+    // `body`, `screen` are the gallery's)
     Runner {
         id: t
 
@@ -10,8 +9,7 @@
 
         prefix: "surfaces: "
 
-        // A scenario of the gallery's file by name, `more` merged over it,
-        // on screen; waitFor its end (the gallery's settle included)
+        // A gallery scenario by name, `more` merged over it; waits for its end
         function scene(name: var, more: var): var {
             const s = Object.assign({}, root.scenarios.find(x => x.name === name) ?? {
                 name: name

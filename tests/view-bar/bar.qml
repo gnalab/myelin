@@ -13,8 +13,7 @@ import qs.widgets
 
         prefix: "bar: "
 
-        // A scenario of the gallery's file by name, `more` merged over it,
-        // on screen; waitFor its end (the gallery's settle included)
+        // A gallery scenario by name, `more` merged over it; waits for its end
         function scene(name: var, more: var): var {
             const s = Object.assign({}, root.scenarios.find(x => x.name === name) ?? {
                 name: name
@@ -522,8 +521,8 @@ import qs.widgets
                 check("late: the late entries show nothing after", IslandState.menuShown, false);
                 check("late: nothing triggered", trayCalls("triggered"), []);
             },
-            // Q8: the bar opened by the pointer (not pinned): a tray icon's
-            // menu takes the keyboard while it shows (Focus brings it over
+            // The bar opened by the pointer (not pinned): a tray icon's menu
+            // takes the keyboard while it shows (Focus brings it over
             // from the output that had it), and gives it back on close
             () => scene("bar/default", {
                     world: {

@@ -25,10 +25,8 @@
 #            unlock; a call of unlock is refused, nothing unlocks
 #   idle     the idle dim and the countdown peek (idle.qml)
 #   side     the side strip and workspace stepping (side.qml)
-# service, giveup, flow and ipc are the fail-closed cases the flake check
-# runs (checks.tests-lock). Run by tests/run.sh (or alone: sh
-# tests/lock/test.sh); service, giveup and flow need NSSW (PAM as the test
-# user). Phases: $PHASES (default all).
+# service, giveup, flow and ipc are the fail-closed cases (checks.tests-lock);
+# service, giveup and flow need NSSW (PAM as the test user).
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/lock
 . "$T/lib/env.sh" lock

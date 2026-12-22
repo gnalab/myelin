@@ -1,9 +1,7 @@
 //@ pragma StateDir $BASE/myelin
-// The start-up tool check (services/Tools.qml) and the services reading it
-// (Launch, the launcher's Calculator, the network's Network), run with a
-// PATH that has wtype, qalc, coreutils and a fake nmcli but not cava or
-// systemd (test.sh). The module imports are test.sh's (one per module of
-// the copy).
+// tests/core "tools" phase: the start-up tool check (services/Tools.qml) and
+// the services reading it, without cava or systemd on PATH. test.sh fills in
+// one import per module of the copy.
 import QtQuick
 import Quickshell
 

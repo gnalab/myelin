@@ -8,20 +8,16 @@ import qs.testlib
 import "cases.js" as Cases
 import "expected.js" as Expected
 
-// lib/ (Format, Markup, Log) against the outputs of the functions it took
-// over (expected.js) over cases.js. Where the one entity table changes an
-// output on purpose, the change is listed below with its old and new text:
-// the old one must be what expected.js holds, the new one what the library
-// gives. Then Log.warnOnce (test.sh checks the log), and Paths: the state
-// folder from the StateDir pragma, made private by prepare() also when it
-// was there.
+// lib/ (Format, Markup, Log) over cases.js against expected.js, except the
+// outputs `changes` lists. Then Log.warnOnce (test.sh checks the log), and
+// Paths: the state folder from the StateDir pragma, made private by prepare()
+// also when it exists.
 ShellRoot {
     id: root
 
-    // [function, input, old, new]: the behaviour changes of the single
-    // entity table (plain: &nbsp; now decoded; firstLine: numeric and
-    // any-case entities now decoded) and of PeekView's escape (> now &gt;,
-    // the same glyph in StyledText)
+    // [function, input, expected.js's output, lib/'s]: plain decodes &nbsp;,
+    // firstLine numeric and any-case entities, chars escapes > (the same glyph
+    // in StyledText)
     readonly property var changes: [
         ["plain", "&nbsp;", "&nbsp;", ""],
         ["plain", "a&nbsp;&nbsp;b", "a&nbsp;&nbsp;b", "a b"],
@@ -81,8 +77,7 @@ ShellRoot {
                 // The table: these names, in any case; nothing from Object's prototype
                 t.check("the entity table", Object.keys(Markup.named).sort().join(" "), "amp apos gt lt nbsp quot");
                 t.check("decode, any case and numeric", Markup.decode("&AMP;&Lt;&gT;&QUOT;&Apos;&NbSp;&#38;&#x26;&#X26;"), "&<>\"' &&&");
-                // test.sh wants exactly: brightness w1, wallpaper w2, brightness w3,
-                // a-b w4, a w5, __proto__ w6, t w7, constructor w8
+                // test.sh checks which of these warn, in order
                 Log.warnOnce("brightness", "k", "w1");
                 Log.warnOnce("brightness", "k", "w1 again");
                 Log.warnOnce("wallpaper", "k", "w2");
@@ -96,7 +91,7 @@ ShellRoot {
                 Log.warnOnce("constructor", "toString", "w8");
                 Log.warnOnce("a-b", "c", "w4 again");
                 t.check("Paths.state: the StateDir pragma's folder", Paths.state, Quickshell.env("XDG_STATE_HOME") + "/myelin");
-                // Quickshell made it on that read; open it up, as a umask would
+                // Quickshell made it on that read; opened up as a umask would
                 const h = t.run(`chmod 755 "${Paths.state}"`);
                 return t.waitFor(() => h.done && h.code === 0, 5000, "the folder opened");
             }, () => {

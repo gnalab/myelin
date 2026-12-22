@@ -1,11 +1,7 @@
 //@ pragma StateDir $BASE/myelin
-// The shared patterns of patterns/ (Menu with a title entry and a dot,
-// FoldRow with max, a dot on +n and the island's menu through a stand-in
-// host, Divider, Box, ScrollBox, Missing and Tools.missing, FormField and
-// Choice, PanelHeader) in a copy of
-// the installed shell, driven through their methods (no synthetic input).
-// test.sh gives PATH a fake nmcli and no cava. SHOT: where to save a picture
-// of a Menu with its submenu open.
+// tests/patterns: the patterns driven through their methods (no synthetic
+// input); FoldRow's menu host is a stand-in. test.sh gives PATH a fake nmcli
+// and no cava. SHOT: where to save a picture of a Menu with its submenu open.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -444,7 +440,6 @@ ShellRoot {
                 const label = t.findAll(title, x => x instanceof Label && x.visible)[0] ?? null;
                 eq("menu title: its text at the inset", label !== null ? Math.round(label.mapToItem(title, 0, 0).x) : -1, Theme.rowPadding);
                 eq("menu title: shorter than a row", title.height < Theme.menuRowHeight, true);
-                // A dot before a row's detail
                 const dots = rows.map(r => t.findAll(r, x => x instanceof StatusDot && x.visible).length);
                 eq("menu dot: on the row that has one", dots, [0, 1, 0]);
                 titled.close();
@@ -492,11 +487,9 @@ ShellRoot {
             }, () => {
                 eq("fold host: the row gone, its menu closes", host.menuSpec, null);
             }, () => {
-                // Menu: opens with the checked entry current
                 menu.show(-1);
                 eq("menu: open shows it", [menu.shown, menu.visible], [true, true]);
                 eq("menu: opens on the checked entry", menu.current, 3);
-                // Up skips the disabled entry and the separator
                 menu.press(Qt.Key_Up);
                 eq("menu: Up skips a disabled entry and a separator", menu.current, 0);
                 menu.press(Qt.Key_Up);
@@ -505,7 +498,6 @@ ShellRoot {
                 eq("menu: Down skips them too", menu.current, 3);
                 menu.press(Qt.Key_Down);
                 eq("menu: Down moves", menu.current, 4);
-                // A submenu: Right opens it on its first entry
                 menu.press(Qt.Key_Right);
                 eq("menu: Right opens the submenu", [menu.submenu?.shown, (menu.submenu?.entries ?? []).map(root.textOf)], [true, ["Sub one", "Sub two", "Sub three"]]);
                 eq("menu: the submenu starts on its first entry", menu.submenu?.current, 0);
@@ -590,10 +582,8 @@ ShellRoot {
                 eq("fold: nothing folds at exactly its width", fold.folded.length, 0);
                 fold.width = fold.implicitWidth - 1;
                 eq("fold: a px less folds", fold.folded.length > 0, true);
-                // Divider: the gap, a hairline, the gap
                 eq("divider: 8, a hairline, 8", divider.height, 2 * Theme.sectionLabelGap + 1);
                 eq("divider: its line between the gaps", t.piece(divider, Hairline)?.y, Theme.sectionLabelGap);
-                // Box: its padding above and below, none at the sides
                 eq("box: padding above and below its rows", box.height, 60 + Theme.rowGap + 2 * Theme.groupPadding);
                 const at = boxRow1.mapToItem(box, 0, 0);
                 eq("box: the first row under the top padding, at the side", [at.x, at.y, boxRow1.width], [0, Theme.groupPadding, box.width]);
@@ -624,7 +614,6 @@ ShellRoot {
                 eq("scroll: the thumb as long as the view's share", thumb ? Math.round(thumb.height) : null, Math.round(Math.max(bar.width, bar.height * flick.height / flick.contentHeight)));
                 return t.waitFor(() => Tools.checked, 10000, "the tool look-up");
             }, () => {
-                // Tools.missing and Missing
                 eq("tools: missing() of a missing command", Tools.missing("cava", "The bar's synth needs it"), {
                     cmd: "cava",
                     text: "cava not found",
@@ -634,7 +623,6 @@ ShellRoot {
                 const es = t.piece(missingOn, EmptyState);
                 eq("missing: shows the tool and what it costs", [missingOn.visible, es?.text, es?.reason], [true, "cava not found", "The bar's synth needs it"]);
                 eq("missing: hidden while the tool is there", missingOff.visible, false);
-                // FormField and Choice through their form
                 field.accepted();
                 field.cancelled();
                 eq("form: Enter submits, Esc cancels", root.formCalls, ["submit", "cancel"]);
@@ -646,7 +634,6 @@ ShellRoot {
                 choice.picked(1);
                 eq("choice: no pick while busy", root.chosenLog, ["a"]);
                 eq("form: read-only while busy", field.readOnly, true);
-                // PanelHeader
                 const titles = t.pieces(header, Label).map(l => [l.text, l.visible]);
                 eq("header: title and status", titles, [["VPN", true], ["Connected", true]]);
                 eq("header: at least a row high", header.height >= Theme.rowHeight, true);

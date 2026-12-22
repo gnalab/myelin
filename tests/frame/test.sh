@@ -18,7 +18,6 @@
 #              the body, any key closes it
 #   shared     a shared panel joins its sections' keys under their titles;
 #              Tab and Shift+Tab move between the sections' focus targets
-# Run by tests/run.sh (or alone: sh tests/frame/test.sh).
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/frame

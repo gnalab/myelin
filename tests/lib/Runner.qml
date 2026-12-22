@@ -11,8 +11,7 @@
 // check/ok print one line per assert:
 //   PASS <prefix><name>
 //   FAIL <prefix><name> :: <detail>
-// and after the last step `DONE <passed> <failed>`, then Qt.quit() (the
-// runner of the shell stops it on that line too: tests/lib/shell.sh runqml).
+// and after the last step `DONE <passed> <failed>`, then Qt.quit().
 // A step that throws is a FAIL of its own; the steps after it still run.
 import QtQuick
 import Quickshell
@@ -24,7 +23,6 @@ QtObject {
     // Put before every assert's name (e.g. a case's "set: ")
     property string prefix: ""
     property var steps: []
-    // Starts with the first step on the first tick after the config loaded
     property bool autoStart: true
     property int passed: 0
     property int failed: 0

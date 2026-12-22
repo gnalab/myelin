@@ -8,8 +8,6 @@
 #            Button and Field forms, Track a pill, HoverFill's levels
 #   hold     hold.qml: a held Stepper button's repeat, its steps and their
 #            times (Qt's: 300 ms, then every 100 ms, one more on release)
-# Run by tests/run.sh (or alone: sh tests/controls/test.sh). Phases: $PHASES
-# (default all).
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/controls
 . "$T/lib/env.sh" controls

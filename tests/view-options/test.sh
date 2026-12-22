@@ -19,7 +19,6 @@
 #   units     idle seconds shown, stepped and typed as minutes (max 1440),
 #             fractions as percents, written back as the file holds them; a
 #             value change keeps the row (a held stepper goes on); ms as is
-# Run by tests/run.sh (or alone: sh tests/view-options/test.sh).
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/view-options

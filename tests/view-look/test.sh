@@ -1,8 +1,8 @@
 #!/bin/sh
-# The view-look suite: the Look panel (design "Look"), the wallpaper's and
-# the display's sections, in the gallery's offscreen config, its worlds and
-# scenarios (look.qml, cut into the gallery shell; GALLERY_HOLD: no walk;
-# real keys and clicks, QtTest's):
+# The view-look suite: the Look panel, the wallpaper's and the display's
+# sections, in the gallery's offscreen config, its worlds and scenarios
+# (look.qml, cut into the gallery shell; GALLERY_HOLD: no walk; real keys and
+# clicks, QtTest's):
 #   sections   which sections show and which leads: both modules on (the
 #              wallpaper the lead), a laptop's keyboard light, display off,
 #              wallpaper off (the levels lead; with nothing to adjust, why),
@@ -26,7 +26,6 @@
 #              levels)
 #   pick       wallpaper.pick: "move" sets after the pause, "preview" shows
 #              the selection and Enter keeps it, "enter" sets only on Enter
-# Run by tests/run.sh (or alone: sh tests/view-look/test.sh).
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/view-look

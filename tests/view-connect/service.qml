@@ -1,9 +1,5 @@
 //@ pragma StateDir $BASE/myelin
-// tests/view-connect: the Connect services under a fake nmcli (test.sh:
-// nmcli.sh as nmcli on PATH; it logs its argv to $FAKE/calls.log and acts
-// on $FAKE/up.plan): one attempt at a time (a second join clears the first's
-// result), Cancel as `connection down` (a join's, a network's, a VPN
-// profile's: no failure after it), a missing tool as Missing's text. The
+// tests/view-connect "service" phase, under nmcli.sh as nmcli. Also the
 // attempt on a network (begin/finish) with stand-in networks: Cancel ends it
 // at once, also when the down is refused or there is no profile yet; a try
 // again on the same network downs nothing; A then B downs A only.

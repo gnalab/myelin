@@ -7,12 +7,10 @@
 #            (its launcher's PATH, the fake dconf first) minus cava: of
 #            them only cava warned about, naming the synth; and with all of
 #            them: no warning for any
-#   lib      lib/ (Format, Markup, Log) against the outputs of the functions
-#            it took over (lib.qml over cases.js and expected.js), and
+#   lib      lib/ (Format, Markup, Log) against expected outputs (lib.qml
+#            over cases.js and expected.js), and
 #            Log.warnOnce's lines: each tag and key's first, once, in order;
 #            Paths.state from the StateDir pragma, prepare() making it 700
-# Run by tests/run.sh (or alone: sh tests/core/test.sh). Phases: $PHASES
-# (default all).
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/core
 . "$T/lib/env.sh" core
@@ -81,8 +79,7 @@ whole() {
   newhome "$W/h-$1"
   launch "$CFG" "$OUT/$1.log" TEST_PATH="$2" FAKEDIR="$W/dconf-plans"
   wait_ready >> "$OUT/result.txt" || { stop; return 1; }
-  # The look-up runs once at start (a Process per tool): its warnings come
-  # within a moment
+  # (the look-up runs once at start)
   poll 3 grep -q 'tools:' "$LOG"
   sleep 1
   stop
@@ -116,7 +113,6 @@ lib() {
   newhome "$W/h-lib"
   runqml "$CFG" "$OUT/lib.log" 30
   qmllog lib "$OUT/lib.log"
-  # Log.warnOnce: exactly these warnings, in this order (tag-prefixed)
   expect "lib: warnOnce: each tag and key's first warning, once, in order" \
     "$(sed -n 's/.*WARN.*qml[^:]*: \(.*: w[0-9].*\)/\1/p' "$OUT/lib.log" | tr '\n' '|')" \
     "brightness: w1|wallpaper: w2|brightness: w3|a-b: w4|a: w5|__proto__: w6|t: w7|constructor: w8|"

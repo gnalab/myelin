@@ -1,8 +1,7 @@
 #!/bin/sh
-# The view-find suite: the launcher and the clipboard (design "Find") in the
-# gallery's offscreen config, its worlds and scenarios (find.qml, cut into
-# the gallery shell; GALLERY_HOLD: no walk; real pointer moves and keys,
-# QtTest's):
+# The view-find suite: the launcher and the clipboard in the gallery's
+# offscreen config, its worlds and scenarios (find.qml, cut into the gallery
+# shell; GALLERY_HOLD: no walk; real pointer moves and keys, QtTest's):
 #   pointer    a pointer moving onto a row selects it (HoverSelect: the
 #              first position after it came only counts as the start), and
 #              the row's actions follow the selection (the launcher's ›,
@@ -25,7 +24,6 @@
 #              large picture's corners; also while the trash is armed
 #   hide       launcher.hide leaves an app out by its id in any case; the
 #              setting emptied lists it again
-# Run by tests/run.sh (or alone: sh tests/view-find/test.sh).
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/view-find

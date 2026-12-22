@@ -27,7 +27,6 @@
 #   FormField, Choice   through their form: submit, cancel, busy
 #   PanelHeader   title and status, at least a row high; tabs in their place
 # It also saves a picture of a Menu with its submenu open ($OUT/menu.png).
-# Run by tests/run.sh (or alone: sh tests/patterns/test.sh).
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/patterns
 . "$T/lib/env.sh" patterns

@@ -1,39 +1,38 @@
 #!/bin/sh
-# sh tests/run.sh [options] [suite...]: the test suites (tests/<suite>/test.sh),
-# MAX_SHELLS at once, then a summary; exits non-zero when any suite fails or a
-# process the run started still runs at the end (lib/strays.sh).
-#   suite...      only these (default: every folder of tests/ with a test.sh)
-#   --mutations   then each suite's mutations (tests/<suite>/mutations.json),
-#                 -j at once: every one must make its suite fail ("caught");
-#                 an alone suite's two at a time, each pair beside an
-#                 unmutated control
-#   --changed     the mutations of the files changed since BASE (a git
-#                 revision; default: where this branch left main, the merge
-#                 base), untracked files too, after the suites; implies
-#                 --mutations. BASE=<rev> sh tests/run.sh --changed: only
-#                 what changed since that commit (a step's start)
-#   --update      suites rewrite their golden files instead of comparing
-#   -j N          mutations at once (default 6)
-# At most MAX_SHELLS (default: the number of cores) suites run at once
-# (xargs -P); a suite whose test.sh says "# needs: alone" runs after the
-# others.
-# Builds the package (and the gallery's offscreen config, for a suite whose
-# test.sh says "# needs: gallery") once and hands the store paths to the
-# suites (P, G; DBUS, NSSW and GLIB, the dbus, nss_wrapper and glib (bin)
-# packages, too; TINI, the subreaper the run and each mutant run under); ones
-# set from outside are used as they are (the flake check's tests-*
-# derivations do). Work folder: $W, else a new one under
-# ${TMPDIR:-/tmp}, printed at the end (logs per suite in <suite>/out/).
+# sh tests/run.sh [options] [suite...]  (or: nix run .#tests -- ...)
+# Runs the suites, then prints a summary; exits non-zero when a suite fails or
+# a process the run started still runs at the end (lib/strays.sh).
+#
+# A suite is tests/<suite>/test.sh: it runs the package's shell offscreen in
+# fresh homes with tests/fakes first on PATH and writes a PASS or FAIL line per
+# assert to $OUT/result.txt (lib/env.sh, shell.sh, report.sh, Runner.qml).
+# It runs on its own too: sh tests/<suite>/test.sh, PHASES="<phase>..." for
+# some of the phases its header lists. "# needs: gallery" in it builds the
+# gallery's offscreen config ($G) first; "# needs: alone" runs it after the
+# others, by itself (its timings hold only then).
+#   suite...     only these (default: every tests/<suite>/test.sh)
+#   --mutations  then each suite's mutations (tests/<suite>/mutations.json,
+#                lib/mut.py): each must make its suite fail ("caught"); an
+#                alone suite's two at a time beside an unmutated control
+#   --changed    --mutations, only those of the files changed since BASE (a
+#                revision; default: the merge base with main), untracked too
+#   --update     suites rewrite their golden files instead of comparing
+#   -j N         mutations at once (default 6)
+#   MAX_SHELLS   suites at once (default: the number of cores)
+#   W            the work folder (default: new under ${TMPDIR:-/tmp}, printed at
+#                the end); a suite's logs go to $W/<suite>/out. A suite run on
+#                its own takes W and OUT (default $W/out); neither in the repo.
+#   P G DBUS NSSW GLIB TINI   store paths, built once (the package, the
+#                gallery config, dbus, nss_wrapper, glib.bin, tini); used as
+#                given when set (the flake's tests-* checks)
 T=$(cd "$(dirname "$0")" && pwd)
 R=$(cd "$T/.." && pwd)
 . "$T/lib/strays.sh"
 
-# The run, and each mutant, under a subreaper (tini -s; $TINI, else the
-# flake's nixpkgs' tini): a process left behind when its parent ends (a
-# fake's child, a shell's tool) becomes a child of the nearest subreaper,
-# which reaps it. Without one it goes to PID 1, which in a container may
-# never reap: its zombies pile up across runs (thousands) and make every
-# /proc scan of the suites slow enough to time out.
+# The run and each mutant under a subreaper (tini -s), which reaps orphans
+# (a fake's child, a shell's tool). Without one they go to PID 1, which in a
+# container may never reap: zombies pile up across runs and make the suites'
+# /proc scans slow enough to time out.
 if [ "${MYELIN_REAPER:-}" != "$PPID" ]; then
   TINI=${TINI:-$(nix build --inputs-from "path:$R" "nixpkgs#tini" --no-link --print-out-paths)} || exit 1
   # tini keeps this pid: the run.sh it starts sees it as $PPID
@@ -42,14 +41,13 @@ if [ "${MYELIN_REAPER:-}" != "$PPID" ]; then
   exec "$TINI/bin/tini" -s -- sh "$0" "$@"
 fi
 
-# One mutation of one suite (run.sh calls itself with it, -j at once):
-# prints "<suite> <name>: caught (n fail) | MISSED | NOT APPLIED (...) |
-# load error" (a config of the suite didn't load: the mutation broke the
-# code, so the fails it caused say nothing of the tests)
+# --mutant <suite> <name>: one mutation, prints "<suite> <name>: caught (n
+# fail) | MISSED | NOT APPLIED (...) | load error" (a config didn't load: its
+# fails say nothing of the tests)
 if [ "${1:-}" = --mutant ]; then
   s=$2 m=$3 MW=$RUNW/mut/$s-$m
   rm -rf "$MW"; mkdir -p "$MW"
-  # "control-<n>": the suite unmutated, in batch <n> (see below)
+  # "control-<n>": the suite unmutated, beside batch <n>
   case $m in control-*) mu= ;; *) mu=$m ;; esac
   W=$MW OUT=$MW/out MUT=$mu timeout -k 10 600 sh "$T/$s/test.sh" > "$MW/run.txt" 2>&1
   rc=$?
@@ -70,8 +68,8 @@ if [ "${1:-}" = --mutant ]; then
   exit 0
 fi
 
-# One suite (run.sh calls itself with it, MAX_SHELLS at once): its output in
-# $RUNW/<suite>.txt, "<exit status> <seconds>" in $RUNW/<suite>.rc
+# --suite <suite>: its output in $RUNW/<suite>.txt, "<exit status> <seconds>"
+# in $RUNW/<suite>.rc
 if [ "${1:-}" = --suite ]; then
   s=$2 a=$(date +%s)
   W=$RUNW/$s OUT=$RUNW/$s/out timeout -k 10 900 sh "$T/$s/test.sh" > "$RUNW/$s.txt" 2>&1
@@ -97,8 +95,7 @@ fi
 for s in $SUITES; do
   [ -f "$T/$s/test.sh" ] || { echo "run.sh: no suite $s (tests/$s/test.sh)" >&2; exit 2; }
 done
-# --changed: the commit the changes are counted from (checked before the
-# suites run)
+# (BASE checked before the suites run)
 if [ -n "$CHANGED" ]; then
   if [ -n "${BASE:-}" ]; then
     base=$(git -C "$R" rev-parse --verify --quiet "$BASE^{commit}") ||
@@ -123,18 +120,14 @@ for s in $SUITES; do
     G=${G:-$(nix build "path:$R#gallery.configOffscreen" --no-link --print-out-paths)} || exit 1
   fi
 done
-# dbus and nss_wrapper for the suites that start a private bus or need a
-# passwd entry (fakes/dbus.sh, nss.sh), from the flake's nixpkgs
+# dbus and nss_wrapper: fakes/dbus.sh, nss.sh
 DBUS=${DBUS:-$(nix build --inputs-from "path:$R" "nixpkgs#dbus.out" --no-link --print-out-paths)} || exit 1
 NSSW=${NSSW:-$(nix build --inputs-from "path:$R" "nixpkgs#nss_wrapper.out" --no-link --print-out-paths)} || exit 1
-# glib's gdbus, a D-Bus client for the suites that send a call
+# glib's gdbus: a D-Bus client
 GLIB=${GLIB:-$(nix build --inputs-from "path:$R" "nixpkgs#glib.bin" --no-link --print-out-paths)} || exit 1
 export P G R RUNW UPDATE DBUS NSSW GLIB
 
 now() { date +%s; }
-# A suite whose test.sh says "# needs: alone" checks timings that other
-# shells starting at the same moment would stretch: it runs after the
-# others, on its own
 alone() { grep -q '^# needs: .*alone' "$T/$1/test.sh"; }
 t0=$(now)
 for s in $SUITES; do alone "$s" || echo "$s"; done | xargs -r -P "$MAX_SHELLS" -n 1 sh "$0" --suite
@@ -169,9 +162,8 @@ if [ -n "$MUTATIONS" ]; then
     python3 -B "$T/lib/mut.py" list "$T/$s/mutations.json" $CH | sed "s/^/$s /"
   done > "$RUNW/mutants.txt"
   n=$(wc -l < "$RUNW/mutants.txt")
-  # The others' at -j at once; then each alone suite's in batches of two,
-  # each beside an unmutated control: a batch whose control fails under that
-  # load has its catches counted as suspect (they may be the load's)
+  # A batch whose control fails under the load has its catches counted as
+  # suspect (they may be the load's)
   while read -r s m; do alone "$s" || echo "$s $m"; done < "$RUNW/mutants.txt" |
     xargs -r -P "$J" -L 1 sh "$0" --mutant > "$RUNW/mutations.txt"
   for s in $SUITES; do
@@ -195,8 +187,6 @@ if [ -n "$MUTATIONS" ]; then
   echo "mutations: $caught of $n caught, $(($(now) - t1)) s (all: $RUNW/mutations.txt)"
   [ "$caught" = "$n" ] || failed=1
 fi
-# Nothing a run started may outlive it (strays.sh; each suite checks its own
-# too)
 left=$(endstrays "$RUNW")
 if [ -n "$left" ]; then
   echo "$left" | sed 's/^/FAIL left running: /'

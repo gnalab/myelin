@@ -13,8 +13,7 @@ import qs.widgets
 
         prefix: "listen: "
 
-        // A scenario of the gallery's file by name, `more` merged over it,
-        // on screen; waitFor its end (the gallery's settle included)
+        // A gallery scenario by name, `more` merged over it; waits for its end
         function scene(name: var, more: var): var {
             const s = Object.assign({}, root.scenarios.find(x => x.name === name) ?? {
                 name: name
@@ -196,8 +195,8 @@ import qs.widgets
                 check("switch: the menu closed with the panel", IslandState.menuShown, false);
                 check("switch: no menu shows", menu().shown, false);
             },
-            // Long player names: the last chips fold into +2 by width (the
-            // design's chips-long), clear of the transport
+            // Long player names: the last chips fold into +2 by width, clear
+            // of the transport
             () => scene("media/chips-long"),
             () => {
                 const p = panel("media");

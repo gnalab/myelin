@@ -1,8 +1,7 @@
 #!/bin/sh
-# The real services behind the Look and notifications panels and the
-# launcher's calculator, where the view suites have the gallery's fixtures in
-# their place. Each phase runs an
-# offscreen copy of the installed shell with its own test as shell.qml:
+# The real services the view suites replace with the gallery's fixtures.
+# Each phase runs an offscreen copy of the installed shell with its own test
+# as shell.qml:
 #   mute        Notifications.muteApp/unmuteApp (mute.qml) over the real
 #               Settings: a mute writes notifications.muted into
 #               overrides.json, a list equal to settings.json's takes the
@@ -21,8 +20,6 @@
 #   calc        the launcher's Calculator (calc.qml) over the package's
 #               qalc: answers, an echo of the text as no result, text that
 #               never goes to qalc, the "auto" gate
-# Run by tests/run.sh (or alone: sh tests/services-real/test.sh). Phases:
-# $PHASES (default all).
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/services-real
 . "$T/lib/env.sh" services-real

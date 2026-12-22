@@ -20,7 +20,6 @@
 #            the panel closes on its own again
 #   rebuilt  a MenuLayer that goes (the island rebuilt for a new output)
 #            closes the menu: menuShown off, no spec
-# Run by tests/run.sh (or alone: sh tests/menu/test.sh).
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/menu
 . "$T/lib/env.sh" menu
