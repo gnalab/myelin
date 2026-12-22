@@ -14,6 +14,8 @@ import Quickshell.Io
 // that is). The folder and file are the user's to make (Paths.prepare)
 // before it sets `path`. Every layer may use it; its imports follow the
 // rule of shell/lib/ (README, "Controls and patterns").
+// Not a FileView with a JsonAdapter: JsonAdapter overwrites a file it can't
+// parse (and sorts keys).
 Scope {
     id: root
 
