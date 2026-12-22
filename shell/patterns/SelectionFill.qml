@@ -19,13 +19,8 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: root.radius
+        // No fade: a moving selection never leaves a second row lit
         color: root.selected ? Theme.selection : "transparent"
-
-        Behavior on color {
-            ColorAnimation {
-                duration: Theme.quickDuration
-            }
-        }
     }
 
     HoverFill {

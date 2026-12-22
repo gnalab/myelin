@@ -316,6 +316,26 @@ import qs.widgets
                 const under = l.indexAt(at.x + l.contentX, at.y + l.contentY);
                 ok("wheel: another row under the pointer", under > 2, under);
                 check("wheel: the selection on the row under the pointer", p.selected, under);
+                const lit = [];
+                for (let i = 0; i < l.count; i++) {
+                    const r = l.itemAtIndex(i);
+                    if (r && (r.selected || r.hoverShown))
+                        lit.push(i);
+                }
+                check("wheel: one row lit", lit, [under]);
+                key(Qt.Key_Down);
+                return hold(200);
+            },
+            () => {
+                const p = panel("launcher");
+                const l = p.bodyList;
+                const lit = [];
+                for (let i = 0; i < l.count; i++) {
+                    const r = l.itemAtIndex(i);
+                    if (r && (r.selected || r.hoverShown))
+                        lit.push(i);
+                }
+                check("one highlight: Down under a resting pointer lights only the selection", lit, [p.selected - p.topCount]);
             },
             // "=" and "$" on an empty query switch the mode; the symbol never shows in the field
             () => scene("launcher/empty"),

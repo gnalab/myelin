@@ -362,6 +362,9 @@ ListPanel {
         muted: root.calcResult === "" && root.topKind !== "run"
         mono: true
         title: root.topText
+        hoverSelects: true
+        onHoveredChanged: if (hovered)
+            root.selected = 0
         onClicked: root.activate(root.rows[0], false)
         onFlashed: if (root.active && !root.keepAfterFlash)
             IslandState.close()
@@ -430,6 +433,7 @@ ListPanel {
             readonly property var lit: isApp ? Apps.ranges(modelData.keys, root.query) : null
 
             width: list.width
+            hoverSelects: true
             selected: index + root.topCount === root.selected
             title: kind === "action" ? modelData.action.name : kind === "recent" ? modelData.command : modelData.name
             titleMatches: lit ? lit.name : []

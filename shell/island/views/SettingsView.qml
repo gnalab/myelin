@@ -515,6 +515,7 @@ ListPanel {
 
         delegate: SettingsRow {
             width: list.width
+            hoverSelects: true
             view: root
             selected: index + root.topCount === root.selected
         }

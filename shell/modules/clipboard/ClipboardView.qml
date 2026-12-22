@@ -251,6 +251,7 @@ ListPanel {
                 }
 
                 ItemRow {
+                    hoverSelects: true
                     selected: cell.selected
                     expanded: cell.expanded
                     title: cell.modelData.text

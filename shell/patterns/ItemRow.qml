@@ -46,8 +46,10 @@ Rectangle {
     // Some action is there to show (RowLayout skips hidden items)
     readonly property bool hasActions: actionsRow.implicitWidth > 0
     readonly property bool showActions: hasActions && (hover.hovered || actionsOnSelect && selected)
-    // The hover fill shows: the pointer is on it, and it does something
-    readonly property bool hoverShown: hover.hovered && (clickable || hasActions)
+    // In a list whose selection follows the pointer (HoverSelect): the selection is the only highlight
+    property bool hoverSelects: false
+    // The hover fill shows: the pointer is on it, it does something, and the selection doesn't follow it
+    readonly property bool hoverShown: hover.hovered && !hoverSelects && (clickable || hasActions)
     // Expanded and wider than a line; by widths, since lineCount depends on the line height it sets
     readonly property bool titleWraps: expanded && Math.ceil(titleLabel.implicitWidth) > titleLabel.width
     // The row grows under its first line; one that still fits a line keeps its height
