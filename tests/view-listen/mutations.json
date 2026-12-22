@@ -201,5 +201,26 @@
    "return menuSpec !== null && menuSpec.anchorItem === item;",
    "return menuSpec !== null;"
   ]
+ ],
+ "listen-disc-takes-focus": [
+  [
+   "modules/media/MediaView.qml",
+   "        focusPolicy: Qt.NoFocus\n",
+   "        focusPolicy: Qt.StrongFocus\n"
+  ]
+ ],
+ "listen-disc-no-click": [
+  [
+   "modules/media/MediaView.qml",
+   "onClicked: Media.togglePlaying()",
+   "onClicked: {}"
+  ]
+ ],
+ "listen-disc-no-hover": [
+  [
+   "modules/media/MediaView.qml",
+   "shown: disc.hovered || disc.pressed",
+   "shown: disc.pressed"
+  ]
  ]
 }

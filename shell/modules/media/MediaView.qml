@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Templates as T
 
 import qs.controls
 import qs.island
@@ -167,47 +168,42 @@ PanelView {
         players.openMore();
     }
 
-    component PlayDisc: Rectangle {
+    // Play or pause: a disc in the accent, `icon.name` its glyph and `name` its Accessible.name. A press
+    // takes no keyboard focus.
+    component PlayDisc: T.Button {
         id: disc
 
-        required property string icon
         property string name: ""
-
-        signal clicked
 
         implicitWidth: Theme.playButtonSize
         implicitHeight: implicitWidth
-        radius: width / 2
-        color: Theme.accent
+        padding: 0
+        focusPolicy: Qt.NoFocus
+        hoverEnabled: true
         opacity: enabled ? 1 : Theme.disabledOpacity
 
-        Accessible.role: Accessible.Button
         Accessible.name: name
 
-        HoverFill {
-            radius: disc.radius
-            color: tap.pressed ? Theme.pressShade : Theme.lift
-            shown: hover.hovered || tap.pressed
-        }
+        background: Rectangle {
+            radius: width / 2
+            color: Theme.accent
 
-        HoverHandler {
-            id: hover
-        }
-
-        TapHandler {
-            id: tap
-
-            gesturePolicy: TapHandler.WithinBounds
-            onTapped: disc.clicked()
+            HoverFill {
+                radius: parent.radius
+                color: disc.pressed ? Theme.pressShade : Theme.lift
+                shown: disc.hovered || disc.pressed
+            }
         }
 
         // The same box for either icon, so the glyph doesn't shift
-        Icon {
-            anchors.centerIn: parent
-            width: Theme.iconMedium
-            height: Theme.iconMedium
-            name: disc.icon
-            color: Theme.inkOnAccent
+        contentItem: Item {
+            Icon {
+                anchors.centerIn: parent
+                width: Theme.iconMedium
+                height: Theme.iconMedium
+                name: disc.icon.name
+                color: Theme.inkOnAccent
+            }
         }
     }
 
@@ -364,7 +360,7 @@ PanelView {
         }
 
         PlayDisc {
-            icon: root.player?.isPlaying ? "pause" : "play"
+            icon.name: root.player?.isPlaying ? "pause" : "play"
             name: root.player?.isPlaying ? "Pause" : "Play"
             enabled: root.can.toggle
             onClicked: Media.togglePlaying()

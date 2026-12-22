@@ -21,6 +21,8 @@
 #             of the transport; media/more: media.players chips and the rest
 #             in "+n", whose Menu shows them with their state; a pick
 #             selects that player
+#   disc      the play button lights under the pointer, a click toggles
+#             playing, the keyboard stays with the panel
 #   seek      the pointer on the seek bar puts the time under it in the
 #             elapsed time's place, in the accent
 #   help      with the sound panel's key help open, m only closes it

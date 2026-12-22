@@ -263,6 +263,25 @@ import qs.widgets
                 const p = panel("media");
                 ok("seek: the elapsed time back in the plain ink", pieces(p, Label).some(l => l.text === p.clock(p.elapsed) && l.tone === ""));
             },
+            // Play or pause, a button: the pointer lights it, a click toggles, the keyboard stays
+            // with the panel
+            () => scene("media/playing"),
+            () => {
+                const disc = find(panel("media"), x => x.name === "Pause" && x.icon?.name === "pause");
+                ok("disc: the play button shows Pause", disc !== null);
+                pointer.mouseMove(disc, disc.width / 2, disc.height / 2);
+                return waitFor(() => disc.hovered, 2000, "the pointer on the disc");
+            },
+            () => {
+                const p = panel("media");
+                const disc = find(p, x => x.name === "Pause" && x.icon?.name === "pause");
+                ok("disc: the pointer lights it", pieces(disc, HoverFill).some(h => h.shown));
+                Media.calls = [];
+                pointer.mouseClick(disc, disc.width / 2, disc.height / 2);
+                check("disc: a click toggles playing", last(Media), ["togglePlaying"]);
+                check("disc: the keyboard stays with the panel", [disc.activeFocus, p.activeFocus], [false, true]);
+                pointer.mouseMove(screen, -40, -40);
+            },
             // With the key help open a key only closes it: m mutes nothing
             () => scene("sound/default"),
             () => {
