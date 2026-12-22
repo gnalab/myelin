@@ -20,63 +20,51 @@
         import ./nix/settings-check.nix { inherit pkgs myelin settings; };
       # The package
       myelinOf = pkgs: self.packages.${pkgs.stdenv.hostPlatform.system}.default;
-      # A build of the package (base) with more module folders laid into
-      # shell/modules/ (a folder of nix/tests/) before the build, its module
-      # list generated with them
+      # A build of the package (base) with a folder of nix/tests/ laid over
+      # shell/ before the build: module folders (modules/<name>/) and the
+      # module list that names them (modulelist/)
       withModules =
-        base: modules:
+        base: dir:
         base.overrideAttrs (old: {
           pname = "myelin-test-modules";
           postPatch = (old.postPatch or "") + ''
-            mkdir -p shell/modules
-            cp -r ${modules}/. shell/modules/
-            chmod -R u+w shell/modules
+            cp -r ${dir}/. shell/
+            chmod -R u+w shell
           '';
         });
       # The package without its module folders, the core alone (whatever
-      # modules shell/modules/ holds, also none): the base of the checks
-      # that must not depend on them
+      # modules shell/modules/ holds, also none), its module list empty
+      # (nix/tests/core-only): the base of the checks that must not depend
+      # on them
       coreOnly =
         pkgs:
-        (myelinOf pkgs).overrideAttrs (old: {
-          pname = "myelin-test-modules";
+        withModules ((myelinOf pkgs).overrideAttrs (old: {
           postPatch = (old.postPatch or "") + ''
-            rm -rf shell/modules
+            rm -rf shell/modules shell/modulelist
           '';
-        });
+        })) ./nix/tests/core-only;
       # A boot of a build of the package offscreen, its IPC answers and its
       # log checked (nix/boot-check.nix)
       bootCheck =
         pkgs: name: myelin: expect:
         import ./nix/boot-check.nix ({ inherit pkgs name myelin; } // expect);
-      # What the core alone has, read from shell/ (nix/core.nix): `island
-      # views` of a boot without modules (tabs as "|"), the view ids, the IPC
-      # targets
-      core = import ./nix/core.nix {
-        inherit (nixpkgs) lib;
-        shell = ./shell;
-      };
-      # The probe's panel (nix/tests/modules-probe) as `island views` lists it
-      probeView = {
-        id = "probe";
-        title = "Probe";
-        group = "connect";
-        order = 25;
-        on = "on";
-      };
+      # What the core alone (coreOnly) answers: `island views` (its view of
+      # registry/Views.qml `core`; the shared look has no section without
+      # modules), tabs as "|", and its IPC targets (shell.qml,
+      # services/Settings.qml)
+      coreViews = "settings|Settings|system|on";
+      coreTargets = [
+        "idle"
+        "island"
+        "lock"
+        "settings"
+      ];
       # The native QML modules (plugin/: pairing agent, logind), and the import
       # dir they land in
       plugin = pkgs: pkgs.callPackage ./nix/plugin.nix { };
       pluginQml = pkgs: "${plugin pkgs}/lib/qt-6/qml";
       # The dependency table (packaging/deps.json) as packages
       deps = pkgs: import ./nix/deps.nix pkgs;
-      # nix/modules/gen.py --valid over a shell folder: the module rules
-      checkModules =
-        pkgs: name: shell:
-        pkgs.runCommand name { nativeBuildInputs = [ pkgs.python3 ]; } ''
-          python3 ${./nix/modules}/gen.py --valid --deps ${./packaging/deps.json} ${shell}
-          touch $out
-        '';
       # The .SRCINFO of the PKGBUILD in the current folder, on stdout
       printSrcinfo =
         pkgs: "MAKEPKG_CONF=${pkgs.pacman}/etc/makepkg.conf ${pkgs.pacman}/bin/makepkg --printsrcinfo";
@@ -111,13 +99,8 @@
         # SVG files into shell/icons/, every one there and the names given
         # (nix/icons.nix)
         update-icons = pkgs.callPackage ./nix/icons.nix { };
-        # `nix run .#update-modules` in the repo: rewrites shell/generated/Modules.qml,
-        # the list of shell/modules/*, Panels.qml, their panels' views,
-        # PartViews.qml, their bar parts, and Mains.qml, their Main.qml
-        # (nix/modules/gen.py, after its checks)
-        update-modules = inRepo pkgs "myelin-update-modules" "python3 nix/modules/gen.py shell";
         # `nix run .#update-deps` in the repo: rewrites what derives from
-        # packaging/deps.json (shell/generated/Deps.qml, README's Dependencies)
+        # packaging/deps.json (shell/services/Deps.qml, README's Dependencies)
         update-deps = inRepo pkgs "myelin-update-deps" "python3 packaging/deps.py";
         # `nix run .#update-packaging` in the repo (as a user, not root):
         # rewrites the AUR and Debian packages' generated parts from
@@ -175,7 +158,7 @@
             pkgs.quickshell
             pkgs.kdePackages.qtdeclarative # qmllint, qmlls, qmlformat
             pkgs.nixfmt
-            pkgs.python3 # nix/modules/gen.py, packaging/deps.py
+            pkgs.python3 # packaging/deps.py
           ]
           ++ (deps pkgs).path;
           # nix/qmllint.sh shell $QML_DIRS
@@ -261,154 +244,6 @@
             fi
             touch $out
           '';
-        # The committed shell/generated/Modules.qml, Panels.qml, PartViews.qml
-        # and Mains.qml are what nix/modules/gen.py writes for shell/modules/*
-        # (a module, panel, bar part or Main.qml added or removed without
-        # `nix run .#update-modules`)
-        modules-current =
-          pkgs.runCommand "myelin-modules-current" { nativeBuildInputs = [ pkgs.python3 ]; }
-            ''
-              python3 ${./nix/modules}/gen.py --current ${./shell}
-              touch $out
-            '';
-        # The modules follow their rules (nix/modules/gen.py: folder names,
-        # light manifests, imports between modules and layers, deps, panels,
-        # bar parts, peek contents, Main.qml, IPC targets)
-        modules-valid = checkModules pkgs "myelin-modules-valid" ./shell;
-        # ... and a tree that breaks each rule fails, naming every problem:
-        # shell/ with nix/tests/modules-bad/ laid over it
-        modules-bad = pkgs.testers.testBuildFailure' {
-          drv = checkModules pkgs "myelin-modules-bad" (
-            pkgs.runCommand "myelin-modules-bad-tree" { } ''
-              cp -r ${./shell} $out
-              chmod -R u+w $out
-              cp -r ${./nix/tests/modules-bad}/. $out/
-            ''
-          );
-          expectedBuilderLogEntries = [
-            "modules: modules/Bad-Name: a module's folder name is [a-z][a-z0-9_]* (it is its id)"
-            "modules: modules/nomanifest: no Module.qml (every module folder has its manifest)"
-            "modules: modules/README.md: only module folders belong in modules/"
-            "modules: modules/probe/Module.qml: imports qs.services; a manifest imports only QtQuick, Quickshell, qs.registry"
-            ''modules: modules/probe/Module.qml: name "other" is not its folder's name "probe"''
-            ''modules: modules/probe/Module.qml: needs "ghost", which is no module''
-            ''modules: modules/probe/Module.qml: deps names "nosuchtool", which is not in the dependency table''
-            ''modules: modules/probe2/Module.qml: imports "."; a manifest imports only QtQuick, Quickshell, qs.registry''
-            "modules: modules/probe2/Module.qml: the root object is QtObject, not ModuleSpec"
-            ''modules: modules/probe2/Module.qml: no name: "probe2" (a string literal, the folder's name)''
-            "modules: modules: singleton ProbeService is in more than one module: probe, probe2"
-            "modules: modules/probe2/Probe2View.qml: imports qs.modules.probe, which modules/probe2/Module.qml doesn't list in needs"
-            "modules: island/Leak.qml: imports qs.modules.probe; only generated/ imports modules (the layers below never do)"
-            "modules: lock/LeakQuoted.qml: imports qs.modules.probe; only generated/ imports modules (the layers below never do)"
-            "modules: lib/Leak.qml: imports Qt.labs.folderlistmodel; lib/ imports only QtQuick, QtQml, Quickshell and their submodules"
-            "modules: lib/Leak.qml: imports QtQuickExtras; lib/ imports only QtQuick, QtQml, Quickshell and their submodules"
-            "modules: lib/Leak.qml: imports qs.services; lib/ imports only QtQuick, QtQml, Quickshell and their submodules"
-            ''modules: lib/Leak.qml: imports "../theme"; lib/ imports only QtQuick, QtQml, Quickshell and their submodules''
-            ''modules: modules/probe/Module.qml: panel probe has no view: Qt.resolvedUrl("<Name>.qml")''
-            "modules: modules: panel tray is in more than one module: probe, tray"
-            "modules: modules/probe/Module.qml: panel tray: its view TraysView.qml doesn't exist"
-            ''modules: modules/probe/Module.qml: panel shared: its view is no Qt.resolvedUrl("<Name>.qml") of a string literal''
-            ''modules: modules/probe/Module.qml: panel pathy: its view "../x.qml" is no <Name>.qml beside the manifest (a type name)''
-            ''modules: modules/probe/Module.qml: a panel has no name: "<id>" (a string literal)''
-            ''modules: modules/probe/Module.qml: a bar part has no name: "<name>" (a string literal)''
-            "modules: modules/probe/Module.qml: bar part clock: clock is a core part's name (registry/BarParts.qml)"
-            "modules: modules/probe/Module.qml: bar part clock: its part ClockPart.qml doesn't exist"
-            ''modules: modules/probe/Module.qml: bar part pathy: its part "../island/bar/BarPart.qml" is no <Name>.qml beside the manifest (a type name)''
-            ''modules: modules/probe/Module.qml: bar part shared has no part: Qt.resolvedUrl("<Name>.qml")''
-            "modules: modules: bar part shared is in more than one module: probe, probe3"
-            "modules: modules/probe3/Module.qml: bar part twice is declared more than once"
-            "modules: modules/probe/Module.qml: peek ghost: its content GhostPeek.qml doesn't exist"
-            ''modules: modules/probe/Module.qml: peek (no kind): its content is no Qt.resolvedUrl("<Name>.qml") of a string literal''
-            ''modules: modules/probe/Module.qml: peek pathy: its content "../island/PeekContent.qml" is no <Name>.qml beside the manifest (a type name)''
-            "modules: modules: panel shared is in more than one module: probe, probe3"
-            "modules: modules/probe3/Module.qml: panel bar: bar is a core view's id or a mode (registry/Views.qml)"
-            "modules: modules/probe3/Module.qml: panel twice is declared more than once"
-            ''modules: modules/probe/Main.qml: an IpcHandler has no target: "<name>" (a string literal)''
-            "modules: modules/probe/ProbeService.qml: has an IpcHandler; in a module only Main.qml may (its services can live while the module is off)"
-            "modules: modules/probe3/ThreeView.qml: has an IpcHandler; in a module only Main.qml may (its services can live while the module is off)"
-            "modules: modules/probe2/Main.qml: is a singleton (pragma Singleton); Main.qml is a Scope the shell creates while the module is on"
-            "modules: modules/probe3/Main.qml: the root object is Item, not Scope"
-            "modules: modules: IPC target island is declared more than once: modules/probe3/Main.qml, modules/probe4/Main.qml, shell.qml"
-            "modules: modules: IPC target settings is declared more than once: modules/probe/Main.qml, services/Settings.qml"
-            "modules: modules: IPC target twin is declared more than once: modules/probe/Main.qml, modules/probe3/Main.qml"
-            "modules: modules: IPC target idle is declared more than once: modules/probe4/Main.qml, shell.qml"
-            "modules: modules: IPC target lock is declared more than once: modules/probe4/Main.qml, shell.qml"
-            "modules: modules: IPC target tray is declared more than once: modules/probe4/Main.qml, modules/tray/Main.qml"
-          ];
-        };
-        # The other spellings a manifest and a Main.qml may use (the registry
-        # or Quickshell under a qualifier, single quotes, panels and bar parts
-        # in a list or alone) pass, their panels' views reach
-        # generated/Panels.qml, their bar parts generated/PartViews.qml and
-        # their Main.qml generated/Mains.qml, each gated by its module's enable
-        # key; a Main.qml added without regenerating and a stale Panels.qml or
-        # PartViews.qml fail --current, the allowlist (nix/modules/coupled.txt's form) lets a
-        # listed import through and refuses an entry no file needs, and a
-        # module's gallery fixture that breaks the rules is left out: shell/
-        # with nix/tests/modules-allow/tree/ laid over it
-        modules-allow =
-          let
-            dir = ./nix/tests/modules-allow;
-          in
-          pkgs.runCommand "myelin-modules-allow" { nativeBuildInputs = [ pkgs.python3 ]; } ''
-            cp -r ${./shell} tree
-            chmod -R u+w tree
-            cp -r ${dir}/tree/. tree/
-            chmod -R u+w tree
-            cp ${dir}/allowed.txt ${dir}/stale.txt .
-            gen() { python3 ${./nix/modules}/gen.py --deps ${./packaging/deps.json} "$@"; }
-            gen --allow allowed.txt tree
-            grep -q 'M_alpha.Module {}' tree/generated/Modules.qml
-            grep -q 'M_probe.Module {}' tree/generated/Modules.qml
-            grep -q 'M_probe.OtherView {' tree/generated/Panels.qml
-            grep -q 'viewId: "other"' tree/generated/Panels.qml
-            grep -q 'viewId: "alpha_two"' tree/generated/Panels.qml
-            grep -B4 'viewId: "other"' tree/generated/Panels.qml | grep -q 'model: Settings.moduleOn("probe") ? 1 : 0'
-            grep -B4 'viewId: "alpha_two"' tree/generated/Panels.qml | grep -q 'model: Settings.moduleOn("alpha") ? 1 : 0'
-            grep -q '"alpha_dot": Settings.moduleOn("alpha") ? c0 : null,' tree/generated/PartViews.qml
-            grep -q '"meter": Settings.moduleOn("probe") ? c1 : null' tree/generated/PartViews.qml
-            grep -A1 'property Component c0: Component {' tree/generated/PartViews.qml | grep -q 'M_alpha.AlphaPart {}'
-            grep -A1 'property Component c1: Component {' tree/generated/PartViews.qml | grep -q 'M_probe.MeterPart {}'
-            grep -q 'active: Settings.moduleOn("alpha")' tree/generated/Mains.qml
-            grep -q 'M_alpha.Main {}' tree/generated/Mains.qml
-            if grep -q 'M_probe.Main' tree/generated/Mains.qml; then
-              echo "a module without Main.qml reached Mains.qml" >&2
-              exit 1
-            fi
-            gen --current tree
-            sed "s/'alpha'/'probe'/" tree/modules/alpha/Main.qml > tree/modules/probe/Main.qml
-            if gen --current tree 2> current.log; then
-              echo "a Main.qml added without regenerating passed --current" >&2
-              exit 1
-            fi
-            echo "modules: shell/generated/Mains.qml is stale: run nix run .#update-modules" > want.log
-            diff -u want.log current.log
-            gen --allow allowed.txt tree
-            grep -q 'M_probe.Main {}' tree/generated/Mains.qml
-            gen --current tree
-            echo "// edited" >> tree/generated/Panels.qml
-            if gen --current tree 2> current.log; then
-              echo "a stale Panels.qml passed --current" >&2
-              exit 1
-            fi
-            echo "modules: shell/generated/Panels.qml is stale: run nix run .#update-modules" > want.log
-            diff -u want.log current.log
-            gen --allow allowed.txt tree
-            echo "// edited" >> tree/generated/PartViews.qml
-            if gen --current tree 2> current.log; then
-              echo "a stale PartViews.qml passed --current" >&2
-              exit 1
-            fi
-            echo "modules: shell/generated/PartViews.qml is stale: run nix run .#update-modules" > want.log
-            diff -u want.log current.log
-            if gen --valid --allow stale.txt tree 2> stale.log; then
-              echo "an allowlist entry no file needs passed" >&2
-              exit 1
-            fi
-            echo "modules: stale.txt:4: shell.qml no longer imports qs.modules.probe: remove the entry" > want.log
-            diff -u want.log stale.log
-            touch $out
-          '';
         # The shell without its modules (the core alone) boots clean: its views
         # are the core's (`island views`), its IPC targets too
         modules-none = bootCheck pkgs "myelin-modules-none" (coreOnly pkgs) {
@@ -418,13 +253,14 @@
                 "island"
                 "views"
               ];
-              answer = core.views;
+              answer = coreViews;
             }
           ];
-          targets = core.targets;
+          targets = coreTargets;
         };
-        # ... and with a module added to the core alone (nix/tests/modules-probe:
-        # a panel, a bar part, a key, Main.qml with an IPC target): its panel
+        # ... and with a module added to the core alone and listed in its
+        # modulelist/ (nix/tests/modules-probe: a panel, a bar part, a key,
+        # Main.qml with an IPC target): its panel
         # joins the views in its group's order, on with its module, its bar
         # part the default of its zone's key by its order, and its target
         # answers with its key's default
@@ -437,7 +273,7 @@
                     "island"
                     "views"
                   ];
-                  answer = core.viewsWith [ probeView ];
+                  answer = "probe|Probe|connect|on\n${coreViews}";
                 }
                 {
                   call = [
@@ -454,13 +290,13 @@
                   answer = "layout,battery,probe";
                 }
               ];
-              targets = core.targets ++ [ "probe" ];
+              targets = coreTargets ++ [ "probe" ];
             };
-        # The committed shell/generated/Deps.qml and README's Dependencies
+        # The committed shell/services/Deps.qml and README's Dependencies
         # section are what packaging/deps.py writes from packaging/deps.json
         deps-current = pkgs.runCommand "myelin-deps-current" { nativeBuildInputs = [ pkgs.python3 ]; } ''
           python3 ${./packaging/deps.py} --check --deps ${./packaging/deps.json} \
-            --qml ${./shell/generated/Deps.qml} --readme ${./README.md}
+            --qml ${./shell/services/Deps.qml} --readme ${./README.md}
           touch $out
         '';
         # The AUR and Debian packages' generated parts are what
@@ -668,16 +504,17 @@
             }
           ];
         };
-        # A module's keys join the check (nix/tests/settings-modules: the
-        # derived probe.enable, its rules, a key of its bar part);
+        # A module's keys join the check (nix/tests/settings-modules, laid
+        # into the core alone: the derived probe.enable, its rules, a key of
+        # its bar part);
         # its other files (a singleton Qt can't build) stay out of the check
-        settings-modules = checkSettingsOf pkgs (withModules (myelinOf pkgs) ./nix/tests/settings-modules) {
+        settings-modules = checkSettingsOf pkgs (withModules (coreOnly pkgs) ./nix/tests/settings-modules) {
           probe = {
             enable = false;
             interval = 10;
             mode = "slow";
             views = [
-              "tray"
+              "settings"
               "ghost"
             ];
           };
@@ -686,7 +523,7 @@
         # ... and modules whose keys break the rules fail it, naming each
         # (nix/tests/settings-modules-bad), as do the file's problems with them
         settings-modules-bad = pkgs.testers.testBuildFailure' {
-          drv = checkSettingsOf pkgs (withModules (myelinOf pkgs) ./nix/tests/settings-modules-bad) {
+          drv = checkSettingsOf pkgs (withModules (coreOnly pkgs) ./nix/tests/settings-modules-bad) {
             probe = {
               enable = false;
               count = 2;
@@ -730,7 +567,7 @@
           };
           expectedBuilderLogEntries = [
             "programs.myelin.settings names what this myelin doesn't have (left out):"
-            ''unknown name "probe" in dock.sections, left out (known: ${builtins.concatStringsSep ", " core.ids})''
+            ''unknown name "probe" in dock.sections, left out (known: settings)''
             "programs.myelin.settings has problems:"
             "unknown key probe"
           ];
@@ -805,7 +642,6 @@
               fileset = pkgs.lib.fileset.unions [
                 ./tests
                 ./nix/settings-check
-                ./nix/modules
                 ./nix/boot-check
                 ./packaging/deps.json
                 ./README.md

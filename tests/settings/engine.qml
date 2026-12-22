@@ -7,7 +7,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-import qs.generated
+import qs.modulelist
 import qs.registry
 import qs.services
 import qs.testlib

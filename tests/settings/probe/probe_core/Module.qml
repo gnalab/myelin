@@ -15,6 +15,5 @@ ModuleSpec {
     barParts: BarPartSpec {
         name: "caption"
         zone: "right"
-        part: Qt.resolvedUrl("CaptionPart.qml")
     }
 }

@@ -17,9 +17,4 @@ QtObject {
     property bool status
     // It folds into a `+n` chip when the bar has no room for it
     property bool folds
-    // A module's part: Qt.resolvedUrl("<Name>.qml") of a file beside its
-    // manifest that extends island/bar/BarPart (nix/modules/gen.py checks it,
-    // generated/PartViews.qml holds it); the core's leave it empty: BarView
-    // draws them
-    property url part
 }

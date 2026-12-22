@@ -6,7 +6,7 @@
 import QtQuick
 import Quickshell
 
-import qs.generated
+import qs.modulelist
 import qs.modules.probe
 import qs.registry
 import qs.services

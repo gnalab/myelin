@@ -28,6 +28,19 @@ trap cleanup EXIT
 : > "$OUT/result.txt"
 PHASES=${PHASES:-engine ipc stepper cases probe docs}
 
+# listmodule <shell dir> <name>: the module listed first in the copy's
+# modulelist/Modules.qml, as a module added by hand is
+listmodule() {
+  edit "$1/modulelist/Modules.qml" 'import qs.registry
+' "import qs.registry
+import qs.modules.$2 as M_$2
+"
+  edit "$1/modulelist/Modules.qml" 'all: [
+' "all: [
+        M_$2.Module {},
+"
+}
+
 # The engine's cases, and the files each lays out in home $2
 ENGINE="none first delete bad off usertrue sysoff fileonly unknown broken brokenstart notobject denied shadow later
   set back undo debounce own external loaded recheck atomic refuse brokenset offset resetunknown savefail mkdirfail quiet entries issues"
@@ -201,17 +214,12 @@ probe() {
   SRC=$W/probe-src
   pkgcopy "$SRC"
   cp -r "$S/probe/." "$SRC/modules/"
-  "$PY" -B "$R/nix/modules/gen.py" "$SRC" > /dev/null || { fail "probe: gen.py" "the probe modules broke the module rules"; return; }
+  for m in probe_off probe_dup probe_core probe; do listmodule "$SRC" "$m"; done
   CFG=$W/cfg-probe
   lightcopy "$CFG" "$SRC"
   # The probe modules' other files follow their manifests (a module
-  # singleton the test imports), but not their bar parts (they import the
-  # bar, which the light config has not; they exist for gen.py)
-  for m in "$S"/probe/*/; do
-    for f in "$m"*.qml; do
-      case $f in *Part.qml) ;; *) cp "$f" "$CFG/modules/$(basename "$m")/" ;; esac
-    done
-  done
+  # singleton the test imports)
+  for m in "$S"/probe/*/; do cp "$m"*.qml "$CFG/modules/$(basename "$m")/"; done
   testlib "$CFG"
   cp "$S/probe.qml" "$CFG/shell.qml"
   newhome "$W/h-probe"
@@ -351,7 +359,7 @@ ModuleSpec {
     }
 }
 EOF
-    "$PY" -B "$R/nix/modules/gen.py" "$D/module/shell" > /dev/null
+    listmodule "$D/module/shell" probe
     must_fail module "is not what the Keys say" --check $(A module)
     gen "$D/module" $(A module) > "$OUT/docs-module-write.log" 2>&1
     must_pass module --check $(A module)

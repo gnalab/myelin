@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes what derives from the dependency table (packaging/deps.json):
 
-- shell/generated/Deps.qml: the commands the shell checks at start
+- shell/services/Deps.qml: the commands the shell checks at start
   (services/Tools.qml);
 - README.md's "Dependencies" section, between its two marker lines.
 
@@ -297,7 +297,7 @@ def main():
     ap.add_argument("--readme")
     args = ap.parse_args()
     if args.qml is None and args.readme is None:
-        args.qml = os.path.join(ROOT, "shell", "generated", "Deps.qml")
+        args.qml = os.path.join(ROOT, "shell", "services", "Deps.qml")
         args.readme = os.path.join(ROOT, "README.md")
 
     try:

@@ -120,7 +120,6 @@ ModuleSpec {
             icon: "layout-grid"
             group: "find"
             order: 10
-            view: Qt.resolvedUrl("LauncherView.qml")
         }
     ]
 }

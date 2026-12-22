@@ -46,45 +46,35 @@ decided.
   `modules/sound/Audio.qml`. Swapping a backend = replacing that one file.
 - **Modules (owner, 2026-12-13).** A feature (its panel, services, settings, bar parts, peeks, IPC and
   tools) is one folder, `shell/modules/<name>/`, whose manifest `Module.qml` (a `ModuleSpec`, typed in
-  `shell/registry/`) declares what it brings; adding or deleting the folder adds or removes the feature.
-  Quickshell only makes a folder importable when a file it scans imports it, so `nix/modules/gen.py`
-  (plain python3) writes the one list that does, `shell/generated/Modules.qml`: committed, rewritten by
-  `nix run .#update-modules` and by the package build, checked by `modules-current`. It also writes
-  `shell/generated/Panels.qml`, a typed instance of each module panel's view that IslandBody places,
-  in a `Repeater` whose model is 1 while `<module>.enable` is true (the view exists only then), and
-  each shared panel the modules have sections for (`ModuleSpec.sections`, a `SectionSpec`: `panel`,
-  `order`, `view: Qt.resolvedUrl("<Name>.qml")` extending `PanelSection`, and the `title` and `icon`
-  the settings page names a module without a panel by): a `SharedPanelView` there while any of
-  those modules is on, each section's `Repeater` written straight inside it, on with its module
-  (gen.py refuses a section for an unknown panel or one that is not shared, and two sections of a
-  panel with the same order),
-  `shell/generated/PartViews.qml`, a Component of each module bar part (`ModuleSpec.barParts`, a
-  `BarPartSpec` with `part: Qt.resolvedUrl("<Name>.qml")` beside the manifest, extending `BarPart`)
-  by its name, null while `<module>.enable` is false, that BarView loads when the core has no part of
-  that name (`registry/BarParts.qml` joins the modules' parts to the core's: the names the bar's
-  zones take and their defaults; a part of a module that is off is a known name that takes no room; gen.py
-  refuses a core part's name and one two modules bring),
-  and `shell/generated/Mains.qml`, each module's runtime `Main.qml` (a `Scope` beside the manifest,
-  found by its file: IPC handlers, Connections, its own windows) in a `LazyLoader` active while
-  `<module>.enable` is true, the last child of `shell.qml`; the module's code that should stop
-  when it is turned off lives there, so turning it off at run time removes its IPC targets and
-  windows, `Panels.qml` its panel views and `PartViews.qml` its bar parts (none of these files is
-  a singleton: Qt compiles every
-  singleton of a folder it imports, and Settings imports `qs.generated`). Its services are
-  singletons, created by the first file that reads one: a module off at start never creates them;
-  one turned off at run time keeps those it created, still tracking (Audio's PipeWire objects, the
-  MPRIS players, NetworkManager, BlueZ), until the shell restarts; one whose timers must stop with
-  the module asks `Settings.moduleOn` itself (Brightness, Wallpapers, Clipboard's watcher). gen.py reads every IPC handler's `target`, which must be a
-  string literal, and refuses one that two handlers declare, the core's and the modules' alike
-  (Quickshell only warns and the second one does nothing), and one in any file of a module but
-  its `Main.qml` (its services can live while it is off). Only these generated files
-  import modules: the registry, the island, the lock screen, the services and `shell.qml`
-  never do, a
-  module imports another only when its manifest `needs` it, and a manifest imports only QtQuick,
-  Quickshell and `qs.registry`, so the settings check loads it without the module's services
-  (`modules-valid`). Modules are built and shipped with the shell; nothing is loaded from outside it.
+  `shell/registry/`) declares what it brings. A module is added by its folder plus one line in each
+  hand-written list of `shell/modulelist/` (owner, 2026-12-22: no generator): Quickshell only makes a
+  folder importable when a file it scans imports it, and these lists are the only files that import
+  modules. `Modules.qml` holds every manifest; `Panels.qml` a typed instance of each module panel's view
+  that IslandBody places, in a `Repeater` whose model is 1 while `<module>.enable` is true (the view
+  exists only then), and each shared panel the modules have sections for (`ModuleSpec.sections`, a
+  `SectionSpec`: `panel`, `order`, and the `title` and `icon` the settings page names a module without a
+  panel by): a `SharedPanelView` there while any of those modules is on, each section's `Repeater`
+  inside it, on with its module; `PartViews.qml` a Component of each module bar part (`ModuleSpec.barParts`,
+  a `BarPartSpec`, the file extending `BarPart`) by its name, null while `<module>.enable` is false, that
+  BarView loads when the core has no part of that name (`registry/BarParts.qml` joins the modules' parts
+  to the core's: the names the bar's zones take and their defaults; a part of a module that is off is a
+  known name that takes no room); and `Mains.qml` each module's runtime `Main.qml` (a `Scope` beside the
+  manifest: IPC handlers, Connections, its own windows) in a `LazyLoader` active while `<module>.enable`
+  is true, the last child of `shell.qml`. The module's code that should stop when it is turned off lives
+  there, so turning it off at run time removes its IPC targets and windows, `Panels.qml` its panel views
+  and `PartViews.qml` its bar parts (none of these three is a singleton: Qt compiles every singleton of a
+  folder it imports, and Settings imports `qs.modulelist`). Its services are singletons, created by the
+  first file that reads one: a module off at start never creates them; one turned off at run time keeps
+  those it created, still tracking (Audio's PipeWire objects, the MPRIS players, NetworkManager, BlueZ),
+  until the shell restarts; one whose timers must stop with the module asks `Settings.moduleOn` itself
+  (Brightness, Wallpapers, Clipboard's watcher). IPC handlers live in a module's `Main.qml` (its services
+  can live while it is off); no two handlers share a target (Quickshell only warns and the second one
+  does nothing). A manifest imports only QtQuick, Quickshell and `qs.registry`, so the settings check
+  loads it without the module's services. The lint (`nix/qmllint.sh`) checks that only `modulelist/`
+  imports modules and lists every module folder, and that no type name or IPC target is taken twice.
+  Modules are built and shipped with the shell; nothing is loaded from outside it.
   A module's gallery fixtures live in its `gallery/` folder, shipped too but loaded only in the gallery's
-  copy (where they replace the module's files of the same name); gen.py and the lint leave them out. The
+  copy (where they replace the module's files of the same name); the lint leaves them out. The
   flake checks `modules-none` and `modules-probe` boot the package's shell offscreen without any module
   and with a probe module added; each checks the IPC answers and the log. The first modules (2026-12-14): `vpn` and
   `server`, then `network` (Wi-Fi, Bluetooth, the pairing agent and its peek) and `media` (the MPRIS
@@ -320,10 +310,10 @@ decided.
   `order` with a `Divider` between two, makes the first the lead (the main control, no title), makes
   a pinned lead the panel's header (the other sections scroll under it at the maximum) and tells each
   section when the panel opens and closes. It
-  imports only QtQuick, Quickshell and `qs.generated` (Settings reads it, also in
+  imports only QtQuick, Quickshell and `qs.modulelist` (Settings reads it, also in
   the Nix settings check). A core view is a static instance in IslandBody (the settings page, on with
   `settings.enable`);
-  a module's panel is an instance in `generated/Panels.qml` while its module is on; IslandBody finds
+  a module's panel is an instance in `modulelist/Panels.qml` while its module is on; IslandBody finds
   both by `viewId` (the
   first view of an id wins). What a dock icon shows of its state (`dockLive`) and whether a view has one
   (`docked`) are properties of the view (`PanelView`).
@@ -520,8 +510,7 @@ decided.
   the lead and the two lines from it and keeps the arming: content that `takesClicks` is disabled (and the peek's own click ignored) until the
   view has been fully in for its `armDelay` with the same `armKey` (`PeekView.armedFor`), so a click aimed
   at a notification's action buttons, which sit in the same right slot of a same-size swap, never lands on
-  its controls. gen.py checks that a manifest's `content` is `Qt.resolvedUrl("<Name>.qml")` of a file
-  beside it.
+  its controls.
 - **Pairing peek.** The network module's `PairingSource.qml` (one in its `Main.qml`, while the module and
   `bluetooth.enable` are on; the gallery's shell has none, so its fixture requests peek only by its steps) is the live Bluez request as the source of kind `pairing`
   (rank prompt, opens network, fullscreen `"critical"`): requests (every kind but `PairKinds.entry`

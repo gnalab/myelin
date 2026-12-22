@@ -3,7 +3,9 @@
 # config root is the module `qs.<dir>`, and files with `pragma Singleton` are
 # singletons. Builds that module tree with qmldir files in a temp dir and runs
 # qmllint on it. First checks that no module or view reads a setting by its
-# string path and that every file says `pragma ComponentBehavior: Bound`.
+# string path, that every file says `pragma ComponentBehavior: Bound`, that
+# only modulelist/ imports the modules and lists each, and that no type name
+# or IPC target is taken twice.
 #
 # Usage: qmllint.sh <config dir> <qml import dir>...
 set -euo pipefail
@@ -35,6 +37,44 @@ fi
 missing=$(find "$src" -name '*.qml' | sort | xargs -r grep -L '^pragma ComponentBehavior: Bound$' || true)
 if [ -n "$missing" ]; then
   echo "${missing//"$src/"/shell/}" | sed 's/$/: add pragma ComponentBehavior: Bound/'
+  exit 1
+fi
+
+# The files outside a module's gallery/ (its fixtures replace files of the
+# same name, in the gallery's copy only)
+mapfile -t own < <(find "$src" -name '*.qml' -not -path '*/gallery/*' | sort)
+
+# Quickshell imports a folder only when a scanned file imports it:
+# modulelist/ imports the modules (qs.modules.<name>), no other file does,
+# and every module folder is in modulelist/Modules.qml
+leaks=$(printf '%s\n' "${own[@]}" | grep -v "^$src/modulelist/" | xargs -r grep -lE '^\s*import qs\.modules\.' || true)
+if [ -n "$leaks" ]; then
+  echo "${leaks//"$src/"/shell/}" | sed 's/$/: imports a module; only modulelist\/ does/'
+  exit 1
+fi
+for m in "$src"/modules/*/Module.qml; do
+  [ -e "$m" ] || continue
+  name=$(basename "$(dirname "$m")")
+  if ! grep -q "^import qs\.modules\.$name as " "$src/modulelist/Modules.qml"; then
+    echo "shell/modules/$name: not in shell/modulelist/Modules.qml (add its import and its line)"
+    exit 1
+  fi
+done
+
+# One type per name: two folders exporting the same type name, the later
+# import wins with no error (Module.qml and Main.qml, one per module, are
+# only ever imported under the module's qualifier)
+dups=$(printf '%s\n' "${own[@]}" | xargs -rn1 basename | grep -vxE 'Module\.qml|Main\.qml' | sort | uniq -d)
+if [ -n "$dups" ]; then
+  echo "$dups" | sed 's/$/: more than one file of this name in shell\//'
+  exit 1
+fi
+
+# One IpcHandler per target: Quickshell only warns and the second one does
+# nothing
+dups=$(printf '%s\n' "${own[@]}" | xargs -r grep -hoE '^\s*target: "[^"]+"' | sed 's/^ *//' | sort | uniq -d)
+if [ -n "$dups" ]; then
+  echo "$dups" | sed 's/$/: more than one IpcHandler has this target/'
   exit 1
 fi
 

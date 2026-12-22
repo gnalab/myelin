@@ -8,6 +8,5 @@ ModuleSpec {
     sections: SectionSpec {
         panel: "look"
         order: 10
-        view: Qt.resolvedUrl("ProbeLookB.qml")
     }
 }

@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-import qs.generated
+import qs.modulelist
 import qs.registry
 import qs.theme
 import qs.island.views
@@ -26,7 +26,7 @@ import qs.island.views
 // panel here, only to IslandState.motion.
 //
 // The panel views: the core's, static instances here, and the modules'
-// panels (generated/Panels.qml, each there only while its module is on),
+// panels (modulelist/Panels.qml, each there only while its module is on),
 // each found by its registry id (viewId).
 // IslandState reads this island through IslandState.body (a view's
 // `docked`), and so do the click catchers (lendsKeyboard).

@@ -7,19 +7,12 @@ import QtQuick
 // panel is on while any module with a section for it is, and shows those
 // modules' sections stacked by `order` (island/views/SharedPanelView).
 QtObject {
-    // The shared panel's id: a string literal, a core view with `shared:
-    // true` (gen.py checks)
+    // The shared panel's id: a core view with `shared: true`
     required property string panel
-    // Its place in that panel, lowest first: an integer literal no other
-    // section of the panel has (gen.py checks). The settings page places the
-    // module's group by it too, at the panel's place in the dock.
+    // Its place in that panel, lowest first, the same number as its
+    // section's `order` in modulelist/Panels.qml. The settings page places
+    // the module's group by it too, at the panel's place in the dock.
     property int order
-    // The section (extends island/PanelSection), as
-    // Qt.resolvedUrl("<Name>.qml") of a file beside the manifest: gen.py
-    // reads it from the manifest's text and writes the section into the
-    // shared panel in generated/Panels.qml, a typed instance that exists
-    // while the module is on
-    property url view
     // The name and the icon (a Lucide name) the settings page gives the
     // module's group when the module has no panel of its own: its first
     // section by `order` that sets a title

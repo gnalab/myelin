@@ -56,7 +56,6 @@ ModuleSpec {
             icon: "inbox"
             group: ""
             order: 10
-            view: Qt.resolvedUrl("TrayView.qml")
         }
     ]
     barParts: [
@@ -65,7 +64,6 @@ ModuleSpec {
             zone: "right"
             order: 20
             folds: true
-            part: Qt.resolvedUrl("TrayPart.qml")
         }
     ]
 }

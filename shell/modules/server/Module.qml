@@ -141,7 +141,6 @@ ModuleSpec {
             icon: "server"
             group: "connect"
             order: 30
-            view: Qt.resolvedUrl("ServerView.qml")
         }
     ]
 }

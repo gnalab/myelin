@@ -268,7 +268,6 @@ ModuleSpec {
             icon: "bell"
             group: "system"
             order: 10
-            view: Qt.resolvedUrl("NotificationsView.qml")
         }
     ]
     peeks: [

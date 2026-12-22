@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-import qs.generated
+import qs.modulelist
 import qs.island
 import qs.island.bar
 import qs.lib
@@ -14,7 +14,7 @@ import qs.widgets
 // Normal bar: three zones of parts (bar.left, bar.center, bar.right: the
 // workspace dots, the clock, the keyboard layout, the battery;
 // registry/BarParts.qml, one file each in island/bar/; and the modules'
-// parts, generated/PartViews.qml, such as the tray) over the synth. The
+// parts, modulelist/PartViews.qml, such as the tray) over the synth. The
 // state icons live in the dock under it. The centre is also the caption slot
 // (Caption, BarCaption): a hovered dot, clock, keyboard layout, battery, mic
 // glyph, tray item, `+n` or dock icon names itself there in place of the

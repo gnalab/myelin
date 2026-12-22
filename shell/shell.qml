@@ -8,7 +8,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-import qs.generated
+import qs.modulelist
 import qs.island
 import qs.lock
 import qs.registry
@@ -185,7 +185,7 @@ ShellRoot {
     }
 
     // Each module's runtime Scope (its Main.qml), while the module is on
-    // (generated/Mains.qml). New children go after it: a hot reload matches
+    // (modulelist/Mains.qml). New children go after it: a hot reload matches
     // children by position (LockScreen stays first).
     Mains {}
 

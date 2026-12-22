@@ -8,10 +8,9 @@ import qs.patterns
 
 // A shared panel: one the core declares once (registry/Views.qml, `shared:
 // true`) and the modules fill with sections (ModuleSpec.sections, each a
-// SectionSpec and a file extending PanelSection). nix/modules/gen.py writes
-// it into generated/Panels.qml with each section's Repeater inside, on
-// while that section's module is, in the modules' folder order; this view
-// orders them. It stacks the present sections by `order`, a Divider
+// SectionSpec and a file extending PanelSection). modulelist/Panels.qml
+// holds it with each section's Repeater inside, on while that section's
+// module is; this view orders them. It stacks the present sections by `order`, a Divider
 // between two, and makes the first the lead. A pinned lead is the panel's
 // header (PanelView.header), the Divider under it: at the panel's maximum
 // the other sections scroll under it, in the panel's body. It tells each
@@ -29,14 +28,13 @@ import qs.patterns
 PanelView {
     id: root
 
-    // Where the generated Repeaters, and so their sections, go (the
+    // Where the Repeaters of Panels.qml, and so their sections, go (the
     // children declared below go to PanelView's own: the body)
     default property alias sections: body.data
 
     // Every section, in the header or the body
     readonly property var all: Array.from(head.children).concat(Array.from(body.children)).filter(c => (c as PanelSection) !== null)
-    // The present sections by order (gen.py refuses two of the same order;
-    // on a tie the one listed first)
+    // The present sections by order (on a tie the one listed first)
     readonly property var shown: {
         const keyed = all.filter(s => s.present).map((s, i) => ({
                     s: s,

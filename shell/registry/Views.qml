@@ -4,21 +4,21 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-import qs.generated
+import qs.modulelist
 
 // The views the island can open, in one list: IslandState takes its modes and
 // what turns each on from it, the dock its icons, the IPC (`island open`,
 // `island views`) its names, Settings the names dock.sections takes, and
 // IslandBody checks that each entry has a view. The core's views are listed
 // here (`core`); each module's panels (ModuleSpec.panels, through
-// generated/Modules.qml) join them, on with their module (<module>.enable).
+// modulelist/Modules.qml) join them, on with their module (<module>.enable).
 // A shared panel (`shared: true` in `core`) has no view of the core's: the
 // modules bring its content as sections (ModuleSpec.sections), and it is on
 // while any of them is.
-// Imports only QtQuick, Quickshell and the generated module list: Settings
+// Imports only QtQuick, Quickshell and the module list: Settings
 // imports this file, and the Nix build's settings check
 // (nix/settings-check.nix) runs Settings with only the registry (registry/,
-// generated/Modules.qml, the modules' manifests) beside it.
+// modulelist/Modules.qml, the modules' manifests) beside it.
 Singleton {
     id: root
 

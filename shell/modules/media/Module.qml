@@ -54,7 +54,6 @@ ModuleSpec {
             icon: "music"
             group: "listen"
             order: 20
-            view: Qt.resolvedUrl("MediaView.qml")
         }
     ]
 }

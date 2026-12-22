@@ -11,7 +11,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-import qs.generated
+import qs.modulelist
 import qs.services
 
 ShellRoot {

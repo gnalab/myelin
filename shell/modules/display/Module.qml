@@ -77,12 +77,10 @@ ModuleSpec {
         SectionSpec {
             panel: "look"
             order: 20
-            view: Qt.resolvedUrl("KeyboardSection.qml")
         },
         SectionSpec {
             panel: "look"
             order: 30
-            view: Qt.resolvedUrl("DisplaySection.qml")
             title: "Display"
             icon: "monitor"
         }

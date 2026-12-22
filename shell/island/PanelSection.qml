@@ -14,8 +14,8 @@ import qs.theme
 Item {
     id: root
 
-    // Its place in the panel, lowest first (gen.py sets it from the
-    // SectionSpec)
+    // Its place in the panel, lowest first (modulelist/Panels.qml sets it,
+    // the SectionSpec's `order`)
     property int order: 0
     // It has something to show; one that hasn't is left out of the panel
     // (no room, no Divider), e.g. no display to adjust

@@ -5,7 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-import qs.generated
+import qs.modulelist
 import qs.registry
 
 // Runtime settings from settings files, reloaded on change.
@@ -29,7 +29,7 @@ import qs.registry
 // of the list with a warning; the rest of the list stays.
 //
 // The keys are the core's (registry/CoreSettings.qml) and the modules'
-// (each manifest's `settings`; generated/Modules.qml lists the manifests),
+// (each manifest's `settings`; modulelist/Modules.qml lists the manifests),
 // each a Key: default, rule and docs in one place. `schema` joins them into
 // `defaults` and `rules`.
 // A module owns the first words of its keys (ModuleSpec.prefixes): no core

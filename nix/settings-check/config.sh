@@ -1,20 +1,20 @@
 #!/bin/sh
 # config.sh <shell dir> <out dir>: the light config the settings checks run
 # (nix/settings-check.nix, docs.py): services/Settings.qml, the registry
-# (registry/, generated/Modules.qml) and each module's manifest
+# (registry/, modulelist/Modules.qml) and each module's manifest
 # (modules/*/Module.qml) of <shell dir> (the repo's shell/ or a package's
 # share/myelin), nothing else. Qt compiles every singleton of a folder it
-# imports, so no other service comes along; of generated/ only the module
+# imports, so no other service comes along; of modulelist/ only the module
 # list, so the module panels' views, the modules' bar parts and their
-# Main.qml (generated/Panels.qml, PartViews.qml, Mains.qml) never compile here. The caller puts its
+# Main.qml (modulelist/Panels.qml, PartViews.qml, Mains.qml) never compile here. The caller puts its
 # own shell.qml in <out dir>.
 set -eu
 src=$1
 out=$2
-mkdir -p "$out/services" "$out/generated"
+mkdir -p "$out/services" "$out/modulelist"
 cp "$src/services/Settings.qml" "$out/services/"
 cp -r "$src/registry" "$out/"
-cp "$src/generated/Modules.qml" "$out/generated/"
+cp "$src/modulelist/Modules.qml" "$out/modulelist/"
 for m in "$src"/modules/*/Module.qml; do
   [ -e "$m" ] || continue
   name=$(basename "$(dirname "$m")")

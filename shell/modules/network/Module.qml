@@ -59,7 +59,6 @@ ModuleSpec {
             icon: "wifi"
             group: "connect"
             order: 10
-            view: Qt.resolvedUrl("NetworkView.qml")
         }
     ]
     peeks: [

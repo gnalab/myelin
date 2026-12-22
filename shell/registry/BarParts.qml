@@ -4,16 +4,15 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-import qs.generated
+import qs.modulelist
 
 // The bar's parts, each a BarPartSpec: the names bar.left, bar.center and
 // bar.right take (Settings), those keys' defaults (CoreSettings), and which
 // part shows a status and which folds (BarView). The core's parts are listed
 // here (`core`; BarView draws them), each module's join them
-// (ModuleSpec.barParts, through generated/Modules.qml; generated/PartViews.qml
-// draws them while their module is on). nix/modules/gen.py reads the core's
-// names from the `name: "<x>"` literals below: keep them plain literals.
-// Imports only QtQuick, Quickshell and the generated module list, like
+// (ModuleSpec.barParts, through modulelist/Modules.qml; modulelist/PartViews.qml
+// draws them while their module is on).
+// Imports only QtQuick, Quickshell and the module list, like
 // Views.qml: Settings imports this folder, also in the Nix build's settings
 // check.
 Singleton {

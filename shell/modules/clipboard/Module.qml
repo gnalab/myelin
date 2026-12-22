@@ -111,7 +111,6 @@ ModuleSpec {
             icon: "clipboard"
             group: "find"
             order: 20
-            view: Qt.resolvedUrl("ClipboardView.qml")
         }
     ]
 }

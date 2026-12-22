@@ -1,5 +1,5 @@
 // A module singleton that reads Settings: the import cycle Settings ->
-// qs.generated -> qs.modules.probe -> qs.services must load.
+// qs.modulelist -> qs.modules.probe -> qs.services must load.
 pragma Singleton
 
 import QtQuick

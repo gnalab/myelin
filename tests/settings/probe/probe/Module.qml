@@ -15,5 +15,5 @@ ModuleSpec {
         Key { key: "bar.probe.dots"; value: 3; min: 1; max: 9; integer: true; doc: "Dots." },
         Key { key: "other.x"; value: 1; doc: "Outside its prefixes." }
     ]
-    barParts: BarPartSpec { name: "probe"; zone: "right"; part: Qt.resolvedUrl("ProbePart.qml") }
+    barParts: BarPartSpec { name: "probe"; zone: "right" }
 }

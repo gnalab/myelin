@@ -1,0 +1,62 @@
+// Hand-written: a module with a Main.qml adds its import and its LazyLoader
+// here (see Modules.qml).
+pragma ComponentBehavior: Bound
+
+import Quickshell
+
+import qs.services
+import qs.modules.display as M_display
+import qs.modules.media as M_media
+import qs.modules.network as M_network
+import qs.modules.notifications as M_notifications
+import qs.modules.sound as M_sound
+import qs.modules.tray as M_tray
+import qs.modules.wallpaper as M_wallpaper
+
+// Every module's runtime Scope (its Main.qml: IPC handlers, Connections,
+// its own windows), created while <module>.enable is true and destroyed
+// when it turns false. Not a singleton: Settings imports this folder, and
+// Qt compiles every singleton of a folder it imports.
+Scope {
+    LazyLoader {
+        active: Settings.moduleOn("display")
+
+        M_display.Main {}
+    }
+
+    LazyLoader {
+        active: Settings.moduleOn("media")
+
+        M_media.Main {}
+    }
+
+    LazyLoader {
+        active: Settings.moduleOn("network")
+
+        M_network.Main {}
+    }
+
+    LazyLoader {
+        active: Settings.moduleOn("notifications")
+
+        M_notifications.Main {}
+    }
+
+    LazyLoader {
+        active: Settings.moduleOn("sound")
+
+        M_sound.Main {}
+    }
+
+    LazyLoader {
+        active: Settings.moduleOn("tray")
+
+        M_tray.Main {}
+    }
+
+    LazyLoader {
+        active: Settings.moduleOn("wallpaper")
+
+        M_wallpaper.Main {}
+    }
+}

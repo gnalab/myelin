@@ -48,7 +48,6 @@ ModuleSpec {
             icon: "power"
             group: "system"
             order: 20
-            view: Qt.resolvedUrl("PowerView.qml")
         }
     ]
 }

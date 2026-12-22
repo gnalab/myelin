@@ -4,13 +4,12 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-import qs.generated
 import qs.lib
 
 import "../lib/Exit.js" as Exit
 
 // The commands the shell's features run, from the dependency table
-// (packaging/deps.json, listed in generated/Deps.qml): each is looked up on
+// (packaging/deps.json, listed in services/Deps.qml): each is looked up on
 // PATH once at start, with one `sh` running `command -v`. A tool with a
 // command missing gets one warning naming the feature it takes away (the
 // table's `without`); a required one says so. Features ask available(cmd)

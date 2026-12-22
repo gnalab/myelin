@@ -68,7 +68,6 @@ ModuleSpec {
             icon: "volume-2"
             group: "listen"
             order: 10
-            view: Qt.resolvedUrl("SoundView.qml")
         }
     ]
     peeks: [

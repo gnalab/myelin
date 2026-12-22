@@ -1997,7 +1997,6 @@ nix build .#plugin                         # the native QML modules alone
 nix run .#locktest                         # the lock screen in a nested niri (see Lock)
 nix run .#gallery                          # every state as PNGs for the design pass (below)
 nix run .#update-icons [-- <name>...]      # refresh or add the Lucide SVGs in shell/icons/ (see Icons)
-nix run .#update-modules                   # regenerate shell/generated/Modules.qml, Panels.qml, PartViews.qml, Mains.qml (see Layout)
 nix run .#update-deps                      # regenerate what derives from packaging/deps.json
 nix run .#update-packaging                 # regenerate the AUR and Debian packages' lists (see Layout)
 nix run .#update-settings-docs             # regenerate the settings key reference (see Settings)
@@ -2187,8 +2186,7 @@ list scrolled so its selected row shows with room past it (the callers give `The
 rows); `Steps`, a
 level moved by a slider or a key (whole percents, by a step, never past its top); `WheelSteps`,
 wheel events as one step per notch (a touchpad's small deltas added up); they import
-only QtQuick, QtQml and Quickshell modules, a rule
-`nix/modules/gen.py` checks; Settings and the registry don't use them, since the settings check
+only QtQuick, QtQml and Quickshell modules; Settings and the registry don't use them, since the settings check
 loads those two without `lib/`), `shell/controls/` (`qs.controls`), `shell/patterns/`
 (`qs.patterns`), the island's shell (`shell/island/`; `PanelView` is the base of every
 panel: a header, one body that scrolls past the panel's maximum (its lists share the room, or
@@ -2336,7 +2334,7 @@ pinned version's or no file in `shell/` names it; a name with no file warns at r
 
 - `shell/shell.qml`: the lock screen (its first child), picks the main monitor, an idle dim per
   monitor, IPC handler, feeds the core's events (the keyboard layout) to `Peeks`, the modules'
-  runtimes (`generated/Mains.qml`), the idle countdown (`island/IdleCountdown`)
+  runtimes (`modulelist/Mains.qml`), the idle countdown (`island/IdleCountdown`)
 - `shell/island/`: `IslandState` (current mode, pinned or hover-opened, the peek showing), `Peeks`
   (which event peeks and when: priorities, the fullscreen rule, whose turn it is), `PeekSource`
   (a source of peeks waiting for their turn, a module's) and `PeekContent` (a wide peek kind's
@@ -2398,11 +2396,9 @@ pinned version's or no file in `shell/` names it; a name with no file warns at r
   `ServerModel.js`, shared with the gallery fixture; `ServerLocal`, this machine, with `ProcStats.js`;
   `ServerCommand`, a status command; `ServerRemote`, the HTTP kinds, through `ServerHttp`, with
   `Prometheus.js`, `NodeMetrics.js`, `Glances.js` and `Kuma.js`; `ServerView`);
-  `shell/generated/`: files written by scripts, never by hand: `Modules.qml`, every module's
-  manifest, `Panels.qml`, every module panel's view, `PartViews.qml`, every module's bar part, and
-  `Mains.qml`, every module's `Main.qml` (all four by `nix/modules/gen.py`, which also checks the
-  modules' rules; its allowlist `nix/modules/coupled.txt`, and `nix/tests/modules-bad/`, a tree
-  that breaks each rule), and `Deps.qml`, the commands checked at start (`packaging/deps.py`)
+  `shell/modulelist/`: the module lists, written by hand and the only files that import the
+  modules: `Modules.qml`, every module's manifest, `Panels.qml`, every module panel's view,
+  `PartViews.qml`, every module's bar part, and `Mains.qml`, every module's `Main.qml`
 - `packaging/deps.json`: the dependency table (see Dependencies), read by `nix/deps.nix` for the
   package, the devShell and the NixOS module, with the packages' description, source URLs and the
   bundled fonts' release; `VERSION`: the version, read by CMake, Nix and the packages
@@ -2456,9 +2452,8 @@ pinned version's or no file in `shell/` names it; a name with no file warns at r
   `shell/services/Lock.qml`
 - `nix/locktest.nix`, `nix/locktest/`: `nix run .#locktest`
 - `nix/boot-check.nix`, `nix/boot-check/`: the flake checks `modules-none` and `modules-probe` boot
-  the package's shell offscreen, without any module and with `nix/tests/modules-probe/` added, and
-  check its IPC answers and its log; `nix/core.nix` reads what the core alone answers from `shell/` (its views from
-  `shell/registry/Views.qml`, its IPC targets from its files outside `shell/modules/`)
+  the package's shell offscreen, without any module (`nix/tests/core-only/`, its empty module
+  lists) and with `nix/tests/modules-probe/` added, and check its IPC answers and its log
 - `nix/gallery.nix`, `nix/gallery/`: `nix run .#gallery` (gallery shell, fixture services,
   world and scenarios, coverage table, image generator, `patch.py` with every edit the gallery
   makes to the shell's files, `finish.py` for the crop, index and zip)
@@ -2469,28 +2464,30 @@ and, for what runs while
 it is on, `Main.qml`: a `Scope` with its IPC handlers (`IpcHandler`, whose `target` is a string
 literal no other handler has), its `Connections` (events that peek, for one) and its own windows
 (a `Variants` over the screens). The shell creates `Main.qml` while `<name>.enable` is true and
-destroys it when that turns false, at run time; its panels' views too (`generated/Panels.qml`),
-and its bar parts (`generated/PartViews.qml`).
+destroys it when that turns false, at run time; its panels' views too (`modulelist/Panels.qml`),
+and its bar parts (`modulelist/PartViews.qml`).
 Its services are created by the first file that reads them: with the module off at start they
 are never created; turned off at run time, those already created keep running (still tracking
 PipeWire, the MPRIS players, NetworkManager or BlueZ) until the shell restarts. So code that must
-stop with the module goes in `Main.qml`, IPC handlers always: `nix/modules/gen.py` refuses one
-in any other file of a module, and a `Main.qml` that is a singleton or whose root is no `Scope`.
+stop with the module goes in `Main.qml`, IPC handlers always.
 A module whose `prefixes` leave out its name has no `<name>.enable`, so its panels never open
 and its `Main.qml` never loads. A gallery fixture of one of its files (a service) goes in its
 `gallery/` folder under the same name; it imports `qs.services` for `Fixture`, and the gallery's
 copy of the shell uses it in place of that file (its world data and scenarios are in
-`nix/gallery/`). Then `nix run .#update-modules` and `nix run .#update-settings-docs` (its keys'
-reference). Removing a module: delete its folder, then the same two; a settings file's lists that
+`nix/gallery/`). Then list it in `shell/modulelist/`: its import and its line in `Modules.qml`,
+and in `Mains.qml`, `Panels.qml` and `PartViews.qml` when it has a `Main.qml`, a panel, a section
+or a bar part (the lint fails on a module folder `Modules.qml` leaves out); then
+`nix run .#update-settings-docs` (its keys' reference). Removing a module: delete its folder and
+its lines there, then the same; a settings file's lists that
 name its panels only warn, its own keys are unknown keys (remove them too). Its manifest's `deps`
 entries that nothing else uses leave `packaging/deps.json` too, then `nix run .#update-deps` and
 `nix run .#update-packaging` (the flake check `packaging-current` fails on a QML module entry
 nothing imports).
 
 Adding a state: a module's panel or a core view. A module's panel is a `PanelSpec` in its
-manifest (`name`, `title`, `icon`, `group`, `order`, `view: Qt.resolvedUrl("XView.qml")`, a view
-beside the manifest that extends `PanelView`, or `ListPanel` for a search field over a list), then `nix run .#update-modules`; it is on with its
-module (`<module>.enable`). A core view (the settings page is one) is a view in
+manifest (`name`, `title`, `icon`, `group`, `order`) and its view, a file beside the manifest that
+extends `PanelView` (or `ListPanel` for a search field over a list), in a `Repeater` of
+`shell/modulelist/Panels.qml` with its `viewId`; it is on with its module (`<module>.enable`). A core view (the settings page is one) is a view in
 `shell/island/views/`, an entry in `core` of
 the registry `shell/registry/Views.qml` (id, title, icon, group, order, the setting that turns it
 on: its `enable` `""` keeps it always on), and the view in `IslandBody`'s panel frame with its
@@ -2504,8 +2501,9 @@ Adding a section to a shared panel (a panel the core declares once with `shared:
 `PanelSection` (`present` while it has something to show, `pinned` to be the panel's header as
 the lead, the other sections scrolling under it at the panel's maximum, `title`, `keys`,
 `focusTarget`) and a `SectionSpec` in the manifest's `sections`
-(`panel`, `order`, `view: Qt.resolvedUrl("XSection.qml")`, and `title` and `icon` for the settings
-page when the module has no panel of its own), then `nix run .#update-modules`. The panel is on
+(`panel`, `order`, and `title` and `icon` for the settings page when the module has no panel of
+its own), and the section with the same `order` in that panel's `SharedPanelView` in
+`shell/modulelist/Panels.qml`. The panel is on
 while any module with a section for it is, stacks the present sections by `order` with a Divider
 between two and makes the first the lead (its main control, shown without its title); with no
 section it is no view at all.
@@ -2513,9 +2511,9 @@ section it is no view at all.
 Adding a part of the bar: a file that extends `BarPart` (`shown` while it has something to show;
 the part that folds reads `room` and sets `count`) and a `BarPartSpec` (its name, its default zone
 and `order` there, `status` for a divider, `folds`; one part folds). A module's part is a file
-beside its manifest and a `BarPartSpec` in its manifest's `barParts` with `part:
-Qt.resolvedUrl("XPart.qml")`, then `nix run .#update-modules`: its name is no core part's and no
-other module's, it joins its zone's default, and it takes no room while its module is off. A core
+beside its manifest, a `BarPartSpec` in its manifest's `barParts` and its Component under its
+name in `shell/modulelist/PartViews.qml`: its name is no core part's and no other module's, it
+joins its zone's default, and it takes no room while its module is off. A core
 part is a file in `shell/island/bar/`, a `BarPartSpec` in `core` of `shell/registry/BarParts.qml`
 and its Component in `BarView`'s `parts`.
 

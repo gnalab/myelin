@@ -8,7 +8,7 @@ import QtTest
 import Quickshell
 import Quickshell.Io
 
-import qs.generated
+import qs.modulelist
 import qs.island
 import qs.lock
 import qs.registry

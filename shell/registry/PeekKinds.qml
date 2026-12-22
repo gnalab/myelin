@@ -4,14 +4,14 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-import qs.generated
+import qs.modulelist
 
 // The peek kinds declared as a PeekSpec: the core's (`core`) and each
-// module's (ModuleSpec.peeks, through generated/Modules.qml). IslandState
+// module's (ModuleSpec.peeks, through modulelist/Modules.qml). IslandState
 // takes the level and wide kinds and what a click opens from them, Peeks and
 // the peek sources a kind's rank and its fullscreen class, PeekView a level or status kind's
 // look and a wide kind's content.
-// Imports only QtQuick, Quickshell and the generated module list, like
+// Imports only QtQuick, Quickshell and the module list, like
 // Views.qml: Settings imports this folder, also in the Nix build's settings
 // check.
 Singleton {

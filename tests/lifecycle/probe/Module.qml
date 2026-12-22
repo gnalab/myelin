@@ -11,6 +11,5 @@ ModuleSpec {
         icon: "server"
         group: "connect"
         order: 15
-        view: Qt.resolvedUrl("ProbeView.qml")
     }
 }

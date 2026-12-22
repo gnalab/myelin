@@ -48,8 +48,6 @@ stdenvNoCC.mkDerivation {
       ../packaging/myelin.service.in
       ../packaging/fonts.conf.in
       ../packaging/fonts
-      ./modules/gen.py
-      ./modules/coupled.txt
       ./xkb-layouts.py
     ];
   };

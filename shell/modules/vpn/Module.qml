@@ -129,7 +129,6 @@ ModuleSpec {
             icon: "shield"
             group: "connect"
             order: 20
-            view: Qt.resolvedUrl("VpnView.qml")
         }
     ]
 }

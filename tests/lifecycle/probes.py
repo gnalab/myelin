@@ -12,10 +12,11 @@
 # (probe only), look (probe_look, probe_look_a and probe_look_b: two sections
 # of the shared panel look and an IPC that reads it; the display and
 # wallpaper modules, look's own sections, left out), bare (none without the
-# display and wallpaper modules: no section for look). dup-target, after generating: the probe's target turned into
-# the core one "settings", which gen.py would refuse (the run-time backstop
-# must warn).
-import os, shutil, sys
+# display and wallpaper modules: no section for look). The copy's
+# modulelist/ is edited as by hand for each module added or left out.
+# dup-target: the probe's target turned into the core one "settings" (the
+# run-time backstop must warn).
+import os, re, shutil, sys
 
 out, variant = sys.argv[1:3]
 here = os.path.dirname(os.path.realpath(__file__))
@@ -70,12 +71,89 @@ edit("Notifications.qml", "        NotificationServer {\n",
 shutil.copy(os.path.join(here, "ProbeLog.qml"), os.path.join(out, "services", "ProbeLog.qml"))
 edit("shell.qml", "ShellRoot {\n    id: root\n",
      "ShellRoot {\n    id: root\n\n    readonly property int probeLogTouch: ProbeLog.created\n")
+
+
+def list_edit(name, old, new):
+    p = os.path.join(out, "modulelist", name)
+    s = open(p).read()
+    assert s.count(old) == 1, (p, s.count(old), old)
+    open(p, "w").write(s.replace(old, new))
+
+
+def drop_blocks(name, head, marker, alias=None):
+    """modulelist/<name> without each block that starts with the line `head`
+    (its indent included) and holds `marker`, and without the import of the
+    module `alias`."""
+    p = os.path.join(out, "modulelist", name)
+    s = open(p).read()
+    i = 0
+    while (i := s.find("\n" + head + "\n", i)) >= 0:
+        depth, k = 0, s.index("{", i)
+        while True:
+            depth += {"{": 1, "}": -1}.get(s[k], 0)
+            if depth == 0:
+                break
+            k += 1
+        end = k + 2 if s[k + 1 : k + 3] == "\n\n" else k + 1
+        if marker in s[i:k]:
+            s = s[:i] + s[end:]
+        else:
+            i = k
+    if alias:
+        s = re.sub(r"(?m)^import qs\.modules\.\w+ as %s\n" % alias, "", s)
+    open(p, "w").write(s)
+
+
+# add(<module>, main, view, sections): the module's lines in the lists;
+# sections: the panel's section Repeaters it takes over, (old module, old
+# type, old order, its type, its order) each, so the gates keep their text
+def add(m, main=False, view=None, sections=()):
+    imp = "import qs.modules.%s as M_%s\n" % (m, m)
+    list_edit("Modules.qml", "import qs.registry\n", "import qs.registry\n" + imp)
+    list_edit("Modules.qml", "all: [\n", "all: [\n        M_%s.Module {},\n" % m)
+    if main:
+        list_edit("Mains.qml", "import qs.services\n", "import qs.services\n" + imp)
+        list_edit("Mains.qml", "Scope {\n", "Scope {\n    LazyLoader {\n        active: Settings.moduleOn(\"%s\")\n\n"
+                  "        M_%s.Main {}\n    }\n\n" % (m, m))
+    if view or sections:
+        list_edit("Panels.qml", "import qs.island.views\n", "import qs.island.views\n" + imp)
+    if view:
+        list_edit("Panels.qml", "    anchors.fill: parent\n", "    anchors.fill: parent\n\n    Repeater {\n"
+                  "        model: Settings.moduleOn(\"%s\") ? 1 : 0\n\n        M_%s.%s {\n            id: %sView\n"
+                  "            viewId: \"%s\"\n            active: root.current === %sView\n        }\n    }\n"
+                  % (m, m, view, m, m, m))
+    for old, old_type, old_order, section, order in sections:
+        list_edit("Panels.qml", 'Settings.moduleOn("%s") ? 1 : 0\n\n                M_%s.%s {\n                    order: %d\n'
+                  % (old, old, old_type, old_order),
+                  'Settings.moduleOn("%s") ? 1 : 0\n\n                M_%s.%s {\n                    order: %d\n'
+                  % (m, m, section, order))
+
+
 mods = {"none": [], "probe": ["probe", "probe_noen"], "dup": ["probe"],
         "look": ["probe_look", "probe_look_a", "probe_look_b"], "bare": []}[variant]
 for m in mods:
     shutil.copytree(os.path.join(here, m), os.path.join(out, "modules", m))
 # The modules with sections of look (display, wallpaper) left out: the look
-# probes alone in the panel; bare, no section for look at all
+# probes alone in the panel (in display's two section Repeaters); bare, no
+# section for look at all
+if variant == "look":
+    add("probe_look_b", sections=[("display", "KeyboardSection", 20, "ProbeLookB", 10)])
+    add("probe_look_a", sections=[("display", "DisplaySection", 30, "ProbeLookA", 20)])
+    add("probe_look", main=True)
+    list_edit("Panels.qml", 'Settings.moduleOn("display") || Settings.moduleOn("wallpaper")',
+              'Settings.moduleOn("probe_look_a") || Settings.moduleOn("probe_look_b")')
+if variant == "bare":
+    drop_blocks("Panels.qml", "    Repeater {", "SharedPanelView {")
 if variant in ("look", "bare"):
     for m in ("display", "wallpaper"):
         shutil.rmtree(os.path.join(out, "modules", m))
+        for name, head in (("Mains.qml", "    LazyLoader {"), ("Panels.qml", "            Repeater {")):
+            drop_blocks(name, head, "M_%s." % m, "M_%s" % m)
+    p = os.path.join(out, "modulelist", "Modules.qml")
+    s = re.sub(r"(?m)^(import qs\.modules\.(display|wallpaper) .*|        M_(display|wallpaper)\.Module \{\},?)\n", "", open(p).read())
+    open(p, "w").write(re.sub(r",(\n    \])", r"\1", s))
+# (each added first: the last added leads the lists)
+if variant == "probe":
+    add("probe_noen", main=True)
+if variant in ("probe", "dup"):
+    add("probe", main=True, view="ProbeView")

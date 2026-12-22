@@ -110,7 +110,6 @@ ModuleSpec {
         SectionSpec {
             panel: "look"
             order: 10
-            view: Qt.resolvedUrl("WallpaperSection.qml")
             title: "Wallpaper"
             icon: "image"
         }

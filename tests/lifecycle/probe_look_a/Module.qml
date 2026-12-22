@@ -24,7 +24,6 @@ ModuleSpec {
     sections: SectionSpec {
         panel: "look"
         order: 20
-        view: Qt.resolvedUrl("ProbeLookA.qml")
         title: "Probe A"
         icon: "server"
     }

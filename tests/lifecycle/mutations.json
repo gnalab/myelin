@@ -1,44 +1,44 @@
 {
- "gen-missing": [
+ "list-main-missing": [
   [
-   "nix/modules/gen.py",
-   "        for i, m in enumerate(mains):\n",
-   "        for i, m in enumerate(mains[1:]):\n"
+   "modulelist/Mains.qml",
+   "    LazyLoader {\n        active: Settings.moduleOn(\"display\")\n\n        M_display.Main {}\n    }\n\n",
+   ""
   ]
  ],
- "gen-unbound": [
+ "list-main-unbound": [
   [
-   "nix/modules/gen.py",
-   "f\"        active: Settings.moduleOn({json.dumps(m)})\",",
-   "\"        active: true\","
+   "modulelist/Mains.qml",
+   "active: Settings.moduleOn(",
+   "active: true || Settings.moduleOn(",
+   7
   ]
  ],
- "gen-nomains": [
+ "list-panel-ungated": [
   [
-   "nix/modules/gen.py",
-   "    if not mains:\n        lines.append(\"Scope {}\")",
-   "    if True:\n        lines.append(\"Scope {}\")"
+   "modulelist/Panels.qml",
+   "\n        model: Settings.moduleOn(",
+   "\n        model: 1 || Settings.moduleOn(",
+   11
   ]
  ],
- "gen-gate-dropped": [
+ "list-panel-gate-wrong": [
   [
-   "nix/modules/gen.py",
-   "f\"        model: Settings.moduleOn({json.dumps(m)}) ? 1 : 0\",",
-   "\"        model: 1\","
+   "modulelist/Panels.qml",
+   "model: Settings.moduleOn(\"launcher\") ? 1 : 0",
+   "model: Settings.moduleOn(\"clipboard\") ? 1 : 0"
   ]
  ],
- "gen-gate-wrong": [
+ "list-panel-nested": [
   [
-   "nix/modules/gen.py",
-   "f\"        model: Settings.moduleOn({json.dumps(m)}) ? 1 : 0\",",
-   "f\"        model: Settings.moduleOn({json.dumps(panels[i - 1][0] if i else m)}) ? 1 : 0\","
-  ]
- ],
- "gen-gate-nested": [
+   "modulelist/Panels.qml",
+   "    Repeater {\n        model: Settings.moduleOn(\"clipboard\") ? 1 : 0\n",
+   "    Item {\n    Repeater {\n        model: Settings.moduleOn(\"clipboard\") ? 1 : 0\n"
+  ],
   [
-   "nix/modules/gen.py",
-   "            \"    Repeater {\",\n            f\"        model: Settings.moduleOn({json.dumps(m)}) ? 1 : 0\",\n            \"\",\n            f\"        M_{m}.{view} {{\",\n            f\"            id: v{i}\",\n            f\"            viewId: {json.dumps(name)}\",\n            f\"            active: root.current === v{i}\",\n            \"        }\",\n            \"    }\",\n",
-   "            \"    Item {\",\n            \"    Repeater {\",\n            f\"        model: Settings.moduleOn({json.dumps(m)}) ? 1 : 0\",\n            \"\",\n            f\"        M_{m}.{view} {{\",\n            f\"            id: v{i}\",\n            f\"            viewId: {json.dumps(name)}\",\n            f\"            active: root.current === v{i}\",\n            \"        }\",\n            \"    }\",\n            \"    }\",\n"
+   "modulelist/Panels.qml",
+   "            active: root.current === clipboardView\n        }\n    }\n",
+   "            active: root.current === clipboardView\n        }\n    }\n    }\n"
   ]
  ],
  "gen-nottrue": [
@@ -58,7 +58,7 @@
  "shell-none": [
   [
    "shell.qml",
-   "\n    // Each module's runtime Scope (its Main.qml), while the module is on\n    // (generated/Mains.qml). New children go after it: a hot reload matches\n    // children by position (LockScreen stays first).\n    Mains {}\n",
+   "\n    // Each module's runtime Scope (its Main.qml), while the module is on\n    // (modulelist/Mains.qml). New children go after it: a hot reload matches\n    // children by position (LockScreen stays first).\n    Mains {}\n",
    "\n"
   ]
  ],
@@ -97,18 +97,19 @@
    "            s.lead = false;\n"
   ]
  ],
- "gen-shared-ungated": [
+ "list-shared-ungated": [
   [
-   "nix/modules/gen.py",
-   "f\"        model: {' || '.join(on)} ? 1 : 0\",",
-   "\"        model: 1\","
+   "modulelist/Panels.qml",
+   "model: Settings.moduleOn(\"display\") || Settings.moduleOn(\"wallpaper\")",
+   "model: 1 || Settings.moduleOn(\"display\") || Settings.moduleOn(\"wallpaper\")"
   ]
  ],
- "gen-section-ungated": [
+ "list-section-ungated": [
   [
-   "nix/modules/gen.py",
-   "f\"                model: Settings.moduleOn({json.dumps(m)}) ? 1 : 0\",",
-   "\"                model: 1\","
+   "modulelist/Panels.qml",
+   "\n                model: Settings.moduleOn(",
+   "\n                model: 1 || Settings.moduleOn(",
+   3
   ]
  ],
  "look-pinned-lead-in-body": [

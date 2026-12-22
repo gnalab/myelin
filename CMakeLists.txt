@@ -69,11 +69,10 @@ set(MYELIN_SHELL_DIR "${CMAKE_INSTALL_FULL_DATADIR}/myelin")
 set(MYELIN_LAUNCHER "${CMAKE_INSTALL_FULL_BINDIR}/myelin")
 
 # The shell, staged in the build folder with its generated files written
-# afresh (a stale commit can't ship): the module list, the module panels'
-# views, the modules' bar parts and Main.qml (nix/modules/gen.py, which also refuses a
-# module that breaks its rules), the commands the shell checks at start (packaging/deps.py) and the
-# keyboard layouts' short names ("English (US)" -> "en") for services/Xkb.qml
-# (nix/xkb-layouts.py). Python runs only here, at build time.
+# afresh (a stale commit can't ship): the commands the shell checks at start
+# (packaging/deps.py) and the keyboard layouts' short names ("English (US)"
+# -> "en") for services/Xkb.qml (nix/xkb-layouts.py). Python runs only here,
+# at build time.
 set(stage "${CMAKE_CURRENT_BINARY_DIR}/shell")
 set(deps_json "${CMAKE_CURRENT_SOURCE_DIR}/packaging/deps.json")
 file(GLOB_RECURSE shell_files CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/shell/*")
@@ -86,14 +85,12 @@ add_custom_command(
     OUTPUT "${stage}.stamp"
     COMMAND "${CMAKE_COMMAND}" -E rm -rf "${stage}"
     COMMAND "${CMAKE_COMMAND}" -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/shell" "${stage}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/nix/modules/gen.py" --deps "${deps_json}" "${stage}"
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/packaging/deps.py" --deps "${deps_json}"
-        --qml "${stage}/generated/Deps.qml"
+        --qml "${stage}/services/Deps.qml"
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/nix/xkb-layouts.py"
         "${stage}/services/xkb-layouts.json" ${xkb_rules}
     COMMAND "${CMAKE_COMMAND}" -E touch "${stage}.stamp"
     DEPENDS ${shell_files} "${stage}-files.txt" "${deps_json}" ${xkb_rules}
-        "${CMAKE_CURRENT_SOURCE_DIR}/nix/modules/gen.py" "${CMAKE_CURRENT_SOURCE_DIR}/nix/modules/coupled.txt"
         "${CMAKE_CURRENT_SOURCE_DIR}/packaging/deps.py" "${CMAKE_CURRENT_SOURCE_DIR}/nix/xkb-layouts.py"
     COMMENT "Staging the shell with its generated files"
     VERBATIM

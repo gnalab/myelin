@@ -1,7 +1,7 @@
 #!/bin/sh
 # The lifecycle suite: modules on and off, at start and at run time, in the
 # real shell (an offscreen copy of the installed one, probes.py's log lines
-# in it, generated/ made anew by the repo's gen.py) driven over its IPC.
+# in it, its modulelist/ edited for the probe modules) driven over its IPC.
 #   gate     sound, media, network, wallpaper, display, power, launcher,
 #            clipboard and tray off at start: none of their singletons is
 #            created, their states don't open, no state files, no tray
@@ -22,7 +22,7 @@
 #            pinned lead, which stays
 #   none, on, off, flip, dup   the probe modules (probe/, probe_noen/):
 #            the targets (targets.py: every module on by default answers
-#            with its Main.qml's, so each Main is in generated/Mains.qml and
+#            with its Main.qml's, so each Main is in modulelist/Mains.qml and
 #            created); none: no probe, nor the display and wallpaper
 #            modules (no section for look: no look listed); on: the probe's
 #            Main.qml created once with its window, gone when off, back when
@@ -46,21 +46,11 @@ trap cleanup EXIT
 : > "$OUT/result.txt"
 PHASES=${PHASES:-gate notify look none on off flip dup}
 
-# The repo's gen.py (and what it reads), mutated with the copies
-GENR=$W/gen
-rm -rf "$GENR"
-mkdir -p "$GENR/nix" "$GENR/packaging"
-cp -r "$R/nix/modules" "$GENR/nix/modules"
-cp "$R/packaging/deps.json" "$GENR/packaging/deps.json"
-chmod -R u+w "$GENR"
-mutate "$GENR"
-
-# lifecopy <out> <variant>: the copy, the probes, generated/ anew
+# lifecopy <out> <variant>: the copy, the probes and their lines in modulelist/
 lifecopy() {
   shellcopy "$1"
   chmod -R u+w "$1"
   "$PY" -B "$S/probes.py" "$1" "$2" || exit 2
-  "$PY" -B "$GENR/nix/modules/gen.py" --deps "$GENR/packaging/deps.json" "$1" > /dev/null || exit 2
   [ "$2" != dup ] || "$PY" -B "$S/probes.py" "$1" dup-target || exit 2
 }
 

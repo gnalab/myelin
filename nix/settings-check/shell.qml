@@ -1,5 +1,5 @@
 // The config of the Nix build's settings check (nix/settings-check.nix):
-// only services/Settings.qml, the registry (registry/, generated/Modules.qml
+// only services/Settings.qml, the registry (registry/, modulelist/Modules.qml
 // and the modules' manifests) from the package and this file, so no other service
 // starts (no D-Bus, no Wayland, no tools). Reads the
 // file named by MYELIN_SETTINGS_CHECK, writes the line "checked" and then,
