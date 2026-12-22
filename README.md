@@ -372,6 +372,10 @@ the commands it runs and logs one warning per missing tool, saying what goes wit
   (for its `impl`), `QtQuick.Templates` and `Qt.labs.folderlistmodel`.
 - The Adwaita Sans and Mono fonts (the packages bundle them for the shell only).
 - coreutils, grep, findutils and systemd.
+- brightnessctl (the built-in display's and the keyboard light's brightness). Built with systemd
+  (as nixpkgs' is) it sets both through logind, no group needed. Debian's is built without systemd:
+  install `brightness-udev` and add your user to the `video` group for the built-in display; the
+  keyboard light then needs a brightnessctl built with systemd.
 - Optional, each for one feature: cava (the bar's synth), qalc (the calculator), cliphist,
   wl-clipboard and wtype (the clipboard history and pasting), ddcutil (external monitors'
   brightness; it needs access to `/dev/i2c-*`), dconf (GNOME's colours), NetworkManager (Wi-Fi
@@ -960,8 +964,8 @@ keyboard light (one step when it has at most 10, else `display.step` percent). `
 each display's level and the keyboard light's (`Keyboard N%`).
 
 - The laptop's panel: one backlight from `/sys/class/backlight` (firmware before platform before
-  raw), set through logind (the system's `busctl`), so no udev rule or group is needed; this works
-  only while your session is the one in the foreground. Its levels follow a curve like
+  raw), set with brightnessctl (see Dependencies); through logind it works only while your session
+  is the one in the foreground. Its levels follow a curve like
   `brightnessctl -e` (`display.exponent` 4: finer steps when dark; 1: linear). It never goes below
   `display.min` percent (through the curve) nor below one raw step, so it never goes black; with
   the curve that lowest step can read a few percent.
@@ -2070,7 +2074,7 @@ HoverSelect leaving rows their hover, Section's header and status tone, EmptySta
 `view-listen`, `view-look`, `view-system`, `view-options`, `view-surfaces`, `view-bar` (the Find, Connect, Listen,
 Look and System views, the settings page's Key-driven rows, the lock and idle surfaces, and the bar, dock, peeks
 and tray menu over the gallery's fixture services), and `services-real` (the
-real services those fixtures stand in for: Brightness over a fake sysfs, busctl and ddcutil, the
+real services those fixtures stand in for: Brightness over a fake sysfs, brightnessctl and ddcutil, the
 notifications' Mute over the real settings).
 
 `tests/<name>/mutations.json` lists the suite's mutations: `{ "<name>": [[file, old, new, count?], ...] }`,
@@ -2316,7 +2320,7 @@ pinned version's or no file in `shell/` names it; a name with no file warns at r
   its peek's content, its kinds, and its buttons, shared by the network view and the pairing peek;
   `BtState.js`, a Bluetooth device's state, and `JoinRules.js`, the join form's rules, both shared
   with the gallery fixtures), `display` (`Brightness`: the panel's backlight, the keyboard light,
-  both through logind, and external monitors, ddcutil; `Outputs.js`, which display is on which
+  both set with brightnessctl, and external monitors, ddcutil; `Outputs.js`, which display is on which
   output, shared with the fixture; `Links.js`, how linked displays move, shared with the fixture;
   `KeyboardSection` and `DisplaySection`, the Look panel's levels, with `LevelKeys`, their keys),
   `sound` (`Audio`, PipeWire; `Sinks.js`, an

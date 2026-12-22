@@ -236,7 +236,7 @@ decided.
   `wallpaper.openOn: "island"`. An upright monitor's frames are the landscape ones turned (owner,
   2026-12-15): the long side as wide as a landscape frame.
 - **Brightness keys call myelin (owner, 2026-12-11):** `myelin ipc call brightness up|down|kbdUp|kbdDown`
-  sets the level and peeks; no brightnessctl. External monitors over DDC/CI (ddcutil) are included, a
+  sets the level and peeks; brightnessctl only writes the raw value myelin picked. External monitors over DDC/CI (ddcutil) are included, a
   slider each; the keyboard light too. Keys change the focused output's display (design v2.1: the one under
   the pointer, which niri can't tell; `display.keys: "all"` every display; a linked display, its link
   button in the Look panel, moves every linked one); the panel's curve is exponential like `brightnessctl -e` (`display.exponent`; 1:
@@ -1120,9 +1120,12 @@ height, tab position and rise); the lip is clamped to the header, so the outline
   monitor named eDP*, LVDS* or DSI*) and every monitor `ddcutil detect --terse` lists as "Display N"
   (invalid, busy, phantom blocks skipped; output from the DRM connector minus `cardN-`). The keyboard
   light: the first `/sys/class/leds/*::kbd_backlight`. The sysfs list is one inline `sh` run.
-- Writes: backlight and keyboard light through logind `Session.SetBrightness` on
-  `/org/freedesktop/login1/session/auto` (busctl, the system's: no udev rule or group, works only while
-  the session is in the foreground; that refusal is quiet, other errors warn once); DDC with
+- Writes: backlight and keyboard light with `brightnessctl -q -d <name> set <raw>` (argv; owner,
+  2026-12-22): it writes the file when the user may, else, built with systemd, through logind
+  `Session.SetBrightness` (only while the session is in the foreground); a failure warns once per error
+  text. Debian's is built without systemd: backlights need the `video` group (`brightness-udev`);
+  keyboard lights need a systemd-built brightnessctl (never the `input` group: it reads every
+  keystroke). Reads stay on sysfs and the backlight pick stays ours (`brightnessctl -m` has no type); DDC with
   `ddcutil --bus N --noverify setvcp 10` (ddcutil with the package; the module sets
   `hardware.i2c.enable` with `mkDefault`). One write per device at a time, only the newest value waits;
   the value asked for (`wanted`) shows at once and is where the next key step starts. Reads are dropped
@@ -1136,10 +1139,9 @@ height, tab position and rise); the lip is clamped to the header, so the outline
   notifies `actual_brightness` on writes and hotkeys) and read every second; FileView
   with `preload: false` and `blockAllReads`, so `reload()` + `text()` reads right then.
 - Curve: brightnessctl's formulas (`val_to_percent`, `percent_to_val`, relative steps through percent
-  space, a step that changes nothing moves one raw unit, then the clamp to `[lowest, max]`); compared
-  against its compiled C in the tests. Two deliberate differences: a negative percent stops at 0
-  (brightnessctl raises it to an even power, so "down" near 0 can go up), and doubles instead of
-  floats (±1 raw on maxima above ~10000). Only the backlight uses the curve.
+  space, a step that changes nothing moves one raw unit, then the clamp to `[lowest, max]`). Two
+  deliberate differences: a negative percent stops at 0 (brightnessctl raises it to an even power, so
+  "down" near 0 can go up), and doubles instead of floats (±1 raw on maxima above ~10000). Only the backlight uses the curve.
 - Lowest (design: `display.min`, percent): the backlight's lowest raw value is `display.min` through
   the curve and at least 1, so the panel never goes black (at 1 % the exponential curve lands on raw 1,
   which reads about 6 to 9 % on a panel whose max is 20000 to 100000, 25 % at a max of 255).

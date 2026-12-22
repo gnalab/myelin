@@ -11,6 +11,7 @@ depends=('quickshell>=0.3.2'
          'grep'
          'findutils'
          'systemd'
+         'brightnessctl'
          'qt6-base'
          'wayland'
          'libxkbcommon')

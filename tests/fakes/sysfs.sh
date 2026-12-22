@@ -1,6 +1,6 @@
 # tests/fakes/sysfs.sh: sourced. A fake /sys for the display module's
 # brightness (the shell reads $MYELIN_SYSFS in place of /sys): a backlight
-# and a keyboard light; the fake busctl writes into it as logind would.
+# and a keyboard light; the fake brightnessctl writes into it.
 # sysfs_setup <dir>: intel_backlight at 89 of 200 (firmware), the
 # keyboard light tpacpi::kbd_backlight at 1 of 3; export MYELIN_SYSFS=<dir>
 # for the shell

@@ -32,7 +32,9 @@ Depends:
  qml6-module-qtquick-controls,
  qml6-module-qtquick-templates,
  qml6-module-qt-labs-folderlistmodel,
- systemd
+ systemd,
+ brightnessctl,
+ brightness-udev
 Recommends:
  cava,
  qalc,

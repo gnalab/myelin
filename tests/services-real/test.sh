@@ -8,7 +8,7 @@
 #               override out, with settings.overrides false nothing is
 #               written ("Declared in settings.json")
 #   brightness  Brightness (brightness.qml) over a fake sysfs
-#               (fakes/sysfs.sh: a backlight), the fake busctl and the fake
+#               (fakes/sysfs.sh: a backlight), the fake brightnessctl and the fake
 #               ddcutil (one DDC monitor on DP-1): lead() of an unlinked
 #               display moves it alone, of a linked one every linked one by
 #               as much; a brightness key's change() on the linked monitor's

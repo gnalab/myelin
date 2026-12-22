@@ -83,6 +83,11 @@ Singleton {
             without: "the clipboard history breaks"
         },
         {
+            id: "brightnessctl",
+            cmds: ["brightnessctl"],
+            without: "the built-in display's and the keyboard light's brightness can't be changed"
+        },
+        {
             id: "ddcutil",
             cmds: ["ddcutil"],
             without: "external monitors get no brightness slider"
@@ -127,7 +132,7 @@ Singleton {
             id: "systemd",
             cmds: ["systemctl", "busctl", "systemd-run", "systemd-cat"],
             required: true,
-            without: "no suspend or power off, no built-in display brightness, apps end with the shell, and the Server panel's local units show as unknown"
+            without: "no suspend or power off, apps end with the shell, and the Server panel's local units show as unknown"
         }
     ]
     readonly property var commands: tools.reduce((all, t) => all.concat(t.cmds), [])

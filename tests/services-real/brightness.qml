@@ -1,5 +1,5 @@
 // The display module's Brightness on its own (the real singleton): a fake
-// sysfs backlight ($MYELIN_SYSFS, written by the fake busctl) and one DDC
+// sysfs backlight ($MYELIN_SYSFS, written by the fake brightnessctl) and one DDC
 // monitor on DP-1 (the fake ddcutil, its value in $FAKE_DDC_DIR/cur), both
 // linear (display.exponent 1). The Look panel's lead() and a brightness
 // key's change() on linked displays, and the key's peek (the module's

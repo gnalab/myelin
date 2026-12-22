@@ -25,10 +25,13 @@ import "Outputs.js" as Outputs
 //   read/write access to /dev/i2c-* (NixOS: hardware.i2c.enable, which the
 //   myelin module turns on); without it one warning, no DDC displays.
 //
-// Backlight and keyboard light are written through logind
-// (Session.SetBrightness, with the system's busctl): no write access to
-// sysfs needed, and it works only while this session is in the foreground
-// (another session's refusal is ignored quietly).
+// Backlight and keyboard light are written with `brightnessctl -q -d <name>
+// set <raw>` (argv; the levels, steps and floor below are ours, brightnessctl
+// gets the raw value). It writes the sysfs file when the user may (its udev
+// rule), else, when built with systemd, asks logind (Session.SetBrightness),
+// which refuses while another session is in the foreground. Reads stay on
+// sysfs (no process per read), and the scan below picks the backlight itself:
+// brightnessctl doesn't tell a backlight's type.
 //
 // Levels (0..1) follow display.exponent for the backlight: brightnessctl's
 // -e (level = (raw/max)^(1/exponent); exponent 1 is raw/max).
@@ -389,7 +392,7 @@ Singleton {
         if (d.kind === "ddc")
             d.job.command = kind === "get" ? ["ddcutil", "--bus", d.name, "--brief", "getvcp", "10"] : ["ddcutil", "--bus", d.name, "--noverify", "setvcp", "10", String(v)];
         else
-            d.job.command = ["busctl", "call", "org.freedesktop.login1", "/org/freedesktop/login1/session/auto", "org.freedesktop.login1.Session", "SetBrightness", "ssu", d.kind, d.name, String(v)];
+            d.job.command = ["brightnessctl", "-q", "-d", d.name, "set", String(v)];
         d.job.running = true;
     }
 
@@ -439,17 +442,17 @@ Singleton {
             if (d.kind === "ddc")
                 warnOnce("ddcutil-missing", "ddcutil not found; no external monitors");
             else
-                warnOnce("busctl-missing", "busctl not found; can't set the brightness (it comes with systemd)");
+                warnOnce("brightnessctl-missing", "brightnessctl not found; can't set the built-in display's or the keyboard light's brightness");
             return;
         }
         if (d.kind === "ddc") {
             warnOnce("ddc-" + d.name, `setting ${d.label} (bus ${d.name}) failed: ${err || "exit " + code}`);
             return;
         }
-        // Another session (a greeter, another user) is in the foreground
-        if (/not in foreground/i.test(err))
-            return;
-        warnOnce(d.kind + "-" + err, `setting ${d.name} through logind failed: ${err || "exit " + code}`);
+        // brightnessctl reports logind's refusal (another session in the
+        // foreground) as "Permission denied" like any other: one warning per
+        // error text
+        warnOnce(d.kind + "-" + err, `setting ${d.name} with brightnessctl failed: ${err || "exit " + code}`);
     }
 
     // Reads a backlight or keyboard light file, unless a write runs or waits

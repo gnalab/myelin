@@ -17,6 +17,7 @@ pkgbase = myelin
 	depends = grep
 	depends = findutils
 	depends = systemd
+	depends = brightnessctl
 	depends = qt6-base
 	depends = wayland
 	depends = libxkbcommon
