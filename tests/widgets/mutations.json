@@ -16,15 +16,15 @@
  "itemrow-hover-always": [
   [
    "patterns/ItemRow.qml",
-   "hoverShown: hover.hovered && (clickable || hasActions)",
-   "hoverShown: hover.hovered"
+   "hoverShown: hover.hovered && !hoverSelects && (clickable || hasActions)",
+   "hoverShown: hover.hovered && !hoverSelects"
   ]
  ],
  "itemrow-hover-click-only": [
   [
    "patterns/ItemRow.qml",
-   "hoverShown: hover.hovered && (clickable || hasActions)",
-   "hoverShown: hover.hovered && clickable"
+   "hoverShown: hover.hovered && !hoverSelects && (clickable || hasActions)",
+   "hoverShown: hover.hovered && !hoverSelects && clickable"
   ]
  ],
  "itemrow-open-moves": [
