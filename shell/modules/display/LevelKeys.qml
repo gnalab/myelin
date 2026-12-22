@@ -6,13 +6,9 @@ import QtQuick.Layouts
 import qs.lib
 import qs.services
 
-// The keys of a section's levels (KeyboardSection, DisplaySection), as the
-// section's focusTarget: Up and Down move the focus between the levels'
-// controls; Left and Right step the focused one (none focused: the first
-// takes the focus and the step); Enter types the focused level's value
-// (none: the first's). Tab coming in focuses the first level; take() (the
-// panel opening on this section) holds the keys with no level focused, its
-// row acting as the first until a level takes the focus.
+// The keys of a section's levels, as its focusTarget: Up/Down move between the
+// levels, Left/Right step the focused one (none: the first), Enter types its
+// value. take() holds the keys with no level focused, its row acting as the first.
 FocusScope {
     id: root
 

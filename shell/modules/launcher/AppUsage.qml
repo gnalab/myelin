@@ -6,23 +6,12 @@ import Quickshell
 import qs.lib
 import qs.services
 
-// How recently and often each app was launched, for the launcher's order
-// (Apps): its frecency, launches counting half every launcher.frecency days.
-// Kept in $XDG_STATE_HOME/myelin/launcher-usage.json (else
-// ~/.local/state/myelin/): { version: 2, apps: { <desktop id>: { score, at,
-// lastUsed, name } } }, score being the frecency at `at` (ms since the
-// epoch). A version 1 file ({ count, lastUsed } per app) reads as score =
-// count at lastUsed.
-//
-// Also the command mode's Recent list: launcher-history.json in the same
-// folder, { version: 1, commands: [...] }, newest first, no duplicates, at
-// most launcher.history. A command typed with a leading space is not kept
-// (like a shell's ignorespace).
-//
-// Both files: folder 0700 and file 600 before the first read; nothing
-// written before the read (launches meanwhile wait); an empty or missing
-// file is a fresh start; one that isn't valid is never overwritten (memory
-// only, with a warning).
+// Launch frecency for the launcher's order (halving every launcher.frecency days)
+// in $XDG_STATE_HOME/myelin/launcher-usage.json ({ version: 2, apps: { <id>: {
+// score, at, lastUsed, name } } }; version 1 is read too), and the Recent commands
+// in launcher-history.json (a leading space keeps one out). Both: folder 0700,
+// file 600 before the first read; never written before it, never overwriting a
+// file that isn't valid.
 Scope {
     id: root
 

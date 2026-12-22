@@ -10,30 +10,22 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// The clipboard panel: pinned entries, a Divider, then the history, newest
-// first; typing searches (Clip.search). Each row's lead shows its kind (a
-// glyph, a colour's swatch, an image's thumbnail). The selected row shows Pin
-// and Remove and opens: text to three lines, an image with a big picture
-// under its first line. keyList below says what every key does. The trash
-// at the field's end clears the history after a second click within 2 s;
-// pinned entries stay. "Not recording" shows while clipboard.watch is off.
+// The clipboard panel: pinned entries, a Divider, then the history; typing
+// searches. The selected row opens and shows Pin and Remove. keyList says what
+// every key does; the trash clears the history after a second click.
 ListPanel {
     id: root
 
     readonly property var config: Settings.values.clipboard
     readonly property string query: search.text
     readonly property var results: Clipboard.search(query)
-    // The selected entry's key, so a refresh (a new copy) keeps the
-    // selection on it
+    // Kept across a refresh (a new copy)
     property string selectedKey: ""
-    // The key of the entry the selection pinned: selected once the pinned
-    // list has it
+    // The pinned copy to select once the pinned list has it
     property string followKey: ""
     property string lastQuery: ""
     readonly property bool paste: config.onPick === "paste"
-    // The keys and what they do, following clipboard.onPick and
-    // island.escape; the key help lists them. Keep it in step with the key
-    // handling below (Field, ListPanel and this view's functions).
+    // Keep in step with the key handling (Field, ListPanel, this view's functions)
     keys: [
         {
             keys: "↑ ↓ · Ctrl+J/K",
@@ -69,23 +61,16 @@ ListPanel {
         }
     ]
     helpQuestion: true
-    // The island's window has the keyboard (Clipboard waits for it to go
-    // before it pastes)
     readonly property bool windowActive: Window.active
 
-    // Copies (and with `withPaste` pastes) the entry; the island closes first,
-    // so the keyboard goes back to a window for the paste: the one it was
-    // taken from (Compositor.restoreTarget), else the one below
+    // The island closes first, so the keyboard goes back to the window for the paste
     function pick(entry: var, withPaste: bool): void {
-        // An image too large to keep has nothing to copy
         if (!entry || entry.kind === "large")
             return;
         Clipboard.pick(entry, withPaste);
         IslandState.close();
     }
 
-    // Pinning the selected entry moves the selection to its pinned copy
-    // (a new key; a short text's history copy is hidden meanwhile)
     function togglePin(entry: var): void {
         if (!entry)
             return;
@@ -97,15 +82,12 @@ ListPanel {
             } : null);
     }
 
-    // Delete or ×: the entry goes; when it was the selected one, the
-    // selection stays at its place, on the next one (onResultsChanged)
+    // The selection stays at its place, on the next one (onResultsChanged)
     function remove(entry: var): void {
         if (entry)
             Clipboard.remove(entry);
     }
 
-    // The panel's own keys, before the search field's: the key help (F1, or
-    // "?" on the empty field), Alt+P
     function ownKeys(event: var): bool {
         if (helpKey(event, query === ""))
             return true;
@@ -116,13 +98,11 @@ ListPanel {
         return false;
     }
 
-    // The first click on the trash: it asks for a second one
     function armClear(): void {
         trash.armed = true;
     }
 
-    // The pointer moved onto row `index` (HoverSelect): selected where it
-    // is, the list not scrolled ahead of it (as a move key does)
+    // Selected where it is: the list doesn't scroll ahead as a move key does
     function point(index: int): void {
         if (index < 0 || index >= results.length)
             return;
@@ -134,8 +114,7 @@ ListPanel {
     field: search
     listBox: list
     count: results.length
-    // The selected row opens (it grows): brought into view once it has
-    // (onSelectedChanged), not by select()
+    // Brought into view once it has grown (onSelectedChanged)
     revealLater: true
     wantsKeyboard: true
     onActiveChanged: {
@@ -149,9 +128,7 @@ ListPanel {
             list.positionViewAtBeginning();
         }
     }
-    // Typing starts at the top. A refresh keeps the selected entry, or the
-    // pinned copy it waits for; when the entry is gone (deleted), the
-    // selection stays at its place, on the next one.
+    // A refresh keeps the selected entry (or awaited pinned copy); a deleted one's place keeps the selection
     onResultsChanged: {
         let i = -1;
         if (search.text !== lastQuery) {
@@ -171,8 +148,7 @@ ListPanel {
         selected = Math.max(0, i);
         selectedKey = results.length > 0 ? results[selected].key : "";
     }
-    // A move: brought into view with the rows past it (the last call of a
-    // turn sets reveal's argument)
+    // The last call of a turn sets reveal's argument
     onSelectedByKeys: {
         selectedKey = results[selected].key;
         followKey = "";
@@ -200,14 +176,12 @@ ListPanel {
         underline: true
         listKeys: true
         placeholder: "Search clipboard"
-        // Over kept entries only; with none the list says the history is off
         note: !root.config.watch && Clipboard.entries.length + Clipboard.pinned.length > 0 ? "Not recording" : ""
         keyFilter: event => root.ownKeys(event)
         onAccepted: root.pick(root.results[root.selected], root.paste)
         onShiftAccepted: root.pick(root.results[root.selected], !root.paste)
         onDeleteItem: root.remove(root.results[root.selected])
 
-        // Gone while the history is empty (pinned entries stay anyway)
         trailing: IconButton {
             id: trash
 
@@ -226,8 +200,7 @@ ListPanel {
         reason: root.query === "" && !root.config.watch ? "Copied text isn't kept" : ""
     }
 
-    // Entries keep their objects across refreshes while unchanged, so their
-    // rows (and thumbnails) stay
+    // Entries keep their objects across refreshes, so rows and thumbnails stay
     ListBox {
         id: list
 
@@ -248,17 +221,12 @@ ListPanel {
             readonly property bool pinned: modelData.db === "pinned"
             readonly property string kind: Clipboard.kindOf(modelData)
             readonly property bool selected: index === root.selected
-            // Only the selected row opens; a placeholder has nothing to show
             readonly property bool expanded: selected && kind !== "large"
-            // A label over the first pinned row, and over the first history
-            // row when pinned ones are above it (a Divider over it); none
-            // while searching
+            // Labels: Pinned over the first row, History when pinned rows are above; none while searching
             readonly property string section: root.query !== "" ? "" : index === 0 ? (pinned ? "Pinned" : "") : root.results[index - 1]?.db !== modelData.db ? "History" : ""
             readonly property string thumbnail: Clipboard.thumbnails[modelData.key] ?? ""
             readonly property string thumbnailUrl: thumbnail !== "" ? "file://" + thumbnail : ""
             readonly property var lit: root.query !== "" ? Clipboard.ranges(modelData, root.query) : []
-            // The kind's glyph; none for a colour (its swatch) and an image
-            // with its thumbnail
             readonly property string glyph: kind === "link" ? "link" : kind === "file" ? "file" : kind === "large" ? "image-off" : kind === "image" ? (thumbnail === "" ? "image" : "") : kind === "colour" ? "" : "text"
 
             width: list.width
@@ -273,7 +241,6 @@ ListPanel {
                 width: parent.width
                 spacing: 0
 
-                // Between Pinned and History
                 Divider {
                     visible: cell.section === "History"
                 }
@@ -290,13 +257,10 @@ ListPanel {
                     titleMatches: cell.lit
                     // A path keeps its start and its file name
                     titleElide: cell.kind === "file" ? Text.ElideMiddle : Text.ElideRight
-                    // An image too large to keep: no data to show or take
                     muted: cell.kind === "large"
                     media: cell.kind === "image" ? preview : null
                     onClicked: root.pick(cell.modelData, root.paste)
 
-                    // In the lead column, also while open (the first line
-                    // stays); a thumbnail Theme.thumbWidth by thumbHeight
                     lead: Item {
                         implicitWidth: Theme.rowIconSize
                         implicitHeight: Theme.rowIconSize
@@ -341,8 +305,6 @@ ListPanel {
                 }
             }
 
-            // The open image row's picture under its first line,
-            // Theme.previewHeight high, as wide as the image's aspect asks
             Component {
                 id: preview
 

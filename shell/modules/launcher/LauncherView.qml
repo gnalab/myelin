@@ -11,21 +11,14 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// The launcher panel: one field in three modes, its leading glyph says
-// which: apps (search), calculator ("=" typed first) and command ("$" typed
-// first; the character is dropped). Apps list best match first (empty
-// field: by frecency); Right lists an app's actions, filtered by the text.
-// The calculator shows one row whose result Enter copies; launcher.calculator
-// "auto" puts a calculation typed in the app search above the apps. The
-// command mode shows the command, or on an empty field the Recent commands.
-// keyList below says what every key does in each mode.
+// The launcher panel: one field in three modes, apps (search), calculator ("="
+// typed first) and command ("$" typed first). keyList says what every key does.
 ListPanel {
     id: root
 
     readonly property var config: Settings.values.launcher
     readonly property string query: search.text
 
-    // The field's mode: "apps", "calc" or "run"
     property string mode: "apps"
     readonly property bool calcMode: mode === "calc" && config.calculator !== "off"
     readonly property bool runMode: mode === "run" && config.run
@@ -34,31 +27,25 @@ ListPanel {
     readonly property string calcText: calcMode ? query.trim() : ""
     readonly property string runText: runMode ? query.trim() : ""
 
-    // The modes Tab steps through, in order; only the ones turned on
     readonly property var modes: ["apps"].concat(config.calculator !== "off" ? ["calc"] : [], config.run ? ["run"] : [])
 
-    // The app whose actions are listed instead of the results, else null;
-    // its action rows (made once, so the list keeps them while filtering);
-    // the results' query and selected app, back on leaving the actions
+    // The app whose actions are listed instead of the results; its action rows
+    // (made once, so filtering keeps them); the results to go back to
     property var actionsOf: null
     property var actionItems: []
     property var saved: null
 
     readonly property var apps: current !== "apps" || actionsOf ? [] : Apps.search(query)
-    // The command mode's empty field lists the commands run before, newest
-    // first (the history: AppUsage)
     readonly property bool recentShown: runMode && runText === ""
     readonly property var recentRows: recentShown ? Apps.commands.map(c => ({
                     kind: "recent",
                     command: c
                 })) : []
-    // "auto": a calculation typed in the app search gets the top row
     readonly property bool autoCalc: current === "apps" && !actionsOf && config.calculator === "auto" && Calculator.looksLikeMath(query)
 
-    // The row above the list, "" for none: "calc" (the calculator's
-    // result), "auto" (a calculation in the app search), "run" (the command)
+    // The row above the list: "calc", "auto" (a calculation in the app search), "run" or ""
     readonly property string topKind: calcMode ? (calcText !== "" ? "calc" : "") : runMode ? (runText !== "" ? "run" : "") : autoCalc ? "auto" : ""
-    // The top rows as rows (always the same objects)
+    // Always the same objects
     readonly property var topRows: ({
             calc: {
                 kind: "calc"
@@ -71,8 +58,6 @@ ListPanel {
             }
         })
 
-    // What the list shows: apps (Apps' own items, no `kind`), the actions
-    // matching the filter or the Recent commands
     readonly property var listRows: {
         if (actionsOf) {
             const shown = Apps.actionsMatching(actionsOf, query);
@@ -80,16 +65,12 @@ ListPanel {
         }
         return recentShown ? recentRows : apps;
     }
-    // Every row Enter and the arrows reach: the top row, then the list's
     readonly property var rows: (topKind !== "" ? [topRows[topKind]] : []).concat(listRows)
 
-    // The calculator's Shift+Enter: the row flashes, the island stays
     property bool keepAfterFlash: false
 
-    // The keys and what they do per mode: apps, actions (missing: as in
-    // apps), calc, run ("": nothing there), following the settings. The key
-    // help lists the current mode's; keep it in step with the key handling
-    // below (Field, ListPanel and this view's functions).
+    // Per mode: apps, actions (missing: as in apps), calc, run ("": nothing there).
+    // Keep in step with the key handling (Field, ListPanel, this view's functions).
     readonly property var keyList: {
         const modeTab = config.tab === "mode";
         const nextMode = modeTab && modes.length > 1 ? "The next or previous mode" : "";
@@ -167,16 +148,12 @@ ListPanel {
         ];
     }
     readonly property string helpMode: actionsOf ? "actions" : current
-    // The current mode's keys, for the key help; "?" opens it in the app
-    // search only
     keys: keyList.map(k => ({
                 keys: k.keys,
                 text: k[helpMode] ?? k.apps
             })).filter(r => r.text !== "")
     helpQuestion: helpMode === "apps"
 
-    // The top row's look: its text, muted (no result yet, or none), and the
-    // result Enter copies ("" for none)
     readonly property string calcResult: topKind === "calc" || topKind === "auto" ? Calculator.result : ""
     readonly property string topText: {
         switch (topKind) {
@@ -211,8 +188,6 @@ ListPanel {
         select(0);
     }
 
-    // Back from the actions to the results as they were: the query and the
-    // app they belong to selected
     function closeActions(): void {
         const back = saved;
         actionsOf = null;
@@ -223,8 +198,6 @@ ListPanel {
         selectAt(Math.max(0, rows.findIndex(r => kindOf(r) === "app" && r.id === back.app.id)), false);
     }
 
-    // Left, Backspace on the empty field, the back button: out of the actions,
-    // else back to the app search
     function back(): void {
         if (actionsOf)
             closeActions();
@@ -232,11 +205,8 @@ ListPanel {
             mode = "apps";
     }
 
-    // Enter, or with `shift` Shift+Enter, on a row. A launch comes after
-    // close(): niri opens a new window on the focused monitor, and close()
-    // gives the focus back to the monitor the island was opened from.
-    // Shift+Enter on an app focuses an empty workspace there first. Row and
-    // query still hold after close() (the view resets on the next open).
+    // A launch comes after close(): niri opens a new window on the focused
+    // monitor, and close() gives the focus back to the island's monitor.
     function activate(row: var, shift: bool): void {
         if (!row)
             return;
@@ -244,9 +214,7 @@ ListPanel {
         if (kind === "calc" || kind === "auto") {
             if (calcResult === "" || topRow.flashing)
                 return;
-            // Before close(): the island still has the keyboard. The row
-            // flashes, then the island closes (topRow.onFlashed), unless
-            // Shift+Enter keeps it.
+            // Before close(): the island still has the keyboard (Wayland selection)
             Calculator.copy(calcResult);
             keepAfterFlash = shift;
             topRow.flash();
@@ -266,8 +234,6 @@ ListPanel {
             Apps.launchAction(row.app, row.action);
     }
 
-    // Shift+Enter: under launcher.shiftEnter "run" the app search runs the
-    // typed text as a command; else the selected row's Shift+Enter
     function shiftActivate(): void {
         if (config.shiftEnter === "run" && current === "apps") {
             runTyped();
@@ -276,7 +242,6 @@ ListPanel {
         activate(rows[selected], true);
     }
 
-    // The typed text as a command (not an actions filter)
     function runTyped(): void {
         if (!config.run || actionsOf || query.trim() === "")
             return;
@@ -284,14 +249,10 @@ ListPanel {
         Apps.runCommand(query, false);
     }
 
-    // Tab and Shift+Tab under launcher.tab "mode": the next or previous mode,
-    // keeping the text; taken even with one mode, so they never move the
-    // selection. In an app's actions they move like Down/Up. Ctrl+Tab is the
-    // island's.
+    // Tab under launcher.tab "mode": taken even with one mode, so it never moves the selection
     function ownKeys(event: var): bool {
         // A key queued behind a typed "=" or "$" acts on the switched mode
         switchOnText();
-        // F1, or "?" on the empty app search: the key help
         if (helpKey(event, current === "apps" && !actionsOf && query === ""))
             return true;
         if (config.tab !== "mode" || actionsOf !== null || event.modifiers & Qt.ControlModifier)
@@ -308,10 +269,8 @@ ListPanel {
         mode = modes[(modes.indexOf(current) + step + modes.length) % modes.length];
     }
 
-    // "=" or "$" typed (or pasted) first in the app search: that mode, the
-    // character dropped. Runs via Qt.callLater: text set inside
-    // onQueryChanged never reaches `query`. The mode changes first, so a
-    // pasted "=$5" switches once.
+    // Runs via Qt.callLater: text set inside onQueryChanged never reaches `query`.
+    // The mode changes first, so a pasted "=$5" switches once.
     function switchOnText(): void {
         if (actionsOf || current !== "apps")
             return;
@@ -332,11 +291,9 @@ ListPanel {
     field: search
     listBox: list
     count: rows.length
-    // Groups are parted by the Divider alone (no gap of the body's own)
+    // Groups are parted by the Divider alone
     spacing: 0
-    // The top row comes before the list's rows
     topCount: topKind !== "" ? 1 : 0
-    // Esc in an app's actions goes back to the results first
     beforeCancel: () => {
         if (!root.actionsOf)
             return false;
@@ -388,7 +345,6 @@ ListPanel {
         onBack: root.back()
     }
 
-    // The calculation or the command: one row over the list
     ItemRow {
         id: topRow
 
@@ -396,7 +352,6 @@ ListPanel {
         // Muted (no result yet, or none): nothing to take, no selection fill
         selected: root.selected === 0 && !muted
         muted: root.calcResult === "" && root.topKind !== "run"
-        // A command or a calculation: code, in the mono font
         mono: true
         title: root.topText
         onClicked: root.activate(root.rows[0], false)
@@ -416,7 +371,6 @@ ListPanel {
             }
         }
 
-        // Copies the result, like Enter
         actions: IconButton {
             visible: root.calcResult !== ""
             icon.name: "copy"
@@ -425,13 +379,10 @@ ListPanel {
         }
     }
 
-    // Between the calculation and the apps under it
     Divider {
         visible: listLabel.visible && root.topKind !== ""
     }
 
-    // Over the list: "Apps" under an "auto" calculation, "Recent" over the
-    // commands run before
     Section {
         id: listLabel
 
@@ -439,8 +390,6 @@ ListPanel {
         title: root.recentShown ? "Recent" : "Apps"
     }
 
-    // Nothing found: no desktop entries at all, none matching the text, or
-    // no action matching the filter
     EmptyState {
         readonly property bool noApps: !root.actionsOf && Apps.entries.length === 0
 
@@ -449,8 +398,7 @@ ListPanel {
         reason: noApps ? "Nothing in the applications folders" : ""
     }
 
-    // The rows are stable objects: a row stays while the query changes and
-    // only moves
+    // Stable row objects: a row stays while the query changes and only moves
     ListBox {
         id: list
 
@@ -471,7 +419,6 @@ ListPanel {
 
             readonly property string kind: root.kindOf(modelData)
             readonly property bool isApp: kind === "app"
-            // The letters the query lights (apps only)
             readonly property var lit: isApp ? Apps.ranges(modelData.keys, root.query) : null
 
             width: list.width
@@ -480,12 +427,10 @@ ListPanel {
             titleMatches: lit ? lit.name : []
             detail: isApp ? modelData.generic : ""
             detailMatches: lit ? lit.generic : []
-            // A command: code, in the mono font
             mono: kind === "recent"
             onClicked: root.activate(modelData, false)
 
-            // The app's icon; a command the history glyph; an action row
-            // none (its text starts at the row's inset)
+            // An action row has no lead: its text starts at the row's inset
             lead: Item {
                 implicitWidth: row.kind === "action" ? 0 : Theme.rowIconSize
                 implicitHeight: row.kind === "action" ? 0 : Theme.rowIconSize
@@ -507,7 +452,6 @@ ListPanel {
                 }
             }
 
-            // The app's actions; Right does the same
             actions: IconButton {
                 visible: row.isApp && row.modelData.actions.length > 0
                 icon.name: "chevron-right"

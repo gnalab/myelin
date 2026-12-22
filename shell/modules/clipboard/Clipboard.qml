@@ -11,61 +11,32 @@ import qs.services
 
 import "Clip.js" as Clip
 
-// Clipboard history: cliphist databases, filled by a watcher the shell runs
-// itself (`wl-paste --watch`, one clipboard.sh run per copy). All cliphist
-// calls go through that script (umask 077, the user's cliphist settings
-// ignored).
-//
-// - History: $XDG_RUNTIME_DIR/myelin/clipboard.db under clipboard.history
-//   "session" (RAM, gone at logout), else $XDG_STATE_HOME/myelin/. Newest
-//   first, at most clipboard.max entries, clipboard.maxImages images and
-//   256 MiB of images. An image over cliphist's 5 MB limit is a placeholder
-//   entry (kind "large") that copies nothing.
-// - Pinned: $XDG_STATE_HOME/myelin/clipboard-pinned.db, never trimmed.
-//   Unpinning an entry the history no longer has puts it back on top.
-// - Password manager copies (x-kde-passwordManagerHint) are never stored. A
-//   program clearing the clipboard removes only its own copy (clipboard.sh).
-//
-// Entries come from Clip.parse. Ids change when the same text is copied
-// again, so an entry is good only until the next refresh; copying one that
-// is gone fails and refreshes.
-//
-// Paste: the entry is copied, then once the island gave the keyboard back
-// (islandFocused false, at most 1 s) and the focus is restored
-// (Compositor.restoreTarget empty), after clipboard.pasteDelay ms, wtype
-// sends clipboard.pasteKeys to the focused window. When that monitor had no
-// window focused (Compositor.hasWindow), it only copies.
-//
-// Created by the first reader (the clipboard panel): with clipboard.enable
-// off at start it never touches a database. Turned off at run time, the
-// watcher stops and the lists are not read again (moduleOn).
+// Clipboard history in cliphist databases, filled by the shell's own watcher
+// (`wl-paste --watch` running clipboard.sh: umask 077, the user's cliphist settings
+// ignored; password manager copies never stored). Session history lives in RAM
+// ($XDG_RUNTIME_DIR), pinned entries in $XDG_STATE_HOME. Ids change on a re-copy:
+// an entry is good until the next refresh.
 Singleton {
     id: root
 
     readonly property var config: Settings.values.clipboard
 
-    // Newest first
     property var entries: []
     property var pinned: []
-    // The lists were read at least once
     property bool loaded: false
 
-    // ClipboardView sets these: its panel is open, and the island's window
-    // has the keyboard
+    // Set by ClipboardView; a paste waits for islandFocused to go false
     property bool viewing: false
     property bool islandFocused: false
 
-    // Decoded image files for thumbnails: { <key>: path }, "" when decoding
-    // failed. Only while the panel is open: closing it deletes the files
-    // (they take RAM); opening it decodes the rows that asked again.
+    // { <key>: path } ("" when decoding failed); the files take RAM, so only while the panel is open
     property var thumbnails: ({})
-    // Entries whose file path exists: { <key>: true }
     property var files: ({})
 
     readonly property string script: Quickshell.shellPath("modules/clipboard/clipboard.sh")
     readonly property string runtimeBase: Quickshell.env("XDG_RUNTIME_DIR") ?? ""
     readonly property string stateDir: Paths.state
-    // Without XDG_RUNTIME_DIR (a Wayland session always has it): under the state folder
+    // Without XDG_RUNTIME_DIR: under the state folder
     readonly property string runDir: runtimeBase !== "" ? runtimeBase + "/myelin" : stateDir + "/run"
     readonly property string historyDb: (config.history === "persistent" ? stateDir : runDir) + "/clipboard.db"
     readonly property string pinnedDb: stateDir + "/clipboard-pinned.db"
@@ -73,33 +44,28 @@ Singleton {
     readonly property string stateFile: runDir + "/clipboard-last"
     readonly property string thumbDir: runDir + "/clipboard-images"
 
-    // Folders made, old thumbnails gone
     property bool ready: false
 
-    // clipboard.enable (see the top)
+    // Off: the watcher stops and the lists are not read again
     readonly property bool moduleOn: Settings.moduleOn("clipboard")
     readonly property bool watching: ready && moduleOn && config.watch
     readonly property int historyMax: config.max
     readonly property var watchCommand: ["wl-paste", "--watch", "sh", script, "watch", historyDb, stateFile, String(historyMax), String(config.maxImages), config.images ? "1" : "0", runDir]
 
-    // wtype's arguments for each of clipboard.pasteKeys' keys
     readonly property var keyArgs: ({
             "shift-insert": ["-M", "shift", "-k", "Insert", "-m", "shift"],
             "ctrl-v": ["-M", "ctrl", "v", "-m", "ctrl"],
             "ctrl-shift-v": ["-M", "ctrl", "-M", "shift", "v", "-m", "shift", "-m", "ctrl"]
         })
 
-    // Entries of both lists matching `query`, pinned first (Clip.search)
     function search(query: string): var {
         return Clip.search(entries, pinned, query);
     }
 
-    // The letters of an entry's text a search lights (Clip.ranges)
     function ranges(entry: var, query: string): var {
         return Clip.ranges(entry, query);
     }
 
-    // The kind a row shows: a named file that exists is "file" (Clip.kindOf)
     function kindOf(entry: var): string {
         return Clip.kindOf(entry, files);
     }
@@ -108,13 +74,11 @@ Singleton {
         return db === "pinned" ? pinnedDb : historyDb;
     }
 
-    // The type wl-copy offers an entry as
     function mimeOf(entry: var): string {
         return entry.kind === "image" ? "image/" + entry.fmt : "text/plain;charset=utf-8";
     }
 
-    // Puts the entry on the clipboard; with `paste`, then pastes it into the
-    // window that gets the keyboard once the island closed
+    // With `paste`, pastes into the window that gets the keyboard once the island closed
     function pick(entry: var, paste: bool): void {
         focusWait.stop();
         pasteTimer.stop();
@@ -138,8 +102,7 @@ Singleton {
         });
     }
 
-    // Copies the entry to the pinned list; `done(key)`, if given, gets the
-    // pinned copy's key before the lists are read again
+    // `done(key)` gets the pinned copy's key before the lists are read again
     function pin(entry: var, done: var): void {
         if (entry.db === "pinned")
             return;
@@ -151,24 +114,20 @@ Singleton {
         });
     }
 
-    // Off the pinned list; back on top of the history when it has gone from
-    // there meanwhile
+    // Back on top of the history when it has gone from there
     function unpin(entry: var): void {
         if (entry.db === "pinned")
             run(["unpin", historyDb, pinnedDb, entry.id, runDir, String(historyMax), String(config.maxImages)], () => refresh());
     }
 
-    // Deletes the entry from its list (history or pinned)
     function remove(entry: var): void {
         run(["delete", dbPath(entry.db), entry.id], () => refresh());
     }
 
-    // Empties the history; pinned entries stay
     function clearHistory(): void {
         run(["wipe", historyDb], () => refresh());
     }
 
-    // Reads both lists again
     function refresh(): void {
         if (!ready)
             return;
@@ -176,9 +135,7 @@ Singleton {
         pinnedList.load(pinnedDb);
     }
 
-    // A list run ended; false when it failed. Only cliphist's "please store
-    // something first" (no database yet) means empty; any other failure
-    // keeps the entries shown (the list tries once more, see Lister).
+    // Only cliphist's "please store something first" means empty; other failures keep the entries
     function listed(db: string, code: int, out: string, err: string): bool {
         if (code !== 0 && !err.includes("please store something first")) {
             console.warn(`clipboard: listing the ${db} entries failed: ${err.trim()}`);
@@ -195,9 +152,7 @@ Singleton {
         return true;
     }
 
-    // Which entries' file paths exist (`~` is the home folder): `exists` in
-    // a process of its own, so a path on a hung network mount delays
-    // nothing else; after existsTimeout the paths found so far count
+    // In a process of its own (a hung network mount delays nothing); after existsTimeout what was found counts
     function checkFiles(): void {
         if (existsJob.running) {
             existsJob.again = true;
@@ -219,10 +174,8 @@ Singleton {
         existsJob.command = ["timeout", String(existsTimeout), "sh", script, "exists"].concat(paths);
         existsJob.running = true;
     }
-    // Seconds
     readonly property int existsTimeout: 2
 
-    // Thumbnails of entries no list has any more: files removed
     function dropThumbnails(): void {
         const live = new Set(entries.concat(pinned).map(e => e.key));
         wanted = wanted.filter(e => live.has(e.key));
@@ -241,8 +194,7 @@ Singleton {
             run(["remove"].concat(gone), null);
     }
 
-    // An image row asks for its picture; decoded once while the panel is
-    // open, one at a time
+    // Decoded once while the panel is open, one at a time
     function requestThumbnail(entry: var): void {
         if (entry.kind !== "image")
             return;
@@ -254,11 +206,9 @@ Singleton {
         nextThumbnail();
     }
     property var thumbQueue: []
-    // The image entries whose rows asked for a picture
     property var wanted: []
 
-    // The panel closed: every thumbnail file goes (a decode still running
-    // removes its own when it ends). Decodes wait until the folder is empty.
+    // The panel closed: every thumbnail file goes; decodes wait until the folder is empty
     function emptyThumbnails(): void {
         thumbQueue = [];
         thumbnails = {};
@@ -281,9 +231,7 @@ Singleton {
         thumbJob.run();
     }
 
-    // Helper runs, one at a time: `args` for clipboard.sh, `done(code,
-    // stdout, stderr)` after. A failure is logged unless `quiet` (then
-    // `done` handles it).
+    // One at a time; `done(code, stdout, stderr)` after. A failure is logged unless `quiet`.
     function run(args: var, done: var, quiet: bool): void {
         jobs = jobs.concat([
             {
@@ -305,13 +253,11 @@ Singleton {
         job.run();
     }
 
-    // The keys for a paste (a keyArgs name): the setting, "auto" by autoKeys
     function pasteKeys(entry: var): string {
         return config.pasteKeys !== "auto" ? config.pasteKeys : autoKeys(entry);
     }
 
-    // "auto": by the focused window, Ctrl+Shift+V in a terminal, else (and
-    // for an image) Ctrl+V
+    // Ctrl+Shift+V in a terminal (clipboard.terminals), else and for an image Ctrl+V
     function autoKeys(entry: var): string {
         if (entry.kind === "image")
             return "ctrl-v";
@@ -320,11 +266,9 @@ Singleton {
         return config.terminals.some(t => t.toLowerCase() === app) && app !== "" ? "ctrl-shift-v" : "ctrl-v";
     }
 
-    // The focus is back where the paste goes: keys for the window that had
-    // it before the island. None there (an empty workspace): copied only.
-    // Shift+Insert first puts the clipboard (the entry) on PRIMARY as well;
-    // when that fails the keys are autoKeys' instead (a terminal would paste
-    // an older PRIMARY), with one warning per run.
+    // No window had the focus before the island (empty workspace): copied only.
+    // Shift+Insert first puts the entry on PRIMARY; when that fails the autoKeys go
+    // instead (a terminal would paste an older PRIMARY).
     function sendPaste(): void {
         const entry = pasteEntry;
         pasteEntry = null;
@@ -358,11 +302,9 @@ Singleton {
         wtype.running = true;
     }
 
-    // The entry a paste waits to send keys for
     property var pasteEntry: null
     property int focusWaited: 0
 
-    // The watcher: (re)started to match the settings
     function syncWatcher(): void {
         watchRetry.stop();
         if (!watching) {
@@ -383,9 +325,7 @@ Singleton {
         watcher.running = true;
     }
 
-    // wl-paste ended on its own: a new try after 1 s, then less often (up to
-    // a minute) while it keeps failing; one warning per run of failures. Not
-    // found at all: one warning, no retries until the settings change.
+    // Ended on its own: retries from 1 s backing off to a minute; not found: no retry until the settings change
     function watcherStopped(): void {
         if (watcher.expectedStop) {
             watcher.expectedStop = false;
@@ -408,8 +348,7 @@ Singleton {
 
     onWatchCommandChanged: Qt.callLater(syncWatcher)
     onWatchingChanged: Qt.callLater(syncWatcher)
-    // Another db's ids can equal the old one's: forget the old entries and
-    // their thumbnails (keyed history-<id>) before listing the new db
+    // Another db's ids can equal the old one's: forget the old entries and thumbnails first
     onHistoryDbChanged: {
         entries = [];
         dropThumbnails();
@@ -482,7 +421,6 @@ Singleton {
         }
     }
 
-    // Copies in a burst refresh the open panel once
     Timer {
         id: changed
 
@@ -494,12 +432,10 @@ Singleton {
         id: lister
 
         required property string db
-        // Asked again while running: runs once more afterwards
         property bool again: false
         property string path: ""
         property int code: -1
-        // A failed list runs once more after 300 ms; a success allows the
-        // next retry
+        // A failed list runs once more after 300 ms
         property int retries: 1
         property Timer retry: Timer {
             interval: 300
@@ -524,8 +460,7 @@ Singleton {
         onRunningChanged: {
             if (running)
                 return;
-            // A list of a database the settings moved away from meanwhile
-            // counts for nothing
+            // A list of a database the settings moved away from counts for nothing
             if (path === root.dbPath(db)) {
                 if (root.listed(db, code, out.text, err.text)) {
                     retries = 1;
@@ -603,9 +538,7 @@ Singleton {
     Process {
         id: existsJob
 
-        // { <path>: [<key>] } of this run
         property var keys: ({})
-        // Asked again while running: runs once more afterwards
         property bool again: false
         property int code: -1
 
@@ -635,10 +568,9 @@ Singleton {
         }
     }
 
-    // Waits for the island to give the keyboard back to a window, and for
-    // the focus to be back on the window that had it before the island (else
-    // the paste and its terminal check would go to the window under the
-    // island). Only the island's part counts towards the 1 s.
+    // Waits for the island to give the keyboard back and the focus to return to the
+    // window it came from (else keys and terminal check hit the window below);
+    // only the island's part counts towards the 1 s
     Timer {
         id: focusWait
 

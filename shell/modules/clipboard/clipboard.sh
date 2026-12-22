@@ -1,98 +1,61 @@
-# Clipboard helper for Clipboard.qml: every cliphist call of the
-# shell goes through here, so all of them run under umask 077 (database files
-# 600, folders 700) with the same fixed flags. Run with `sh`; paths and limits
-# come as arguments, never inside a command string.
+# Clipboard helper for Clipboard.qml: every cliphist call of the shell runs here,
+# under umask 077 with fixed flags. Paths and limits come as arguments, never
+# inside a command string.
 #
 #   watch <db> <state file> <max items> <max images> <images 1|0> <temp dir>
-#       One clipboard event, run by `wl-paste --watch` (CLIPBOARD_STATE set,
-#       the offered data on stdin). Prints one line about it on stdout:
-#       `<action> state=… bytes=… type=…`, never the content.
-#   list <db>                         cliphist's list, previews up to 400 characters
-#   copy <db> <id> <mime type> <temp dir>
-#   primary <mime type> <temp dir>    what the clipboard holds now (as that
-#                                     type) onto the PRIMARY selection too,
-#                                     before a Shift+Insert paste; exit 1
-#                                     when nothing came, 3 when wl-copy
-#                                     --primary failed
-#   pin <history db> <pinned db> <id> <temp dir>
-#                                     prints the pinned copy's id; fails when
-#                                     cliphist didn't store it
+#       one event from `wl-paste --watch`; prints `<action> state=… bytes=… type=…`,
+#       never the content
+#   list <db> | copy <db> <id> <mime type> <temp dir> | delete <db> <id> | wipe <db>
+#   primary <mime type> <temp dir>   the clipboard onto PRIMARY too; exit 1 when
+#                                    nothing came, 3 when wl-copy --primary failed
+#   pin <history db> <pinned db> <id> <temp dir>   prints the pinned copy's id
 #   unpin <history db> <pinned db> <id> <temp dir> <max items> <max images>
-#                                     takes the entry off the pinned list; when
-#                                     the history no longer has it, it goes
-#                                     back there, on top (and stays pinned
-#                                     when the history can't take it)
-#   delete <db> <id>
-#   wipe <db>
-#   thumb <db> <id> <file>            an image entry's bytes into <file>
-#   exists <path>...                  prints the paths that exist, one per line
-#   init <dir>...                     makes the folders 700 (also ones there)
-#   empty <dir>                       removes the files in <dir>
-#   remove <file>...
+#                                    back on top of the history when it is gone there
+#   thumb <db> <id> <file> | exists <path>... | init <dir>... | empty <dir> | remove <file>...
 #
-# Clear rule (watch): offering empty text or a single NUL byte (Chromium's
-# Bitwarden extension) clears the clipboard. That removes the newest history
-# entry only when the last event stored it: after a password manager copy
-# (`sensitive`) or a copy not stored (over the cap, only whitespace, images
-# off) the state file says "skipped" and a clear removes nothing. A blank line
-# is not a clear. A gone selection (`nil`) leaves the state file as it is:
-# Firefox/Zen clear as `nil` then empty text, and the empty text must still
-# find the copy.
-#
-# What is stored (watch): text when text/plain is offered (wl-paste gives it
-# on stdin), else the first of image/png, jpeg, gif, bmp, tiff, else a
-# text/uri-list as text. At most $cap bytes are read: a bigger image becomes
-# a placeholder (PLACEHOLDER in Clip.js, "Image too large"), bigger text is
-# skipped. A copy the history already has moves to the top (dedupe over the
-# whole history).
+# Clear rule (watch): empty text or a single NUL byte removes the newest entry
+# only when the last event stored it (the state file); after a password manager
+# copy (`sensitive`) or a skipped copy it removes nothing. A gone selection
+# (`nil`) leaves the state file: Firefox/Zen clear as `nil` then empty text.
+# Stored: text/plain, else the first of png, jpeg, gif, bmp, tiff, else a
+# text/uri-list as text; at most $cap bytes (a bigger image: a placeholder).
 
 set -u
 umask 077
 
-# The user's own cliphist settings (environment, ~/.config/cliphist/config)
-# never change what the shell stores: every flag that matters is passed below
+# The user's cliphist settings never change what the shell stores
 unset CLIPHIST_DB_PATH CLIPHIST_MAX_ITEMS CLIPHIST_MAX_DEDUPE_SEARCH \
     CLIPHIST_MIN_STORE_LENGTH CLIPHIST_PREVIEW_WIDTH CLIPHIST_CONFIG_PATH
 
 tab=$(printf '\t')
-# The biggest entry stored: cliphist's own limit (its store drops anything
-# longer than 5*1e6 bytes without a word), so a bigger image becomes the
-# placeholder row instead of vanishing
+# cliphist's own limit (it drops anything longer silently): a bigger image becomes the placeholder
 cap=5000000
-# Image bytes the history keeps at most, 256 MiB: the session history lives
-# in $XDG_RUNTIME_DIR, a tmpfs (RAM). The oldest images go first.
+# Image bytes kept at most (256 MiB): the session history is in RAM
 budget=268435456
-# Pinned entries are never trimmed, and a pin of what is pinned already
-# replaces it
+# Pins are never trimmed; pinning an equal entry replaces it
 pins=1000000000
-# Seconds a copy's data may take to arrive, so a stalling source can't hold
-# up the watcher (wl-paste waits for this script). Reading also stops one
-# byte past $cap (the source gets EPIPE, as on any paste). A copy cut off
-# before it ended is not stored.
+# Seconds a copy may take to arrive, so a stalling source can't hold up the
+# watcher; reading also stops one byte past $cap. A copy cut off is not stored.
 wait=10
-# Image entries prune() deleted, for the event line
 pruned=
 
-# cliphist <db> <flags and command>...
 ch() {
     db=$1
     shift
     cliphist -config-path= -db-path "$db" -min-store-length 0 "$@"
 }
 
-# Stores stdin in <db>, which keeps at most <n> entries; a copy of the same
-# bytes anywhere in it goes (the new one is on top)
+# At most <n> entries; an equal copy anywhere in <db> goes (the new one is on top)
 store() {
     ch "$1" -max-dedupe-search "$2" -max-items "$2" store
 }
 
-# The newest entry's id, or nothing (empty or missing database).
-# A preview width of 1 keeps the output short.
+# The newest entry's id, or nothing
 newest() {
     ch "$1" -preview-width 1 list 2>/dev/null | head -n 1 | cut -f 1
 }
 
-# A temp file in <dir>, removed when the script ends
+# Removed when the script ends
 mktmp() {
     tmp=$(mktemp "$1/clip.XXXXXX") || exit 1
     trap 'rm -f "$tmp"' EXIT
@@ -109,17 +72,15 @@ watch() {
     note=
     case $ev in
     sensitive | nil)
-        # The data is read (up to one byte past $cap, within $wait), never
-        # kept
+        # Read and dropped, never kept
         bytes=$(timeout "$wait" head -c $((cap + 1)) | wc -c)
         ;;
     *)
         mktmp "$dir"
-        # At most $cap + 1 bytes within $wait; late: cut off by the time
+        # late: cut off by the time
         late=0
         timeout "$wait" head -c $((cap + 1)) >"$tmp" || late=1
         bytes=$(wc -c <"$tmp")
-        # wl-paste gave text/plain on stdin when offered, else the first type
         types=$(wl-paste --list-types 2>/dev/null)
         if printf '%s\n' "$types" | grep -q '^text/plain'; then
             type=text
@@ -137,7 +98,6 @@ watch() {
             elif [ "$bytes" -gt "$cap" ]; then
                 note=" too-large"
             elif [ "$nonnul" -eq 0 ]; then
-                # Only NUL bytes: never stored
                 :
             else
                 keep "$db" "$max"
@@ -152,8 +112,7 @@ watch() {
             if [ "$type" != - ]; then
                 if [ "$images" = 1 ] && fetch "$type"; then
                     if [ "$bytes" -gt "$cap" ]; then
-                        # The row says "Image too large"; Pin and Delete
-                        # still work on it, a pick copies nothing
+                        # The "Image too large" row; a pick copies nothing
                         printf '\001myelin:too-large %s' "$type" >"$tmp"
                         note=" too-large"
                     fi
@@ -178,9 +137,7 @@ watch() {
     printf '%s state=%s bytes=%s type=%s%s%s\n' "$action" "$ev" "$bytes" "$type" "$note" "${pruned:+ pruned=$pruned}"
 }
 
-# The selection's data of <type> into $tmp (at most one byte over $cap: the
-# read stops there) and its size there into $bytes. Fails when nothing came
-# or the data was cut off by the time before $cap (note " timeout").
+# <type>'s data into $tmp and its size into $bytes; fails when nothing came or it timed out
 fetch() {
     late=0
     timeout "$wait" sh -c 'wl-paste --no-newline --type "$1" | head -c "$2" >"$3"' sh "$1" $((cap + 1)) "$tmp" || late=1
@@ -192,8 +149,7 @@ fetch() {
     [ "$bytes" -gt 0 ]
 }
 
-# Stores $tmp in history <db> of at most <max> entries; sets action and
-# record when the newest entry changed (cliphist skips whitespace only)
+# Sets action and record when the newest entry changed (cliphist skips whitespace only)
 keep() {
     before=$(newest "$1")
     store "$1" "$2" <"$tmp"
@@ -204,8 +160,7 @@ keep() {
     fi
 }
 
-# Keeps the newest <n> image entries of <db> while their sizes (as cliphist's
-# list rounds them) add up to at most $budget; deletes the older ones
+# Keeps the newest <n> image entries of <db> within $budget bytes; deletes the older ones
 prune() {
     old=$(ch "$1" -preview-width 1 list 2>/dev/null | grep -E "^[0-9]+$tab\\[\\[ binary data " | {
         n=0 total=0
@@ -231,9 +186,8 @@ prune() {
     fi
 }
 
-# Puts entry <id> on the clipboard. Fails (and copies nothing) when the entry
-# is gone or empty, so a failed decode never sets an empty clipboard, which
-# the clear rule would take for a program clearing it.
+# Fails, copying nothing, when the entry is gone or empty: an empty clipboard
+# would read as a clear
 copy() {
     db=$1 id=$2 type=$3
     mktmp "$4"
@@ -242,16 +196,11 @@ copy() {
     wl-copy --type "$type" <"$tmp"
 }
 
-# Puts what the clipboard holds now (the pick `copy` set) on PRIMARY too, for
-# a Shift+Insert paste (many terminals paste PRIMARY on it). Read from the
-# clipboard, not decoded by id: the watcher stores the pick again and
-# cliphist's dedupe deletes the old id. Exit 1 when nothing whole came, 3
-# when wl-copy --primary failed (no PRIMARY support): the service then sends
-# other keys, so a terminal never pastes an old PRIMARY.
+# For Shift+Insert. Read from the clipboard, not by id (the watcher re-stores
+# the pick and dedupe deletes the old id). On failure the service sends other
+# keys, so a terminal never pastes an old PRIMARY.
 primary() {
-    # A password manager's offer that landed after the pick never goes to
-    # PRIMARY (it would outlive the manager's own clearing); the paste then
-    # uses the plain keys
+    # A password manager's offer never goes to PRIMARY (it would outlive the manager's clearing)
     wl-paste --list-types 2>/dev/null | grep -qx x-kde-passwordManagerHint && exit 1
     mktmp "$2"
     fetch "$1" && [ "$bytes" -le "$cap" ] || exit 1
@@ -263,8 +212,7 @@ primary() {
     fi
 }
 
-# Fails when <db> didn't take $tmp: its newest entry is still <id before>.
-# cliphist silently drops what is over its limit or only whitespace.
+# Fails when <db> didn't take $tmp (cliphist silently drops oversized or blank text)
 taken() {
     after=$(newest "$1")
     if [ -z "$after" ] || [ "$after" = "$2" ]; then
@@ -289,7 +237,6 @@ unpin() {
     ch "$pdb" decode "$id" >"$tmp" || exit 1
     [ -s "$tmp" ] || exit 1
     if ! inhistory "$hdb" "$pdb" "$id"; then
-        # Over the cap: cliphist would drop it
         if [ "$(wc -c <"$tmp")" -gt "$cap" ]; then
             echo "clipboard.sh: the entry is over $cap bytes, too large for the history; it stays pinned" >&2
             exit 1
@@ -302,8 +249,7 @@ unpin() {
     printf '%s\n' "$id" | ch "$pdb" delete
 }
 
-# Whether history <db> holds the bytes of $tmp (pinned entry <id> of
-# <pinned db>): an entry with the same preview and the same checksum
+# History <db> holds $tmp: same preview as pinned <id> and same checksum
 inhistory() {
     preview=$(ch "$2" -preview-width 400 list 2>/dev/null | grep "^$3$tab" | cut -f 2-)
     sum=$(cksum <"$tmp")

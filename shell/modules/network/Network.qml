@@ -11,37 +11,17 @@ import qs.services
 
 import "JoinRules.js" as JoinRules
 
-// NetworkManager through Quickshell.Networking: wired state, Wi-Fi on/off,
-// scan, connect to saved, open and WPA/WPA2/WPA3-Personal networks (the key is
-// saved with the new profile), disconnect, forget. No secret agent: a prompt
-// NetworkManager raises later (key changed) shows up as a failed connect, and
-// the view asks again.
-//
-// New profiles Quickshell can't create (802.1X, hidden SSIDs) go through the
-// system's nmcli (join(); not bundled, it must match the running
-// NetworkManager). `connection add` writes the profile without secrets;
-// `connection up ... passwd-file /dev/stdin` reads them from stdin as a
-// short-lived secret agent. Secrets never go on a command line.
-//
-// One attempt at a time: a new connect or join ends the one before (a retry
-// on the same network goes on with it) and clears its result. cancel() ends
-// an attempt at once: a join's nmcli run and its profile, else `nmcli
-// connection down` (Quickshell can't stop an activation); a cancel is no
-// failure.
-//
-// The connected network's details come from nmcli (readDetails()), only when
-// the view asks. Never the public address: nothing here asks the internet.
-//
-// Quickshell.Networking's enums stay in this file; views get bools and
-// strings. Views must not import Quickshell.Networking: its type Network
-// would shadow this singleton.
+// NetworkManager through Quickshell.Networking (wired, Wi-Fi, saved, open and
+// Personal networks), and through the system's nmcli for what Quickshell can't
+// create (802.1X, hidden SSIDs; join()). Secrets never go on a command line. One
+// attempt at a time. Views must not import Quickshell.Networking: its type
+// Network would shadow this singleton.
 Singleton {
     id: root
 
     readonly property bool available: Networking.backend !== NetworkBackendType.None
 
-    // Quickshell 0.3.2's Networking type info declares its models opaque, so
-    // the linter can't see `values`; it works at runtime.
+    // Quickshell 0.3.2's type info declares the models opaque; `values` works at runtime
     // qmllint disable missing-property
     readonly property var allDevices: Networking.devices.values
     readonly property var wifiNetworks: wifiDevice ? wifiDevice.networks.values : []
@@ -50,68 +30,50 @@ Singleton {
     readonly property WifiDevice wifiDevice: pickDevice(DeviceType.Wifi)
     readonly property WiredDevice wiredDevice: pickDevice(DeviceType.Wired)
 
-    // Wi-Fi
     readonly property bool wifiEnabled: Networking.wifiEnabled
     readonly property bool wifiHardwareEnabled: Networking.wifiHardwareEnabled
-    // Set by the view while it is open. Scanning without it shows only saved
-    // and active networks.
+    // Set while the view is open: scanning (else only saved and active networks)
     property bool scanWanted: false
-    // Sorted by keys that rarely change (connected, saved, signal in 4 steps,
-    // name), so rows don't jump on every signal update. Hidden SSIDs left out.
+    // Sorted by keys that rarely change (signal in 4 steps), so rows don't jump; hidden SSIDs left out
     readonly property var networks: sortNetworks(wifiNetworks.filter(n => n.name !== ""))
     readonly property WifiNetwork activeWifi: networks.find(n => n.connected) ?? null
     readonly property string activeName: activeWifi ? activeWifi.name : ""
-    // SSID of the last attempt that failed; cleared when the next one starts
     property string failedName: ""
 
-    // nmcli for join(): found by Tools at start, cleared when it fails to start
+    // Cleared when nmcli fails to start for a join
     property bool nmcliAvailable: Tools.path("nmcli") !== ""
     property bool joinBusy: false
-    // Why the last join failed, for the form; empty while busy, after
-    // success and after a cancel
+    // Why the last join failed; empty while busy, after success and after a cancel
     property string joinError: ""
-    // A join may start: nmcli is there and no join runs
     readonly property bool canJoin: nmcliAvailable && !joinBusy
-    // zenity is there for the CA file's chooser (CaPicker): Browse… shows.
-    // Found by Tools' look-up at start (off until it ran).
     readonly property bool pickerAvailable: Tools.path("zenity") !== ""
-    // Inner authentication (phase 2) per EAP method (JoinRules)
     readonly property var phase2Methods: JoinRules.phase2Methods
 
     // Ends every join that started, also a cancelled one (ok false, no error)
     signal joinFinished(bool ok)
 
-    // The connected Wi-Fi network's details, read by readDetails(): { address
-    // (local IPv4), frequency (MHz), channel, rate (Mb/s) }, each missing
-    // while unknown; empty without nmcli
+    // { address (local IPv4), frequency (MHz), channel, rate (Mb/s) }; empty without nmcli
     property var details: ({})
 
-    // Wired
     readonly property bool hasWired: wiredDevice !== null
     readonly property bool wiredLink: wiredDevice ? wiredDevice.hasLink : false
     readonly property bool wiredConnected: wiredDevice ? wiredDevice.connected && wiredDevice.hasLink : false
-    // The link's speed in Mb/s; 0 while unknown
+    // Mb/s; 0 while unknown
     readonly property int wiredSpeed: wiredDevice ? wiredDevice.linkSpeed : 0
 
-    // Connectivity is Unknown while NetworkManager's check is off: then any
-    // connected device counts as online
+    // Unknown while NetworkManager's check is off: then any connected device counts
     readonly property bool online: Networking.connectivity === NetworkConnectivity.Full || Networking.connectivity === NetworkConnectivity.Unknown && allDevices.some(d => d.connected)
     readonly property bool limited: Networking.connectivity === NetworkConnectivity.Limited || Networking.connectivity === NetworkConnectivity.Portal
 
-    // The attempt watched for failure (a WifiNetwork; var for a test's
-    // stand-in), its profiles before, and whether a key was sent
+    // The attempt watched for failure (var: a test hands in a stand-in)
     property var attempt: null
     property var settingsBefore: []
     property bool attemptWithKey: false
-    // The attempt was cancelled: its end is no failure
     property bool attemptCancelled: false
-    // The device whose scanner this file turned on
     property WifiDevice scanning: null
 
-    // The running join: its SSID, kind ("open", "psk", "eap"), profile UUID,
-    // nmcli step ("add", "up", "modify"), the `connection up` command and the
-    // text for its stdin (kept only until it is written). joinId tells a
-    // queued step of an ended join from the current one.
+    // The running join. pendingSecrets is kept only until written to stdin; joinId
+    // tells a queued step of an ended join from the current one.
     property string joinName: ""
     property string joinKind: ""
     property string joinUuid: ""
@@ -123,7 +85,6 @@ Singleton {
     // Set by cancelJoin() and the timeout; abortError is what the form shows
     property bool aborted: false
     property string abortError: ""
-    // Profiles of failed joins still to delete, one nmcli run each
     property var deleteQueue: []
 
     function pickDevice(type: int): var {
@@ -147,47 +108,38 @@ Singleton {
         return n.security !== WifiSecurityType.Open && n.security !== WifiSecurityType.Owe;
     }
 
-    // Takes a WPA/WPA2/WPA3-Personal key (connectWithPsk accepts only these)
+    // WPA/WPA2/WPA3-Personal (connectWithPsk takes only these)
     function takesKey(n: var): bool {
         return n.security === WifiSecurityType.WpaPsk || n.security === WifiSecurityType.Wpa2Psk || n.security === WifiSecurityType.Sae;
     }
 
-    // WPA/WPA2-Enterprise. WPA3 Suite-B 192 needs EAP-TLS (certificates),
-    // dynamic WEP and LEAP are obsolete: not offered.
+    // WPA/WPA2-Enterprise; Suite-B 192 (EAP-TLS), dynamic WEP and LEAP not offered
     function enterprise(n: var): bool {
         return n.security === WifiSecurityType.Wpa2Eap || n.security === WifiSecurityType.WpaEap;
     }
 
-    // A new Enterprise network: a click opens the join form
     function joinable(n: var): bool {
         return !n.known && enterprise(n) && nmcliAvailable;
     }
 
-    // The row of the network being joined waits for the join
     function joining(n: var): bool {
         return joinBusy && n.name === joinName;
     }
 
-    // Saved profiles connect whatever their type; new ones open, Personal, or
-    // Enterprise through the join form
     function supported(n: var): bool {
         return n.known || n.security === WifiSecurityType.Open || n.security === WifiSecurityType.Owe || takesKey(n) || joinable(n);
     }
 
-    // A click asks for the key: new Personal network, or the last attempt on it
-    // failed (key changed)
+    // New Personal network, or the last attempt on it failed (key changed)
     function asksPassword(n: var): bool {
         return takesKey(n) && (!n.known || failedName === n.name);
     }
 
-    // WPA keys are 8-63 bytes or 64 hex digits; SAE takes any length.
-    // NetworkManager refuses others without a state change.
+    // 8-63 bytes or 64 hex digits (SAE any length); NetworkManager refuses others silently
     function keyValid(n: var, key: string): bool {
         return key !== "" && keyHint(n, key) === "";
     }
 
-    // What is wrong with a key typed so far, for the form; "" when it would
-    // do (or nothing is typed yet)
     function keyHint(n: var, key: string): string {
         return n.security === WifiSecurityType.Sae ? "" : pskHint(key);
     }
@@ -196,17 +148,15 @@ Singleton {
         return JoinRules.pskHint(key);
     }
 
-    // UTF-8 length: NetworkManager counts bytes, not characters
+    // NetworkManager counts bytes, not characters
     function byteLength(text: string): int {
         return JoinRules.byteLength(text);
     }
 
-    // The last attempt on it failed, and nothing newer is under way
     function failed(n: var): bool {
         return failedName === n.name && !joining(n) && !n.connected && !n.stateChanging;
     }
 
-    // A row's second line: progress, a failure, or what the network needs;
     // "" for a new open or Personal network (the lock tells them apart)
     function stateText(n: var): string {
         if (joining(n))
@@ -228,7 +178,6 @@ Singleton {
         return supported(n) ? "" : "Unsupported";
     }
 
-    // The security as a word, for an open row
     function securityText(n: var): string {
         switch (n.security) {
         case WifiSecurityType.Sae:
@@ -258,8 +207,7 @@ Singleton {
         return networks.find(n => n.name === name) ?? null;
     }
 
-    // Connecting or disconnecting an already connected or changing network
-    // only logs an error in Quickshell, hence the state checks
+    // Quickshell only logs an error for a connected or changing network, hence the checks
     function connect(n: var): void {
         if (!n || joining(n) || n.connected || n.stateChanging || !supported(n))
             return;
@@ -274,8 +222,6 @@ Singleton {
         n.connectWithPsk(key);
     }
 
-    // Busy with `n` (JoinRules.busy): joining it, the attempt on it, or
-    // NetworkManager connecting it: Cancel ends that
     function busyWith(n: var): bool {
         return n !== null && JoinRules.busy({
             joining: joining(n),
@@ -284,9 +230,7 @@ Singleton {
         });
     }
 
-    // Cancel on `n`'s row: ends its join, else its activation (`nmcli
-    // connection down`). The attempt ends at once with no failure, whether
-    // or not the down is allowed (polkit).
+    // Cancel on a row: ends its join, else `nmcli connection down`; no failure either way
     function cancel(n: var): void {
         if (!n)
             return;
@@ -304,8 +248,7 @@ Singleton {
         downCommand(uuids);
     }
 
-    // `nmcli connection down` of the profiles `uuids` (one run; a profile
-    // that isn't active is no error)
+    // One run; a profile that isn't active is no error
     function downCommand(uuids: var): void {
         let command = ["nmcli", "connection", "down"];
         for (const u of uuids)
@@ -314,8 +257,7 @@ Singleton {
         stopper.running = true;
     }
 
-    // Another attempt starts: the running one ends (unless it is on `keep`)
-    // and the last result clears
+    // Ends the running attempt (unless it is on `keep`) and clears the last result
     function endAttempts(keep: var): void {
         if (joinBusy)
             cancelJoin();
@@ -324,7 +266,6 @@ Singleton {
         clearResult();
     }
 
-    // The last attempt's result goes (another network picked)
     function clearResult(): void {
         failedName = "";
         joinError = "";
@@ -340,10 +281,8 @@ Singleton {
             n.forget();
     }
 
-    // A try again on the attempt's network (a key retyped) goes on with it:
-    // cancelling it would queue a `connection down` that can stop the new
-    // try. It keeps the profiles from before the first try, so a failure
-    // removes what either try created.
+    // A retry on the attempt's network goes on with it (a cancel would queue a
+    // `connection down` that stops the retry) and keeps its first profiles list
     function begin(n: var, withKey: bool): void {
         const again = attempt !== null && attempt === n;
         endAttempts(n);
@@ -355,8 +294,7 @@ Singleton {
         attemptTimeout.restart();
     }
 
-    // A failed key attempt removes only the profiles it created, so a wrong
-    // key isn't kept; an existing profile (key changed) stays
+    // A failed key attempt removes only the profiles it created; a changed key's profile stays
     function finish(ok: bool): void {
         attemptTimeout.stop();
         const n = attempt;
@@ -372,14 +310,11 @@ Singleton {
                     s.forget();
     }
 
-    // A field a join still needs is empty (JoinRules)
     function joinMissing(o: var): bool {
         return JoinRules.joinMissing(o);
     }
 
-    // What is wrong with the values typed, for the form; empty when nothing
-    // is (an empty field is joinMissing's). Only what NetworkManager itself
-    // needs: an SSID of 1-32 bytes, a WPA key, a CA file's absolute path.
+    // Only what NetworkManager itself needs: SSID of 1-32 bytes, a WPA key, an absolute CA path
     function joinProblem(o: var): string {
         if (byteLength(o.ssid) > 32)
             return "SSID over 32 bytes";
@@ -403,21 +338,15 @@ Singleton {
         });
     }
 
-    // Joins a new network, on its own (hidden) or from the scan list:
-    // { ssid, hidden, security: "open" | "psk" | "eap", password,
-    // eap: "peap" | "ttls", phase2 (one of phase2Methods[eap]), identity,
-    // anonymousIdentity, ca: "system" | "file" | "none", caPath, domain }.
-    // Optional 802.1X fields are empty strings. Returns false if it didn't
-    // start; the result comes as joinFinished(), a failure with joinError.
-    //
-    // The profile is added with autoconnect off, or NetworkManager would try
-    // it without secrets and race `connection up`; it is turned on once up
-    // succeeds. Any failure or cancel deletes the profile: NetworkManager
-    // saves the secrets before it checks them, so a wrong one would stay.
+    // o: { ssid, hidden, security: "open" | "psk" | "eap", password, eap, phase2,
+    // identity, anonymousIdentity, ca: "system" | "file" | "none", caPath, domain }.
+    // False if it didn't start; the result comes as joinFinished(). The profile is
+    // added with autoconnect off (NetworkManager would race `connection up` without
+    // secrets), and deleted on failure or cancel: NetworkManager saves secrets before
+    // it checks them.
     function join(o: var): bool {
         if (!canJoin || joinMissing(o) || joinProblem(o) !== "")
             return false;
-        // An attempt that runs ends; the last result clears
         endAttempts(null);
         joinId++;
         joinName = o.ssid;
@@ -443,8 +372,7 @@ Singleton {
                 add.push("802-1x.ca-cert", Paths.expand(o.caPath));
         }
 
-        // nmcli's agent hands NetworkManager what the file holds; for
-        // PEAP/TTLS it asks for the identity too, and cancels without it
+        // For PEAP/TTLS nmcli's agent asks for the identity too, and cancels without it
         const up = ["nmcli", "connection", "up", "uuid", joinUuid];
         if (wifiDevice && wifiDevice.name !== "")
             up.push("ifname", wifiDevice.name);
@@ -473,11 +401,10 @@ Singleton {
             return;
         aborted = true;
         abortError = error;
-        // NetworkManager goes on activating after nmcli ends: stopped too
-        // (the profile's delete follows)
+        // NetworkManager goes on activating after nmcli ends
         if (joinStage === "up")
             downCommand([joinUuid]);
-        // SIGTERM; the step's exit ends the join. Between steps nothing runs.
+        // SIGTERM; the step's exit ends the join
         if (step.running)
             step.running = false;
         else
@@ -490,16 +417,14 @@ Singleton {
         step.command = command;
         step.stdinEnabled = stage === "up" && pendingSecrets !== "";
         step.running = true;
-        // `connection up` has nmcli's own timeout (90 s, exit 3); add and
-        // modify may wait for a polkit prompt nobody answers
+        // `connection up` has nmcli's own 90 s timeout; add and modify may hang on polkit
         if (stage === "up")
             stepTimeout.stop();
         else
             stepTimeout.restart();
     }
 
-    // Queued with Qt.callLater, after the last step's Process has sent all
-    // its signals
+    // Queued with Qt.callLater, after the last step's Process sent all its signals
     function nextStep(id: int, stage: string): void {
         if (id !== joinId || !joinBusy || aborted)
             return;
@@ -542,8 +467,7 @@ Singleton {
     function endJoin(ok: bool, error: string): void {
         stepTimeout.stop();
         pendingSecrets = "";
-        // Deleted even when add failed: it may have been refused after the
-        // profile was written. Exit 10 (not found) is fine.
+        // Even when add failed: it may have written the profile first
         if (!ok && (joinStage !== "add" || stepStarted))
             deleteProfile(joinUuid);
         joinStage = "";
@@ -552,9 +476,7 @@ Singleton {
         joinFinished(ok);
     }
 
-    // The kind of a join's failure, from the exit code and nmcli's known
-    // messages (fixed English under LC_ALL=C); never nmcli's own line, so
-    // none of it reaches the log or a notification
+    // From the exit code and nmcli's fixed messages (LC_ALL=C); never nmcli's own line
     function joinErrorText(code: int, errors: string): string {
         const common = Nmcli.commonError(code, errors);
         if (common !== "")
@@ -583,8 +505,8 @@ Singleton {
         remover.run();
     }
 
-    // Reads the connected network's details anew (the view asks when they
-    // show); the cached scan list, no rescan
+    // When the view shows them, from the cached scan list; never the public
+    // address: nothing here asks the internet
     function readDetails(): void {
         details = {};
         if (!nmcliAvailable || !wifiDevice || wifiDevice.name === "")
@@ -606,8 +528,7 @@ Singleton {
         } : {};
     }
 
-    // The access point in use (`*:5220 MHz:44:866 Mbit/s`) -> { frequency,
-    // channel, rate }; none of these values holds a colon
+    // `*:5220 MHz:44:866 Mbit/s` -> { frequency, channel, rate }
     function parseLink(text: string): var {
         const line = text.split("\n").find(l => l.startsWith("*:"));
         if (!line)
@@ -640,9 +561,7 @@ Singleton {
     onWifiEnabledChanged: updateScanner()
     onWifiDeviceChanged: updateScanner()
 
-    // Failure: Disconnected without Connected first (the usual path is
-    // Connecting, Disconnecting, Disconnected), or connectionFailed, which
-    // isn't sent for every failure
+    // Disconnected without Connected first, or connectionFailed (not sent for every failure)
     Connections {
         target: root.attempt
 
@@ -658,10 +577,8 @@ Singleton {
         }
     }
 
-    // A refused D-Bus call (e.g. polkit) only logs, and SAE can wait for a key
-    // that never comes: give up after a while. Longer than NM's own DHCP
-    // timeout (45 s by default) plus association, so a slow but working
-    // network isn't cut off and its new profile deleted
+    // A refused D-Bus call (polkit) only logs, and SAE can wait forever: give up
+    // after NM's DHCP timeout (45 s) plus association
     Timer {
         id: attemptTimeout
 
@@ -669,20 +586,17 @@ Singleton {
         onTriggered: root.finish(false)
     }
 
-    // One join step at a time: add, up, modify
     Process {
         id: step
 
-        // The linter types a JS object as QVariantMap, the property is a
-        // QVariantHash; QML converts it at runtime.
+        // The linter types a JS object as QVariantMap; the property is a QVariantHash
         // qmllint disable incompatible-type
         environment: ({
                 LC_ALL: "C"
             })
         // qmllint enable incompatible-type
 
-        // Secrets go to `connection up` on stdin; turning stdin off closes it
-        // once the buffer is written, and nmcli reads the file to EOF
+        // Secrets on stdin; disabling stdin closes it once written, nmcli reads to EOF
         onStarted: {
             root.stepStarted = true;
             if (root.joinStage === "up" && root.pendingSecrets !== "") {
@@ -702,7 +616,7 @@ Singleton {
         }
     }
 
-    // A failed join's profile, with the secret NetworkManager saved
+    // Deletes failed joins' profiles (with the secret NetworkManager saved)
     Job {
         id: remover
 
@@ -710,8 +624,7 @@ Singleton {
                 LC_ALL: "C"
             })
 
-        // 10: gone already; -1: nmcli didn't start. The log gets the kind of
-        // failure, never nmcli's own line.
+        // 10: gone already; -1: didn't start. Never logs nmcli's own line.
         onFinished: (code, out, err) => {
             Qt.callLater(root.nextDelete);
             if (code === 0 || code === 10 || code === -1)
@@ -721,8 +634,6 @@ Singleton {
         }
     }
 
-    // Cancel's `connection down` (its output unread: a profile not active
-    // any more is fine)
     Process {
         id: stopper
 
@@ -738,7 +649,6 @@ Singleton {
         }
     }
 
-    // The details' two reads (readDetails())
     Process {
         id: addressReader
 

@@ -11,112 +11,56 @@ import qs.services
 import "Links.js" as Links
 import "Outputs.js" as Outputs
 
-// Brightness of the displays and of the keyboard light.
-//
-// - Built-in panel: one backlight from /sys/class/backlight (type firmware
-//   before platform before raw; max_brightness 0 and ddcci* skipped: DDC
-//   covers those monitors). Its output is the first monitor named eDP*,
-//   LVDS* or DSI*.
-// - Keyboard light: the first /sys/class/leds/*::kbd_backlight.
-// - External monitors (display.ddc): DDC/CI VCP 10 through ddcutil, one
-//   display per monitor that answers. Needs read/write access to /dev/i2c-*
-//   (NixOS: hardware.i2c.enable); without it one warning, no DDC displays.
-//
-// Sysfs devices are written with `brightnessctl -q -d <name> set <raw>`: it
-// writes the file when udev lets the user, else asks logind, which refuses
-// while another session is in the foreground. Reads stay on sysfs; the scan
-// picks the backlight itself (brightnessctl doesn't tell its type).
-//
-// Levels are 0..1. The backlight follows display.exponent like brightnessctl
-// -e (level = (raw/max)^(1/exponent)), never below display.min nor one raw
-// step (never black); DDC and the keyboard light are linear. A step
-// (display.step percent) that would change nothing moves one raw unit; a
-// keyboard light with at most 10 steps moves one step.
-//
-// Writes: one per device at a time, only the newest waiting value kept; the
-// asked value (`wanted`) shows at once. DDC writes wait ddcSettle ms after
-// the last change, and `waiting` holds until the monitor answered. A read is
-// dropped while a write runs or waits, or when it started before the last
-// change (`generation`). A failed write drops `wanted` and reads again. DDC
-// jobs of one bus run one at a time; `ddcutil detect` waits for every bus
-// and holds new jobs until it ends.
-//
-// Outside changes: sysfs is watched and polled every second; DDC (slow bus)
-// is read at start, after a rescan, on opening the Look panel and after a
-// failed write. They move the sliders but never peek: only the key
-// functions return a display to peek.
-//
-// Linking (`linked`, per display until restart): lead() on a linked display
-// moves every other linked one by as much, within its range, each keeping
-// its offset (Links.js). The keys follow it: the linked target on their
-// output (else the first) leads, whatever display.keys says.
-//
-// Rescans: at start, 2 s after the monitors change (again 10 s later while a
-// monitor has no display: DDC answers late after a plug-in), and when
-// display.ddc changes. Only while the module is on (`live`): off, it scans
-// and polls nothing and drops its DDC monitors.
+// Brightness of the built-in backlight, the keyboard light (sysfs, written with
+// brightnessctl, which falls back to logind) and external monitors (DDC/CI VCP 10
+// through ddcutil; needs /dev/i2c-* access). Levels are 0..1; the backlight
+// follows display.exponent like `brightnessctl -e`. Only while `live`.
 Singleton {
     id: root
 
-    // The display module is on (display.enable)
     readonly property bool live: Settings.moduleOn("display")
 
-    // Backlight and keyboard light (Device objects)
     property var sysDevices: []
-    // DDC monitors, by bus number
+    // By bus number
     property var ddcDevices: []
     readonly property var devices: sysDevices.concat(ddcDevices)
 
-    // The displays the Look panel shows: the backlight, then the DDC
-    // monitors that were read at least once (max known)
+    // The backlight, then DDC monitors read at least once
     readonly property var displays: devices.filter(d => d.kind !== "leds" && d.max > 0)
     readonly property var keyboard: sysDevices.find(d => d.kind === "leds" && d.max > 0) ?? null
 
-    // The Look panel shows the displays (DisplaySection sets it): DDC
-    // monitors are read again
+    // Set by DisplaySection: DDC monitors (not polled) are read on opening
     property bool viewing: false
 
-    // A DDC write waits this long after the last change (a drag's end)
     readonly property int ddcSettle: 250
 
-    // How far the linked displays moved since the first of them was linked
-    // (a level; Links.js)
+    // How far the linked displays moved together (a level; Links.js)
     property real linkShift: 0
 
-    // A detect is due: it starts once every bus is idle; new DDC jobs wait
+    // Starts once every bus is idle; new DDC jobs wait
     property bool detectWanted: false
-    // The monitors changed: after that rescan, check for monitors without a
-    // display (see lateRescan)
+    // After the rescan, look for monitors without a display (lateRescan)
     property bool hotplugCheck: false
 
-    // One display or the keyboard light
     component Device: QtObject {
         id: device
 
-        // "backlight", "leds" or "ddc"
         required property string kind
         // sysfs folder name, or the I2C bus number
         required property string name
-        // sysfs folder ("" for DDC)
         property string dir: ""
-        // Wayland output name ("" when unknown)
         property string output: ""
-        // "Built-in", "Keyboard", or a monitor's model (else its output or bus)
         property string label: ""
         // 0 while unknown (a DDC monitor not read yet)
         property int max: 0
-        // The last value read (or written)
         property int raw: 0
-        // A value asked for and not written yet (-1: none); shown at once
+        // Asked for, not written yet (-1: none); shown at once
         property int wanted: -1
-        // The newest value waiting for the running write to end (-1: none)
+        // Newest value waiting for the running write (-1: none)
         property int pending: -1
-        // DDC: a getvcp is due
         property bool readWanted: false
-        // Moves with the other linked displays (setLinked())
         property bool linked: false
-        // Linked: its level when it joined, less linkShift then (Links.js);
-        // NaN while it isn't linked
+        // Its level on joining less linkShift then (Links.js); NaN unlinked
         property real linkLevel: NaN
         // Bumped by every change asked for; a read started before it is stale
         property int generation: 0
@@ -124,12 +68,8 @@ Singleton {
         readonly property int target: wanted >= 0 ? wanted : raw
         readonly property real level: root.levelOf(device, target)
         readonly property bool busy: job.running
-        // DDC: a value asked for that the monitor hasn't taken yet (the
-        // view shows "…")
         readonly property bool waiting: kind === "ddc" && wanted >= 0
 
-        // The running job: "set" or "get", its value and the generation it
-        // started at
         property string jobKind: ""
         property int jobValue: 0
         property int jobGen: 0
@@ -149,14 +89,12 @@ Singleton {
                 root.jobDone(device)
         }
 
-        // DDC: the write waits until the changes stop
         property Timer settle: Timer {
             interval: root.ddcSettle
             onTriggered: root.kick(device)
         }
 
-        // Read on demand (readSysfs: reload() then text()), so a read can't
-        // overlap a write's bookkeeping; the watch only signals.
+        // Read on demand (readSysfs), so a read can't overlap a write's bookkeeping
         property FileView view: FileView {
             path: device.dir === "" ? "" : device.dir + (device.kind === "leds" ? "/brightness" : "/actual_brightness")
             preload: false
@@ -177,8 +115,7 @@ Singleton {
         return d.kind === "backlight" ? Settings.values.display.exponent : 1;
     }
 
-    // The lowest raw value a write may set: for the backlight display.min
-    // through the curve and at least 1 (never black)
+    // The lowest raw value a write may set: the backlight's display.min, at least 1 (never black)
     function lowest(d: var): int {
         if (d.kind !== "backlight")
             return 0;
@@ -189,25 +126,24 @@ Singleton {
         return Math.max(lowest(d), Math.min(d.max, v));
     }
 
-    // Raw value -> level 0..1 (brightnessctl's val_to_percent / 100)
+    // Raw -> level 0..1 (brightnessctl's val_to_percent / 100)
     function levelOf(d: var, raw: int): real {
         if (!d || d.max <= 0)
             return 0;
         return Math.pow(Math.max(0, Math.min(raw, d.max)) / d.max, 1 / exponentOf(d));
     }
 
-    // Level 0..1 -> raw value (brightnessctl's percent_to_val)
+    // Level 0..1 -> raw (brightnessctl's percent_to_val)
     function curveRaw(d: var, level: real): int {
         return Math.round(Math.pow(Math.max(0, Math.min(1, level)), exponentOf(d)) * d.max);
     }
 
-    // The same, clamped to [lowest, max]
     function rawOf(d: var, level: real): int {
         return clampRaw(d, curveRaw(d, level));
     }
 
-    // One step up (dir 1) or down (-1) from the value asked for last, else
-    // the one read; brightnessctl's relative step
+    // One step (dir 1 or -1) from `target`, like brightnessctl's relative step:
+    // through the curve, at least one raw unit; a few-step keyboard light moves one
     function stepRaw(d: var, dir: int): int {
         const cur = d.target;
         let mod = dir;
@@ -225,8 +161,8 @@ Singleton {
         return d !== null && devices.includes(d);
     }
 
-    // Asks for a raw value: shown at once, written when the device is free.
-    // False when it is what the device has (or is about to get) already.
+    // Shown at once, written when the device is free (DDC: ddcSettle ms after the
+    // last change). False when the device has or gets it already.
     function setRaw(d: var, v: int): bool {
         if (!alive(d) || d.max <= 0 || v === d.target)
             return false;
@@ -240,20 +176,16 @@ Singleton {
         return true;
     }
 
-    // One display alone (linking aside)
     function setLevel(d: var, level: real): void {
         if (alive(d) && d.max > 0)
             setRaw(d, rawOf(d, level));
     }
 
-    // A display's row in the Look panel, and the keys: `d` to `level`, and
-    // when `d` is linked every other linked display by as much as `d` moved
+    // `d` to `level`; a linked `d` moves every linked display by as much
     function lead(d: var, level: real): void {
         Links.lead(root, d, level, d ? levelOf(d, lowest(d)) : 0);
     }
 
-    // Links `d` with the other linked displays (it joins at its level) or
-    // takes it out; with none linked the group starts again
     function setLinked(d: var, on: bool): void {
         if (!displays.includes(d) || d.linked === on)
             return;
@@ -263,8 +195,7 @@ Singleton {
             linkShift = 0;
     }
 
-    // The displays the keys change: all, or with display.keys "focused"
-    // the ones on `output` (all when none is there)
+    // All displays, or under display.keys "focused" those on `output` (all when none)
     function keyTargets(output: string): var {
         if (Settings.values.display.keys !== "focused")
             return displays;
@@ -272,11 +203,8 @@ Singleton {
         return there.length > 0 ? there : displays;
     }
 
-    // Applies `f(display)` (a raw value) to the key targets; a linked one
-    // on `output` (else the first linked target) leads the linked group.
-    // Returns the display to peek: the changed one on `output`, else the
-    // first changed, else the one on `output`, else the first; null without
-    // displays.
+    // Applies `f(display)` (a raw value) to the key targets; a linked one on
+    // `output` (else the first) leads the linked group. Returns the display to peek.
     function change(output: string, f: var): var {
         const targets = keyTargets(output);
         const leader = Outputs.onOutputOrFirst(targets.filter(d => d.linked), output);
@@ -303,19 +231,16 @@ Singleton {
         return focused ?? first ?? Outputs.onOutputOrFirst(targets, output);
     }
 
-    // Brightness keys: one step; `output` is the focused one
     function step(dir: int, output: string): var {
         return change(output, d => stepRaw(d, dir));
     }
 
-    // Brightness keys: a level in percent (through the curve, like
-    // `brightnessctl -e set 50%`)
+    // Through the curve, like `brightnessctl -e set 50%`
     function setPercent(percent: int, output: string): var {
         const level = Math.max(0, Math.min(100, percent)) / 100;
         return change(output, d => rawOf(d, level));
     }
 
-    // Keyboard light keys: one step; returns the keyboard light, or null
     function stepKeyboard(dir: int): var {
         const k = keyboard;
         if (k === null)
@@ -324,7 +249,6 @@ Singleton {
         return k;
     }
 
-    // One line per display and the keyboard light: "<label> <percent>%"
     function describe(): string {
         const lines = displays.map(d => `${Outputs.nameOf(d, " (", ")")} ${Format.percent(d.level)}`);
         if (keyboard !== null)
@@ -332,14 +256,12 @@ Singleton {
         return lines.join("\n");
     }
 
-    // A warning logged once per key (Log, tag "brightness")
     function warnOnce(key: string, text: string): void {
         Log.warnOnce("brightness", key, text);
     }
 
-    // Starts the device's next job when it is free: the waiting write, else
-    // (DDC) a due read. DDC jobs wait while a detect is due or running, and
-    // while the changes asked for still settle.
+    // The waiting write, else (DDC) a due read; DDC jobs wait for a detect and for
+    // the changes to settle. One job per device; detect waits for every bus.
     function kick(d: var): void {
         if (!alive(d) || d.job.running || d.settle.running)
             return;
@@ -367,7 +289,7 @@ Singleton {
         d.job.running = true;
     }
 
-    // A job ended (or never started: jobCode stays -1)
+    // Also when it never started: jobCode stays -1
     function jobDone(d: var): void {
         const kind = d.jobKind;
         if (kind === "")
@@ -393,8 +315,7 @@ Singleton {
             }
         } else if (kind === "get") {
             const m = /^VCP 10 C (\d+) (\d+)/m.exec(d.jobOut);
-            // A failed read (a monitor in standby doesn't answer) keeps the
-            // display and its last value, without a warning
+            // A monitor in standby doesn't answer: keep its last value, no warning
             if (code === 0 && m && Number(m[2]) > 0 && d.generation === d.jobGen && d.wanted < 0 && d.pending < 0) {
                 d.max = Number(m[2]);
                 d.raw = Math.min(Number(m[1]), d.max);
@@ -420,13 +341,11 @@ Singleton {
             warnOnce("ddc-" + d.name, `setting ${d.label} (bus ${d.name}) failed: ${err || "exit " + code}`);
             return;
         }
-        // brightnessctl reports logind's refusal (another session in the
-        // foreground) as "Permission denied" like any other: one warning per
-        // error text
+        // logind's refusal (another session in the foreground) reads "Permission denied"
         warnOnce(d.kind + "-" + err, `setting ${d.name} with brightnessctl failed: ${err || "exit " + code}`);
     }
 
-    // Reads a backlight or keyboard light file, unless a write runs or waits
+    // Unless a write runs or waits
     function readSysfs(d: var): void {
         if (!alive(d) || d.kind === "ddc" || d.job.running || d.pending >= 0 || d.wanted >= 0)
             return;
@@ -436,7 +355,6 @@ Singleton {
             d.raw = Math.min(v, d.max);
     }
 
-    // Everything read again: sysfs at once, DDC through the bus queues
     function refresh(): void {
         for (const d of sysDevices)
             readSysfs(d);
@@ -446,7 +364,6 @@ Singleton {
         }
     }
 
-    // The built-in panel's output: the first monitor named eDP*, LVDS* or DSI*
     function builtInOutput(): string {
         for (const s of Quickshell.screens) {
             if (/^(eDP|LVDS|DSI)/.test(s.name))
@@ -473,7 +390,6 @@ Singleton {
         tryDetect();
     }
 
-    // Starts the due detect once every bus is idle
     function tryDetect(): void {
         if (!detectWanted || detect.running || ddcDevices.some(d => d.job.running))
             return;
@@ -488,7 +404,7 @@ Singleton {
             d.destroy();
     }
 
-    // The scan's lines: "<backlight|leds> <type|-> <max> <current> <name>"
+    // Lines: "<backlight|leds> <type|-> <max> <current> <name>"; ddcci* backlights are DDC's
     function scanned(text: string): void {
         const found = [];
         for (const line of text.split("\n")) {
@@ -514,7 +430,7 @@ Singleton {
             const i = ["firmware", "platform", "raw"].indexOf(b.type);
             return i < 0 ? 3 : i;
         };
-        // sort() is stable: equal types keep the folder order
+        // sort() is stable: equal types keep the folder order (firmware, platform, raw)
         const backlight = found.filter(b => b.kind === "backlight").sort((a, b) => rank(a) - rank(b))[0];
         const leds = found.find(b => b.kind === "leds");
         const want = [backlight, leds].filter(b => b !== undefined);
@@ -542,13 +458,9 @@ Singleton {
             d.destroy();
     }
 
-    // `ddcutil detect --terse` (or its normal output): the displays that
-    // answer, [{ bus, output, model }]. A block starts with "Display <n>";
-    // "Invalid display", "Busy display" (the ddcci driver holds it),
-    // "Phantom display", "Removed display" and any other unindented line end
-    // it. The output is the DRM connector without its "cardN-" prefix
-    // (terse: "DRM connector:", normal: "DRM_connector:"); the model is the
-    // middle of the terse "Monitor: MFG:MODEL:SERIAL" or the normal "Model:".
+    // `ddcutil detect`, terse or normal: [{ bus, output, model }] of the displays
+    // that answer. A block starts at "Display <n>"; any other unindented line (Invalid,
+    // Busy, Phantom, Removed display) ends it. Output: the DRM connector less "cardN-".
     function parseDetect(text: string): var {
         const found = [];
         let cur = null;
@@ -596,7 +508,6 @@ Singleton {
         }
         if (/not readable and writable|i2c_dev must be loaded|No \/dev\/i2c devices exist/.test(out + "\n" + err))
             warnOnce("i2c", "ddcutil can't reach the monitors (no access to /dev/i2c-*); on NixOS set hardware.i2c.enable = true (the myelin module does), switch and restart myelin (or reboot). External monitors have no slider meanwhile.");
-        // Turned off while it ran
         if (!live || !Settings.values.display.ddc) {
             dropDdc();
             return;
@@ -635,10 +546,8 @@ Singleton {
         }
     }
 
-    // Opening the view reads everything again after the island's open
-    // animation, the DDC monitors one after another: each read starts a
-    // ddcutil process, which forks this (big) process on the UI thread and
-    // would stutter the morph.
+    // Re-reads after the open animation, DDC one monitor at a time: each ddcutil
+    // start forks this (big) process on the UI thread and would stutter the morph.
     onViewingChanged: {
         ddcStep.stop();
         if (viewing && live)
@@ -660,7 +569,6 @@ Singleton {
         }
     }
 
-    // DDC monitors still to read after opening, one per step
     property var ddcQueue: []
 
     Timer {
@@ -680,12 +588,10 @@ Singleton {
         }
     }
 
-    // display.ddc turned on or off (after the first scan)
     readonly property bool ddcOn: Settings.values.display.ddc
     onDdcOnChanged: if (started)
         Qt.callLater(rescanDdc)
 
-    // The display module turned on or off (after the first scan)
     onLiveChanged: {
         if (!live) {
             viewRefresh.stop();
@@ -695,8 +601,7 @@ Singleton {
             Qt.callLater(rescan);
     }
 
-    // The first scan ran. It waits a turn: created from another binding,
-    // this singleton's own bindings (live) may not hold yet in onCompleted.
+    // Waits a turn: created from a binding, `live` may not hold yet in onCompleted
     property bool started: false
 
     Component.onCompleted: Qt.callLater(() => {
@@ -728,7 +633,7 @@ Singleton {
         onTriggered: root.rescanDdc()
     }
 
-    // The fallback for changes the watch misses
+    // Outside changes the watch misses
     Timer {
         interval: 1000
         repeat: true
@@ -739,8 +644,7 @@ Singleton {
         }
     }
 
-    // Lists the backlights and keyboard lights with their type, max and
-    // current value; names last (they are folder names).
+    // Each backlight and keyboard light: type, max, current; names last (folder names)
     Job {
         id: scan
 
@@ -761,7 +665,6 @@ Singleton {
                 return;
             root.detected(code, detectOut.text, detectErr.text);
             code = -1;
-            // Jobs held meanwhile, and a detect asked for meanwhile
             if (root.detectWanted)
                 root.tryDetect();
             for (const d of root.ddcDevices)

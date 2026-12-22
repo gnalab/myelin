@@ -12,43 +12,30 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// The Bluetooth tab's body: the paired devices in a list of `rowsRoom`
-// (kept with fewer while `rowsFixed`), each with its type's glyph, state and
-// battery. Then the action row "Pair new device", which opens a box that
-// searches: a Visible switch (on while the box is open, so a phone can find
-// this computer), then the devices found in a list of the same room. Done
-// ends the search and the visibility and closes the box; a device pairing
-// keeps it open. A pairing request for a device of the box opens at its row
-// (PairBox); any other comes in at the end of the panel (the view's). Off,
-// blocked or no devices: an EmptyState in the list's room. Past the panel's
-// maximum the lists unfold into the panel's body.
+// The Bluetooth tab's body: the paired devices in `rowsRoom`, then "Pair new
+// device", whose box searches with a Visible switch and lists the devices found.
+// A pairing request for one of those opens at its row (PairBox).
 ColumnLayout {
     id: root
 
     required property PanelView panel
-    // The Bluetooth tab shows
     property bool shown: false
     property real rowsRoom: 0
     property bool rowsFixed: true
     // The most this part may take of the panel's body
     property real room: Infinity
-    // Pair new device was pressed (until Done)
+    // Until Done
     property bool pressed: false
 
     readonly property bool listOpen: shown && Bluez.enabled
-    // The two parts, in Bluez.devices' order
     readonly property var pairedDevices: Bluez.devices.filter(d => d.paired)
     readonly property var nearbyDevices: Bluez.devices.filter(d => !d.paired)
-    // The Pair new device box: pressed, searching, or a device of it pairing
-    // from here (a request a device sends unasked doesn't open it)
+    // A request a device sends unasked doesn't open the box
     readonly property bool boxOpen: listOpen && (pressed || Bluez.searching || nearbyDevices.some(d => d.pairing))
-    // The open request is for a device of the open box: it opens at its row
     readonly property bool requestNested: boxOpen && Bluez.requestKind !== "" && Bluez.requestKind !== "service" && nearbyDevices.some(d => Bluez.isPairing(d))
     readonly property bool emptyWanted: shown && (!listOpen || pairedDevices.length === 0 && !boxOpen)
 
-    // BlueZ's device icon names (from its class or appearance) as a Lucide
-    // icon and the type line of a device not paired; any other name gets
-    // the Bluetooth glyph and no line
+    // BlueZ's icon names as [Lucide icon, type line]; others: the Bluetooth glyph
     readonly property var deviceTypes: ({
             "audio-headset": ["headphones", "Headset"],
             "audio-headphones": ["headphones", "Headphones"],
@@ -66,37 +53,29 @@ ColumnLayout {
             "printer": ["printer", "Printer"]
         })
 
-    // The lists folded, and the rest of this part (the box's own lines)
     readonly property real pairedFolded: pairedDevices.length === 0 ? 0 : rowsFixed ? rowsRoom : Math.min(paired.contentHeight, rowsRoom)
     readonly property real nearbyFolded: Math.min(nearby.contentHeight, rowsRoom)
     readonly property real boxRest: boxHead.implicitHeight + visibleRow.implicitHeight + (nearbyDevices.length > 0 ? divider.implicitHeight : 0) + 3 * Theme.rowGap + 2 * Theme.groupPadding
     readonly property real restHeight: (emptyWanted ? (rowsFixed ? empty.Layout.preferredHeight : empty.implicitHeight) + spacing : 0) + (listOpen && !boxOpen ? pairRow.implicitHeight + spacing : 0) + (boxOpen ? boxRest + spacing : 0)
-    // Past the panel's maximum: the lists as tall as their rows, the
-    // panel's body the one scroll
+    // Past the panel's maximum the panel's body is the one scroll
     readonly property bool unfolded: listOpen && pairedFolded + (boxOpen ? nearbyFolded : 0) + restHeight > room + 0.5
 
-    // Pair new device: the box opens and the search starts (visible
-    // meanwhile)
     function search(): void {
         pressed = true;
         Bluez.search();
         Qt.callLater(showBox);
     }
 
-    // Done: the search and the visibility end, the box closes
     function finish(): void {
         pressed = false;
         Bluez.finishSearch();
     }
 
-    // The box from its head (past the maximum, in the panel's body)
     function showBox(): void {
         panel.bodyScroll.settle();
         panel.bodyScroll.reveal(box, false);
     }
 
-    // A request that opened at its device's row shows whole: in the found
-    // devices' list, and past the maximum in the panel's body
     function showRequest(): void {
         if (!requestNested)
             return;
@@ -116,7 +95,6 @@ ColumnLayout {
             nearby.reveal(slot, false);
     }
 
-    // The panel closed: the lists back at the top, the Code field empty
     function forget(): void {
         paired.contentY = 0;
         nearby.contentY = 0;
@@ -124,7 +102,6 @@ ColumnLayout {
             (nearbyRows.itemAt(i) as InView)?.clear();
     }
 
-    // The nested request's Code field, while it shows
     function codeField(): Item {
         for (let i = 0; i < nearbyRows.count; i++) {
             const f = (nearbyRows.itemAt(i) as InView)?.codeField() ?? null;
@@ -148,9 +125,7 @@ ColumnLayout {
     }
     onUnfoldedChanged: Qt.callLater(showRequest)
 
-    // A device's row, lit while connected (its buttons only under the
-    // pointer, so the battery shows); a row cut by its list's edge past its
-    // middle has no icon (the software renderer draws icons past a clip)
+    // Buttons only under the pointer, so the battery shows
     component BtRow: ItemRow {
         id: device
 
@@ -160,7 +135,7 @@ ColumnLayout {
         // [icon, type line]
         readonly property var type: root.deviceTypes[d.icon] ?? ["bluetooth", ""]
 
-        // Two lines high with one line too: as high as a Wi-Fi row
+        // Two lines high even with one: as high as a Wi-Fi row
         implicitHeight: Theme.rowHeightTall
         selected: d.connected
         actionsOnSelect: false
@@ -174,7 +149,6 @@ ColumnLayout {
             color: device.d.connected ? Theme.accentInk : Theme.inkDim
         }
 
-        // The battery; a pairing device's Cancel, without the pointer
         trailing: [
             Label {
                 visible: device.d.batteryAvailable && !Bluez.isPairing(device.d)
@@ -209,8 +183,7 @@ ColumnLayout {
         ]
     }
 
-    // A row of a list (`flick`), drawn only while some of it is in view;
-    // keeps its height either way. Unfolded, the whole list is in view.
+    // Drawn only while in view (the software renderer draws icons past a clip); keeps its height
     component InView: Item {
         id: slot
 
@@ -218,7 +191,6 @@ ColumnLayout {
         property Flickable flick
         readonly property bool inView: root.unfolded || y + height > flick.contentY && y < flick.contentY + flick.height
         readonly property bool middleIn: root.unfolded || y + height / 2 >= flick.contentY && y + height / 2 < flick.contentY + flick.height
-        // The open request is for this device: it opens here
         readonly property bool nests: root.requestNested && Bluez.isPairing(modelData)
 
         function clear(): void {
@@ -242,7 +214,6 @@ ColumnLayout {
             iconShown: slot.middleIn
         }
 
-        // The request at its row, parted from the rows around it
         Loader {
             id: request
 
@@ -256,7 +227,6 @@ ColumnLayout {
         }
     }
 
-    // The request at its device's row, Dividers above and below
     component NestedRequest: ColumnLayout {
         property alias lead: pairBox.lead
         readonly property alias box: pairBox
@@ -274,8 +244,6 @@ ColumnLayout {
         Divider {}
     }
 
-    // Off, blocked, or no devices; as high as the list while fixed (and Pair
-    // new device's row with it while the radio is off)
     EmptyState {
         id: empty
 
@@ -285,7 +253,6 @@ ColumnLayout {
         reason: Bluez.blocked ? "A hardware switch or rfkill turned it off" : ""
     }
 
-    // The paired devices; every row made (a short list)
     ScrollBox {
         id: paired
 
@@ -305,8 +272,6 @@ ColumnLayout {
         }
     }
 
-    // A search for new devices: the list's last row, an action that opens in
-    // place
     ItemRow {
         id: pairRow
 
@@ -316,8 +281,6 @@ ColumnLayout {
         onClicked: root.search()
     }
 
-    // Pair new device pressed: its row the head of its box, Visible its
-    // first row, then the devices found
     Box {
         id: box
 
@@ -342,13 +305,11 @@ ColumnLayout {
             }
         }
 
-        // A named switch in a list is a row
         ItemRow {
             id: visibleRow
 
             clickable: false
             title: "Visible to other devices"
-            // What the switch does (its state is the switch's)
             subtitle: "Other devices can find this computer"
 
             lead: Icon {

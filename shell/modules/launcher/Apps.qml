@@ -9,17 +9,9 @@ import qs.services
 import "../../lib/Hide.js" as Hide
 import "../../services/Match.js" as Match
 
-// The launcher's apps: the system's desktop entries (Quickshell's
-// DesktopEntries: Type=Application, not Hidden or NoDisplay, rescanned when
-// the files change) but those launcher.hide names, searched and ordered by
-// how well they match (Match.js) and how recently and often they were
-// launched (AppUsage), and started through Launch.
-//
-// An item (in `entries` and search results) is { entry (the DesktopEntry),
-// id, name, generic, icon, actions, keys }, where keys holds the search texts
-// folded (Match.keys). Items are made once per scan, so a list showing them
-// keeps its rows while the query changes; the letters a query lights come
-// from ranges(), not from the items.
+// The launcher's apps: desktop entries but those launcher.hide names, ordered by
+// match (Match.js) and frecency (AppUsage), started through Launch. Items are
+// made once per scan, so a list keeps its rows while the query changes.
 Singleton {
     id: root
 
@@ -28,10 +20,8 @@ Singleton {
     // qmllint enable missing-property
 
     property var entries: []
-    // launcher.hide: desktop ids never listed
     readonly property var hide: Settings.values.launcher.hide
 
-    // The commands run from the command mode, newest first (AppUsage)
     readonly property var commands: usage.commands
 
     function rebuild(): void {
@@ -71,14 +61,8 @@ Singleton {
         knownIds: root.entries.map(i => i.id)
     }
 
-    // Items matching `query`, best first, at most 50. An empty query lists
-    // all by frecency, then by name.
-    //
-    // Best first: by tier (Match.js: the whole name, its start, a word's
-    // start, its letters in order, then generic name, keywords, desktop id / comment /
-    // categories, the program it runs, a typo), within a tier by frecency,
-    // then by how much of the name is typed (a shorter name first), then by
-    // name.
+    // At most 50, by Match.tier, then frecency, then how much of the name is typed,
+    // then name; an empty query lists all by frecency
     function search(query: string): var {
         // Read here so a binding on search() follows new launches
         const launched = usage.apps;
@@ -100,21 +84,17 @@ Singleton {
         return scored.slice(0, 50).map(s => s.item);
     }
 
-    // The letters `query` lights in an item: { name, generic }, lists of
-    // [start, end) ranges in item.name and item.generic (Match.ranges)
+    // { name, generic }: [start, end) ranges (Match.ranges)
     function ranges(keys: var, query: string): var {
         return Match.ranges(keys, Match.fold(query.trim()));
     }
 
-    // The app's actions whose name holds `query` (case and accents ignored),
-    // in the entry's order
     function actionsMatching(item: var, query: string): var {
         const q = Match.fold(query.trim());
         return item.actions.filter(a => q === "" || Match.fold(a.name).includes(q));
     }
 
-    // Starts the app (a terminal app inside launcher.terminal) and counts it;
-    // one that fails to start shows a notification (Launch's watch)
+    // A terminal app runs inside launcher.terminal; a failed start notifies
     function launch(item: var): void {
         const e = item.entry;
         if (!e)
@@ -130,8 +110,7 @@ Singleton {
         });
     }
 
-    // Runs one of the app's actions ("New private window"); it counts for the
-    // app. Actions have no Terminal key of their own: the app's applies.
+    // Actions have no Terminal key of their own: the app's applies
     function launchAction(item: var, action: var): void {
         const e = item.entry;
         if (!e || !action)
@@ -147,9 +126,7 @@ Singleton {
         });
     }
 
-    // launcher.terminal as its words, the command line an app or a command
-    // runs inside (Launch's `terminal`); warns when it is the default and
-    // that isn't installed
+    // launcher.terminal as argv; warns when it is the missing default
     function terminal(): var {
         const argv = splitCommand(Settings.values.launcher.terminal);
         if (Tools.checked && argv[0] === "xdg-terminal-exec" && !Tools.available("xdg-terminal-exec"))
@@ -157,16 +134,12 @@ Singleton {
         return argv;
     }
 
-    // A command line as its words, launcher.terminal's grammar (its pattern
-    // accepts what this splits): spaces and tabs separate words; '...' keeps
-    // every character; "..." groups, a backslash in it escapes only " \ `
-    // and $ (before anything else it stays); outside quotes a backslash
-    // keeps the next character; "" and '' are an empty word. No variables,
-    // no ~, no globbing, no shell. null for an unclosed quote or a trailing
-    // backslash.
+    // launcher.terminal's grammar (its pattern accepts what this splits): words
+    // split on spaces and tabs; '...' literal; in "..." a backslash escapes only
+    // " \ ` $; outside, it keeps the next character. No variables, ~, globbing or
+    // shell. null for an unclosed quote or a trailing backslash.
     function splitCommand(text: string): var {
         const words = [];
-        // The word being read; null between words
         let word = null;
         let i = 0;
         while (i < text.length) {
@@ -214,12 +187,9 @@ Singleton {
         return words;
     }
 
-    // Runs a typed command line with sh, in $HOME (`terminal`: inside
-    // launcher.terminal; else its output goes to the journal); not counted
-    // for an app, kept for Recent. One that fails within its first seconds
-    // shows a notification (Launch's watch). Typed with a leading space it
-    // leaves no trace of its text: not kept for Recent, not logged, named
-    // "Command" (scope description, the notification, which isn't saved).
+    // With sh, in $HOME (`terminal`: inside launcher.terminal, else output to the
+    // journal). A leading space leaves no trace of the text: not kept for Recent,
+    // not logged, named "Command".
     function runCommand(text: string, terminal: bool): void {
         const cmd = text.trim();
         if (cmd === "")

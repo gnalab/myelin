@@ -12,51 +12,29 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// The Wi-Fi tab's body: the networks in a list of `rowsRoom` (network.rows
-// two-line rows), then the action row "Other network". Under `rowsFixed` the
-// list keeps that room with fewer rows, so what is under it never moves.
-// Off, blocked or nothing found yet: an EmptyState in the list's room.
-//
-// One box at a time opens where it was pressed: a row's box under the row
-// (the connected network's details, or a JoinForm for a new network), the
-// list's room growing by it; "Other network" opens its box (a hidden
-// network's join) under the list. Past the panel's maximum the list unfolds
-// into the panel's body, which scrolls to show the box. The box lives
-// outside the rows, so a scan that re-sorts or drops its network keeps what
-// is typed; the rows keep their order while a box is open or the pointer is
-// on the list.
-//
-// One attempt at a time: picking another network ends the attempt on the
-// open one (Network). Closing the panel closes the box and forgets what was
-// typed; a join already running keeps its form until it ends, a failure
-// meanwhile comes back as a low notification.
+// The Wi-Fi tab's body: the networks in `rowsRoom`, then "Other network". One
+// box opens at a time where it was pressed (a row's details or JoinForm, or the
+// hidden network's join under the list). The box lives outside the rows, so a
+// scan that re-sorts or drops its network keeps what is typed.
 ColumnLayout {
     id: root
 
-    // The panel: its body (the one scroll at the maximum) and whether it is
-    // open
+    // Its body is the one scroll past the panel's maximum
     required property PanelView panel
-    // The CA file's chooser (the view's)
     property CaPicker picker: null
-    // The Wi-Fi tab shows
     property bool shown: false
-    // The list's room for network.rows rows, and whether it stays with fewer
     property real rowsRoom: 0
     property bool rowsFixed: true
     // The most this part may take of the panel's body
     property real room: Infinity
 
-    // The open row (a network's name); "" for none
+    // The open row's network name; "" for none
     property string openFor: ""
-    // What opened: "" (the connected network's details), "password" (a new
-    // network's key, joined through Quickshell), "enterprise" (a new 802.1X
-    // network) or "other" (a hidden network, under the list); the last two
-    // join through nmcli
+    // "" (details), "password", "enterprise" or "other" (the last two join through nmcli)
     property string form: ""
-    // The open network as it was when it opened: its row stays while a scan
-    // has dropped it
+    // Keeps the open row while a scan has dropped its network
     property var openSnapshot: null
-    // The forms' values the gallery's steps set (the view's aliases)
+    // Set by the gallery's steps
     property alias otherSecurity: otherForm.security
     property alias rowCa: rowForm.ca
     property alias rowMessage: rowForm.message
@@ -64,21 +42,16 @@ ColumnLayout {
 
     readonly property bool wifiBlocked: !Network.wifiHardwareEnabled
     readonly property bool listOpen: shown && Network.wifiEnabled && !wifiBlocked
-    // A box shows while the list does; its values stay meanwhile
     readonly property bool boxOpen: listOpen && (openFor !== "" || form === "other")
     readonly property bool rowBoxOpen: boxOpen && form !== "other" && openIndex >= 0
     readonly property bool otherOpen: boxOpen && form === "other"
     readonly property bool formOpen: boxOpen && form !== ""
     readonly property bool needsNmcli: form === "enterprise" || form === "other"
-    // The form of the box (the row's, or Other network's)
     readonly property JoinForm activeForm: form === "other" ? otherForm : rowForm
-    // The open network as scanned (null while a scan has dropped it), and
-    // the scanned one, else as it was
     readonly property var scannedNetwork: openFor === "" ? null : Network.networkByName(openFor)
     readonly property var openNetwork: scannedNetwork ?? openSnapshot
 
-    // The rows keep the places they had while the pointer is on the list or
-    // a row is open (new ones go last); the list re-sorts once both are gone
+    // Rows keep their places while the pointer is on the list or a row is open
     property bool pointerOn: false
     property var heldOrder: []
     readonly property bool orderHeld: pointerOn || openFor !== ""
@@ -89,19 +62,14 @@ ColumnLayout {
         const dropped = openFor !== "" && openSnapshot !== null && !list.some(n => n.name === openFor);
         return heldSort(dropped ? list.concat([openSnapshot]) : list);
     }
-    // The open row's place: its box stands there in the list
     readonly property int openIndex: openFor === "" ? -1 : shownNetworks.findIndex(n => n.name === openFor)
     readonly property bool listShown: listOpen && shownNetworks.length > 0
 
-    // The list's room: network.rows rows, grown by an open box's lines (its
-    // head is a row of the list)
+    // network.rows rows, grown by an open box's lines
     readonly property real listRoom: rowsRoom + (rowBoxOpen ? rowBox.implicitHeight - Theme.rowHeightTall : 0)
-    // Its height folded: the room (fixed), else its rows up to the room
     readonly property real foldedHeight: rowsFixed ? listRoom : Math.min(list.contentHeight, listRoom)
-    // The rest of this part: the empty state, Other network's row or box
     readonly property real restHeight: (emptyWanted ? (rowsFixed ? empty.Layout.preferredHeight : empty.implicitHeight) + spacing : 0) + (otherRowWanted ? otherRow.implicitHeight + spacing : 0) + (otherOpen ? otherBox.implicitHeight + spacing : 0)
-    // Past the panel's maximum: the list as tall as its rows, the panel's
-    // body the one scroll
+    // Past the panel's maximum: the list as tall as its rows, the body scrolls
     readonly property bool unfolded: listShown && foldedHeight + restHeight > room + 0.5
     readonly property bool emptyWanted: shown && (!listOpen || shownNetworks.length === 0 && !boxOpen)
     readonly property bool otherRowWanted: listOpen && form !== "other"
@@ -128,14 +96,11 @@ ColumnLayout {
                 })).sort((a, b) => place(a.n) - place(b.n) || a.i - b.i).map(e => e.n);
     }
 
-    // Network.signalBars (1..4) as a Lucide icon name: the Wi-Fi dot alone,
-    // then one, two, three arcs
+    // Network.signalBars (1..4) as a Lucide icon name
     function barsIcon(count: int): string {
         return ["wifi-zero", "wifi-low", "wifi-high", "wifi"][Math.max(1, Math.min(4, count)) - 1];
     }
 
-    // A row's second line: progress, a failure or its state (Connected,
-    // Saved), else its security
     function openSubtitle(n: var): string {
         const state = Network.stateText(n);
         if (state !== "")
@@ -143,13 +108,11 @@ ColumnLayout {
         return Network.securityText(n) + (Network.enterprise(n) && Network.nmcliAvailable ? " · Enterprise" : "");
     }
 
-    // Opens a box (name "" with kind "other": the hidden network's form);
-    // another box's text is dropped and its attempt ends
+    // Opens a box ("" with "other": the hidden network's); another box's attempt ends
     function openRow(name: string, kind: string): void {
         if (openFor !== "" && openFor !== name || form !== kind)
             endAttempt();
-        // Another network: the last one's result goes (its own refused key
-        // stays while it opens again for retyping)
+        // Another network: the last result goes (its own refused key stays for retyping)
         if (Network.failedName !== name)
             Network.clearResult();
         rowForm.reset();
@@ -170,7 +133,7 @@ ColumnLayout {
         showOpen(true);
     }
 
-    // The open box's attempt ends (its form's Cancel without closing)
+    // Its form's Cancel without closing
     function endAttempt(): void {
         if (form !== "" && activeForm.busy) {
             if (needsNmcli)
@@ -180,8 +143,7 @@ ColumnLayout {
         }
     }
 
-    // Cancel, Esc, a second click on the details: the box closes (a running
-    // nmcli join is cancelled) and the keyboard goes back
+    // Cancel, Esc, a second click on the details (a running nmcli join is cancelled)
     function closeRow(): void {
         if (needsNmcli)
             Network.cancelJoin();
@@ -194,19 +156,15 @@ ColumnLayout {
             panel.bodyScroll.contentY = 0;
     }
 
-    // Closes the open box and forgets what was typed, the list back at the
-    // top
     function dropBox(): void {
         closeRow();
         list.contentY = 0;
     }
 
-    // A form that is connecting keeps its box when the panel closes
     function locked(): bool {
         return form !== "" && activeForm.busy;
     }
 
-    // The connected network's details open and close with a click on it
     function toggleDetails(name: string): void {
         if (openFor === name && form === "") {
             closeRow();
@@ -244,8 +202,7 @@ ColumnLayout {
             activeForm.focusFirst();
     }
 
-    // Asks for the open box (withBox) and the focused field to show; the
-    // asks of one event loop pass make one scroll (scrollOpen), after layout.
+    // The asks of one event loop pass make one scroll (scrollOpen), after layout
     property bool boxAsked: false
 
     function showOpen(withBox: bool): void {
@@ -253,9 +210,7 @@ ColumnLayout {
         Qt.callLater(scrollOpen);
     }
 
-    // The box from its head (if it fits whole, as little as that takes),
-    // then the focused field's line: in the list's own scroll, or in the
-    // panel's body while the list is unfolded or the box is under the list
+    // The box from its head, then the focused field's line, in whichever view scrolls
     function scrollOpen(): void {
         const withBox = boxAsked;
         boxAsked = false;
@@ -273,8 +228,7 @@ ColumnLayout {
             scroller.reveal(line, false);
     }
 
-    // A join from the open form failed: the field selected, or with the
-    // panel closed a low notification and the box closes
+    // With the panel closed: a low notification, and the box closes
     function failed(name: string, why: string): void {
         if (panel.active) {
             focusForm();
@@ -302,14 +256,12 @@ ColumnLayout {
             failed(activeForm.options.ssid, activeForm.message);
     }
 
-    // The panel closed: the open box closes unless its form connects
+    // The panel closed: the box closes unless its form connects
     function forget(): void {
         if (!locked())
             dropBox();
     }
 
-    // The panel opened: a join that ran on while it was closed has ended
-    // (its box closed): the list starts at the top too
     function opened(): void {
         if (openFor === "" && form === "")
             list.contentY = 0;
@@ -320,8 +272,6 @@ ColumnLayout {
     visible: shown
     spacing: Theme.rowGap
 
-    // A form shown again (Wi-Fi back on, its tab picked again) gets the
-    // keyboard's focus back
     onFormOpenChanged: {
         if (formOpen)
             Qt.callLater(focusForm);
@@ -340,11 +290,8 @@ ColumnLayout {
     Connections {
         target: Network
 
-        // Joined: the key's box closes; the details close once their network
-        // isn't connected any more. An nmcli form closes when its join ends
-        // (joinFinished): NetworkManager reports the network connected before
-        // the join's last step, and closeRow() would cancel the join and
-        // delete its profile.
+        // An nmcli form closes on joinFinished instead: NetworkManager reports it
+        // connected before the join's last step, and closeRow() would cancel the join
         function onActiveNameChanged(): void {
             if (root.openFor === "" || root.form === "enterprise")
                 return;
@@ -362,9 +309,8 @@ ColumnLayout {
         }
     }
 
-    // A row of the list, drawn only while some of it is in the list's view,
-    // its icons only while its middle is: the software renderer draws Shapes
-    // past the list's clip. Keeps its height either way.
+    // Drawn only while in the list's view, icons only while its middle is: the
+    // software renderer draws Shapes past the list's clip. Keeps its height.
     component InView: Item {
         id: slot
 
@@ -388,29 +334,22 @@ ColumnLayout {
         }
     }
 
-    // A Wi-Fi network's row: the connected one lit while no box is open; in
-    // its open box (`head`) the box is lit instead
     component WifiItem: ItemRow {
         id: net
 
         property var modelData
         property bool head: false
-        // Its icons; a row cut by the list's edge past its middle (under the
-        // fade) has none
         property bool iconsShown: true
         readonly property bool busy: Network.busyWith(modelData)
 
-        // Two lines high with one line too: every row of the lists is one
-        // height
+        // Two lines high even with one: every row of the lists is one height
         implicitHeight: Theme.rowHeightTall
-        // Unsupported (WEP, ...): dimmed, no clicks
         enabled: Network.supported(modelData)
         selected: !head && modelData.connected && root.openFor === ""
         title: modelData.name
         subtitle: root.openSubtitle(modelData)
         subtitleColor: Network.failed(modelData) ? Theme.bad : Theme.inkMuted
-        // A click on the open row closes its details; a form closes with
-        // Cancel or Esc only
+        // A click on the open row closes its details; a form closes with Cancel or Esc
         onClicked: {
             if (head) {
                 if (root.form === "")
@@ -422,8 +361,7 @@ ColumnLayout {
             }
         }
 
-        // Live strength over the unlit arcs (Lucide's partial Wi-Fi icons
-        // lie on the full one)
+        // Live strength over the unlit arcs (Lucide's partial Wi-Fi icons lie on the full one)
         lead: Item {
             implicitWidth: Theme.iconSize
             implicitHeight: Theme.iconSize
@@ -450,15 +388,12 @@ ColumnLayout {
             color: Theme.inkMuted
         }
 
-        // A busy row's Cancel, without the pointer (its form has its own)
         trailing: Button {
             visible: net.busy && !net.head
             text: "Cancel"
             onClicked: Network.cancel(net.modelData)
         }
 
-        // Under the pointer: Forget (saved ones) and Connect; the connected
-        // row has its buttons in its box, a busy one its Cancel
         actions: [
             Button {
                 visible: net.modelData.known && !net.modelData.connected && !net.busy && !net.head
@@ -473,8 +408,6 @@ ColumnLayout {
         ]
     }
 
-    // Off, blocked, or nothing found yet; as high as the list while fixed
-    // (plus Other network's row while the radio is off)
     EmptyState {
         id: empty
 
@@ -484,8 +417,7 @@ ColumnLayout {
         reason: root.wifiBlocked ? "A hardware switch or rfkill turned it off" : ""
     }
 
-    // The rows up to the open one, its box, the rest; every row made (a
-    // short list), so the box's place is always known
+    // The rows up to the open one, its box, the rest; every row made (a short list)
     ScrollBox {
         id: list
 
@@ -493,11 +425,9 @@ ColumnLayout {
         visible: root.listShown
         room: root.unfolded ? Infinity : root.listRoom
         spacing: Theme.rowGap
-        // Grown for a box that just opened (or its form grew): it shows
         onHeightChanged: root.showOpen(true)
 
-        // Holds the order while the pointer is anywhere on the list (on the
-        // rows' column: their own hover still works)
+        // On the rows' column, so the rows' own hover still works
         HoverHandler {
             onHoveredChanged: root.holdOrder(hovered)
         }
@@ -510,13 +440,11 @@ ColumnLayout {
             delegate: InView {}
         }
 
-        // The open row's box: the row its head, its lines under it
         Box {
             id: rowBox
 
             kind: "open"
             visible: root.rowBoxOpen
-            // Grown or shrunk by a line: shown again
             onImplicitHeightChanged: root.showOpen(true)
 
             WifiItem {
@@ -556,8 +484,6 @@ ColumnLayout {
         }
     }
 
-    // A hidden network, or one not in the list (yet): the list's last row,
-    // an action that opens in place
     ItemRow {
         id: otherRow
 
@@ -567,8 +493,6 @@ ColumnLayout {
         onClicked: root.openJoin("")
     }
 
-    // Other network pressed: its row the head of its box, the hidden
-    // network's join under it
     Box {
         id: otherBox
 

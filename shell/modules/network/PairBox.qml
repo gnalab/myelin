@@ -11,16 +11,9 @@ import qs.widgets
 
 import "PairKinds.js" as PairKinds
 
-// The open Bluetooth pairing request (Bluez) as the lines of an open box:
-// its head row (who asks and for what; the code to confirm or to type on
-// the device as its second line, spaced in threes, the digits typed there
-// lit; a known service's name), a Code form line where a code is typed
-// here (a passkey takes digits only), then the action line: what is wrong
-// with the code at its start, the answers at its end at the form height
-// (PairAnswers). `lead`: the head's glyph (a Lucide name; the device's type
-// where it is known). `nested`: it stands at its device's row in the Pair
-// new device box, the head that row (the device's name; what to do under
-// it).
+// The open Bluetooth pairing request as the lines of an open box: the head row
+// (who asks, the code or service), a Code line when a code is typed here, then
+// the answers (PairAnswers). `nested`: at its device's row in Pair new device.
 ColumnLayout {
     id: root
 

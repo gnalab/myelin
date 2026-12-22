@@ -12,43 +12,29 @@ import qs.widgets
 
 import "Players.js" as Players
 
-// The media panel: one card for the current player (Media.player). Cover (a
-// click raises the player's window and closes the island), title, artist ·
-// album, and a seek bar with elapsed and total time, or LIVE without a
-// length or for a stream (see atEnd). Under it the player's name, or with
-// several players a Chip each in a FoldRow (past media.players or the room,
-// the rest fold into "+n", a Menu). Then the transport; what the player
-// can't do is dimmed. Keys: Space plays or pauses, Left/Right seek by
-// seekStep, Shift+Left/Right change track, Tab makes the next player
-// current.
+// The media panel: a card for the current player (cover, title, artist · album,
+// seek bar or LIVE), the player chips, and the transport. Keys: Space, Left/Right
+// seek by seekStep, Shift+Left/Right change track, Tab the next player.
 PanelView {
     id: root
 
-    // A dock icon under media.dock "always", else only while a player exists
-    // or this panel is open (it keeps its icon)
     docked: Settings.values.media.dock === "always" || Media.available || IslandState.mode === "media"
 
     readonly property var player: Media.player
-    // The player reports a length now
     readonly property bool reports: Players.timed(player)
-    // A player's metadata can drop out (a browser on a stream every few
-    // seconds, or until play/pause after an ad): no length, position 0. The
-    // last reported length holds while trackKey stays the same, and
-    // lengthHold ms after it changed.
+    // Metadata can drop out (a browser on a stream every few seconds): no length,
+    // position 0. The last length holds while trackKey stays, and lengthHold ms more.
     readonly property int lengthHold: 3000
     property real heldLength: 0
     property real heldElapsed: 0
-    // The trackKey heldLength was reported for
     property string heldKey: ""
     readonly property bool holding: !reports && heldLength > 0 && (heldKey === trackKey || holdTimer.running)
-    // A stream that reports its running time as its length (a radio in a
-    // browser) plays at its end: after lengthHold there it is LIVE until the
-    // track or player changes, or the position is inside the track again.
-    // Tracks of 10 s or less never count (a looping clip sits near its end).
+    // A stream reporting its running time as its length (browser radio) plays at
+    // its end: after lengthHold there it is LIVE until track, player or position
+    // changes. Tracks of 10 s or less never count (a looping clip).
     readonly property bool atEnd: reports && player.isPlaying && player.length > 10 && player.position >= player.length - 2
     readonly property bool inside: reports && player.position < player.length - 2
     readonly property string trackKey: player ? player.dbusName + "\n" + player.trackTitle : ""
-    // The trackKey found to be a stream; "" none
     property string streamTrack: ""
     readonly property bool stream: streamTrack !== "" && streamTrack === trackKey && !inside
     readonly property bool timed: (reports || holding) && !stream
@@ -56,11 +42,8 @@ PanelView {
     readonly property real length: reports ? player.length : holding ? heldLength : 0
     readonly property real elapsed: reports ? Math.min(player.position, player.length) : holding ? (player.position > 0 ? Math.min(player.position, heldLength) : heldElapsed) : 0
     readonly property var can: Players.can(player, Media.windows)
-    // The players as chips and the rest behind "+n" (media.players)
     readonly property var split: Players.split(Media.players, player, Settings.values.media.players)
-    // The chips' entries (a Menu's, for the "+n" Menu too), the chips first:
-    // { text, detail (its state), checkState (current), dot (playing in the
-    // background), player }
+    // Chips first, then the "+n" Menu's: { text, detail, checkState, dot, player }
     readonly property var playerEntries: split.chips.concat(split.more).map(p => ({
                 text: p.identity,
                 detail: Players.detail(p, Media.stopped(p)),
@@ -68,12 +51,9 @@ PanelView {
                 dot: Players.background(p, player),
                 player: p
             }))
-    // Seconds the arrow keys seek
     readonly property int seekStep: 5
 
-    // Keeps what the player reports (a length of 0 never overwrites it).
-    // Asks the player itself: in change handlers `reports` and `length` may
-    // not have caught up yet
+    // Asks the player itself: in change handlers `reports` may not have caught up
     function keep(): void {
         if (Players.timed(player)) {
             heldLength = player.length;
@@ -84,7 +64,6 @@ PanelView {
     onLengthChanged: keep()
     onElapsedChanged: keep()
     onReportsChanged: keep()
-    // Another player: nothing of the last one holds or is a stream
     onPlayerChanged: {
         holdTimer.stop();
         heldLength = 0;
@@ -94,8 +73,7 @@ PanelView {
 
     onAtEndChanged: atEnd ? endTimer.restart() : endTimer.stop()
     onTrackKeyChanged: {
-        // The held length outlives its track by lengthHold only (the player
-        // asked, as in keep())
+        // The held length outlives its track by lengthHold only
         if (!Players.timed(player) && heldLength > 0)
             holdTimer.restart();
         atEnd ? endTimer.restart() : endTimer.stop();
@@ -108,15 +86,13 @@ PanelView {
         onTriggered: root.streamTrack = root.trackKey
     }
 
-    // Running: a held length still counts for a track it wasn't reported
-    // for (`holding`); it ends that by stopping, nothing to clear
+    // Running: a held length still counts for the next track (`holding`)
     Timer {
         id: holdTimer
 
         interval: root.lengthHold
     }
 
-    // m:ss, or h:mm:ss from an hour on
     function clock(seconds: real): string {
         const s = Math.floor(seconds);
         const h = Math.floor(s / 3600);
@@ -125,14 +101,12 @@ PanelView {
         return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
     }
 
-    // The position moves only while it is on screen
     Binding {
         target: Media
         property: "watchPosition"
         value: root.active
     }
 
-    // The view takes the keyboard focus, for the keys below
     onActiveChanged: {
         if (active)
             forceActiveFocus();
@@ -160,13 +134,10 @@ PanelView {
             Media.seekBy(forward ? seekStep : -seekStep);
     }
 
-    // The players folded into "+n" as a Menu under it (FoldRow's, the
-    // island's); a pick makes one current
     function openMore(): void {
         players.openMore();
     }
 
-    // Play/pause: the accent disc
     component PlayDisc: Rectangle {
         id: disc
 
@@ -179,7 +150,6 @@ PanelView {
         implicitHeight: implicitWidth
         radius: width / 2
         color: Theme.accent
-        // What the player can't do (the view sets enabled)
         opacity: enabled ? 1 : Theme.disabledOpacity
 
         Accessible.role: Accessible.Button
@@ -218,8 +188,6 @@ PanelView {
         Layout.fillWidth: true
         spacing: Theme.gapLarge
 
-        // The cover; the music glyph while there is none or it is still
-        // loading
         Picture {
             id: cover
 
@@ -228,8 +196,7 @@ PanelView {
             size: "large"
             source: root.player ? root.player.trackArtUrl : ""
 
-            // The window comes up and the island closes, its keyboard
-            // focus going to that window, not back where it came from
+            // Focus goes to the raised window, not back where it came from
             TapHandler {
                 enabled: root.can.raise
                 onTapped: {
@@ -264,8 +231,7 @@ PanelView {
                     id: titleHover
                 }
 
-                // Cut short where it can't scroll: the whole title in the
-                // caption slot
+                // Cut short where it can't scroll: the whole title in the caption slot
                 CaptionSource {
                     hovered: titleHover.hovered && title.truncated && !Theme.textScroll
                     name: title.text
@@ -290,8 +256,6 @@ PanelView {
                 onSeeked: value => Media.seek(value * root.length)
             }
 
-            // Elapsed (the pointer on the bar or dragging: the time there,
-            // in the accent) and total
             RowLayout {
                 Layout.fillWidth: true
                 visible: root.timed
@@ -313,7 +277,6 @@ PanelView {
                 }
             }
 
-            // No length, or a stream at its length: LIVE in place of the bar
             Pill {
                 Layout.topMargin: Theme.gap
                 visible: root.player !== null && !root.timed
@@ -330,7 +293,6 @@ PanelView {
         visible: root.player !== null
         spacing: Theme.gap
 
-        // One player: its name
         Label {
             Layout.fillWidth: true
             visible: Media.players.length === 1
@@ -338,7 +300,6 @@ PanelView {
             role: "secondary"
         }
 
-        // Several: the chips, the last ones folded into "+n"
         FoldRow {
             id: players
 

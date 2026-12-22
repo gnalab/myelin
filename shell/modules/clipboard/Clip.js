@@ -2,27 +2,12 @@
 .import "../../services/Match.js" as Match
 .import "../../theme/Oklab.js" as Oklab
 
-// The clipboard history's entries (Clipboard.qml and the gallery's
-// fixture): cliphist's list output parsed into entries with a kind, and the
-// search over them. Pure functions over plain values.
-//
-// Entry: { key ("<db>-<id>"), id, db ("history" | "pinned"), preview (as
-// cliphist lists it), text (what the panel shows and search looks at), map
-// (text folded, Match.foldMap), kind, and by kind:
-// - "image": cliphist's preview of image data. fmt, w, h, size (as cliphist
-//   gives it, "212 KiB"); text "png 800 × 500 · 212 KiB".
-// - "large": the placeholder clipboard.sh stores for an image over its cap
-//   (PLACEHOLDER and the image's type; anything after the type is ignored).
-//   fmt; text "Image too large". It holds no image: picking it copies nothing.
-// - "link": the text is one URL (http, https, file) or mailto: address.
-// - "colour": one colour, #rgb, #rrggbb, #rrggbbaa, rgb()/rgba() or oklch().
-//   swatch: Qt's "#aarrggbb".
-// - "text": everything else.
-// A text or link entry may also name files: path (the first, `~` kept) and
-// more (how many follow), when its text is one path starting with `/` or
-// `~/`, or only file:// URLs (a text/uri-list). kindOf() makes it "file"
-// once Clipboard.files found the path; else it stays "text" or "link".
-// A preview cliphist cut short (it ends in "…") is always "text".
+// cliphist's list output parsed into entries, and the search over them (for
+// Clipboard.qml and its gallery fixture). Entry: { key ("<db>-<id>"), id, db,
+// preview, text, map (Match.foldMap), kind, path, more } and by kind: "image"
+// (fmt, w, h, size), "large" (the placeholder for an image over the cap; copies
+// nothing), "link", "colour" (swatch "#aarrggbb"), "text". path: the first file a
+// text names; kindOf() makes it "file" once it exists. A preview cut short is text.
 
 // The text clipboard.sh stores in place of an image over its cap, followed by
 // the image's type ("\u0001myelin:too-large image/png")

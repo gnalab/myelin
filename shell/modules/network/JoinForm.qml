@@ -13,40 +13,26 @@ import qs.widgets
 
 import "../../lib/Exit.js" as Exit
 
-// The form lines of an open Wi-Fi box, under its head row. `kind` says
-// which: "" the connected network's details (Address, Band, Speed; Forget
-// and Disconnect), "password" a new network's key (joined through
-// Quickshell), "enterprise" a new 802.1X network from the list, "other" a
-// hidden network (Name, Security, then the key or the 802.1X lines); the
-// last two join through nmcli, the CA file's field with Browse (`picker`).
-// The box ends with an action line: a hint, warning or failure at its
-// start, the buttons at its end. Without nmcli where it is needed: a
-// Missing line and Cancel.
-//
-// The fields live here, so a scan that re-sorts or drops the network keeps
-// what is typed; reset() empties them. What was typed goes only to Network
-// (the key on stdin through nmcli or Quickshell), never into a log or a
-// setting.
+// The form lines of an open Wi-Fi box, by `kind`: "" the connected network's
+// details, "password" a new network's key, "enterprise" a new 802.1X network,
+// "other" a hidden one (the last two through nmcli). What was typed goes only to
+// Network (the key on stdin), never into a log or a setting.
 ColumnLayout {
     id: root
 
     property string kind: ""
-    // The network's name ("" for "other")
     property string ssid: ""
-    // The open network as scanned (null while a scan has dropped it) and as
-    // shown (its snapshot then)
+    // As scanned (null once a scan dropped it) and as shown
     property var scanned: null
     property var network: null
     property CaPicker picker: null
 
-    // The form's choices; security only for "other"
+    // security only for "other"
     property string security: "psk"
     property string eap: "peap"
     property string phase2: "mschapv2"
     property string ca: "system"
-    // Why the last nmcli join failed; cleared by the next try
     property string message: ""
-    // The eye in the password field
     property alias passwordShown: passwordField.revealed
     readonly property var fields: [ssidField, userField, passwordField, caPathField, domainField, anonField]
     readonly property alias caPath: caPathField
@@ -54,15 +40,12 @@ ColumnLayout {
     readonly property bool needsNmcli: kind === "enterprise" || kind === "other"
     readonly property bool nmcliMissing: needsNmcli && !Network.nmcliAvailable
     readonly property string formSecurity: kind === "password" ? "psk" : kind === "enterprise" ? "eap" : kind === "other" ? security : ""
-    // The parts that show: the fields (not without nmcli where it needs
-    // it), the SSID, the 802.1X ones, the key, the CA file
     readonly property bool showFields: kind !== "" && !nmcliMissing
     readonly property bool showSsid: showFields && kind === "other"
     readonly property bool showEap: showFields && formSecurity === "eap"
     readonly property bool showPassword: showFields && formSecurity !== "open"
     readonly property bool showCaFile: showEap && ca === "file"
-    // Connecting: Join hides, the fields are read-only, Cancel stays (and
-    // ends the attempt)
+    // Connecting: read-only, Join hidden, Cancel ends the attempt
     readonly property bool busy: kind === "password" ? network !== null && (Network.joining(network) || network.stateChanging) : needsNmcli && Network.joinBusy
     readonly property var options: ({
             ssid: kind === "other" ? ssidField.text : ssid,
@@ -77,11 +60,9 @@ ColumnLayout {
             caPath: caPathField.text,
             domain: domainField.text
         })
-    // Join waits until nothing is missing or wrong (a key's network: until
-    // a scan finds it again)
+    // A key's network also waits until a scan finds it again
     readonly property bool ready: !busy && (kind === "password" ? scanned !== null && Network.keyValid(scanned, passwordField.text) : Network.canJoin && !Network.joinMissing(options) && Network.joinProblem(options) === "")
-    // The action line's start: { text, bad } (bad: a failure, else a
-    // warning)
+    // { text, bad } (bad: a failure, else a warning)
     readonly property var hint: {
         if (kind === "" || nmcliMissing)
             return {
@@ -104,7 +85,6 @@ ColumnLayout {
             bad: false
         };
     }
-    // The connected network's details that are known, as lines
     readonly property var detailLines: {
         const d = Network.details;
         const lines = [];
@@ -133,12 +113,9 @@ ColumnLayout {
             chap: "CHAP"
         })
 
-    // Cancel, Esc: the box closes (the attempt it started ends first)
     signal closed
-    // A field took the keyboard (or a line changed): show it
     signal revealAsked
 
-    // A frequency in MHz as its band
     function bandText(mhz: int): string {
         return mhz < 3000 ? "2.4 GHz" : mhz < 5925 ? "5 GHz" : mhz < 7125 ? "6 GHz" : `${Math.round(mhz / 1000)} GHz`;
     }
@@ -154,8 +131,7 @@ ColumnLayout {
         passwordShown = false;
     }
 
-    // The caret in the first empty field; after a refused key or login the
-    // password selected for retyping
+    // After a refused key or login the password is selected for retyping
     function focusFirst(): void {
         if (kind === "" || nmcliMissing)
             return;
@@ -164,14 +140,13 @@ ColumnLayout {
             passwordField.selectAll();
             return;
         }
-        // Shown or about to show (the panel may still be fading in)
+        // The panel may still be fading in
         const shown = [[ssidField, showSsid], [userField, showEap], [passwordField, showPassword], [caPathField, showCaFile]].filter(f => f[1]).map(f => f[0]);
         const empty = shown.find(f => f.text === "") ?? shown[shown.length - 1];
         if (empty)
             empty.forceActiveFocus();
     }
 
-    // The field that has the keyboard, else null
     function focusedLine(): Item {
         return fields.find(f => f.activeFocus && f.visible)?.parent ?? null;
     }
@@ -187,8 +162,6 @@ ColumnLayout {
         }
     }
 
-    // Cancel: ends the attempt the form started (one at a time), then the
-    // box closes
     function cancel(): void {
         if (busy) {
             if (needsNmcli)
@@ -205,9 +178,7 @@ ColumnLayout {
             phase2 = Network.phase2Methods[value][0];
     }
 
-    // Browse: the chooser opens on the focused output (niri places a new
-    // window there, at its first configure), so the focus goes to the
-    // island's monitor first
+    // niri opens the chooser on the focused output: focus the island's first
     function browse(): void {
         if (!picker)
             return;
@@ -215,8 +186,7 @@ ColumnLayout {
         picker.pick(caPathField.text);
     }
 
-    // The file picked in the chooser, while the CA file's field still shows
-    // (else it is dropped: another tab or form took its place meanwhile)
+    // Dropped when another tab or form took the CA field's place meanwhile
     function picked(path: string): void {
         if (!visible || !showCaFile)
             return;
@@ -227,9 +197,6 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: Theme.gapMedium
 
-    // The form, as its FormFields and Choices take it: read-only while it
-    // connects; Enter joins once nothing is missing, Esc closes the box; a
-    // focused field asks to be shown
     QtObject {
         id: joinForm
 
@@ -248,12 +215,10 @@ ColumnLayout {
         }
     }
 
-    // nmcli is missing: the form can't work
     Missing {
         tool: root.nmcliMissing ? Exit.notFound("nmcli", "Wi-Fi needs NetworkManager") : null
     }
 
-    // The connected network's details
     Repeater {
         model: root.kind === "" ? root.detailLines : []
 
@@ -264,7 +229,6 @@ ColumnLayout {
 
             label: modelData.label
 
-            // As high as a form line's field
             Label {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Theme.formHeight
@@ -403,8 +367,6 @@ ColumnLayout {
         }
     }
 
-    // The path field and Browse at the form height, Browse while zenity is
-    // there
     FormRow {
         label: "CA file"
         visible: root.showCaFile
@@ -449,8 +411,6 @@ ColumnLayout {
         }
     }
 
-    // The action line: the hint or the failure at its start, the buttons at
-    // its end (the primary nearest the edge)
     RowLayout {
         Layout.fillWidth: true
         Layout.leftMargin: Theme.rowPadding
@@ -488,7 +448,6 @@ ColumnLayout {
             onClicked: root.cancel()
         }
 
-        // Dimmed until nothing is missing
         Button {
             visible: root.showFields && !root.busy
             size: "form"

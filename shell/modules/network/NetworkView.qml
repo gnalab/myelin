@@ -13,27 +13,14 @@ import qs.widgets
 
 import "PairKinds.js" as PairKinds
 
-// The network panel (radios only). Header: the wired device's row while
-// there is one, a Divider, then Wi-Fi and Bluetooth tabs (each only with its
-// device) with the shown radio's switch. The body is the tab's WifiList or
-// BluetoothList, each `network.rows` two-line rows high, so either tab makes
-// the same panel. Past the panel's maximum the lists unfold into the body
-// (the one scroll) under the fixed header.
-//
-// A Bluetooth pairing request nobody pressed for opens the Bluetooth tab as
-// a PairBox at the end of the panel, so nothing about to be clicked moves;
-// one for a device of the Pair new device box opens at its row there.
-//
-// Closing the panel closes the open box and forgets what was typed; a join
-// already running keeps its form until it ends. The CA file's chooser
-// (CaPicker) ends when the panel stops showing or a pairing request comes;
-// while open it has the keyboard (lendsKeyboard).
+// The network panel: the wired row, Wi-Fi and Bluetooth tabs (each only with its
+// device), and the tab's WifiList or BluetoothList. A pairing request nobody
+// pressed for opens as a PairBox at the end of the panel, so nothing about to be
+// clicked moves. The CA file's chooser has the keyboard while open.
 PanelView {
     id: root
 
-    // The dock's icon: Wi-Fi arcs while on Wi-Fi, a port on wired only,
-    // struck-out arcs offline (muted, not red); red when NetworkManager sees
-    // limited access or a portal
+    // Red when NetworkManager sees limited access or a portal; offline muted
     dockLive: {
         const wifi = Network.activeName !== "";
         const connected = wifi || Network.wiredConnected || Network.online;
@@ -43,16 +30,12 @@ PanelView {
         };
     }
 
-    // The tab picked: "wifi" or "bluetooth"
     property string section: "wifi"
 
     readonly property bool showWifi: Network.wifiDevice !== null
-    // The Bluetooth part (its tab and the pairing request) shows while
-    // bluetooth.enable; its tab needs an adapter
     readonly property bool bluetoothOn: Settings.isOn("bluetooth.enable")
     readonly property bool showBluetooth: bluetoothOn && Bluez.available
-    // The tabs there are devices for, and the one shown: the picked one,
-    // else the only one
+    // The tabs there are devices for, and the one shown
     readonly property var tabs: [
         {
             id: "wifi",
@@ -69,25 +52,18 @@ PanelView {
     ].filter(t => t.shown)
     readonly property string tab: showBluetooth && (section === "bluetooth" || !showWifi) ? "bluetooth" : showWifi ? "wifi" : ""
     readonly property bool wifiBlocked: !Network.wifiHardwareEnabled
-    // The pairing request shows (on the Bluetooth tab): at the end of the
-    // panel, or at its device's row in the Pair new device box
     readonly property bool pairOpen: tab === "bluetooth" && Bluez.requestKind !== ""
     readonly property bool pairAtEnd: pairOpen && !bluetooth.requestNested
-    // The pairing request asks for a code to type here
     readonly property bool codeOpen: pairOpen && PairKinds.entry.includes(Bluez.requestKind)
 
-    // The height of network.rows rows (a fraction: part of the next one)
-    // and the gaps between them; every row is rowHeightTall high
+    // network.rows rows (a fraction shows part of the next) and their gaps
     readonly property real rowsRoom: {
         const n = Settings.values.network.rows;
         return Math.floor(n * Theme.rowHeightTall + (Math.ceil(n) - 1) * Theme.rowGap);
     }
-    // The lists keep rowsRoom with fewer rows (network.rowsFixed), else
-    // shrink to their rows
     readonly property bool rowsFixed: Settings.isOn("network.rowsFixed")
 
-    // For the gallery's steps (they set and call the view): the hidden
-    // network's security, the open row's CA choice, failure and eye
+    // Set and called by the gallery's steps
     property alias joinSecurity: wifi.otherSecurity
     property alias joinCa: wifi.rowCa
     property alias joinMessage: wifi.rowMessage
@@ -113,8 +89,6 @@ PanelView {
         wifi.activeForm.pickEap(eap);
     }
 
-    // The panel closed: the Code fields empty, the lists back at the top,
-    // the open box closes (a join that runs keeps its form until it ends)
     function forget(): void {
         endPair.clear();
         bluetooth.forget();
@@ -137,12 +111,10 @@ PanelView {
         codeField()?.forceActiveFocus();
     }
 
-    // The Code field of the request that shows, else null
     function codeField(): Item {
         return pairAtEnd ? (endPair.codeOpen ? endPair.code : null) : bluetooth.codeField();
     }
 
-    // The keys the panel has (forms: Tab moves between the lines)
     keys: [
         {
             keys: "Tab",
@@ -160,13 +132,9 @@ PanelView {
     helpQuestion: true
     spacing: Theme.rowGap
     wantsKeyboard: wifi.formOpen || codeOpen
-    // The chooser has the keyboard while it is open (the island steps aside)
     lendsKeyboard: caPicker.running
-    // Closing the panel forgets what was typed (forget()). Opening it with a
-    // pairing request open (a click on its peek, a code to type) shows the
-    // request's tab
+    // Opening with a pairing request open shows the request's tab
     onActiveChanged: {
-        // The panel gone: the chooser goes with it, whatever else stays
         if (!active) {
             caPicker.stop();
             forget();
@@ -178,14 +146,10 @@ PanelView {
             Qt.callLater(focusCode);
         }
     }
-    // The Code field shown (a new request, its tab picked again) gets the
-    // keyboard's focus
     onCodeOpenChanged: {
         if (codeOpen)
             Qt.callLater(focusCode);
     }
-    // A request at the end of the panel shows whole (past the maximum the
-    // body scrolls to it)
     onPairAtEndChanged: {
         if (pairAtEnd)
             Qt.callLater(showEndPair);
@@ -196,13 +160,10 @@ PanelView {
         event.accepted = root.helpKey(event, true);
     }
 
-    // The wired device's row and a Divider, then the tabs with the shown
-    // radio's switch
     header: ColumnLayout {
         Layout.fillWidth: true
         spacing: 0
 
-        // Read-only: nothing happens on a click
         ItemRow {
             visible: Network.hasWired
             clickable: false
@@ -239,7 +200,6 @@ PanelView {
                 onPicked: index => root.section = root.tabs[index].id
             }
 
-            // Dimmed while the radio is blocked
             trailing: Switch {
                 name: head.wifi ? "Wi-Fi" : "Bluetooth"
                 checked: head.wifi ? Network.wifiEnabled && !root.wifiBlocked : Bluez.enabled
@@ -249,9 +209,7 @@ PanelView {
         }
     }
 
-    // The CA file's chooser: the file picked goes into the open form's
-    // field (WifiList); when it closes, the focus back on the island's
-    // monitor
+    // On close the focus goes back to the island's monitor
     CaPicker {
         id: caPicker
 
@@ -261,7 +219,6 @@ PanelView {
         }
     }
 
-    // Scan while the panel is open, whichever tab or form shows
     Binding {
         target: Network
         property: "scanWanted"
@@ -271,8 +228,7 @@ PanelView {
     Connections {
         target: Bluez
 
-        // A new request: its tab; an open file chooser ends, so the island
-        // shows the request
+        // A new request: its tab; an open file chooser ends, so the island shows it
         function onRequestKindChanged(): void {
             if (Bluez.requestKind !== "")
                 caPicker.stop();
@@ -303,7 +259,6 @@ PanelView {
         room: root.bodyRoom - (root.pairAtEnd ? pairBox.implicitHeight + root.spacing : 0)
     }
 
-    // A pairing request nobody pressed for, at the end of the panel
     Box {
         id: pairBox
 

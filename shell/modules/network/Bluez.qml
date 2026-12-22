@@ -12,19 +12,13 @@ import qs.services
 import "BtState.js" as BtState
 import "PairKinds.js" as PairKinds
 
-// BlueZ through Quickshell.Bluetooth: adapter on/off, visible, devices,
-// connect, disconnect, search for new devices, pair, forget. Quickshell has
-// no pairing agent: the shell's own (Myelin.Bluez, plugin/) answers BlueZ's
-// questions (codes to confirm, type or show, devices pairing from their
-// side, services), unless the setting bluetooth.agent or bluetooth.enable
-// leaves that to another agent. This is the only file that uses the plugin.
-// Named Bluez because Bluetooth is Quickshell's singleton.
+// BlueZ through Quickshell.Bluetooth, and the shell's own pairing agent
+// (Myelin.Bluez; the only user of the plugin) while agentWanted. Named Bluez
+// because Bluetooth is Quickshell's singleton.
 Singleton {
     id: root
 
-    // Quickshell 0.3.2's Bluetooth type info leaves the adapter's type
-    // unresolvable and declares its models opaque, so the linter can't see
-    // these two; they work at runtime.
+    // Quickshell 0.3.2's type info: adapter type unresolvable, models opaque; both work at runtime
     // qmllint disable unresolved-type missing-property
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property var allDevices: Bluetooth.devices.values
@@ -33,41 +27,29 @@ Singleton {
     readonly property bool blocked: adapter ? adapter.state === BluetoothAdapterState.Blocked : false
     readonly property bool enabled: adapter ? adapter.enabled : false
     readonly property bool searching: adapter ? adapter.discovering : false
-    // Connected, then paired, then the rest, each by name. Discovered devices
-    // without a name of their own (name falls back to the address) left out.
+    // Connected, paired, then by name; discovered devices without a name of their own left out
     readonly property var devices: allDevices.filter(d => d.paired || d.deviceName !== "").sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired) || a.name.localeCompare(b.name))
-    // Discoverable: phones and the like find this machine while it is on
     readonly property bool visible: adapter ? adapter.discoverable : false
-    // search() made the adapter visible: it turns invisible when the search
-    // ends (a pick of the Visible switch meanwhile keeps it)
+    // search() made it visible: invisible again when the search ends
     property bool visibleForSearch: false
 
-    // The shell is the pairing agent: bluetooth.agent, while bluetooth.enable
-    // and the network module are on (its view and the pairing peek show the
-    // prompts; without them another agent, bluetoothctl or blueman, answers
-    // the requests)
+    // Without the network module's prompts another agent (bluetoothctl, blueman) answers
     readonly property bool agentWanted: Settings.isOn("bluetooth.enable") && Settings.isOn("bluetooth.agent") && Settings.moduleOn("network")
-    // The open pairing request, "" for none: "confirm" (does the device show
-    // requestCode?), "passkey" / "pin" (type the code, submit()),
-    // "displayPasskey" / "displayPin" (type requestCode on the device,
-    // requestEntered keys so far), "authorize" (pairs from its side), "service"
-    // (wants to use the service requestUuid). Answered with accept(), reject(),
-    // submit().
+    // "" or "confirm", "passkey", "pin", "displayPasskey", "displayPin", "authorize",
+    // "service"; answered with accept(), reject(), submit()
     readonly property string requestKind: agent.kind
     readonly property var requestDevice: agent.kind === "" ? null : allDevices.find(d => d.dbusPath === agent.devicePath) ?? null
-    // The device's name, else its address (from the D-Bus path)
+    // Else its address (from the D-Bus path)
     readonly property string requestName: requestDevice ? requestDevice.name : agent.devicePath.replace(/^.*\/dev_/, "").replace(/_/g, ":")
     readonly property string requestCode: agent.kind === "displayPin" ? agent.pin : String(agent.passkey).padStart(6, "0")
     readonly property int requestEntered: agent.entered
     readonly property string requestUuid: agent.uuid
 
-    // Just paired here: trust and connect once pairing is through
+    // Paired here: trust and connect once pairing is through
     property BluetoothDevice pairingDevice: null
-    // Pairing from its side, accepted here: trust once paired, so it
-    // reconnects without asking
+    // Pairing from its side, accepted: trust once paired
     property BluetoothDevice incomingDevice: null
-    // Paired while already connected (only the link, no profiles): connect
-    // again after it drops
+    // Paired while already connected (link only, no profiles): connect again after it drops
     property BluetoothDevice reconnectDevice: null
 
     function setEnabled(on: bool): void {
@@ -80,8 +62,7 @@ Singleton {
         adapter.enabled = on;
     }
 
-    // Pair new device: discovery, and visible so a phone finds this machine
-    // too, both until searchTimer ends them
+    // Discovery, and visible so a phone finds this machine, until searchTimer
     function search(): void {
         if (!adapter || !adapter.enabled)
             return;
@@ -94,8 +75,6 @@ Singleton {
         searchTimer.restart();
     }
 
-    // Done in the Pair new device box: the search ends and this machine
-    // turns invisible
     function finishSearch(): void {
         stopSearch();
         setVisible(false);
@@ -109,10 +88,8 @@ Singleton {
             setVisible(false);
     }
 
-    // The Visible switch: visible for visibleTimer. BlueZ's
-    // DiscoverableTimeout is left alone (it is saved across restarts); the
-    // shell turns visibility off itself, and turns it on again when that
-    // timeout drops it during a search (the Connections below).
+    // Visible for visibleTimer. BlueZ's DiscoverableTimeout is left alone (it is
+    // saved across restarts); the shell turns visibility off itself.
     function setVisible(on: bool): void {
         visibleForSearch = false;
         if (!adapter)
@@ -125,14 +102,12 @@ Singleton {
             adapter.discoverable = on;
     }
 
-    // Quickshell's `pairing` ends when its Pair() call times out (25 s), while
-    // BlueZ waits up to a minute for the agent's answer. A service request
-    // comes from a device that is already paired, so it doesn't count.
+    // Quickshell's `pairing` ends when Pair() times out (25 s), while BlueZ waits
+    // up to a minute for the agent. A service request (already paired) doesn't count.
     function isPairing(d: var): bool {
         return d.pairing || agent.kind !== "" && agent.kind !== "service" && agent.devicePath === d.dbusPath;
     }
 
-    // A device's flags for BtState
     function flags(d: var): var {
         return {
             pairing: isPairing(d),
@@ -143,18 +118,15 @@ Singleton {
         };
     }
 
-    // Pairing, connecting or disconnecting: no Connect or Disconnect
     function busy(d: var): bool {
         return BtState.busy(flags(d));
     }
 
-    // Progress, Connected or Paired (BtState.stateText)
     function stateText(d: var): string {
         return BtState.stateText(flags(d));
     }
 
-    // Connecting a connected or connecting device (and the like) only logs an
-    // error in Quickshell, hence the state checks
+    // Quickshell only logs an error for a connected or busy device, hence the checks
     function connectDevice(d: var): void {
         if (!d.connected && d.state !== BluetoothDeviceState.Connecting)
             d.connect();
@@ -185,8 +157,7 @@ Singleton {
         d.forget();
     }
 
-    // Accepting a device that pairs from its side also trusts it once paired;
-    // allowing a service trusts the device, so BlueZ doesn't ask again
+    // Accepting also trusts the device (once paired), so BlueZ doesn't ask again
     function accept(): void {
         const d = requestDevice;
         if (d && agent.kind === "service")
@@ -200,8 +171,7 @@ Singleton {
         agent.reject();
     }
 
-    // A passkey (up to 6 digits) or PIN (1-16 characters); anything else is
-    // ignored
+    // A passkey (up to 6 digits) or PIN (1-16 characters); anything else is ignored
     function submit(text: string): void {
         if (requestDevice)
             noteIncoming(requestDevice);
@@ -213,8 +183,7 @@ Singleton {
             incomingDevice = d;
     }
 
-    // Registered whenever it is wanted, also before an adapter exists: it
-    // registers again by itself when bluetoothd (re)starts
+    // Registered whenever wanted; it registers again when bluetoothd (re)starts
     PairingAgent {
         id: agent
 
@@ -225,8 +194,7 @@ Singleton {
                 if (!ok)
                     root.pairingDevice = null;
                 else if (!d.pairing)
-                    // Quickshell's Pair() call already timed out: no failure
-                    // will be seen, so stop waiting after a while
+                    // Pair() already timed out: no failure will be seen, so stop waiting after a while
                     pairingTimer.restart();
             }
             if (!ok && root.incomingDevice && root.incomingDevice.dbusPath === path)
@@ -234,8 +202,7 @@ Singleton {
         }
     }
 
-    // A code shown for typing on the device gets no answer and BlueZ never
-    // cancels it: it ends when the device is paired
+    // BlueZ never cancels a shown code: it ends when the device is paired
     Connections {
         target: root.requestDevice
 
@@ -248,8 +215,7 @@ Singleton {
     Connections {
         target: root.pairingDevice
 
-        // Pair() failed (it ends after paired when it works); while the agent
-        // still has a request for the device, it only timed out
+        // Pair() failed; while the agent still has a request for the device, it only timed out
         function onPairingChanged(): void {
             const d = root.pairingDevice;
             if (!d.pairing && !d.paired && !root.isPairing(d))
@@ -319,8 +285,6 @@ Singleton {
         id: visibleTimer
 
         interval: 180000
-        // A search running then (Visible was on before it) ends the
-        // visibility with it
         onTriggered: {
             if (searchTimer.running)
                 root.visibleForSearch = true;
@@ -329,9 +293,7 @@ Singleton {
         }
     }
 
-    // BlueZ's DiscoverableTimeout ran out during a search the shell made
-    // the machine visible for (or that started with the Visible switch on):
-    // visible again until the search ends
+    // DiscoverableTimeout ran out during a search: visible again until the search ends
     Connections {
         target: root.adapter
 
