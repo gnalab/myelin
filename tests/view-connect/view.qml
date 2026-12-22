@@ -67,7 +67,8 @@ import qs.widgets
                 const p = panel("network");
                 const w = find(p, "wifi");
                 before = {
-                    header: p.header.mapToItem(p, 0, 0).y
+                    header: p.header.mapToItem(p, 0, 0).y,
+                    home: row(w, "Home").mapToItem(p, 0, 0).y
                 };
                 p.openJoin("");
                 p.joinSecurity = "eap";
@@ -82,8 +83,34 @@ import qs.widgets
                 ok("max: the panel at its maximum", p.atMax && p.implicitHeight === Theme.panelMaxHeight, [p.atMax, p.implicitHeight]);
                 check("max: the header stays where it was", p.header.mapToItem(p, 0, 0).y, before.header);
                 ok("max: the body is the one scroll", p.bodyScroll.scrolls, p.bodyScroll.contentHeight);
-                ok("max: the body scrolled", p.bodyScroll.contentY > 0, p.bodyScroll.contentY);
+                check("max: nothing above the box moved", row(w, "Home").mapToItem(p, 0, 0).y, before.home);
+                check("max: the body not scrolled", p.bodyScroll.contentY, 0);
                 ok("max: the box's head in view", inView(p.bodyScroll.flick, head), head.mapToItem(p.bodyScroll.flick, 0, 0).y);
+            },
+            // Pair new device pushing the panel to its maximum: the paired rows stay put, the box opens below
+            () => scene("network/bluetooth", {
+                    settings: { island: { scale: 1.3 } },
+                    world: { bluetooth: { searching: false, visible: true, devices: [{ name: "WH-1000XM4", icon: "audio-headset", connected: true, paired: true, battery: 0.8 }, { name: "MX Master 3", icon: "input-mouse", paired: true }, { name: "Pixel 8", icon: "phone", paired: true }, { name: "JBL Flip 6", icon: "audio-card" }, { name: "Tile Mate" }, { name: "Canon EOS R8", icon: "camera-photo" }, { name: "Galaxy S24", icon: "phone" }, { name: "Keychron K3", icon: "input-keyboard" }] } }
+                }),
+            () => hold(400),
+            () => {
+                const p = panel("network");
+                const pair = row(p, "Pair new device");
+                before = {
+                    first: row(p, "WH-1000XM4").mapToItem(p, 0, 0).y,
+                    pair: pair.mapToItem(p, 0, 0).y
+                };
+                pointer.mouseClick(pair, pair.width / 2, pair.height / 2);
+                return waitFor(() => p.atMax, 3000, "pair: the panel at its maximum");
+            },
+            () => hold(700),
+            () => {
+                const p = panel("network");
+                const box = pieces(p, Box).find(b => b.visible && b.kind === "open") ?? null;
+                ok("pair: the box opens", box !== null);
+                check("pair: the paired rows stay put", row(p, "WH-1000XM4").mapToItem(p, 0, 0).y, before.first);
+                const head = box ? pieces(box, ItemRow)[0] : null;
+                ok("pair: the box's head where the row was, or under it", head && head.mapToItem(p, 0, 0).y >= before.pair - 0.5, [head?.mapToItem(p, 0, 0).y, before.pair]);
             },
             // A source's missing tool: Missing, its line in the body role
             // and what it costs in the secondary one

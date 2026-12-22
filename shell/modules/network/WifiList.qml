@@ -220,7 +220,7 @@ ColumnLayout {
         list.settle();
         const inList = rowBoxOpen && !unfolded;
         const scroller = inList ? list : panel.bodyScroll;
-        const box = otherOpen ? otherBox : rowBox;
+        const box = otherOpen ? otherHead : rowBox;
         if (withBox)
             scroller.reveal(box, false);
         const line = activeForm.focusedLine();
@@ -276,7 +276,7 @@ ColumnLayout {
         if (formOpen)
             Qt.callLater(focusForm);
     }
-    onUnfoldedChanged: showOpen(true)
+    onUnfoldedChanged: showOpen(false)
 
     Connections {
         target: root.picker
@@ -425,7 +425,7 @@ ColumnLayout {
         visible: root.listShown
         room: root.unfolded ? Infinity : root.listRoom
         spacing: Theme.rowGap
-        onHeightChanged: root.showOpen(true)
+        onHeightChanged: root.showOpen(false)
 
         // On the rows' column, so the rows' own hover still works
         HoverHandler {
@@ -498,9 +498,11 @@ ColumnLayout {
 
         kind: "open"
         visible: root.otherOpen
-        onImplicitHeightChanged: root.showOpen(true)
+        onImplicitHeightChanged: root.showOpen(false)
 
         ItemRow {
+            id: otherHead
+
             action: true
             title: "Other network"
             clickable: false

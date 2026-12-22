@@ -73,7 +73,8 @@ ColumnLayout {
 
     function showBox(): void {
         panel.bodyScroll.settle();
-        panel.bodyScroll.reveal(box, false);
+        // Its head only: the rows above stay put
+        panel.bodyScroll.reveal(boxHead, false);
     }
 
     function showRequest(): void {
@@ -256,7 +257,8 @@ ColumnLayout {
     ScrollBox {
         id: paired
 
-        Layout.preferredHeight: root.unfolded ? contentHeight : root.pairedFolded
+        // Unfolding never shrinks it: what is under it stays put
+        Layout.preferredHeight: root.unfolded ? Math.max(contentHeight, root.pairedFolded) : root.pairedFolded
         visible: root.listOpen && root.pairedDevices.length > 0
         room: root.unfolded ? Infinity : root.rowsRoom
         spacing: Theme.rowGap

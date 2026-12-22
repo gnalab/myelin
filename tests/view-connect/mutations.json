@@ -145,5 +145,12 @@
    "    function commonError(code: int, errors: string): string {\n",
    "    function commonError(code: int, errors: string): string {\n        console.warn(`nmcli: ${errorLine(errors)}`);\n"
   ]
+ ],
+ "bt-reveal-whole-box": [
+  ["modules/network/BluetoothList.qml", "panel.bodyScroll.reveal(boxHead, false);", "panel.bodyScroll.reveal(box, false);"]
+ ],
+ "wifi-reveal-whole-box": [
+  ["modules/network/WifiList.qml", "const box = otherOpen ? otherHead : rowBox;", "const box = otherOpen ? otherBox : rowBox;"],
+  ["modules/network/WifiList.qml", "    onUnfoldedChanged: showOpen(false)", "    onUnfoldedChanged: showOpen(true)"]
  ]
 }
