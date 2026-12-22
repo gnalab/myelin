@@ -26,10 +26,9 @@ override_dh_auto_install:
 	rm -rf debian/myelin/usr/share/licenses
 
 # The user turns the unit on (systemctl --user enable myelin); nothing
-# enables it for every user. A recipe of its own: an empty override would
-# fall through to the catch-all rule above.
+# enables it for every user. The package's scripts still disable it on purge.
 override_dh_installsystemduser:
-	@echo "dh_installsystemduser skipped: myelin.service is enabled per user"
+	dh_installsystemduser --no-enable
 
 override_dh_auto_clean:
 	dh_auto_clean
