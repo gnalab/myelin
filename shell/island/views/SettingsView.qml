@@ -380,7 +380,7 @@ ListPanel {
         return true;
     }
 
-    // Its Key's step, else 1 (the settings docs check wants one or the other)
+    // Its Key's step, else 1 (the settings suite wants one or the other)
     function stepOf(entry: var): real {
         return entry.step > 0 ? entry.step : 1;
     }

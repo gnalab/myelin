@@ -1,6 +1,6 @@
 #!/bin/sh
 # config.sh <shell dir> <out dir>: the light config the settings checks run
-# (nix/settings-check.nix, docs.py): of <shell dir> (shell/ or a package's
+# (nix/settings-check.nix, tests/lib/shell.sh): of <shell dir> (shell/ or a package's
 # share/myelin) only services/Settings.qml, registry/, modulelist/Modules.qml
 # and each modules/*/Module.qml. Qt compiles every singleton of a folder it
 # imports, so the other services, the modules' views, bar parts and Main.qml

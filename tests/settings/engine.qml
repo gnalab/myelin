@@ -531,6 +531,9 @@ ShellRoot {
                     eq("core first", Settings.entries.findIndex(e => e.module !== "") === Settings.entries.filter(e => e.module === "").length, true);
                     eq("step island.scale", Settings.entries.find(e => e.key === "island.scale").step, 0.05);
                     eq("step none", Settings.entries.find(e => e.key === "sound.step").step, 0);
+                    // A number key is whole or has a step: the page's stepper moves by it
+                    const defaultOf = key => key.split(".").reduce((o, w) => o?.[w], Settings.defaults);
+                    eq("every number whole or stepped", Settings.entries.filter(e => typeof defaultOf(e.key) === "number" && !e.integer && !(e.step > 0)).map(e => e.key), []);
                     eq("fileOnly", Settings.entries.filter(e => e.fileOnly).map(e => e.key), ["settings.enable", "settings.overrides"]);
                     eq("advanced", Settings.entries.find(e => e.key === "clipboard.pasteDelay").advanced, true);
                     const big = Settings.entries.filter(e => !e.advanced && (Settings.rules[e.key].oneOf ?? []).length > 4).map(e => e.key);

@@ -1,5 +1,5 @@
 #!/bin/sh
-# The settings suite: services/Settings.qml, its keys and the key reference.
+# The settings suite: services/Settings.qml and its keys.
 #   engine   one shell per case (engine.qml) in the settings check's light
 #            config, each in a home with its files laid out first (user,
 #            system, overrides.json): layers, the overrides file (read,
@@ -12,8 +12,6 @@
 #            (UPDATE=1: written to golden.txt instead)
 #   probe    the engine with modules of every rule kind and modules that
 #            break the key rules (probe/, probe.qml)
-#   docs     the key reference's generator (nix/settings-check/docs.py):
-#            what must fail, says why; what must pass
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/settings
 . "$T/lib/env.sh" settings
@@ -24,7 +22,7 @@ S=$T/settings
 ALLOW=' settings: '
 trap cleanup EXIT
 : > "$OUT/result.txt"
-PHASES=${PHASES:-engine ipc stepper cases probe docs}
+PHASES=${PHASES:-engine ipc stepper cases probe}
 
 # listmodule <shell dir> <name>: the module listed first in the copy's
 # modulelist/Modules.qml, as a module added by hand is
@@ -239,184 +237,6 @@ probe() {
     "$(sed -n '/STEP load-ids/,/STEP load-states/p' "$L" | grep -c 'unknown name "ghost" in probe.views')" 1
 }
 
-# docs: the generator over copies of the installed shell and README.md
-docs() {
-  D=$W/docs
-  rm -rf "$D"; mkdir -p "$D"
-  newhome "$W/h-docs"
-  dcopy() { # <dir>: a fresh shell, README.md and generator (laid out as
-    # the repo has it, nix/settings-check/, so a mutation of docs.py applies)
-    rm -rf "$1"; mkdir -p "$1/nix"
-    cp -r "$P/share/myelin" "$1/shell"; cp -r "$R/nix/settings-check" "$1/nix/"; cp "$R/README.md" "$1/README.md"
-    chmod -R u+w "$1"
-    mutate "$1/shell"
-    mutate "$1"
-  }
-  gen() { # <dir> <args...>
-    dd=$1; shift
-    (inhome "$PY" -B "$dd/nix/settings-check/docs.py" --quickshell "$W/myelin" "$@")
-  }
-  # <name> <want text> <args...>: must fail, saying <want text>
-  must_fail() {
-    n=$1 w=$2 dd=$D/$1
-    shift 2
-    if gen "$dd" "$@" > "$OUT/docs-$n.log" 2>&1; then fail "docs: $n must fail" "it passed"
-    elif grep -qF -- "$w" "$OUT/docs-$n.log"; then pass "docs: $n fails: $w"
-    else fail "docs: $n fails saying: $w" "see $OUT/docs-$n.log"; fi
-  }
-  must_pass() {
-    n=$1 dd=$D/$1
-    shift
-    if gen "$dd" "$@" > "$OUT/docs-$n.log" 2>&1; then pass "docs: $n passes"; else fail "docs: $n passes" "see $OUT/docs-$n.log"; fi
-  }
-  A() { echo "--shell $D/$1/shell --readme $D/$1/README.md"; }
-  CS=registry/CoreSettings.qml
-
-  dcopy "$D/baseline"
-  must_pass baseline --check $(A baseline) --save-dump "$D/dump.json"
-  # The dump: every key once, the defaults, the modules, no problems
-  "$PY" -B - "$D/dump.json" "$P/share/myelin/modules" > "$OUT/docs-dump.log" 2>&1 <<'EOF' && pass "docs: the dump has every key once, the defaults, the modules" || fail "docs: the dump" "see $OUT/docs-dump.log"
-import json, os, sys
-d = json.load(open(sys.argv[1]))
-keys = [k["key"] for k in d["entries"]]
-assert len(keys) == len(set(keys)) and len(keys) > 140, len(keys)
-assert d["problems"] == [], d["problems"]
-assert d["modules"] == sorted(os.listdir(sys.argv[2])), d["modules"]
-assert d["defaults"]["island"]["closeDelay"] == 3000
-EOF
-  # The reference marks advanced keys and says what a key needs (the words
-  # as README.md wraps them, joined)
-  "$PY" -B - "$D/baseline/README.md" > "$OUT/docs-marks.log" 2>&1 <<'EOF' && pass "docs: README marks advanced keys and writes what a key needs" || fail "docs: README's advanced marks and needs" "see $OUT/docs-marks.log"
-import re, sys
-t = re.sub(r"\s+", " ", open(sys.argv[1]).read())
-for w in ["- `island.speed` (advanced): divides", "- `idle.lock`: seconds",
-          "Needs `idle.lock` other than `0`; the settings page greys it until then.",
-          "Needs `bluetooth.enable` on; the settings page greys it",
-          'Needs `wallpaper.rotate` set to `"timed"`; the settings page greys it',
-          "- `vpn.command.name` (advanced): the command source's title, beside other sources. "
-          'Needs `vpn.sources` holding `"command"`; the settings page hides it until then.']:
-    assert w in t, w
-assert t.count("(advanced): ") == 24, t.count("(advanced): ")
-assert t.count("the settings page greys it until then.") == 8, t.count("the settings page greys it until then.")
-EOF
-  ( BGJOBS=
-    # In the Keys (a quickshell run each)
-    dcopy "$D/doc-missing"; edit "$D/doc-missing/shell/$CS" '            label: "Main monitor"
-            doc: "the monitor' '            label: "Main monitor"
-            hint: "the monitor'
-    must_fail doc-missing "key island.output has no doc" --check $(A doc-missing)
-  ) & track "docs/doc-missing"
-  ( BGJOBS=
-    dcopy "$D/label-missing"; edit "$D/label-missing/shell/$CS" 'label: "Main monitor"' 'hint: "Main monitor"'
-    must_fail label-missing "key island.output has no label" --check $(A label-missing)
-  ) & track "docs/label-missing"
-  ( BGJOBS=
-    # A needs naming no key: the schema's problem (the settings check fails
-    # on the same Settings.schema.problems)
-    dcopy "$D/needs-unknown"; edit "$D/needs-unknown/shell/$CS" 'needs: ({ key: "idle.lock", not: 0 })' 'needs: ({ key: "idle.ghost", not: 0 })'
-    must_fail needs-unknown "key idle.dim needs idle.ghost, which is no key" --check $(A needs-unknown)
-  ) & track "docs/needs-unknown"
-  ( BGJOBS=
-    dcopy "$D/no-step"; edit "$D/no-step/shell/$CS" '            value: 3000
-            step: 100' '            value: 3000'
-    must_fail no-step "key island.closeDelay is a number without \`integer\` or \`step\`" --check $(A no-step)
-  ) & track "docs/no-step"
-  ( BGJOBS=
-    dcopy "$D/doc-changed"; edit "$D/doc-changed/shell/$CS" 'doc: "lock before the system sleeps (see Lock)."' 'doc: "lock before the system sleeps."'
-    must_fail doc-changed "is not what the Keys say" --check $(A doc-changed)
-    # Write mode writes what the check wants
-    gen "$D/doc-changed" $(A doc-changed) > "$OUT/docs-write.log" 2>&1
-    must_pass doc-changed --check $(A doc-changed)
-    expect "docs: write puts the new doc in README.md" \
-      "$(grep -cF -- '- `lock.beforeSleep`: lock before the system sleeps.' "$D/doc-changed/README.md")" 1
-  ) & track "docs/doc-changed"
-  ( BGJOBS=
-    dcopy "$D/default-changed"; edit "$D/default-changed/shell/$CS" '            value: 3000
-            step: 100' '            value: 3001
-            step: 100'
-    must_fail default-changed '"closeDelay": 3001' --check $(A default-changed)
-  ) & track "docs/default-changed"
-  ( BGJOBS=
-    # A module added: its keys go into the modules block, its derived
-    # enable first, with no README text of its own; a key without a doc fails
-    dcopy "$D/module"
-    mkdir -p "$D/module/shell/modules/probe"
-    cat > "$D/module/shell/modules/probe/Module.qml" <<'EOF'
-import QtQuick
-import qs.registry
-
-ModuleSpec {
-    name: "probe"
-    settings: Key {
-        key: "probe.interval"
-        value: 30
-        min: 5
-        integer: true
-        label: "Interval"
-        doc: "seconds between two reads."
-    }
-}
-EOF
-    listmodule "$D/module/shell" probe
-    must_fail module "is not what the Keys say" --check $(A module)
-    gen "$D/module" $(A module) > "$OUT/docs-module-write.log" 2>&1
-    must_pass module --check $(A module)
-    for w in '#### probe' '- `probe.enable`: the probe module; `false` turns it off.' \
-      '- `probe.interval`: seconds between two reads.' '"probe": { "enable": true, "interval": 30 }'; do
-      expect "docs: module: README.md has $w" "$(grep -cF -- "$w" "$D/module/README.md" | sed 's/^[1-9][0-9]*$/yes/')" yes
-    done
-    edit "$D/module/shell/modules/probe/Module.qml" 'doc: "seconds between two reads."' 'hint: "x"'
-    must_fail module "key probe.interval has no doc" --check $(A module)
-  ) & track "docs/module"
-  # In the README (each on the saved dump: no quickshell)
-  rd() { # <name> <old> <new> <want>
-    dcopy "$D/$1"; edit "$D/$1/README.md" "$2" "$3"
-    must_fail "$1" "$4" --check --dump "$D/dump.json" --readme "$D/$1/README.md"
-  }
-  rd readme-edited '- `idle.dimOpacity`: how dark the dim gets (0 to 1).' '- `idle.dimOpacity`: how dark the dim gets.' "is not what the Keys say"
-  rd readme-no-block '<!-- keys: idle -->' '<!-- idle -->' "the keys idle.* have no block"
-  rd readme-twice '<!-- keys: idle -->' '<!-- keys: idle lock -->' "lock has a block already"
-  rd readme-unknown '<!-- keys: idle -->' '<!-- keys: idle ghost -->' "no key starts with ghost"
-  rd readme-no-defaults '<!-- keys: defaults -->' '<!-- defaults -->' "needs one <!-- keys: defaults --> block, not 0"
-  rd readme-no-modules '<!-- keys: modules -->' '<!-- modules -->' "needs one <!-- keys: modules --> block, not 0"
-  rd readme-nested '<!-- keys: idle -->
-' '<!-- keys: idle -->
-<!-- keys: lock -->
-' "a block starts inside another"
-  # In the generator
-  gd() { # <name> <old> <new> <want>
-    dcopy "$D/$1"; edit "$D/$1/nix/settings-check/docs.py" "$2" "$3"
-    must_fail "$1" "$4" --check --dump "$D/dump.json" --readme "$D/$1/README.md"
-  }
-  gd gen-width 'WIDTH = 100' 'WIDTH = 90' "is not what the Keys say"
-  gd gen-defaults 'def inline(v):
-    if isinstance(v, dict):' 'def inline(v):
-    if False:' "is not what the Keys say"
-  # A key without a doc in the dump: named; and with that check gone the
-  # README still differs
-  "$PY" -B - "$D/dump.json" "$D/dump-nodoc.json" <<'EOF'
-import json, sys
-d = json.load(open(sys.argv[1]))
-next(e for e in d["entries"] if e["key"] == "fonts.ui")["doc"] = ""
-json.dump(d, open(sys.argv[2], "w"))
-EOF
-  dcopy "$D/dump-nodoc"
-  must_fail dump-nodoc "key fonts.ui has no doc" --check --dump "$D/dump-nodoc.json" --readme "$D/dump-nodoc/README.md"
-  dcopy "$D/gen-nodoc-off"; edit "$D/gen-nodoc-off/nix/settings-check/docs.py" '        if not doc:
-            problems.append' '        if False:
-            problems.append'
-  must_fail gen-nodoc-off "is not what the Keys say" --check --dump "$D/dump-nodoc.json" --readme "$D/gen-nodoc-off/README.md"
-  "$PY" -B - "$D/dump.json" "$D/dump-problem.json" <<'EOF'
-import json, sys
-d = json.load(open(sys.argv[1]))
-d["problems"] = ["module x: key x.y has no default (value)"]
-json.dump(d, open(sys.argv[2], "w"))
-EOF
-  dcopy "$D/dump-problems"
-  must_fail dump-problems "the keys break the settings rules" --check --dump "$D/dump-problem.json" --readme "$D/dump-problems/README.md"
-  bgwait
-}
-
 for ph in $PHASES; do
   case $ph in
   engine) job engine engine ;;
@@ -424,7 +244,6 @@ for ph in $PHASES; do
   stepper) job stepper stepper ;;
   cases) job cases cases ;;
   probe) job probe probe ;;
-  docs) job docs docs ;;
   *) fail "settings: phase $ph" "no such phase" ;;
   esac
 done

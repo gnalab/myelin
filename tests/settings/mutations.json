@@ -655,32 +655,11 @@
    "        },\n        Key {\n            key: \"island.motion\""
   ]
  ],
- "docs-advanced-unmarked": [
+ "keys-step-dropped": [
   [
-   "nix/settings-check/docs.py",
-   "{' (advanced)' if k['advanced'] else ''}",
-   "{''}"
-  ]
- ],
- "docs-needs-unwritten": [
-  [
-   "nix/settings-check/docs.py",
-   "    need = needs_text(k[\"needs\"])\n",
-   "    need = \"\"\n"
-  ]
- ],
- "docs-needs-hide-greys": [
-  [
-   "nix/settings-check/docs.py",
-   "\"hides\" if needs.get(\"hide\") else \"greys\"",
-   "\"greys\""
-  ]
- ],
- "docs-needs-not-as-value": [
-  [
-   "nix/settings-check/docs.py",
-   "    elif \"not\" in needs:\n",
-   "    elif False:\n"
+   "registry/CoreSettings.qml",
+   "            value: 3000\n            step: 100\n",
+   "            value: 3000\n"
   ]
  ],
  "settings-toshown-numbers-only": [

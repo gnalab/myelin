@@ -4,10 +4,9 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// The core's settings keys, one Key each. Settings joins them with the modules' keys in this order, which
-// is also the README key reference's (generated from the docs by nix/settings-check/docs.py; a doc is
-// Markdown after "`key`: "). Imports only QtQuick, Quickshell and this folder: the Nix settings check
-// runs Settings with only the registry beside it.
+// The core's settings keys, one Key each. Settings joins them with the modules' keys in this order.
+// Imports only QtQuick, Quickshell and this folder: the Nix settings check runs Settings with only the
+// registry beside it.
 Singleton {
     id: root
 

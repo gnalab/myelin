@@ -3,7 +3,7 @@
   { "<name>": [[<file>, <old>, <new>, <count>], ...], ... }
 <file> is a path in the shell folder (shell/ in the repo, share/myelin in the
 package: "services/Settings.qml"), or a repo path outside shell/
-("nix/settings-check/docs.py") for a suite that copies those files as the repo lays
+("nix/settings-check/config.sh") for a suite that copies those files as the repo lays
 them out; <old> must be in it exactly <count> times
 (default 1; the fourth item may be left out), each replaced by <new>. A
 mutation is a bug the suite must catch: run with it, the suite must fail.

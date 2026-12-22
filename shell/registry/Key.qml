@@ -31,8 +31,8 @@ QtObject {
     // The page stepper's step; 0: 1 for a whole number, else 0.1
     property real step
     property string label
-    // Markdown, shown on the settings page and in the generated README reference; lines after the first
-    // (joined by "\n") are kept as they are (a code block)
+    // What the key does, in Markdown: its description, read here in the source (the settings page shows
+    // `label` and the key path); lines after the first (joined by "\n") are a code block
     property string doc
     // Under its group's closed Advanced row on the settings page (search still finds it)
     property bool advanced

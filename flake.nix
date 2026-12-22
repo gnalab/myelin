@@ -57,20 +57,6 @@
       # The native QML modules (plugin/) and their import dir
       plugin = pkgs: pkgs.callPackage ./nix/plugin.nix { };
       pluginQml = pkgs: "${plugin pkgs}/lib/qt-6/qml";
-      # A command run in the repo (it writes files there)
-      inRepo =
-        pkgs: name: text:
-        pkgs.writeShellApplication {
-          inherit name;
-          runtimeInputs = [ pkgs.python3 ];
-          text = ''
-            if [ ! -e flake.nix ] || [ ! -e shell/shell.qml ]; then
-              echo "Run this in the myelin repo (it writes files there)." >&2
-              exit 1
-            fi
-            ${text}
-          '';
-        };
     in
     {
       packages = forAllSystems (pkgs: {
@@ -87,13 +73,6 @@
         # `nix run .#update-icons [-- <name>...]` in the repo: copies Lucide's
         # SVGs of every icon in shell/icons/ and the names given (nix/icons.nix)
         update-icons = pkgs.callPackage ./nix/icons.nix { };
-        # `nix run .#update-settings-docs` in the repo: rewrites README's settings
-        # key reference from the keys (nix/settings-check/docs.py)
-        update-settings-docs =
-          inRepo pkgs "myelin-update-settings-docs"
-            "python3 nix/settings-check/docs.py --quickshell ${
-              pkgs.lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.default
-            }";
         # `nix run .#tests -- [options] [suite...]` in the repo: tests/run.sh
         # with the suites' tools; it builds the package from the working tree
         tests = pkgs.writeShellApplication {
@@ -127,7 +106,7 @@
             pkgs.quickshell
             pkgs.kdePackages.qtdeclarative # qmllint, qmlls, qmlformat
             pkgs.nixfmt
-            pkgs.python3 # nix/settings-check/docs.py, the tests
+            pkgs.python3 # the tests
           ]
           ++ pkgs.lib.attrValues (myelinOf pkgs).tools;
           # nix/qmllint.sh shell $QML_DIRS
@@ -343,16 +322,6 @@
             }
             ''
               python3 ${./nix/debian-lint.py} ${./packaging/obs}
-              touch $out
-            '';
-        # README's settings key reference (every key's description and default)
-        # is what nix/settings-check/docs.py writes from the keys
-        settings-docs-current =
-          pkgs.runCommand "myelin-settings-docs-current" { nativeBuildInputs = [ pkgs.python3 ]; }
-            ''
-              python3 ${./nix/settings-check}/docs.py --check \
-                --quickshell ${pkgs.lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.default} \
-                --shell ${./shell} --readme ${./README.md}
               touch $out
             '';
         # The settings check passes a good file through
@@ -596,7 +565,6 @@
                 ./tests
                 ./nix/settings-check
                 ./nix/boot-check
-                ./README.md
               ];
             };
           in
