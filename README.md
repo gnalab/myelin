@@ -588,8 +588,8 @@ runs, nothing reaches the shell any more, but the name stays the shell's until i
   Not grouped, one list without cards, with the app's name before each summary.
 - One entry is selected: the first when the view opens, or the one whose peek was clicked (its
   group opens). It shows four lines of the body and, while the app's notification lives, its
-  actions as buttons (the default one primary and first; those that don't fit fold into "+n", a
-  menu with the rest). The selection fill shows once a key or a click on
+  actions as buttons (the default one first; the first one primary, so without a default the
+  app's first, as on the peek; those that don't fit fold into "+n", a menu with the rest). The selection fill shows once a key or a click on
   an entry came: the first Up or Down, or a click on that entry, only shows it. Up and Down move
   the selection, Right and Left open or close its group, Enter runs its default action (without one: what its
   `notifications.clickOpens` rule names), Delete dismisses it, Shift+Delete clears its app, `m`

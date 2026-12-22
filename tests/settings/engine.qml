@@ -643,6 +643,7 @@ ShellRoot {
                     eq("needsText: its own", Settings.needsText(Settings.entryOf["wallpaper.interval"].needs), "Needs timed rotation");
                     // shownAs both ways: seconds as minutes, fractions as percents
                     eq("toShown: minutes", [Settings.toShown("idle.lock", 900), Settings.toShown("idle.lock", 90)], [15, 1.5]);
+                    eq("toShown: anything but a number as it is", [Settings.toShown("idle.lock", undefined) === undefined, Settings.toShown("idle.lock", "x")], [true, "x"]);
                     eq("fromShown: seconds", [Settings.fromShown("idle.lock", 15), Settings.fromShown("idle.lock", 16), Settings.fromShown("idle.lock", 1440)], [900, 960, 86400]);
                     eq("fromShown: a whole number of seconds", Settings.fromShown("idle.lock", 0.123), 7);
                     eq("toShown: percent", [Settings.toShown("island.scale", 1.15), Settings.toShown("island.opacity", 0.97), Settings.toShown("idle.dimOpacity", 0.6)], [115, 97, 60]);

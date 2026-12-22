@@ -105,6 +105,62 @@
                 const acts = pieces(p, "FoldRow", "actions");
                 ok("actions: each entry's +n opens the island's menu", acts.length > 0 && acts.every(r => r.menuHost === IslandState), acts.length);
             },
+            // A selected entry's actions: the default one first and
+            // primary, else the app's first one primary (as on the peek)
+            () => scene("notifications/default", {
+                    world: {
+                        notifications: {
+                            history: [
+                                {
+                                    app: "Signal",
+                                    desktop: "signal-desktop",
+                                    summary: "Alex",
+                                    body: "Lunch?",
+                                    age: 2,
+                                    actions: [
+                                        {
+                                            id: "reply",
+                                            text: "Reply"
+                                        },
+                                        {
+                                            id: "default",
+                                            text: "Open"
+                                        }
+                                    ]
+                                },
+                                {
+                                    app: "Thunderbird",
+                                    desktop: "thunderbird",
+                                    summary: "Invoice",
+                                    body: "Ready.",
+                                    age: 5,
+                                    actions: [
+                                        {
+                                            id: "read",
+                                            text: "Mark as read"
+                                        },
+                                        {
+                                            id: "later",
+                                            text: "Later"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                }),
+            () => {
+                const p = panel("notifications");
+                const shownButtons = () => pieces(p, "FoldRow", "actions").filter(r => r.visible).reduce((all, r) => all.concat(pieces(r, "Button").filter(b => b.visible)), []).sort((a, b) => a.mapToItem(null, 0, 0).x - b.mapToItem(null, 0, 0).x).map(b => [b.text, b.kind]);
+                check("actions: the default first and primary", shownButtons(), [["Open", "primary"], ["Reply", "secondary"]]);
+                p.selectAt(1);
+                return hold(300);
+            },
+            () => {
+                const p = panel("notifications");
+                const shownButtons = pieces(p, "FoldRow", "actions").filter(r => r.visible).reduce((all, r) => all.concat(pieces(r, "Button").filter(b => b.visible)), []).sort((a, b) => a.mapToItem(null, 0, 0).x - b.mapToItem(null, 0, 0).x).map(b => [b.text, b.kind]);
+                check("actions: without a default the first primary", shownButtons, [["Mark as read", "primary"], ["Later", "secondary"]]);
+            },
             () => scene("notifications/empty"),
             () => {
                 const p = panel("notifications");

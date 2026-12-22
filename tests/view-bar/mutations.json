@@ -85,9 +85,9 @@
  ],
  "peek-actions-app-order": [
   [
-   "modules/notifications/NotificationPeek.qml",
-   "return lead === undefined ? [] : [lead].concat(two.filter(a => a !== lead));",
-   "return two;"
+   "modules/notifications/History.js",
+   "return all.filter(a => a.identifier === \"default\").concat(all.filter(a => a.identifier !== \"default\"));",
+   "return all;"
   ]
  ],
  "peek-actions-never-below": [
@@ -135,8 +135,8 @@
  "peek-primary-kind-last": [
   [
    "modules/notifications/NotificationPeek.qml",
-   "kind: index === 0 ? \"primary\" : \"secondary\"",
-   "kind: index === 1 ? \"primary\" : \"secondary\""
+   "kind: History.actionKind(index)",
+   "kind: History.actionKind(1 - index)"
   ]
  ],
  "peek-layout-keeps-label": [
@@ -172,13 +172,6 @@
    "modules/notifications/NotificationSource.qml",
    "if (Peeks.allowed(NotificationPeeks.kindOf(e)) && (pick === null",
    "if ((pick === null"
-  ]
- ],
- "tray-menu-markup": [
-  [
-   "modules/tray/TrayMenu.qml",
-   "return text.replace(/<\\/?u>/g, \"\");",
-   "return text;"
   ]
  ],
  "tray-menu-no-separators": [

@@ -95,7 +95,7 @@
         // The udiskie menu of every kind of entry (TrayMenu maps them)
         readonly property var kinds: [
             {
-                text: "<u>M</u>ount all"
+                text: "Mount all"
             },
             {
                 separator: true
@@ -465,7 +465,7 @@
                 return waitFor(() => !IslandState.menuShown, 3000, "closed by the pick");
             },
             () => {
-                check("pick: triggered once", trayCalls("triggered"), [["udiskie", "<u>M</u>ount all"]]);
+                check("pick: triggered once", trayCalls("triggered"), [["udiskie", "Mount all"]]);
                 IslandState.open("tray", false);
                 return waitFor(() => trayView()?.visible === true, 3000, "the tray list again");
             },

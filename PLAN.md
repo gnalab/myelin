@@ -826,7 +826,8 @@ height, tab position and rise); the lip is clamped to the header, so the outline
   `shownEntries` (`History.visible`), kept in step by one handler on that list (gone: the entry now at its
   place; hidden by a group the user closed: the group's first; hidden by an arrival in its closed group: the
   group opens). Only an explicit selection (a key, a click, a peek click) scrolls the list to it
-  (`revealPending`); rows rebuilt by a list change never do. Only the selected entry shows its actions and
+  (`revealPending`); rows rebuilt by a list change never do. Only the selected entry shows its actions (the
+  default one first; the first primary, the peek's rule: `History.actionOrder`, `actionKind`) and
   four body lines. Its selection fill shows only after a key or a click on an entry (`fillShown`; owner
   2026-12-16: the fill on an entry the pointer never touched read as a stray highlight): on opening and
   after a peek click the entry is selected without it, and the first Up or Down only shows it. Keys go to the view (it takes the focus

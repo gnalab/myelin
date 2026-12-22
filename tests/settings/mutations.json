@@ -609,7 +609,7 @@
  "settings-toshown-no-factor": [
   [
    "services/Settings.qml",
-   "        return a ? Number((v * a.factor).toPrecision(12)) : v;\n",
+   "        return a && typeof v === \"number\" ? Number((v * a.factor).toPrecision(12)) : v;\n",
    "        return v;\n"
   ]
  ],
@@ -688,6 +688,13 @@
    "nix/settings-check/docs.py",
    "    elif \"not\" in needs:\n",
    "    elif False:\n"
+  ]
+ ],
+ "settings-toshown-numbers-only": [
+  [
+   "services/Settings.qml",
+   "return a && typeof v === \"number\" ? ",
+   "return a ? "
   ]
  ]
 }

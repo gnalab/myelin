@@ -51,7 +51,7 @@
  "system-mute-no-reason": [
   [
    "modules/notifications/GroupBox.qml",
-   "(enabled ? \"\" : \" · \" + Notifications.muteBlocked)",
+   "(enabled ? \"\" : \" \u00b7 \" + Notifications.muteBlocked)",
    "\"\""
   ]
  ],
@@ -179,6 +179,20 @@
    "modules/notifications/EntryRow.qml",
    "                menuHost: IslandState\n",
    ""
+  ]
+ ],
+ "system-actions-app-order": [
+  [
+   "modules/notifications/EntryRow.qml",
+   "readonly property var actions: History.actionOrder(entry.actions)",
+   "readonly property var actions: Array.from(entry.actions)"
+  ]
+ ],
+ "system-actions-default-only-primary": [
+  [
+   "modules/notifications/EntryRow.qml",
+   "kind: History.actionKind(i),",
+   "kind: a.identifier === \"default\" ? \"primary\" : \"secondary\","
   ]
  ],
  "system-power-low-plain": [

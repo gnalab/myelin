@@ -20,7 +20,8 @@ import "History.js" as History
 // at the text's width under the body (its percent after the body); its age
 // as the detail, and under the pointer × (dismiss) in the age's place. While
 // selected its actions follow on a line of their own (the default one
-// primary and first; what doesn't fit folds into "+n"). The lead and the age
+// first; the first one primary, so without a default the app's first, as on
+// the peek; what doesn't fit folds into "+n"). The lead and the age
 // stay centred on the first two lines whatever opens under them.
 //
 // The selection fill while selected once the view shows it
@@ -39,8 +40,9 @@ Item {
     readonly property bool hovered: hover.hovered
     // The app's icon for an entry without a picture
     readonly property var app: Notifications.appInfo(entry.appKey)
-    // The default action first (History.actionKind makes it primary)
-    readonly property var actions: Array.from(entry.actions).sort((a, b) => (b.identifier === "default") - (a.identifier === "default"))
+    // The default action first, the first one primary (History.actionOrder,
+    // History.actionKind)
+    readonly property var actions: History.actionOrder(entry.actions)
     // The summary's line and the body's first: where the lead and the age
     // are centred
     readonly property real firstLines: summary.implicitHeight + (body.visible ? Theme.bodyLineHeight : 0)
@@ -156,14 +158,15 @@ Item {
                 Layout.bottomMargin: Theme.gapSmall
                 menuHost: IslandState
                 visible: row.selected && row.actions.length > 0
-                items: row.selected ? row.actions.map(a => ({
+                items: row.selected ? row.actions.map((a, i) => ({
                             text: History.actionLabel(a),
+                            kind: History.actionKind(i),
                             action: a
                         })) : []
                 delegate: Button {
                     property var modelData
 
-                    kind: modelData ? History.actionKind(modelData.action) : "secondary"
+                    kind: modelData?.kind ?? "secondary"
                     text: modelData?.text ?? ""
                     onClicked: actionLine.picked(modelData)
                 }

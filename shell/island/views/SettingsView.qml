@@ -484,8 +484,7 @@ ListPanel {
         if (row.kind !== "number")
             return false;
         const rule = Settings.rules[row.key];
-        const shown = x => x === undefined ? undefined : Settings.toShown(row.key, x);
-        change(row.key, Settings.fromShown(row.key, Steps.stepped(shown(v), steps, row.step, shown(rule.min) ?? -Infinity, shown(rule.max) ?? Infinity)));
+        change(row.key, Settings.fromShown(row.key, Steps.stepped(Settings.toShown(row.key, v), steps, row.step, Settings.toShown(row.key, rule.min) ?? -Infinity, Settings.toShown(row.key, rule.max) ?? Infinity)));
         return true;
     }
 

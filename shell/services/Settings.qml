@@ -300,10 +300,10 @@ Singleton {
 
     // A number of `key` as the settings page shows it (its Key's shownAs:
     // times the factor), clear of float noise (1.15 * 100 is 115, not
-    // 114.99999999999999)
-    function toShown(key: string, v: real): real {
+    // 114.99999999999999); anything but a number (undefined, text) as it is
+    function toShown(key: string, v: var): var {
         const a = entryOf[key]?.shownAs;
-        return a ? Number((v * a.factor).toPrecision(12)) : v;
+        return a && typeof v === "number" ? Number((v * a.factor).toPrecision(12)) : v;
     }
 
     // A number the settings page shows (or took typed) as `key` holds it:

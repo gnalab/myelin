@@ -7,12 +7,12 @@ import qs.island
 
 // A tray item's own menu as the island's Menu (IslandState.openMenu; design
 // "General rules" B), not the toolkit's: the app's entries (TrayMenuOpener)
-// as Menu rows, their labels as plain text (the D-Bus menu's mnemonic marks
-// dropped), their icons, separators and disabled entries, a check on a
-// checked checkbox or radio entry, › on an entry with a submenu, which opens
-// beside it. A pick closes the island, then calls the entry's `triggered`
-// once (the app's "clicked": it acts, and a window it raises gets the focus
-// the island had).
+// as Menu rows, their labels as plain text (Quickshell's QsMenuEntry.text,
+// the mnemonic's "_" already dropped), their icons, separators and disabled
+// entries, a check on a checked checkbox or radio entry, › on an entry with a
+// submenu, which opens beside it. A pick closes the island, then calls the
+// entry's `triggered` once (the app's "clicked": it acts, and a window it
+// raises gets the focus the island had).
 //
 // open() asks the app for the entries (they come a moment later) and shows
 // the menu once there are some, at `anchorItem` (its end on the anchor's end
@@ -59,12 +59,6 @@ Item {
         own.made = [];
     }
 
-    // A label as plain text: Quickshell marks a mnemonic ("_File") as
-    // "<u>F</u>ile"
-    function plain(text: string): string {
-        return text.replace(/<\/?u>/g, "");
-    }
-
     // An opener's entries (createObject gives a QObject to the linter)
     function entriesOf(o: var): var {
         return o.entries;
@@ -92,7 +86,7 @@ Item {
     component Entry: QtObject {
         required property var source
 
-        readonly property string text: root.plain(source?.text ?? "")
+        readonly property string text: source?.text ?? ""
         readonly property string icon: source?.icon ?? ""
         readonly property bool enabled: source?.enabled !== false
         readonly property bool isSeparator: source?.isSeparator === true

@@ -30,12 +30,9 @@ PeekContent {
     // The notification on the peek; follows the app's updates while it
     // shows, null once it is gone
     readonly property NotificationEntry entry: info.entry ?? null
-    // The actions under the pointer: the first two, the primary one first
-    readonly property var actions: {
-        const two = hovered && entry ? Array.from(entry.actions).slice(0, 2) : [];
-        const lead = two.find(a => a.identifier === "default") ?? two[0];
-        return lead === undefined ? [] : [lead].concat(two.filter(a => a !== lead));
-    }
+    // The actions under the pointer: the app's first two, the primary one
+    // first (History.actionOrder)
+    readonly property var actions: hovered && entry ? History.actionOrder(Array.from(entry.actions).slice(0, 2)) : []
     readonly property bool progressShown: actions.length === 0 && (entry?.progress ?? -1) >= 0
     readonly property bool countShown: actions.length === 0 && Notifications.queue.length > 0
 
@@ -95,7 +92,7 @@ PeekContent {
             required property var modelData
             required property int index
 
-            kind: index === 0 ? "primary" : "secondary"
+            kind: History.actionKind(index)
             text: History.actionLabel(modelData)
             onClicked: root.act(modelData.identifier)
         }

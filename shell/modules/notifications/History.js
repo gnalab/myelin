@@ -74,9 +74,17 @@ function actionLabel(a) {
     return a.identifier === "default" && a.text === "" ? "Open" : a.text;
 }
 
-// An action button's kind (Button.kind): the default one primary
-function actionKind(a) {
-    return a.identifier === "default" ? "primary" : "secondary";
+// A notification's actions (NotificationEntry.actions) in the order their
+// buttons go: the default one first, the others as the app lists them
+function actionOrder(actions) {
+    const all = Array.from(actions);
+    return all.filter(a => a.identifier === "default").concat(all.filter(a => a.identifier !== "default"));
+}
+
+// An action button's kind (Button.kind) by its place in actionOrder(): the
+// first is the primary (the default one, else the first the app lists)
+function actionKind(index) {
+    return index === 0 ? "primary" : "secondary";
 }
 
 // A muted app's name and icon by its key (NotificationEntry.appKey): from its

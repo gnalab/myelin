@@ -62,11 +62,6 @@ ItemRow {
     readonly property bool summary: modelData.kind === "list" || modelData.kind === "palette"
     // The reset button's name: where the value goes back to
     readonly property string backTo: isHead ? "" : Settings.holdsIn(Settings.file, key) ? "settings.json's value" : Settings.systemOf(key) !== "" ? "the system settings' value" : "the default"
-    // A number in the unit the page shows it in (Key.shownAs), a limit
-    // too (undefined stays so)
-    function shown(v: var): var {
-        return typeof v === "number" ? Settings.toShown(key, v) : v;
-    }
 
     // The text row's editor (fieldView) or the number's field (the
     // Stepper's NumberField), else null
@@ -320,9 +315,9 @@ ItemRow {
         id: stepperView
 
         Stepper {
-            value: row.shown(row.value ?? 0)
-            min: row.shown(row.rule.min) ?? -Infinity
-            max: row.shown(row.rule.max) ?? Infinity
+            value: Settings.toShown(row.key, row.value ?? 0)
+            min: Settings.toShown(row.key, row.rule.min) ?? -Infinity
+            max: Settings.toShown(row.key, row.rule.max) ?? Infinity
             step: row.modelData.step
             unit: row.modelData.unit
             onMoved: value => row.view.change(row.key, Settings.fromShown(row.key, value))

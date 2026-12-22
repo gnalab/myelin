@@ -149,21 +149,21 @@
  "options-shown-stepper-value": [
   [
    "island/views/SettingsRow.qml",
-   "            value: row.shown(row.value ?? 0)\n",
+   "            value: Settings.toShown(row.key, row.value ?? 0)\n",
    "            value: row.value ?? 0\n"
   ]
  ],
  "options-shown-stepper-max": [
   [
    "island/views/SettingsRow.qml",
-   "            max: row.shown(row.rule.max) ?? Infinity\n",
+   "            max: Settings.toShown(row.key, row.rule.max) ?? Infinity\n",
    "            max: row.rule.max ?? Infinity\n"
   ]
  ],
  "options-shown-stepper-min": [
   [
    "island/views/SettingsRow.qml",
-   "            min: row.shown(row.rule.min) ?? -Infinity\n",
+   "            min: Settings.toShown(row.key, row.rule.min) ?? -Infinity\n",
    "            min: row.rule.min ?? -Infinity\n"
   ]
  ],
@@ -177,7 +177,7 @@
  "options-shown-steprow-raw": [
   [
    "island/views/SettingsView.qml",
-   "        change(row.key, Settings.fromShown(row.key, Steps.stepped(shown(v), steps, row.step, shown(rule.min) ?? -Infinity, shown(rule.max) ?? Infinity)));\n",
+   "        change(row.key, Settings.fromShown(row.key, Steps.stepped(Settings.toShown(row.key, v), steps, row.step, Settings.toShown(row.key, rule.min) ?? -Infinity, Settings.toShown(row.key, rule.max) ?? Infinity)));\n",
    "        change(row.key, Steps.stepped(v, steps, row.step, rule.min ?? -Infinity, rule.max ?? Infinity));\n"
   ]
  ],
