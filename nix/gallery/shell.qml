@@ -31,17 +31,15 @@ import qs.widgets
 // (duration 0). The device pixel ratio comes from QT_SCALE_FACTOR (2x).
 //
 // A scenario: { name ("<state>/<scenario>"), desc, use (names of `sets`,
-// world fragments merged in order), world, settings (merged
-// over the settings file for this one), overrides (overrides.json's object
-// for this one, in memory: Settings.loadOverrides; none: empty), warns (texts
-// of the warnings it logs on purpose, e.g. a bad value's: the run doesn't
-// fail on a log line holding one; gallery.nix reads expected-warnings.txt),
-// target ("island", "screen" or
-// "side"), context (wallpaper and window behind), fullscreenWindow (that
-// window covers the screen), dim (the idle dim over it), lock ("main" or
-// "side": the lock screen of the island's monitor or of another one), steps,
-// late, looks }. Steps run
-// in order once the island is back at rest:
+// world fragments merged in order), world, settings (merged over the
+// settings file), overrides (overrides.json's object, in memory; none:
+// empty), warns (texts of warnings it logs on purpose: a log line holding one
+// doesn't fail the run; gallery.nix reads expected-warnings.txt), target
+// ("island", "screen" or "side"), context (wallpaper and window behind),
+// fullscreenWindow (that window covers the screen), dim (the idle dim over
+// it), lock ("main" or "side": the lock screen of the island's monitor or of
+// another one), steps, late, looks }. Steps run in order once the island is
+// back at rest:
 //   ["open", mode]                   IslandState.open
 //   ["peek", kind, data]             a held peek; for "notification" data is
 //                                    { entry: <index in the history> }
@@ -57,23 +55,19 @@ import qs.widgets
 //                                    { prop, value } (prop may be a path like
 //                                    "item.id"); with target "side" in the
 //                                    side strip; the first visible one, depth
-//                                    first, that the pointer can reach (not
-//                                    0 wide or high, no ancestor at opacity
-//                                    0: a row's folded actions); optional:
-//                                    nth (the nth of all of them, from 0, top
-//                                    to bottom then left to right; one inside
-//                                    another counts once), in (a
-//                                    spec: search only under what it names),
-//                                    at ([fx, fy]: where on the item, as
-//                                    fractions; [0.5, 0.5]), moves (2: a
-//                                    second move 1 px on, which a HoverSelect
-//                                    list takes as the pointer moving onto a
-//                                    row: it selects)
+//                                    first, the pointer can reach (not 0 wide
+//                                    or high, no ancestor at opacity 0).
+//                                    Optional: nth (from 0, top to bottom
+//                                    then left to right; one inside another
+//                                    counts once), in (a spec: search only
+//                                    under it), at ([fx, fy] fractions on the
+//                                    item; [0.5, 0.5]), moves (2: a second
+//                                    move 1 px on, which a HoverSelect list
+//                                    takes as moving onto a row: it selects)
 //   ["press", spec]                  in `late` only: the button down on that
-//                                    item, not released (a pressed look);
-//                                    hover it in `steps` first. Released
-//                                    before the next scenario. Not on a
-//                                    power tile (held, it runs its hold)
+//                                    item until the next scenario (a pressed
+//                                    look); hover it in `steps` first. Not on
+//                                    a power tile (held, it runs its hold)
 //   ["key", name, mods]              a key pressed and released on the
 //                                    focused item: name as in Qt.Key_<name>
 //                                    ("Down", "F1", "A") or one character
@@ -92,9 +86,8 @@ import qs.widgets
 // merged over the scenario's.
 //
 // Environment: GALLERY_OUT (run dir: raw/<name with / as __>.png, run.json,
-// tokens.json), GALLERY_ONLY (a comma list of scenario names and prefixes
-// ending in /; empty: all), GALLERY_HOLD=1 (no walk; IPC `gallery` shows
-// scenarios for a look).
+// tokens.json), GALLERY_ONLY (comma list of scenario names and prefixes
+// ending in /; empty: all), GALLERY_HOLD=1 (no walk; IPC `gallery show`).
 ShellRoot {
     id: root
 
@@ -577,8 +570,7 @@ ShellRoot {
         }
     }
 
-    // Theme, fonts as rendered, and the settings that shape the
-    // layout, for tokens.md
+    // Theme, fonts as rendered and the settings, for tokens.md
     function writeTokens(): void {
         const theme = {};
         for (const k in Theme) {

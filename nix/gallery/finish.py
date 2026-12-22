@@ -1,5 +1,5 @@
 # Turns a gallery run (raw grabs, run.json, tokens.json from the gallery
-# shell) into the designer's folder: cropped PNGs in <state>/<scenario>.png,
+# shell) into the gallery folder: cropped PNGs in <state>/<scenario>.png,
 # index.html (the contact sheet), tokens.md, coverage.md, README.md, and
 # with --zip the zip of it all.
 #
@@ -216,7 +216,7 @@ if problems:
         print("  " + p, file=sys.stderr)
     sys.exit(1)
 
-# Only a complete run becomes the deliverable
+# Only a complete run is zipped
 if a.zip and not a.draft and not a.partial:
     base = os.path.basename(os.path.normpath(a.out))
     with zipfile.ZipFile(a.zip, "w", zipfile.ZIP_DEFLATED) as z:

@@ -11,18 +11,16 @@
         "aarch64-linux"
       ];
       forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
-      # programs.myelin.settings checked by the package's own settings check
-      # (nix/settings-check.nix), as the modules do
+      # programs.myelin.settings checked as the modules check it (nix/settings-check.nix)
       checkSettings = pkgs: checkSettingsOf pkgs (myelinOf pkgs);
-      # ... by the settings check of another build of the package
+      # ... by another build of the package
       checkSettingsOf =
         pkgs: myelin: settings:
         import ./nix/settings-check.nix { inherit pkgs myelin settings; };
       # The package
       myelinOf = pkgs: self.packages.${pkgs.stdenv.hostPlatform.system}.default;
-      # A build of the package (base) with a folder of nix/tests/ laid over
-      # shell/ before the build: module folders (modules/<name>/) and the
-      # module list that names them (modulelist/)
+      # A build of the package (base) with a nix/tests/ folder (modules/<name>/,
+      # modulelist/) laid over shell/
       withModules =
         base: dir:
         base.overrideAttrs (old: {
@@ -32,10 +30,9 @@
             chmod -R u+w shell
           '';
         });
-      # The package without its module folders, the core alone (whatever
-      # modules shell/modules/ holds, also none), its module list empty
-      # (nix/tests/core-only): the base of the checks that must not depend
-      # on them
+      # The core alone: no module folders, an empty module list
+      # (nix/tests/core-only); the base of the checks that must not depend on
+      # any module
       coreOnly =
         pkgs:
         withModules ((myelinOf pkgs).overrideAttrs (old: {
@@ -43,15 +40,13 @@
             rm -rf shell/modules shell/modulelist
           '';
         })) ./nix/tests/core-only;
-      # A boot of a build of the package offscreen, its IPC answers and its
-      # log checked (nix/boot-check.nix)
+      # An offscreen boot of a build, its IPC answers and log checked
+      # (nix/boot-check.nix)
       bootCheck =
         pkgs: name: myelin: expect:
         import ./nix/boot-check.nix ({ inherit pkgs name myelin; } // expect);
-      # What the core alone (coreOnly) answers: `island views` (its view of
-      # registry/Views.qml `core`; the shared look has no section without
-      # modules), tabs as "|", and its IPC targets (shell.qml,
-      # services/Settings.qml)
+      # What coreOnly answers to `island views` (tabs as "|"; the shared look
+      # panel has no section without modules) and its IPC targets
       coreViews = "settings|Settings|system|on";
       coreTargets = [
         "idle"
@@ -59,8 +54,7 @@
         "lock"
         "settings"
       ];
-      # The native QML modules (plugin/: pairing agent, logind), and the import
-      # dir they land in
+      # The native QML modules (plugin/) and their import dir
       plugin = pkgs: pkgs.callPackage ./nix/plugin.nix { };
       pluginQml = pkgs: "${plugin pkgs}/lib/qt-6/qml";
       # A command run in the repo (it writes files there)
@@ -86,25 +80,22 @@
         locktest = pkgs.callPackage ./nix/locktest.nix {
           myelin = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
         };
-        # `nix run .#gallery`: every state rendered to PNGs for the design pass
+        # `nix run .#gallery`: every state rendered to PNGs
         gallery = pkgs.callPackage ./nix/gallery.nix {
           myelin = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
         };
         # `nix run .#update-icons [-- <name>...]` in the repo: copies Lucide's
-        # SVG files into shell/icons/, every one there and the names given
-        # (nix/icons.nix)
+        # SVGs of every icon in shell/icons/ and the names given (nix/icons.nix)
         update-icons = pkgs.callPackage ./nix/icons.nix { };
         # `nix run .#update-settings-docs` in the repo: rewrites README's settings
-        # key reference from the keys (nix/settings-check/docs.py, run by this
-        # flake's quickshell)
+        # key reference from the keys (nix/settings-check/docs.py)
         update-settings-docs =
           inRepo pkgs "myelin-update-settings-docs"
             "python3 nix/settings-check/docs.py --quickshell ${
               pkgs.lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.default
             }";
         # `nix run .#tests -- [options] [suite...]` in the repo: tests/run.sh
-        # with the tools the suites need (the package itself it builds from
-        # the repo's files, untracked ones too)
+        # with the suites' tools; it builds the package from the working tree
         tests = pkgs.writeShellApplication {
           name = "myelin-tests";
           runtimeInputs = [
@@ -131,8 +122,7 @@
 
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
-          # The shell's tools, as the package's launcher has them
-          # (nix/package.nix)
+          # The shell's tools, as on the launcher's PATH (nix/package.nix)
           packages = [
             pkgs.quickshell
             pkgs.kdePackages.qtdeclarative # qmllint, qmlls, qmlformat
@@ -142,11 +132,11 @@
           ++ pkgs.lib.attrValues (myelinOf pkgs).tools;
           # nix/qmllint.sh shell $QML_DIRS
           QML_DIRS = "${pkgs.quickshell}/lib/qt-6/qml ${pkgs.kdePackages.qtdeclarative}/lib/qt-6/qml ${pluginQml pkgs}";
-          # `quickshell -p shell` finds the Myelin.* QML modules (the
-          # package's launcher sets the same)
+          # `quickshell -p shell` finds the Myelin.* QML modules, as the
+          # launcher sets it
           QML_IMPORT_PATH = pluginQml pkgs;
-          # The wallpaper's image formats (webp, tiff, avif, jxl, heif), as in
-          # the package's launcher; quickshell's own wrapper prefixes its dirs
+          # The wallpaper's image formats (webp, tiff, avif, jxl, heif), as the
+          # launcher sets them; quickshell's wrapper prefixes its own dirs
           QT_PLUGIN_PATH =
             pkgs.lib.concatMapStringsSep ":" (p: "${p}/lib/qt-6/plugins")
               (myelinOf pkgs).qtPlugins;
@@ -174,9 +164,8 @@
                 ${pluginQml pkgs}
               touch $out
             '';
-        # The gallery's config (`nix run .#gallery`): the package's shell with
-        # the fixture services; a fixture missing a member the views use
-        # fails here
+        # The gallery's config: the package's shell with the fixture services;
+        # a fixture missing a member the views use fails here
         qmllint-gallery =
           pkgs.runCommand "myelin-qmllint-gallery" { nativeBuildInputs = [ pkgs.kdePackages.qtdeclarative ]; }
             ''
@@ -195,8 +184,8 @@
               touch $out
             '';
         # Every shell/icons/*.svg and LUCIDE-LICENSE is the pinned Lucide
-        # version's file (nix/icons.nix), and every icon there is used: its
-        # name is a quoted string somewhere in shell/
+        # version's file (nix/icons.nix), and every icon is named as a quoted
+        # string somewhere in shell/
         icons-current =
           let
             lucide = self.packages.${pkgs.stdenv.hostPlatform.system}.update-icons;
@@ -223,8 +212,7 @@
             fi
             touch $out
           '';
-        # The shell without its modules (the core alone) boots clean: its views
-        # are the core's (`island views`), its IPC targets too
+        # The core alone boots clean, with the core's views and IPC targets
         modules-none = bootCheck pkgs "myelin-modules-none" (coreOnly pkgs) {
           calls = [
             {
@@ -237,12 +225,10 @@
           ];
           targets = coreTargets;
         };
-        # ... and with a module added to the core alone and listed in its
-        # modulelist/ (nix/tests/modules-probe: a panel, a bar part, a key,
-        # Main.qml with an IPC target): its panel
-        # joins the views in its group's order, on with its module, its bar
-        # part the default of its zone's key by its order, and its target
-        # answers with its key's default
+        # ... and with one module added (nix/tests/modules-probe: a panel, a
+        # bar part, a key, Main.qml with an IPC target): its panel joins the
+        # views in its group's order, on with its module; its bar part joins
+        # its zone's default by its order; its target answers its key's default
         modules-probe =
           bootCheck pkgs "myelin-modules-probe" (withModules (coreOnly pkgs) ./nix/tests/modules-probe)
             {
@@ -272,8 +258,7 @@
               targets = coreTargets ++ [ "probe" ];
             };
         # Every tool services/Tools.qml checks at start is one nix/package.nix
-        # names: the package's (on its launcher's PATH), the session's (the
-        # NixOS module installs it) or the system's, so a Nix user sees no
+        # names (tools, sessionTools or systemTools), so a Nix user sees no
         # tool warning
         tools-listed =
           let
@@ -315,19 +300,17 @@
               [ "$stale" = 0 ]
               touch $out
             '';
-        # The PKGBUILDs as bash (the variables makepkg reads or sets are
-        # neither unused nor unset)
+        # The PKGBUILDs as bash; SC2034/SC2154 off: makepkg reads and sets
+        # those variables
         aur-shellcheck =
           pkgs.runCommand "myelin-aur-shellcheck" { nativeBuildInputs = [ pkgs.shellcheck ]; }
             ''
               shellcheck -s bash -e SC2034,SC2154 ${./packaging/aur}/*/PKGBUILD
               touch $out
             '';
-        # A release's versions agree: VERSION with the AUR package's pkgver
-        # (myelin-git's comes from its pkgver()) and
-        # the Debian changelog's and .dsc's upstream version; the Adwaita fonts
-        # the distro packages bundle with nixpkgs' adwaita-fonts (the Nix
-        # package's)
+        # VERSION matches aur/myelin's pkgver and the Debian changelog's and
+        # .dsc's upstream version (myelin-git's comes from its pkgver()); the
+        # Adwaita fonts the distro packages bundle match nixpkgs' adwaita-fonts
         release-versions =
           pkgs.runCommand "myelin-release-versions" { } ''
             v=${pkgs.lib.fileContents ./VERSION}
@@ -346,10 +329,9 @@
             [ "$bad" = 0 ]
             touch $out
           '';
-        # The Debian files parse (dpkg-parsechangelog, python-debian's control
-        # and copyright parsers), dpkg-source builds a source package of them
-        # with the fields packaging/obs/myelin.dsc has, and debian/rules finds
-        # the fonts tarball where the build service puts it
+        # The Debian files parse, dpkg-source builds a source package with the
+        # fields of packaging/obs/myelin.dsc, and debian/rules finds the fonts
+        # tarball where the build service puts it (nix/debian-lint.py)
         debian-lint =
           pkgs.runCommand "myelin-debian-lint"
             {
@@ -458,9 +440,9 @@
           battery.low = 20;
           wallpaper.folder = "~/Walls";
         };
-        # A file naming views and bar parts this myelin doesn't have (a module
-        # removed since) passes: the names are only printed, the shell leaves
-        # them out and keeps the rest of each list
+        # A file naming views and bar parts this myelin doesn't have (e.g. of a
+        # removed module) passes: the names are only printed, and the shell
+        # keeps the rest of each list
         settings-ids = checkSettings pkgs {
           bar.right = [
             "layout"
@@ -482,10 +464,9 @@
             }
           ];
         };
-        # A module's keys join the check (nix/tests/settings-modules, laid
-        # into the core alone: the derived probe.enable, its rules, a key of
-        # its bar part);
-        # its other files (a singleton Qt can't build) stay out of the check
+        # A module's keys join the check (nix/tests/settings-modules: the
+        # derived probe.enable, its rules, a key of its bar part); its other
+        # files (a singleton Qt can't build) stay out of the check
         settings-modules = checkSettingsOf pkgs (withModules (coreOnly pkgs) ./nix/tests/settings-modules) {
           probe = {
             enable = false;
@@ -529,10 +510,9 @@
             "unknown key probe.count"
           ];
         };
-        # A module removed since (the probe of modules-probe, against the core
-        # alone): a file naming its panel in an id list only gets a warning
-        # (the list keeps its other names), but its own keys are unknown keys,
-        # a problem like a typo (remove them too)
+        # A removed module (the probe, against the core alone): its panel in
+        # an id list only warns (the list keeps its other names), but its own
+        # keys are unknown keys, a problem like a typo
         settings-removed-module = pkgs.testers.testBuildFailure' {
           drv = checkSettingsOf pkgs (coreOnly pkgs) {
             probe.enable = true;
@@ -606,13 +586,8 @@
             "launcher.terminal should look like a command, its quotes closed (e.g. foot -e), not \"foot -e 'sh\""
           ];
         };
-        # The settings suite (tests/settings, as `sh tests/run.sh settings`
-        # runs it) in the build sandbox, over the package: the settings
-        # engine (layers, overrides.json, issues, entries), its IPC, the
-        # Stepper, every case against tests/settings/golden.txt, the module
-        # key rules, the key reference's generator; and the test lib's own
-        # suite (tests/selftest) it stands on, PAM and a private D-Bus in the
-        # sandbox included
+        # The settings suite and the test lib's own (tests/selftest) in the
+        # build sandbox, over the package
         tests-settings =
           let
             src = pkgs.lib.fileset.toSource {
@@ -637,12 +612,11 @@
                 sh ${src}/tests/run.sh selftest settings
               touch $out
             '';
-        # The lock suite's fail-closed phases (tests/lock: service, giveup,
-        # flow, ipc) in the build sandbox, over the package: nothing but the
-        # password unlocks, no lock() or sleep during the leave delay lets it
-        # through, a lost lock is taken again, a check PAM never answers is
-        # given up without unlocking, no unlock over IPC, the password in no
-        # log, file or process's arguments
+        # The lock suite's fail-closed phases in the build sandbox, over the
+        # package: nothing but the password unlocks, no lock() or sleep during
+        # the leave delay lets it through, a lost lock is taken again, a check
+        # PAM never answers is given up without unlocking, no unlock over IPC,
+        # the password in no log, file or process's arguments
         tests-lock =
           let
             src = pkgs.lib.fileset.toSource {
@@ -665,9 +639,7 @@
                 PHASES="service giveup flow ipc" sh ${src}/tests/run.sh lock
               touch $out
             '';
-        # The shared pieces' suites (tests/controls, tests/patterns,
-        # tests/widgets) in the build sandbox, over the package: each piece
-        # made on its own and driven through its methods and QtTest's events
+        # The shared pieces' suites in the build sandbox, over the package
         tests-pieces =
           let
             src = pkgs.lib.fileset.toSource {
@@ -690,16 +662,10 @@
                 sh ${src}/tests/run.sh controls patterns widgets
               touch $out
             '';
-        # The views' suites (tests/frame, tests/menu, tests/view-find,
-        # tests/view-connect, tests/view-listen, tests/view-look,
-        # tests/view-system, tests/view-options, tests/view-surfaces,
-        # tests/view-bar) in the build sandbox, over the package and the
-        # gallery's offscreen config: the island's frame and menu layer, the
-        # Find, Connect, Listen, Look and System views, the settings page's
-        # Advanced rows, needs and units, the lock and idle surfaces, and the
-        # bar, dock, peeks and tray menu over their fixture services; and
-        # tests/services-real, the real services those fixtures stand in for
-        # (Brightness, the notifications' Mute) over fake tools
+        # The views' suites in the build sandbox, over the package and the
+        # gallery's offscreen config (the views over fixture services), and
+        # services-real (the real services behind those fixtures, over fake
+        # tools)
         tests-views =
           let
             src = pkgs.lib.fileset.toSource {
@@ -731,7 +697,8 @@
       nixosModules.default = import ./nix/nixos-module.nix self;
 
       # programs.myelin.settings: the user's settings file (no service; the
-      # NixOS module runs the shell). homeManagerModules is the older name.
+      # NixOS module runs the shell). homeManagerModules: the same module
+      # under Home Manager's older output name.
       homeModules.default = import ./nix/hm-module.nix self;
       homeManagerModules.default = self.homeModules.default;
 

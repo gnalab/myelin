@@ -1,13 +1,11 @@
 # The settings file the Nix modules write (programs.myelin.settings), checked
 # at build time by myelin's own Settings.qml: the package's quickshell runs
-# offscreen with only that singleton, the registry it reads its keys from
-# (registry/, modulelist/Modules.qml and each module's manifest, laid out by
-# nix/settings-check/config.sh) and nix/settings-check/shell.qml, which writes
-# Settings.problems() and Settings.warnings() of the file. An unknown key or
-# a bad value fails the build with the problems listed, and so does a module
-# key that breaks the modules' rules (the package's own fault); a name in an
-# id list that no view or bar part has (a module removed since) is only
-# printed: the shell leaves it out. The output is the checked JSON file.
+# offscreen with only that singleton, its registry (laid out by
+# settings-check/config.sh) and settings-check/shell.qml, which writes
+# Settings.problems() and Settings.warnings() of the file. An unknown key, a
+# bad value or a module key that breaks the key rules fails the build with
+# the problems listed; a name in an id list that no view or bar part has is
+# only printed (the shell leaves it out). The output is the checked JSON file.
 # Runs in the build sandbox: no display, no D-Bus, no network.
 {
   pkgs,

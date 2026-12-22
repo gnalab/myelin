@@ -4,16 +4,15 @@
   coreutils,
 }:
 
-# The island's icons: Lucide's own SVG files (lucide-static from npm), one per
-# icon the shell draws, in shell/icons/ beside Lucide's licence
-# (LUCIDE-LICENSE). The folder is the list. `nix run .#update-icons` in the
-# repo copies every icon there again from the version below, and
-# `nix run .#update-icons -- <name>...` adds icons by their Lucide name
-# (lucide.dev/icons); an icon no longer used is removed with `git rm`. The
-# flake check icons-current fails when a file differs from this version's.
+# The island's icons: Lucide's SVG files (lucide-static from npm), one per
+# icon the shell draws, in shell/icons/ beside LUCIDE-LICENSE; the folder is
+# the list. `nix run .#update-icons` in the repo copies every icon there again
+# from the version below; `-- <name>...` adds icons by their Lucide name
+# (lucide.dev/icons); an unused icon goes with `git rm`. The flake check
+# icons-current fails when a file differs from this version's.
 let
-  # The newest release at least two weeks old when it was picked (1.83.0,
-  # 2026-11-28; picked 2026-12-12): Lucide publishes every few days
+  # A release at least two weeks old when picked (1.83.0: 2026-11-28);
+  # Lucide publishes every few days
   version = "1.83.0";
   src = fetchzip {
     url = "https://registry.npmjs.org/lucide-static/-/lucide-static-${version}.tgz";

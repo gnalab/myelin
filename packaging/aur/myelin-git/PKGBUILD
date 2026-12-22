@@ -1,4 +1,6 @@
 # Maintainer: gnalab <maintainer@example.invalid>
+# Dependencies and fonts as in aur/myelin/PKGBUILD (see there). Push to the
+# AUR only when this file changes.
 pkgname=myelin-git
 pkgver=0.1.0
 pkgdesc='Dynamic-Island-style desktop shell for niri and Hyprland'
@@ -58,7 +60,7 @@ pkgver() {
 }
 
 # The repository and the Adwaita fonts it bundles for the shell only
-# (share/myelin/fonts with its own fonts.conf; README "Install")
+# (share/myelin/fonts with its own fonts.conf)
 build() {
   cmake -B build -S myelin -G Ninja \
     -DCMAKE_INSTALL_PREFIX=/usr \

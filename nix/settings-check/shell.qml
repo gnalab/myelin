@@ -1,14 +1,11 @@
 //@ pragma StateDir $BASE/myelin
-// The config of the Nix build's settings check (nix/settings-check.nix):
-// only services/Settings.qml, the registry (registry/, modulelist/Modules.qml
-// and the modules' manifests) from the package and this file, so no other service
-// starts (no D-Bus, no Wayland, no tools). Reads the
-// file named by MYELIN_SETTINGS_CHECK, writes the line "checked" and then,
-// one per line, to MYELIN_SETTINGS_RESULT: "module: " and each problem of
-// the keys (Settings.schema.problems: a module's, or the core's, which has
-// none), "problem: " and each of
-// Settings.problems() of the file, "warning: " and each of
-// Settings.warnings() (names left out of id lists); then quits.
+// The shell.qml of the Nix settings check (nix/settings-check.nix), over the
+// light config of config.sh: no other service starts (no D-Bus, Wayland or
+// tools). Reads the file MYELIN_SETTINGS_CHECK names and writes to
+// MYELIN_SETTINGS_RESULT the line "checked", then one line each:
+// "module: " + Settings.schema.problems (key rule breaks), "problem: " +
+// Settings.problems() of the file, "warning: " + Settings.warnings() (names
+// left out of id lists); then quits.
 
 import QtQuick
 import Quickshell

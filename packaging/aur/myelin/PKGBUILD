@@ -1,4 +1,14 @@
 # Maintainer: gnalab <maintainer@example.invalid>
+# Dependencies stay in step with aur/myelin-git, obs/debian/control,
+# nix/package.nix and, for a tool the shell runs, shell/services/Tools.qml.
+# After an edit: makepkg --printsrcinfo > .SRCINFO. Build in a copy (e.g. the
+# AUR clone): makepkg writes into its folder.
+# A release: VERSION, pkgver, pkgrel=1, obs/myelin.dsc (Version,
+# DEBTRANSFORM-TAR), obs/_service, a debian/changelog entry (dch -v
+# <version>-1); tag v<version>, then the tarball's sha256 first in sha256sums.
+# The flake check release-versions compares them. New Adwaita fonts: _fonts
+# and its sha256 in both PKGBUILDs, obs/_service, obs/debian/rules,
+# obs/debian/copyright.
 pkgname=myelin
 pkgver=0.1.0
 pkgdesc='Dynamic-Island-style desktop shell for niri and Hyprland'
@@ -43,7 +53,7 @@ sha256sums=('TODO-release-sha256'
 pkgrel=1
 
 # The release tarball and the Adwaita fonts it bundles for the shell only
-# (share/myelin/fonts with its own fonts.conf; README "Install")
+# (share/myelin/fonts with its own fonts.conf)
 build() {
   cmake -B build -S "$pkgname-$pkgver" -G Ninja \
     -DCMAKE_INSTALL_PREFIX=/usr \

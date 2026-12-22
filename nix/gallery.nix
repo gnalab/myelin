@@ -11,17 +11,18 @@
 }:
 
 # `nix run .#gallery`: every view and state of the island, the side strip and
-# the lock screen rendered to PNGs for the design pass, with an index.html
-# contact sheet, tokens.md (Theme, fonts, layout settings),
-# coverage.md (which scenario shows which branch of a view) and a zip.
+# the lock screen rendered to PNGs, with an index.html contact sheet,
+# tokens.md (Theme, fonts, layout settings), coverage.md (which scenario
+# shows which branch of a view) and a zip.
 #
-# The gallery shell (nix/gallery/shell.qml) runs the package's views over
-# fixture services (nix/gallery/services/, a module's in its gallery/
-# folder: same interface, data from nix/gallery/world.json plus a
-# scenario's overrides), walks nix/gallery/scenarios.json (its looks
-# expanded at build time, nix/gallery/expand.py), grabs each scenario at 2x (QT_SCALE_FACTOR) and quits. It runs in a nested niri (a window in the running session, real
-# Wayland and GPU rendering) with its own XDG folders, its own session bus
-# and no system bus, so nothing of the real session is read or changed.
+# The gallery shell (gallery/shell.qml) runs the package's views over fixture
+# services (gallery/services/, a module's in its gallery/ folder: same
+# interface, data from gallery/world.json plus a scenario's overrides), walks
+# gallery/scenarios.json (looks expanded at build time by gallery/expand.py),
+# grabs each scenario at 2x (QT_SCALE_FACTOR) and quits. It runs in a nested
+# niri (a window in the running session, real Wayland and GPU rendering) with
+# its own XDG folders, its own session bus and no system bus, so nothing of
+# the real session is read or changed.
 # --offscreen renders without Wayland and with the software renderer, for a
 # smoke test where there is no session (output stamped "draft", not zipped).
 let

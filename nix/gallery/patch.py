@@ -151,5 +151,5 @@ if offscreen:
                 open(p, "w").write(s)
                 swapped += n
     assert swapped > 0, "no ClippingRectangle to swap: drop this edit"
-    # Found by name: a view keeps its edit when it moves into a module
+    # Found by name, in the core or a module's folder
     edit(find("NotificationIcon.qml"), "root.radius > 0 ? rounded.contentItem : root", "root.radius > 0 ? rounded : root")

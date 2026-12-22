@@ -1,3 +1,4 @@
+# Dependencies stay in step with the PKGBUILDs (packaging/aur) and nix/package.nix.
 # Not in Depends: coreutils, findutils, grep, libc-bin (getent) (Essential on Debian); the bundled fonts.
 # Left out, not packaged for Debian or Ubuntu: tailscale
 Source: myelin

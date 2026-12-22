@@ -9,7 +9,7 @@
 
 # `nix run .#locktest`: the lock screen alone (nix/locktest/shell.qml) in a
 # nested niri, a window inside the running session, so a broken lock can't
-# lock the owner out. Lock, type, hot-reload and kill the test shell from the
+# lock the user out. Lock, type, hot-reload and kill the test shell from the
 # menu in the terminal. The test shell gets no system bus: logind's
 # LockedHint, Lock signals and sleep delay of the real session stay untouched.
 let

@@ -1,5 +1,7 @@
 <!-- The release tarball and the fonts the package bundles, downloaded and checked
-     on the build service. -->
+     on the build service. Upload with myelin.dsc and debian.tar.gz
+     (tar -C packaging/obs -czf debian.tar.gz debian). The OBS project config needs
+     `Preinstall: tar` for Debian Testing and Unstable (debtransform runs tar). -->
 <services>
   <service name="download_url">
     <param name="url">https://github.com/gnalab/myelin/archive/v0.1.0.tar.gz</param>
