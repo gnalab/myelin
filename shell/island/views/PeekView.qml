@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 
 import qs.island
+import qs.lib
 import qs.patterns
 import qs.registry
 import qs.theme
@@ -108,20 +109,19 @@ IslandView {
         IslandState.closeWith("dismissed");
     }
 
-    // Wheel angle not yet turned into a dismiss (touchpads send small steps):
-    // one notch (120) up dismisses
-    property real wheelRest: 0
+    // One notch up dismisses (WheelSteps: a touchpad's small steps add up, natural scrolling counts
+    // the way the fingers move)
+    WheelSteps {
+        id: wheelSteps
 
-    onInfoChanged: wheelRest = 0
+        interval: 0
+    }
+
+    onInfoChanged: wheelSteps.sum = 0
 
     function wheel(event: var): void {
-        // With natural scrolling the deltas come inverted
-        const up = event.inverted ? -event.angleDelta.y : event.angleDelta.y;
-        wheelRest = Math.max(0, wheelRest + up);
-        if (wheelRest >= 120) {
-            wheelRest = 0;
+        if (wheelSteps.step(event) < 0)
             dismissToHistory();
-        }
     }
 
     implicitWidth: wide ? Theme.notificationPeekWidth : Theme.peekWidth

@@ -264,5 +264,26 @@
    "return /^\\d+$/.test(name) || name === \"\" ? title : title + \" \u00b7 \" + name;",
    "return title;"
   ]
+ ],
+ "peek-wheel-any-way": [
+  [
+   "island/views/PeekView.qml",
+   "if (wheelSteps.step(event) < 0)",
+   "if (wheelSteps.step(event) !== 0)"
+  ]
+ ],
+ "peek-wheel-at-once": [
+  [
+   "island/views/PeekView.qml",
+   "if (wheelSteps.step(event) < 0)",
+   "if (event.angleDelta.y > 0)"
+  ]
+ ],
+ "lib-wheelsteps-not-inverted": [
+  [
+   "lib/WheelSteps.qml",
+   "event.angleDelta.y * (event.inverted ? -1 : 1)",
+   "event.angleDelta.y"
+  ]
  ]
 }

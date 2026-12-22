@@ -4,8 +4,9 @@
 #   pieces   controls.qml: NumberField's typing (Enter takes it, clamped and
 #            snapped, focus loss too; Esc and no number leave it), the Stepper's
 #            typing and keys, IconButton quiet at rest, Chip at the control
-#            height with its chevron and menu, Segmented, Slider steps,
-#            Button and Field forms, Track a pill, HoverFill's levels
+#            height with its chevron and menu, Segmented, Slider steps and
+#            wheel (natural scrolling too), Button and Field forms, Track a
+#            pill, HoverFill's levels
 #   hold     hold.qml: a held Stepper button's repeat, its steps and their
 #            times (Qt's: 300 ms, then every 100 ms, one more on release)
 #   pressout press-out.qml: a press outside a typing NumberField (slider

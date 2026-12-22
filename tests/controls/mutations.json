@@ -137,5 +137,11 @@
  ],
  "number-press-out-kept": [
   ["controls/NumberField.qml", "        visible: root.editing\n\n        PointHandler {", "        visible: false\n\n        PointHandler {"]
+ ],
+ "slider-wheel-not-inverted": [
+  ["controls/Slider.qml", "event.angleDelta.y / 120 * (event.inverted ? -1 : 1)", "event.angleDelta.y / 120"]
+ ],
+ "slider-wheel-no-handler": [
+  ["controls/Slider.qml", "onWheel: event => root.wheel(event)", "onWheel: event => {}"]
  ]
 }

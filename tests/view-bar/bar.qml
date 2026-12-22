@@ -297,6 +297,35 @@ import qs.widgets
             () => {
                 check("default listed last: still the primary, last", buttons().map(x => [x.text, x.kind]), [["Reply", "secondary"], ["Open", "primary"]]);
             },
+            // The wheel on a peek: a notch up ends it (a touchpad's small steps add up), a notch down
+            // does nothing; with natural scrolling the fingers moving up end it too
+            () => scene("peek/notification"),
+            () => {
+                const p = peek();
+                p.wheel({
+                    angleDelta: Qt.point(0, -120),
+                    inverted: false
+                });
+                check("wheel: a notch down leaves the peek", IslandState.mode, "peek");
+                p.wheel({
+                    angleDelta: Qt.point(0, 60),
+                    inverted: false
+                });
+                check("wheel: half a notch up leaves it", IslandState.mode, "peek");
+                p.wheel({
+                    angleDelta: Qt.point(0, 60),
+                    inverted: false
+                });
+                ok("wheel: a whole notch up ends it", IslandState.mode !== "peek", IslandState.mode);
+            },
+            () => scene("peek/notification"),
+            () => {
+                peek().wheel({
+                    angleDelta: Qt.point(0, -120),
+                    inverted: true
+                });
+                ok("wheel: natural scrolling: up ends it", IslandState.mode !== "peek", IslandState.mode);
+            },
             // Status peeks: the label drops first
             () => scene("peek/layout-long"),
             () => {

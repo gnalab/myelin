@@ -17,6 +17,8 @@
 #   actions  a notification's long actions on a line of their own at the
 #            text column, the primary first, the peek one line taller;
 #            short ones beside the lines, the primary last
+#   wheel    a notch up on a peek ends it (half notches add up; natural
+#            scrolling: the fingers up), a notch down doesn't
 #   status   a status peek's label drops first (layout, output)
 #   held     over a fullscreen window a critical notification may peek, a
 #            normal one waits (peek.fullscreen "quiet"); without the window

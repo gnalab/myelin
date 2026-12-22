@@ -425,6 +425,21 @@ ShellRoot {
                 eq("slider: a key by its step", Math.round(sl.level * 100), 38);
                 sl.level = 2;
                 eq("slider: a level past `to` fills the track", t.find(sl, x => x instanceof Track)?.value >= 1, true);
+                // The wheel: a notch up raises it by its step; with natural scrolling (inverted
+                // deltas) the fingers moving up raise it too
+                sl.level = 0.5;
+                sl.wheel({
+                    angleDelta: Qt.point(0, 120),
+                    inverted: false
+                });
+                eq("slider: a wheel notch up raises it", Math.round(sl.level * 100), 55);
+                sl.wheel({
+                    angleDelta: Qt.point(0, -120),
+                    inverted: true
+                });
+                eq("slider: natural scrolling: up raises it too", Math.round(sl.level * 100), 60);
+                tc.mouseWheel(sl, sl.width / 2, sl.height / 2, 0, -120);
+                eq("slider: a wheel event down lowers it", Math.round(sl.level * 100), 55);
                 // Button: two heights
                 eq("button: row height", btn.height, Theme.controlHeight);
                 btn.size = "form";
