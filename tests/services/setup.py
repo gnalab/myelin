@@ -26,7 +26,10 @@ UNIT_PLANS = {
     "pcr": ["exec sleep 1000"],
     "prs": ["exec sleep 1000"],
     "pg": ["sleep 0.05; exit 1"],
-    "pgl": ["printf 'a\\n\\nb\\n'; printf 'e1\\n\\ne2\\n' >&2; sleep 0.2; exit 0", "sleep 0.1; exit 0"],
+    "pgl": [
+        "printf 'a\\n\\nb\\n'; printf 'e1\\n\\ne2\\n' >&2; sleep 0.2; exit 0",
+        "sleep 0.1; exit 0",
+    ],
     "pw": ["sleep 0.05; exit 1", "exec sleep 1000"],
     "pcb": ["exec sleep 1000"],
     "pdyn": ["sleep 0.2; exit 1", "exec sleep 1000"],

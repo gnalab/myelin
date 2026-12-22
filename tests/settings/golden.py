@@ -40,12 +40,14 @@ def blocks(log, home):
                     cur.append("dock " + json.dumps(d["dock"]))
             continue
         if cur is not None and "settings: " in line:
-            cur.append("log " + line[line.index("settings: "):])
+            cur.append("log " + line[line.index("settings: ") :])
     return out
 
 
 def text(bs):
-    return "".join(f"## {name}\n" + "".join(line + "\n" for line in lines) for name, lines in bs)
+    return "".join(
+        f"## {name}\n" + "".join(line + "\n" for line in lines) for name, lines in bs
+    )
 
 
 def parse(path):
@@ -72,10 +74,19 @@ def main():
     for name, lines in got:
         seen.add(name)
         if name not in want:
-            print(f"FAIL cases: {name} :: not in golden.txt (a new case: tests/run.sh --update settings)")
+            print(
+                f"FAIL cases: {name} :: not in golden.txt (a new case: tests/run.sh --update settings)"
+            )
         elif want[name] != lines:
             w = want[name]
-            diff = next((f"line {i + 1}: got {a!r} want {b!r}" for i, (a, b) in enumerate(zip(lines, w)) if a != b), None)
+            diff = next(
+                (
+                    f"line {i + 1}: got {a!r} want {b!r}"
+                    for i, (a, b) in enumerate(zip(lines, w))
+                    if a != b
+                ),
+                None,
+            )
             if diff is None:
                 longer = lines if len(lines) > len(w) else w
                 diff = f"got {len(lines)} lines want {len(w)}, first extra: {longer[min(len(lines), len(w))]!r}"
@@ -84,7 +95,9 @@ def main():
             print(f"PASS cases: {name}")
     for name in want:
         if name not in seen:
-            print(f"FAIL cases: {name} :: in golden.txt, not run (a case or a rule gone)")
+            print(
+                f"FAIL cases: {name} :: in golden.txt, not run (a case or a rule gone)"
+            )
 
 
 if __name__ == "__main__":

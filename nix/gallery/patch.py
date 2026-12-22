@@ -42,16 +42,24 @@ def find(name, module=None):
     None while the shell has no such module folder (a build without it)."""
     if module is not None and not os.path.isdir(os.path.join(out, "modules", module)):
         return None
-    hits = sorted(os.path.relpath(os.path.join(root, name), out) for root, dirs, files in os.walk(out) if name in files)
+    hits = sorted(
+        os.path.relpath(os.path.join(root, name), out)
+        for root, dirs, files in os.walk(out)
+        if name in files
+    )
     assert len(hits) == 1, f"{name}: {len(hits)} files of that name, expected 1: {hits}"
     return hits[0]
 
 
 # The fixture services replace these files (same name, same interface)
-fixtures = sorted(f for f in os.listdir(os.path.join(gallery, "services")) if f.endswith(".qml"))
+fixtures = sorted(
+    f for f in os.listdir(os.path.join(gallery, "services")) if f.endswith(".qml")
+)
 for f in fixtures:
     target = os.path.join(out, "services", f)
-    assert f == "Fixture.qml" or os.path.exists(target), f"services/{f}: no such service in the shell"
+    assert f == "Fixture.qml" or os.path.exists(target), (
+        f"services/{f}: no such service in the shell"
+    )
     shutil.copy(os.path.join(gallery, "services", f), target)
     os.chmod(target, 0o644)
 
@@ -64,9 +72,13 @@ for m in sorted(os.listdir(modules)) if os.path.isdir(modules) else []:
     if not os.path.isdir(folder):
         continue
     for f in sorted(os.listdir(folder)):
-        assert f.endswith(".qml"), f"modules/{m}/gallery/{f}: a module's gallery/ holds only fixtures (.qml)"
+        assert f.endswith(".qml"), (
+            f"modules/{m}/gallery/{f}: a module's gallery/ holds only fixtures (.qml)"
+        )
         target = os.path.join(modules, m, f)
-        assert os.path.exists(target), f"modules/{m}/gallery/{f}: no such file in the module"
+        assert os.path.exists(target), (
+            f"modules/{m}/gallery/{f}: no such file in the module"
+        )
         shutil.copy(os.path.join(folder, f), target)
     shutil.rmtree(folder)
 
@@ -80,7 +92,11 @@ if store:
 # The fixture tray items are plain objects
 item = find("TrayItem.qml", "tray")
 if item:
-    edit(item, "    required property SystemTrayItem item", "    required property var item")
+    edit(
+        item,
+        "    required property SystemTrayItem item",
+        "    required property var item",
+    )
     edit(item, "import Quickshell.Services.SystemTray\n", "")
 
 # Fixture notifications have actions without a live notification
@@ -114,7 +130,15 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, gallery)
 import expand  # noqa: E402
 
-assert expand.main([os.path.join(gallery, "scenarios.json"), os.path.join(out, "gallery", "scenarios.json")]) == 0, "scenarios.json: see above"
+assert (
+    expand.main(
+        [
+            os.path.join(gallery, "scenarios.json"),
+            os.path.join(out, "gallery", "scenarios.json"),
+        ]
+    )
+    == 0
+), "scenarios.json: see above"
 shutil.copytree(images, os.path.join(out, "gallery", "images"))
 for root, dirs, files in os.walk(out):
     os.chmod(root, 0o755)
@@ -128,7 +152,7 @@ if offscreen:
         ("PanelWindow {", "FloatingWindow {"),
         ("    anchors.top: true\n", ""),
         ("    exclusionMode: ExclusionMode.Ignore\n", ""),
-        ('    WlrLayershell.layer: WlrLayer.Overlay\n', ""),
+        ("    WlrLayershell.layer: WlrLayer.Overlay\n", ""),
         ('    WlrLayershell.namespace: "myelin-side"\n', ""),
         ("    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None\n", ""),
         ("    mask: Region {\n        item: strip\n    }\n", ""),
@@ -146,10 +170,16 @@ if offscreen:
                 continue
             p = os.path.join(root, f)
             s = open(p).read()
-            s, n = clipping.subn(lambda m: f"{m[1]}{m[2]}Rectangle {{\n{m[1]}    clip: true\n", s)
+            s, n = clipping.subn(
+                lambda m: f"{m[1]}{m[2]}Rectangle {{\n{m[1]}    clip: true\n", s
+            )
             if n:
                 open(p, "w").write(s)
                 swapped += n
     assert swapped > 0, "no ClippingRectangle to swap: drop this edit"
     # Found by name, in the core or a module's folder
-    edit(find("NotificationIcon.qml"), "root.radius > 0 ? rounded.contentItem : root", "root.radius > 0 ? rounded : root")
+    edit(
+        find("NotificationIcon.qml"),
+        "root.radius > 0 ? rounded.contentItem : root",
+        "root.radius > 0 ? rounded : root",
+    )

@@ -37,7 +37,9 @@ def run(cmd, **kw):
 
 def relations(where, text):
     # Without the substitution variables (${shlibs:Depends}, ...)
-    items = [x for x in (y.strip() for y in text.split(",")) if x and not x.startswith("${")]
+    items = [
+        x for x in (y.strip() for y in text.split(",")) if x and not x.startswith("${")
+    ]
     for group in deb822.PkgRelation.parse_relations(", ".join(items)):
         for alt in group:
             if not NAME.fullmatch(alt["name"] or ""):
@@ -89,7 +91,11 @@ def same(what, got, want):
 same("myelin.dsc Source", dsc.get("Source"), source["Source"])
 same("myelin.dsc Version", dsc.get("Version"), version)
 same("myelin.dsc Format", dsc.get("Format"), fmt)
-same("myelin.dsc Build-Depends", relations("myelin.dsc Build-Depends", dsc.get("Build-Depends", "")), build_deps)
+same(
+    "myelin.dsc Build-Depends",
+    relations("myelin.dsc Build-Depends", dsc.get("Build-Depends", "")),
+    build_deps,
+)
 
 with tempfile.TemporaryDirectory() as tmp:
     upstream = re.sub(r"-[^-]*$", "", version)
@@ -97,18 +103,25 @@ with tempfile.TemporaryDirectory() as tmp:
     os.makedirs(tree)
     with open(os.path.join(tree, "README"), "w") as f:
         f.write("stand-in upstream tree\n")
-    with tarfile.open(os.path.join(tmp, f"{source['Source']}_{upstream}.orig.tar.gz"), "w:gz") as t:
+    with tarfile.open(
+        os.path.join(tmp, f"{source['Source']}_{upstream}.orig.tar.gz"), "w:gz"
+    ) as t:
         t.add(tree, arcname=os.path.basename(tree))
     shutil.copytree(deb, os.path.join(tree, "debian"))
     for folder, _, files in os.walk(tree):
         os.chmod(folder, 0o755)
         for n in files:
-            os.chmod(os.path.join(folder, n), os.stat(os.path.join(folder, n)).st_mode | 0o644)
+            os.chmod(
+                os.path.join(folder, n),
+                os.stat(os.path.join(folder, n)).st_mode | 0o644,
+            )
     r = run(["dpkg-source", "-b", os.path.basename(tree)], cwd=tmp)
     if r.returncode != 0:
         problems.append(f"dpkg-source -b failed:\n{r.stdout}{r.stderr}")
     else:
-        with open(os.path.join(tmp, f"{source['Source']}_{version}.dsc"), encoding="utf-8") as f:
+        with open(
+            os.path.join(tmp, f"{source['Source']}_{version}.dsc"), encoding="utf-8"
+        ) as f:
             built = deb822.Dsc(f)
         same("dpkg-source's .dsc Format", built.get("Format"), dsc.get("Format"))
         same("dpkg-source's .dsc Version", built.get("Version"), dsc.get("Version"))
@@ -128,13 +141,22 @@ with tempfile.TemporaryDirectory() as tmp:
         os.makedirs(sources)
         fonts = os.path.join(sources, m.group(1))
         open(fonts, "w").close()
-        r = run(["make", "-n", "-f", "debian/rules", "override_dh_auto_configure"], cwd=tree)
-        if r.returncode != 0 or f'tar -xJf "../SOURCES/{m.group(1)}" -C debian/fonts' not in r.stdout:
-            problems.append(f"debian/rules doesn't unpack ../SOURCES/{m.group(1)}:\n{r.stdout}{r.stderr}")
+        r = run(
+            ["make", "-n", "-f", "debian/rules", "override_dh_auto_configure"], cwd=tree
+        )
+        if (
+            r.returncode != 0
+            or f'tar -xJf "../SOURCES/{m.group(1)}" -C debian/fonts' not in r.stdout
+        ):
+            problems.append(
+                f"debian/rules doesn't unpack ../SOURCES/{m.group(1)}:\n{r.stdout}{r.stderr}"
+            )
         os.unlink(fonts)
         r = run(["make", "-f", "debian/rules", "override_dh_auto_configure"], cwd=tree)
         if r.returncode == 0 or "is in neither ../SOURCES nor .." not in r.stderr:
-            problems.append(f"debian/rules goes on without the fonts tarball:\n{r.stdout}{r.stderr}")
+            problems.append(
+                f"debian/rules goes on without the fonts tarball:\n{r.stdout}{r.stderr}"
+            )
 
 for p in problems:
     print(f"debian-lint: {p}", file=sys.stderr)

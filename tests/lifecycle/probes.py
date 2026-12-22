@@ -52,28 +52,81 @@ def warn(text):
     return 'console.warn("PROBE ' + text + '")'
 
 
-for name in ["Audio", "Media", "Network", "Bluez", "Power", "Calculator", "Tray", "Notifications"]:
-    edit(name + ".qml", "Singleton {\n    id: root\n",
-         "Singleton {\n    id: root\n    Component.onCompleted: " + warn("created " + name) + "\n")
-edit("Wallpapers.qml", "    Component.onCompleted: checkDir()\n",
-     "    Component.onCompleted: {\n        " + warn("created Wallpapers") + ";\n        checkDir();\n    }\n")
-edit("Brightness.qml", "    Component.onCompleted: Qt.callLater(() => {\n",
-     "    Component.onCompleted: Qt.callLater(() => {\n        " + warn("created Brightness") + ";\n")
-edit("Apps.qml", "    Component.onCompleted: rebuild()\n",
-     "    Component.onCompleted: {\n        " + warn("created Apps") + ";\n        rebuild();\n    }\n")
-edit("Clipboard.qml", "    Component.onCompleted: {\n        if (runtimeBase",
-     "    Component.onCompleted: {\n        " + warn("created Clipboard") + ";\n        if (runtimeBase")
-edit("Clipboard.qml", "    function syncWatcher(): void {\n",
-     "    function syncWatcher(): void {\n        console.warn(\"PROBE watch \" + (watching ? \"on\" : \"off\"));\n")
-edit("Clipboard.qml", "            command = [\"sh\", root.script, \"list\", p];\n",
-     "            " + warn("list") + ";\n            command = [\"sh\", root.script, \"list\", p];\n")
-edit("Notifications.qml", "        NotificationServer {\n",
-     "        NotificationServer {\n            Component.onCompleted: " + warn("server up")
-     + "\n            Component.onDestruction: " + warn("server down") + "\n")
+for name in [
+    "Audio",
+    "Media",
+    "Network",
+    "Bluez",
+    "Power",
+    "Calculator",
+    "Tray",
+    "Notifications",
+]:
+    edit(
+        name + ".qml",
+        "Singleton {\n    id: root\n",
+        "Singleton {\n    id: root\n    Component.onCompleted: "
+        + warn("created " + name)
+        + "\n",
+    )
+edit(
+    "Wallpapers.qml",
+    "    Component.onCompleted: checkDir()\n",
+    "    Component.onCompleted: {\n        "
+    + warn("created Wallpapers")
+    + ";\n        checkDir();\n    }\n",
+)
+edit(
+    "Brightness.qml",
+    "    Component.onCompleted: Qt.callLater(() => {\n",
+    "    Component.onCompleted: Qt.callLater(() => {\n        "
+    + warn("created Brightness")
+    + ";\n",
+)
+edit(
+    "Apps.qml",
+    "    Component.onCompleted: rebuild()\n",
+    "    Component.onCompleted: {\n        "
+    + warn("created Apps")
+    + ";\n        rebuild();\n    }\n",
+)
+edit(
+    "Clipboard.qml",
+    "    Component.onCompleted: {\n        if (runtimeBase",
+    "    Component.onCompleted: {\n        "
+    + warn("created Clipboard")
+    + ";\n        if (runtimeBase",
+)
+edit(
+    "Clipboard.qml",
+    "    function syncWatcher(): void {\n",
+    '    function syncWatcher(): void {\n        console.warn("PROBE watch " + (watching ? "on" : "off"));\n',
+)
+edit(
+    "Clipboard.qml",
+    '            command = ["sh", root.script, "list", p];\n',
+    "            "
+    + warn("list")
+    + ';\n            command = ["sh", root.script, "list", p];\n',
+)
+edit(
+    "Notifications.qml",
+    "        NotificationServer {\n",
+    "        NotificationServer {\n            Component.onCompleted: "
+    + warn("server up")
+    + "\n            Component.onDestruction: "
+    + warn("server down")
+    + "\n",
+)
 
-shutil.copy(os.path.join(here, "ProbeLog.qml"), os.path.join(out, "services", "ProbeLog.qml"))
-edit("shell.qml", "ShellRoot {\n    id: root\n",
-     "ShellRoot {\n    id: root\n\n    readonly property int probeLogTouch: ProbeLog.created\n")
+shutil.copy(
+    os.path.join(here, "ProbeLog.qml"), os.path.join(out, "services", "ProbeLog.qml")
+)
+edit(
+    "shell.qml",
+    "ShellRoot {\n    id: root\n",
+    "ShellRoot {\n    id: root\n\n    readonly property int probeLogTouch: ProbeLog.created\n",
+)
 
 
 def list_edit(name, old, new):
@@ -117,22 +170,41 @@ def add(m, main=False, view=None, sections=()):
     list_edit("Modules.qml", "all: [\n", "all: [\n        M_%s.Module {},\n" % m)
     if main:
         list_edit("Mains.qml", "import qs.services\n", "import qs.services\n" + imp)
-        list_edit("Mains.qml", "Scope {\n", "Scope {\n    LazyLoader {\n        active: Settings.moduleOn(\"%s\")\n\n"
-                  "        M_%s.Main {}\n    }\n\n" % (m, m))
+        list_edit(
+            "Mains.qml",
+            "Scope {\n",
+            'Scope {\n    LazyLoader {\n        active: Settings.moduleOn("%s")\n\n'
+            "        M_%s.Main {}\n    }\n\n" % (m, m),
+        )
     if view or sections:
-        list_edit("Panels.qml", "import qs.island.views\n", "import qs.island.views\n" + imp)
+        list_edit(
+            "Panels.qml", "import qs.island.views\n", "import qs.island.views\n" + imp
+        )
     if view:
-        list_edit("Panels.qml", "    anchors.fill: parent\n", "    anchors.fill: parent\n\n    Repeater {\n"
-                  "        model: Settings.moduleOn(\"%s\") ? 1 : 0\n\n        M_%s.%s {\n            id: %sView\n"
-                  "            viewId: \"%s\"\n            active: root.current === %sView\n        }\n    }\n"
-                  % (m, m, view, m, m, m))
+        list_edit(
+            "Panels.qml",
+            "    anchors.fill: parent\n",
+            "    anchors.fill: parent\n\n    Repeater {\n"
+            '        model: Settings.moduleOn("%s") ? 1 : 0\n\n        M_%s.%s {\n            id: %sView\n'
+            '            viewId: "%s"\n            active: root.current === %sView\n        }\n    }\n'
+            % (m, m, view, m, m, m),
+        )
     for old, old_type, old_index, section, index in sections:
         line = 'Settings.moduleOn("%s") ? 1 : 0\n\n                M_%s.%s {\n                    order: Modules.sectionOrder("%s", %d)\n'
-        list_edit("Panels.qml", line % (old, old, old_type, old, old_index), line % (m, m, section, m, index))
+        list_edit(
+            "Panels.qml",
+            line % (old, old, old_type, old, old_index),
+            line % (m, m, section, m, index),
+        )
 
 
-mods = {"none": [], "probe": ["probe", "probe_noen"], "dup": ["probe"],
-        "look": ["probe_look", "probe_look_a", "probe_look_b"], "bare": []}[variant]
+mods = {
+    "none": [],
+    "probe": ["probe", "probe_noen"],
+    "dup": ["probe"],
+    "look": ["probe_look", "probe_look_a", "probe_look_b"],
+    "bare": [],
+}[variant]
 for m in mods:
     shutil.copytree(os.path.join(here, m), os.path.join(out, "modules", m))
 # The modules with sections of look (display, wallpaper) left out: the look
@@ -142,17 +214,27 @@ if variant == "look":
     add("probe_look_b", sections=[("display", "KeyboardSection", 0, "ProbeLookB", 0)])
     add("probe_look_a", sections=[("display", "DisplaySection", 1, "ProbeLookA", 0)])
     add("probe_look", main=True)
-    list_edit("Panels.qml", 'Settings.moduleOn("display") || Settings.moduleOn("wallpaper")',
-              'Settings.moduleOn("probe_look_a") || Settings.moduleOn("probe_look_b")')
+    list_edit(
+        "Panels.qml",
+        'Settings.moduleOn("display") || Settings.moduleOn("wallpaper")',
+        'Settings.moduleOn("probe_look_a") || Settings.moduleOn("probe_look_b")',
+    )
 if variant == "bare":
     drop_blocks("Panels.qml", "    Repeater {", "SharedPanelView {")
 if variant in ("look", "bare"):
     for m in ("display", "wallpaper"):
         shutil.rmtree(os.path.join(out, "modules", m))
-        for name, head in (("Mains.qml", "    LazyLoader {"), ("Panels.qml", "            Repeater {")):
+        for name, head in (
+            ("Mains.qml", "    LazyLoader {"),
+            ("Panels.qml", "            Repeater {"),
+        ):
             drop_blocks(name, head, "M_%s." % m, "M_%s" % m)
     p = os.path.join(out, "modulelist", "Modules.qml")
-    s = re.sub(r"(?m)^(import qs\.modules\.(display|wallpaper) .*|        M_(display|wallpaper)\.Module \{\},?)\n", "", open(p).read())
+    s = re.sub(
+        r"(?m)^(import qs\.modules\.(display|wallpaper) .*|        M_(display|wallpaper)\.Module \{\},?)\n",
+        "",
+        open(p).read(),
+    )
     open(p, "w").write(re.sub(r",(\n    \])", r"\1", s))
 # (each added first: the last added leads the lists)
 if variant == "probe":

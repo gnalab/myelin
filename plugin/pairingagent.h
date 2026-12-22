@@ -27,7 +27,7 @@
 // "" is no request. Display requests have no answer: BlueZ never cancels
 // them, so the caller calls dismiss() once the device is paired; reject() on
 // them cancels the pairing.
-class PairingAgent : public QObject {
+class PairingAgent: public QObject {
 	Q_OBJECT
 	QML_ELEMENT
 

@@ -51,7 +51,9 @@ def leaves(v, path=()):
 
 def overlap(a, b):
     """Paths of `a` that set what one of `b` sets (equal, or one inside the other)."""
-    return sorted({".".join(p) for p in a for q in b if p[: len(q)] == q or q[: len(p)] == p})
+    return sorted(
+        {".".join(p) for p in a for q in b if p[: len(q)] == q or q[: len(p)] == p}
+    )
 
 
 def expand(data):
@@ -62,13 +64,17 @@ def expand(data):
     for name, look in looks.items():
         extra = sorted(set(look) - {"desc", "settings", "world"})
         if extra:
-            problems.append(f"look {name}: unknown keys {', '.join(extra)} (a look has desc, settings, world)")
+            problems.append(
+                f"look {name}: unknown keys {', '.join(extra)} (a look has desc, settings, world)"
+            )
         if not look.get("desc"):
             problems.append(f"look {name}: no desc")
     out = []
     for s in data["scenarios"]:
         if "@" in s["name"]:
-            problems.append(f"{s['name']}: \"@\" is for the looks' variants (<name>@<look>)")
+            problems.append(
+                f'{s["name"]}: "@" is for the looks\' variants (<name>@<look>)'
+            )
         base = {k: v for k, v in s.items() if k != "looks"}
         out.append(base)
         # What the scenario sets, as the shell merges it: its sets, then its
@@ -86,7 +92,9 @@ def expand(data):
             for part, own in [("settings", settings), ("world", world)]:
                 clash = overlap(list(leaves(own)), list(leaves(look.get(part, {}))))
                 if clash:
-                    problems.append(f"{s['name']}@{name}: the scenario sets {part} {', '.join(clash)}, which the look sets")
+                    problems.append(
+                        f"{s['name']}@{name}: the scenario sets {part} {', '.join(clash)}, which the look sets"
+                    )
             v = dict(base)
             v["name"] = f"{s['name']}@{name}"
             v["desc"] = f"{look.get('desc', '')} Base: `{s['name']}`."
@@ -113,15 +121,21 @@ def check(data, expanded, coverage):
                 problems.append(f"{s['name']}: no set named {u}")
         for st in s.get("steps", []):
             if st and st[0] == "press":
-                problems.append(f"{s['name']}: press only in late (released before the next scenario)")
+                problems.append(
+                    f"{s['name']}: press only in late (released before the next scenario)"
+                )
     covered = set()
     for row in coverage["rows"]:
         for n in row.get("scenarios", []):
             covered.add(n)
             if n not in names:
-                problems.append(f"coverage.json: {row['view']} / {row['branch']}: no scenario {n}")
+                problems.append(
+                    f"coverage.json: {row['view']} / {row['branch']}: no scenario {n}"
+                )
         if not row.get("scenarios") and not row.get("unreachable"):
-            problems.append(f"coverage.json: {row['view']} / {row['branch']}: neither scenarios nor unreachable")
+            problems.append(
+                f"coverage.json: {row['view']} / {row['branch']}: neither scenarios nor unreachable"
+            )
     for s in data["scenarios"]:
         if s["name"] not in covered:
             problems.append(f"{s['name']}: in no row of coverage.json")

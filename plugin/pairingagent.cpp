@@ -66,7 +66,13 @@ public:
 	}
 
 	// Method calls BlueZ waits on: answered later, from the UI
-	void hold(const QString& kind, const QDBusMessage& call, const QString& device, quint32 passkey = 0, const QString& uuid = {}) {
+	void hold(
+	    const QString& kind,
+	    const QDBusMessage& call,
+	    const QString& device,
+	    quint32 passkey = 0,
+	    const QString& uuid = {}
+	) {
 		call.setDelayedReply(true);
 		this->replace({.kind = kind, .device = device, .passkey = passkey, .uuid = uuid, .call = call});
 	}
@@ -99,12 +105,9 @@ public:
 			// Display requests: stop the pairing itself. Quickshell's cancelPair()
 			// only works while its own Pair() call is pending, which times out
 			// before BlueZ gives up.
-			bus().asyncCall(QDBusMessage::createMethodCall(
-			    bluezService,
-			    this->mRequest.device,
-			    "org.bluez.Device1",
-			    "CancelPairing"
-			));
+			bus().asyncCall(
+			    QDBusMessage::createMethodCall(bluezService, this->mRequest.device, "org.bluez.Device1", "CancelPairing")
+			);
 		}
 		this->end(false);
 	}

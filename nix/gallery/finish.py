@@ -45,12 +45,21 @@ def crop(im):
     (transparent with the GPU renderer, black with the software one)."""
     rgba = im.convert("RGBA")
     corner = rgba.getpixel((0, 0))
-    bbox = ImageChops.difference(rgba, Image.new("RGBA", rgba.size, corner)).getbbox(alpha_only=False)
+    bbox = ImageChops.difference(rgba, Image.new("RGBA", rgba.size, corner)).getbbox(
+        alpha_only=False
+    )
     if bbox is None:
         return rgba, False
     m = int(24 * scale)
     x0, y0, x1, y1 = bbox
-    return rgba.crop((max(0, x0 - m), max(0, y0 - m), min(rgba.width, x1 + m), min(rgba.height, y1 + m))), True
+    return rgba.crop(
+        (
+            max(0, x0 - m),
+            max(0, y0 - m),
+            min(rgba.width, x1 + m),
+            min(rgba.height, y1 + m),
+        )
+    ), True
 
 
 shots = []
@@ -104,8 +113,20 @@ lines = [
     "|---|---|",
 ]
 # Qt's QEasingCurve::Type numbers, for the ones Theme uses
-easings = {6: "OutCubic", 7: "InOutCubic", 10: "OutQuart", 11: "InOutQuart", 14: "OutQuint", 0: "Linear"}
-lines += [f"| `{k}` | `{v}`" + (f" ({easings.get(v, '?')})" if k.endswith("Easing") else "") + " |" for k, v in t.items()]
+easings = {
+    6: "OutCubic",
+    7: "InOutCubic",
+    10: "OutQuart",
+    11: "InOutQuart",
+    14: "OutQuint",
+    0: "Linear",
+}
+lines += [
+    f"| `{k}` | `{v}`"
+    + (f" ({easings.get(v, '?')})" if k.endswith("Easing") else "")
+    + " |"
+    for k, v in t.items()
+]
 s = tokens["settings"]
 
 
@@ -117,18 +138,33 @@ def value_at(tree, key):
 
 
 layout = {
-    "bar.left / center / right": " / ".join(json.dumps(s["bar"][z]) for z in ("left", "center", "right")),
+    "bar.left / center / right": " / ".join(
+        json.dumps(s["bar"][z]) for z in ("left", "center", "right")
+    ),
     "bar.synth": s["bar"]["synth"],
     "clock.time / date / bar": f"`{s['clock']['time']}` / `{s['clock']['date']}` / `{s['clock']['bar']}`",
     "dock.sections": json.dumps(s["dock"]["sections"]),
     "dock (as shown: sections, else the registry's groups)": tokens["dockSections"],
     "theme.mode, theme.labels": json.dumps([s["theme"][k] for k in ("mode", "labels")]),
-    "island.opacity, island.radius, island.scale, island.separator, island.shadow": json.dumps([s["island"][k] for k in ("opacity", "radius", "scale", "separator", "shadow")]),
-    "the modules' <name>.enable": json.dumps({k: value_at(s, k) for k in tokens["moduleEnables"]}),
+    "island.opacity, island.radius, island.scale, island.separator, island.shadow": json.dumps(
+        [s["island"][k] for k in ("opacity", "radius", "scale", "separator", "shadow")]
+    ),
+    "the modules' <name>.enable": json.dumps(
+        {k: value_at(s, k) for k in tokens["moduleEnables"]}
+    ),
     "notifications.history.group": value_at(s, "notifications.history.group"),
-    "launcher.calculator, launcher.run, launcher.tab": json.dumps([value_at(s, k) for k in ("launcher.calculator", "launcher.run", "launcher.tab")]),
-    "clipboard.onPick, clipboard.watch": json.dumps([value_at(s, k) for k in ("clipboard.onPick", "clipboard.watch")]),
-    "lock.background, lock.clock": json.dumps([s["lock"]["background"], s["lock"]["clock"]]),
+    "launcher.calculator, launcher.run, launcher.tab": json.dumps(
+        [
+            value_at(s, k)
+            for k in ("launcher.calculator", "launcher.run", "launcher.tab")
+        ]
+    ),
+    "clipboard.onPick, clipboard.watch": json.dumps(
+        [value_at(s, k) for k in ("clipboard.onPick", "clipboard.watch")]
+    ),
+    "lock.background, lock.clock": json.dumps(
+        [s["lock"]["background"], s["lock"]["clock"]]
+    ),
     "idle.dimOpacity": s["idle"]["dimOpacity"],
 }
 lines += [
@@ -140,14 +176,25 @@ lines += [
     "| key | value |",
     "|---|---|",
 ]
-lines += [f"| {k} | {v if isinstance(v, str) else json.dumps(v)} |" for k, v in layout.items()]
+lines += [
+    f"| {k} | {v if isinstance(v, str) else json.dumps(v)} |" for k, v in layout.items()
+]
 open(os.path.join(a.out, "tokens.md"), "w").write("\n".join(lines) + "\n")
 
 # ---- coverage.md
 
-cov = ["# Coverage", "", "Each visible branch of the views and the scenarios that show it.", "", "| view | branch | scenarios |", "|---|---|---|"]
+cov = [
+    "# Coverage",
+    "",
+    "Each visible branch of the views and the scenarios that show it.",
+    "",
+    "| view | branch | scenarios |",
+    "|---|---|---|",
+]
 for row in coverage["rows"]:
-    where = ", ".join(row.get("scenarios", [])) or "not rendered: " + row.get("unreachable", "")
+    where = ", ".join(row.get("scenarios", [])) or "not rendered: " + row.get(
+        "unreachable", ""
+    )
     cov.append(f"| {row['view']} | {row['branch']} | {where} |")
 open(os.path.join(a.out, "coverage.md"), "w").write("\n".join(cov) + "\n")
 
@@ -156,8 +203,14 @@ open(os.path.join(a.out, "coverage.md"), "w").write("\n".join(cov) + "\n")
 notes = coverage["notes"]
 readme = ["# myelin gallery", ""]
 if a.draft:
-    readme += ["**Draft**: rendered offscreen with the software renderer (no transparency, no rounded image clipping, other fonts). Not for design work.", ""]
-readme += notes + ["", "Files: `index.html` (all images), `tokens.md` (sizes, colours, fonts, timings), `coverage.md` (what each view can show and where it is)."]
+    readme += [
+        "**Draft**: rendered offscreen with the software renderer (no transparency, no rounded image clipping, other fonts). Not for design work.",
+        "",
+    ]
+readme += notes + [
+    "",
+    "Files: `index.html` (all images), `tokens.md` (sizes, colours, fonts, timings), `coverage.md` (what each view can show and where it is).",
+]
 open(os.path.join(a.out, "README.md"), "w").write("\n".join(readme) + "\n")
 
 states = []
@@ -189,19 +242,27 @@ h = [
     "<h1>myelin gallery</h1>",
 ]
 if a.draft:
-    h.append("<p class=draft>Draft: rendered offscreen with the software renderer (no transparency, no rounded image clipping, other fonts). Not for design work.</p>")
+    h.append(
+        "<p class=draft>Draft: rendered offscreen with the software renderer (no transparency, no rounded image clipping, other fonts). Not for design work.</p>"
+    )
 h += [f"<p>{md_inline(n)}</p>" for n in notes if n]
-h.append("<p><a href=tokens.md>tokens.md</a> · <a href=coverage.md>coverage.md</a> · <a href=README.md>README.md</a></p>")
+h.append(
+    "<p><a href=tokens.md>tokens.md</a> · <a href=coverage.md>coverage.md</a> · <a href=README.md>README.md</a></p>"
+)
 h.append("<nav>" + "".join(f"<a href='#{st}'>{st}</a>" for st in states) + "</nav>")
 for st in states:
     h.append(f"<h2 id='{st}'>{st}</h2><div class=grid>")
     for sh in [x for x in shots if x["state"] == st]:
         cap = f"<b>{html.escape(sh['name'])}</b><span>{md_inline(sh['desc'])}</span>"
         if not sh["ok"]:
-            h.append(f"<figure><p class=bad>missing</p><figcaption>{cap}</figcaption></figure>")
+            h.append(
+                f"<figure><p class=bad>missing</p><figcaption>{cap}</figcaption></figure>"
+            )
             continue
         w, hh = sh["w"] / scale, sh["h"] / scale
-        h.append(f"<figure style='width:{min(w, 960):.0f}px'><a href='{sh['rel']}'><img src='{sh['rel']}' width={w:.0f} height={hh:.0f} loading=lazy alt=''></a><figcaption>{cap}</figcaption></figure>")
+        h.append(
+            f"<figure style='width:{min(w, 960):.0f}px'><a href='{sh['rel']}'><img src='{sh['rel']}' width={w:.0f} height={hh:.0f} loading=lazy alt=''></a><figcaption>{cap}</figcaption></figure>"
+        )
     h.append("</div>")
 h.append("</body></html>")
 open(os.path.join(a.out, "index.html"), "w").write("\n".join(h) + "\n")

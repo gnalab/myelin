@@ -23,7 +23,7 @@
 //
 // Each Logind object talks to logind on its own: a hot reload builds a new one
 // (and takes a new sleep delay) before the old one goes away with its delay.
-class Logind : public QObject {
+class Logind: public QObject {
 	Q_OBJECT
 	QML_ELEMENT
 

@@ -52,7 +52,11 @@ def main():
             if "PanelWindow {" not in text:
                 continue
             text = text.replace("PanelWindow {", "FloatingWindow {")
-            text = re.sub(r"\n[ \t]*anchors\.(top|bottom|left|right): (true|false)[ \t]*(?=\n)", "", text)
+            text = re.sub(
+                r"\n[ \t]*anchors\.(top|bottom|left|right): (true|false)[ \t]*(?=\n)",
+                "",
+                text,
+            )
             text = re.sub(r"\n[ \t]*exclusionMode: [^\n]*", "", text)
             text = re.sub(r"\n[ \t]*WlrLayershell\.[^\n]*", "", text)
             while "mask: Region {" in text:

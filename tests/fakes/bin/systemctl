@@ -5,6 +5,7 @@
 import json
 import os
 import sys
+
 F = os.environ["FAKE"]
 args = sys.argv[1:]
 with open(os.path.join(F, "calls.log"), "a") as f:
@@ -15,7 +16,11 @@ except (OSError, ValueError):
     words = {}
 if "is-active" not in args:
     sys.exit(1)
-units = args[args.index("--") + 1:] if "--" in args else args[args.index("is-active") + 1:]
+units = (
+    args[args.index("--") + 1 :]
+    if "--" in args
+    else args[args.index("is-active") + 1 :]
+)
 out = [words.get(u, "inactive") for u in units]
 print("\n".join(out))
 sys.exit(0 if all(w == "active" for w in out) else 3)

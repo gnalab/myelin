@@ -14,28 +14,42 @@ import json
 import os
 import sys
 import time
+
 F = os.environ["FAKE"]
 name = os.path.basename(sys.argv[0])
 with open(os.path.join(F, "calls.log"), "a") as f:
     f.write(" ".join([name] + sys.argv[1:]) + "\n")
+
+
 def get(n, d=""):
     try:
         return open(os.path.join(F, n)).read().strip()
     except OSError:
         return d
+
+
 def state():
     try:
         return json.load(open(os.path.join(F, "state.json")))
     except (OSError, ValueError):
         return {}
+
+
 def save(s):
     tmp = os.path.join(F, "state.json.tmp")
     json.dump(s, open(tmp, "w"))
     os.replace(tmp, os.path.join(F, "state.json"))
+
+
 def line(s):
-    o = {"text": s.get("server", "off"), "class": "connected" if s.get("connected") else "disconnected"}
+    o = {
+        "text": s.get("server", "off"),
+        "class": "connected" if s.get("connected") else "disconnected",
+    }
     o.update({k: v for k, v in s.items() if k != "connected" or s.get("explicit")})
     return json.dumps(o)
+
+
 print("TOKEN=leak123 starting", flush=True)
 print("TOKEN=leak123", file=sys.stderr, flush=True)
 if name == "vpn-status":

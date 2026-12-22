@@ -25,7 +25,9 @@ for m in sorted(os.listdir(modules)) if os.path.isdir(modules) else []:
     if m in skip or not os.path.isfile(main):
         continue
     manifest = open(os.path.join(modules, m, "Module.qml")).read()
-    declared = re.search(r'key: "%s\.enable"[^}]*?value: (true|false)' % re.escape(m), manifest)
+    declared = re.search(
+        r'key: "%s\.enable"[^}]*?value: (true|false)' % re.escape(m), manifest
+    )
     if declared is None or declared.group(1) == "true":
         found += TARGET.findall(open(main).read())
 print(" ".join(sorted(found)) + " ")

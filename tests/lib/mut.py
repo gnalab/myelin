@@ -32,7 +32,9 @@ def load(path):
             sys.exit(f"mut.py: {path}: mutation {name} has no edit")
         for e in edits:
             if len(e) not in (3, 4) or not all(isinstance(x, str) for x in e[:3]):
-                sys.exit(f"mut.py: {path}: mutation {name}: an edit is [file, old, new, count?], not {e!r}")
+                sys.exit(
+                    f"mut.py: {path}: mutation {name}: an edit is [file, old, new, count?], not {e!r}"
+                )
     return table
 
 
@@ -42,7 +44,9 @@ def main():
         table = load(sys.argv[2])
         paths = sys.argv[3:]
         for name, edits in table.items():
-            if not paths or any("shell/" + e[0] in paths or e[0] in paths for e in edits):
+            if not paths or any(
+                "shell/" + e[0] in paths or e[0] in paths for e in edits
+            ):
                 print(name)
     elif cmd == "apply":
         table = load(sys.argv[2])
@@ -59,7 +63,9 @@ def main():
                 s = fh.read()
             n = s.count(old)
             if n != count:
-                print(f"NOT APPLIED {name}: {f} has {n} matches (want {count}) of {old[:80]!r}")
+                print(
+                    f"NOT APPLIED {name}: {f} has {n} matches (want {count}) of {old[:80]!r}"
+                )
                 sys.exit(4)
             os.chmod(p, 0o644)
             with open(p, "w", encoding="utf-8") as fh:

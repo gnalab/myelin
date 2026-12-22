@@ -41,30 +41,36 @@ bool Logind::sleepDelayHeld() const { return this->mDelay.isValid(); }
 // GetSession("auto"): the caller's session, else (a user service has none)
 // the user's display session. $XDG_SESSION_ID when that fails.
 void Logind::resolve(const QString& name, bool fallback) {
-	auto call = bus().asyncCall(
-	    QDBusMessage::createMethodCall(login1, managerPath, managerInterface, "GetSession") << name
-	);
+	auto call =
+	    bus().asyncCall(QDBusMessage::createMethodCall(login1, managerPath, managerInterface, "GetSession") << name);
 	auto* watcher = new QDBusPendingCallWatcher(call, this);
-	QObject::connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, name, fallback](QDBusPendingCallWatcher* w) {
-		w->deleteLater();
-		const QDBusPendingReply<QDBusObjectPath> reply = *w;
-		if (reply.isError()) {
-			const auto id = qEnvironmentVariable("XDG_SESSION_ID");
-			if (fallback && !id.isEmpty()) {
-				this->resolve(id, false);
-				return;
-			}
-			this->warnOnce(
-			    "session",
-			    QStringLiteral("no logind session for \"%1\": %2 (lock and unlock requests and LockedHint are not followed)")
-			        .arg(name, reply.error().message())
-			);
-			return;
-		}
-		this->mPath = reply.value().path();
-		this->subscribe();
-		this->readLockedHint();
-	});
+	QObject::connect(
+	    watcher,
+	    &QDBusPendingCallWatcher::finished,
+	    this,
+	    [this, name, fallback](QDBusPendingCallWatcher* w) {
+		    w->deleteLater();
+		    const QDBusPendingReply<QDBusObjectPath> reply = *w;
+		    if (reply.isError()) {
+			    const auto id = qEnvironmentVariable("XDG_SESSION_ID");
+			    if (fallback && !id.isEmpty()) {
+				    this->resolve(id, false);
+				    return;
+			    }
+			    this->warnOnce(
+			        "session",
+			        QStringLiteral(
+			            "no logind session for \"%1\": %2 (lock and unlock requests and LockedHint are not followed)"
+			        )
+			            .arg(name, reply.error().message())
+			    );
+			    return;
+		    }
+		    this->mPath = reply.value().path();
+		    this->subscribe();
+		    this->readLockedHint();
+	    }
+	);
 }
 
 // Subscribed before LockedHint is read, so no change falls in between
@@ -111,9 +117,8 @@ void Logind::setHint(bool locked) {
 
 void Logind::setLockedHint(bool locked) {
 	if (this->mPath.isEmpty()) return;
-	auto call = bus().asyncCall(
-	    QDBusMessage::createMethodCall(login1, this->mPath, sessionInterface, "SetLockedHint") << locked
-	);
+	auto call =
+	    bus().asyncCall(QDBusMessage::createMethodCall(login1, this->mPath, sessionInterface, "SetLockedHint") << locked);
 	auto* watcher = new QDBusPendingCallWatcher(call, this);
 	QObject::connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher* w) {
 		w->deleteLater();
@@ -167,7 +172,11 @@ void Logind::handleLock() { emit this->lockRequested(); }
 void Logind::handleUnlock() { emit this->unlockRequested(); }
 void Logind::handleSleep(bool start) { emit this->prepareForSleep(start); }
 
-void Logind::handlePropertiesChanged(const QString& interface, const QVariantMap& changed, const QStringList& invalidated) {
+void Logind::handlePropertiesChanged(
+    const QString& interface,
+    const QVariantMap& changed,
+    const QStringList& invalidated
+) {
 	if (interface != sessionInterface) return;
 	if (changed.contains("LockedHint")) this->setHint(changed.value("LockedHint").toBool());
 	else if (invalidated.contains("LockedHint")) this->readLockedHint();

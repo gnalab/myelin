@@ -14,17 +14,29 @@ sys.path.insert(0, here)
 from scen import SCEN  # noqa: E402
 
 TOL = 250
-NOISE = ["Fontconfig", "Signal QQmlEngine::quit()", "Detected locale", "Could not register app ID",
-         "Failed to start IPC server"]
+NOISE = [
+    "Fontconfig",
+    "Signal QQmlEngine::quit()",
+    "Detected locale",
+    "Could not register app ID",
+    "Failed to start IPC server",
+]
 logs = sys.argv[1]
 write = "--write" in sys.argv
 exp_dir = os.path.join(here, "expected")
 # "<date> <time> <LEVEL>[ <category>]: <text>"
-LINE = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{3})\s+(\w+)(?: ([\w.]+))?: (.*)$")
+LINE = re.compile(
+    r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{3})\s+(\w+)(?: ([\w.]+))?: (.*)$"
+)
 
 
 def stamp(s):
-    return datetime.datetime.strptime(s, "%Y-%m-%d %H:%M:%S.%f").replace(tzinfo=datetime.timezone.utc).timestamp() * 1000
+    return (
+        datetime.datetime.strptime(s, "%Y-%m-%d %H:%M:%S.%f")
+        .replace(tzinfo=datetime.timezone.utc)
+        .timestamp()
+        * 1000
+    )
 
 
 def events(name):
@@ -93,4 +105,8 @@ for name in names:
             f.writelines(f"{t}\t{x}\n" for t, x in ev)
         continue
     bad = diff(read(path), ev)
-    print(f"FAIL services: {name} :: " + "; ".join(bad) if bad else f"PASS services: {name}")
+    print(
+        f"FAIL services: {name} :: " + "; ".join(bad)
+        if bad
+        else f"PASS services: {name}"
+    )
