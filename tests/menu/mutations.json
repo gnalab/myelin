@@ -103,5 +103,12 @@
    "    margins: 0\n",
    "    margins: -1\n"
   ]
+ ],
+ "menu-focus-reason": [
+  [
+   "island/MenuLayer.qml",
+   "back.focusReason = own.backReason;",
+   "void 0;"
+  ]
  ]
 }

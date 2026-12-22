@@ -6,6 +6,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Templates as T
 import QtTest
 import Quickshell
 
@@ -56,8 +57,9 @@ ShellRoot {
         visible: true
         color: "black"
 
-        // Holds the focus before a typing, to see it come back
-        Item {
+        // Holds the focus before a typing, to see it come back (a Qt
+        // control: it has a focus reason)
+        T.Control {
             id: holder
 
             focus: true
@@ -237,6 +239,9 @@ ShellRoot {
                 // NumberField: typing 35, then Enter
                 field(50, 0, 100, 5);
                 holder.forceActiveFocus();
+                // (it has the focus already: the reason is set, as a Tab gives it)
+                holder.focusReason = Qt.TabFocusReason;
+                eq("number: Tab passes the shown number by", t.piece(nf, T.TextField)?.activeFocusOnTab, false);
                 nf.type("35");
                 eq("number: typing", nf.editing, true);
                 tc.keyClick(Qt.Key_Return);
@@ -244,6 +249,7 @@ ShellRoot {
                 eq("number: the value", nf.value, 35);
                 eq("number: typing ends", nf.editing, false);
                 eq("number: the focus back", holder.activeFocus, true);
+                eq("number: ... with its Tab reason (its ring shows again)", holder.focusReason, Qt.TabFocusReason);
                 // Out of range: the limit, never an error
                 field(50, 0, 100, 5);
                 nf.type("999");

@@ -42,6 +42,7 @@ open(p, "w").write(s[:i] + open(test).read() + "\n}\n")
 EOF
   edit "$CFG/shell.qml" "import QtQuick
 " "import QtQuick
+import QtQuick.Templates as T
 import QtTest
 "
   edit "$CFG/shell.qml" "import qs.services

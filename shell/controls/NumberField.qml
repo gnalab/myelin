@@ -48,6 +48,7 @@ Item {
         if (!typing || editState.on)
             return;
         editState.back = Window.activeFocusItem;
+        editState.backReason = editState.back?.focusReason ?? Qt.OtherFocusReason;
         // (set, not bound: a value that changes now leaves the typing alone)
         input.text = valueText;
         editState.on = true;
@@ -82,8 +83,9 @@ Item {
         input.text = Qt.binding(() => root.valueText);
         const back = editState.back;
         editState.back = null;
+        // (with the reason it had: a focus ring shown before shows again)
         if (input.activeFocus && back)
-            back.forceActiveFocus();
+            back.forceActiveFocus(editState.backReason);
     }
 
     implicitWidth: typingRow.implicitWidth + 2 * Theme.gapSmall
@@ -109,8 +111,9 @@ Item {
         id: editState
 
         property bool on: false
-        // What had the focus before the typing
+        // What had the focus before the typing, and why it had it
         property Item back: null
+        property int backReason: Qt.OtherFocusReason
     }
 
     // The box while typing: the number selected, the unit beside it
@@ -138,6 +141,8 @@ Item {
             implicitHeight: contentHeight + topPadding + bottomPadding
             readOnly: !root.editing
             activeFocusOnPress: false
+            // Shown while not typing too: Tab passes it by
+            activeFocusOnTab: false
             text: root.valueText
             // Digits, one sign, one decimal point (or comma)
             validator: RegularExpressionValidator {

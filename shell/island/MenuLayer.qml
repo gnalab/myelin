@@ -58,6 +58,8 @@ Item {
         menu.trigger = typeof source?.trigger === "function" ? source.trigger : own.trigger;
         own.onPick = typeof spec.onPick === "function" ? spec.onPick : null;
         menu.entries = spec.entries ?? [];
+        own.back = root.Window.activeFocusItem;
+        own.backReason = own.back?.focusReason ?? Qt.OtherFocusReason;
         menu.show(spec.current ?? -1);
         Focus.island();
     }
@@ -74,6 +76,9 @@ Item {
         property var trigger: null
         property var onPick: null
         property bool alignEnd: false
+        // What had the focus when the menu opened, and why it had it
+        property Item back: null
+        property int backReason: Qt.OtherFocusReason
     }
 
     Component.onCompleted: {
@@ -107,6 +112,14 @@ Item {
             if (pick !== null)
                 pick(entry);
         }
-        onClosed: IslandState.closeMenu()
+        onClosed: {
+            // Qt gives the focus back with its popup reason; the reason it
+            // had keeps a focus ring shown before shown again
+            const back = own.back;
+            own.back = null;
+            if (back !== null && back.activeFocus && back.focusReason !== undefined)
+                back.focusReason = own.backReason;
+            IslandState.closeMenu();
+        }
     }
 }

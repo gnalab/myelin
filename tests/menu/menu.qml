@@ -92,7 +92,7 @@
                 if (!asked) {
                     if (!w.active)
                         return false;
-                    t.anchor.forceActiveFocus();
+                    t.anchor.forceActiveFocus(Qt.TabFocusReason);
                     IslandState.openMenu({
                         anchorItem: t.anchor,
                         entries: t.entries(n, sub, subAt),
@@ -182,6 +182,7 @@
                 ok("keys: menuShown off, no spec", !IslandState.menuShown && IslandState.menuSpec === null, [IslandState.menuShown, IslandState.menuSpec]);
                 check("input: the mask's rect is empty again", IslandState.menuRect.width, 0);
                 ok("input: the keyboard back with the anchor", t.anchor.activeFocus);
+                check("input: ... with its Tab reason (its ring shows again)", t.anchor.focusReason, Qt.TabFocusReason);
                 // The panel closes on its own again
                 return waitFor(() => IslandState.mode === "rest", 3000, "the panel's own close");
             },
@@ -359,7 +360,8 @@
     Component {
         id: anchorItem
 
-        Item {}
+        // (a Qt control: it has a focus reason, as the real anchors do)
+        T.Control {}
     }
 
     // An item of the island that counts its presses
