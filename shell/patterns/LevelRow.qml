@@ -9,48 +9,13 @@ import qs.lib
 import qs.theme
 import qs.widgets
 
-// A level: an icon, a slider and the value ("62%", or "Muted"). Two forms,
-// by where the level sits (`form`):
-//   "main"  the only level of its kind, or the one a list sits under (the
-//           volume): the icon on the lead column, the slider from the text
-//           column, the value; an optional title (and a dimmer subtitle)
-//           above
-//   "list"  an item under a main level, or one of peers (an app, a screen):
-//           the lead (`picture`, else `glyph`) on the lead column, the title
-//           (Theme.levelTitleShare of the row, so the sliders of a list line
-//           up), the icon, the slider, the value; the subtitle under the
-//           slider, from the title's edge
-// The icon slot is the row's one toggle: with `toggles` the icon (a Lucide
-// name) is a button that emits `toggled` (mute); else a plain icon. The
-// row itself never lights: only its button and its slider do, under the
-// pointer. The lead is dimmed while `muted`. `to`, `tick` and `step` go to
-// the slider (a level that can pass 100 %, its mark at 100 %; the wheel's
-// and the Left and Right keys' step). `iconsShown` false hides the icon,
-// picture or button (a row cut by its list's edge past its middle: the
-// software renderer draws icons past a list's clip).
-// `animated`: a new value moves the slider's fill over a moment (a level
-// peek's repeat keys).
-// `steps`: a level with a few steps only (a keyboard light), their names
-// from the lowest up: a segmented control in place of the slider and the
-// value; a pick emits `moved` with its step's level (index / (count - 1)).
-// With `text` a line of text takes the slider's place, valueText then says
-// what goes with it (a status peek: "WH-1000XM4", "now playing here");
-// `textFit` and `valueFit` say which of the two is a name and which a label
-// (Label's fits): a label drops when the two don't fit side by side, and
-// the name takes the room. Both names (the default): the value takes what
-// the text leaves, half the row at least, and elides past it.
-// `control`: the slider or the steps (null with `text`), for a view that
-// moves the keyboard focus between rows.
-// `typing`: the value takes typing (design "General rules" F): a
-// NumberField in whole percents, the % beside it, in the value's place; a
-// click on it, or edit() (a view's Enter on the row), selects it for typing,
-// and Enter emits `typed` with the level (the percent / 100, within 0 and
-// `to`). Only while the value is the percent: not while `valueText` says
-// something else ("Muted", "—"), nor with `steps` or `text`. `field`: the
-// NumberField.
-//
-// `titleInline` is the list form under its old name, kept for the views
-// that still set it.
+// A level: icon, slider and value. `form` "main" (icon on the lead column, optional title above) or
+// "list" (lead, title at Theme.levelTitleShare so a list's sliders line up, icon, slider, value;
+// `titleInline` means "list"). `toggles`: the icon is a mute button. `iconsShown` false hides icons (the
+// software renderer draws them past a list's clip). `steps`: a Segmented of level names; a pick emits
+// index / (count - 1). `text`: a status line in the slider's place; `textFit`/`valueFit` pick which half
+// drops when both don't fit. `typing`: the percent takes typing (`field`, edit()), Enter emits `typed`.
+// `control`: the slider or steps, for views moving focus between rows.
 ColumnLayout {
     id: root
 
@@ -104,8 +69,7 @@ ColumnLayout {
     }
 
     Layout.fillWidth: true
-    // Inset like an ItemRow's content, so it lines up with Section labels and
-    // other rows; the bottom margin keeps the next row's title off the slider
+    // Inset like an ItemRow's content; the bottom margin keeps the next row's title off the slider
     Layout.leftMargin: Theme.rowPadding
     Layout.rightMargin: Theme.rowPadding
     Layout.bottomMargin: Theme.rowGap
@@ -129,8 +93,7 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: Theme.rowPadding
 
-        // The lead column (as wide as an ItemRow's), so plain and toggling
-        // rows line up
+        // The lead column, as wide as an ItemRow's
         Item {
             id: iconBox
 
@@ -158,10 +121,8 @@ ColumnLayout {
             }
         }
 
-        // Beside a slider its share of what the icon, the button and the
-        // value leave; beside steps all that they leave. A hidden row isn't
-        // sized by its layout (its width is its implicit width), so it takes
-        // none: the share of its own width would loop
+        // Beside a slider its share of the room left, beside steps all of it. A hidden row isn't sized by
+        // its layout, so it takes none: a share of its own width would loop
         Label {
             Layout.fillWidth: root.stepped
             Layout.preferredWidth: root.stepped || !root.visible ? -1 : Math.max(0, root.width - (iconBox.visible ? iconBox.implicitWidth + row.spacing : 0) - (button.visible ? button.implicitWidth + row.spacing : 0) - valueLabel.Layout.preferredWidth - 2 * row.spacing) * Theme.levelTitleShare
@@ -171,9 +132,7 @@ ColumnLayout {
             color: root.muted ? Theme.inkMuted : Theme.ink
         }
 
-        // Mute: right before the slider, after the lead and the inline title
-        // where there are any; first, on the lead column (centred on it, a
-        // button being wider than the column), in a row with neither
+        // Mute: right before the slider; centred on the lead column in a row with no lead or inline title
         IconButton {
             id: button
 
@@ -224,11 +183,8 @@ ColumnLayout {
             onPicked: index => root.moved(index / (root.steps.length - 1))
         }
 
-        // The value: what it shows comes only from valueText, its room only
-        // from the widest value ("Muted"), the field's (`typing`) too.
-        // With `text` it is the status line's other half: it takes what the
-        // text leaves, at least half the row, and elides past it (or, the
-        // text a dropped label, all of the row)
+        // Its room comes from the widest value ("Muted"), so the slider holds still. With `text` it takes
+        // what the text leaves, at least half the row (all of it when the text dropped)
         Label {
             id: valueLabel
 
@@ -242,8 +198,6 @@ ColumnLayout {
             role: "secondary"
             tabular: true
 
-            // The value's room doesn't change with it, so the slider holds
-            // still (with tabular digits "100%" is narrower than "Muted")
             TextMetrics {
                 id: widest
 

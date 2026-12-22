@@ -5,47 +5,32 @@ import QtQuick
 import qs.services
 import qs.theme
 
-// The bar's synth: columns of up to four dots rising from the bar's bottom
-// edge across its free space, following the output's spectrum (Spectrum,
-// from cava). Stereo: the left channel left of the centre, the right channel
-// right of it, each with its low end next to the centre. A soft mask fades
-// the dots out before every zone and the centre (no box anywhere); BarView
-// sets its edges from the zones' live widths, so a caption, a wider clock or
-// more tray icons push it back.
-//
-// Drawn only while audio plays: fades in (Theme.synthFadeIn) at the first
-// frame with sound and out (Theme.synthFadeOut) at the first silent one,
-// keeping its last frame while it fades. One repaint per cava frame (at most
-// 30 a second), none while it is hidden or not running.
+// The bar's synth: dot columns rising from the bar's bottom, following Spectrum (cava). The left channel
+// left of the centre, the right right of it, low ends at the centre. A soft mask fades the dots before
+// every zone and the centre; BarView sets its edges from the zones' live widths. Drawn only while audio
+// plays, fading in at the first frame with sound and out at the first silent one; one repaint per frame.
 Canvas {
     id: root
 
-    // True while the synth may show (bar open, bar.synth, full motion, the
-    // media module on): only then does Spectrum (cava) run. Off: gone at
-    // once, no fade.
+    // Spectrum (cava) runs only while this is true; false hides at once, no fade
     property bool running: false
-    // The mask's edges, in this item's x: where the left zone ends, where the
-    // right one starts, and half the width of what sits in the centre
+    // The mask's edges in this item's x
     property real leftEnd: 0
     property real rightStart: width
     property real centreHalf: 0
 
-    // The frame drawn: Spectrum's bars as they last came with sound
+    // Spectrum's bars as they last came with sound
     property var frame: []
-    // Showing (or fading in): a frame with sound came, silence hasn't yet
     property bool sounding: false
 
-    // Columns and rows of dots (design: 5 px apart, rows 4 px apart, the
-    // lowest 6 px above the bottom edge, island.scale applied)
     readonly property real columnGap: Theme.synthColumnGap
     readonly property real rowGap: Theme.synthRowGap
     readonly property real bottomInset: Theme.synthInset
     readonly property int rows: 4
     readonly property real dotRadius: Theme.synthDotRadius
-    // A lit dot's alpha (the design's 0.75)
+    // A lit dot's alpha
     readonly property real strength: 0.75
-    // The mask: nothing this close to a zone or the centre, then a ramp
-    // this long up to full
+    // The mask: clear this close to a zone or the centre, then a ramp this long
     readonly property real clearGap: Theme.barGroupGap
     readonly property real ramp: Theme.synthRamp
 
@@ -59,8 +44,7 @@ Canvas {
         value: root.running
     }
 
-    // Takes a new frame from Spectrum. Takes var: Spectrum's list<real>
-    // has no array methods for the linter.
+    // Takes var: Spectrum's list<real> has no array methods for the linter
     function take(bars: var): void {
         if (bars.length === 0) {
             if (sounding) {
@@ -76,9 +60,8 @@ Canvas {
             next.push(bars[i]);
             loud = loud || bars[i] > 0;
         }
-        // The first silent frame (cava's levels have fallen to nothing)
-        // starts the fade-out at once, drawn as the last frame; the second of
-        // silent frames cava sends before it sleeps never brings the synth in
+        // The first silent frame starts the fade-out, drawn as the last frame; the second silent frame cava
+        // sends before it sleeps never brings the synth in
         if (!loud) {
             if (sounding) {
                 frame = next;
@@ -109,8 +92,7 @@ Canvas {
         opacity = 0;
     }
 
-    // While visible, a moved mask is drawn at once (frames stop during the
-    // fade-out)
+    // A moved mask is drawn at once: frames stop during the fade-out
     function relayout(): void {
         if (visible)
             requestPaint();
@@ -161,9 +143,7 @@ Canvas {
         return bands[i] + (bands[i + 1] - bands[i]) * (x - i);
     }
 
-    // One side's columns: `inner` and `outer` are the distances from the
-    // centre where its mask is zero; `dir` -1 for the left side, 1 for the
-    // right
+    // One side's columns between the zero-mask distances `inner` and `outer`; `dir` -1 left, 1 right
     function drawSide(ctx: var, bands: var, inner: real, outer: real, dir: int): void {
         const centre = width / 2;
         const span = outer - inner;
@@ -194,8 +174,7 @@ Canvas {
         const bars = frame;
         if (bars.length === 0)
             return;
-        // Left half: high to low towards the centre (cava turns the left
-        // channel around); right half: low to high away from it. A single
+        // cava reverses the left channel, so both halves run low to high away from the centre. A single
         // band serves both sides; with an odd count the middle one is left out.
         const half = Math.floor(bars.length / 2);
         const left = half > 0 ? bars.slice(0, half).reverse() : bars;

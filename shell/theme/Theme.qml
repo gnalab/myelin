@@ -8,31 +8,18 @@ import qs.services
 
 import "Oklab.js" as Oklab
 
-// Look and motion. Colours come from GNOME's style and accent (GnomeTheme)
-// and theme.mode; fonts and the look's variants from Settings (fonts,
-// theme, island.separator; IslandShape switches the shadow on and off with
-// island.shadow); sizes
-// and motion from the design ("Tokens", "Anatomy"). Sizes come in three kinds: font units (multiples of `unit`,
-// the font size: everything that holds text), logical px (radii, gaps,
-// borders, insets; radii times island.radius) and fractions of the output
-// (limits, never sizes). island.scale multiplies the first two (px()).
-//
-// Views and controls take every size from here, never a literal; 1 px
-// lines (borders, hairlines, dividers) stay 1 px at any scale.
+// Look and motion: every colour, size and duration the views and controls use, never a literal.
+// Colours follow GNOME's style and accent (GnomeTheme) and theme.mode; fonts and variants follow Settings.
+// Sizes come in three kinds: font units (multiples of `unit`, for everything that holds text), logical px
+// (radii, gaps, borders, insets; radii times island.radius) and fractions of the output (limits only).
+// island.scale multiplies the first two through px(); 1 px lines stay 1 px at any scale.
 Singleton {
-    // Colours: roles, the only colour names the views use (the design's
-    // "Colour roles"; README "Colour roles" has the table): libadwaita's own
-    // colours in GNOME's light or dark style with GNOME's accent (a theme
-    // generator will compute them with contrast floors later). No role name
-    // starts with "on": QML reads a property on<Name> beside a property
-    // <name> as a signal handler and it silently stays black.
-    // GNOME's light style: theme.mode, else GNOME's color-scheme in GNOME's
-    // meaning ("default" and "prefer-light" are light; "prefer-dark" and
-    // unset, a box that never ran GNOME, are dark)
+    // Colour roles, libadwaita's colours in GNOME's light or dark style. No role name starts with "on":
+    // QML reads a property on<Name> beside a property <name> as a signal handler and it stays black.
+    // GNOME's color-scheme "default" and "prefer-light" are light; "prefer-dark" and unset are dark.
     readonly property bool gnomeLight: GnomeTheme.colorScheme === "default" || GnomeTheme.colorScheme === "prefer-light"
     readonly property bool light: Settings.values.theme.mode === "auto" ? gnomeLight : Settings.values.theme.mode === "light"
-    // GNOME's accent colours (accent_bg_color, libadwaita 1.10); an unset or
-    // unknown accent-color is blue
+    // GNOME's accent colours (accent_bg_color, libadwaita 1.10); unset or unknown is blue
     readonly property var gnomeAccents: ({
             "blue": "#3584e4",
             "teal": "#2190a4",
@@ -44,16 +31,9 @@ Singleton {
             "purple": "#9141ac",
             "slate": "#6f8396"
         })
-    // libadwaita 1.10's colours for each style: the header bar (also the
-    // dark sidebar) for the surface; for the sunken ground the secondary
-    // sidebar's backdrop (dark) and the secondary sidebar (light), one small
-    // step below the surface; the text colour for ink, inkDim and inkMuted:
-    // white at 100 %, 72 % (the design's dim text) and 55 % (libadwaita's
-    // dim labels) in the dark style, RGB 0 0 6 at 80 % (libadwaita's text),
-    // 67 % and 55 % in the light one (the least that keep 7:1 and 4.5:1 on
-    // both grounds, as the dark ones do); the status colours' fills
-    // (success, warning, error), from which good, warn and bad are made like
-    // the accent's ink.
+    // libadwaita 1.10 per style: header bar (surface), secondary sidebar (ground), text colour and the
+    // alphas of ink, inkDim and inkMuted (light: the least that keep 7:1 and 4.5:1 on both grounds), and
+    // the status fills good, warn and bad are made from.
     readonly property var adwaita: light ? {
         surface: "#ffffff",
         ground: "#f3f3f5",
@@ -76,72 +56,52 @@ Singleton {
         error: "#c01c28"
     }
 
-    // A colour as libadwaita makes it stand alone on its style's background
-    // (text, icons, lines: accent_color, success_color, ...): its OKLab
-    // lightness at least 0.85 on dark, at most 0.5 on light (Oklab.js)
+    // A colour as libadwaita makes it stand alone on its style's background (accent_color, success_color):
+    // OKLab lightness at least 0.85 on dark, at most 0.5 on light
     function standalone(c: color, dark: bool): color {
         const s = Oklab.standalone(c.r, c.g, c.b, dark);
         return Qt.rgba(s[0], s[1], s[2], c.a);
     }
 
-    // Grounds: the bar, peeks and dock; panels and the rest notch; the
-    // opaque ones for the lock screen
+    // Grounds: surface for the bar, peeks and dock; sunken for panels and the rest notch; the solid ones
+    // for the lock screen
     readonly property color surfaceSolid: adwaita.surface
     readonly property color ground: adwaita.ground
     readonly property color surface: Qt.alpha(surfaceSolid, Settings.values.island.opacity)
     readonly property color sunken: Qt.alpha(ground, Settings.values.island.opacity - 0.01)
-    // The four strengths of ink every fill and line takes (design "Scales",
-    // Fills): hover, lift, fillSubtle, fillBorder; fill, hairline, border;
-    // selection, divider, track, openRow, separatorHairline; fillStrong
+    // The four ink strengths every fill and line takes
     readonly property real alphaFaint: 0.06
     readonly property real alphaSoft: 0.08
     readonly property real alphaMedium: 0.12
     readonly property real alphaStrong: 0.15
-    // A selected row (also a raised segment); a hovered row or dock icon
+    // A selected row or raised segment; a hovered row or dock icon
     readonly property color selection: Qt.alpha(adwaita.text, alphaMedium)
     readonly property color hover: Qt.alpha(adwaita.text, alphaFaint)
-    // An open row's card: its details or form under it, the row on top in
-    // the selection fill
+    // An open row's card
     readonly property color openRow: Qt.alpha(adwaita.text, alphaMedium)
-    // Outlines
     readonly property color border: Qt.alpha(adwaita.text, alphaSoft)
-    // Text and icons (the design's onSurface, onSurfaceDim, onSurfaceMuted):
-    // names and values that matter; secondary values and icons; hints and
-    // labels.
+    // Text and icons: what matters; secondary values and icons; hints and labels
     readonly property color ink: Qt.alpha(adwaita.text, adwaita.ink)
     readonly property color inkDim: Qt.alpha(adwaita.text, adwaita.inkDim)
     readonly property color inkMuted: Qt.alpha(adwaita.text, adwaita.inkMuted)
-    // The accent as a fill: a switch that is on, a slider's or a progress
-    // bar's filled part, a primary button, a count badge, the active
-    // workspace's pill (anything with inkOnAccent on it, too)
+    // The accent as a fill (a switch that is on, a filled track, a primary button, a badge)
     readonly property color accent: gnomeAccents[GnomeTheme.accentColor] ?? gnomeAccents.blue
-    // The accent alone on a surface: text, glyphs, lines and dots in the
-    // accent colour (GNOME's standalone accent_color, which stays readable
-    // on the style's background)
+    // The accent as text, glyphs, lines and dots on a surface
     readonly property color accentInk: standalone(accent, !light)
-    // Text and icons on an accent fill (the design's onAccent)
     readonly property color inkOnAccent: "#ffffff"
-    // A switch's knob, on the accent fill or the bare track: white on both
-    // GNOME styles (libadwaita's)
+    // A switch's knob: white on both styles, as libadwaita's
     readonly property color knob: "#ffffff"
-    // A lit icon button or chip
+    // A lit icon button or chip; a lit tile (under accentInk)
     readonly property color accentSoft: Qt.alpha(accent, 0.16)
-    // A lit tile (the power panel's Awake while on), under accentInk
     readonly property color accentLit: Qt.alpha(accent, 0.28)
     // Status: charging or connected; a warning; something down or failed
-    // (GNOME: the standalone success, warning and error colours)
     readonly property color good: standalone(adwaita.success, !light)
     readonly property color warn: standalone(adwaita.warning, !light)
     readonly property color bad: standalone(adwaita.error, !light)
-    // The red as a fill under white text (the media panel's LIVE tag):
-    // libadwaita's error fill, not the lighter colour for text; the text on
-    // it (a live Pill's label)
+    // libadwaita's error fill under white text (a LIVE tag), and that text
     readonly property color badFill: adwaita.error
     readonly property color inkOnBad: "#ffffff"
-    // Overlays are ink at a fixed alpha, so they turn from white to black on
-    // the light style by themselves: buttons and chips, slider tracks (and
-    // a power tile's hold ring), separators, idle workspace dots; fillStrong
-    // the strongest of the four levels: a secondary button's border
+    // Overlays: ink at a fixed alpha, so they follow the style by themselves
     readonly property color fill: Qt.alpha(ink, alphaSoft)
     readonly property color fillStrong: Qt.alpha(ink, alphaStrong)
     readonly property color fillSubtle: Qt.alpha(ink, alphaFaint)
@@ -149,109 +109,81 @@ Singleton {
     readonly property color divider: Qt.alpha(ink, alphaMedium)
     readonly property color hairline: Qt.alpha(ink, alphaSoft)
     readonly property color dotIdle: Qt.alpha(ink, 0.36)
-    // The line between the bar and the dock (island.separator): the
-    // hairline; the groove's dark line and the lighter one under it (on
-    // GNOME's light style a soft shade and a white line, so it stays a groove)
+    // The line between bar and dock (island.separator): the hairline, or the groove's dark line and the
+    // lighter one under it
     readonly property color separatorHairline: Qt.alpha(ink, alphaMedium)
     readonly property color grooveDark: light ? Qt.rgba(0, 0, 0, 0.15) : Qt.rgba(0, 0, 0, 0.5)
     readonly property color grooveLight: light ? Qt.rgba(1, 1, 1, 0.9) : Qt.alpha(ink, 0.07)
-    // island.separator with "auto" resolved: the groove on a dark surface,
-    // the hairline on a light one (lighter than its ink)
+    // island.separator with "auto" resolved: the groove on a dark surface, the hairline on a light one
     readonly property string separator: Settings.values.island.separator !== "auto" ? Settings.values.island.separator : surfaceSolid.hslLightness > ink.hslLightness ? "hairline" : "groove"
-    // Controls (shell/controls/): the border of a segmented control's
-    // track (and of a wallpaper frame beside the middle one); the hover fill
-    // of every control and row (HoverFill, a quiet icon button's disc) and
-    // the press shade over it; a danger button's fill and border
+    // A segmented track's border; the hover fill of every control and row and the press shade over it;
+    // a danger button's fill and border
     readonly property color fillBorder: Qt.alpha(ink, alphaFaint)
     readonly property color lift: Qt.alpha(ink, alphaFaint)
     readonly property color pressShade: Qt.rgba(0, 0, 0, 0.15)
     readonly property color badSoft: Qt.alpha(bad, 0.12)
     readonly property color badBorder: Qt.alpha(bad, 0.30)
 
-    // The families and the size from the settings (fonts.ui, fonts.mono,
-    // fonts.size). `font` is the island's text; `monoFont` only code,
-    // commands and keys (Label's `mono` and its "code" role). Then the sizes
-    // of body text, secondary text, small labels and key hints (Label's
-    // roles "body", "secondary" and "caption").
+    // Fonts (fonts.ui, fonts.mono, fonts.size): `monoFont` only for code, commands and keys. Sizes of body,
+    // secondary and caption text.
     readonly property string font: Settings.values.fonts.ui
     readonly property string monoFont: Settings.values.fonts.mono
-    // The font features of a number that changes (Label's `tabular`, and
-    // the metrics that measure one): tabular digits, all as wide as "0"
+    // Tabular digits, all as wide as "0", for a number that changes (Label's `tabular`)
     readonly property var tabularDigits: ({
             "tnum": 1
         })
     readonly property int fontSize: px(unit)
     readonly property int smallFontSize: px(unit - 1)
     readonly property int tinyFontSize: px(unit - 2)
-    // A title over a line of detail (the media panel's track, a panel's
-    // status; Label's "title" role)
+    // A title over a line of detail (Label's "title" role)
     readonly property int titleFontSize: px(unit + 1)
-    // A count on a dock icon's badge
     readonly property int badgeFontSize: px(7)
-    // A pairing code in a panel (the design's 22 at unit 12), in the mono
-    // font, its letters spaced by 0.3 of the size
+    // A pairing code: 22 at unit 12, in the mono font, letters spaced by 0.3 of the size
     readonly property int codeFontSize: px(unit * 22 / 12)
     readonly property real codeSpacing: Math.round(0.3 * codeFontSize)
-    // The font unit: sizes that hold text are multiples of it (design
-    // "Units"); the design's numbers are at 12. Before island.scale: a size
-    // of k units is px(k * unit).
+    // The font unit: a size of k units is px(k * unit)
     readonly property int unit: Settings.values.fonts.size
-    // Section labels (theme.labels): sentence-case bold headings, or small
-    // upper-case letter-spaced labels with "caps"
+    // theme.labels "caps": section labels in small letter-spaced capitals, else sentence-case bold
     readonly property bool capsLabels: Settings.values.theme.labels === "caps"
 
     // island.radius: every corner radius of the island is its px value times this
     readonly property real radiusScale: Settings.values.island.radius
 
-    // island.scale: every size of the island is its design value times this,
-    // on top of the output's own scale (the default 1.15 gives Adwaita's
-    // 39 px rows and 14 px text). px() is the one place it applies (but for
-    // the synth's dot radius): a size written here as a number (or k units)
-    // goes through it once, rounded to whole px; a size made of other sizes
-    // (lipClearance, traySpacing, surfaceHeight, ...) never does, or it would
-    // be scaled twice. Not scaled: the fractions of the output (barMaxWidth,
-    // panelMaxHeight, peekMaxWidth), and, kept as built, the side monitors'
-    // notch and the rest notch (its edge fillets do scale: peeks share
-    // them, see edgeFillet).
+    // island.scale, on top of the output's scale (1.15 gives Adwaita's 39 px rows and 14 px text).
+    // A size written here as a number (or k units) goes through px() once, rounded to whole px; a size
+    // made of other sizes never does, or it would be scaled twice. Not scaled: fractions of the output,
+    // the side monitors' notch and the rest notch (its edgeFillet is).
     readonly property real sizeScale: Settings.values.island.scale
     function px(n: real): int {
         return Math.round(n * sizeScale);
     }
 
-    // The island's output in logical px; Island.qml sets it from its screen,
-    // the gallery from its fixture screen. 0 (no screen yet): 1920 x 1080.
+    // The island's output in logical px, set by Island.qml (the gallery by its fixture); 0 means 1920 x 1080
     property int outputWidth: 0
     property int outputHeight: 0
     readonly property int screenWidth: outputWidth > 0 ? outputWidth : 1920
     readonly property int screenHeight: outputHeight > 0 ? outputHeight : 1080
 
-    // Layer surface: as wide as the output, as tall as the largest state
-    // (bar, dock, the tallest panel and its frame) plus room for the shadow;
-    // transparent around the island
+    // Layer surface: as wide as the output, as tall as the tallest state plus room for the shadow
     readonly property int shadowMargin: px(48)
     readonly property int surfaceHeight: floatGap + barHeight + dockHeight + 2 * dockMargin + panelMaxHeight + frameInset + shadowMargin
-    // The island's one shadow (island.shadow): this far down, blurred this
-    // much, this dark, and a thin dark outline around the shape: Adwaita's
-    // popover shadow (0 4 14, black 45 %, a 1 px outline in black 35 %).
+    // The island's shadow (island.shadow): Adwaita's popover shadow, 0 4 14 black 45 % and a 1 px outline
+    // in black 35 %
     readonly property int shadowOffset: px(4)
     readonly property int shadowBlur: px(14)
     readonly property color shadow: Qt.rgba(0, 0, 0, 0.45)
     readonly property color shadowOutline: Qt.rgba(0, 0, 0, 0.35)
 
-    // Rest: a thin notch at the top edge. Reserves no space, so it hovers over
-    // whatever reaches past niri's gap. Without workspaces it is an empty
-    // notch this wide. Not scaled (island.scale).
+    // Rest: a thin notch at the top edge that reserves no space; restEmptyWidth without workspaces
     readonly property int restHeight: 16
     readonly property int restRadius: Math.round(8 * radiusScale)
     readonly property int restPadding: 12
     readonly property int restDotSize: 5
-    // The active workspace: a 16 x 5 accent pill
     readonly property int restDotActiveWidth: 16
     readonly property int restDotSpacing: 7
     readonly property int restEmptyWidth: 40
 
-    // Side monitors: a smaller, muted notch (not scaled): the ground and
-    // the active dot in ink, both at 85 %
+    // Side monitors: a smaller, muted notch; the ground and the active dot at 85 %
     readonly property color sideBackground: Qt.alpha(ground, 0.85)
     readonly property color sideDotActive: Qt.alpha(ink, 0.85)
     readonly property int sideHeight: 12
@@ -266,84 +198,63 @@ Singleton {
     readonly property int floatGap: px(8)
     readonly property int barHeight: px(3 * unit)
     readonly property int barRadius: px(12 * radiusScale)
-    // Wide enough that a panel's lip leaves the bar's bottom corners and the
-    // lip's shoulders their full curve (owner 2026-12-12: one size, no
-    // widening when a panel opens): 520 (design) or the lip (the panel and
-    // the frame's inset either side) + 2 x (12 + 16)
+    // The bar is wide enough that a panel's lip leaves its bottom corners and the lip's shoulders their
+    // full curve, so it never widens when a panel opens
     readonly property int lipClearance: 2 * (barRadius + lipShoulderWidth)
     readonly property int barMinWidth: Math.max(px(520), panelWidth + 2 * frameInset + lipClearance)
-    // The bar's limit, 60 % of the output (never below barMinWidth): the
-    // part that folds (the tray) folds its icons into a +n chip before the
-    // bar gets there. Only that part folds; other parts too wide for it
-    // still widen the bar.
+    // 60 % of the output: the tray folds its icons into a +n chip before the bar gets there; other parts
+    // too wide still widen the bar
     readonly property int barMaxWidth: Math.max(barMinWidth, Math.round(0.6 * screenWidth))
     readonly property int barPadding: px(16)
     readonly property int barGroupGap: px(12)
-    // The spacing of the bar's left zone (the dots) and its right zone
     readonly property int barLeftSpacing: px(14)
     readonly property int barRightSpacing: px(10)
-    // The bar's workspace dots: size, spacing, the active one's pill
     readonly property int barDotSize: px(5)
     readonly property int barDotSpacing: px(5)
     readonly property int barDotActiveWidth: px(16)
-    // A tray icon, and the spacing between tray icons (the right zone's)
     readonly property int trayIconSize: iconSize
     readonly property int traySpacing: barRightSpacing
     // The dot under a tray icon (or the +n chip) that asks for attention
     readonly property int attentionDot: 2 * px(2)
-    // A Pill (the +n chip): its height and the room either side of its text
     readonly property int pillHeight: px(18)
     readonly property int pillPadding: px(6)
-    // The line between a status part (the battery) and its neighbours
+    // The line beside a status part (the battery)
     readonly property int statusDividerHeight: px(14)
-    // How far around a small target (a tray icon, the layout name, a
-    // slider's track) a pointer still counts; around a workspace dot
+    // How far around a small target a pointer still counts; around a workspace dot
     readonly property int hitMargin: px(4)
     readonly property int dotHitMargin: px(6)
-    // The synth's dots (Synth): columns this far apart, rows this far
-    // apart, the lowest row this far above the bar's bottom edge, a dot's
-    // radius (the one size not rounded to whole px: the canvas draws
-    // fractions), the mask's ramp
+    // The synth's dot grid: column and row gaps, the lowest row's inset, a dot's radius (not rounded:
+    // the canvas draws fractions), the mask's ramp
     readonly property int synthColumnGap: px(5)
     readonly property int synthRowGap: px(4)
     readonly property int synthInset: px(6)
     readonly property real synthDotRadius: 1.1 * sizeScale
     readonly property int synthRamp: px(36)
 
-    // Peek: one compact row for one event (volume, brightness, keyboard
-    // light, a status change; the wide ones: a notification, the summary, a
-    // pairing request); never wider than 40 % of the output
+    // Peek: one compact row for one event, never wider than 40 % of the output
     readonly property int peekMaxWidth: Math.round(0.4 * screenWidth)
-    // Owner 2026-12-12: smaller than the design's 25u x 3u (it read bigger
-    // than the island): 22u x 2.5u, a third lower than the bar
     readonly property int peekWidth: Math.min(px(22 * unit), peekMaxWidth)
     readonly property int peekHeight: px(2.5 * unit)
     readonly property int peekRadius: px(13 * radiusScale)
     readonly property int peekPadding: px(14)
-    // A notification's peek: two lines (app and summary, then the body)
-    // The same ratio smaller than the design's 32u x 4.2u
+    // A notification's peek: two lines
     readonly property int notificationPeekWidth: Math.min(px(28.3 * unit), peekMaxWidth)
     readonly property int notificationPeekHeight: px(3.7 * unit)
     readonly property int notificationPeekRadius: px(16 * radiusScale)
     readonly property int notificationPeekPadding: px(12)
-    // A notification peek's lead (its picture, app icon or glyph), the
-    // picture's corners, and its progress bar's width
+    // A notification peek's lead, the picture's corners, its progress bar's width
     readonly property int peekIconSize: px(24)
     readonly property int peekPictureRadius: smallRadius
     readonly property int peekProgressWidth: px(56)
-    // Where a peek or the rest notch meets the top edge: concave fillets
-    // (IslandShape); they shrink to nothing as the bar floats down. Scaled
-    // with the peeks that hang from them (one value, so nothing jumps when
-    // a peek grows out of the rest notch).
+    // Concave fillets where a peek or the rest notch meets the top edge; they shrink to nothing as the bar
+    // floats down. One scaled value, so nothing jumps when a peek grows out of the rest notch.
     readonly property int edgeFillet: px(10)
 
     // The bar's centre zone (the clock) is at least this wide
     readonly property int clockWidth: px(210)
 
-    // Compact until a panel opens, then as wide as the panel. An item is a
-    // dock icon's hit target and hover disc; items in a section are
-    // dockIconSpacing apart, sections dockGroupGap either side of a 1 px
-    // divider dockDividerHeight high.
+    // Dock: compact until a panel opens, then as wide as the panel. An item is a dock icon's hit target
+    // and hover disc.
     readonly property int dockItemSize: px(1.85 * unit)
     readonly property int dockHeight: dockItemSize + px(4)
     // Above and below the dock inside its lip
@@ -353,14 +264,11 @@ Singleton {
     readonly property int dockIconSpacing: px(3)
     readonly property int dockGroupGap: px(5)
     readonly property int dockDividerHeight: px(10)
-    // A count badge at a dock icon's top right: its height (and least
-    // width); it sticks out gap right of the glyph and gapSmall above it
+    // A count badge on a dock icon: its height and least width
     readonly property int badgeSize: px(10)
 
-    // The island's outline (IslandShape): the dock is a lip of the bar
-    // with soft shoulders and rounded bottom corners; an open panel sits in
-    // a sunken frame inset in it, which rises into a tab around the open
-    // panel's dock icon
+    // The island's outline (IslandShape): the dock is a lip of the bar with soft shoulders; an open panel
+    // sits in a sunken frame inset in it, which rises into a tab around the panel's dock icon
     readonly property int lipShoulderWidth: px(16)
     readonly property int lipShoulderHeight: px(10)
     readonly property int lipRadius: px(14 * radiusScale)
@@ -373,127 +281,80 @@ Singleton {
     // The line between bar and dock stops this far from the lip's sides
     readonly property int separatorInset: px(10)
 
-    // Panels open in the frame of the dock's lip, the lip frameInset wider
-    // either side. panelWidth: the one width of every panel, its frame
-    // (design "Scales G", 40 units; 552 px at 1.15)
+    // Every panel's width: 40 units, 552 px at 1.15
     readonly property int panelWidth: px(40 * unit)
     readonly property int panelRadius: px(9 * radiusScale)
     readonly property int panelPadding: framePadding
-    // Between the blocks of a panel (PanelView's column): a Divider's space
+    // Between the blocks of a panel; between header, body and footer
     readonly property int panelGap: sectionLabelGap
-    // A panel's header to its body, and its body to its footer
     readonly property int bodyGap: gapMedium
-    // A menu's edge to its rows (its right side the scroll lane); a menu's
-    // row
     readonly property int menuPadding: gap
     readonly property int menuRowHeight: px(30)
 
-    // Rows (shell/patterns/ItemRow): one line, two lines; the padding
-    // left and right, also the gap between lead, text and actions; the gap
-    // between rows in a list. A row's lead (an app icon) is rowIconSize,
-    // with rowInset above and below it, so a row with an icon is one line
-    // high; a taller lead (a picture) makes the row taller by as much.
+    // Rows (ItemRow): one line, two lines. A lead of rowIconSize with rowInset above and below keeps a row
+    // one line high; a taller lead makes it taller.
     readonly property int rowHeight: px(2.85 * unit)
     readonly property int rowHeightTall: px(3.85 * unit)
     readonly property int rowIconSize: px(20)
     readonly property int rowInset: Math.floor((rowHeight - rowIconSize) / 2)
-    // A row's detail (the launcher's generic name) shrinks before the title
-    // does, down to this share of the row
+    // A row's detail shrinks before the title does, down to this share of the row
     readonly property real rowDetailShare: 0.4
-    // A level row's title beside its slider (LevelRow's titleInline): its
-    // share of the room the icon, a mute button and the value leave, so the
-    // sliders of a list start at one edge
+    // LevelRow's inline title: its share of the room left beside the slider, so a list's sliders align
     readonly property real levelTitleShare: 0.35
     readonly property int rowRadius: px(10 * radiusScale)
-    // A box: an open row's card (the row and what opened under it), a
-    // notification group's card
+    // A box: an open row's card, a notification group's card
     readonly property int boxRadius: px(12 * radiusScale)
     readonly property int openRowRadius: boxRadius
     readonly property int rowPadding: px(10)
     readonly property int rowGap: gapTight
-    // An expanded row (ItemRow's expanded): the title wraps to this many
-    // lines at wrapLineHeight times the font's line height
+    // An expanded row's title wraps to this many lines, at wrapLineHeight times the font's line height
     readonly property int rowExpandedLines: 3
     readonly property real wrapLineHeight: 1.5
-    // A section label: the gap above it and under it (a header line, like a
-    // short row); above it after a Divider (the Divider's space on either
-    // side of its line, the one space between groups)
     readonly property int sectionGapAbove: sectionLabelGap
     readonly property int sectionGapBelow: gapTight
     readonly property int sectionLabelGap: gapMedium
     // The fade at a scrolled list's cut edge
     readonly property int scrollFade: px(16)
-    // A scroll bar in its lane (ScrollLane): its width; its thumb, and the
-    // thumb under the pointer or dragged (design "General rules" A)
+    // A scroll bar (ScrollLane): width, thumb, thumb hovered or dragged
     readonly property int scrollBarWidth: px(3)
     readonly property color scrollThumb: Qt.alpha(ink, 0.35)
     readonly property color scrollThumbHover: Qt.alpha(ink, 0.5)
-    // A list the keys move through keeps this many rows (its usual row's
-    // height each, not px) in view past the selected one, above and below
-    // (lib/Reveal); in px for a list of one-line rows
+    // Rows kept in view past the selected one when keys move it (lib/Reveal); in px for one-line rows
     readonly property real scrollAhead: 1.5
     readonly property real scrollAheadOneLine: scrollAhead * (rowHeight + rowGap)
-    // The notifications view: an app's card (its corners, the padding
-    // inside it, the gap between two cards; filled with fillSubtle), the
-    // corners of its header's hover fill and its entries' selection inside
-    // it, its header's height (an icon button with the card's padding above,
-    // below and at its right, inside the header's hover fill); the muted
-    // apps' row (its height, this far under the history, a hairline over
-    // it) and the rows it opens; the empty history's height
+    // A notifications view's app card: corners, padding, gap between cards, inner corners, header height
     readonly property int groupRadius: boxRadius
     readonly property int groupPadding: gapSmall
     readonly property int groupGap: gap
     readonly property int groupInnerRadius: Math.max(0, groupRadius - groupPadding)
     readonly property int groupHeaderHeight: controlHeight + 2 * groupPadding
-    // A header line (a section's, the muted apps' row)
     readonly property int headerHeight: px(24)
     readonly property int emptyHeight: px(84)
-    // A notification's body lines in the view, in px (Text.FixedHeight):
-    // 1.3 times the font's px size (the design's CSS has 1.45; tighter, as
-    // its rows read too big). Qt's proportional lineHeight would multiply
-    // the font's own line height (about 1.2 times its px size) instead.
+    // A notification body's line height in px (Text.FixedHeight): 1.3 times the font's px size. Qt's
+    // proportional lineHeight would multiply the font's own line height (about 1.2 times) instead.
     readonly property int bodyLineHeight: Math.round(1.3 * smallFontSize)
 
-    // Gaps inside a view, the design's ramp (2, 4, 6, 8, 10, 12; the 10 is
-    // the panel's and a row's padding), smallest first: lines of a text
-    // block, segments side by side (and the power panel's profiles from its
-    // sides); a number by its icon, items of a list; small things in a row
-    // (tags, buttons, a glyph and its label, a notification's top and
-    // bottom, tiles side by side); the lines of a form; media controls, the
-    // cover and its text. The named spaces elsewhere point at these.
+    // Gaps inside a view, smallest first; the named spaces elsewhere point at these
     readonly property int gapTight: px(2)
     readonly property int gapSmall: px(4)
     readonly property int gap: px(6)
     readonly property int gapMedium: px(8)
     readonly property int gapLarge: px(12)
 
-    // Icons, three sizes (design "Scales", Icons): Icon's default (on its
-    // own: the bar's tray, a tile); a small one (in a control: an icon
-    // button, a button, a segment, a chip, a chevron); a medium one (a
-    // field's glyph, a level row's icon, the kind glyph in a row's lead slot
-    // or a menu row's, a panel header's glyph: the power panel's battery)
+    // Icons: on their own (tray, tile); in a control; a field's, a level row's or a lead's glyph
     readonly property int iconSize: px(16)
     readonly property int iconSmall: px(12)
     readonly property int iconMedium: px(14)
-    // A notification's picture in the notifications view (its corners
-    // peekPictureRadius); a launcher row's app icon is rowIconSize
     readonly property int notificationPictureSize: px(26)
-    // A status dot (a row's state, e.g. a service's); the smaller one (a list's
-    // current item, a chip's background-player dot)
+    // A status dot; the smaller one (a list's current item, a chip's dot)
     readonly property int statusDot: px(7)
     readonly property int statusDotSmall: px(6)
-    // The dot before a row's title that marks it (ItemRow.mark: a changed
-    // setting)
+    // The dot before a marked row's title (ItemRow.mark)
     readonly property int markSize: px(5)
-    // Pictures: album art; a thumbnail in a row's lead column (a clipboard
-    // image: as wide as the column); a picture in an expanded row (as high
-    // as this, its border included); a colour sample in a lead column and
-    // its corners; the wallpaper strip's middle and side frame widths and
-    // the gap between them
+    // Pictures: album art, a lead thumbnail, an expanded row's picture, a swatch, the wallpaper strip
     readonly property int coverSize: px(72)
     readonly property int thumbWidth: px(20)
     readonly property int thumbHeight: px(14)
-    // A small picture's corners (a thumbnail, a swatch, the LIVE tag)
     readonly property int smallRadius: px(4 * radiusScale)
     readonly property int previewHeight: px(96)
     readonly property int swatchSize: px(14)
@@ -501,90 +362,66 @@ Singleton {
     readonly property int wallpaperFrameWidth: px(220)
     readonly property int wallpaperSideWidth: px(96)
     readonly property int wallpaperGap: gapLarge
-    // A wallpaper frame beside the middle one is dimmed to this
     readonly property real wallpaperSideOpacity: 0.55
     // The border of a selected picture
     readonly property int selectedBorder: px(2)
-    // A form's labels (the join form)
     readonly property int formLabelWidth: px(96)
 
-    // Controls (shell/controls/): buttons, icon buttons and segments are
-    // this high; a button's corners
+    // Controls: buttons, icon buttons and segments are controlHeight high
     readonly property int controlHeight: px(22)
     readonly property int controlRadius: px(6 * radiusScale)
-    // A stepper's value and unit between its − and + (quiet IconButtons,
-    // controlHeight squares) take at least this much
+    // The least room for a stepper's value and unit between − and +
     readonly property int stepperValueWidth: px(56)
-    // A button's room either side and the gap after its icon
     readonly property int buttonPadding: gapMedium
     readonly property int buttonIconGap: gapSmall
-    // A segmented control's track and its raised segment; the track's
-    // inset around the segments, a segment's room either side. The track's
-    // corners are the segment's plus the inset, so the two stay concentric
+    // The track's corners are the segment's plus the inset, so the two stay concentric
     readonly property int segmentTrackRadius: segmentRadius + segmentInset
     readonly property int segmentRadius: controlRadius
     readonly property int segmentInset: gapTight
     readonly property int segmentPadding: px(10)
-    // An action tile (Tile: the power panel's actions): its height (its
-    // corners are rowRadius) and its glyph
+    // An action tile (Tile): its height and glyph; its corners are rowRadius
     readonly property int tileHeight: px(5 * unit)
     readonly property int tileIconSize: iconSize
-    // A tile's hold ring (power.confirm "hold"), centred on its glyph: the
-    // ring's box and its stroke
+    // A tile's hold ring (power.confirm "hold"): box and stroke
     readonly property int holdRingSize: px(30)
     readonly property real holdRingWidth: 2.5 * sizeScale
-    // A switch and its knob (a switch is a pill's height)
     readonly property int switchWidth: px(34)
     readonly property int switchHeight: pillHeight
-    // The knob keeps the same whole-pixel gap at the ends and top and bottom
+    // The same whole-pixel gap around the knob on every side
     readonly property int switchKnob: switchHeight - 2 * px(2)
     // A slider (its whole height is the drag target); its mark at 100 %
     readonly property int sliderWidth: px(120)
     readonly property int sliderHeight: px(30)
     readonly property int sliderTickWidth: 1
     readonly property int sliderTickHeight: px(10)
-    // A seek bar's height (its pointer target); the line where the pointer
-    // is on it
+    // A seek bar's pointer target, and the line at the pointer
     readonly property int seekHeight: px(14)
     readonly property int seekCursorWidth: px(2)
     // Slider, seek and progress tracks; a track that can't be moved
     readonly property int trackHeight: px(4)
     readonly property int trackHeightThin: px(3)
-    // A boxed field (forms; the controls beside it too)
+    // A boxed field and the controls beside it
     readonly property int formHeight: px(28)
-    // Album art, wallpaper thumbnails: a large picture's corners
     readonly property int pictureRadius: rowRadius
     readonly property int iconButtonSize: controlHeight
-    // The media panel's play/pause: an accent disc
+    // The media panel's play/pause disc
     readonly property int playButtonSize: px(34)
-    // A chip (a value that opens a choice): the room either side, the gap
-    // between its icon, text and chevron
     readonly property int chipPadding: px(10)
     readonly property int chipGap: gap
-    // A control's keyboard focus: the ring's width and its gap to the edge
+    // Keyboard focus ring: width and gap to the edge
     readonly property int focusRingWidth: px(2)
     readonly property int focusRingGap: gapTight
-    // A disabled control
     readonly property real disabledOpacity: 0.4
-    // Tallest a panel can be, its padding included: 55 % of the output's height
+    // Tallest a panel can be, padding included: 55 % of the output's height
     readonly property int panelMaxHeight: Math.round(0.55 * screenHeight)
-    // Shortest: island.minHeight, by default the design's measure of the
-    // smallest panel, power with its tiles alone (design "Framework", Panels
-    // A: 101 px at 1.15); ours is a little shorter, so that one shows a small
-    // gap under its tiles. Never past panelMaxHeight
+    // Shortest: island.minHeight, never past panelMaxHeight
     readonly property int panelMinHeight: Math.min(px(Settings.values.island.minHeight), panelMaxHeight)
 
-    // Lock screen (shell/lock/), in L, the lock's own unit: the height of
-    // its screen / 60 (design "Lock2" F: 18 at 1080, 24 at 1440; neither
-    // island.scale nor fonts.size reaches it). LockContent turns them into
-    // px. The clock at rest and in the prompt, the date; from the date to
-    // the picture, the picture and its initial; from the picture to the
-    // name, the name; from the name to the field, the field, the room
-    // inside its ends, its text, the layout's short name, the Caps Lock
-    // glyph; from the field to the line under it, the line's text, each of
-    // its lines' height (the room it keeps when empty) and the width it
-    // wraps at (one and a half fields); how far the column's middle is above
-    // the screen's (it stands a little above the middle)
+    // Lock screen (shell/lock/), in L: the screen's height / 60 (18 at 1080, 24 at 1440); neither
+    // island.scale nor fonts.size reaches it, LockContent turns L into px. Top to bottom: clock at rest and
+    // in the prompt, date, avatar and its initial, name, field (width, height, inner padding, text, layout
+    // name, Caps Lock glyph), the line under it (size, line height, wrap width); lockRaise lifts the
+    // column above the screen's middle.
     readonly property real lockClockSize: 8
     readonly property real lockPromptClockSize: 5
     readonly property real lockDateSize: 1.2
@@ -611,25 +448,20 @@ Singleton {
     readonly property int lockCaretWidth: 1
     // A wrong password shakes the field this far either way
     readonly property real lockShake: motion === "full" ? 0.25 : 0
-    // Over the wallpaper with lock.background "wallpaper": black at 50 %,
-    // on GNOME's light style the ground at 60 % (its dark text needs a
-    // light veil)
+    // The veil over the wallpaper (lock.background "wallpaper"): black at 50 %, on the light style the
+    // ground at 60 % for its dark text
     readonly property color lockDim: light ? Qt.alpha(ground, 0.6) : Qt.rgba(0, 0, 0, 0.5)
-    // The idle dim's fade to idle.dimOpacity (linear), and its lift on the
-    // first input (OutCubic). Neither island.speed nor island.motion changes
-    // them: the slow fade is the warning before the lock
+    // The idle dim's fade (linear) and its lift on input (OutCubic). Not changed by island.speed or
+    // island.motion: the slow fade is the warning before the lock.
     readonly property int idleDimDuration: 1000
     readonly property int idleLiftDuration: 150
 
-    // Motion (design "Motion"), in ms with island.motion and island.speed
-    // applied: every duration is divided by the speed; "reduced" makes the
-    // shape jump (geometry 0) and drops rise, slide, pulse and scrolling
-    // text; "off" drops the fades too. Animations use only these, never a
-    // literal.
+    // Motion, in ms: every duration is divided by island.speed; island.motion "reduced" makes the shape jump
+    // and drops rise, slide, pulse and scrolling text; "off" drops the fades too. Animations use only these.
     readonly property string motion: Settings.values.island.motion
     readonly property real speed: Settings.values.island.speed
 
-    // A duration of the shape (geometry): only with full motion
+    // A duration of the shape: only with full motion
     function geometry(ms: int): int {
         return motion === "full" ? Math.round(ms / speed) : 0;
     }
@@ -638,10 +470,7 @@ Singleton {
         return motion === "off" ? 0 : Math.round(ms / speed);
     }
 
-    // The shape: opening or growing (rest -> bar or peek, bar -> panel,
-    // peek -> panel), closing (anything -> rest, panel -> bar), panel ->
-    // panel (height only), a peek in or a peek changing size; and the size
-    // following its content (a list filtering, a tray icon coming)
+    // The shape opening, closing, switching panels, a peek in or resizing; following its content
     readonly property int morphOpen: geometry(200)
     readonly property int morphClose: geometry(150)
     readonly property int morphSwitch: geometry(180)
@@ -650,9 +479,8 @@ Singleton {
     readonly property int morphEasing: Easing.OutQuart
     readonly property int morphCloseEasing: Easing.OutCubic
 
-    // Duration and curve of one kind of motion (IslandState.motion): "open",
-    // "close", "switch", "peek" or "resize"; "swap" (a peek of the same size)
-    // takes the resize timing, since the shape doesn't move
+    // Duration and curve of one IslandState.motion kind; "swap" (a peek of the same size) and "resize"
+    // take the resize timing
     function morph(kind: string): int {
         return kind === "open" ? morphOpen : kind === "close" ? morphClose : kind === "switch" ? morphSwitch : kind === "peek" ? morphPeek : resizeDuration;
     }
@@ -660,78 +488,59 @@ Singleton {
         return kind === "close" || kind === "resize" ? morphCloseEasing : morphEasing;
     }
 
-    // Content arrives during the morph: the old view fades out (linear),
-    // the new one starts contentDelay after the change and fades in; both
-    // move contentRise down into the new shape, or contentSlide sideways on
-    // a panel switch, over contentMove
+    // Content during the morph: the old view fades out (linear), the new one fades in after contentDelay;
+    // both move contentRise down, or contentSlide sideways on a panel switch, over contentMove
     readonly property int fadeOutDuration: fade(60)
     readonly property int fadeInDuration: fade(110)
     readonly property int contentDelay: fade(60)
     readonly property int contentMove: geometry(180)
     readonly property int contentRise: motion === "full" ? px(4) : 0
-    // A peek of the same size swapping its content (IslandState.motion
-    // "swap"): the old and the new content cross-fade, both at once, in place
+    // A same-size peek swapping content cross-fades in place
     readonly property int crossFadeDuration: fade(110)
     readonly property int contentSlide: motion === "full" ? px(12) : 0
-    // The dock fades in with the bar, and out more slowly as it folds away
+    // The dock fades in with the bar, and out more slowly
     readonly property int dockFadeIn: fade(80)
     readonly property int dockFadeOut: fade(120)
-    // Small things inside a view: dots, toggles, row highlights, the lit
-    // dock icon, a level peek's fill moving on a repeat key
+    // Small things inside a view: dots, toggles, row highlights, a level peek's fill
     readonly property int quickDuration: fade(100)
-    // A list row coming or going (a display plugged in or out) fades over
-    // quickDuration; the rows after it move over rowMove
+    // Rows after one coming or going move over rowMove
     readonly property int rowMove: geometry(100)
-    // A row lit for a moment to confirm its action (the launcher's result
-    // copied) before the island closes
+    // A row lit to confirm its action before the island closes
     readonly property int flashDuration: fade(100)
     // The bell badge when something arrives while the island is open
     readonly property int pulseDuration: geometry(240)
-    // A hover fill on rows and controls fades in, then out more slowly
+    // A hover fill fades in, then out more slowly
     readonly property int hoverIn: fade(100)
     readonly property int hoverOut: fade(160)
-    // The caption slot (Caption): the clock and a caption cross-fade, with
-    // full motion only (design: reduced is the same without the fade). The
-    // waits are hover intent, like island.hover's delays: neither motion nor
-    // speed changes them. A caption shows after captionDelay of hover; the
-    // clock returns captionReturn after the last hover ended.
+    // The caption slot: clock and caption cross-fade with full motion only. The waits are hover intent,
+    // unchanged by motion and speed: a caption after captionDelay of hover, the clock back captionReturn
+    // after the hover ends.
     readonly property int captionFade: geometry(100)
     readonly property int captionDelay: 250
     readonly property int captionReturn: 400
-    // A line of text too long for its room (ScrollingLabel) scrolls to its
-    // end and back, with full motion only (else it is cut short): it waits
-    // scrollPause at each end and moves scrollSpeed px a second
+    // Text too long for its room (ScrollingLabel) scrolls to its end and back with full motion only,
+    // pausing scrollPause at each end, at scrollSpeed px a second
     readonly property bool textScroll: motion === "full"
     readonly property int scrollPause: geometry(1500)
     readonly property real scrollSpeed: px(30) * speed
-    // The bar's synth fades in when audio starts and out once it is silent
-    // (it shows with full motion only)
+    // The synth fades in when audio starts and out once silent
     readonly property int synthFadeIn: fade(400)
     readonly property int synthFadeOut: fade(1200)
-    // Scrolling over the dock steps one panel per wheel notch, then drops
-    // what comes in for this long, so a fast spin or a touchpad flick
-    // doesn't race through the panels
+    // Wheel over the dock, workspace dots or layout: one step per notch, then input is dropped for this
+    // long so a fast spin or a touchpad flick doesn't race through
     readonly property int dockScrollGap: 150
-    // The same for scrolling over the bar's workspace dots (one workspace
-    // per notch)
     readonly property int workspaceScrollGap: dockScrollGap
-    // ... and over the bar's keyboard layout (one layout per notch)
     readonly property int layoutScrollGap: dockScrollGap
-    // A danger button's second step waits this long for the second click
-    // (also a power tile's Again, power.confirm "twice")
+    // A danger button's (or power tile's) second click must come within this
     readonly property int confirmTimeout: 2000
-    // The settings page's step for a value in ms: msStep, and msStepLong for
-    // a value above msStepLongFrom (design "Options", Units on the page)
+    // The settings page's step for a value in ms, and msStepLong above msStepLongFrom
     readonly property int msStep: 10
     readonly property int msStepLong: 100
     readonly property int msStepLongFrom: 1000
-    // A power tile held this long runs (power.confirm "hold"). Not scaled by
-    // island.speed nor dropped by island.motion: it is a safety catch, not
-    // a motion
+    // A power tile held this long runs (power.confirm "hold"). A safety catch, not motion: island.speed
+    // and island.motion don't change it.
     readonly property int holdTime: 600
-    // The lock screen: the prompt coming up (the clock shrinking and moving
-    // up), a wrong password's shake (four legs, two shakes; invented: the
-    // design gives no time), then everything fading out after the unlock
+    // The lock screen: the prompt coming up, a wrong password's shake (two shakes), the fade after unlock
     readonly property int lockPrompt: geometry(250)
     readonly property int lockPromptEasing: Easing.OutQuart
     readonly property int lockShakeDuration: geometry(320)

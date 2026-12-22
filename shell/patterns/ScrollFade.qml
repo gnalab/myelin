@@ -4,14 +4,8 @@ import QtQuick
 
 import qs.theme
 
-// Fades a scrolling list's cut edges into the panel: the top while it is
-// scrolled down, the bottom while more is below. Declare it inside the
-// Flickable or ListView and pass that as `flick`: it puts itself over the
-// list, not into the scrolling content. A plain gradient from `ground`, the
-// colour under the list: the panel's ground, or for a list in a card the
-// card's colour over it (a shader would draw nothing in the software
-// renderer). `size`: how far the fade reaches in (Theme.scrollFade; a list
-// that shows part of a row at its edge fades all of that part).
+// Fades `flick`'s cut edges into `ground`. Declare it inside the Flickable or ListView: it puts itself
+// over the list. A plain gradient, since a shader draws nothing in the software renderer.
 Item {
     id: root
 

@@ -6,22 +6,14 @@ import QtQuick.Layouts
 import qs.controls
 import qs.theme
 
-// A line of chips or buttons that doesn't fit folds its last ones into a
-// "+n" chip, which opens a Menu with the rest; the `keep` ones (∞, the
-// current one) never fold. `max`: no more than this many show (the last
-// others fold too). `items` are entries as a Menu takes them (text, icon,
-// detail, checkState, dot, ...); `delegate` draws one inline (an item with a
-// plain `property var modelData`, which the row sets): by default a Chip,
-// lit while the entry is checked, whose click emits `picked`. The folded
-// ones are `folded`, in order; the "+n" chip stands where the first of them
-// would, with a dot while a folded entry has one (a player playing in the
-// background), lit while its Menu is open. A pick from its Menu emits
-// `picked` too. The Menu: the island's, through `menuHost` (IslandState,
-// handed in by the view: openMenu(spec), closeMenu(), menuSpec; patterns
-// don't import the island), else its own `menu`, under the chip inside the
-// row (a row with no island, as in a test). Its Menu closes when nothing
-// is folded any more, when the row hides and when it goes (the island's
-// would stay open over a row that is gone).
+// A line of chips that doesn't fit folds its last ones into a "+n" chip opening a Menu with the rest;
+// `keep` ones (∞, the current one) never fold, and no more than `max` show. `items` are Menu entries;
+// `delegate` draws one inline (an item with a plain `property var modelData`), by default a Chip lit
+// while checked. A click or a Menu pick emits `picked`. The "+n" chip stands where the first folded one
+// would, with a dot while a folded entry has one. The Menu is the island's through `menuHost`
+// (IslandState from the view: patterns don't import the island), else its own `menu` (no island, as in a
+// test). It closes when nothing folds, when the row hides and when it goes, so the island's never stays
+// open over a row that is gone.
 Item {
     id: root
 
@@ -38,8 +30,8 @@ Item {
         active: modelData?.checkState === Qt.Checked
         onClicked: root.picked(modelData)
     }
-    // The drawn items (their Loaders), by index: kept from the Repeater's
-    // signals, since a binding on itemAt() misses items made later
+    // The drawn items' Loaders by index, kept from the Repeater's signals: a binding on itemAt() misses
+    // items made later
     property var slots: []
     readonly property var list: Array.from(items ?? [])
     // Which items fold and where each one and the "+n" chip stand
@@ -51,10 +43,8 @@ Item {
 
     signal picked(var entry)
 
-    // { folded: [indices], xs: [x per item], more: x of the "+n" chip }.
-    // The last items that may fold fold one by one until no more than `max`
-    // show and the rest and the chip (`moreWidth`, wide enough for any
-    // count) fit `room`.
+    // { folded: [indices], xs: [x per item], more: x of "+n" }: the last foldable items fold one by one
+    // until no more than `max` show and the rest and the chip fit `room`
     function fold(room: real, widths: var, moreWidth: real): var {
         const n = widths.length;
         const out = new Set();

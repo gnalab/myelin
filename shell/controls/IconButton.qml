@@ -6,26 +6,17 @@ import QtQuick.Templates as T
 import qs.theme
 import qs.widgets
 
-// A small round button with an icon (`icon.name`, a Lucide name), for
-// repeated actions where a word would crowd (remove, mute, pin): Qt's
-// button with our look. Quiet: only its glyph at rest; the disc
-// (Theme.controlHeight) shows under the pointer and while pressed, and stays
-// while it's lit (design "General rules" D). `name` says what it does
-// (Accessible.name; no hover caption). `kind`: "plain" (the glyph in inkDim,
-// ink under the pointer), "active" (lit: the accent disc and glyph, e.g.
-// pinned) or "danger" (the glyph in bad, its disc badSoft under the
-// pointer); `active` lights any kind, as "active" does. `confirm`: a click
-// only arms it, and while `armed` it is a Button in the disc's place (its
-// confirm look: the icon and confirmText in danger red, made only with
-// `confirm`), whose click emits `confirmed`; it disarms after
-// Theme.confirmTimeout or when hidden; a view may set `armed` itself. A
-// press takes no keyboard focus; the button takes the press, so a row under
-// it doesn't see the click as its own.
+// A small round icon button for repeated actions where a word would crowd (remove, mute, pin). Quiet:
+// only its glyph at rest; the disc shows under the pointer, while pressed and while lit. `name` is its
+// Accessible.name. `kind`: "plain", "active" (lit: accent disc and glyph) or "danger" (glyph in bad);
+// `active` lights any kind. `confirm`: a click only arms it, and while `armed` a confirm Button takes the
+// disc's place, whose click emits `confirmed`; it disarms after Theme.confirmTimeout or when hidden.
+// A press takes no keyboard focus; the button takes the press, so a row under it doesn't see the click.
 T.Button {
     id: root
 
     property string name: ""
-    // "secondary", the kind before the quiet one, still reads as "plain"
+    // Any kind but "active" and "danger" draws as "plain"
     property string kind: "plain"
     property bool active: false
     property bool confirm: false

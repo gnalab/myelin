@@ -4,12 +4,8 @@ import QtQuick
 
 import qs.theme
 
-// Where playback is in a track, 0..1. Seekable: a click jumps there; a drag
-// shows where it will land and jumps once on release, so the player gets one
-// request, not one per pixel moved. While the pointer is on it (or drags),
-// `pointerValue` is the value under it and a line across the track marks
-// the spot; nothing floats over it: the view shows the time there in the
-// elapsed time's place (design "Listen" E).
+// Playback position, 0..1. A click jumps; a drag shows where it lands and seeks once on release, so the
+// player gets one request. While hovered or dragged, `pointerValue` is the value there and a line marks it.
 Item {
     id: root
 
@@ -18,7 +14,6 @@ Item {
     // 0..1 under the pointer while it holds the bar
     property real dragValue: 0
     readonly property bool dragging: area.pressed
-    // What the bar shows: the drag target while dragging, else the position
     readonly property real shown: dragging ? dragValue : value
     // 0..1 under the pointer while it is on the bar or drags; -1 else
     readonly property real pointerValue: dragging ? dragValue : hover.hovered ? at(hover.point.position.x) : -1
@@ -54,7 +49,6 @@ Item {
         onReleased: root.seeked(root.dragValue)
     }
 
-    // The pointer's place: a line across the track
     Rectangle {
         visible: root.pointerValue >= 0
         x: Math.round(root.pointerValue * root.width) - width / 2

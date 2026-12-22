@@ -6,15 +6,9 @@ import QtQuick.Layouts
 import qs.theme
 import qs.widgets
 
-// A panel's first line, what you're looking at: an optional `glyph` (a
-// Lucide name; `glyphColor` its colour) on the lead column, then the `title`
-// (bold) and its `status` line under it (`statusTone`: a Label tone for it,
-// as Section's), or `tabs` across the line in their place (a Segmented, its
-// content centred); at the end `trailing`, one switch or state word (a
-// switch named by a Label before it). On the rows' grid: the row padding at
-// both ends, the glyph in the lead box, the title on the text column after
-// it. At least a row high. A panel starts with this or with its main
-// control, never both.
+// A panel's first line: an optional `glyph` on the lead column, the bold `title` with its `status`
+// under it, or `tabs` in their place; `trailing` at the end (one switch or state word). At least a row
+// high. A panel starts with this or with its main control, never both.
 Item {
     id: root
 
@@ -76,8 +70,6 @@ Item {
             }
         }
 
-        // The tabs take the line's free width (a Segmented with
-        // Layout.fillWidth)
         RowLayout {
             id: tabsSlot
 

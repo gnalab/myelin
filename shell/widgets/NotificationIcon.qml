@@ -6,21 +6,16 @@ import Quickshell.Widgets
 
 import qs.theme
 
-// A notification's picture: its image, else its app's themed icon, else a
-// glyph for its kind: a battery for power notifications (UPower, a power
-// daemon), Bluetooth's for Bluetooth ones, else a bell. `fallback` false:
-// the image or nothing (the room stays). Square, `size` px; the picture's
-// corners rounded by `radius`.
+// A notification's picture: its image, else its app's themed icon, else a kind glyph (battery for power
+// daemons, Bluetooth's, else a bell). `fallback` false: the image or nothing, the room kept.
 Item {
     id: root
 
-    // An image URL (file:// or Quickshell's image-data URL), "" if none
+    // file:// or Quickshell's image-data URL
     property string image: ""
-    // A themed icon name, "" if none
     property string icon: ""
-    // The app's name: picks the glyph
+    // Picks the glyph
     property string app: ""
-    // Without an image: the app's icon or the glyph; false: nothing
     property bool fallback: true
     property int size: Theme.notificationPictureSize
     property int radius: 0
@@ -32,8 +27,7 @@ Item {
     implicitWidth: size
     implicitHeight: size
 
-    // Rounded corners need the clipping shader (ClippingRectangle); a square
-    // picture is drawn without it
+    // Only rounded corners need ClippingRectangle's shader
     ClippingRectangle {
         id: rounded
 

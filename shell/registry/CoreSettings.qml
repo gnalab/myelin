@@ -4,23 +4,15 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// The core's settings keys (the island, its look, the bar, the dock, peeks
-// and the services that are not modules yet), one Key each: its default, the
-// values it takes and its docs.
-// Settings joins them with the modules' keys (ModuleSpec.settings); their
-// order is the order of `Settings.defaults` and of the README's key
-// reference, which is generated from the docs (nix/settings-check/docs.py).
-// A doc is Markdown and starts after "`key`: " in that reference.
-// Imports only QtQuick and Quickshell (and this folder): the Nix build's
-// settings check runs Settings with only the registry beside it.
+// The core's settings keys, one Key each. Settings joins them with the modules' keys in this order, which
+// is also the README key reference's (generated from the docs by nix/settings-check/docs.py; a doc is
+// Markdown after "`key`: "). Imports only QtQuick, Quickshell and this folder: the Nix settings check
+// runs Settings with only the registry beside it.
 Singleton {
     id: root
 
-    // The settings page's groups for the core's keys, in its order: { title,
-    // icon (a Lucide name), words (the first words of the keys it holds) }.
-    // { modules: true } is where the modules' groups go, one per module (its
-    // keys and its bar parts' bar.<part> keys) in the dock's order. Every
-    // first word of a core key is in one group.
+    // The settings page's groups, in order: { title, icon, words (first words of its keys) }; the modules'
+    // groups go at { modules: true }, in dock order. Every core key's first word is in one group.
     readonly property var groups: [
         {
             title: "Island",
@@ -294,8 +286,7 @@ Singleton {
                 + "`notifications.fullscreenWait`), a pairing request until the window is gone; keys and "
                 + "status changes held back are dropped."
         },
-        // The zones' defaults: the parts of registry/BarParts.qml in each
-        // zone, the modules' too
+        // The zones' defaults come from BarParts
         Key {
             key: "bar.left"
             value: BarParts.zoneDefault("left")

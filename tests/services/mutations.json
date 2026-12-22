@@ -51,8 +51,8 @@
  "start-twice-at-creation": [
   [
    "lib/Supervised.qml",
-   "    // Also at creation when `wanted` starts out true",
-   "    Component.onCompleted: if (wanted)\n        start()\n    // Also at creation when `wanted` starts out true"
+   "    onWantedChanged: {",
+   "    Component.onCompleted: if (wanted)\n        start()\n    onWantedChanged: {"
   ]
  ],
  "no-start-on-want": [

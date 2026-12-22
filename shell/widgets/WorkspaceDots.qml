@@ -6,12 +6,8 @@ import Quickshell
 import qs.services
 import qs.theme
 
-// One dot per workspace on an output (Compositor.workspacesOn: with
-// workspaces.empty false only the ones with windows and the active one);
-// the active one is a wider accent pill. An urgent workspace's dot turns
-// ink and pulses once when it becomes urgent (Theme.pulseDuration: only
-// with full motion). The `hovered` dot grows to `hoverScale` (the side
-// strip's); the active pill keeps its size.
+// One dot per workspace of Compositor.workspacesOn; the active one a wider accent pill. An urgent dot
+// turns ink and pulses once (full motion only). The `hovered` dot grows to `hoverScale`.
 Row {
     id: root
 
@@ -19,7 +15,6 @@ Row {
     // Clicking a dot focuses its workspace
     property bool interactive: false
     property int dotSize: Theme.barDotSize
-    // The active workspace's pill
     property int activeWidth: dotSize * 3
     property color activeColor: Theme.accent
     // The index of the dot under the pointer (-1: none) and how much it grows
@@ -49,9 +44,7 @@ Row {
     Repeater {
         id: dots
 
-        // Keyed by id: a workspace keeps its dot while its state changes
-        // (modelData follows), so the pulse and the width animation run on
-        // the same item
+        // Keyed by id, so a workspace keeps its dot (and its running animations) while its state changes
         model: ScriptModel {
             values: root.workspaces
             objectProp: "id"
@@ -128,7 +121,6 @@ Row {
 
             TapHandler {
                 enabled: root.interactive
-                // Bigger target than the dot itself
                 margin: Theme.dotHitMargin
                 onTapped: Compositor.focusWorkspace(dot.modelData.id)
             }

@@ -1,10 +1,7 @@
-// The rule every hide list (media.hide, tray.hide, sound.hide,
-// launcher.hide) follows, for the module that reads it and its gallery
-// fixture.
+// The rule every hide list (media.hide, tray.hide, sound.hide, launcher.hide) follows.
 .pragma library
 
-// `hide` names a thing: one of its `names` (an id, a title, …) equals an
-// entry of `hide`, in any case. An empty name never matches.
+// True when one of `names` (an id, a title, …) equals an entry of `hide`, in any case; "" never matches.
 function named(hide, names) {
     if (hide.length === 0)
         return false;

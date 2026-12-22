@@ -4,24 +4,10 @@ import QtQuick
 
 import qs.theme
 
-// One line of the island's text (a Label) that scrolls while it is cut
-// short, so it can be read in full: it waits Theme.scrollPause at the start,
-// moves left at Theme.scrollSpeed until its end shows, waits again, moves
-// back, and starts over. Text, font or width changing, or it stopping (the
-// pointer leaving), take it back to the start, waiting first.
-// When it scrolls (`scrolls`) follows its `fit` (Label's kinds; "title" by
-// default):
-//   "title"            on its own ("auto")
-//   "name", "label"    while the pointer is on it or `hot` (its row is
-//                      selected by the keys) ("hover")
-//   "path", "value", "action"   never ("off"): a path stays cut in the
-//                      middle, a value and an action are never cut
-// island.motion caps it: "reduced" makes "auto" act as "hover", "off" stops
-// it; else it stands still and is cut short like a Label. Only while it is
-// visible.
-// `text`, `color`, `font`, `role`, `tone`, `fit`: the Label's. `truncated`:
-// the text is wider than the item. `scrolling`: it scrolls now. `offset`:
-// how far it has moved left (0, or less).
+// A Label that scrolls while cut short: waits Theme.scrollPause, moves to its end at Theme.scrollSpeed,
+// waits, moves back, repeats; a change of text, font or width, or stopping, returns it to the start.
+// By `fit`: "title" scrolls on its own, "name" and "label" while hovered or `hot`, the rest never.
+// island.motion "reduced" makes on-its-own act as hover, "off" stops it. Only while visible.
 Item {
     id: root
 
@@ -31,12 +17,10 @@ Item {
     property alias role: label.role
     property alias tone: label.tone
     property alias fit: label.fit
-    // Its row is selected by the keys: scrolls like under the pointer
+    // Its row is selected by the keys
     property bool hot: false
-    // "auto", "hover" or "off", from the fit (see above)
     readonly property string scrolls: fit === "title" ? "auto" : fit === "name" || fit === "label" ? "hover" : "off"
-    // The text's own width against the item's (never Text.truncated: the
-    // elide that follows `scrolling` would flip it)
+    // Not Text.truncated: the elide that follows `scrolling` would flip it
     readonly property bool truncated: label.implicitWidth > width
     readonly property bool scrolling: truncated && visible && (scrolls === "auto" && Theme.textScroll || scrolls !== "off" && Theme.motion !== "off" && (hover.hovered || hot))
     readonly property real offset: label.x
@@ -47,8 +31,7 @@ Item {
     implicitHeight: label.implicitHeight
     clip: true
 
-    // Back to the start, then on again if it should scroll; the animation
-    // reads its distance and durations when it starts
+    // Back to the start, then on again; the animation reads its distance and durations when it starts
     function restart(): void {
         cycle.stop();
         label.x = 0;

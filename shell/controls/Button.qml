@@ -6,20 +6,13 @@ import QtQuick.Templates as T
 import qs.theme
 import qs.widgets
 
-// A button: a word (`text`), optionally after an icon (`icon.name`, a Lucide
-// name), in a small frame; Qt's button with our look. `kind`: "secondary"
-// (fill and a hairline border; everything you click once), "primary" (accent
-// fill; the one action a view exists for) or "danger". `confirm`: a click
-// only arms it (danger look and confirmText) for Theme.confirmTimeout, a
-// second click while armed emits `confirmed` (`clicked` comes with every
-// click: a confirm button's view acts on `confirmed`); it also disarms when
-// hidden, and a view may set `armed` itself. The width fits the longer of
-// text and confirmText, so the swap never moves the layout. `size`: "row"
-// (Theme.controlHeight, beside a row's other controls) or "form"
-// (Theme.formHeight, on a form's line beside its boxed fields). The icon is
-// Theme.iconSmall, Theme.buttonIconGap before the text. Disabled: dimmed, no
-// hover. A press takes no keyboard focus; the button takes the press, so a
-// row under it doesn't see the click as its own.
+// A button: `text`, optionally after an icon (`icon.name`, a Lucide name); Qt's button with our look.
+// `kind`: "secondary" (fill and hairline border), "primary" (accent fill; the one action a view exists
+// for) or "danger". `confirm`: a click only arms it (danger look, confirmText) for Theme.confirmTimeout;
+// a second click while armed emits `confirmed` (`clicked` comes with every click). Hiding disarms it; a
+// view may set `armed`. The width fits the longer of text and confirmText, so arming never moves the
+// layout. `size`: "row" (Theme.controlHeight) or "form" (Theme.formHeight). A press takes no keyboard
+// focus; the button takes the press, so a row under it doesn't see the click.
 T.Button {
     id: root
 

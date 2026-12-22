@@ -5,27 +5,17 @@ import Quickshell.Widgets
 
 import qs.theme
 
-// A picture in a frame with a 1 px hairline border, the border inside the
-// frame's size: `source` cropped to fill it, decoded asynchronously at twice
-// the frame's size (not the file's full size). `size` picks its corners:
-// "small" (a thumbnail, 32 px and under: Theme.smallRadius), "large" (a
-// cover, a preview, a wallpaper's frame: Theme.rowRadius; the default) or
-// "person" (an avatar: round). Every picture loads, fades in and falls back
-// the same way: the frame's fill shows while there is no picture (none,
-// still loading, or it failed), the picture fades in over it once it is
-// there; a person without one shows `initial` (at `initialSize`) on the
-// accent disc. `loaded`: the picture is there. The frame's
-// size is the user's (Theme.thumb*, Theme.preview*); `radius` set by a view
-// wins over its size's.
+// A picture in a frame with a 1 px hairline inside it: `source` cropped to fill, decoded asynchronously at
+// twice the frame's size. `size` picks the corners: "small", "large" (default) or "person" (round, with
+// `initial` on the accent disc while there is no picture). The frame's fill shows until the picture
+// fades in (`loaded`). A view's `radius` wins over the size's.
 ClippingRectangle {
     id: root
 
     property alias source: image.source
     property string size: "large"
-    // A person's initial, shown without a picture, and its size
     property string initial: ""
     property int initialSize: Theme.titleFontSize
-    // The picture is there (loaded)
     readonly property bool loaded: image.status === Image.Ready
 
     radius: size === "person" ? Math.min(width, height) / 2 : size === "small" ? Theme.smallRadius : Theme.rowRadius

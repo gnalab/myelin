@@ -6,10 +6,7 @@ import QtQuick.Layouts
 import qs.theme
 import qs.widgets
 
-// The one separator between groups of a panel (and between a menu's groups):
-// Theme.sectionLabelGap, a hairline across the whole width, the same gap
-// again. Nothing else parts groups: no bare gap, no hairline with margins of
-// its own.
+// The one separator between groups of a panel or menu: a gap, a full-width hairline, the same gap.
 Item {
     id: root
 

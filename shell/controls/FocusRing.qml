@@ -5,12 +5,9 @@ import QtQuick.Templates as T
 
 import qs.theme
 
-// A control's keyboard focus: an accent ring Theme.focusRingGap off its
-// parent's edge, while `control` (a Qt control) has visualFocus: the focus
-// came by a key (Qt.TabFocusReason, which our key moves pass), and no
-// pointer use since (pointerUsed(): a click, a drag, the wheel; the
-// control's focusReason becomes Qt.MouseFocusReason). `cornerRadius`: the
-// parent's radius; the ring's corners follow it around the gap.
+// An accent ring Theme.focusRingGap outside its parent while `control` has visualFocus: focus came by a
+// key (our key moves pass Qt.TabFocusReason) and the pointer hasn't been used since (pointerUsed() sets
+// Qt.MouseFocusReason). `cornerRadius`: the parent's; the ring's corners follow it around the gap.
 Rectangle {
     id: root
 

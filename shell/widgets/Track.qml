@@ -4,11 +4,8 @@ import QtQuick
 
 import qs.theme
 
-// A thin track and its filled part, `value` 0..1 of it (clamped): a slider's,
-// a seek bar's or a progress bar's. A pill (its corners half its height, the
-// fill's too), on the ink's track level (Theme.track). `animated`: a new
-// value moves the fill over Theme.quickDuration instead of at once (a level
-// peek's repeat keys).
+// A pill-shaped track with its filled part, `value` 0..1 (clamped). `animated`: a new value glides over
+// Theme.quickDuration.
 Rectangle {
     id: root
 

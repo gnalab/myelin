@@ -7,39 +7,22 @@ import QtQuick.Templates as T
 import qs.theme
 import qs.widgets
 
-// A text field: an optional leading glyph, the text (Qt's text field, its
-// placeholder ours: a muted label while empty), an optional `note` on the right (a muted word about the list, e.g.
-// "Not recording"), with `password` an eye button that shows the text
-// (hidden again when the field hides), and at the end the `trailing` item (a
-// control for the list under the field, e.g. the clipboard's trash). Two
-// forms (design "Kinds", Field):
-// - `underline`: the search line over a list (Theme.rowHeight), on the rows'
-//   grid: the glyph centred in the lead column (Theme.rowIconSize after
-//   Theme.rowPadding), the text on the text column, a hairline under it.
-//   `backTo`: where the list came from (the launcher's app whose actions
-//   show, a settings group): a quiet back button in the glyph's place, the
-//   name on the text column, a "/", then the text; a click on the button
-//   goes `back`.
-// - `boxed`: a form's field, Theme.formHeight tall, corners
-//   Theme.controlRadius, its border in the accent while it has the focus and
-//   takes typing. With `browse` a Browse button (the form's height) beside
-//   the box asks for a file: a click emits `browseClicked` (the view opens
-//   its chooser).
-//
-// Enter emits `accepted`, Esc `cancelled`. With `listKeys` (a search field
-// over a list) the keys for the list come out as signals too: Up/Down,
-// Ctrl+P/Ctrl+N, Ctrl+K/Ctrl+J and Shift+Tab/Tab move by one (`moved`;
-// `wraps` is true for Up/Down only: a list may wrap round on those; Ctrl+K
-// no longer deletes to the end of the text), PageUp/PageDown by a page,
-// Shift+Enter is `shiftAccepted`, Right at the end of the text (nothing
-// selected) goes `forward`, Delete there (no modifier) is `deleteItem`
-// (elsewhere it deletes text as usual); Left at the start of the text (nothing
-// selected) goes `back` while `backOnLeft` is set, Backspace on an empty
-// field while `backOnEmpty` is; a panel's own keys go to `keyFilter` first
-// (the launcher takes Tab there to switch its mode). Without `listKeys`, Tab moves the focus as usual (a
-// form). Ctrl+Tab and Ctrl+Shift+Tab go on unhandled (the island steps
-// between panels with them). The root is a FocusScope: forceActiveFocus()
-// puts the focus in the text.
+// A text field: an optional leading glyph, the text with a muted placeholder, an optional muted `note`
+// on the right, with `password` an eye button (hidden again when the field hides), and the `trailing`
+// items at the end. Two forms:
+// - `underline`: the search line over a list, on the rows' grid (glyph in the lead column, text on the
+//   text column, a hairline under it). `backTo`: a quiet back button in the glyph's place, then that
+//   name and a "/" before the text; the button goes `back`.
+// - `boxed`: a form's field, its border in the accent while it takes typing. `browse` adds a Browse
+//   button beside it that emits `browseClicked`.
+// Enter emits `accepted`, Esc `cancelled`. With `listKeys` (a search field over a list): Up/Down,
+// Ctrl+P/Ctrl+N, Ctrl+K/Ctrl+J and Shift+Tab/Tab emit `moved` (`wraps` only for Up/Down; Ctrl+K does not
+// delete to the end of the text, as TextInput's default does), PageUp/PageDown `paged`, Shift+Enter
+// `shiftAccepted`; at the end of the text (nothing selected) Right is `forward` and Delete `deleteItem`;
+// at the start Left is `back` with `backOnLeft`, Backspace on an empty field `back` with `backOnEmpty`.
+// `keyFilter` sees every key first. Without `listKeys` Tab moves the focus as usual. Ctrl+Tab and
+// Ctrl+Shift+Tab pass unhandled (the island steps between panels with them). forceActiveFocus() puts
+// the focus in the text.
 FocusScope {
     id: root
 
@@ -55,8 +38,7 @@ FocusScope {
     property string note: ""
     // Items at the row's end (a control)
     property alias trailing: trailingSlot.data
-    // Where the list came from: the back button and this name in place of
-    // the glyph; "" for none
+    // Where the list came from, shown with a back button in the glyph's place; "" for none
     property string backTo: ""
     property bool browse: false
     property bool password: false
@@ -67,8 +49,7 @@ FocusScope {
     property bool backOnLeft: false
     // Backspace on an empty field goes back (a sub-list or a mode is open)
     property bool backOnEmpty: false
-    // function(event): true when the panel took the key (e.g. Alt+P); it runs
-    // before the keys above
+    // function(event): true when the panel took the key; runs before the keys above
     property var keyFilter: null
     // The password is shown in clear (the eye button)
     property bool revealed: false
@@ -94,15 +75,13 @@ FocusScope {
         input.forceActiveFocus();
     }
 
-    // Focus with the whole text selected, so typing replaces it (a refused
-    // password)
+    // Focus with the whole text selected, so typing replaces it (a refused password)
     function selectAll(): void {
         input.forceActiveFocus();
         input.selectAll();
     }
 
-    // Keys are handled here, before the field's own: Enter isn't left to
-    // the field's accepted(), which would fire on Shift+Enter too, and with
+    // Keys are handled before the field's own: its accepted() would fire on Shift+Enter too, and with
     // listKeys Tab must not move the focus away
     function press(event: var): void {
         const ctrl = event.modifiers & Qt.ControlModifier;
@@ -229,8 +208,7 @@ FocusScope {
 
             Layout.fillWidth: true
             padding: 0
-            // Qt's text field takes no size from its text (its implicit resize
-            // is off): without these it is 0 tall and draws nothing
+            // T.TextField takes no size from its text: without these it is 0 tall and draws nothing
             implicitWidth: contentWidth + leftPadding + rightPadding
             implicitHeight: contentHeight + topPadding + bottomPadding
             background: null
@@ -276,8 +254,7 @@ FocusScope {
         RowLayout {
             id: trailingSlot
 
-            // Only as wide as its items (a nested layout fills by default);
-            // out of the row while it has none
+            // Only as wide as its items (a nested layout fills by default); gone while empty
             Layout.fillWidth: false
             visible: children.length > 0
             spacing: Theme.rowPadding

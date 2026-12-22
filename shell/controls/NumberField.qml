@@ -7,19 +7,13 @@ import qs.lib
 import qs.theme
 import qs.widgets
 
-// A number that takes typing (design "General rules" F): Qt's text field
-// holding `value`, its `unit` after it, dimmer ("%" glued, any other after a
-// space, as Format.unitText writes it), from `min` to `max`, rounded to
-// `step`. With `typing`, a click on it, or Enter while it has the keyboard
-// focus (a view gives it, or its control calls edit()), selects the number
-// for typing in a box; `editing` is true then, and the control it sits in
-// leaves its own keys and wheel alone. Enter takes the number, and so does
-// the focus going elsewhere: kept within min..max (a number out of range
-// shows its limit, never an error) and rounded to a multiple of `step`, then
-// `typed(v)` (the view sets `value`). Esc leaves the value as it was, and so
-// does a text that is no number ("", "-"). After Enter or Esc the focus goes
-// back where it was before the typing. type(text): the typing done at once
-// (tests); accept() and cancel() are Enter and Esc.
+// A number that takes typing: `value` with its dimmer `unit` (Format.unitText), from `min` to `max`, by
+// `step`. With `typing`, a click or Enter with the keyboard focus (or edit()) selects the number in a box;
+// `editing` is true then, and the control around it leaves its keys and wheel alone. Enter or the focus
+// leaving takes the number, clamped (out of range shows the limit, never an error) and rounded to a
+// multiple of `step`, as `typed(v)`; the view sets `value`. Esc, or a text that is no number ("", "-"),
+// keeps the value. Afterwards the focus goes back where it was. type(text) types at once (tests);
+// accept() and cancel() are Enter and Esc.
 Item {
     id: root
 
@@ -35,8 +29,7 @@ Item {
 
     signal typed(value: real)
 
-    // `v` within min..max and on a multiple of `step`, rounded to the step's
-    // decimals
+    // `v` within min..max, on a multiple of `step`, rounded to the step's decimals
     function snapped(v: real): real {
         if (!(step > 0))
             return Math.max(min, Math.min(max, v));
@@ -49,7 +42,7 @@ Item {
             return;
         editState.back = Window.activeFocusItem;
         editState.backReason = (editState.back as T.Control)?.focusReason ?? Qt.OtherFocusReason;
-        // (set, not bound: a value that changes now leaves the typing alone)
+        // Set, not bound: a value changing meanwhile leaves the typing alone
         input.text = valueText;
         editState.on = true;
         input.forceActiveFocus();
@@ -83,7 +76,7 @@ Item {
         input.text = Qt.binding(() => root.valueText);
         const back = editState.back;
         editState.back = null;
-        // (with the reason it had: a focus ring shown before shows again)
+        // With its old reason, so a focus ring shown before shows again
         if (input.activeFocus && back)
             back.forceActiveFocus(editState.backReason);
     }
@@ -135,8 +128,7 @@ Item {
             id: input
 
             padding: 0
-            // Qt's text field takes no size from its text (its implicit resize
-            // is off): without these it is 0 tall and draws nothing
+            // T.TextField takes no size from its text: without these it is 0 tall and draws nothing
             implicitWidth: contentWidth + leftPadding + rightPadding
             implicitHeight: contentHeight + topPadding + bottomPadding
             readOnly: !root.editing
@@ -164,8 +156,7 @@ Item {
                     return;
                 event.accepted = true;
             }
-            // Left elsewhere (a click, another control): the typed number
-            // taken, as Enter does, the focus left where it went
+            // Focus leaving takes the typed number, as Enter does, and leaves the focus where it went
             onActiveFocusChanged: if (!activeFocus && root.editing)
                 root.accept()
         }
@@ -178,9 +169,8 @@ Item {
         }
     }
 
-    // A click types (over the field, which takes no focus from a press
-    // itself: the focus before the typing is kept to go back to); while
-    // typing, presses go to the field
+    // A click starts typing (the field itself takes no focus from a press, so the focus before typing is
+    // kept to go back to); while typing, presses go to the field
     Item {
         anchors.fill: parent
 

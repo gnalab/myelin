@@ -6,11 +6,8 @@ import QtQuick.Layouts
 import qs.theme
 import qs.widgets
 
-// A panel's last line, the header's mirror: text buttons at the start
-// (`actions`, the first one's label on the text inset), then at the end at
-// most one named switch (`trailing`, a Label before the Switch) or a
-// `count` ("4 notifications"). An action that opens something in place is a
-// row at the list's end, not a footer button.
+// A panel's last line: text buttons (`actions`) at the start, at most one named switch (`trailing`) or a
+// `count` at the end.
 RowLayout {
     id: root
 

@@ -6,27 +6,14 @@ import QtQuick.Templates as T
 import qs.theme
 import qs.widgets
 
-// A level from 0 to `to` (1 unless the level can go past 100 %, e.g. a
-// volume boost; a boost row's `to` is its limit): Qt's slider as a thin
-// track, filled in the accent (inkMuted while `muted`), with a mark at 1
-// when `tick` is set and `to` passes it. The view sets `level` and the
-// track shows it. A drag anywhere on the slider's height, a click (on its
-// release: Qt's), the wheel anywhere on it and the Left and Right keys
-// (while it has the keyboard focus: a view gives it, e.g. on Up and Down)
-// move Qt's `value` and emit `moved`: the view reads `value` and sets
-// `level`. A drag or a click lands on a whole percent, a key moves by
-// `step`, the wheel by `step` a notch (a touchpad by its share of one).
-// Once the view has answered, `value` is `level` again (a level the view
-// refused stays shown as it is). A level above `to` (boosted by another
-// mixer) fills the track. The focus ring shows with the keyboard focus, and
-// hides again once the pointer moves the slider. `animated`: a level set
-// from outside moves the fill over a moment (Track). `steps` (2 or more): a
-// level with that many steps from 0 to `to` (a keyboard light's Off, Low,
-// High: 3), a tick at each; a drag, a click, the wheel and the keys land on
-// one. `length`: the form of the level row it sits in, "main" (its bar after
-// the icon, to the value) or "list" (after the name's share,
-// Theme.levelTitleShare): the row lays the bar out (LevelRow), so each
-// form's bars are one length (design "General rules" G).
+// A level from 0 to `to` (above 1 for a boost limit): a thin track filled in the accent (inkMuted while
+// `muted`), with a mark at 1 when `tick` is set and `to` passes it. The view sets `level`. A drag or click
+// anywhere on its height, the wheel and Left/Right (with the keyboard focus) move Qt's `value` and emit
+// `moved`; the view reads `value` and sets `level`. A drag or click lands on a whole percent, a key moves
+// by `step`, a wheel notch by `step` (a touchpad by its share). After the view answers, `value` is `level`
+// again, so a refused level stays shown as it is. A level above `to` fills the track. `animated`: a level
+// set from outside glides (Track). `steps` (2 or more): that many stops from 0 to `to`, a tick at each,
+// and every input lands on one. `length`: "main" or "list", the LevelRow form that lays the bar out.
 T.Slider {
     id: root
 
@@ -70,12 +57,11 @@ T.Slider {
     onLevelChanged: sync()
     onToChanged: sync()
     onPressedChanged: sync()
-    // (later: the view's own handler sets the level first)
+    // Later, so the view's own handler sets the level first
     onMoved: Qt.callLater(root.sync)
     Component.onCompleted: sync()
 
-    // A pointer press or the wheel hides the focus ring (passive: the press
-    // and the wheel stay the slider's)
+    // A pointer press or the wheel hides the focus ring (passive: both stay the slider's)
     PointHandler {
         onActiveChanged: if (active)
             ring.pointerUsed()

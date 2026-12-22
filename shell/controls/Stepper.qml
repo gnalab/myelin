@@ -6,18 +6,11 @@ import QtQuick.Templates as T
 import qs.lib
 import qs.theme
 
-// A number between two quiet IconButtons, − and +: `value` (a NumberField:
-// its `unit` after it, a click or Enter types it) from `min` to `max`, by
-// `step`. A click on − or + steps once; held, it repeats at Qt's button
-// rate (autoRepeat: after 300 ms, every 100 ms) until released or the end is
-// reached. Each step emits `moved(value)`: the value plus or minus `step`,
-// rounded to the step's decimals (0.1 steps never drift to
-// 0.30000000000000004) and kept within min..max; a typed number emits it
-// too, rounded to a multiple of `step`. − is disabled at `min`, + at `max`.
-// Left and Right step while it has the keyboard focus (a view gives it),
-// Enter types; the focus ring shows then, and hides again once the pointer
-// steps it. While the number is typed nothing steps. The buttons take their
-// press, so a row under the stepper doesn't see it.
+// A number (a NumberField: click or Enter types it) between quiet − and + buttons, from `min` to `max`
+// by `step`. A click steps once; held, it repeats at Qt's autoRepeat rate until released or at the end.
+// Each step or typed number emits `moved(value)`, rounded (Steps.stepped) and clamped. − is disabled at
+// `min`, + at `max`. Left and Right step with the keyboard focus; nothing steps while typing. The buttons
+// take their press, so a row under the stepper doesn't see it.
 T.Control {
     id: root
 
@@ -38,8 +31,7 @@ T.Control {
         return Steps.stepped(value, steps, step, min, max);
     }
 
-    // Steps `steps` times (one direction); false when already at that end
-    // or while the number is typed
+    // Steps `steps` times in one direction; false at that end or while typing
     function stepBy(steps: int): bool {
         if (steps < 0 && atMin || steps > 0 && atMax || editing)
             return false;

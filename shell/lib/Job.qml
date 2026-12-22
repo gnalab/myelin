@@ -4,15 +4,10 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// A one-shot command: run() starts it, finished() brings its exit code and
-// what it wrote. A run() while it runs starts it once more after it ended
-// (calls meanwhile collapse into that one).
-//
-// `input` is written to the command's stdin once, by the next start: that
-// start takes it out of the property (so a run queued meanwhile never sends
-// it again), writes it once the command runs and closes stdin. A start that
-// fails drops it, and so does the end of the last run. Without input the
-// command reads an empty stdin. Secrets go this way, never on argv.
+// A one-shot command: run() starts it, finished() brings its exit code and output. A run() while it
+// runs starts it once more after it ended (calls meanwhile collapse into one).
+// `input` goes to stdin exactly once: the next start takes it out of the property, writes it and closes
+// stdin; a failed start or the end of the last run drops it. Secrets go this way, never on argv.
 Scope {
     id: root
 
@@ -40,9 +35,8 @@ Scope {
         proc.began = false;
         proc.pending = input;
         input = "";
-        // Open at the start, closed once it runs: a channel closed before
-        // the start stays open in the child (Quickshell 0.3.2), which then
-        // never sees the end of its input
+        // Open at the start, closed once it runs: a channel closed before the start stays open in the
+        // child (Quickshell 0.3.2), which then never sees the end of its input
         proc.stdinEnabled = true;
         proc.running = true;
     }
@@ -51,7 +45,6 @@ Scope {
         const began = proc.began;
         const again = proc.again;
         proc.again = false;
-        // A failed start never wrote it
         proc.pending = "";
         if (!again) {
             busy = false;

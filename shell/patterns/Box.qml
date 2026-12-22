@@ -5,15 +5,9 @@ import QtQuick.Layouts
 
 import qs.theme
 
-// Rows in a box. `kind` "group": a group of rows (a notification app's
-// entries) on the faint fill; "open": one row grown to show its details, lit
-// like a selection, its form lines under it. Corners Theme.boxRadius; the
-// box's padding (Theme.groupPadding) above and below its content and none at
-// the sides, so its fill reaches the panel's edge and the rows inside sit
-// where rows do. `header`: an optional header line of Theme.groupHeaderHeight
-// (its controlHeight buttons with the box's padding above and below them),
-// from the row padding at the start to the box's padding at the end.
-// `opened`: the content shows under the header (false: the header alone).
+// Rows in a box: `kind` "group" (a notification app's entries, faint fill) or "open" (a row grown to
+// show its details, lit like a selection). Padding above and below only, so the fill reaches the panel's
+// edge and rows sit where rows do. An optional `header` line; `opened` false shows the header alone.
 Rectangle {
     id: root
 

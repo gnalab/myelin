@@ -1,5 +1,4 @@
-// What the exit code of a command run as ["timeout", N, tool, ...] through
-// Job (lib/Job.qml) says, for every caller that runs one that way.
+// What the exit code of a command run as ["timeout", N, tool, ...] through Job says.
 .pragma library
 
 // "ok" (0), "missing" (-1: timeout itself didn't start; 126/127: the tool
@@ -13,8 +12,7 @@ function kind(code) {
     return code === 124 ? "timeout" : "failed";
 }
 
-// The line for a missing command: timeout's when it didn't start, else
-// `tool`'s
+// The line for a missing command: timeout's when it didn't start, else `tool`'s
 function missingText(code, tool) {
     return `Command not found: ${code === -1 ? "timeout" : tool}`;
 }
@@ -25,9 +23,8 @@ function missingCmd(note) {
     return m ? m[1] : "";
 }
 
-// A missing command as patterns/Missing shows it: { cmd, text: "<cmd> not
-// found", reason: what it costs }. The one place of these words: Tools.missing
-// and every feature that learns of a missing command on its own use it.
+// A missing command as patterns/Missing shows it: { cmd, text: "<cmd> not found", reason: what it costs }.
+// Tools.missing and every feature that finds a missing command itself use it.
 function notFound(cmd, reason) {
     return {
         cmd: cmd,

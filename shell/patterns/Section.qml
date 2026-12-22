@@ -7,22 +7,10 @@ import qs.controls
 import qs.theme
 import qs.widgets
 
-// A section: its header and the content under it. The header is a line
-// Theme.headerHeight tall (taller only by a status line), with
-// Theme.sectionGapBelow under it and no gap above: what parts it from the
-// group before is the Divider there. In it, at the inset: `title`
-// (theme.labels: sentence case, bold, inkDim; or with "caps" upper case,
-// small, letter-spaced, inkMuted) and `status` under it (the section's
-// state, in the secondary role; `statusTone` a Label tone for it: "bad" for
-// a failure, "muted" for stale numbers); `trailing` items at its end (a switch, a
-// count, a word). `folds`: the header opens and closes the content (a
-// chevron at its end; the whole header is a click and lights under the
-// pointer); `folded` says it is closed, `toggled` that a click changed it.
-// Without content it is the header alone, for a list whose rows follow it
-// (a ListView, a Repeater). `header`: the header line.
-//
-// `first` is kept only for the views that still set it (no Section has a
-// gap above any more); it goes once they part their groups with Dividers.
+// A section: a header line (`title` per theme.labels, `status` under it in `statusTone`, `trailing` at
+// its end) and the content under it; no gap above, a Divider parts groups. `folds`: the header is a click
+// that opens and closes the content (`folded`, `toggled`). Without content it is the header alone.
+// `first` is read by nothing.
 ColumnLayout {
     id: root
 

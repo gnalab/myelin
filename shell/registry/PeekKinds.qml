@@ -6,14 +6,9 @@ import Quickshell
 
 import qs.modulelist
 
-// The peek kinds declared as a PeekSpec: the core's (`core`) and each
-// module's (ModuleSpec.peeks, through modulelist/Modules.qml). IslandState
-// takes the level and wide kinds and what a click opens from them, Peeks and
-// the peek sources a kind's rank and its fullscreen class, PeekView a level or status kind's
-// look and a wide kind's content.
-// Imports only QtQuick, Quickshell and the module list, like
-// Views.qml: Settings imports this folder, also in the Nix build's settings
-// check.
+// Every PeekSpec: the core's (`core`) and each module's (ModuleSpec.peeks).
+// Imports only QtQuick, Quickshell and the module list: Settings imports this folder, also in the Nix
+// build's settings check.
 Singleton {
     id: root
 
@@ -32,8 +27,7 @@ Singleton {
                     value: d.name ?? ""
                 })
         },
-        // The idle dim is up: the seconds to the lock stage, { seconds }
-        // (island/IdleCountdown)
+        // The idle dim is up: { seconds } to the lock stage
         PeekSpec {
             kind: "idle"
             shape: "status"
@@ -56,8 +50,7 @@ Singleton {
         return all.find(p => p.kind === kind) ?? null;
     }
 
-    // What a kind's PeekSpec.present makes of an event's data (its look, see
-    // there); {} for a kind without one
+    // PeekSpec.present of the kind on `data`; {} without one
     function look(kind: string, data: var): var {
         const spec = byKind(kind);
         const present = spec ? spec.present : null;

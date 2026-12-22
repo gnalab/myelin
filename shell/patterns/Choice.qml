@@ -4,10 +4,8 @@ import QtQuick
 
 import qs.controls
 
-// One of a few values of a form (FormRow): `options` ({ value, label }), the
-// chosen `value`; a pick emits `chosen(value)`, ignored while `form` (as
-// FormField's) is busy. A Segmented, where the design draws a dropdown:
-// there is no dropdown control.
+// One of a few values of a form: `options` of { value, label }; a pick emits `chosen(value)`, ignored
+// while `form` is busy.
 Segmented {
     id: root
 

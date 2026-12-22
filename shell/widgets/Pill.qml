@@ -4,15 +4,8 @@ import QtQuick
 
 import qs.theme
 
-// A label in a pill, Theme.pillHeight tall: a count, a tag or a state, e.g.
-// "+3" (the bar's folded tray icons, the peeks waiting behind a notification
-// peek) or LIVE (a stream). A label only, never a button. `kind`: "plain"
-// (the default: fillSubtle, inkDim), "accent" (accentSoft, accentInk) or
-// "live" (the bad fill, white bold capitals).
-//
-// `lit` (brighter: the pointer is on it) is for the bar tray's +n, the one
-// use that still makes it clickable (it goes once that is a FoldRow); `icon`
-// (a Lucide name before the text) has no use left.
+// A label in a pill, never a button: "+3", LIVE. `kind`: "plain", "accent" or "live" (the bad fill,
+// white bold capitals). `lit`: brighter (the tray's +n under the pointer).
 Rectangle {
     id: root
 
@@ -51,8 +44,6 @@ Rectangle {
         textFormat: Text.PlainText
         fit: "value"
         role: "caption"
-        // The live kind: Theme's ink on the bad fill (white in both looks, the
-        // design's LIVE)
         color: root.kind === "live" ? Theme.inkOnBad : root.kind === "accent" ? Theme.accentInk : root.lit ? Theme.ink : Theme.inkDim
         tabular: true
         font.weight: root.kind === "live" ? Font.Bold : Font.Normal

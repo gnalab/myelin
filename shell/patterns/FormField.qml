@@ -4,10 +4,8 @@ import QtQuick
 
 import qs.controls
 
-// A text field of a form (FormRow): boxed. `form` is the form it belongs to,
-// an object with `busy` (the field is read-only meanwhile, e.g. while it
-// connects), `submit()` (Enter), `cancel()` (Esc) and `reveal()` (the field
-// took the keyboard: the form scrolls it into view).
+// A boxed form field. `form` has `busy` (read-only meanwhile), `submit()` (Enter), `cancel()` (Esc) and
+// `reveal()` (called when the field takes the keyboard).
 Field {
     id: root
 

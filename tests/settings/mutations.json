@@ -168,8 +168,8 @@
  "stepper-clamp": [
   [
    "lib/Steps.qml",
-   "        return Math.max(min, Math.min(max, v));\n    }\n\n    // `v` in whole",
-   "        return v;\n    }\n\n    // `v` in whole"
+   "        return Math.max(min, Math.min(max, v));",
+   "        return v;"
   ]
  ],
  "stepper-norelease": [

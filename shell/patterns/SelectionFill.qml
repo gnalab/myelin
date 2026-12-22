@@ -5,10 +5,8 @@ import QtQuick
 import qs.controls
 import qs.theme
 
-// A row's ground in a list: the selection fill while `selected` (fading
-// over Theme.quickDuration), else the hover fill while `hovered`. Covers
-// its parent; give it the row's radius and declare it before the row's
-// content. ItemRow and the notifications view's entries use it.
+// A row's ground: the selection fill while `selected`, else the hover fill while `hovered`. Declare it
+// before the row's content.
 Item {
     id: root
 

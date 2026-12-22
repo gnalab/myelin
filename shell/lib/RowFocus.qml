@@ -4,18 +4,16 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// The keyboard focus moving between a panel's rows on Up and Down: the
-// rows' controls (sliders, steps, a chip), top to bottom, as "stops". Its
-// imports follow the rule of shell/lib/ (README, "Controls and patterns").
+// The keyboard focus moving on Up and Down between a panel's row controls (sliders, steppers, a chip),
+// top to bottom, as "stops".
+// Imports only QtQuick, QtQml and Quickshell: every layer may use it.
 Singleton {
-    // The index of the stop with the keyboard focus, -1 for none; a stop
-    // may be null (a list's row not made yet)
+    // The index of the stop with the keyboard focus, -1 for none; a stop may be null (a row not made yet)
     function focused(stops: var): int {
         return stops.findIndex(c => c !== null && c.activeFocus);
     }
 
-    // The index `delta` stops on from `from` among `count` stops: from none
-    // (-1) the first; it stays within them
+    // The index `delta` stops on from `from` (-1: none, gives the first), kept within `count`
     function next(from: int, delta: int, count: int): int {
         return from < 0 ? 0 : Math.max(0, Math.min(count - 1, from + delta));
     }

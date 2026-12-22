@@ -7,22 +7,13 @@ import QtQuick.Templates as T
 import qs.theme
 import qs.widgets
 
-// One of a fixed set of two to four values or views: a track with the
-// chosen segment raised in the selection fill; Qt's buttons in a
-// ButtonGroup with our look. `model`: labels, or { label, icon } (a Lucide
-// name). A click on a segment emits `picked(index)`; the view sets
-// `current`. The Left and Right keys pick the segment before or after it
-// while it has the keyboard focus (a view gives it); the focus ring shows
-// then, and hides again once the pointer picks one. `size`: the whole track
-// Theme.controlHeight tall ("row") or Theme.formHeight ("form": on a form's
-// line beside its boxed fields). `stretch`: fills the width given, every
-// segment as wide as the others. `tabs`: the views of a panel across its
-// header (stretched, each segment's content centred in it). `fits`: false
-// with more than four values or wider than the width given; such a choice is
-// a Chip naming the current one and opening a Menu (design "General rules",
-// Look C).
-// TODO(A12): draw that Chip and Menu in place of the track when !fits, once
-// patterns/Menu exists; until then the track shows (and may be cut).
+// One of two to four values or views: a track with the chosen segment raised in the selection fill.
+// `model`: labels, or { label, icon }. A click emits `picked(index)`; the view sets `current`. Left and
+// Right pick the neighbour while it has the keyboard focus. `size`: "row" or "form" height. `stretch`:
+// fills the width, segments equal. `tabs`: a panel's views across its header (stretched, centred).
+// `fits`: false with more than four values or wider than the width given.
+// TODO: draw a Chip naming the current one with a Menu in place of the track when !fits; the track shows
+// (and may be cut) until then.
 T.Control {
     id: root
 

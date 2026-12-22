@@ -7,18 +7,11 @@ import QtQuick.Templates as T
 import qs.theme
 import qs.widgets
 
-// An action as an icon (`icon.name`, a Lucide name) over its label
-// (`text`), without a frame (Power's actions): Qt's button with our look.
-// The hover fill shows it can be clicked, a click (or Space while it has the
-// focus) emits `clicked`. Tiles in a row share its width evenly, whatever
-// their labels. `lit` (a toggle that is on): the accent's fill under an
-// accent glyph and label; the pointer on it shows the selection fill in its
-// place. `holding` (a hold that runs it, the view times it): a ring around
-// the glyph fills to `progress` (0 to 1), glyph and label in the accent ink
-// over the hover fill. `armed` (a second click runs it): glyph and label in
-// bad. The view sets the label for both. A press takes no keyboard focus;
-// keyboard focus from the view's keys shows the focus ring until the pointer
-// clicks the tile.
+// An action as an icon over its label, without a frame (the power panel's actions). A click or Space
+// emits `clicked`. Tiles in a row share its width evenly. `lit` (a toggle that is on): the accent fill,
+// the selection fill under the pointer. `holding` (the view times the hold): a ring around the glyph
+// fills to `progress` (0 to 1). `armed` (a second click runs it): glyph and label in bad. A press takes
+// no keyboard focus.
 T.AbstractButton {
     id: root
 
@@ -45,13 +38,11 @@ T.AbstractButton {
     Accessible.checkable: toggles
     Accessible.checked: lit
 
-    // A held key clicks once (Qt's Space, and Enter where the platform
-    // clicks with it): its repeats never reach the button, nor the view
+    // A held key clicks once: its repeats never reach the button, nor the view
     Keys.onPressed: event => event.accepted = event.isAutoRepeat && [Qt.Key_Space, Qt.Key_Select, Qt.Key_Return, Qt.Key_Enter].includes(event.key)
     Keys.onReleased: event => event.accepted = event.isAutoRepeat && [Qt.Key_Space, Qt.Key_Select, Qt.Key_Return, Qt.Key_Enter].includes(event.key)
 
-    // A pointer press hides the focus ring (a passive handler: the press
-    // stays the tile's)
+    // A pointer press hides the focus ring (passive: the press stays the tile's)
     PointHandler {
         onActiveChanged: if (active)
             ring.pointerUsed()
@@ -92,9 +83,8 @@ T.AbstractButton {
                 name: root.icon.name
                 color: root.ink
 
-                // The hold ring: a track and the accent's arc from the top,
-                // clockwise. Around the glyph, outside the layout: the label
-                // stays where it is.
+                // The hold ring: a track and the accent's arc clockwise from the top, outside the layout so
+                // the label stays put
                 Canvas {
                     id: holdRing
 

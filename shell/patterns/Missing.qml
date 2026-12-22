@@ -3,10 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 
-// A feature's tool that isn't there, as an EmptyState: "<tool> not found",
-// then what it costs under it. `tool` is what Tools.missing(cmd, what)
-// gives: { cmd, text, reason } while the command is missing, else null
-// (then this hides).
+// A missing tool as an EmptyState. `tool`: Tools.missing()'s { cmd, text, reason }, or null to hide.
 Item {
     id: root
 

@@ -6,15 +6,10 @@ import Quickshell
 
 import qs.modulelist
 
-// The bar's parts, each a BarPartSpec: the names bar.left, bar.center and
-// bar.right take (Settings), those keys' defaults (CoreSettings), and which
-// part shows a status and which folds (BarView). The core's parts are listed
-// here (`core`; BarView draws them), each module's join them
-// (ModuleSpec.barParts, through modulelist/Modules.qml; modulelist/PartViews.qml
-// draws them while their module is on).
-// Imports only QtQuick, Quickshell and the module list, like
-// Views.qml: Settings imports this folder, also in the Nix build's settings
-// check.
+// The bar's parts: the core's (`core`, drawn by BarView) and each module's (ModuleSpec.barParts, drawn by
+// modulelist/PartViews.qml while the module is on). They give bar.* their names and defaults.
+// Imports only QtQuick, Quickshell and the module list: Settings imports this folder, also in the Nix
+// build's settings check.
 Singleton {
     id: root
 
@@ -44,18 +39,13 @@ Singleton {
 
     // The core's parts, then the modules' in folder order
     readonly property var all: Array.from(Modules.all).reduce((specs, m) => specs.concat(Array.from(m.barParts)), Array.from(core))
-    // Their names, in that order
     readonly property var names: all.map(p => p.name)
-    // The core's names alone
     readonly property var coreNames: Array.from(core).map(p => p.name)
 
-    // The part that folds into a `+n` chip when its zone has no room ("":
-    // none). The first one that asks; any other one doesn't fold
-    // (`problems`).
+    // The one part that folds ("": none); only the first that asks does
     readonly property string folding: all.find(p => p.folds)?.name ?? ""
 
-    // What is wrong with a part, one text each (printed once at start): a
-    // second part that folds, a second backdrop part
+    // Warnings printed once at start
     readonly property var problems: {
         const out = [];
         const folders = all.filter(p => p.folds);
@@ -72,18 +62,14 @@ Singleton {
             console.warn(`island: ${p}`);
     })
 
-    // A part that shows a status (the battery): a divider sets it apart
-    // from the others in its zone
     function isStatus(name: string): bool {
         return all.some(p => p.name === name && p.status);
     }
 
-    // The default of a zone's key (bar.left, bar.center, bar.right): the
-    // names of the parts in that zone, by `order`, then as listed. A plain
-    // JS array: Settings' type check wants an array.
+    // A zone key's default: the zone's part names by `order`, then as listed. A plain JS array, as
+    // Settings' type check wants.
     function zoneDefault(zone: string): var {
-        // Array.prototype.sort isn't stable here: the place in the list
-        // breaks ties
+        // Array.prototype.sort isn't stable here: list position breaks ties
         const keyed = all.map((p, i) => ({
                     p: p,
                     i: i

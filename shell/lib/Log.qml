@@ -4,15 +4,12 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Warnings in the shell's log. Every layer may use it; its imports follow
-// the rule of shell/lib/ (README, "Controls and patterns").
+// Warnings in the shell's log.
+// Imports only QtQuick, QtQml and Quickshell: every layer may use it.
 Singleton {
-    // The keys warned about, a set per tag
     readonly property var warned: new Map()
 
-    // Logs "<tag>: <text>" the first time `key` comes with `tag`; later
-    // calls with the same tag and key log nothing. Each tag has its own
-    // keys: the same key under another tag warns again.
+    // Logs "<tag>: <text>" the first time `key` comes with `tag`; the same key under another tag warns again
     function warnOnce(tag: string, key: string, text: string): void {
         let keys = warned.get(tag);
         if (keys === undefined) {

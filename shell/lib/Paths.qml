@@ -5,20 +5,16 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Where myelin keeps its files, and the folder and files made private
-// before the first read; where it reads sysfs. Every layer may use it; its imports follow the
-// rule of shell/lib/ (README, "Controls and patterns").
+// Where myelin keeps its files and reads sysfs, and the private folder and files made before a first read.
+// Imports only QtQuick, QtQml and Quickshell: every layer may use it.
 Singleton {
     id: root
 
-    // The state folder: Quickshell's, which the root file's `//@ pragma
-    // StateDir $BASE/myelin` puts at $XDG_STATE_HOME/myelin, else
-    // ~/.local/state/myelin. Quickshell makes it when it is first read, with
-    // the umask's mode; prepare() makes it private.
+    // The state folder: $XDG_STATE_HOME/myelin, else ~/.local/state/myelin (the root file's `//@ pragma
+    // StateDir`). Quickshell makes it on first read with the umask's mode; prepare() makes it private.
     readonly property string state: Quickshell.stateDir
 
-    // The sysfs root: $MYELIN_SYSFS for a fake tree in the offscreen tests,
-    // else /sys
+    // The sysfs root: $MYELIN_SYSFS (a fake tree in the offscreen tests), else /sys
     readonly property string sysfs: Quickshell.env("MYELIN_SYSFS") || "/sys"
 
     // A path a user wrote, with "~" and "~/…" as the home folder
@@ -27,11 +23,10 @@ Singleton {
         return p === "~" ? home : p.startsWith("~/") ? home + p.substring(1) : p;
     }
 
-    // Makes the folder `dir` (0700, also when it was there) and each of
-    // `files` (paths, empty, 600) where missing, then calls done(code): 0
-    // when all are there, else the shell's exit code. FileView would create
-    // a missing file only on its first write, with the umask's modes. Each call runs its own process,
-    // so calls in the same turn don't cut each other short.
+    // Makes the folder `dir` 0700 (also an existing one) and each of `files` (empty, 600) where missing,
+    // then calls done(code), 0 when all are there. FileView would create a missing file only on its first
+    // write, with the umask's modes. Each call runs its own process, so calls in one turn don't cut each
+    // other short.
     function prepare(dir: string, files: var, done: var): void {
         const job = preparer.createObject(root, {
             done: done

@@ -7,16 +7,10 @@ import QtQuick.Templates as T
 import qs.theme
 import qs.widgets
 
-// One entry of a Menu, Qt's T.MenuItem: a choice row of
-// Theme.menuRowHeight, a separator (a Divider) or a title (the menu's first
-// line, "Play on": its text in the secondary role, inkMuted, at the inset
-// where the lead column starts). Separators, titles and disabled entries are
-// disabled items without tab focus (T.Menu's keys and hover skip them). The
-// row: its icon on the lead column (`lead`), the text, then the entry's
-// detail (after a dot in Theme.good with `dot`), a check while it is checked
-// and a › when it opens a submenu. The current row (highlighted) has the
-// selection's fill, corners `radius`. `entry` is duck-typed (Menu's header);
-// a row made for a submenu reads it from the submenu.
+// One Menu entry: a choice row, a separator (a Divider) or a title. Separators, titles and disabled
+// entries are disabled items without tab focus, so T.Menu's keys and hover skip them. A row shows its
+// icon (with `lead`), text, detail (a Theme.good dot before it with `dot`), a check and a › for a
+// submenu. `entry` is duck-typed (see Menu).
 T.MenuItem {
     id: root
 

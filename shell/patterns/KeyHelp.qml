@@ -6,15 +6,8 @@ import QtQuick.Layouts
 import qs.theme
 import qs.widgets
 
-// A panel's key help: its keys under a "Keys" label, one line each
-// (Theme.headerHeight), the keys in the code role (inkDim) in a column as
-// wide as the widest, what they do after them in the body role. `rows`:
-// [{ keys, text }], or { title } for a heading over the rows after it (a
-// section header: a shared panel's sections), made by the panel
-// (PanelView.helpRows). Shown while `open`; the panel hides its body
-// meanwhile and passes its keys through keys() first: F1 opens it, so does
-// `?` where the panel says it types nothing (an empty search); while open
-// any key closes it.
+// A panel's key help: `rows` of { keys, text } or { title }, from PanelView.helpRows, shown while `open`
+// (the panel hides its body meanwhile). The panel passes its keys through keys() first.
 Section {
     id: root
 
@@ -22,13 +15,9 @@ Section {
     property bool open: false
     readonly property list<int> modifierKeys: [Qt.Key_Shift, Qt.Key_Control, Qt.Key_Alt, Qt.Key_AltGr, Qt.Key_Meta, Qt.Key_Super_L, Qt.Key_Super_R]
 
-    // A key of the panel's field, before the field acts on it; true when it
-    // was the help's: F1 (or `?` with `questionOpens`) opening it, or any key
-    // closing it, except a printable character without Ctrl or Alt: that one
-    // closes it and goes on into the field as typing. Delete ("\x7f"), Esc,
-    // the arrows and chords only close it, so nothing acts on the hidden rows.
-    // A modifier pressed alone (the start of a chord, or Shift for `?`)
-    // leaves it as it is.
+    // True when the key was the help's: F1 (or `?` with `questionOpens`) opens it; while open any key
+    // closes it, and a printable character without Ctrl or Alt also goes on into the field. A modifier
+    // alone leaves it as it is.
     function keys(event: var, questionOpens: bool): bool {
         if (modifierKeys.includes(event.key))
             return false;
@@ -49,7 +38,6 @@ Section {
     first: true
     title: "Keys"
 
-    // The code role's font, measured for the keys' column
     Label {
         id: codeFont
 

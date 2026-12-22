@@ -4,15 +4,11 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// A long-running command kept running while `wanted` is true. It starts
-// when `wanted` turns true (or at creation when it already is) and is
-// stopped (SIGTERM) when `wanted` turns false; a stop on request is not a
-// failure. A run that ends on its own is a crash: it is started again after
-// a delay from `backoff` while `retries` allow, else `gaveUp()`. A command
-// that could not be started at all (not on PATH) is retried the same way
-// only with `retryFailedStart`. Each time `wanted` turns true the count of
-// failures starts afresh. Callers write their own warnings from the
-// signals.
+// A long-running command kept running while `wanted` is true (also at creation); SIGTERM when it turns
+// false, which is not a failure. A run that ends on its own is a crash: restarted after a `backoff` delay
+// while `retries` allow, else gaveUp(). A command that could not start is retried only with
+// `retryFailedStart`. Each time `wanted` turns true the failure count starts afresh. Callers write their
+// own warnings from the signals.
 Scope {
     id: root
 
@@ -20,18 +16,15 @@ Scope {
     // Variables added to the command's environment
     property var environment: ({})
     property bool wanted: false
-    // The delay (ms) before the first restart, the second, ...; the last one
-    // repeats
+    // The delay (ms) before the first restart, the second, ...; the last one repeats
     property list<int> backoff: [1000]
     // Restarts after failures in a row; -1: no limit
     property int retries: -1
-    // A run longer than this (ms) was a good one: the failure after it counts
-    // as the first again. 0: never.
+    // After a run longer than this (ms) the next failure counts as the first again; 0: never
     property int resetAfter: 0
     // Retry a command that could not be started, like a crash
     property bool retryFailedStart: false
-    // The last non-empty line the current run wrote to stderr; cleared on
-    // each start
+    // The current run's last non-empty stderr line
     property string lastError: ""
 
     // One line of stdout, without the newline
@@ -44,16 +37,13 @@ Scope {
     signal retrying
     // The command could not be started (not on PATH, not executable)
     signal failedStart
-    // A run ended on its own; `failures`: how many in a row, this one
-    // included
+    // A run ended on its own; `failures` in a row, this one included
     signal crashed(failures: int)
-    // No restart left: it stays stopped until `wanted` turns true again or
-    // restart()
+    // No restart left: stopped until `wanted` turns true again or restart()
     signal gaveUp
 
-    // Starts afresh: forgets the failures so far and a pending restart; a
-    // run still going is stopped first and started again once it ended.
-    // Does nothing while not wanted.
+    // Starts afresh: forgets failures and a pending restart; a running command is stopped and started
+    // again once it ended. Nothing while not wanted.
     function restart(): void {
         proc.failures = 0;
         retry.stop();
@@ -65,8 +55,7 @@ Scope {
             start();
     }
 
-    // Only while not running: Process set running while it runs starts the
-    // command again by itself once this run ended
+    // Only while not running: setting `running` on a running Process starts it again once this run ended
     function start(): void {
         lastError = "";
         proc.began = false;
@@ -80,8 +69,7 @@ Scope {
         proc.running = false;
     }
 
-    // After each signal: a handler that called restart() has started a new
-    // run, which owns what follows; this end decides nothing more.
+    // After each signal: a handler that called restart() started a new run, which owns what follows
     function handleEnd(): void {
         const requested = proc.stopping;
         const began = proc.began;
@@ -118,7 +106,7 @@ Scope {
         retry.start();
     }
 
-    // Also at creation when `wanted` starts out true (a change from false)
+    // Also at creation when `wanted` starts out true
     onWantedChanged: {
         if (wanted) {
             restart();
@@ -150,8 +138,7 @@ Scope {
         onRunningChanged: if (!running)
             root.handleEnd()
 
-        // SplitParser can hand an empty line over glued to the front of the
-        // next one ("\n..."): split again
+        // SplitParser can hand an empty line over glued to the next one ("\n..."): split again
         stdout: SplitParser {
             onRead: text => {
                 for (const l of text.split("\n"))
