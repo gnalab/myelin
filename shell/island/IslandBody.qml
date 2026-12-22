@@ -163,47 +163,32 @@ FocusScope {
     height: header.implicitHeight
     y: header.attached ? 0 : Theme.floatGap
 
+    // The shape's motion: the duration and curve of IslandState.motion
+    component Morph: NumberAnimation {
+        duration: Theme.morph(IslandState.motion)
+        easing.type: Theme.morphCurve(IslandState.motion)
+    }
+
     Behavior on width {
-        NumberAnimation {
-            duration: Theme.morph(IslandState.motion)
-            easing.type: Theme.morphCurve(IslandState.motion)
-        }
+        Morph {}
     }
     Behavior on height {
-        NumberAnimation {
-            duration: Theme.morph(IslandState.motion)
-            easing.type: Theme.morphCurve(IslandState.motion)
-        }
+        Morph {}
     }
     Behavior on y {
-        NumberAnimation {
-            duration: Theme.morph(IslandState.motion)
-            easing.type: Theme.morphCurve(IslandState.motion)
-        }
+        Morph {}
     }
     Behavior on cornerRadius {
-        NumberAnimation {
-            duration: Theme.morph(IslandState.motion)
-            easing.type: Theme.morphCurve(IslandState.motion)
-        }
+        Morph {}
     }
     Behavior on lipWidth {
-        NumberAnimation {
-            duration: Theme.morph(IslandState.motion)
-            easing.type: Theme.morphCurve(IslandState.motion)
-        }
+        Morph {}
     }
     Behavior on lipBand {
-        NumberAnimation {
-            duration: Theme.morph(IslandState.motion)
-            easing.type: Theme.morphCurve(IslandState.motion)
-        }
+        Morph {}
     }
     Behavior on frameHeight {
-        NumberAnimation {
-            duration: Theme.morph(IslandState.motion)
-            easing.type: Theme.morphCurve(IslandState.motion)
-        }
+        Morph {}
     }
 
     // The outline, its edge at the top of the surface. Hanging from the edge

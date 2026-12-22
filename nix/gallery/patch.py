@@ -11,6 +11,7 @@
 # software renderer): the side strip as a FloatingWindow, ClippingRectangle
 # (a shader the software renderer doesn't draw) as a clipped Rectangle.
 import os
+import re
 import shutil
 import sys
 
@@ -132,8 +133,20 @@ if offscreen:
         assert s.count(old) == 1, f"island/SideStrip.qml: {old!r}"
         s = s.replace(old, new)
     open(p, "w").write(s)
+    # Every ClippingRectangle, wherever it is: a Rectangle that clips (its
+    # children then go to the Rectangle itself, not to a contentItem)
+    clipping = re.compile(r"^( *)(.*)\bClippingRectangle \{\n", re.M)
+    swapped = 0
+    for root, dirs, files in os.walk(out):
+        for f in files:
+            if not f.endswith(".qml"):
+                continue
+            p = os.path.join(root, f)
+            s = open(p).read()
+            s, n = clipping.subn(lambda m: f"{m[1]}{m[2]}Rectangle {{\n{m[1]}    clip: true\n", s)
+            if n:
+                open(p, "w").write(s)
+                swapped += n
+    assert swapped > 0, "no ClippingRectangle to swap: drop this edit"
     # Found by name: a view keeps its edit when it moves into a module
-    edit("widgets/Picture.qml", "ClippingRectangle {\n    id: root\n", "Rectangle {\n    id: root\n    clip: true\n")
-    edit(find("WallpaperSection.qml"), "    component Frame: ClippingRectangle {\n", "    component Frame: Rectangle {\n        clip: true\n")
-    edit(find("NotificationIcon.qml"), "    ClippingRectangle {\n        id: rounded\n", "    Rectangle {\n        id: rounded\n        clip: true\n")
     edit(find("NotificationIcon.qml"), "root.radius > 0 ? rounded.contentItem : root", "root.radius > 0 ? rounded : root")
