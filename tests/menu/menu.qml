@@ -18,30 +18,6 @@
 
         prefix: "menu: "
 
-        property var grabs: []
-        // The menus alone, in the window's coordinates: the window's
-        // overlay (T.Menu popups) or else the MenuLayer, through a
-        // ShaderEffectSource (the root item and the overlay have no QML
-        // engine to grab with)
-        function grab(n: string): void {
-            const w = IslandState.body.Window.window;
-            const ov = Array.from(w.contentItem.children).find(c => String(c).startsWith("QQuickOverlay")) ?? null;
-            const usesOverlay = ov !== null && Array.from(ov.children).some(c => c.visible);
-            const src = usesOverlay ? ov : IslandState.body.menuLayer;
-            const p = src.mapToItem(null, 0, 0);
-            const ess = Qt.createQmlObject("import QtQuick; ShaderEffectSource { live: true }", IslandState.body);
-            ess.sourceItem = src;
-            ess.sourceRect = Qt.rect(-p.x, -p.y, w.width, w.height);
-            ess.width = w.width;
-            ess.height = w.height;
-            ess.opacity = 0.001;
-            Qt.callLater(() => ess.grabToImage(r => {
-                ess.destroy();
-                r.saveToFile("/tmp/claude-0/s/849632722059/scratchpad/menuspike/grab-spike/" + n + ".png");
-                t.grabs = t.grabs.concat([n]);
-            }));
-        }
-
         function layer(): var {
             return IslandState.body.menuLayer;
         }
@@ -176,10 +152,6 @@
                 return hold(1200);
             },
             () => {
-                t.grab("open");
-                return waitFor(() => t.grabs.includes("open"), 3000, "grab open");
-            },
-            () => {
                 check("hold: the menu holds the pinned panel", IslandState.mode, "power");
                 // Keys the menu doesn't take stay with it: Ctrl+Tab doesn't
                 // switch the panel under it
@@ -193,10 +165,6 @@
                 key(Qt.Key_Down);
                 key(Qt.Key_Right);
                 return waitFor(() => menu().submenu !== null && menu().submenu.shown && menu().submenu.width > 0, 3000, "the submenu");
-            },
-            () => {
-                t.grab("sub");
-                return waitFor(() => t.grabs.includes("sub"), 3000, "grab sub");
             },
             () => {
                 const m = menu();
@@ -291,10 +259,6 @@
             // (its rows laid out)
             () => waitFor(() => Math.round(t.menu().height) >= Theme.panelMaxHeight, 3000, "the long menu's height"),
             () => {
-                t.grab("long");
-                return waitFor(() => t.grabs.includes("long"), 3000, "grab long");
-            },
-            () => {
                 const m = menu();
                 check("place: at most the panel's maximum", Math.round(m.height), Theme.panelMaxHeight);
                 const list = m.contentItem;
@@ -314,10 +278,6 @@
                 key(Qt.Key_Down);
                 key(Qt.Key_Right);
                 return waitFor(() => menu().submenu !== null && menu().submenu.shown && menu().submenu.width > 0, 3000, "the submenu");
-            },
-            () => {
-                t.grab("left");
-                return waitFor(() => t.grabs.includes("left"), 3000, "grab left");
             },
             () => {
                 const m = menu();
@@ -347,10 +307,6 @@
                 menu().currentIndex = 5;
                 key(Qt.Key_Right);
                 return waitFor(() => menu().submenu !== null && menu().submenu.shown && menu().submenu.height > 0, 3000, "the low submenu");
-            },
-            () => {
-                t.grab("low");
-                return waitFor(() => t.grabs.includes("low"), 3000, "grab low");
             },
             () => {
                 const m = menu();
