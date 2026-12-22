@@ -13,13 +13,6 @@
    ": root.anchorRect.y + Theme.gapSmall"
   ]
  ],
- "menu-past-right-side": [
-  [
-   "island/MenuLayer.qml",
-   "x: Math.max(root.surfaceLeft, Math.min(own.alignEnd ? root.anchorRect.x + root.anchorRect.width - width : root.anchorRect.x, root.surfaceRight - width))",
-   "x: Math.max(root.surfaceLeft, own.alignEnd ? root.anchorRect.x + root.anchorRect.width - width : root.anchorRect.x)"
-  ]
- ],
  "menu-no-max-height": [
   [
    "island/MenuLayer.qml",
@@ -55,7 +48,7 @@
    " && !Peeks.holdsIsland"
   ]
  ],
- "menu-keys-pass-on": [
+ "menu-clicks-pass-on": [
   [
    "patterns/Menu.qml",
    "    modal: true\n",

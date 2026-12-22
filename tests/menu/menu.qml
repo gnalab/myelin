@@ -13,6 +13,8 @@
         property var extra: null
         // The menu's height, for the next anchor
         property real tall: 0
+        // The five-entry menu's width, away from the surface's sides
+        property real wide: 0
 
         prefix: "menu: "
 
@@ -164,6 +166,7 @@
                 const r = win(m);
                 const a = win(anchor);
                 check("place: the menu's start on the anchor's start", r.x, a.x);
+                t.wide = r.width;
                 ok("place: under the anchor", Math.abs(r.y - (a.y + a.height + Theme.gapSmall)) <= 1, [r.y, a.y + a.height + Theme.gapSmall]);
                 ok("place: as tall as its rows", r.height < Theme.panelMaxHeight, r.height);
                 ok("input: menuShown", IslandState.menuShown);
@@ -244,12 +247,22 @@
                 ok("keys: ... and the whole menu closes", !menu().shown && IslandState.menuSpec === null);
                 return open(5, false);
             },
-            // A click on the island off the menu closes only the menu
+            // A click on the island off the menu closes only the menu: the
+            // item under it gets no press
             () => {
                 const b = IslandState.body;
+                const under = clickTarget.createObject(b, {
+                    x: b.width / 2 - 10,
+                    y: 0,
+                    width: 20,
+                    height: 8
+                });
                 tc.mouseClick(b, b.width / 2, 4);
+                const presses = under.presses;
+                under.destroy();
                 ok("input: a click off the menu closes it", !menu().shown && IslandState.menuSpec === null);
                 check("input: ... not the island", IslandState.mode, "power");
+                check("input: ... and reaches nothing under it", presses, 0);
                 return open(5, false);
             },
             // A change of state closes it
@@ -296,6 +309,7 @@
             () => {
                 const r = win(menu());
                 ok("place: never past the surface's right side", r.x + r.width <= Theme.outputWidth + 1, [r, Theme.outputWidth]);
+                check("place: ... moved, not cut to fit", r.width, t.wide);
                 key(Qt.Key_Down);
                 key(Qt.Key_Down);
                 key(Qt.Key_Right);
@@ -343,6 +357,7 @@
                 const s = win(m.submenu);
                 ok("place: a low submenu stays on the surface", s.y + s.height <= Theme.surfaceHeight + 1, [s, Theme.surfaceHeight]);
                 ok("place: ... moved up to end at the surface's bottom", Math.abs(s.y + s.height - Theme.surfaceHeight) <= 1, [s, Theme.surfaceHeight]);
+                check("place: ... whole, not cut to fit", s.height, 3 * Theme.menuRowHeight + 2 * Theme.menuPadding);
                 ok("input: the mask's rect holds it", inside(IslandState.menuRect, s), [IslandState.menuRect, s]);
                 IslandState.closeMenu();
                 // An island rebuilt (a new output) with the menu open: the
@@ -389,6 +404,17 @@
         id: anchorItem
 
         Item {}
+    }
+
+    // An item of the island that counts its presses
+    Component {
+        id: clickTarget
+
+        MouseArea {
+            property int presses: 0
+
+            onPressed: presses++
+        }
     }
 
     Component {

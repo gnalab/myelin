@@ -417,6 +417,16 @@ ShellRoot {
                 sl.stepBy(-2);
                 eq("slider: two steps down", sl.level, 0);
                 eq("slider: a tick per step", t.findAll(sl, x => x.index !== undefined && x.height === Theme.sliderTickHeight).length, 3);
+                // A drag emits `moved` only as it reaches another step (a
+                // view runs its command on each): none inside the first
+                // step's half, one past it, none for the rest of that step
+                sliderMoves = [];
+                tc.mousePress(sl, sl.width * 0.05, sl.height / 2);
+                for (const f of [0.1, 0.15, 0.2, 0.3, 0.35])
+                    tc.mouseMove(sl, sl.width * f, sl.height / 2, -1, Qt.LeftButton);
+                tc.mouseRelease(sl, sl.width * 0.35, sl.height / 2);
+                eq("slider: a stepped drag moves once per step reached", sliderMoves, [0.5]);
+                sl.level = 0;
                 sl.steps = 0;
                 sliderMoves = [];
                 tc.mouseClick(sl, sl.width * 0.33, sl.height / 2);

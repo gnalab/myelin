@@ -15,7 +15,8 @@ import qs.theme
 // Placement: the menu's start on its anchor's start (with the spec's
 // `align: "end"` its end on the anchor's end), under it, Theme.gapSmall
 // apart; with no room left under it in the island's surface it opens above
-// the anchor. Never past the surface's sides; as tall as its rows up to
+// the anchor. Never past the surface's sides (Qt pushes it in: Menu's
+// margins, the window spans the surface); as tall as its rows up to
 // Theme.panelMaxHeight, then it scrolls; at most Theme.panelWidth wide.
 // Submenus: T.Menu's cascade (beside the row, flipped left, moved up inside
 // the window). The popup is modal (no dim): a press anywhere else on the
@@ -27,8 +28,6 @@ Item {
     readonly property Menu menu: islandMenu
     // The anchor's rect in this layer, taken when the menu opened
     property rect anchorRect: Qt.rect(0, 0, 0, 0)
-    readonly property real surfaceLeft: -(Theme.outputWidth - width) / 2
-    readonly property real surfaceRight: surfaceLeft + Theme.outputWidth
     readonly property bool turnedUp: anchorRect.y + anchorRect.height + Theme.gapSmall + menu.height > Theme.surfaceHeight
     // The menu and its open submenus, as one rect in this layer; none while
     // no menu shows
@@ -97,7 +96,7 @@ Item {
     Menu {
         id: islandMenu
 
-        x: Math.max(root.surfaceLeft, Math.min(own.alignEnd ? root.anchorRect.x + root.anchorRect.width - width : root.anchorRect.x, root.surfaceRight - width))
+        x: own.alignEnd ? root.anchorRect.x + root.anchorRect.width - width : root.anchorRect.x
         y: root.turnedUp ? Math.max(0, root.anchorRect.y - Theme.gapSmall - height) : root.anchorRect.y + root.anchorRect.height + Theme.gapSmall
         maxHeight: Theme.panelMaxHeight
         maxWidth: Theme.panelWidth

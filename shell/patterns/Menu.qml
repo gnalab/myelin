@@ -177,6 +177,8 @@ T.Menu {
     focus: true
     cascade: true
     overlap: -Theme.gapSmall
+    // Qt moves the menu (a submenu too) inside its window, whole: never
+    // past an edge, never cut to fit
     margins: 0
     padding: Theme.menuPadding
     implicitWidth: Math.min(maxWidth, contentWidth + leftPadding + rightPadding)

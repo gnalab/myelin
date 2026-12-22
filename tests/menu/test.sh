@@ -3,15 +3,17 @@
 # in the real shell, offscreen (menu.qml, cut into its shell.qml: test-only
 # anchors on the island's surface, QtQuick.Test keys and clicks):
 #   place    the menu's start on its anchor's start, under it; above it near
-#            the surface's bottom; never past the surface's right side;
+#            the surface's bottom; never past the surface's right side
+#            (moved, not cut);
 #            Theme.panelMaxHeight tall at most, then its rows scroll; a
 #            submenu beside its row, on the left at the right edge, moved
-#            up where it would run past the surface's bottom
+#            up, whole, where it would run past the surface's bottom
 #   input    IslandState.menuRect (the mask's and the click catcher's rect)
 #            holds the menu and its submenu; the menu has the keyboard and
 #            gives it back; keys it doesn't take don't reach the island
 #            (Ctrl+Tab); a click on the island off the menu closes only the
-#            menu; a change of state closes it
+#            menu (nothing under it gets the press); a change of state
+#            closes it
 #   keys     Esc closes one level (the submenu, then the menu, never the
 #            island); a pick (Enter, in a submenu too) calls onPick once
 #   hold     menuShown holds a pinned panel past island.closeDelay; closed,
