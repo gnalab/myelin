@@ -45,7 +45,7 @@
       bootCheck =
         pkgs: name: myelin: expect:
         import ./nix/boot-check.nix ({ inherit pkgs name myelin; } // expect);
-      # What coreOnly answers to `island views` (tabs as "|"; the shared look
+      # What coreOnly answers to `island list` (tabs as "|"; the shared look
       # panel has no section without modules) and its IPC targets
       coreViews = "settings|Settings|system|on";
       coreTargets = [
@@ -243,7 +243,7 @@
             {
               call = [
                 "island"
-                "views"
+                "list"
               ];
               answer = coreViews;
             }
@@ -261,7 +261,7 @@
                 {
                   call = [
                     "island"
-                    "views"
+                    "list"
                   ];
                   answer = "probe|Probe|connect|on\n${coreViews}";
                 }

@@ -14,7 +14,7 @@ ModuleSpec {
             value: true
             label: "Sound"
             doc: "the sound module (PipeWire): the sound panel and its dock icon, the volume keys (`myelin "
-                + "ipc call volume`), the volume and output peeks. `false` turns it off."
+                + "ipc call sound`), the volume and output peeks. `false` turns it off."
         },
         Key {
             key: "sound.step"

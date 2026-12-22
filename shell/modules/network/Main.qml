@@ -18,18 +18,18 @@ Scope {
         PairingSource {}
     }
 
-    // myelin ipc call bluetooth accept
-    // Answers the open pairing request, like the network view does.
+    // myelin ipc call network acceptPairing
+    // Answers the open Bluetooth pairing request, like the network view does.
     IpcHandler {
-        target: "bluetooth"
+        target: "network"
 
-        function accept(): void {
+        function acceptPairing(): void {
             Bluez.accept();
         }
-        function reject(): void {
+        function rejectPairing(): void {
             Bluez.reject();
         }
-        function submit(code: string): void {
+        function submitPairing(code: string): void {
             Bluez.submit(code);
         }
     }

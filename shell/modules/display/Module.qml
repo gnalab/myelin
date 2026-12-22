@@ -17,7 +17,7 @@ ModuleSpec {
             label: "Display"
             doc: "the display module: brightness of the laptop's panel, external monitors (DDC/CI) and the "
                 + "keyboard light, as the Keyboard and Display sections of the Look panel, the brightness keys "
-                + "(`myelin ipc call brightness`) and their peeks. `false` turns it off (the Look panel stays while "
+                + "(`myelin ipc call display`) and their peeks. `false` turns it off (the Look panel stays while "
                 + "the wallpaper module is on)."
         },
         Key {

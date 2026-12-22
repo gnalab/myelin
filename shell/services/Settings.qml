@@ -1016,8 +1016,8 @@ Singleton {
         function resetAll(): string {
             return root.resetAll();
         }
-        // One key, a tab and its JSON per line
-        function changes(): string {
+        // The overrides set here: one key, a tab and its JSON per line
+        function list(): string {
             return root.keysIn(root.overrides, "").map(k => k + "\t" + JSON.stringify(root.valueIn(root.overrides, k))).join("\n");
         }
     }

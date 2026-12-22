@@ -40,10 +40,10 @@ Scope {
         }
     }
 
-    // myelin ipc call volume up|down|set <percent>|mute: default output, by sound.step up to
-    // sound.max
+    // myelin ipc call sound up|down|set <percent>|toggle: the default output's volume, by
+    // sound.step up to sound.max; toggle mutes and unmutes it
     IpcHandler {
-        target: "volume"
+        target: "sound"
 
         function up(): void {
             root.keyPressed(Audio.stepVolume(1));
@@ -54,7 +54,7 @@ Scope {
         function set(percent: int): void {
             root.keyPressed(Audio.setVolume(percent / 100));
         }
-        function mute(): void {
+        function toggle(): void {
             Audio.toggleMute();
         }
     }

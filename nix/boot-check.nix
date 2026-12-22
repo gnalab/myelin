@@ -69,7 +69,7 @@ pkgs.runCommand name { nativeBuildInputs = [ pkgs.python3 ]; } ''
     done
   }
   waitFor grep -q 'Configuration Loaded' boot.log
-  waitFor ipc call island mode > /dev/null
+  waitFor ipc call island get > /dev/null
   # Warnings deferred past the load (Qt.callLater) come in this second
   sleep 1
 

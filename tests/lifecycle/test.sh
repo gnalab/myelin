@@ -49,7 +49,7 @@ lifecopy() {
   [ "$2" != dup ] || "$PY" -B "$S/probes.py" "$1" dup-target || exit 2
 }
 
-mode() { ipc call island mode; }
+mode() { ipc call island get; }
 count() { grep -c "PROBE created $1\$" "$LOG"; }
 has_target() { ipc show | grep -q "^target $1\$"; }
 # The conditions poll waits for
@@ -208,7 +208,7 @@ notify() {
   notify_send "first one" > /dev/null
   poll 5 mode_is peek
   check "on: a notification peeks" "$(mode)" peek
-  check "on: dndStatus answers" "$(ipc call notifications dndStatus)" off
+  check "on: get answers" "$(ipc call notifications get)" off
   # off at run time while it peeks
   setsettings "{ \"notifications\": { \"enable\": false }, $NH }"
   poll 5 log_has 'PROBE server down$'
@@ -227,19 +227,19 @@ notify() {
   notify_send "again" > /dev/null
   poll 5 mode_is peek
   check "on again: a notification peeks" "$(mode)" peek
-  # IPC dnd: on for notifications.dnd.duration minutes (0: until turned off)
-  ipc call notifications dnd > /dev/null
-  check "IPC dnd, duration 0: on until turned off" "$(ipc call notifications dndStatus)" on
-  ipc call notifications dnd > /dev/null
-  check "IPC dnd again: off" "$(ipc call notifications dndStatus)" off
+  # IPC toggle: on for notifications.dnd.duration minutes (0: until turned off)
+  ipc call notifications toggle > /dev/null
+  check "IPC toggle, duration 0: on until turned off" "$(ipc call notifications get)" on
+  ipc call notifications toggle > /dev/null
+  check "IPC toggle again: off" "$(ipc call notifications get)" off
   setsettings "{ \"notifications\": { \"dnd\": { \"duration\": 60 } }, $NH }"
-  ipc call notifications dnd > /dev/null
-  st=$(ipc call notifications dndStatus)
+  ipc call notifications toggle > /dev/null
+  st=$(ipc call notifications get)
   hit=no
   for d in 59 60 61; do [ "$st" = "$(date -d "+$d min" '+on until %Y-%m-%d %H:%M')" ] && hit=yes; done
-  check "IPC dnd with dnd.duration 60: on until in an hour [$st]" "$hit" yes
-  ipc call notifications dnd > /dev/null
-  check "IPC dnd with a duration, again: off" "$(ipc call notifications dndStatus)" off
+  check "IPC toggle with dnd.duration 60: on until in an hour [$st]" "$hit" yes
+  ipc call notifications toggle > /dev/null
+  check "IPC toggle with a duration, again: off" "$(ipc call notifications get)" off
   setsettings "{ $NH }"
   hf=$H/state/myelin/notifications.json
   poll 5 grep -q 'first one' "$hf"
@@ -261,7 +261,7 @@ look() {
   wait_ready >> "$OUT/result.txt" || { stop; return; }
   layout() { ipc call lookprobe layout; }
   layout_is() { [ "$(layout)" = "$1" ]; }
-  lookview() { ipc call island views | grep "^look$(printf '\t')" | tr '\t' ' '; }
+  lookview() { ipc call island list | grep "^look$(printf '\t')" | tr '\t' ' '; }
   check "both on: look listed, on" "$(lookview)" "look Look look on"
   poll 5 layout_is 'b*^ | a'
   check "both on: by order, a Divider between, b the lead in the header area" "$(layout)" 'b*^ | a'
@@ -341,8 +341,8 @@ probes() {
   none)
     check "targets: the core's only" "$(targets)" "$CORE"
     check "nothing created" "$(state)" "$nostate"
-    check "views: no probe" "$(ipc call island views | grep -c '^probe')" 0
-    check "views: no look (no module has a section for it)" "$(ipc call island views | grep -c '^look')" 0 ;;
+    check "views: no probe" "$(ipc call island list | grep -c '^probe')" 0
+    check "views: no look (no module has a section for it)" "$(ipc call island list | grep -c '^look')" 0 ;;
   off)
     check "targets: no probe (probe.enable false)" "$(targets)" "$CORE"
     check "Main never created" "$(state)" "$nostate"
@@ -357,11 +357,11 @@ probes() {
     poll 5 state_has windows=1
     check "created once, one window" "$(state)" "created=1 alive=1 windows=1 pings=0 modes=0 noen=0"
     # its view: listed in its group, in order, and it opens
-    views=$(ipc call island views)
+    views=$(ipc call island list)
     check "views: the probe in connect" "$(printf '%s\n' "$views" | grep -c "^probe$(printf '\t')Probe$(printf '\t')connect$(printf '\t')on$")" 1
     check "views: network, probe, vpn in a row" "$(printf '%s\n' "$views" | cut -f1 | grep -A2 '^network$' | tr '\n' ' ')" "network probe vpn "
     opens probe "its view"
-    check "the network module's target (on by default)" "$(has_target bluetooth && echo there)" there
+    check "the network module's target (on by default)" "$(has_target network && echo there)" there
     ipc call probelog fire > /dev/null
     before=$(state)
     barrest

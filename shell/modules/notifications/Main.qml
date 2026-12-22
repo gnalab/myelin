@@ -42,14 +42,15 @@ Scope {
         Component.onCompleted: Bus.notifications = notifySink
     }
 
-    // myelin ipc call notifications <function>; "latest": the one on the peek, else the newest
+    // myelin ipc call notifications <function>; dismiss and invoke act on the one on the peek, else
+    // the newest
     IpcHandler {
         target: "notifications"
 
-        function dismissLatest(): void {
+        function dismiss(): void {
             Notifications.dismiss(Notifications.latest());
         }
-        function invokeLatest(): void {
+        function invoke(): void {
             const e = Notifications.latest();
             if (Notifications.invoke(e, "") && IslandState.mode === "peek" && IslandState.peekData.entry === e)
                 IslandState.closeWith("clicked");
@@ -57,21 +58,18 @@ Scope {
         function clear(): void {
             Notifications.clear();
         }
-        function open(): void {
-            Focus.open("notifications");
-        }
         // Do not disturb: toggle (like the view's switch), on for `minutes` (0 = until turned
-        // off), off, state as text
-        function dnd(): void {
+        // off), off, get its state as text
+        function toggle(): void {
             Notifications.toggleDnd();
         }
-        function dndOn(minutes: int): void {
+        function on(minutes: int): void {
             Notifications.setDnd(true, Math.max(0, minutes));
         }
-        function dndOff(): void {
+        function off(): void {
             Notifications.setDnd(false, 0);
         }
-        function dndStatus(): string {
+        function get(): string {
             if (!Notifications.dnd)
                 return "off";
             return Notifications.dndUntil > 0 ? "on until " + Qt.formatDateTime(new Date(Notifications.dndUntil), "yyyy-MM-dd HH:mm") : "on";

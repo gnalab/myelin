@@ -142,8 +142,8 @@
  "lock-ipc-unlock": [
   [
    "shell.qml",
-   "        function isLocked(): bool {",
-   "        function unlock(): void {\n            Lock.unlock();\n        }\n        function isLocked(): bool {"
+   "        function get(): bool {\n            return Lock.active;",
+   "        function unlock(): void {\n            Lock.unlock();\n        }\n        function get(): bool {\n            return Lock.active;"
   ]
  ],
  "leave-no-curtain": [
@@ -340,6 +340,20 @@
    "services/Lock.qml",
    "&& [ \"$v\" != 0 ] ",
    ""
+  ]
+ ],
+ "lock-ipc-idle-get-inverted": [
+  [
+   "shell.qml",
+   "        function get(): bool {\n            return Idle.keepAwake;",
+   "        function get(): bool {\n            return !Idle.keepAwake;"
+  ]
+ ],
+ "lock-ipc-old-name": [
+  [
+   "modules/sound/Main.qml",
+   "        function toggle(): void {\n            Audio.toggleMute();",
+   "        function mute(): void {\n            Audio.toggleMute();"
   ]
  ]
 }

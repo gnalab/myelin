@@ -21,8 +21,9 @@
 #            wrong password and Escape taking them down, the unlock that
 #            waits for secure, the lock lost while it waits, the lock the
 #            compositor ends
-#   ipc      the whole shell: its lock target has lock and isLocked, no
-#            unlock; a call of unlock is refused, nothing unlocks
+#   ipc      the whole shell: its lock target has lock and get, no
+#            unlock; a call of unlock is refused, nothing unlocks; every
+#            target's functions (the names keybinds call); idle get
 #   idle     the idle dim and the countdown peek (idle.qml)
 #   side     the side strip and workspace stepping (side.qml)
 # service, giveup, flow and ipc are the fail-closed cases (checks.tests-lock);
@@ -120,14 +121,25 @@ ipcphase() {
   # The lock target's functions: the lines after "target lock" up to the
   # next target
   fns=$(printf '%s\n' "$show" | sed -n '/^target lock$/,/^target /{/^  function /s/^  function \([a-zA-Z]*\).*/\1/p}' | sort | tr '\n' ' ')
-  expect "ipc: the lock target has lock and isLocked, nothing else" "$fns" "isLocked lock "
+  expect "ipc: the lock target has lock and get, nothing else" "$fns" "get lock "
   expect "ipc: no target has an unlock function" "$(printf '%s\n' "$show" | grep -ci unlock)" 0
   out=$(ipc call lock unlock)
   case $out in
   *"No function"* | *"no function"* | *"not found"* | *"Not found"*) pass "ipc: call lock unlock is refused" ;;
   *) fail "ipc: call lock unlock is refused" "got [$out]" ;;
   esac
-  expect "ipc: not locked (nothing locked or unlocked it)" "$(ipc call lock isLocked)" false
+  expect "ipc: not locked (nothing locked or unlocked it)" "$(ipc call lock get)" false
+  # Every target's functions as "target function", sorted
+  table=$(printf '%s\n' "$show" | sed -n '/^target /{s/^target //;h;};/^  function /{s/^  function \([a-zA-Z]*\).*/\1/;H;x;s/\n/ /;p;s/ .*//;x;}' | sort | tr '\n' ' ')
+  expect "ipc: every target's functions" "$table" "display down display get display keyboardDown display keyboardUp display set display up \
+idle allowSleep idle get idle keepAwake idle toggle island close island dismissPeek island get island list island open island toggle \
+lock get lock lock media next media previous media toggle network acceptPairing network rejectPairing network submitPairing \
+notifications clear notifications dismiss notifications get notifications invoke notifications off notifications on notifications toggle \
+settings get settings list settings reload settings reset settings resetAll settings set sound down sound set sound toggle sound up \
+tray list wallpaper get wallpaper next wallpaper previous wallpaper random wallpaper set wallpaper setOutput "
+  expect "ipc: idle get: not kept awake" "$(ipc call idle get)" false
+  ipc call idle toggle > /dev/null
+  expect "ipc: idle get after toggle: kept awake" "$(ipc call idle get)" true
   stop
   problems ipc "$OUT/ipc.log"
 }

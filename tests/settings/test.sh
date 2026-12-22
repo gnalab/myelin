@@ -157,12 +157,12 @@ ipcphase() {
   q "set fileOnly" "settings.enable is read from the settings files only" set settings.enable false
   q "set unknown" "unknown key ghost.x" set ghost.x 1
   q "set range" "sound.max should be at most 150, not 300" set sound.max 300
-  q "changes" "sound.step${TAB}12
-clock.time${TAB}\"H:mm\"" changes
+  q "list" "sound.step${TAB}12
+clock.time${TAB}\"H:mm\"" list
   q "reset" "" reset sound.step
   q "get after reset" "5${TAB}default" get sound.step
   q "resetAll" "" resetAll
-  q "changes empty" "" changes
+  q "list empty" "" list
   q "reload" "" reload
   # The empty overrides written (the debounce, then the write)
   i=0

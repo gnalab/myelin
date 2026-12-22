@@ -116,12 +116,13 @@ ShellRoot {
         function close(): void {
             IslandState.close();
         }
-        function mode(): string {
+        // The mode it is in
+        function get(): string {
             return IslandState.mode;
         }
         // One line per view (shell/registry/Views.qml), "id<TAB>title<TAB>
         // group<TAB>on|off": the names open takes, for keybinds
-        function views(): string {
+        function list(): string {
             return Views.all.map(v => [v.id, v.title, v.group, IslandState.enabled(v.id) ? "on" : "off"].join("\t")).join("\n");
         }
         // Ends the peek showing; a notification stays in the history (the
@@ -154,23 +155,24 @@ ShellRoot {
     }
 
     // myelin ipc call lock lock
-    // Locks the session (as loginctl lock-session does). There is no unlock:
-    // only the password (or loginctl unlock-session) unlocks.
+    // Locks the session (as loginctl lock-session does); get answers whether
+    // it is locked. There is no unlock: only the password (or loginctl
+    // unlock-session) unlocks.
     IpcHandler {
         target: "lock"
 
         function lock(): void {
             Lock.lock();
         }
-        function isLocked(): bool {
+        function get(): bool {
             return Lock.active;
         }
     }
 
     // myelin ipc call idle keepAwake
     // keepAwake holds every idle stage off (lock, monitors off, dim,
-    // suspend) until allowSleep or a restart; toggle switches. The power
-    // panel's Awake is the same switch.
+    // suspend) until allowSleep or a restart; toggle switches, get answers
+    // whether it is held. The power panel's Awake is the same switch.
     IpcHandler {
         target: "idle"
 
@@ -182,6 +184,9 @@ ShellRoot {
         }
         function toggle(): void {
             Idle.keepAwake = !Idle.keepAwake;
+        }
+        function get(): bool {
+            return Idle.keepAwake;
         }
     }
 

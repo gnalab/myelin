@@ -146,10 +146,10 @@ Key bindings stay in the compositor and call the shell over IPC:
 |---|---|
 | `myelin ipc call island toggle` | Pin the bar open, or close what is open |
 | `myelin ipc call island open <panel>` | Open `launcher`, `clipboard`, `sound`, `settings`, ... |
-| `myelin ipc call volume up` | Also `down`, `mute`, `set <percent>` |
-| `myelin ipc call brightness up` | Also `down`, `kbdUp`, `kbdDown` |
+| `myelin ipc call sound up` | Also `down`, `toggle` (mute), `set <percent>` |
+| `myelin ipc call display up` | Also `down`, `set <percent>`, `keyboardUp`, `keyboardDown` |
 | `myelin ipc call media toggle` | Also `next`, `previous` |
-| `myelin ipc call notifications dnd` | Do not disturb on or off |
+| `myelin ipc call notifications toggle` | Do not disturb on or off; also `on <minutes>`, `off`, `get` |
 | `myelin ipc call lock lock` | Lock the screen |
 | `myelin ipc call idle toggle` | Keep awake on or off |
 | `myelin ipc call wallpaper next` | Also `previous`, `random`, `set <path>` |
@@ -159,14 +159,14 @@ A module's target exists only while the module is on. niri:
 
 ```kdl
 Mod+D { spawn "myelin" "ipc" "call" "island" "open" "launcher"; }
-XF86AudioRaiseVolume allow-when-locked=true { spawn "myelin" "ipc" "call" "volume" "up"; }
+XF86AudioRaiseVolume allow-when-locked=true { spawn "myelin" "ipc" "call" "sound" "up"; }
 ```
 
 Hyprland:
 
 ```ini
 bind = SUPER, D, exec, myelin ipc call island open launcher
-bindel = , XF86AudioRaiseVolume, exec, myelin ipc call volume up
+bindel = , XF86AudioRaiseVolume, exec, myelin ipc call sound up
 ```
 
 ## Configuration
@@ -193,7 +193,7 @@ An unknown key or a bad value is logged and the layer below is used. The setting
 in the dock) shows every key, searchable, and applies changes at once. Each key's description is
 next to its default in `shell/registry/CoreSettings.qml` and `shell/modules/<name>/Module.qml`.
 `myelin ipc call settings get <key>` shows a value and the layer it comes from; `set`, `reset`
-and `reload` work the same way.
+and `reload` work the same way, and `list` shows the settings page's changes.
 
 ## Troubleshooting
 

@@ -23,13 +23,13 @@ Scope {
             });
     }
 
-    // myelin ipc call brightness up
+    // myelin ipc call display up
     // For the brightness keys: up, down and set <percent> change the
     // displays display.keys names (the one on the focused output, or all; a
-    // linked one moves the other linked displays with it); kbdUp and kbdDown
-    // the keyboard light. get lists the levels.
+    // linked one moves the other linked displays with it); keyboardUp and
+    // keyboardDown the keyboard light. get lists the levels.
     IpcHandler {
-        target: "brightness"
+        target: "display"
 
         function up(): void {
             root.peekBrightness("brightness", Brightness.step(1, Compositor.focusedOutput));
@@ -40,10 +40,10 @@ Scope {
         function set(percent: int): void {
             root.peekBrightness("brightness", Brightness.setPercent(percent, Compositor.focusedOutput));
         }
-        function kbdUp(): void {
+        function keyboardUp(): void {
             root.peekBrightness("keyboard", Brightness.stepKeyboard(1));
         }
-        function kbdDown(): void {
+        function keyboardDown(): void {
             root.peekBrightness("keyboard", Brightness.stepKeyboard(-1));
         }
         function get(): string {
