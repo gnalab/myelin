@@ -3,6 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Services.Notifications
 
+import qs.lib
+
 // One notification as the shell keeps it (history, queue, peek), created by Notifications for an
 // arrival or a restored history entry.
 //
@@ -48,7 +50,7 @@ QtObject {
     readonly property bool critical: urgency === NotificationUrgency.Critical
     readonly property bool live: notif !== null
     readonly property var actions: notif ? notif.actions : []
-    readonly property string image: imageFile !== "" ? "file://" + imageFile : liveImage
+    readonly property string image: imageFile !== "" ? Paths.url(imageFile) : liveImage
 
     // The app replaced the notification (replaces_id): once after all property changes, with
     // `changes` = { text, image, other, hints } (booleans)

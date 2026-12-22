@@ -4,6 +4,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
+import qs.lib
 import qs.services
 
 import "Players.js" as Players
@@ -31,7 +32,7 @@ Singleton {
                     trackTitle: p.title ?? "",
                     trackArtist: p.artist ?? "",
                     trackAlbum: p.album ?? "",
-                    trackArtUrl: p.art ? "file://" + p.art : "",
+                    trackArtUrl: p.art ? Paths.url(p.art) : "",
                     isPlaying: p.playing ?? false,
                     playbackState: p.playbackState ?? "paused",
                     length: p.length ?? 0,

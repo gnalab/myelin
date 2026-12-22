@@ -2,17 +2,14 @@
 // exit nodes as rows, failed runs.
 .pragma library
 .import "../../lib/Exit.js" as Exit
+.import "../../lib/Json.js" as Json
 
 // Id of the "No exit node" row (exit node ids are their first Tailscale IP)
 var noExitNode = "none";
 
 function parse(text) {
-    try {
-        const s = JSON.parse(text);
-        return s !== null && typeof s === "object" && !Array.isArray(s) ? s : null;
-    } catch (e) {
-        return null;
-    }
+    const s = Json.parse(text);
+    return s !== null && typeof s === "object" && !Array.isArray(s) ? s : null;
 }
 
 // "ready" (Running, Starting, Stopped), "login" (NeedsLogin), "approval" (NeedsMachineAuth), else

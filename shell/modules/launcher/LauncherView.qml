@@ -6,6 +6,7 @@ import Quickshell.Widgets
 
 import qs.controls
 import qs.island
+import qs.lib
 import qs.patterns
 import qs.services
 import qs.theme
@@ -292,7 +293,7 @@ ListPanel {
 
     function iconSource(icon: string): string {
         if (icon.startsWith("/"))
-            return "file://" + icon;
+            return Paths.url(icon);
         return Quickshell.iconPath(icon !== "" ? icon : "application-x-executable", "application-x-executable");
     }
 

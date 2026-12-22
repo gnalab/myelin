@@ -6,8 +6,9 @@ import Quickshell.Io
 
 // A file the shell keeps its own state in, read once and written whole; the user gives parse(),
 // serialize() and loaded(). Nothing is written before the file was read, and a file parse() refuses is
-// never written (`broken`). A missing or unreadable file reads as "". The user makes the folder and file
-// (Paths.prepare) before it sets `path`.
+// never written (`broken`). A missing or unreadable file reads as "", which parse() takes as an empty
+// value. The user makes the folder and file (Paths.prepare) before it sets `path`; a new `path` (also
+// "") is read afresh and drops a save not written yet.
 // Not a FileView with a JsonAdapter: JsonAdapter overwrites a file it can't parse (and sorts keys).
 // Imports only QtQuick, QtQml and Quickshell: every layer may use it.
 Scope {
@@ -15,7 +16,7 @@ Scope {
 
     // The file; reading starts once it is set
     property string path: ""
-    // text -> data, or null when the text can't be read as such
+    // text -> data ("" -> an empty value), or null when the text can't be read as such
     property var parse: text => null
     // -> the text to write
     property var serialize: () => ""
@@ -35,11 +36,32 @@ Scope {
         saveTimer.restart();
     }
 
+    // Writes a save not written yet at once and waits for it; later saves wait for their writes too.
+    // For the user's Component.onDestruction: a reload or exit would drop the next turn's write.
+    function flush(): void {
+        file.blockWrites = true;
+        if (saveTimer.running) {
+            saveTimer.stop();
+            write();
+        }
+    }
+
+    function write(): void {
+        if (ready && !broken)
+            file.setText(serialize());
+    }
+
     function read(text: string): void {
         const value = root.parse(text);
         root.broken = value === null;
         root.loaded(value);
         root.ready = true;
+    }
+
+    onPathChanged: {
+        saveTimer.stop();
+        ready = false;
+        broken = false;
     }
 
     FileView {
@@ -57,9 +79,6 @@ Scope {
         id: saveTimer
 
         interval: 0
-        onTriggered: {
-            if (root.ready && !root.broken)
-                file.setText(root.serialize());
-        }
+        onTriggered: root.write()
     }
 }

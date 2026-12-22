@@ -1,7 +1,7 @@
 // Server source "prometheus": instant queries against {url}/api/v1/query. SEL in a query (default
 // or the user's `queries`) is replaced by the source's `selector`.
 .pragma library
-.import "ServerModel.js" as ServerModel
+.import "../../lib/Json.js" as Json
 
 var queries = {
     up: 'up{SEL}',
@@ -33,7 +33,7 @@ function requests(src, memo) {
 
 // One answer's text -> { value } (-1: an empty result), or { error }
 function value(text) {
-    const o = ServerModel.json(text);
+    const o = Json.parse(text);
     if (o?.status === "error")
         return { error: String(o.errorType ?? "error") };
     const r = o?.data?.result;

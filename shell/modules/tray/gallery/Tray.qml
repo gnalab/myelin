@@ -37,7 +37,7 @@ Singleton {
     function entriesOf(id: string, list: var): var {
         return (list ?? []).map(e => ({
                     text: e.text ?? "",
-                    icon: e.icon ? "file://" + e.icon : "",
+                    icon: e.icon ? Paths.url(e.icon) : "",
                     enabled: e.enabled ?? true,
                     isSeparator: e.separator ?? false,
                     buttonType: e.check === "checkbox" ? 1 : e.check === "radio" ? 2 : 0,
@@ -54,7 +54,7 @@ Singleton {
                 status: t.status ?? "active",
                 tooltipTitle: t.tooltipTitle ?? "",
                 tooltipDescription: t.tooltipDescription ?? "",
-                icon: "file://" + t.icon,
+                icon: Paths.url(t.icon),
                 onlyMenu: t.onlyMenu ?? false,
                 hasMenu: t.hasMenu ?? t.menu !== undefined,
                 menu: t.menu === undefined ? null : root.entriesOf(t.id, t.menu),

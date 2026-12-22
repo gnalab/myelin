@@ -4,6 +4,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
+import qs.lib
 import qs.services
 
 import "Sinks.js" as Sinks
@@ -103,7 +104,7 @@ Singleton {
 
     function appIcon(app: string): string {
         const s = appStreams(app).find(n => n.icon !== "");
-        return s ? "file://" + s.icon : "";
+        return s ? Paths.url(s.icon) : "";
     }
 
     // Same rules as the real ones

@@ -2,6 +2,7 @@
 import QtCore
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 import qs.lib
 import qs.testlib
@@ -13,14 +14,18 @@ import "expected.js" as Expected
 // outputs `changes` lists. Then Log.warnOnce (test.sh checks the log), and
 // Paths: the state folder from the StateDir pragma, made private by prepare()
 // also when it exists; local() of the URL StandardPaths gives for a command in
-// a folder named with "#", "%" and a space.
+// a folder named with "#", "%" and a space, and url() of an image in that
+// folder, which an Image loads; the XDG folders. StateFile: a file parse() refuses stays as it is,
+// flush() writes a pending save at once, a new path is read afresh.
 ShellRoot {
     id: root
 
     // [function, input, expected.js's output, lib/'s]: plain decodes &nbsp;,
-    // firstLine numeric and any-case entities, chars escapes > (the same glyph
-    // in StyledText)
+    // both HTML 4's names, firstLine numeric and any-case entities, chars
+    // escapes > (the same glyph in StyledText)
     readonly property var changes: [
+        ["plain", "&hellip;", "&hellip;", "…"],
+        ["firstLine", "&hellip;", "&hellip;", "…"],
         ["plain", "&nbsp;", "&nbsp;", ""],
         ["plain", "a&nbsp;&nbsp;b", "a&nbsp;&nbsp;b", "a b"],
         ["plain", "&NBSP;x", "&NBSP;x", "x"],
@@ -67,6 +72,50 @@ ShellRoot {
         }
     }
 
+    // parse(): "" and text starting with "ok" are its own, anything else broken
+    component Store: StateFile {
+        property int loads: 0
+
+        parse: text => text === "" || text.startsWith("ok") ? {} : null
+        serialize: () => "ok written"
+        loaded: value => loads++
+    }
+
+    Store {
+        id: brokenStore
+    }
+
+    Store {
+        id: emptyStore
+    }
+
+    // Read at once by readNow(); one per file: after a path change, reload()
+    // can return the old file's text
+    FileView {
+        id: brokenReader
+
+        path: Quickshell.env("HOME") + "/broken.txt"
+        blockLoading: true
+        printErrors: false
+    }
+
+    FileView {
+        id: emptyReader
+
+        path: Quickshell.env("HOME") + "/empty.txt"
+        blockLoading: true
+        printErrors: false
+    }
+
+    function readNow(reader: FileView): string {
+        reader.reload();
+        return reader.text();
+    }
+
+    Image {
+        id: oddImage
+    }
+
     Runner {
         id: t
 
@@ -78,9 +127,13 @@ ShellRoot {
                 root.check("escape", Cases.escape, Expected.old.escape, x => Markup.escaped(x));
                 root.check("chars", Cases.chars, Expected.old.chars, x => Markup.escaped(x));
                 t.check("every listed change was an input", root.used, root.changes.length);
-                // The table: these names, in any case; nothing from Object's prototype
-                t.check("the entity table", Object.keys(Markup.named).sort().join(" "), "amp apos gt lt nbsp quot");
+                // The table: HTML 4's 252 names and apos; a name as written first, else in lower
+                // case; nothing from Object's prototype
+                t.check("the entity table's size", Object.keys(Markup.named).length, 253);
                 t.check("decode, any case and numeric", Markup.decode("&AMP;&Lt;&gT;&QUOT;&Apos;&NbSp;&#38;&#x26;&#X26;"), "&<>\"' &&&");
+                t.check("decode, HTML 4's names", Markup.decode("&eacute;&Eacute;&EACUTE;&copy;&frac12;&sup2;&mdash;&euro;&#39;"), "éÉé©½²—€'");
+                t.check("firstLine: entities and <br>", Markup.firstLine("caf&eacute; &copy;<br>next"), "café ©");
+                t.check("plain: entities and <br>", Markup.plain("&lt;b&gt;caf&eacute;<br/>&#39;s&nbsp;&hellip;"), "<b>café's …");
                 // test.sh checks which of these warn, in order
                 Log.warnOnce("brightness", "k", "w1");
                 Log.warnOnce("brightness", "k", "w1 again");
@@ -111,6 +164,40 @@ ShellRoot {
             }, () => {
                 t.check("local(): a found command's path, decoded", Paths.local(StandardPaths.findExecutable("tool", [root.oddDir])), root.oddDir + "/tool");
                 t.check("local(): an empty URL", Paths.local(StandardPaths.findExecutable("no-such-tool", [root.oddDir])), "");
+                t.check("url(): each part percent-encoded", Paths.url("/a b/c#d%e?f"), "file:///a%20b/c%23d%25e%3Ff");
+                t.check("url(): \"\" for \"\"", Paths.url(""), "");
+                const env = n => Quickshell.env(n);
+                t.check("Paths: config, configs, cache and run from the XDG variables", [Paths.config, Array.from(Paths.configs), Paths.cache, Paths.run], [env("XDG_CONFIG_HOME") + "/myelin", [env("XDG_CONFIG_HOME") + "/myelin", env("XDG_CONFIG_DIRS") + "/myelin"], env("XDG_CACHE_HOME") + "/myelin", env("XDG_RUNTIME_DIR") + "/myelin"]);
+                t.check("url() and local() give the path back", Paths.local(Paths.url(root.oddDir)), root.oddDir);
+                const h = t.run(`printf 'P1\\n1 1\\n1\\n' > "${root.oddDir}/dot.pbm"`);
+                return t.waitFor(() => h.done && h.code === 0, 5000, "the odd image");
+            }, () => {
+                oddImage.source = Paths.url(root.oddDir + "/dot.pbm");
+                return t.waitFor(() => oddImage.status !== Image.Loading, 5000, "the odd image loaded");
+            }, () => {
+                t.check("url(): an Image loads the file", [oddImage.status === Image.Ready, oddImage.sourceSize.width], [true, 1]);
+                const home = Quickshell.env("HOME");
+                const h = t.run(`printf 'not ours' > "${home}/broken.txt" && : > "${home}/empty.txt" && printf 'ok other' > "${home}/other.txt"`);
+                return t.waitFor(() => h.done && h.code === 0, 5000, "the state files");
+            }, () => {
+                const home = Quickshell.env("HOME");
+                brokenStore.path = home + "/broken.txt";
+                emptyStore.path = home + "/empty.txt";
+                return t.waitFor(() => brokenStore.ready && emptyStore.ready, 5000, "the state files read");
+            }, () => {
+                const home = Quickshell.env("HOME");
+                t.check("StateFile: a file parse() refuses is broken, an empty one isn't", [brokenStore.broken, emptyStore.broken], [true, false]);
+                brokenStore.save();
+                brokenStore.flush();
+                emptyStore.save();
+                emptyStore.flush();
+                t.check("StateFile: flush() writes the pending save at once", root.readNow(emptyReader), "ok written");
+                t.check("StateFile: a broken file is never written", root.readNow(brokenReader), "not ours");
+                brokenStore.path = home + "/other.txt";
+                t.check("StateFile: a new path is unread and not broken", [brokenStore.ready, brokenStore.broken], [false, false]);
+                return t.waitFor(() => brokenStore.ready, 5000, "the new path read");
+            }, () => {
+                t.check("StateFile: the new path read: loaded() twice, not broken", [brokenStore.loads, brokenStore.broken], [2, false]);
             }]
     }
 }

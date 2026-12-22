@@ -4,6 +4,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
+import qs.lib
 import qs.services
 
 import "History.js" as History
@@ -73,7 +74,7 @@ Singleton {
                 body: n.body ?? "",
                 urgency: urgencies[n.urgency ?? "normal"] ?? 1,
                 time: Fixture.now.getTime() - (n.age ?? 0) * 60000,
-                liveImage: n.image ? "file://" + n.image : "",
+                liveImage: n.image ? Paths.url(n.image) : "",
                 progress: n.progress ?? -1,
                 seen: n.seen ?? false,
                 fixtureActions: (n.actions ?? []).map(a => ({

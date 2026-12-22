@@ -1,4 +1,5 @@
 .pragma library
+.import "../../lib/Url.js" as Url
 
 // History rules shared by the notifications view, Notifications and the gallery fixture. An entry
 // is a NotificationEntry or any object with appKey, appName, appIcon, critical, time, body, progress.
@@ -92,7 +93,7 @@ function appInfo(key, history, lookup) {
         name: name,
         named: !!(newest?.appName || entry?.name),
         icon: file ? "" : icon,
-        image: file ? "file://" + icon : ""
+        image: file ? Url.fromPath(icon) : ""
     };
 }
 

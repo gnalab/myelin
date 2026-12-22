@@ -238,7 +238,7 @@ Singleton {
 
     // Themed icon name or file path -> image source, "" when the theme lacks it
     function iconSource(icon: string): string {
-        return icon.startsWith("/") ? "file://" + icon : Quickshell.iconPath(icon, true);
+        return icon.startsWith("/") ? Paths.url(icon) : Quickshell.iconPath(icon, true);
     }
 
     // Loudest of its streams

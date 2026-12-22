@@ -1,16 +1,12 @@
 // VpnCommand formats: the status line (waybar custom-module JSON) and vpn.command.* argv templates.
 .pragma library
+.import "../../lib/Json.js" as Json
 
 // Waybar's { text, alt, tooltip, class, percentage } plus optional connected, location, server,
 // servers [{ name, latency }], killSwitch; null unless a JSON object. Without a `connected`
 // boolean, "connected" (or "connecting") as a class or the alt decides.
 function parse(line) {
-    let o;
-    try {
-        o = JSON.parse(line);
-    } catch (e) {
-        return null;
-    }
+    const o = Json.parse(line);
     if (o === null || typeof o !== "object" || Array.isArray(o))
         return null;
     const text = v => typeof v === "string" ? v : "";

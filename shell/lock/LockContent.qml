@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
+import qs.lib
 import qs.services
 import qs.theme
 import qs.widgets
@@ -296,7 +297,7 @@ Item {
                     width: root.l(Theme.lockAvatarSize)
                     height: root.l(Theme.lockAvatarSize)
                     size: "person"
-                    source: Account.picture !== "" ? "file://" + Account.picture : ""
+                    source: Paths.url(Account.picture)
                     // Its first character, a whole code point
                     initial: (Array.from(Account.name)[0] ?? "").toUpperCase()
                     initialSize: root.l(Theme.lockInitialSize)

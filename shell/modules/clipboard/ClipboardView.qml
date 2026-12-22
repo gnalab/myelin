@@ -5,6 +5,7 @@ import QtQuick.Layouts
 
 import qs.controls
 import qs.island
+import qs.lib
 import qs.patterns
 import qs.services
 import qs.theme
@@ -225,7 +226,7 @@ ListPanel {
             // Labels: Pinned over the first row, History when pinned rows are above; none while searching
             readonly property string section: root.query !== "" ? "" : index === 0 ? (pinned ? "Pinned" : "") : root.results[index - 1]?.db !== modelData.db ? "History" : ""
             readonly property string thumbnail: Clipboard.thumbnails[modelData.key] ?? ""
-            readonly property string thumbnailUrl: thumbnail !== "" ? "file://" + thumbnail : ""
+            readonly property string thumbnailUrl: Paths.url(thumbnail)
             readonly property var lit: root.query !== "" ? Clipboard.ranges(modelData, root.query) : []
             readonly property string glyph: kind === "link" ? "link" : kind === "file" ? "file" : kind === "large" ? "image-off" : kind === "image" ? (thumbnail === "" ? "image" : "") : kind === "colour" ? "" : "text"
 

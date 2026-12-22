@@ -1,7 +1,7 @@
 // Server source "glances": the REST API v5, or v4 for good after a 404 on /api/5. Not tested
 // against a live Glances.
 .pragma library
-.import "ServerModel.js" as ServerModel
+.import "../../lib/Json.js" as Json
 
 function requests(src, memo) {
     const v = memo?.version ?? 5;
@@ -27,9 +27,9 @@ function seconds(v) {
 }
 
 function parse(src, answers, memo) {
-    const q = ServerModel.json(answers.quicklook) ?? {};
-    const fs = ServerModel.json(answers.fs);
-    const load = ServerModel.json(answers.load) ?? {};
+    const q = Json.parse(answers.quicklook) ?? {};
+    const fs = Json.parse(answers.fs);
+    const load = Json.parse(answers.load) ?? {};
     const mount = src.mount ?? "/";
     const disk = Array.isArray(fs) ? fs.find(f => f?.mnt_point === mount)?.percent : undefined;
     const num = v => typeof v === "number" && isFinite(v) ? v : -1;
@@ -39,7 +39,7 @@ function parse(src, answers, memo) {
         cpu: num(q.cpu) < 0 ? -1 : Math.round(q.cpu),
         mem: num(q.mem) < 0 ? -1 : Math.round(q.mem),
         disk: num(disk) < 0 ? -1 : Math.round(disk),
-        uptime: Math.floor(seconds(ServerModel.json(answers.uptime))),
+        uptime: Math.floor(seconds(Json.parse(answers.uptime))),
         load: num(load.min1),
         services: []
     };

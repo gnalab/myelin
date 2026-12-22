@@ -1,6 +1,7 @@
 // Server panel model shared by Server.qml and its gallery fixture: sources from the settings, the
 // servers they merge into, and the text under a server's name.
 .pragma library
+.import "../../lib/Json.js" as Json
 
 // Seconds between reads while the panel shows, per kind
 var intervals = {
@@ -16,15 +17,6 @@ var intervals = {
 function hostOf(url) {
     const m = /^[a-z]+:\/\/(\[[^\]]*\]|[^/:?#]*)/i.exec(url ?? "");
     return m ? m[1].toLowerCase() : "";
-}
-
-// `text` parsed as JSON, null when it isn't
-function json(text) {
-    try {
-        return JSON.parse(text);
-    } catch (e) {
-        return null;
-    }
 }
 
 // Name of a source without one: the URL's host, else "server" for a command, else "" (local
@@ -124,7 +116,7 @@ function serviceText(state) {
 // A status command's last line -> { reachable, uptime, cpu, mem, disk, load, services } (numbers
 // -1 when missing), or null unless it is a JSON object
 function commandJson(line) {
-    const o = json(line);
+    const o = Json.parse(line);
     if (o === null || typeof o !== "object" || Array.isArray(o))
         return null;
     const num = v => typeof v === "number" && isFinite(v) && v >= 0 ? v : -1;

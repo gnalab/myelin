@@ -5,6 +5,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
+import "../lib/Json.js" as Json
+
 // Short names of keyboard layouts, for the bar's layout part (through
 // Compositor) and the lock screen: "English (US)" -> "EN". The names come
 // from xkb-layouts.json next to this file, which the package builds from
@@ -18,12 +20,8 @@ Singleton {
     readonly property var names: parse(file.text())
 
     function parse(text: string): var {
-        try {
-            const v = JSON.parse(text);
-            return v !== null && typeof v === "object" ? v : {};
-        } catch (e) {
-            return {};
-        }
+        const v = Json.parse(text);
+        return v !== null && typeof v === "object" ? v : {};
     }
 
     // The short name of a layout name, upper case

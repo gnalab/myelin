@@ -3,7 +3,7 @@
 // /api/status-page/heartbeat/<slug> (0 down, 1 up, 2 pending, 3 maintenance). Not tested against a
 // live Uptime Kuma.
 .pragma library
-.import "ServerModel.js" as ServerModel
+.import "../../lib/Json.js" as Json
 
 function requests(src, memo) {
     const slug = encodeURIComponent(src.slug);
@@ -18,7 +18,7 @@ var states = ["down", "up", "pending", "maintenance"];
 function parse(src, answers, memo) {
     let names = memo?.names ?? null;
     if (answers.page !== undefined) {
-        const page = ServerModel.json(answers.page);
+        const page = Json.parse(answers.page);
         if (page && Array.isArray(page.publicGroupList)) {
             names = [];
             for (const g of page.publicGroupList) {
@@ -30,7 +30,7 @@ function parse(src, answers, memo) {
         }
     }
     const next = { names: names, reads: (memo?.reads ?? 0) + 1 };
-    const beats = ServerModel.json(answers.beats)?.heartbeatList;
+    const beats = Json.parse(answers.beats)?.heartbeatList;
     if (names === null || !beats || typeof beats !== "object")
         return { result: { state: "error", note: "Not a status page" }, memo: next };
     const services = names.map(n => {

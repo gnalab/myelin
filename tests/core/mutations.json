@@ -36,37 +36,37 @@
  ],
  "lib-amp": [
   [
-   "lib/Markup.qml",
-   "            amp: \"&\",\n",
+   "lib/Entities.js",
+   "    amp: \"&\",\n",
    ""
   ]
  ],
  "lib-nbsp-nbsp": [
   [
-   "lib/Markup.qml",
-   "            nbsp: \" \"",
-   "            nbsp: \"\\u00a0\""
+   "lib/Entities.js",
+   "    nbsp: \" \",",
+   "    nbsp: \"\\u00a0\","
   ]
  ],
  "lib-nbsp-gone": [
   [
-   "lib/Markup.qml",
-   ",\n            nbsp: \" \"",
+   "lib/Entities.js",
+   "    nbsp: \" \",\n",
    ""
   ]
  ],
  "lib-apos": [
   [
-   "lib/Markup.qml",
-   "            apos: \"'\",\n",
+   "lib/Entities.js",
+   "    apos: \"'\",\n",
    ""
   ]
  ],
  "lib-case": [
   [
    "lib/Markup.qml",
-   "[a-z]+);/gi",
-   "[a-z]+);/g"
+   "[a-z][a-z0-9]*);/gi",
+   "[a-z][a-z0-9]*);/g"
   ]
  ],
  "lib-proto": [
@@ -214,6 +214,69 @@
    "lib/Paths.qml",
    "decodeURIComponent(s.substring(7))",
    "s.substring(7)"
+  ]
+ ],
+ "lib-url-unencoded": [
+  [
+   "lib/Url.js",
+   "\"file://\" + path.split(\"/\").map(encodeURIComponent).join(\"/\")",
+   "\"file://\" + path"
+  ]
+ ],
+ "lib-statefile-flush-late": [
+  [
+   "lib/StateFile.qml",
+   "            saveTimer.stop();\n            write();\n",
+   "            saveTimer.restart();\n"
+  ]
+ ],
+ "lib-statefile-path-keeps": [
+  [
+   "lib/StateFile.qml",
+   "        saveTimer.stop();\n        ready = false;\n        broken = false;\n",
+   "        saveTimer.stop();\n"
+  ]
+ ],
+ "lib-statefile-writes-broken": [
+  [
+   "lib/StateFile.qml",
+   "        if (ready && !broken)\n",
+   "        if (ready)\n"
+  ]
+ ],
+ "lib-entity-digits": [
+  [
+   "lib/Markup.qml",
+   "[a-z][a-z0-9]*);/gi",
+   "[a-z]+);/gi"
+  ]
+ ],
+ "lib-entity-lowerfirst": [
+  [
+   "lib/Markup.qml",
+   "hasOwnProperty.call(root.named, c) ? c : c.toLowerCase()",
+   "hasOwnProperty.call(root.named, c.toLowerCase()) ? c.toLowerCase() : c"
+  ]
+ ],
+ "lib-entity-eacute": [
+  [
+   "lib/Entities.js",
+   "    eacute: \"\\u00e9\",\n",
+   ""
+  ]
+ ],
+ "lib-configs-order": [
+  [
+   "lib/Paths.qml",
+   ".map(u => local(u) + \"/myelin\")",
+   ".map(u => local(u) + \"/myelin\").reverse()"
+  ]
+ ],
+ "lib-cache-config": [
+  [
+   "lib/Paths.qml",
+   "writableLocation(StandardPaths.GenericCacheLocation)",
+   "writableLocation(StandardPaths.GenericConfigLocation)"
   ]
  ]
 }

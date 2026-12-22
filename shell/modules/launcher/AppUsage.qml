@@ -6,6 +6,8 @@ import Quickshell
 import qs.lib
 import qs.services
 
+import "../../lib/Json.js" as Json
+
 // Launch frecency for the launcher's order (halving every launcher.frecency days)
 // in $XDG_STATE_HOME/myelin/launcher-usage.json ({ version: 2, apps: { <id>: {
 // score, at, lastUsed, name } } }; version 1 is read too), and the Recent commands
@@ -107,12 +109,7 @@ Scope {
     function parse(text: string): var {
         if (text.trim() === "")
             return {};
-        let data;
-        try {
-            data = JSON.parse(text);
-        } catch (e) {
-            return null;
-        }
+        const data = Json.parse(text);
         if (data === null || typeof data !== "object" || (data.version !== 1 && data.version !== 2) || data.apps === null || typeof data.apps !== "object" || Array.isArray(data.apps))
             return null;
         const out = {};
@@ -174,12 +171,7 @@ Scope {
     function parseHistory(text: string): var {
         if (text.trim() === "")
             return [];
-        let data;
-        try {
-            data = JSON.parse(text);
-        } catch (e) {
-            return null;
-        }
+        const data = Json.parse(text);
         if (data === null || typeof data !== "object" || data.version !== 1 || !Array.isArray(data.commands))
             return null;
         return data.commands.filter(c => typeof c === "string" && c.trim() !== "");
