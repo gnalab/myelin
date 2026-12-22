@@ -69,9 +69,9 @@ PanelWindow {
     // A pinned state closes on its own once the pointer is off the island,
     // unless something there still waits for the user: a text field, a peek
     // source's request (Peeks.holdsIsland), an open menu (IslandState
-    // .menuOpen), a window the panel opened (body.lendsKeyboard). Never with
+    // .menuShown), a window the panel opened (body.lendsKeyboard). Never with
     // island.closeDelay 0.
-    readonly property bool autoClose: Settings.values.island.closeDelay > 0 && IslandState.pinned && !hover.hovered && !body.wantsKeyboard && !body.lendsKeyboard && !Peeks.holdsIsland && !IslandState.menuOpen
+    readonly property bool autoClose: Settings.values.island.closeDelay > 0 && IslandState.pinned && !hover.hovered && !body.wantsKeyboard && !body.lendsKeyboard && !Peeks.holdsIsland && !IslandState.menuShown
 
     // The island with its panel, plus the gap above it when it floats, so the
     // pointer can come from the top edge without leaving it. While the panel
@@ -148,7 +148,7 @@ PanelWindow {
     Timer {
         id: hoverClose
         interval: Settings.values.island.hover.leave
-        onTriggered: if (!hover.hovered && IslandState.hoverOpened && !IslandState.menuOpen)
+        onTriggered: if (!hover.hovered && IslandState.hoverOpened && !IslandState.menuShown)
             IslandState.close()
     }
 
@@ -186,8 +186,8 @@ PanelWindow {
 
         // A menu closed with the pointer elsewhere: the hover-opened bar
         // closes as if the pointer had just left
-        function onMenuOpenChanged(): void {
-            if (!IslandState.menuOpen && !hover.hovered)
+        function onMenuShownChanged(): void {
+            if (!IslandState.menuShown && !hover.hovered)
                 hoverClose.restart();
         }
     }

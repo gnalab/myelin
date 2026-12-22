@@ -226,7 +226,6 @@ Item {
     Rectangle {
         anchors.fill: parent
         anchors.margins: -1
-        visible: Theme.shadowOutline.a > 0
         radius: Theme.panelRadius + 1
         color: "transparent"
         border.color: Theme.shadowOutline

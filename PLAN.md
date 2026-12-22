@@ -302,7 +302,7 @@ decided.
   panel's clipped frame). `IslandState.openMenu({ anchorItem, entries, current, onPick, source })` opens a
   `Menu` at its trigger's start, under it (above it without room in the surface), up to the panel's maximum,
   a submenu beside its row (on the left at the right edge, moved up at the bottom); `menuShown` while it
-  shows, `menuOpen` holds the island, `menuRect` joins the input mask and is the click catcher's second
+  shows (it holds the island), `menuRect` joins the input mask and is the click catcher's second
   hole. It closes on a pick, Esc (one level), a click elsewhere, a change of state, or with its island.
 - **One view registry (design).** `shell/registry/Views.qml` lists the island's views (id, title,
   dock icon, group, the setting that turns each on); IslandState's modes and on/off checks, the dock's
@@ -378,7 +378,7 @@ decided.
   bar or a peek as the bar, and closes anything pinned.
 - **Auto-close.** A pinned state closes `island.closeDelay` (setting, 3 s) after the pointer is off the
   island, unless a text field is open (launcher, clipboard search, Wi-Fi password and join form, pairing code),
-  a Bluetooth pairing prompt waits (a peek source's `holdsIsland`), a menu is open (`IslandState.menuOpen`: the
+  a Bluetooth pairing prompt waits (a peek source's `holdsIsland`), a menu is open (`IslandState.menuShown`: the
   island's menu, a tray item's included), or the panel lends the keyboard
   (see "Keyboard"). Opened by keybind with the pointer elsewhere, the
   time runs from the start; switching to another state restarts it; the pointer on the island stops it.

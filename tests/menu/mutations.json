@@ -51,15 +51,8 @@
  "menu-not-held": [
   [
    "island/Island.qml",
-   " && !Peeks.holdsIsland && !IslandState.menuOpen",
+   " && !Peeks.holdsIsland && !IslandState.menuShown",
    " && !Peeks.holdsIsland"
-  ]
- ],
- "menu-open-not-set": [
-  [
-   "island/IslandState.qml",
-   "        menuSpec = spec;\n        menuOpen = true;\n",
-   "        menuSpec = spec;\n"
   ]
  ],
  "menu-keys-pass-on": [

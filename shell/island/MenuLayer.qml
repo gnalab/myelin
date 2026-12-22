@@ -97,7 +97,7 @@ Item {
         own.trigger = menu.trigger;
     }
     // An island rebuilt for a new output never shows the old one's menu:
-    // it would keep the keyboard, the click catcher and menuOpen held
+    // it would keep the keyboard, the click catcher and the island held
     Component.onDestruction: IslandState.closeMenu()
 
     Connections {

@@ -553,12 +553,12 @@
                 ok("bar menu: the keyboard", m.activeFocus, m.activeFocus);
                 check("bar menu: still not pinned", IslandState.pinned, false);
                 check("bar menu: the keyboard taken from the other output", Focus.focusReturn, "OTHER-1");
-                check("bar menu: holds the island", IslandState.menuOpen, true);
+                check("bar menu: holds the island", IslandState.menuShown, true);
                 m.press(Qt.Key_Escape);
                 return waitFor(() => !IslandState.menuShown, 3000, "closed by Esc");
             },
             () => {
-                check("bar menu: closed, the island let go", IslandState.menuOpen, false);
+                check("bar menu: closed, the island let go", IslandState.menuShown, false);
                 check("bar menu: the keyboard given back", Focus.focusReturn, "");
             }
         ]

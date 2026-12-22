@@ -212,7 +212,7 @@ Item {
     // 1 px border (centred on the path)
     Shape {
         anchors.fill: outline
-        visible: Settings.values.island.shadow && Theme.shadowOutline.a > 0
+        visible: Settings.values.island.shadow
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {

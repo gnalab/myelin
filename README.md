@@ -2201,7 +2201,7 @@ selection and Esc on the field; `MenuLayer` the island's menu, a `Menu` over the
 `IslandState.openMenu({ anchorItem, entries, current, onPick, source })` opens: its start on the
 trigger's start, under it, above it where the island's surface has no room left, up to the panel's
 maximum and then it scrolls, a submenu beside its row (on the left at the screen's right edge); while
-it shows it holds the island (`IslandState.menuOpen`), has the keyboard and closes on a pick, Esc
+it shows it holds the island (`IslandState.menuShown`), has the keyboard and closes on a pick, Esc
 (one level), a click elsewhere or a change of state) and the views (`shell/island/views/`). Views
 compose: they set no colour, size, radius or animation of their own (every size is a Theme token,
 which applies `island.scale` once through `Theme.px()`); when one needs a new look, a control or

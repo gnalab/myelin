@@ -139,7 +139,7 @@
                 check("place: the menu's start on the anchor's start", r.x, a.x);
                 ok("place: under the anchor", Math.abs(r.y - (a.y + a.height + Theme.gapSmall)) <= 1, [r.y, a.y + a.height + Theme.gapSmall]);
                 ok("place: as tall as its rows", r.height < Theme.panelMaxHeight, r.height);
-                ok("input: menuOpen", IslandState.menuOpen);
+                ok("input: menuShown", IslandState.menuShown);
                 ok("input: the mask's rect holds the menu", inside(IslandState.menuRect, r), [IslandState.menuRect, r]);
                 ok("input: the menu has the keyboard", m.activeFocus);
                 // Held: past the close delay the panel stays
@@ -171,7 +171,7 @@
                 key(Qt.Key_Escape);
                 ok("keys: Esc again closes the menu", !m.shown);
                 check("keys: ... not the island", IslandState.mode, "power");
-                ok("keys: menuOpen off, no spec", !IslandState.menuOpen && IslandState.menuSpec === null, [IslandState.menuOpen, IslandState.menuSpec]);
+                ok("keys: menuShown off, no spec", !IslandState.menuShown && IslandState.menuSpec === null, [IslandState.menuShown, IslandState.menuSpec]);
                 check("input: the mask's rect is empty again", IslandState.menuRect.width, 0);
                 ok("input: the keyboard back with the anchor", t.anchor.activeFocus);
                 // The panel closes on its own again
@@ -218,7 +218,7 @@
             // A change of state closes it
             () => {
                 IslandState.open("bar", false);
-                ok("input: a change of state closes the menu", !menu().shown && IslandState.menuSpec === null && !IslandState.menuOpen);
+                ok("input: a change of state closes the menu", !menu().shown && IslandState.menuSpec === null && !IslandState.menuShown);
                 IslandState.open("power", false);
                 return waitFor(() => IslandState.mode === "power", 3000, "power open");
             },
@@ -309,10 +309,10 @@
                 ok("rebuilt: the old layer shows it too", t.extra.menu.shown, t.extra.menu.shown);
                 t.extra.destroy();
                 t.extra = null;
-                return waitFor(() => !IslandState.menuOpen && !IslandState.menuShown, 3000, "the menu closed with its layer");
+                return waitFor(() => !IslandState.menuShown, 3000, "the menu closed with its layer");
             },
             () => {
-                ok("rebuilt: menuOpen off, no spec", !IslandState.menuOpen && IslandState.menuSpec === null, [IslandState.menuOpen, IslandState.menuSpec]);
+                ok("rebuilt: menuShown off, no spec", !IslandState.menuShown && IslandState.menuSpec === null, [IslandState.menuShown, IslandState.menuSpec]);
                 ok("rebuilt: the remaining layer's menu closed", !menu().shown);
             }
         ]

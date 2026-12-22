@@ -98,14 +98,12 @@ Singleton {
     // holds that part (or its module is off): the list then shows them all.
     property int barFoldCount: 0
 
-    // A menu is open: the island stays open under it (openMenu sets it, a
-    // tray item's menu too: the tray module's TrayMenu opens it there)
-    property bool menuOpen: false
     // The island's own menu (MenuLayer) while it shows: what openMenu() got;
     // null: none
     property var menuSpec: null
-    // The island's own menu shows: it has the keyboard (Island, Focus) and
-    // the click catcher maps for it
+    // The island's own menu shows (a tray item's menu too: the tray module's
+    // TrayMenu opens it there): the island stays open under it, it has the
+    // keyboard (Island, Focus) and the click catcher maps for it
     readonly property bool menuShown: menuSpec !== null
     // Where the island's menu is on its output, from the top-left corner
     // (Island sets it): the island's input takes it too (its mask, the click
@@ -193,14 +191,12 @@ Singleton {
             return;
         }
         menuSpec = spec;
-        menuOpen = true;
     }
 
     function closeMenu(): void {
         if (!menuShown)
             return;
         menuSpec = null;
-        menuOpen = false;
     }
 
     function open(m: string, byHover: bool): void {

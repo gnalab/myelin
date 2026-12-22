@@ -14,10 +14,10 @@
 #            menu; a change of state closes it
 #   keys     Esc closes one level (the submenu, then the menu, never the
 #            island); a pick (Enter, in a submenu too) calls onPick once
-#   hold     menuOpen holds a pinned panel past island.closeDelay; closed,
+#   hold     menuShown holds a pinned panel past island.closeDelay; closed,
 #            the panel closes on its own again
 #   rebuilt  a MenuLayer that goes (the island rebuilt for a new output)
-#            closes the menu: menuOpen off, no spec
+#            closes the menu: menuShown off, no spec
 # Run by tests/run.sh (or alone: sh tests/menu/test.sh).
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/menu

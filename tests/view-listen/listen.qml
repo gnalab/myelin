@@ -191,7 +191,6 @@
             () => {
                 check("switch: the menu closed with the panel", IslandState.menuShown, false);
                 check("switch: no menu shows", menu().shown, false);
-                check("switch: menuOpen off", IslandState.menuOpen, false);
             },
             // Long player names: the last chips fold into +2 by width (the
             // design's chips-long), clear of the transport
