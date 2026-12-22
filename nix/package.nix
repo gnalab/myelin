@@ -94,7 +94,7 @@ stdenvNoCC.mkDerivation {
       ../packaging/myelin.service.in
       ../packaging/fonts.conf.in
       ../packaging/fonts
-      ./xkb-layouts.py
+      ../packaging/xkb-layouts.py
     ];
   };
 

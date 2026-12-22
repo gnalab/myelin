@@ -70,13 +70,13 @@ set(MYELIN_LAUNCHER "${CMAKE_INSTALL_FULL_BINDIR}/myelin")
 
 # The shell, installed from the source tree, and its generated file, written
 # afresh at build time (a stale copy can't ship): the keyboard layouts' short
-# names ("English (US)" -> "en") for services/Xkb.qml (nix/xkb-layouts.py).
+# names ("English (US)" -> "en") for services/Xkb.qml (packaging/xkb-layouts.py).
 # Python runs only here, at build time.
 set(xkb_layouts "${CMAKE_CURRENT_BINARY_DIR}/xkb-layouts.json")
 add_custom_command(
     OUTPUT "${xkb_layouts}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/nix/xkb-layouts.py" "${xkb_layouts}" ${xkb_rules}
-    DEPENDS ${xkb_rules} "${CMAKE_CURRENT_SOURCE_DIR}/nix/xkb-layouts.py"
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/packaging/xkb-layouts.py" "${xkb_layouts}" ${xkb_rules}
+    DEPENDS ${xkb_rules} "${CMAKE_CURRENT_SOURCE_DIR}/packaging/xkb-layouts.py"
     COMMENT "Writing the keyboard layouts' short names"
     VERBATIM
 )

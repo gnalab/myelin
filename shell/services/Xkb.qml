@@ -10,7 +10,7 @@ import "../lib/Json.js" as Json
 // Short names of keyboard layouts, for the bar's layout part (through
 // Compositor) and the lock screen: "English (US)" -> "EN". The names come
 // from xkb-layouts.json next to this file, which the package builds from
-// xkeyboard-config's descriptions and their indicators (nix/xkb-layouts.py);
+// xkeyboard-config's descriptions and their indicators (packaging/xkb-layouts.py);
 // a name it doesn't know, or every name when the file is missing (the shell
 // run from the repo), gets its first two letters.
 Singleton {
