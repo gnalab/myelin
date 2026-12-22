@@ -329,7 +329,8 @@ Singleton {
     readonly property int groupInnerRadius: Math.max(0, groupRadius - groupPadding)
     readonly property int groupHeaderHeight: controlHeight + 2 * groupPadding
     readonly property int headerHeight: px(24)
-    readonly property int emptyHeight: px(84)
+    // An empty list (EmptyState) stands as tall as a list of two one-line rows
+    readonly property int emptyHeight: 2 * rowHeight + rowGap
     // A notification body's line height in px (Text.FixedHeight): 1.3 times the font's px size. Qt's
     // proportional lineHeight would multiply the font's own line height (about 1.2 times) instead.
     readonly property int bodyLineHeight: Math.round(1.3 * smallFontSize)
