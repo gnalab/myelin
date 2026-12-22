@@ -604,8 +604,13 @@ ShellRoot {
                 const row3 = blocks.itemAt(3);
                 scroll.reveal(row3, true);
                 eq("scroll: a move key reveals room past it", scroll.contentY, Math.min(row3.y + row3.height + Math.min(Theme.scrollAheadOneLine, (100 - 40) / 2) - 100, scroll.contentHeight - 100));
-                const bar = t.findAll(scroll, x => x.color !== undefined && x.radius !== undefined && x.parent === scroll)[0];
+                const bar = t.piece(scroll, ScrollLane);
                 eq("scroll: the bar in its lane", bar ? [bar.visible, Math.round(bar.x)] : null, [true, Math.round(scroll.width + Math.round((scroll.lane - bar.width) / 2))]);
+                const flick = bar?.flick;
+                const thumb = bar?.contentItem;
+                const thumbY = thumb ? (bar.height - thumb.height) * (flick.contentY - flick.originY) / (flick.contentHeight - flick.height) : NaN;
+                t.ok("scroll: the thumb where the view is", thumb !== null && Math.abs(thumb.y - thumbY) < 1, [thumb?.y, thumbY]);
+                eq("scroll: the thumb as long as the view's share", thumb ? Math.round(thumb.height) : null, Math.round(Math.max(bar.width, bar.height * flick.height / flick.contentHeight)));
                 return t.waitFor(() => Tools.checked, 10000, "the tool look-up");
             }, () => {
                 // Tools.missing and Missing
