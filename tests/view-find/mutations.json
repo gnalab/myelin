@@ -180,6 +180,9 @@
  "hover-wheel-kept": [
   ["patterns/HoverSelect.qml", "if (!hover.hovered || !root.seen || !root.listView.moving)", "if (true)"]
  ],
+ "hover-scroll-twice": [
+  ["patterns/HoverSelect.qml", "const index = listView.indexAt(p.x + listView.contentX, p.y + listView.contentY);", "const index = listView.indexAt(p.x + listView.contentX, p.y + 2 * listView.contentY);"]
+ ],
  "hover-fill-in-list": [
   ["patterns/ItemRow.qml", "hover.hovered && !hoverSelects && (clickable || hasActions)", "hover.hovered && (clickable || hasActions)"]
  ]

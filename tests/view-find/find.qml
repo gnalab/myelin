@@ -323,6 +323,15 @@ import qs.widgets
                         lit.push(i);
                 }
                 check("wheel: one row lit", lit, [under]);
+                t.wheelUnder = under;
+                moveOnto(l.itemAtIndex(under), 8);
+                return hold(200);
+            },
+            // A pointer move after the scroll picks by the scrolled position once, not twice
+            () => {
+                const p = panel("launcher");
+                ok("wheel: the list still scrolled", p.bodyList.contentY > 0, p.bodyList.contentY);
+                check("wheel: a move after the scroll keeps the row under the pointer", p.selected, t.wheelUnder);
                 key(Qt.Key_Down);
                 return hold(200);
             },
@@ -367,6 +376,7 @@ import qs.widgets
 
         property var texts: []
         property point wheelAt
+        property int wheelUnder: -1
 
         property int target: -1
     }

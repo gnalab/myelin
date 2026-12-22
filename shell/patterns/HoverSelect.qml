@@ -19,6 +19,14 @@ Item {
 
     signal picked(int index)
 
+    // The row under scene point `at`, from the view's own frame plus its scroll
+    function pickAt(at: point): void {
+        const p = listView.mapFromItem(null, at.x, at.y);
+        const index = listView.indexAt(p.x + listView.contentX, p.y + listView.contentY);
+        if (index >= 0)
+            picked(index);
+    }
+
     // TEMPORARY: hover tracing for a hardware bug, on with MYELIN_DEBUG_HOVER=1
     readonly property bool trace: Quickshell.env("MYELIN_DEBUG_HOVER") === "1"
 
@@ -48,9 +56,7 @@ Item {
             root.seen = true;
             if (!moved)
                 return;
-            const index = root.listView.indexAt(point.position.x + root.listView.contentX, point.position.y + root.listView.contentY);
-            if (index >= 0)
-                root.picked(index);
+            root.pickAt(at);
         }
     }
 
@@ -61,11 +67,8 @@ Item {
             root.say("contentY");
             if (!hover.hovered || !root.seen || !root.listView.moving)
                 return;
-            const p = root.listView.mapFromItem(null, root.last.x, root.last.y);
-            const index = root.listView.indexAt(p.x + root.listView.contentX, p.y + root.listView.contentY);
-            root.say("pick-on-scroll index=" + index);
-            if (index >= 0)
-                root.picked(index);
+            root.say("pick-on-scroll");
+            root.pickAt(root.last);
         }
     }
 }
