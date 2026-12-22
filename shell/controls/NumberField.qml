@@ -48,7 +48,7 @@ Item {
         if (!typing || editState.on)
             return;
         editState.back = Window.activeFocusItem;
-        editState.backReason = editState.back?.focusReason ?? Qt.OtherFocusReason;
+        editState.backReason = (editState.back as T.Control)?.focusReason ?? Qt.OtherFocusReason;
         // (set, not bound: a value that changes now leaves the typing alone)
         input.text = valueText;
         editState.on = true;

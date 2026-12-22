@@ -86,8 +86,8 @@
  "menu-spec-kept": [
   [
    "island/MenuLayer.qml",
-   "onClosed: IslandState.closeMenu()",
-   "onClosed: {}"
+   "IslandState.closeMenu();",
+   "void 0;"
   ]
  ],
  "menu-kept-past-its-layer": [

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Templates as T
 
 import qs.patterns
 import qs.services
@@ -59,7 +60,7 @@ Item {
         own.onPick = typeof spec.onPick === "function" ? spec.onPick : null;
         menu.entries = spec.entries ?? [];
         own.back = root.Window.activeFocusItem;
-        own.backReason = own.back?.focusReason ?? Qt.OtherFocusReason;
+        own.backReason = (own.back as T.Control)?.focusReason ?? Qt.OtherFocusReason;
         menu.show(spec.current ?? -1);
         Focus.island();
     }
@@ -115,9 +116,9 @@ Item {
         onClosed: {
             // Qt gives the focus back with its popup reason; the reason it
             // had keeps a focus ring shown before shown again
-            const back = own.back;
+            const back = own.back as T.Control;
             own.back = null;
-            if (back !== null && back.activeFocus && back.focusReason !== undefined)
+            if (back !== null && back.activeFocus)
                 back.focusReason = own.backReason;
             IslandState.closeMenu();
         }
