@@ -137,9 +137,9 @@ ColumnLayout {
                 })).sort((a, b) => place(a.n) - place(b.n) || a.i - b.i).map(e => e.n);
     }
 
-    // Network.signalBars (1..4) as Wi-Fi arcs: the dot alone, then one, two,
-    // three arcs
-    function barsPath(count: int): string {
+    // Network.signalBars (1..4) as a Lucide icon name: the Wi-Fi dot alone,
+    // then one, two, three arcs
+    function barsIcon(count: int): string {
         return ["wifi-zero", "wifi-low", "wifi-high", "wifi"][Math.max(1, Math.min(4, count)) - 1];
     }
 
@@ -453,7 +453,7 @@ ColumnLayout {
             }
 
             Icon {
-                name: root.barsPath(Network.signalBars(net.modelData))
+                name: root.barsIcon(Network.signalBars(net.modelData))
                 color: net.modelData.connected ? Theme.accentInk : Theme.ink
             }
         }
