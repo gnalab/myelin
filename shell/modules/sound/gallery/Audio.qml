@@ -37,8 +37,10 @@ Singleton {
     readonly property var streams: (data.streams ?? []).map(s => ({
                 app: s.app,
                 icon: s.icon ?? "",
-                volume: s.volume ?? 1,
-                muted: s.muted ?? false,
+                audio: {
+                    volume: s.volume ?? 1,
+                    muted: s.muted ?? false
+                },
                 sink: s.sink ?? data.sink ?? 0
             }))
     readonly property var readyStreams: streams
@@ -107,14 +109,13 @@ Singleton {
         return s ? Paths.url(s.icon) : "";
     }
 
-    // Same rules as the real ones
+    // The real one's rules (Sinks.js)
     function appVolume(app: string): real {
-        return appStreams(app).reduce((v, n) => Math.max(v, n.volume), 0);
+        return Sinks.appVolume(appStreams(app));
     }
 
     function appMuted(app: string): bool {
-        const streams = appStreams(app);
-        return streams.length > 0 && streams.every(n => n.muted);
+        return Sinks.appMuted(appStreams(app));
     }
 
     function setAppVolume(app: string, value: real): void {

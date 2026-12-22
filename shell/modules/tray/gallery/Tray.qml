@@ -7,7 +7,7 @@ import Quickshell
 import qs.lib
 import qs.services
 
-import "../../lib/Hide.js" as Hide
+import "TrayItems.js" as TrayItems
 
 // Gallery fixture for Tray.qml: the world's items as plain objects { id, title, icon, status
 // ("passive", "active", "attention"), tooltipTitle, tooltipDescription, hasMenu, onlyMenu, menu };
@@ -63,29 +63,19 @@ Singleton {
                 scroll: (delta, horizontal) => root.called("scroll", [t.id, delta, horizontal])
             }))
 
-    // Same filter as the real one (tray.hide)
-    readonly property var shown: visibleOf(items, Settings.values.tray.hide)
-
-    function visibleOf(all: var, hide: var): var {
-        if (hide.length === 0)
-            return Array.from(all);
-        return Array.from(all).filter(i => !Hide.named(hide, [i.id, i.title]));
-    }
+    // The real one's filter and names (TrayItems.js)
+    readonly property var shown: TrayItems.visible(items, Settings.values.tray.hide)
 
     function needsAttention(item: var): bool {
         return item.status === "attention";
     }
 
     function nameOf(item: var): string {
-        return item.title || Markup.firstLine(item.tooltipTitle) || item.id;
+        return TrayItems.name(item, Markup.firstLine);
     }
 
     function detailOf(item: var): string {
-        const line = Markup.firstLine(item.tooltipDescription);
-        if (line !== "")
-            return line;
-        const titleLine = Markup.firstLine(item.tooltipTitle);
-        return titleLine !== nameOf(item) ? titleLine : "";
+        return TrayItems.detail(item, Markup.firstLine);
     }
 
     function list(): string {

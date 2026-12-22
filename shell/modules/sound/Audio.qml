@@ -241,15 +241,12 @@ Singleton {
         return icon.startsWith("/") ? Paths.url(icon) : Quickshell.iconPath(icon, true);
     }
 
-    // Loudest of its streams
     function appVolume(app: string): real {
-        return appStreams(app).reduce((v, n) => Math.max(v, n.audio.volume), 0);
+        return Sinks.appVolume(appStreams(app));
     }
 
-    // Muted when every stream of the app is
     function appMuted(app: string): bool {
-        const streams = appStreams(app);
-        return streams.length > 0 && streams.every(n => n.audio.muted);
+        return Sinks.appMuted(appStreams(app));
     }
 
     // Every stream to the same level, clamped to 0..max

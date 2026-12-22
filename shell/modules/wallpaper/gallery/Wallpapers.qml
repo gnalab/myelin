@@ -4,7 +4,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-import qs.lib
 import qs.services
 
 // Gallery fixture for Wallpapers.qml: the world's generated images; sets and previews only recorded
@@ -32,11 +31,6 @@ Singleton {
 
     function shownFor(output: string): string {
         return path;
-    }
-
-    // Same as the real one
-    function warnOnce(key: string, text: string): void {
-        Log.warnOnce("wallpaper", key, text);
     }
 
     function set(p: string, output: string): string {

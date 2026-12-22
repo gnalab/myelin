@@ -97,7 +97,7 @@ PanelWindow {
         loading = "";
         if (!ok) {
             back.source = "";
-            Wallpapers.warnOnce(p, `can't load ${p}`);
+            Log.warnOnce("wallpaper", p, `can't load ${p}`);
             if (front === null && p !== fallback)
                 load(fallback);
             return;

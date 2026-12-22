@@ -8,7 +8,7 @@ import Quickshell.Services.SystemTray
 import qs.lib
 import qs.services
 
-import "../../lib/Hide.js" as Hide
+import "TrayItems.js" as TrayItems
 
 // Status notifier items. Views ask this file about items (needsAttention, nameOf, detailOf) so
 // they need no SystemTray import (the gallery fixture replaces it). Only module files read it:
@@ -20,33 +20,19 @@ Singleton {
     readonly property list<SystemTrayItem> items: SystemTray.items.values
     // qmllint enable missing-property
 
-    readonly property var shown: visibleOf(items, Settings.values.tray.hide)
-
-    // Items whose id or title (any case) is not in `hide`. `all` is var: the typed list has no
-    // JS array methods for the linter.
-    function visibleOf(all: var, hide: var): var {
-        // Nothing hidden: don't read titles (a title change would rebuild every icon and close
-        // an open tray menu)
-        if (hide.length === 0)
-            return Array.from(all);
-        return Array.from(all).filter(i => !Hide.named(hide, [i.id, i.title]));
-    }
+    // Those tray.hide doesn't name (TrayItems.visible)
+    readonly property var shown: TrayItems.visible(items, Settings.values.tray.hide)
 
     function needsAttention(item: var): bool {
         return item.status === Status.NeedsAttention;
     }
 
     function nameOf(item: var): string {
-        return item.title || Markup.firstLine(item.tooltipTitle) || item.id;
+        return TrayItems.name(item, Markup.firstLine);
     }
 
-    // Tooltip description, else a tooltip title that differs from nameOf()
     function detailOf(item: var): string {
-        const line = Markup.firstLine(item.tooltipDescription);
-        if (line !== "")
-            return line;
-        const titleLine = Markup.firstLine(item.tooltipTitle);
-        return titleLine !== nameOf(item) ? titleLine : "";
+        return TrayItems.detail(item, Markup.firstLine);
     }
 
     function list(): string {

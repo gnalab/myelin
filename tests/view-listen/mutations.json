@@ -222,5 +222,19 @@
    "shown: disc.hovered || disc.pressed",
    "shown: disc.pressed"
   ]
+ ],
+ "listen-app-muted-any": [
+  [
+   "modules/sound/Sinks.js",
+   "streams.every(n => n.audio.muted)",
+   "streams.some(n => n.audio.muted)"
+  ]
+ ],
+ "listen-app-volume-last": [
+  [
+   "modules/sound/Sinks.js",
+   "Math.max(v, n.audio.volume)",
+   "n.audio.volume"
+  ]
  ]
 }

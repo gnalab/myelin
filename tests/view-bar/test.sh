@@ -29,6 +29,8 @@
 #            pick (in the submenu too) closes the island and calls the
 #            entry's triggered once; disabled entries and Esc call nothing;
 #            entries that come after another menu opened don't take its place
+#   names    a tray item's name and detail (TrayItems.js, the real Tray's
+#            rules); tray.hide by id or title in any case
 #   keyboard a tray icon's menu over the bar the pointer opened (not
 #            pinned) has the keyboard while it shows and holds the island;
 #            closed, it lets go

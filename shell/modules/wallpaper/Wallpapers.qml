@@ -95,10 +95,6 @@ Singleton {
         return "";
     }
 
-    function warnOnce(key: string, text: string): void {
-        Log.warnOnce("wallpaper", key, text);
-    }
-
     // Without the preview: the output's own pick under perScreen, else the shared one
     function pathFor(output: string): string {
         if (config.perScreen && output !== "" && (outputs[output] ?? "") !== "")

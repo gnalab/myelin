@@ -578,6 +578,51 @@ import qs.widgets
             () => {
                 check("bar menu: closed, the island let go", IslandState.menuShown, false);
                 check("bar menu: the keyboard given back", Focus.focusReturn, "");
+            },
+            // An item's name and detail, the real Tray's rules (TrayItems.js)
+            () => {
+                check("names: the title names it", Tray.nameOf({
+                    title: "Steam",
+                    tooltipTitle: "Other",
+                    id: "steam"
+                }), "Steam");
+                check("names: else the tooltip title's first line", Tray.nameOf({
+                    title: "",
+                    tooltipTitle: "<b>Nextcloud</b><br>Synced",
+                    id: "nc"
+                }), "Nextcloud");
+                check("names: else the id", Tray.nameOf({
+                    title: "",
+                    tooltipTitle: "",
+                    id: "nc"
+                }), "nc");
+                check("names: the detail is the description's first line", Tray.detailOf({
+                    title: "A",
+                    tooltipTitle: "A",
+                    tooltipDescription: "<i>Up to date</i>"
+                }), "Up to date");
+                check("names: else a tooltip title other than the name", Tray.detailOf({
+                    title: "A",
+                    tooltipTitle: "B",
+                    tooltipDescription: ""
+                }), "B");
+                check("names: none when that is the name", Tray.detailOf({
+                    title: "A",
+                    tooltipTitle: "A",
+                    tooltipDescription: ""
+                }), "");
+            },
+            // tray.hide leaves items out by id or title, any case
+            () => scene("tray/default", {
+                    settings: {
+                        tray: {
+                            hide: ["STEAM", "network"]
+                        }
+                    }
+                }),
+            () => {
+                const ids = Tray.shown.map(i => i.id);
+                check("hide: by id and by title, any case", ["steam", "nm-applet", "nextcloud"].map(id => ids.includes(id)), [false, false, true]);
             }
         ]
     }

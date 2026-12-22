@@ -285,5 +285,26 @@
    "event.angleDelta.y * (event.inverted ? -1 : 1)",
    "event.angleDelta.y"
   ]
+ ],
+ "bar-tray-name-no-tooltip": [
+  [
+   "modules/tray/TrayItems.js",
+   "item.title || firstLine(item.tooltipTitle) || item.id",
+   "item.title || item.id"
+  ]
+ ],
+ "bar-tray-detail-same-title": [
+  [
+   "modules/tray/TrayItems.js",
+   "return titleLine !== name(item, firstLine) ? titleLine : \"\";",
+   "return titleLine;"
+  ]
+ ],
+ "bar-tray-hide-ignored": [
+  [
+   "modules/tray/TrayItems.js",
+   "return Array.from(all).filter(i => !Hide.named(hide, [i.id, i.title]));",
+   "return Array.from(all);"
+  ]
  ]
 }

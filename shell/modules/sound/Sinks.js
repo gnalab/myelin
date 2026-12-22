@@ -1,9 +1,10 @@
 .pragma library
 .import "../../lib/Hide.js" as Hide
 
-// Output rules shared by Audio, the sound view and the gallery fixture. An output is a PipeWire
-// sink node or a plain object of the same shape (name, description, nickname, properties);
-// properties exist only while the node is bound.
+// Output and app rules shared by Audio, the sound view and the gallery fixture. An output is a
+// PipeWire sink node or a plain object of the same shape (name, description, nickname,
+// properties); properties exist only while the node is bound. An app's streams are PipeWire nodes
+// or plain objects with their `audio` ({ volume, muted }).
 
 // sound.max percent (100 to 150) -> level; above 1 boosts
 function highest(max) {
@@ -39,4 +40,14 @@ function kind(node) {
     if (form === "tv" || /hdmi|displayport/i.test(`${node.name} ${p["device.profile.name"] ?? ""}`))
         return "display";
     return "speaker";
+}
+
+// An app's level: the loudest of its streams
+function appVolume(streams) {
+    return streams.reduce((v, n) => Math.max(v, n.audio.volume), 0);
+}
+
+// An app is muted when every one of its streams is
+function appMuted(streams) {
+    return streams.length > 0 && streams.every(n => n.audio.muted);
 }

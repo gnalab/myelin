@@ -21,6 +21,8 @@
 #             of the transport; media/more: media.players chips and the rest
 #             in "+n", whose Menu shows them with their state; a pick
 #             selects that player
+#   streams   an app's level is its loudest stream's, muted when all are
+#             (Sinks.js, the real Audio's rules)
 #   disc      the play button lights under the pointer, a click toggles
 #             playing, the keyboard stays with the panel
 #   seek      the pointer on the seek bar puts the time under it in the

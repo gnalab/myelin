@@ -282,6 +282,44 @@ import qs.widgets
                 check("disc: the keyboard stays with the panel", [disc.activeFocus, p.activeFocus], [false, true]);
                 pointer.mouseMove(screen, -40, -40);
             },
+            // An app's level and mute come from its streams, the real Audio's rules (Sinks.js): the
+            // loudest stream's level; muted only when all are
+            () => scene("sound/default", {
+                    world: {
+                        audio: {
+                            streams: [
+                                {
+                                    app: "Firefox",
+                                    volume: 0.3
+                                },
+                                {
+                                    app: "Firefox",
+                                    volume: 0.8,
+                                    muted: true
+                                },
+                                {
+                                    app: "Firefox",
+                                    volume: 0.5
+                                },
+                                {
+                                    app: "Signal",
+                                    volume: 0.4,
+                                    muted: true
+                                },
+                                {
+                                    app: "Signal",
+                                    volume: 0.2,
+                                    muted: true
+                                }
+                            ]
+                        }
+                    }
+                }),
+            () => {
+                check("streams: an app's level is its loudest stream's", Audio.appVolume("Firefox"), 0.8);
+                check("streams: one muted stream of several leaves it unmuted", Audio.appMuted("Firefox"), false);
+                check("streams: all muted: muted", Audio.appMuted("Signal"), true);
+            },
             // With the key help open a key only closes it: m mutes nothing
             () => scene("sound/default"),
             () => {
