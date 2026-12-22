@@ -118,9 +118,7 @@ function failure(code, err) {
         return { kind: "denied", text: "Not allowed to change Tailscale" };
     if (/requires mentioning all\s+non-default flags/.test(err))
         return { kind: "flags", text: "Run tailscale up in a terminal" };
-    if (Exit.kind(code) === "timeout")
-        return { kind: "timeout", text: "Timed out" };
-    return { kind: "failed", text: `tailscale failed (exit ${code})` };
+    return { kind: Exit.kind(code) === "timeout" ? "timeout" : "failed", text: Exit.failText(code, "tailscale", "tailscale") };
 }
 
 // https only

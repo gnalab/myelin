@@ -17,6 +17,15 @@ function missingText(code, tool) {
     return `Command not found: ${code === -1 ? "timeout" : tool}`;
 }
 
+// The line for a failed run: missingText when the tool is missing, "Timed out" (124), else
+// "<label> failed (exit <code>)", exit 0 included
+function failText(code, tool, label) {
+    const k = kind(code);
+    if (k === "missing")
+        return missingText(code, tool);
+    return k === "timeout" ? "Timed out" : `${label} failed (exit ${code})`;
+}
+
 // The command a missingText line names, else "" (another line)
 function missingCmd(note) {
     const m = /^Command not found: (.+)$/.exec(note);

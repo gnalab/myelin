@@ -146,11 +146,7 @@ Scope {
     function failure(what: string, argv: var, code: int): string {
         const kind = Exit.kind(code);
         Log.warnOnce("vpn", `command ${what} ${code}`, `the command source's ${what} command: ${kind} (exit ${code})`);
-        if (kind === "missing")
-            return Exit.missingText(code, argv[0] ?? "");
-        if (kind === "timeout")
-            return "Timed out";
-        return `Command failed (exit ${code})`;
+        return Exit.failText(code, argv[0] ?? "", "Command");
     }
 
     function took(line: string): void {

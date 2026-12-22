@@ -40,13 +40,9 @@ Scope {
 
         command: ["timeout", "20"].concat(root.argv)
         onFinished: (code, out, err) => {
-            const kind = Exit.kind(code);
-            if (kind === "missing")
-                return root.failed("missing", Exit.missingText(code, root.argv[0]), "missing");
-            if (kind === "timeout")
-                return root.failed("error", "Timed out", "124");
+            const missing = Exit.kind(code) === "missing";
             if (code !== 0)
-                return root.failed("error", `Status command failed (exit ${code})`, String(code));
+                return root.failed(missing ? "missing" : "error", Exit.failText(code, root.argv[0], "Status command"), missing ? "missing" : String(code));
             const line = out.split("\n").filter(l => l.trim() !== "").pop() ?? "";
             const j = ServerModel.commandJson(line);
             if (j === null)
