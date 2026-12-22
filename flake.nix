@@ -19,8 +19,8 @@
         import ./nix/settings-check.nix { inherit pkgs myelin settings; };
       # The package
       myelinOf = pkgs: self.packages.${pkgs.stdenv.hostPlatform.system}.default;
-      # A build of the package (base) with a nix/tests/ folder (modules/<name>/,
-      # modulelist/) laid over shell/
+      # A build of the package (base) with a tests/fixtures/ folder
+      # (modules/<name>/, modulelist/) laid over shell/
       withModules =
         base: dir:
         base.overrideAttrs (old: {
@@ -31,15 +31,15 @@
           '';
         });
       # The core alone: no module folders, an empty module list
-      # (nix/tests/core-only); the base of the checks that must not depend on
-      # any module
+      # (tests/fixtures/core-only); the base of the checks that must not
+      # depend on any module
       coreOnly =
         pkgs:
         withModules ((myelinOf pkgs).overrideAttrs (old: {
           postPatch = (old.postPatch or "") + ''
             rm -rf shell/modules shell/modulelist
           '';
-        })) ./nix/tests/core-only;
+        })) ./tests/fixtures/core-only;
       # An offscreen boot of a build, its IPC answers and log checked
       # (nix/boot-check.nix)
       bootCheck =
@@ -251,12 +251,13 @@
           ];
           targets = coreTargets;
         };
-        # ... and with one module added (nix/tests/modules-probe: a panel, a
-        # bar part, a key, Main.qml with an IPC target): its panel joins the
-        # views in its group's order, on with its module; its bar part joins
-        # its zone's default by its order; its target answers its key's default
+        # ... and with one module added (tests/fixtures/modules-probe: a
+        # panel, a bar part, a key, Main.qml with an IPC target): its panel
+        # joins the views in its group's order, on with its module; its bar
+        # part joins its zone's default by its order; its target answers its
+        # key's default
         modules-probe =
-          bootCheck pkgs "myelin-modules-probe" (withModules (coreOnly pkgs) ./nix/tests/modules-probe)
+          bootCheck pkgs "myelin-modules-probe" (withModules (coreOnly pkgs) ./tests/fixtures/modules-probe)
             {
               calls = [
                 {
@@ -478,25 +479,28 @@
             }
           ];
         };
-        # A module's keys join the check (nix/tests/settings-modules: the
-        # derived probe.enable, its rules, a key of its bar part); its other
-        # files (a singleton Qt can't build) stay out of the check
-        settings-modules = checkSettingsOf pkgs (withModules (coreOnly pkgs) ./nix/tests/settings-modules) {
-          probe = {
-            enable = false;
-            interval = 10;
-            mode = "slow";
-            views = [
-              "settings"
-              "ghost"
-            ];
-          };
-          bar.probe.dots = 5;
-        };
+        # A module's keys join the check (tests/fixtures/settings-modules:
+        # the derived probe.enable, its rules, a key of its bar part); its
+        # other files (a singleton Qt can't build) stay out of the check
+        settings-modules =
+          checkSettingsOf pkgs (withModules (coreOnly pkgs) ./tests/fixtures/settings-modules)
+            {
+              probe = {
+                enable = false;
+                interval = 10;
+                mode = "slow";
+                views = [
+                  "settings"
+                  "ghost"
+                ];
+              };
+              bar.probe.dots = 5;
+            };
         # ... and modules whose keys break the rules fail it, naming each
-        # (nix/tests/settings-modules-bad), as do the file's problems with them
+        # (tests/fixtures/settings-modules-bad), as do the file's problems
+        # with them
         settings-modules-bad = pkgs.testers.testBuildFailure' {
-          drv = checkSettingsOf pkgs (withModules (coreOnly pkgs) ./nix/tests/settings-modules-bad) {
+          drv = checkSettingsOf pkgs (withModules (coreOnly pkgs) ./tests/fixtures/settings-modules-bad) {
             probe = {
               enable = false;
               count = 2;
