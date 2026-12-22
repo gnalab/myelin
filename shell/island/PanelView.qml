@@ -170,7 +170,9 @@ IslandView {
         let atRest = rest;
         for (const b of parts.boxes)
             atRest -= b.implicitHeight - b.restRoom;
-        if (!parts.open || remeasureRooms || !isFinite(listRoom))
+        // At rest the rooms are set; while a temporary Box shows they are kept, the EmptyStates' room too
+        const atRestNow = !parts.open || remeasureRooms || !isFinite(listRoom);
+        if (atRestNow)
             listRoom = level(parts.lists.map(l => l.contentHeight), bodyRoom - atRest);
         remeasureRooms = false;
         let natural = 2 * padding + headerRoom + footerRoom + rest;
@@ -183,8 +185,9 @@ IslandView {
             if ((l as ListBox) !== null)
                 (l as ListBox).laneHost = root;
         }
-        for (const e of parts.empties)
-            e.extra = Math.floor(free / parts.empties.length);
+        if (atRestNow)
+            for (const e of parts.empties)
+                e.extra = Math.floor(free / parts.empties.length);
     }
 
     // A timer of the panel's own, not Qt.callLater: none runs once it is gone

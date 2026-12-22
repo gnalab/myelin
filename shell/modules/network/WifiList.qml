@@ -61,7 +61,8 @@ ColumnLayout {
     }
     readonly property int openIndex: openFor === "" ? -1 : shownNetworks.findIndex(n => n.name === openFor)
     readonly property bool listShown: listOpen && shownNetworks.length > 0
-    readonly property bool emptyWanted: shown && (!listOpen || shownNetworks.length === 0 && !boxOpen)
+    // Kept while a box is open: what is above the box stays put
+    readonly property bool emptyWanted: shown && (!listOpen || shownNetworks.length === 0)
     readonly property bool otherRowWanted: listOpen && form !== "other"
 
     function hold(): void {

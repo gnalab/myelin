@@ -30,7 +30,8 @@ ColumnLayout {
     // A request a device sends unasked doesn't open the box
     readonly property bool boxOpen: listOpen && (pressed || Bluez.searching || nearbyDevices.some(d => d.pairing))
     readonly property bool requestNested: boxOpen && Bluez.requestKind !== "" && Bluez.requestKind !== "service" && nearbyDevices.some(d => Bluez.isPairing(d))
-    readonly property bool emptyWanted: shown && (!listOpen || pairedDevices.length === 0 && !boxOpen)
+    // Kept while the Pair box is open: what is above the box stays put
+    readonly property bool emptyWanted: shown && (!listOpen || pairedDevices.length === 0)
 
     // BlueZ's icon names as [Lucide icon, type line]; others: the Bluetooth glyph
     readonly property var deviceTypes: ({

@@ -166,5 +166,11 @@
  "wifi-reveal-whole-box": [
   ["modules/network/WifiList.qml", "const head = otherOpen ? otherHead : rowHead;", "const head = otherOpen ? otherBox : rowBox;"],
   ["modules/network/WifiList.qml", "        function onScrollsChanged(): void {\n            root.showOpen(false);", "        function onScrollsChanged(): void {\n            root.showOpen(true);"]
+ ],
+ "bt-empty-hidden-by-box": [
+  ["modules/network/BluetoothList.qml", "    readonly property bool emptyWanted: shown && (!listOpen || pairedDevices.length === 0)", "    readonly property bool emptyWanted: shown && (!listOpen || pairedDevices.length === 0 && !boxOpen)"]
+ ],
+ "empty-room-not-frozen": [
+  ["island/PanelView.qml", "        if (atRestNow)\n            for (const e of parts.empties)", "        if (true)\n            for (const e of parts.empties)"]
  ]
 }

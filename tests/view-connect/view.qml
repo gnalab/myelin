@@ -201,6 +201,30 @@ import qs.widgets
                 ok("lanes: the list's bar inside its right edge", lx >= 0 && lx + lb.width <= list.width + 0.5, [lx, list.width]);
                 ok("lanes: the body's bar right of the list", bb && bb.mapToItem(p, 0, 0).x >= list.mapToItem(p, 0, 0).x + list.width - 0.5, bb?.mapToItem(p, 0, 0).x);
             },
+            // Nothing paired: "No devices" and its room stay, the box opens where the row was
+            () => scene("network/bluetooth-none", { settings: { island: { minHeight: 400 } } }),
+            () => hold(300),
+            () => {
+                const p = panel("network");
+                const pair = row(p, "Pair new device");
+                before = {
+                    pair: pair.mapToItem(p, 0, 0).y,
+                    empty: pieces(p, EmptyState).find(e => e.visible)?.mapToItem(p, 0, 0).y
+                };
+                pointer.mouseClick(pair, pair.width / 2, pair.height / 2);
+                return hold(700);
+            },
+            () => {
+                const p = panel("network");
+                const box = pieces(p, Box).find(b => b.visible && b.kind === "open") ?? null;
+                ok("pair-none: the box opens", box !== null);
+                const empty = pieces(p, EmptyState).find(e => e.visible) ?? null;
+                ok("pair-none: No devices stays", empty !== null);
+                check("pair-none: No devices stays put", empty?.mapToItem(p, 0, 0).y, before.empty);
+                const head = box ? pieces(box, ItemRow)[0] : null;
+                const y = head ? head.mapToItem(p, 0, 0).y : -1;
+                ok("pair-none: the box's head where the row was (inside the box's padding)", y >= before.pair - 0.5 && y <= before.pair + Theme.groupPadding + 0.5, [y, before.pair]);
+            },
             // Pair new device pushing the panel to its maximum: the paired
             // list keeps its height and its rows their places, the box opens
             // below; devices found while it searches grow the list in it
