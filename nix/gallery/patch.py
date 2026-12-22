@@ -92,7 +92,9 @@ if entry:
         "    property var fixtureActions: []\n    readonly property var actions: notif ? notif.actions : fixtureActions",
     )
 
-# The real Apps (search and ranking) over the fixture's desktop entries
+# The real Apps (search and ranking) over the fixture's desktop entries;
+# Quickshell's scans of the real ones (at start, on a folder change) don't
+# rebuild it
 apps = find("Apps.qml", "launcher")
 if apps:
     edit(
@@ -100,6 +102,7 @@ if apps:
         "    readonly property var applications: DesktopEntries.applications.values",
         "    readonly property var applications: Fixture.apps",
     )
+    edit(apps, "        target: DesktopEntries\n", "        target: null\n")
 
 # The gallery's own shell.qml and data; scenarios.json with its looks
 # expanded (expand.py), which --list and finish.py read too
