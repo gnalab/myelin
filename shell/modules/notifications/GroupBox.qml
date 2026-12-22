@@ -23,32 +23,21 @@ Box {
     readonly property bool open: view?.openGroups[group.key] === true
     readonly property var app: Notifications.appInfo(group.key)
 
-    header: Item {
+    // The hover fill over the whole header line, padding included; Mute and Clear show while hovered
+    header: FoldHeader {
+        id: head
+
         Layout.fillWidth: true
         Layout.fillHeight: true
-
-        // Hover fill over the whole header line, padding included
-        Item {
-            x: -Theme.rowPadding
-            y: -Theme.groupPadding
-            width: parent.width + Theme.rowPadding + Theme.groupPadding
-            height: parent.height + 2 * Theme.groupPadding
-
-            HoverFill {
-                radius: Theme.groupInnerRadius
-                color: Theme.hover
-                shown: hover.hovered
-            }
-        }
-
-        HoverHandler {
-            id: hover
-        }
-
-        TapHandler {
-            enabled: box.count > 1
-            onTapped: box.view.toggleGroup(box.group.key)
-        }
+        folds: box.count > 1
+        hovers: true
+        open: box.open
+        radius: Theme.groupInnerRadius
+        fillLeft: Theme.rowPadding
+        fillTop: Theme.groupPadding
+        fillRight: Theme.groupPadding
+        fillBottom: Theme.groupPadding
+        onToggled: box.view.toggleGroup(box.group.key)
 
         RowLayout {
             anchors.fill: parent
@@ -99,7 +88,7 @@ Box {
             }
 
             IconButton {
-                visible: hover.hovered
+                visible: head.hovered
                 enabled: Notifications.muteBlocked === ""
                 icon.name: "bell-off"
                 name: "Mute " + box.group.appName + (enabled ? "" : " · " + Notifications.muteBlocked)
@@ -107,7 +96,7 @@ Box {
             }
 
             IconButton {
-                visible: hover.hovered
+                visible: head.hovered
                 icon.name: "x"
                 name: "Clear " + box.group.appName
                 onClicked: Notifications.dismissGroup(box.group.key)
@@ -123,7 +112,7 @@ Box {
                     anchors.centerIn: parent
                     width: Theme.iconSmall
                     height: Theme.iconSmall
-                    name: box.open ? "chevron-down" : "chevron-right"
+                    name: head.chevron
                     color: Theme.inkDim
                 }
             }

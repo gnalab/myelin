@@ -243,5 +243,40 @@
    "        if (selectedIndex <= 0)\n            bodyScroll.flick.contentY = 0;\n        else\n",
    "        if (false)\n            bodyScroll.flick.contentY = 0;\n        else\n"
   ]
+ ],
+ "system-fold-taps-always": [
+  [
+   "patterns/FoldHeader.qml",
+   "        enabled: root.folds\n        onTapped",
+   "        enabled: true\n        onTapped"
+  ]
+ ],
+ "system-fold-no-fill": [
+  [
+   "patterns/FoldHeader.qml",
+   "shown: root.hovers && hover.hovered",
+   "shown: false"
+  ]
+ ],
+ "system-fold-chevron-swapped": [
+  [
+   "patterns/FoldHeader.qml",
+   "open ? \"chevron-down\" : \"chevron-right\"",
+   "open ? \"chevron-right\" : \"chevron-down\""
+  ]
+ ],
+ "system-group-hovers-only-folding": [
+  [
+   "modules/notifications/GroupBox.qml",
+   "        hovers: true\n",
+   ""
+  ]
+ ],
+ "system-section-not-toggled": [
+  [
+   "patterns/Section.qml",
+   "            root.folded = !root.folded;\n            root.toggled();\n",
+   "            root.toggled();\n"
+  ]
  ]
 }

@@ -9,6 +9,9 @@ import qs.widgets
     GalleryRunner {
         id: t
 
+        // Measures taken in one step, read in the next
+        property var before: ({})
+
         prefix: "system: "
         gallery: root
         body: body
@@ -31,6 +34,18 @@ import qs.widgets
         // `item`'s right edge in `p`
         function right(item: var, p: var): real {
             return item.mapToItem(p, item.width, 0).x;
+        }
+
+        // A fold header's state: [its hover fill shown, its chevron's name]
+        function foldState(header: var): var {
+            const fill = pieces(header, HoverFill)[0] ?? null;
+            const chevron = pieces(header, Icon).find(i => i.visible && i.name.startsWith("chevron-")) ?? null;
+            return [fill?.shown ?? null, chevron?.name ?? null];
+        }
+
+        // A notification group's box of `app`
+        function groupBox(p: var, app: string): var {
+            return pieces(p, GroupBox).find(b => b.visible && b.group.appName === app) ?? null;
         }
 
         steps: [
@@ -204,6 +219,64 @@ import qs.widgets
             () => {
                 const f = panel("notifications").bodyScroll.flick;
                 check("reveal: the first entry: the list at its top", f.contentY, 0);
+            },
+            // A folding Section (the muted apps): the pointer lights its header, a click opens it
+            () => scene("notifications/muted"),
+            () => {
+                const s = pieces(panel("notifications"), Section).find(x => x.visible && x.folds) ?? null;
+                ok("fold: the muted section folds", s !== null);
+                check("fold: closed, its chevron right", [s.folded, foldState(s.header)], [true, [false, "chevron-right"]]);
+                panel("notifications").bodyScroll.reveal(s.header, false);
+                return hold(100);
+            },
+            () => {
+                const s = pieces(panel("notifications"), Section).find(x => x.visible && x.folds);
+                pointer.mouseMove(s.header, s.header.width / 2, s.header.height / 2);
+                return waitFor(() => s.header.hovered, 2000, "the pointer on the muted section's header");
+            },
+            () => {
+                const p = panel("notifications");
+                const s = pieces(p, Section).find(x => x.visible && x.folds);
+                check("fold: the pointer lights the header", foldState(s.header)[0], true);
+                pointer.mouseClick(s.header, s.header.width / 2, s.header.height / 2);
+                check("fold: a click opens it, its chevron down", [p.mutedOpen, s.folded, foldState(s.header)[1]], [true, false, "chevron-down"]);
+                pointer.mouseMove(screen, -40, -40);
+            },
+            // A notification group's header: the pointer lights it and shows Mute and Clear; a
+            // click opens a group of more than one entry, and only such a group
+            () => scene("notifications/default"),
+            () => {
+                const p = panel("notifications");
+                const many = p.groups.find(g => g.entries.length > 1) ?? null;
+                const one = p.groups.find(g => g.entries.length === 1) ?? null;
+                ok("group: one of several entries and one of one", many !== null && one !== null);
+                t.before = {
+                    many: many.appName,
+                    one: one.appName
+                };
+                pointer.mouseMove(groupBox(p, many.appName), 40, Theme.groupHeaderHeight / 2);
+                return waitFor(() => pieces(groupBox(p, t.before.many), IconButton).some(b => b.visible), 2000, "the pointer on the group's header");
+            },
+            () => {
+                const p = panel("notifications");
+                const box = groupBox(p, t.before.many);
+                const head = pieces(box, FoldHeader)[0];
+                check("group: the header lit, its chevron right", foldState(head), [true, "chevron-right"]);
+                check("group: Mute and Clear show", pieces(head, IconButton).filter(b => b.visible).map(b => b.icon.name), ["bell-off", "x"]);
+                pointer.mouseClick(box, 40, Theme.groupHeaderHeight / 2);
+                check("group: a click opens it", p.openGroups[box.group.key], true);
+                check("group: its chevron down", foldState(head)[1], "chevron-down");
+                const single = groupBox(p, t.before.one);
+                pointer.mouseClick(single, 40, Theme.groupHeaderHeight / 2);
+                check("group: a click on a one-entry group opens nothing", p.openGroups[single.group.key] === true, false);
+                ok("group: no chevron on it", foldState(pieces(single, FoldHeader)[0])[1] === null);
+                pointer.mouseMove(single, 40, Theme.groupHeaderHeight / 2 + 2);
+                return waitFor(() => pieces(groupBox(p, t.before.one), IconButton).some(b => b.visible), 2000, "the pointer on the one-entry group's header");
+            },
+            () => {
+                const single = groupBox(panel("notifications"), t.before.one);
+                check("group: its header shows Mute and Clear too", pieces(single, IconButton).filter(b => b.visible).length, 2);
+                pointer.mouseMove(screen, -40, -40);
             },
             () => scene("notifications/muted-open"),
             () => {

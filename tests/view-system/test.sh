@@ -14,6 +14,10 @@
 #   reveal    the selected entry scrolls into view with its card's padding
 #             under it, a move with Theme.scrollAhead tall rows past it, the
 #             first entry with the list at its top
+#   fold      the muted apps' folding Section and a notification group's
+#             header (FoldHeader): the pointer lights it (a group's shows Mute
+#             and Clear), a click opens it, the chevron follows; a group of
+#             one entry doesn't open
 #   muted     a muted app without a name shows its key in the code role, a
 #             named one in the body font
 #   declared  settings.overrides false: Mute and Unmute greyed out, the

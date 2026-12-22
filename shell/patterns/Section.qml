@@ -3,13 +3,13 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 
-import qs.controls
 import qs.theme
 import qs.widgets
 
 // A section: a header line (`title` per theme.labels, `status` under it in `statusTone`, `trailing` at
 // its end) and the content under it; no gap above, a Divider parts groups. `folds`: the header is a click
-// that opens and closes the content (`folded`, `toggled`). Without content it is the header alone.
+// that opens and closes the content (`folded`, `toggled`; FoldHeader). Without content it is the header
+// alone.
 ColumnLayout {
     id: root
 
@@ -27,31 +27,17 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: 0
 
-    Item {
+    FoldHeader {
         id: headerLine
 
         Layout.fillWidth: true
         Layout.bottomMargin: Theme.sectionGapBelow
         implicitHeight: Math.max(Theme.headerHeight, line.implicitHeight)
-
-        HoverFill {
-            radius: Theme.rowRadius
-            color: Theme.hover
-            shown: root.folds && hover.hovered
-        }
-
-        HoverHandler {
-            id: hover
-
-            enabled: root.folds
-        }
-
-        TapHandler {
-            enabled: root.folds
-            onTapped: {
-                root.folded = !root.folded;
-                root.toggled();
-            }
+        folds: root.folds
+        open: !root.folded
+        onToggled: {
+            root.folded = !root.folded;
+            root.toggled();
         }
 
         RowLayout {
@@ -100,7 +86,7 @@ ColumnLayout {
                 visible: root.folds
                 implicitWidth: Theme.iconSmall
                 implicitHeight: Theme.iconSmall
-                name: root.folded ? "chevron-right" : "chevron-down"
+                name: headerLine.chevron
                 color: Theme.inkDim
             }
         }
