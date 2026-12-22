@@ -125,5 +125,17 @@
  ],
  "number-text-height": [
   ["controls/NumberField.qml", "            implicitHeight: contentHeight + topPadding + bottomPadding\n            readOnly", "            readOnly"]
+ ],
+ "segmented-click": [
+  ["controls/Segmented.qml", "onClicked: button => root.picked((button as Segment).index)", "onClicked: button => {}"]
+ ],
+ "segmented-keys": [
+  ["controls/Segmented.qml", "Keys.onRightPressed: root.stepBy(1)", "Keys.onRightPressed: {}"]
+ ],
+ "segmented-ends": [
+  ["controls/Segmented.qml", "const i = Math.max(0, Math.min(model.length - 1, current + steps));", "const i = current + steps;"]
+ ],
+ "segmented-ring": [
+  ["controls/Segmented.qml", "onPressed: ring.pointerUsed()", "onPressed: {}"]
  ]
 }

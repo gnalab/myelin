@@ -21,6 +21,7 @@ ShellRoot {
     property var stepMoves: []
     property var chipEvents: []
     property var sliderMoves: []
+    property var segPicks: []
     property int iconClicks: 0
     property int backs: 0
     property int browses: 0
@@ -157,6 +158,10 @@ ShellRoot {
             x: 20
             y: 150
             model: ["One", "Two", "Three"]
+            onPicked: index => {
+                current = index;
+                root.segPicks = root.segPicks.concat([index]);
+            }
         }
 
         Slider {
@@ -374,6 +379,20 @@ ShellRoot {
                 tc.mouseMove(longChip, longChip.width + 200, longChip.height + 200);
                 // A secondary button's border is the strongest fill
                 eq("button: a secondary button's border", hex(btn.background.border.color), hex(Theme.fillStrong));
+                // Segmented: a click picks; Left and Right step within the
+                // ends, the ring shown until the pointer picks
+                const segs = t.findAll(seg, x => x.label !== undefined && x.checked !== undefined);
+                tc.mouseClick(segs[1], segs[1].width / 2, segs[1].height / 2);
+                eq("segmented: a click picks", [segPicks, segs.map(x => x.checked)], [[1], [false, true, false]]);
+                seg.forceActiveFocus(Qt.TabFocusReason);
+                tc.keyClick(Qt.Key_Right);
+                tc.keyClick(Qt.Key_Right);
+                tc.keyClick(Qt.Key_Left);
+                eq("segmented: keys step, not past the end", segPicks, [1, 2, 1]);
+                const segRing = t.find(seg, x => x instanceof FocusRing);
+                eq("segmented: the ring with the keys", segRing?.shown, true);
+                tc.mouseClick(segs[0], segs[0].width / 2, segs[0].height / 2);
+                eq("segmented: the pointer hides it", [segRing?.shown, segPicks], [false, [1, 2, 1, 0]]);
                 // Segmented: two heights, the fallback's hook
                 eq("segmented: row height", seg.height, Theme.controlHeight);
                 seg.size = "form";
