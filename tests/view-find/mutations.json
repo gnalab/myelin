@@ -156,21 +156,21 @@
  "launcher-hide-ignored": [
   [
    "modules/launcher/Apps.qml",
-   "            if (!e || hidden.includes(e.id.toLowerCase()))\n",
+   "            if (!e || Hide.named(hide, [e.id]))\n",
    "            if (!e)\n"
   ]
  ],
  "launcher-hide-case": [
   [
-   "modules/launcher/Apps.qml",
-   "Settings.values.launcher.hide.map(i => String(i).toLowerCase())",
-   "Settings.values.launcher.hide.map(i => String(i))"
+   "lib/Hide.js",
+   "const folded = hide.map(i => String(i).toLowerCase());",
+   "const folded = hide.map(i => String(i));"
   ]
  ],
  "launcher-hide-no-rebuild": [
   [
    "modules/launcher/Apps.qml",
-   "    onHiddenChanged: Qt.callLater(rebuild)\n",
+   "    onHideChanged: Qt.callLater(rebuild)\n",
    ""
   ]
  ]

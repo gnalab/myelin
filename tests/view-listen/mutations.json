@@ -149,22 +149,22 @@
  "sound-hide-current-too": [
   [
    "modules/sound/Sinks.js",
-   "nodes.filter(n => n === current || !names",
-   "nodes.filter(n => !names"
+   "nodes.filter(n => n === current || !Hide",
+   "nodes.filter(n => !Hide"
   ]
  ],
  "sound-hide-by-node-only": [
   [
    "modules/sound/Sinks.js",
-   " && !names.includes(name(n).toLowerCase())",
-   ""
+   "[n.name, name(n)]",
+   "[n.name]"
   ]
  ],
  "sound-hide-case": [
   [
-   "modules/sound/Sinks.js",
-   "const names = hide.map(i => String(i).toLowerCase());",
-   "const names = hide.map(i => String(i));"
+   "lib/Hide.js",
+   "const folded = hide.map(i => String(i).toLowerCase());",
+   "const folded = hide.map(i => String(i));"
   ]
  ]
 }

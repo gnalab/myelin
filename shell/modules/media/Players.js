@@ -1,4 +1,5 @@
 .pragma library
+.import "../../lib/Hide.js" as Hide
 
 // Rules Media, the media view and the gallery's Media share. A player is
 // an MPRIS player: Quickshell's MprisPlayer, or the gallery's plain objects
@@ -16,8 +17,7 @@ function busName(p) {
 // `hide` (media.hide) names it: its identity, desktop entry or bus
 // name's own part, in any case
 function hidden(p, hide) {
-    const names = [p.identity, p.desktopEntry, busName(p)].map(n => (n ?? "").toLowerCase()).filter(n => n !== "");
-    return hide.some(i => names.includes(String(i).toLowerCase()));
+    return Hide.named(hide, [p.identity, p.desktopEntry, busName(p)]);
 }
 
 // Bus names of players that only stand for another one (playerctld

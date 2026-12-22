@@ -7,6 +7,8 @@ import Quickshell.Services.SystemTray
 import qs.lib
 import qs.services
 
+import "../../lib/Hide.js" as Hide
+
 // Status notifier items (KeePassXC, Nextcloud, …).
 // Each item has icon, title, status, tooltipTitle, tooltipDescription,
 // hasMenu, onlyMenu, menu, activate(), secondaryActivate(), scroll(). The
@@ -33,8 +35,7 @@ Singleton {
         // rebuild every icon and close an open tray menu)
         if (hide.length === 0)
             return Array.from(all);
-        const names = hide.map(n => n.toLowerCase());
-        return Array.from(all).filter(i => !names.includes(i.id.toLowerCase()) && !names.includes(i.title.toLowerCase()));
+        return Array.from(all).filter(i => !Hide.named(hide, [i.id, i.title]));
     }
 
     // The item asks for attention (SNI status NeedsAttention)

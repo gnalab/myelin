@@ -6,6 +6,8 @@ import Quickshell
 import qs.lib
 import qs.services
 
+import "../../lib/Hide.js" as Hide
+
 // Gallery fixture for modules/tray/Tray.qml: the world's tray, plain objects
 // { id, title, icon, status ("passive", "active" or "attention"),
 // tooltipTitle, tooltipDescription, hasMenu, onlyMenu, menu } (TrayItem
@@ -74,8 +76,7 @@ Singleton {
     function visibleOf(all: var, hide: var): var {
         if (hide.length === 0)
             return Array.from(all);
-        const names = hide.map(n => n.toLowerCase());
-        return Array.from(all).filter(i => !names.includes(i.id.toLowerCase()) && !names.includes(i.title.toLowerCase()));
+        return Array.from(all).filter(i => !Hide.named(hide, [i.id, i.title]));
     }
 
     function needsAttention(item: var): bool {

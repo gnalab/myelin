@@ -1,4 +1,5 @@
 .pragma library
+.import "../../lib/Hide.js" as Hide
 
 // Rules Audio, the sound view and the gallery's Audio share. An output is
 // a PipeWire sink: Audio's nodes, or the gallery's Audio's plain objects of
@@ -31,8 +32,7 @@ function name(node) {
 // The outputs to list: all but those `hide` (sound.hide) names by node name
 // or list name, in any case; `current` (the one in use) always
 function shown(nodes, hide, current) {
-    const names = hide.map(i => String(i).toLowerCase());
-    return nodes.filter(n => n === current || !names.includes((n.name ?? "").toLowerCase()) && !names.includes(name(n).toLowerCase()));
+    return nodes.filter(n => n === current || !Hide.named(hide, [n.name, name(n)]));
 }
 
 // What it is, for its icon: "headphones" (headphones or a headset, by its

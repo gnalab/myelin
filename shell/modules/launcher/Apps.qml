@@ -5,6 +5,7 @@ import Quickshell
 
 import qs.services
 
+import "../../lib/Hide.js" as Hide
 import "../../services/Match.js" as Match
 
 // The launcher's apps: the system's desktop entries (Quickshell's
@@ -26,8 +27,8 @@ Singleton {
     // qmllint enable missing-property
 
     property var entries: []
-    // launcher.hide, folded: desktop ids never listed
-    readonly property var hidden: Settings.values.launcher.hide.map(i => String(i).toLowerCase())
+    // launcher.hide: desktop ids never listed
+    readonly property var hide: Settings.values.launcher.hide
 
     // The commands run from the command mode, newest first (AppUsage)
     readonly property var commands: usage.commands
@@ -35,7 +36,7 @@ Singleton {
     function rebuild(): void {
         const items = [];
         for (const e of applications) {
-            if (!e || hidden.includes(e.id.toLowerCase()))
+            if (!e || Hide.named(hide, [e.id]))
                 continue;
             items.push({
                 entry: e,
@@ -51,7 +52,7 @@ Singleton {
     }
 
     onApplicationsChanged: Qt.callLater(rebuild)
-    onHiddenChanged: Qt.callLater(rebuild)
+    onHideChanged: Qt.callLater(rebuild)
     Component.onCompleted: rebuild()
 
     // A rescan may change entries in place without changing the list
