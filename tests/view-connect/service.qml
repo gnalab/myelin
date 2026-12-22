@@ -242,7 +242,6 @@ ShellRoot {
                 // text
                 const c = Vpn.source("command");
                 check("missing: the command's tool", c?.missing ?? null, {
-                    cmd: "myvpn-status",
                     text: "myvpn-status not found",
                     reason: "The VPN's state needs it (vpn.command.status)"
                 });

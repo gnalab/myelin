@@ -63,7 +63,7 @@ Scope {
     }
 
     function missing(code: int, tool: string): string {
-        return Exit.kind(code) === "missing" ? Exit.missingText(code, tool) : "";
+        return Exit.kind(code) === "missing" ? Exit.failText(code, tool, tool) : "";
     }
 
     FileView {

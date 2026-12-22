@@ -296,7 +296,7 @@ Scope {
         onLine: debounce.restart()
         onFailedStart: root.gone({
             kind: "missing",
-            text: Exit.missingText(127, "nmcli")
+            text: Exit.notFound("nmcli", "").text
         })
     }
 

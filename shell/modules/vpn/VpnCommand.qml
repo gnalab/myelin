@@ -209,7 +209,7 @@ Scope {
         onFailedStart: {
             Log.warnOnce("vpn", "command status start", "the command source's status command could not be started");
             root.state = "missing";
-            root.note = Exit.missingText(127, root.statusArgv[0] ?? "");
+            root.note = Exit.notFound(root.statusArgv[0] ?? "", "").text;
         }
         onCrashed: failures => {
             Log.warnOnce("vpn", "command status ended", "the command source's continuous status command ended; restarting");

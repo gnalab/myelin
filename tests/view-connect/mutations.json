@@ -57,9 +57,9 @@
  ],
  "connect-vpn-missing-text": [
   [
-   "modules/vpn/VpnModel.js",
-   "return cmd !== \"\" ? Exit.notFound(cmd, reason) : {",
-   "return {"
+   "lib/Exit.js",
+   "return notFound(code === -1 ? \"timeout\" : tool, \"\").text;",
+   "return notFound(code === -1 ? tool : \"timeout\", \"\").text;"
   ]
  ],
  "connect-service-lights": [

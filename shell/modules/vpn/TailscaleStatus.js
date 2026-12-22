@@ -111,7 +111,7 @@ function subtitle(s) {
 // "timeout", "failed"
 function failure(code, err) {
     if (Exit.kind(code) === "missing")
-        return { kind: "missing", text: Exit.missingText(code, "tailscale") };
+        return { kind: "missing", text: Exit.failText(code, "tailscale", "tailscale") };
     if (/failed to connect to local tailscaled/.test(err))
         return { kind: "daemon", text: "tailscaled isn't running" };
     if (/Access denied|prefs write access denied/.test(err))

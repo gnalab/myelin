@@ -41,7 +41,7 @@ function interactive(id) {
 function failure(code, err, sent, common, errorLine) {
     const exit = Exit.kind(code);
     if (exit === "missing")
-        return { kind: "missing", text: Exit.missingText(code, "nmcli"), asks: [] };
+        return { kind: "missing", text: Exit.failText(code, "nmcli", "nmcli"), asks: [] };
     const shared = common(code, err);
     if (shared !== "")
         return { kind: code === 8 ? "daemon" : "polkit", text: shared, asks: [] };

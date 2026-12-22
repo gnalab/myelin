@@ -12,24 +12,13 @@ function kind(code) {
     return code === 124 ? "timeout" : "failed";
 }
 
-// The line for a missing command: timeout's when it didn't start, else `tool`'s
-function missingText(code, tool) {
-    return `Command not found: ${code === -1 ? "timeout" : tool}`;
-}
-
-// The line for a failed run: missingText when the tool is missing, "Timed out" (124), else
-// "<label> failed (exit <code>)", exit 0 included
+// The line for a failed run: notFound's text when the tool is missing (timeout's when timeout itself didn't
+// start, code -1), "Timed out" (124), else "<label> failed (exit <code>)", exit 0 included
 function failText(code, tool, label) {
     const k = kind(code);
     if (k === "missing")
-        return missingText(code, tool);
+        return notFound(code === -1 ? "timeout" : tool, "").text;
     return k === "timeout" ? "Timed out" : `${label} failed (exit ${code})`;
-}
-
-// The command a missingText line names, else "" (another line)
-function missingCmd(note) {
-    const m = /^Command not found: (.+)$/.exec(note);
-    return m ? m[1] : "";
 }
 
 // A missing command as patterns/Missing shows it: { cmd, text: "<cmd> not found", reason: what it costs }.

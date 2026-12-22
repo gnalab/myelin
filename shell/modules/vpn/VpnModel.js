@@ -1,6 +1,5 @@
 // VPN panel state derived from its sources, shared by Vpn.qml and its gallery fixture.
 .pragma library
-.import "../../lib/Exit.js" as Exit
 
 // Empty state reason with vpn.sources empty
 var findable = "NetworkManager, Tailscale or vpn.command.status";
@@ -32,11 +31,10 @@ function subtitle(sources) {
     return sources.length === 1 ? sources[0].subtitle : "";
 }
 
-// A failure `note` as Missing shows it (command from Exit.missingText, else the line as is);
-// `reason`: what it costs
+// A failure `note` ("<cmd> not found", "NetworkManager isn't running", ...) as Missing shows it; `reason`:
+// what it costs
 function missing(note, reason) {
-    const cmd = Exit.missingCmd(note);
-    return cmd !== "" ? Exit.notFound(cmd, reason) : {
+    return {
         text: note,
         reason: reason
     };
