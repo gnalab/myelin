@@ -12,7 +12,7 @@ dark style followed live, Adwaita fonts.
 ## Features
 
 - **Launcher**: apps by name, with typo tolerance and frecency; a calculator (`=`) and a
-  command mode.
+  command mode (a command typed with a leading space leaves no trace).
 - **Clipboard history**: text and images, pinned entries, paste into the focused window.
 - **Notifications**: the notification server, with peeks, a grouped history and Do not disturb.
 - **Sound**: volume, output switching, per-app volume, and moving an app to another output.
@@ -214,7 +214,8 @@ myelin ipc call settings reload            # re-read every file
 
 The Nix package and module bring everything but the system's own tools. The AUR and Debian
 packages depend on what is required and recommend the rest. At start the shell logs a warning
-for each missing tool, saying what goes without it.
+for each missing tool it runs itself, saying what goes without it (the VPN panel shows a missing
+`tailscale` itself).
 
 Required:
 
