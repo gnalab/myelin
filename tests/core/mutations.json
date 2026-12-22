@@ -2,22 +2,22 @@
  "tools-runfallback": [
   [
    "services/Launch.qml",
-   "Tools.checked ? Tools.path(\"systemd-run\") : \"systemd-run\"",
-   "Tools.path(\"systemd-run\")"
+   "readonly property string systemdRun: Tools.path(\"systemd-run\")",
+   "readonly property string systemdRun: Tools.path(\"systemd-run\") || \"systemd-run\""
   ]
  ],
  "tools-catearly": [
   [
    "services/Launch.qml",
    "readonly property string systemdCat: Tools.path(\"systemd-cat\")",
-   "readonly property string systemdCat: Tools.checked ? Tools.path(\"systemd-cat\") : \"systemd-cat\""
+   "readonly property string systemdCat: Tools.path(\"systemd-cat\") || \"systemd-cat\""
   ]
  ],
  "tools-envbare": [
   [
    "services/Launch.qml",
    "Tools.path(\"env\") || \"env\"",
-   "Tools.path(\"env\")"
+   "\"env\""
   ]
  ],
  "tools-sleepbare": [
@@ -27,18 +27,11 @@
    "\"sleep\""
   ]
  ],
- "tools-qalcopt": [
+ "tools-optimistic": [
   [
-   "modules/launcher/Calculator.qml",
-   "Tools.path(\"qalc\") !== \"\"",
-   "Tools.available(\"qalc\")"
-  ]
- ],
- "tools-nmcliopt": [
-  [
-   "modules/network/Network.qml",
-   "Tools.path(\"nmcli\") !== \"\"",
-   "Tools.available(\"nmcli\")"
+   "services/Tools.qml",
+   "        return cmd in found;\n",
+   "        return true;\n"
   ]
  ],
  "lib-amp": [
@@ -214,6 +207,13 @@
    "lib/Paths.qml",
    "mkdir -p \"$1\" && chmod 700 \"$1\" || exit 1",
    "mkdir -p \"$1\" || exit 1"
+  ]
+ ],
+ "lib-local-raw": [
+  [
+   "lib/Paths.qml",
+   "decodeURIComponent(s.substring(7))",
+   "s.substring(7)"
   ]
  ]
 }

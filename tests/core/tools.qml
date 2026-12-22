@@ -12,18 +12,12 @@ import qs.testlib
 ShellRoot {
     id: root
 
-    // Read before the look-up finished: available() is optimistic, the
-    // services keep their fallbacks
-    readonly property bool early: Tools.available("cava")
-    readonly property bool earlyChecked: Tools.checked
-    property var before: ({})
+    // Read at creation: the services' values from the look-up, no fallbacks
+    property var first: ({})
 
-    Component.onCompleted: before = {
-        checked: Tools.checked,
+    Component.onCompleted: first = {
+        cava: Tools.available("cava"),
         systemdRun: Launch.systemdRun,
-        systemdCat: Launch.systemdCat,
-        envTool: Launch.envTool,
-        sleepTool: Launch.sleepTool,
         qalc: Calculator.qalcUsable,
         nmcli: Network.nmcliAvailable
     }
@@ -32,8 +26,7 @@ ShellRoot {
         id: t
 
         prefix: "tools: "
-        steps: [() => t.waitFor(() => Tools.checked, 10000, "the look-up"), () => {
-                t.ok("before the look-up a command counts as there", root.earlyChecked || root.early);
+        steps: [() => {
                 t.ok("cava missing", !Tools.available("cava"));
                 t.ok("wtype found", Tools.available("wtype"));
                 t.ok("wtype's path is absolute", Tools.path("wtype").startsWith("/") && Tools.path("wtype").endsWith("/wtype"), Tools.path("wtype"));
@@ -41,15 +34,16 @@ ShellRoot {
                 t.ok("a command the table doesn't list is missing", !Tools.available("no-such-tool"));
                 t.ok("both wl-clipboard commands found", Tools.available("wl-copy") && Tools.available("wl-paste"));
                 t.ok("the commands are the table's", Tools.commands.includes("cava") && Tools.commands.includes("systemd-cat") && !Tools.commands.includes("notify-send"));
-                const b = root.before;
-                t.ok("the services were read before the look-up", !b.checked);
-                t.ok("before: systemd-run by name, no systemd-cat", b.systemdRun === "systemd-run" && b.systemdCat === "", JSON.stringify(b));
-                t.ok("before: the watcher's env and sleep by name", b.envTool === "env" && b.sleepTool === "sleep", JSON.stringify(b));
-                t.ok("before: no qalc, no nmcli joins", !b.qalc && !b.nmcli, JSON.stringify(b));
-                t.ok("after: no systemd-run or systemd-cat found", Launch.systemdRun === "" && Launch.systemdCat === "");
-                t.ok("after: the watcher's env and sleep absolute", Launch.envTool.startsWith("/") && Launch.envTool.endsWith("/env") && Launch.sleepTool.startsWith("/") && Launch.sleepTool.endsWith("/sleep"), Launch.envTool + " " + Launch.sleepTool);
-                t.ok("after: qalc usable", Calculator.qalcUsable);
-                t.ok("after: nmcli joins", Network.nmcliAvailable);
+                t.check("at creation the services see the look-up", root.first, {
+                    cava: false,
+                    systemdRun: "",
+                    qalc: true,
+                    nmcli: true
+                });
+                t.ok("no systemd-run or systemd-cat found", Launch.systemdRun === "" && Launch.systemdCat === "");
+                t.ok("the watcher's env and sleep absolute", Launch.envTool.startsWith("/") && Launch.envTool.endsWith("/env") && Launch.sleepTool.startsWith("/") && Launch.sleepTool.endsWith("/sleep"), Launch.envTool + " " + Launch.sleepTool);
+                t.ok("qalc usable", Calculator.qalcUsable);
+                t.ok("nmcli joins", Network.nmcliAvailable);
             }]
     }
 }

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 pragma Singleton
 
+import QtCore
 import QtQuick
 import Quickshell
 
@@ -9,28 +10,32 @@ import qs.lib
 import "../lib/Exit.js" as Exit
 
 // The commands the shell's features run (`tools`): each is looked up on
-// PATH once at start, with one `sh` running `command -v`. A tool with a
-// command missing gets one warning saying what goes without it; a required
-// one says so. Features ask available(cmd) (there, or not looked up yet),
-// path(cmd) (found: its path, else "") or missing(cmd, what) (what a Missing
-// shows, else null). A tool added here goes into the packages too
-// (nix/package.nix, packaging/).
+// PATH (the PATH the commands start with) when Tools is created. A tool with
+// a command missing gets one warning saying what goes without it; a
+// required one says so. Features ask available(cmd), path(cmd) (found: its
+// path, else "") or missing(cmd, what) (what a Missing shows, else null). A
+// tool added here goes into the packages too (nix/package.nix, packaging/).
 Singleton {
     id: root
 
-    // The lookup ran
-    property bool checked: false
     // Each command found, by name: its absolute path
-    property var found: ({})
-
-    // A command of the table is on PATH. True until the lookup ran, so a
-    // feature doesn't drop out for a moment at start; false for a command
-    // the table doesn't list.
-    function available(cmd: string): bool {
-        return !checked || cmd in found;
+    readonly property var found: {
+        const found = {};
+        for (const c of commands) {
+            const p = Paths.local(StandardPaths.findExecutable(c));
+            if (p !== "")
+                found[c] = p;
+        }
+        return found;
     }
 
-    // A command's absolute path, or "" (also until the lookup ran)
+    // A command of the table is on PATH; false for a command the table
+    // doesn't list
+    function available(cmd: string): bool {
+        return cmd in found;
+    }
+
+    // A command's absolute path, or ""
     function path(cmd: string): string {
         return found[cmd] ?? "";
     }
@@ -142,26 +147,11 @@ Singleton {
     ]
     readonly property var commands: tools.reduce((all, t) => all.concat(t.cmds), [])
 
-    // An `sh` that can't start (code -1) looks nothing up: every command
-    // stays available, nothing is logged
-    Job {
-        command: ["sh", "-c", 'for c; do command -v "$c"; done; true', "sh"].concat(root.commands)
-        onFinished: (code, out) => {
-            if (code === -1)
-                return;
-            const found = {};
-            for (const line of out.split("\n")) {
-                if (line.startsWith("/"))
-                    found[line.substring(line.lastIndexOf("/") + 1)] = line;
-            }
-            root.found = found;
-            root.checked = true;
-            for (const t of root.tools) {
-                const missing = t.cmds.filter(c => !(c in found));
-                if (missing.length > 0)
-                    console.warn(`tools: ${missing.join(", ")} not found on PATH (${t.required ? "required" : "optional"}, ${t.id}): ${t.without}`);
-            }
+    Component.onCompleted: {
+        for (const t of tools) {
+            const missing = t.cmds.filter(c => !(c in found));
+            if (missing.length > 0)
+                console.warn(`tools: ${missing.join(", ")} not found on PATH (${t.required ? "required" : "optional"}, ${t.id}): ${t.without}`);
         }
-        Component.onCompleted: run()
     }
 }

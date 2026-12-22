@@ -41,12 +41,12 @@ Singleton {
     property string failedName: ""
 
     // Cleared when nmcli fails to start for a join
-    property bool nmcliAvailable: Tools.path("nmcli") !== ""
+    property bool nmcliAvailable: Tools.available("nmcli")
     property bool joinBusy: false
     // Why the last join failed; empty while busy, after success and after a cancel
     property string joinError: ""
     readonly property bool canJoin: nmcliAvailable && !joinBusy
-    readonly property bool pickerAvailable: Tools.path("zenity") !== ""
+    readonly property bool pickerAvailable: Tools.available("zenity")
     readonly property var phase2Methods: JoinRules.phase2Methods
 
     // Ends every join that started, also a cancelled one (ok false, no error)

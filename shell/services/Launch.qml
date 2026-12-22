@@ -19,12 +19,11 @@ Singleton {
 
     readonly property list<string> wrapped: ["QT_PLUGIN_PATH", "NIXPKGS_QT6_QML_IMPORT_PATH", "QML_IMPORT_PATH", "XDG_DATA_DIRS", "PATH", "FONTCONFIG_FILE"]
 
-    // Until Tools' look-up ran, systemd-run is assumed and systemd-cat left out
-    readonly property string systemdRun: Tools.checked ? Tools.path("systemd-run") : "systemd-run"
+    // "" when missing: apps start as the shell's children (Tools warns at start)
+    readonly property string systemdRun: Tools.path("systemd-run")
     readonly property string systemdCat: Tools.path("systemd-cat")
     readonly property string envTool: Tools.path("env") || "env"
     readonly property string sleepTool: Tools.path("sleep") || "sleep"
-    property bool warnedNoScope: false
 
     readonly property int watchMs: 2000
 
@@ -94,12 +93,8 @@ Singleton {
         if (command.length === 0)
             return [];
         const argv = o.terminal ? Array.from(o.terminal).concat(command) : o.journal && systemdCat !== "" ? [systemdCat, "-t", "myelin-run"].concat(command) : command;
-        if (systemdRun === "") {
-            if (!warnedNoScope)
-                console.warn("launch: systemd-run not found; apps start as the shell's children and end with it");
-            warnedNoScope = true;
+        if (systemdRun === "")
             return argv;
-        }
         const unit = `app-myelin-${escapeUnit(o.id || "run")}-${randomSuffix()}.scope`;
         const scope = [systemdRun, "--user", "--scope", "--quiet", "--collect", "--expand-environment=no", "--slice=app.slice"];
         // systemd refuses a unit name over 255 characters: let it pick one

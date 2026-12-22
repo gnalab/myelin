@@ -321,7 +321,7 @@ Singleton {
                 d.max = Number(m[2]);
                 d.raw = Math.min(Number(m[1]), d.max);
             } else if (code === -1) {
-                warnOnce("ddcutil-missing", "ddcutil not found; no external monitors");
+                notStarted("ddcutil", "no external monitors");
             }
         }
         if (d.kind === "ddc" && detectWanted)
@@ -330,12 +330,19 @@ Singleton {
             Qt.callLater(() => root.kick(d));
     }
 
+    // A tool that could not be started: Tools warned at start when it isn't on PATH, so only a tool found
+    // there is logged
+    function notStarted(tool: string, without: string): void {
+        if (Tools.available(tool))
+            warnOnce(tool + "-start", `${tool} could not be started; ${without}`);
+    }
+
     function writeFailed(d: var, code: int, err: string): void {
         if (code === -1) {
             if (d.kind === "ddc")
-                warnOnce("ddcutil-missing", "ddcutil not found; no external monitors");
+                notStarted("ddcutil", "no external monitors");
             else
-                warnOnce("brightnessctl-missing", "brightnessctl not found; can't set the built-in display's or the keyboard light's brightness");
+                notStarted("brightnessctl", "can't set the built-in display's or the keyboard light's brightness");
             return;
         }
         if (d.kind === "ddc") {
@@ -383,7 +390,7 @@ Singleton {
     }
 
     function rescanDdc(): void {
-        if (!live || !Settings.values.display.ddc) {
+        if (!live || !Settings.values.display.ddc || !Tools.available("ddcutil")) {
             dropDdc();
             return;
         }
@@ -504,7 +511,7 @@ Singleton {
 
     function detected(code: int, out: string, err: string): void {
         if (code === -1) {
-            warnOnce("ddcutil-missing", "ddcutil not found; no external monitors");
+            notStarted("ddcutil", "no external monitors");
             return;
         }
         if (/not readable and writable|i2c_dev must be loaded|No \/dev\/i2c devices exist/.test(out + "\n" + err))

@@ -23,7 +23,7 @@ ShellRoot {
             return waitFor(() => !Calculator.pending, 5000, `qalc answered ${text}`);
         }
 
-        steps: [() => t.waitFor(() => Tools.checked, 10000, "the tool look-up"), () => {
+        steps: [() => {
                 t.ok("qalc found on the package's PATH", Calculator.qalcUsable);
                 t.check("auto: a calculation", ["12*7", "3-2", " 2*(3+4)^2 ", "-5+1"].map(s => Calculator.looksLikeMath(s)), [true, true, true, true]);
                 t.check("auto: no calculation", ["5", "-5", "steam", "5 km to mi", "sqrt(2)+1", "x-1"].map(s => Calculator.looksLikeMath(s)), [false, false, false, false, false, false]);

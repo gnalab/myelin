@@ -17,6 +17,12 @@ Singleton {
     // The sysfs root: $MYELIN_SYSFS (a fake tree in the offscreen tests), else /sys
     readonly property string sysfs: Quickshell.env("MYELIN_SYSFS") || "/sys"
 
+    // A file URL (as StandardPaths gives one) as a path, percent-encoding decoded; "" for another URL
+    function local(url: url): string {
+        const s = String(url);
+        return s.startsWith("file://") ? decodeURIComponent(s.substring(7)) : "";
+    }
+
     // A path a user wrote, with "~" and "~/…" as the home folder
     function expand(p: string): string {
         const home = Quickshell.env("HOME") ?? "";

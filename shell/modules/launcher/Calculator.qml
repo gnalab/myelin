@@ -21,8 +21,8 @@ Singleton {
     // for a calculation in the app search)
     property string expression: ""
 
-    // qalc found by Tools' look-up at start (not before it ran)
-    readonly property bool qalcUsable: Tools.path("qalc") !== ""
+    // qalc found by Tools' look-up
+    readonly property bool qalcUsable: Tools.available("qalc")
     // The text goes to qalc
     readonly property bool forQalc: qalcUsable && safeForQalc(expression)
 

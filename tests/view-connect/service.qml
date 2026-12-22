@@ -114,7 +114,6 @@ ShellRoot {
 
         prefix: "view-connect service: "
         steps: [
-            () => waitFor(() => Tools.checked, 10000, "the tool look-up"),
             () => {
                 ok("nmcli is there", Network.nmcliAvailable);
                 Vpn.viewing = true;

@@ -4,6 +4,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
+import qs.lib
 import qs.services
 
 import "../../lib/Hide.js" as Hide
@@ -126,11 +127,11 @@ Singleton {
         });
     }
 
-    // launcher.terminal as argv; warns when it is the missing default
+    // launcher.terminal as argv; warns once when it is the missing default
     function terminal(): var {
         const argv = splitCommand(Settings.values.launcher.terminal);
-        if (Tools.checked && argv[0] === "xdg-terminal-exec" && !Tools.available("xdg-terminal-exec"))
-            console.warn("launch: xdg-terminal-exec not found; install it or set launcher.terminal");
+        if (argv[0] === "xdg-terminal-exec" && !Tools.available("xdg-terminal-exec"))
+            Log.warnOnce("launch", "terminal", "an app needs a terminal: install xdg-terminal-exec or set launcher.terminal");
         return argv;
     }
 

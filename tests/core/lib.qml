@@ -1,4 +1,5 @@
 //@ pragma StateDir $BASE/myelin
+import QtCore
 import QtQuick
 import Quickshell
 
@@ -11,7 +12,8 @@ import "expected.js" as Expected
 // lib/ (Format, Markup, Log) over cases.js against expected.js, except the
 // outputs `changes` lists. Then Log.warnOnce (test.sh checks the log), and
 // Paths: the state folder from the StateDir pragma, made private by prepare()
-// also when it exists.
+// also when it exists; local() of the URL StandardPaths gives for a command in
+// a folder named with "#", "%" and a space.
 ShellRoot {
     id: root
 
@@ -44,6 +46,8 @@ ShellRoot {
     // Paths.prepare's exit code (-1: not yet) and the modes read after it
     property int prepared: -1
     property var modes: null
+    // A folder whose name a file URL must encode
+    readonly property string oddDir: Quickshell.env("HOME") + "/a#b%25c d?é"
 
     function show(s) {
         return JSON.stringify(s);
@@ -102,6 +106,11 @@ ShellRoot {
                 return t.waitFor(() => root.modes.done, 5000, "the modes");
             }, () => {
                 t.check("prepare(): the folder 700 though it was there, the file 600", root.modes.out.trim().split("\n"), ["700", "600"]);
+                const h = t.run(`mkdir -p "${root.oddDir}" && printf '#!/bin/sh\\n' > "${root.oddDir}/tool" && chmod +x "${root.oddDir}/tool"`);
+                return t.waitFor(() => h.done && h.code === 0, 5000, "the odd folder's tool");
+            }, () => {
+                t.check("local(): a found command's path, decoded", Paths.local(StandardPaths.findExecutable("tool", [root.oddDir])), root.oddDir + "/tool");
+                t.check("local(): an empty URL", Paths.local(StandardPaths.findExecutable("no-such-tool", [root.oddDir])), "");
             }]
     }
 }

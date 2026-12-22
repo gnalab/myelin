@@ -48,9 +48,9 @@ ShellRoot {
         return others;
     }
 
-    // Starts the look-up of the tools the features run, once: a warning per
-    // missing one (services/Tools.qml)
-    readonly property bool toolsChecked: Tools.checked
+    // Looks up the tools the features run at start: a warning per missing
+    // one (services/Tools.qml)
+    readonly property var toolsFound: Tools.found
 
     // Creates Battery at start, so its low-battery notice runs without the
     // bar's battery part or the power panel (services/Battery.qml)
