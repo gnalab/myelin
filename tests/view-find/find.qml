@@ -286,8 +286,67 @@ import qs.widgets
                 ok("open: the trash armed", trash?.armed === true, trash?.armed);
                 const r = clipRow(p, 1);
                 ok("open: the image still open, its first line kept", r.expanded && r.title === p.results[1].text, [r.expanded, r.title]);
+            },
+            // A wheel scroll under a still pointer moves the selection to the row now under it
+            () => scene("launcher/empty"),
+            () => {
+                const l = panel("launcher").bodyList;
+                moveOnto(l.itemAtIndex(2), 0);
+                return hold(100);
+            },
+            () => {
+                const l = panel("launcher").bodyList;
+                const r = l.itemAtIndex(2);
+                moveOnto(r, 4);
+                t.wheelAt = r.mapToItem(null, r.width / 2 + 4, r.height / 2);
+                return hold(200);
+            },
+            () => {
+                const p = panel("launcher");
+                check("wheel: the pointer's row selected first", p.selected, 2);
+                const r = p.bodyList.itemAtIndex(2);
+                pointer.mouseWheel(r, r.width / 2 + 4, r.height / 2, 0, -120);
+                return hold(600);
+            },
+            () => {
+                const p = panel("launcher");
+                const l = p.bodyList;
+                ok("wheel: the list scrolled", l.contentY > 0, l.contentY);
+                const at = l.mapFromItem(null, t.wheelAt.x, t.wheelAt.y);
+                const under = l.indexAt(at.x + l.contentX, at.y + l.contentY);
+                ok("wheel: another row under the pointer", under > 2, under);
+                check("wheel: the selection on the row under the pointer", p.selected, under);
+            },
+            // "=" and "$" on an empty query switch the mode; the symbol never shows in the field
+            () => scene("launcher/empty"),
+            () => {
+                const f = piece(panel("launcher"), Field);
+                t.texts = [];
+                f.textChanged.connect(() => t.texts = t.texts.concat([f.text]));
+                key(Qt.Key_Equal);
+                return hold(300);
+            },
+            () => {
+                const p = panel("launcher");
+                check("prefix: = opens the calculator", p.current, "calc");
+                check("prefix: the = never in the field", t.texts.filter(x => x.startsWith("=")).length, 0);
+                p.back();
+                t.texts = [];
+                return hold(200);
+            },
+            () => {
+                key(Qt.Key_Dollar, Qt.ShiftModifier);
+                return hold(300);
+            },
+            () => {
+                const p = panel("launcher");
+                check("prefix: $ opens run", p.current, "run");
+                check("prefix: the $ never in the field", t.texts.filter(x => x.startsWith("$")).length, 0);
             }
         ]
+
+        property var texts: []
+        property point wheelAt
 
         property int target: -1
     }

@@ -2,8 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-// Selects the row under the pointer only once the pointer moves, so a list that re-sorts or scrolls
-// under a still pointer keeps the keyboard's choice; `picked` gives the index. The first position after
+// Selects the row under the pointer once the pointer moves, or while the user scrolls the list (wheel,
+// drag, flick) under it; a list that re-sorts or scrolls by key under a still pointer keeps the
+// keyboard's choice. `picked` gives the index. The first position after
 // the pointer came in only starts: Qt also reports hover when the scene changes. Declare it inside the
 // ListView (`listView`): an item laid over the rows would take their hover.
 Item {
@@ -35,6 +36,19 @@ Item {
             if (!moved)
                 return;
             const index = root.listView.indexAt(point.position.x + root.listView.contentX, point.position.y + root.listView.contentY);
+            if (index >= 0)
+                root.picked(index);
+        }
+    }
+
+    Connections {
+        target: root.listView
+
+        function onContentYChanged(): void {
+            if (!hover.hovered || !root.seen || !root.listView.moving)
+                return;
+            const p = root.listView.mapFromItem(null, root.last.x, root.last.y);
+            const index = root.listView.indexAt(p.x + root.listView.contentX, p.y + root.listView.contentY);
             if (index >= 0)
                 root.picked(index);
         }

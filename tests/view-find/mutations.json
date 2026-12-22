@@ -173,5 +173,11 @@
    "    onHideChanged: Qt.callLater(rebuild)\n",
    ""
   ]
+ ],
+ "launcher-prefix-typed": [
+  ["modules/launcher/LauncherView.qml", "            if (next !== \"\") {\n                mode = next;\n                return true;\n            }", "            if (next === \"-\") {\n                mode = next;\n                return true;\n            }"]
+ ],
+ "hover-wheel-kept": [
+  ["patterns/HoverSelect.qml", "if (!hover.hovered || !root.seen || !root.listView.moving)", "if (true)"]
  ]
 }

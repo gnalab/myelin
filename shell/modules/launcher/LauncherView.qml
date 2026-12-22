@@ -253,6 +253,14 @@ ListPanel {
     function ownKeys(event: var): bool {
         // A key queued behind a typed "=" or "$" acts on the switched mode
         switchOnText();
+        // "=" or "$" on an empty query switches the mode before the field shows the symbol
+        if (!actionsOf && current === "apps" && query === "" && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+            const next = event.text === "=" && config.calculator !== "off" ? "calc" : event.text === "$" && config.run ? "run" : "";
+            if (next !== "") {
+                mode = next;
+                return true;
+            }
+        }
         if (helpKey(event, current === "apps" && !actionsOf && query === ""))
             return true;
         if (config.tab !== "mode" || actionsOf !== null || event.modifiers & Qt.ControlModifier)
