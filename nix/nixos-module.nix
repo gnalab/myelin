@@ -44,8 +44,10 @@ in
       '';
       description = ''
         System-wide settings for every user, the keys of myelin's
-        settings.json (see its README), written to
-        /etc/xdg/myelin/settings.json. A user's own
+        settings.json, written to /etc/xdg/myelin/settings.json. The
+        shell's settings page lists the keys; each key's description is in
+        shell/registry/CoreSettings.qml or shell/modules/<name>/Module.qml
+        (README, Configuration). A user's own
         ~/.config/myelin/settings.json (by hand, or home-manager's
         programs.myelin.settings) wins key by key. The build checks them
         with myelin's own settings check: an unknown key or a bad value fails

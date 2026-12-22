@@ -49,11 +49,13 @@ in
         }
       '';
       description = ''
-        This user's settings, the keys of myelin's settings.json (see its
-        README), written to ~/.config/myelin/settings.json; they win key by
-        key over the NixOS module's programs.myelin.settings. The build checks
-        them with myelin's own settings check: an unknown key or a bad value
-        fails it with the problems listed. A hand-written file in its place
+        This user's settings, the keys of myelin's settings.json, written to
+        ~/.config/myelin/settings.json. The shell's settings page lists the
+        keys; each key's description is in shell/registry/CoreSettings.qml
+        or shell/modules/<name>/Module.qml (README, Configuration). They win
+        key by key over the NixOS module's programs.myelin.settings. The
+        build checks them with myelin's own settings check: an unknown key or
+        a bad value fails it with the problems listed. A hand-written file in its place
         makes home-manager stop: move it into this option first (or let
         home-manager back it up: home-manager.backupFileExtension, or
         `home-manager switch -b backup`).

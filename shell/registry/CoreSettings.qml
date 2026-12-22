@@ -84,7 +84,7 @@ Singleton {
             value: "auto"
             oneOf: ["auto", "dark", "light"]
             label: "Style"
-            doc: "`\"auto\"` (GNOME's `color-scheme`, see \"Colours from GNOME\"), `\"dark\"` or "
+            doc: "`\"auto\"` (GNOME's `color-scheme`), `\"dark\"` or "
                 + "`\"light\"`: GNOME's light or dark style whatever GNOME says."
         },
         Key {
@@ -271,7 +271,7 @@ Singleton {
             value: true
             label: "Status peeks"
             doc: "the default output switching to another device and the keyboard layout switching peek, and "
-                + "the idle dim counts down to the lock in a peek (see Peeks)."
+                + "the idle dim counts down to the lock in a peek."
         },
         Key {
             key: "peek.fullscreen"
@@ -465,7 +465,7 @@ Singleton {
             key: "lock.beforeSleep"
             value: true
             label: "Lock before sleep"
-            doc: "lock before the system sleeps (see Lock)."
+            doc: "lock before the system sleeps."
         },
         Key {
             key: "lock.logindUnlock"
