@@ -3,7 +3,7 @@
 # timeline ([ms after t0, action]).
 # Actions: "want 1|0" (Spectrum.wanted), "rewant" (want 0 then 1 in one go),
 # "rm <fake>", "kill <plan>" (SIGTERM to the plan's last pid), "end".
-I = "/org/gnome/desktop/interface/"
+IFACE = "/org/gnome/desktop/interface/"
 
 
 def q(s):
@@ -41,9 +41,9 @@ SCEN = {
         "dconf-read-color-scheme": ["echo \"'prefer-light'\"", "echo \"'prefer-dark'\""],
         "dconf-read-accent-color": ["echo \"'purple'\"", ":"],
         # Two keys in one write: the empty line between them comes glued to the second path
-        "dconf-watch": ["sleep 0.5; " + pr(f"{I}accent-color\n  'green'\n\n{I}color-scheme\n  'default'\n\n")
-                        + "; sleep 0.5; " + pr(f"{I}accent-color\n  unset\n\n")
-                        + "; sleep 0.5; " + pr(f"{I}\n\n") + "; exec sleep 1000"]},
+        "dconf-watch": ["sleep 0.5; " + pr(f"{IFACE}accent-color\n  'green'\n\n{IFACE}color-scheme\n  'default'\n\n")
+                        + "; sleep 0.5; " + pr(f"{IFACE}accent-color\n  unset\n\n")
+                        + "; sleep 0.5; " + pr(f"{IFACE}\n\n") + "; exec sleep 1000"]},
         timeline=[[2500, "end"]]),
     "gn-retry": dict(plans={
         "dconf-read-color-scheme": ["echo \"'prefer-light'\"", "echo \"'prefer-dark'\"", "echo \"'default'\""],
@@ -55,6 +55,6 @@ SCEN = {
         "dconf-read-color-scheme": ["sleep 0.3; exit 1"],
         "dconf-read-accent-color": ["sleep 0.3; exit 1"],
         # Two folder lines 0.1 s apart: the second while the reads of the first still run
-        "dconf-watch": ["sleep 0.5; " + pr(f"{I}\n\n") + "; sleep 0.1; " + pr(f"{I}\n\n") + "; exec sleep 1000"]},
+        "dconf-watch": ["sleep 0.5; " + pr(f"{IFACE}\n\n") + "; sleep 0.1; " + pr(f"{IFACE}\n\n") + "; exec sleep 1000"]},
         timeline=[[2000, "end"]]),
 }

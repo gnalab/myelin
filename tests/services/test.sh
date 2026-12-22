@@ -9,7 +9,8 @@
 # needs: alone (the 250 ms tolerance holds only while no other shells start)
 # PHASES: scenario names and unit (default all).
 T=$(cd "$(dirname "$0")/.." && pwd)
-. "$T/lib/suite.sh" services
+export SUITE=services
+. "$T/lib/suite.sh"
 # (No log check of its own: compare.py counts every warning, the services'
 # own ones expected, a QML error never)
 PHASES=${PHASES:-$("$PY" -B -c "import sys; sys.path.insert(0, '$S'); from scen import SCEN; print(' '.join(SCEN))") unit}

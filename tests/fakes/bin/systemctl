@@ -2,7 +2,9 @@
 # systemctl for the tests: argv to $FAKE/calls.log; `is-active [--user]
 # -- <units>` answers from $FAKE/units.json ({ unit: word }, default
 # inactive) and exits 3 when one isn't active
-import json, os, sys
+import json
+import os
+import sys
 F = os.environ["FAKE"]
 args = sys.argv[1:]
 with open(os.path.join(F, "calls.log"), "a") as f:

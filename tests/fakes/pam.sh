@@ -1,3 +1,4 @@
+# shellcheck shell=sh
 # tests/fakes/pam.sh: sourced. PAM services for the lock: the shell's lock
 # reads them from lock.pam.directory (or the test's PAMDIR).
 # pam_dir <dir>: writes the services

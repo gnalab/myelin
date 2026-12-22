@@ -45,7 +45,7 @@ def blocks(log, home):
 
 
 def text(bs):
-    return "".join(f"## {name}\n" + "".join(l + "\n" for l in lines) for name, lines in bs)
+    return "".join(f"## {name}\n" + "".join(line + "\n" for line in lines) for name, lines in bs)
 
 
 def parse(path):

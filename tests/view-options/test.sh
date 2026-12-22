@@ -21,7 +21,8 @@
 #             value change keeps the row (a held stepper goes on); ms as is
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
-. "$T/lib/suite.sh" view-options
+export SUITE=view-options
+. "$T/lib/suite.sh"
 
 options() {
   CFG=$W/cfg-options

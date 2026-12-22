@@ -8,7 +8,13 @@
 #   /e503/…                      503
 #   /redir/<prom path>           302 to http://localhost:<port>/<prom path>
 # Each request's path and Authorization header to <fake>/http.log.
-import base64, json, os, sys, threading, time, urllib.parse
+import base64
+import json
+import os
+import sys
+import threading
+import time
+import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 F = sys.argv[1]
 reads = {"node": 0}

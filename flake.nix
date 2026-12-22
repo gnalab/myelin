@@ -57,6 +57,22 @@
       # The native QML modules (plugin/) and their import dir
       plugin = pkgs: pkgs.callPackage ./nix/plugin.nix { };
       pluginQml = pkgs: "${plugin pkgs}/lib/qt-6/qml";
+      # The formatter (nix/treefmt.nix)
+      treefmt = pkgs: import ./nix/treefmt.nix { inherit pkgs; };
+      # The files the lint and format checks read: the repo without .claude/
+      # and design/
+      lintSrc = nixpkgs.lib.fileset.toSource {
+        root = ./.;
+        fileset = nixpkgs.lib.fileset.unions [
+          ./CMakeLists.txt
+          ./flake.nix
+          ./nix
+          ./packaging
+          ./plugin
+          ./shell
+          ./tests
+        ];
+      };
     in
     {
       packages = forAllSystems (pkgs: {
@@ -154,6 +170,36 @@
                 ${pluginQml pkgs}
               touch $out
             '';
+        # Nix, Python and plugin/ are as `nix fmt` formats them (nix/treefmt.nix)
+        format = (treefmt pkgs).check lintSrc;
+        # Every shell script (*.sh, or a #!/bin/sh-style first line) passes
+        # shellcheck at warning level; the PKGBUILDs have aur-shellcheck
+        shellcheck = pkgs.runCommand "myelin-shellcheck" { nativeBuildInputs = [ pkgs.shellcheck ]; } ''
+          cd ${lintSrc}
+          files=$(find . -path ./packaging/aur -prune -o -type f -print | sort | while IFS= read -r f; do
+            case $f in
+              *.sh) echo "$f" ;;
+              *) if head -n 1 "$f" | grep -qE '^#! *[^ ]*/(env +)?(ba|da)?sh( |$)'; then echo "$f"; fi ;;
+            esac
+          done)
+          [ -n "$files" ] || { echo "no shell scripts found" >&2; exit 1; }
+          shellcheck -S warning $files
+          touch $out
+        '';
+        # Every Python file (*.py, or a python first line) passes ruff check
+        # with nix/ruff.toml
+        ruff = pkgs.runCommand "myelin-ruff" { nativeBuildInputs = [ pkgs.ruff ]; } ''
+          cd ${lintSrc}
+          files=$(find . -type f | sort | while IFS= read -r f; do
+            case $f in
+              *.py) echo "$f" ;;
+              *) if head -n 1 "$f" | grep -qE '^#!.*python'; then echo "$f"; fi ;;
+            esac
+          done)
+          [ -n "$files" ] || { echo "no Python files found" >&2; exit 1; }
+          ruff check --config ${./nix/ruff.toml} --no-cache $files
+          touch $out
+        '';
         # The gallery's scenarios and coverage.json: see nix/gallery/expand.py
         gallery-scenarios =
           pkgs.runCommand "myelin-gallery-scenarios" { nativeBuildInputs = [ pkgs.python3 ]; }
@@ -290,24 +336,23 @@
         # VERSION matches aur/myelin's pkgver and the Debian changelog's and
         # .dsc's upstream version (myelin-git's comes from its pkgver()); the
         # Adwaita fonts the distro packages bundle match nixpkgs' adwaita-fonts
-        release-versions =
-          pkgs.runCommand "myelin-release-versions" { } ''
-            v=${pkgs.lib.fileContents ./VERSION}
-            fonts=${pkgs.adwaita-fonts.version}
-            bad=0
-            say() { echo "$1" >&2; bad=1; }
-            got=$(sed -n 's/^pkgver=//p' ${./packaging/aur/myelin/PKGBUILD})
-            [ "$got" = "$v" ] || say "aur/myelin/PKGBUILD: pkgver $got, VERSION $v"
-            got=$(sed -n '1s/^myelin (\([^-)]*\).*/\1/p' ${./packaging/obs/debian/changelog})
-            [ "$got" = "$v" ] || say "debian/changelog: $got, VERSION $v"
-            got=$(sed -n 's/^Version: \([^-]*\).*/\1/p' ${./packaging/obs/myelin.dsc})
-            [ "$got" = "$v" ] || say "myelin.dsc: $got, VERSION $v"
-            for got in $(grep -rhoE 'adwaita-fonts-[0-9][0-9.]*[0-9]' ${./packaging/aur} ${./packaging/obs} | sort -u); do
-              [ "$got" = "adwaita-fonts-$fonts" ] || say "packaging bundles $got, nixpkgs has adwaita-fonts $fonts"
-            done
-            [ "$bad" = 0 ]
-            touch $out
-          '';
+        release-versions = pkgs.runCommand "myelin-release-versions" { } ''
+          v=${pkgs.lib.fileContents ./VERSION}
+          fonts=${pkgs.adwaita-fonts.version}
+          bad=0
+          say() { echo "$1" >&2; bad=1; }
+          got=$(sed -n 's/^pkgver=//p' ${./packaging/aur/myelin/PKGBUILD})
+          [ "$got" = "$v" ] || say "aur/myelin/PKGBUILD: pkgver $got, VERSION $v"
+          got=$(sed -n '1s/^myelin (\([^-)]*\).*/\1/p' ${./packaging/obs/debian/changelog})
+          [ "$got" = "$v" ] || say "debian/changelog: $got, VERSION $v"
+          got=$(sed -n 's/^Version: \([^-]*\).*/\1/p' ${./packaging/obs/myelin.dsc})
+          [ "$got" = "$v" ] || say "myelin.dsc: $got, VERSION $v"
+          for got in $(grep -rhoE 'adwaita-fonts-[0-9][0-9.]*[0-9]' ${./packaging/aur} ${./packaging/obs} | sort -u); do
+            [ "$got" = "adwaita-fonts-$fonts" ] || say "packaging bundles $got, nixpkgs has adwaita-fonts $fonts"
+          done
+          [ "$bad" = 0 ]
+          touch $out
+        '';
         # The Debian files parse, dpkg-source builds a source package with the
         # fields of packaging/obs/myelin.dsc, and debian/rules finds the fonts
         # tarball where the build service puts it (nix/debian-lint.py)
@@ -669,6 +714,6 @@
       homeModules.default = import ./nix/hm-module.nix self;
       homeManagerModules.default = self.homeModules.default;
 
-      formatter = forAllSystems (pkgs: pkgs.nixfmt);
+      formatter = forAllSystems treefmt;
     };
 }

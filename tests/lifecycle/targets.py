@@ -4,7 +4,9 @@
 # modules/, and a module's Main.qml targets while it is on by default (no
 # declared <name>.enable Key, or one with value true). The modules named
 # after the copy are left out (the probes, which each variant checks itself).
-import os, re, sys
+import os
+import re
+import sys
 
 shell, skip = sys.argv[1], set(sys.argv[2:])
 TARGET = re.compile(r'(?m)^[ \t]*target: "([^"]+)"[ \t]*$')

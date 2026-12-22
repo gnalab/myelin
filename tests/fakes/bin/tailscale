@@ -9,7 +9,10 @@
 # A login's up (mode needslogin) puts $FAKE/ts.url's link in the state and
 # waits for the mode to turn running. `debug watch-ipn` prints a line
 # whenever ts.json changes and ticks $FAKE/ts-alive.
-import json, os, sys, time
+import json
+import os
+import sys
+import time
 F = os.environ["FAKE"]
 args = sys.argv[1:]
 with open(os.path.join(F, "calls.log"), "a") as f:

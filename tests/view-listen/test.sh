@@ -25,7 +25,8 @@
 #             elapsed time's place, in the accent
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
-. "$T/lib/suite.sh" view-listen
+export SUITE=view-listen
+. "$T/lib/suite.sh"
 
 listen() {
   CFG=$W/cfg-listen

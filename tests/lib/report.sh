@@ -1,3 +1,4 @@
+# shellcheck shell=sh
 # tests/lib/report.sh: sourced after env.sh. The result protocol of a suite:
 # every assert is one line in $OUT/result.txt, "PASS <name>" or
 # "FAIL <name> :: <detail>"; the suite's last line says

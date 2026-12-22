@@ -21,7 +21,8 @@
 #               qalc: answers, an echo of the text as no result, text that
 #               never goes to qalc, the "auto" gate
 T=$(cd "$(dirname "$0")/.." && pwd)
-. "$T/lib/suite.sh" services-real
+export SUITE=services-real
+. "$T/lib/suite.sh"
 . "$T/fakes/sysfs.sh"
 . "$T/fakes/nss.sh"
 PHASES=${PHASES:-mute brightness calc account}

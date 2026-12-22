@@ -19,7 +19,8 @@
 #            name there (bus.qml)
 # pam and bus need NSSW and DBUS.
 T=$(cd "$(dirname "$0")/.." && pwd)
-. "$T/lib/suite.sh" selftest
+export SUITE=selftest
+. "$T/lib/suite.sh"
 . "$T/lib/secrets.sh"
 . "$T/fakes/nss.sh"
 . "$T/fakes/pam.sh"

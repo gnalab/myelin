@@ -1,3 +1,4 @@
+# shellcheck shell=sh
 # tests/fakes/sysfs.sh: sourced. A fake /sys (the shell reads $MYELIN_SYSFS
 # in place of /sys): for the display module's brightness a backlight and a
 # keyboard light, which the fake brightnessctl writes into; for the lock's

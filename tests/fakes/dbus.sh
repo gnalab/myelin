@@ -1,3 +1,4 @@
+# shellcheck shell=sh
 # tests/fakes/dbus.sh: sourced (after nss.sh's nss_setup). A private bus for
 # a test: dbus-daemon's session config on a socket in the test's runtime
 # folder, so nothing reaches the machine's buses. Needs DBUS, the dbus
@@ -13,6 +14,8 @@ dbus_start() {
   env ${NSS_ENV:-} "$DBUS/bin/dbus-daemon" --config-file="$DBUS/share/dbus-1/session.conf" \
     --address="unix:path=$1" --nofork > "$1.log" 2>&1 &
   DBUS_PID=$!
+  # (BUS: read by the test that sources this file)
+  # shellcheck disable=SC2034
   BUS=unix:path=$1
   i=0
   until [ -S "$1" ]; do

@@ -13,9 +13,11 @@
 #   probe    the engine with modules of every rule kind and modules that
 #            break the key rules (probe/, probe.qml)
 T=$(cd "$(dirname "$0")/.." && pwd)
-. "$T/lib/suite.sh" settings
+export SUITE=settings
+. "$T/lib/suite.sh"
 # The warnings Settings gives are what this suite provokes: the cases assert
-# them where they matter
+# them where they matter (ALLOW: read by lib/report.sh)
+# shellcheck disable=SC2034
 ALLOW=' settings: '
 PHASES=${PHASES:-engine ipc stepper cases probe}
 
@@ -111,6 +113,8 @@ engine() {
   cp "$S/engine.qml" "$CFG/shell.qml"
   cp "$S/noevent.py" "$CFG/"
   for c in $ENGINE; do
+    # (BGJOBS: read by track, lib/report.sh)
+    # shellcheck disable=SC2034
     ( BGJOBS=
       newhome "$W/h-$c"
       setup "$c" "$H"

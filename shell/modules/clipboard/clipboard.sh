@@ -1,3 +1,4 @@
+# shellcheck shell=sh
 # Clipboard helper for Clipboard.qml: every cliphist call of the shell runs here,
 # under umask 077 with fixed flags. Paths and limits come as arguments, never
 # inside a command string.

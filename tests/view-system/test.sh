@@ -32,7 +32,8 @@
 #             charging the glyph green, on battery above it neither
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
-. "$T/lib/suite.sh" view-system
+export SUITE=view-system
+. "$T/lib/suite.sh"
 
 system() {
   CFG=$W/cfg-system

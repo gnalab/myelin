@@ -32,7 +32,8 @@
 #            closed, it lets go
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
-. "$T/lib/suite.sh" view-bar
+export SUITE=view-bar
+. "$T/lib/suite.sh"
 
 bar() {
   CFG=$W/cfg-bar

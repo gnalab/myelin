@@ -26,7 +26,8 @@
 #              setting emptied lists it again
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
-. "$T/lib/suite.sh" view-find
+export SUITE=view-find
+. "$T/lib/suite.sh"
 
 find_() {
   CFG=$W/cfg-find

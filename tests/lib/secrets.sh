@@ -1,3 +1,4 @@
+# shellcheck shell=sh
 # tests/lib/secrets.sh: sourced after report.sh. A secret a test typed or
 # fed (a password, a token, a command typed with a leading space) must leave
 # no trace: no log line, no file under the shell's state or cache, no

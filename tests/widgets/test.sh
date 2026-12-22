@@ -16,7 +16,8 @@
 #              and warns once ("island: "); a transparent colour or an
 #              empty name draws nothing
 T=$(cd "$(dirname "$0")/.." && pwd)
-. "$T/lib/suite.sh" widgets
+export SUITE=widgets
+. "$T/lib/suite.sh"
 
 pieces() {
   CFG=$W/cfg-pieces
@@ -36,6 +37,8 @@ icon() {
   newhome "$W/h-icon"
   L=$OUT/icon.log
   runqml "$CFG" "$L" 60
+  # (ALLOW: read by qmllog, lib/report.sh)
+  # shellcheck disable=SC2034
   (ALLOW='island: no icon "no-such-icon"' && qmllog icon "$L")
   expect "icon: a missing name warns once, as the island's" "$(grep -c 'island: no icon "no-such-icon" in shell/icons/' "$L")" 1
 }

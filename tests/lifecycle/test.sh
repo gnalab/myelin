@@ -31,7 +31,8 @@
 #            declared twice warns "will not be used"
 # notify needs DBUS, NSSW and GLIB.
 T=$(cd "$(dirname "$0")/.." && pwd)
-. "$T/lib/suite.sh" lifecycle
+export SUITE=lifecycle
+. "$T/lib/suite.sh"
 . "$T/fakes/nss.sh"
 . "$T/fakes/dbus.sh"
 # The warnings a refused state gives (the module is off) are what this suite
@@ -99,13 +100,13 @@ gate() {
   sleep 0.5
   ipc call island close > /dev/null
   for s in sound power launcher clipboard tray; do open_refused "$s" "off at start"; done
-  check "off at start: no clipboard file or folder" "$(ls "$RT/myelin" "$st" 2> /dev/null | grep -i clipboard)" ""
+  check "off at start: no clipboard file or folder" "$(find "$RT/myelin" "$st" -mindepth 1 -maxdepth 1 -iname '*clipboard*' 2> /dev/null)" ""
   check "off at start: no tray IPC target" "$(has_target tray && echo there)" ""
   for s in Audio Media Network Wallpapers Brightness Power Apps Calculator Clipboard Tray; do
     check "off at start: $s never created" "$(count $s)" 0
   done
-  check "off at start: no wallpaper state file" "$(ls "$st" 2> /dev/null | grep -c '^wallpaper.json$')" 0
-  check "off at start: no launcher usage or history file" "$(ls "$st" 2> /dev/null | grep -c '^launcher-')" 0
+  check "off at start: no wallpaper state file" "$(find "$st" -mindepth 1 -maxdepth 1 -name wallpaper.json 2> /dev/null | wc -l)" 0
+  check "off at start: no launcher usage or history file" "$(find "$st" -mindepth 1 -maxdepth 1 -name 'launcher-*' 2> /dev/null | wc -l)" 0
   check "off at start: no PipeWire line in the log" "$(grep -ci pipewire "$LOG")" 0
   # sound on at run time: its view reads Audio
   s=$(without sound)
@@ -118,7 +119,7 @@ gate() {
   setsettings "{ $(echo "$s" | sed 's/, "wallpaper": { "enable": false }//') }"
   poll 5 test -e "$st/wallpaper.json"
   check "wallpaper on at run time: Wallpapers created once" "$(count Wallpapers)" 1
-  check "wallpaper on at run time: state file made" "$(ls "$st" 2> /dev/null | grep -c '^wallpaper.json$')" 1
+  check "wallpaper on at run time: state file made" "$(find "$st" -mindepth 1 -maxdepth 1 -name wallpaper.json 2> /dev/null | wc -l)" 1
   # power on at run time
   setsettings "{ $(without power) }"
   poll 5 log_has 'PROBE created Power$'
@@ -130,7 +131,7 @@ gate() {
   poll 5 test -e "$st/launcher-usage.json"
   opens launcher "launcher on at run time"
   check "launcher on at run time: Apps created once" "$(count Apps)" 1
-  check "launcher on at run time: usage file made" "$(ls "$st" 2> /dev/null | grep -c '^launcher-usage.json$')" 1
+  check "launcher on at run time: usage file made" "$(find "$st" -mindepth 1 -maxdepth 1 -name launcher-usage.json 2> /dev/null | wc -l)" 1
   # clipboard on at run time: Clipboard, its watcher, its lists
   lists() { grep -c 'PROBE list$' "$LOG"; }
   setsettings "{ $(without clipboard) }"
@@ -160,7 +161,7 @@ gate() {
   setsettings "{ $(echo "$OFF" | sed 's/"clipboard": { "enable": false }/"clipboard": { "enable": false, "history": "persistent" }/') }"
   sleep 0.5
   check "clipboard off: a history change reads no list" "$(lists)" "$before"
-  check "clipboard off: no persistent database made" "$(ls "$st" 2> /dev/null | grep -c '^clipboard.db$')" 0
+  check "clipboard off: no persistent database made" "$(find "$st" -mindepth 1 -maxdepth 1 -name clipboard.db 2> /dev/null | wc -l)" 0
   setsettings '{}'
   poll 5 lastwatch_is on
   check "all on: watch on again" "$(lastwatch)" on

@@ -12,7 +12,8 @@
 #            Log.warnOnce's lines: each tag and key's first, once, in order;
 #            Paths.state from the StateDir pragma, prepare() making it 700
 T=$(cd "$(dirname "$0")/.." && pwd)
-. "$T/lib/suite.sh" core
+export SUITE=core
+. "$T/lib/suite.sh"
 PHASES=${PHASES:-tools nocava full lib}
 
 # The package's tools (the launcher's PATH list), and that list without
@@ -92,6 +93,8 @@ full() {
   whole full "$TOOLS:$BASE" || return
   expect "tools: with the package's tools, no warning for one of them ($PKGTOOLS)" \
     "$(warned "$LOG" | grep -xF "$(echo "$PKGTOOLS" | tr ' ' '\n')" | tr '\n' ' ')" ""
+  # (ALLOW: read by problems, lib/report.sh)
+  # shellcheck disable=SC2034
   (ALLOW='tools: ' && problems full "$LOG")
 }
 

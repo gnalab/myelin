@@ -1,3 +1,4 @@
+# shellcheck shell=sh
 # tests/lib/strays.sh: sourced (report.sh, run.sh). What a run leaves running.
 # strays <dir>: the pids of the processes still running from a run in <dir>:
 # an argument starting with <dir>/ (or with it after = or :), as a shell

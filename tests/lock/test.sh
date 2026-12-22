@@ -28,11 +28,14 @@
 # service, giveup, flow and ipc are the fail-closed cases (checks.tests-lock);
 # service, giveup and flow need NSSW (PAM as the test user).
 T=$(cd "$(dirname "$0")/.." && pwd)
-. "$T/lib/suite.sh" lock
+export SUITE=lock
+. "$T/lib/suite.sh"
 . "$T/lib/secrets.sh"
 . "$T/fakes/nss.sh"
 . "$T/fakes/pam.sh"
 . "$T/fakes/sysfs.sh"
+# (ALLOW: read by lib/report.sh)
+# shellcheck disable=SC2034
 ALLOW=
 PHASES=${PHASES:-service giveup flow ipc idle side}
 SECRET=hunter2Secret

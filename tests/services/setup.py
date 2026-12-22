@@ -2,11 +2,14 @@
 # on PATH, the scenario's missing ones left out) for scenario <name> ("unit"
 # for the unit phase); prints
 # "<svc>|<timeline json>|<timeout s>".
-import json, os, shutil, sys
+import json
+import os
+import shutil
+import sys
 
 here = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, here)
-from scen import SCEN
+from scen import SCEN  # noqa: E402
 
 work, name = sys.argv[1:3]
 fake, fb = os.path.join(work, "fake"), os.path.join(work, "bin")
@@ -42,8 +45,8 @@ else:
     end = max(t for t, a in s["timeline"]) / 1000
     out = f"{svc}|{json.dumps(s['timeline'])}|{int(end) + 15}"
 for p, lines in plans.items():
-    for l in lines:
-        assert "\n" not in l, (p, l)
+    for line in lines:
+        assert "\n" not in line, (p, line)
     open(os.path.join(fake, p + ".plan"), "w").write("\n".join(lines) + "\n")
 # The fakes on this run's PATH (tests/fakes/bin/fake, as $FAKEBIN has it)
 for tool in ("cava", "dconf", "fake"):

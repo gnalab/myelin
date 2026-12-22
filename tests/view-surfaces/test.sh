@@ -18,7 +18,8 @@
 #            where the island is
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
-. "$T/lib/suite.sh" view-surfaces
+export SUITE=view-surfaces
+. "$T/lib/suite.sh"
 
 surfaces() {
   CFG=$W/cfg-surfaces

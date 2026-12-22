@@ -1,3 +1,4 @@
+# shellcheck shell=sh
 # nix/boot-check/shellenv.sh: sourced. What a shell started by a check or a
 # test runs in, and what in its log fails it; read by nix/boot-check.nix and
 # tests/lib (env.sh, report.sh).
@@ -14,4 +15,6 @@ shell_env() {
 # A log line matching this (extended regex) fails the run: QML errors, binding
 # loops, missing types, "island: " (a registry or view problem), "settings: "
 # (a settings problem), "will not be used" (an IPC target declared twice)
+# (read by the files that source this one)
+# shellcheck disable=SC2034
 SHELL_FAILS='TypeError|ReferenceError|Binding loop|is not a type|failed to load|Failed to load| island: | settings: |will not be used'

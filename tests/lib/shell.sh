@@ -1,3 +1,4 @@
+# shellcheck shell=sh
 # tests/lib/shell.sh: sourced after env.sh. Configs to run and the shells
 # that run them.
 #   launcher            $W/myelin: the package's launcher with the fakes first

@@ -6,7 +6,10 @@
 # timeout3, gone, slow (1 s then ok); down: ok, exit8, fail5. $FAKE/nm.mode:
 # ok, daemon (every call exits 8), missing (exits 127). `monitor` prints a
 # line whenever $FAKE/nm.json changes and ticks $FAKE/nm-alive.
-import json, os, sys, time
+import json
+import os
+import sys
+import time
 F = os.environ["FAKE"]
 args = sys.argv[1:]
 with open(os.path.join(F, "calls.log"), "a") as f:

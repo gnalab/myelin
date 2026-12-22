@@ -1,5 +1,6 @@
-# tests/lib/env.sh: sourced by suite.sh (`. "$T/lib/env.sh" <suite>`, T the
-# tests folder). Sets up the folders of one run and the environment
+# shellcheck shell=sh
+# tests/lib/env.sh: sourced by suite.sh (SUITE the suite, T the tests
+# folder). Sets up the folders of one run and the environment
 # every shell of it starts with; nothing is written into the repo.
 #   R    the repo (default: the folder above tests/)
 #   T    the tests folder
@@ -11,7 +12,7 @@
 # folder).
 
 : "${T:?set T=<tests folder> before sourcing env.sh}"
-SUITE=$1
+: "${SUITE:?set SUITE=<suite> before sourcing env.sh}"
 R=${R:-$(cd "$T/.." && pwd)}
 W=${W:-$(mktemp -d "${TMPDIR:-/tmp}/myelin-$SUITE.XXXXXX")}
 OUT=${OUT:-$W/out}

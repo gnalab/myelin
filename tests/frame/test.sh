@@ -24,7 +24,8 @@
 #              Tab and Shift+Tab move between the sections' focus targets
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
-. "$T/lib/suite.sh" frame
+export SUITE=frame
+. "$T/lib/suite.sh"
 
 frame() {
   CFG=$W/cfg-frame

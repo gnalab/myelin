@@ -22,7 +22,8 @@
 #            log, argv or file of the shell's; nmcli's stderr in no log line
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
-. "$T/lib/suite.sh" view-connect
+export SUITE=view-connect
+. "$T/lib/suite.sh"
 . "$T/lib/secrets.sh"
 
 view() {

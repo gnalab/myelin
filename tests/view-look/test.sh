@@ -28,7 +28,8 @@
 #              the selection and Enter keeps it, "enter" sets only on Enter
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
-. "$T/lib/suite.sh" view-look
+export SUITE=view-look
+. "$T/lib/suite.sh"
 
 look() {
   CFG=$W/cfg-look

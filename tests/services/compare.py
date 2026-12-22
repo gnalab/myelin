@@ -4,11 +4,14 @@
 # TOL ms. --write stores the events as the expectations instead (review them
 # before keeping them). Prints "PASS services: <name>" or "FAIL services:
 # <name> :: <mismatches>" per log.
-import datetime, os, re, sys
+import datetime
+import os
+import re
+import sys
 
 here = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, here)
-from scen import SCEN
+from scen import SCEN  # noqa: E402
 
 TOL = 250
 NOISE = ["Fontconfig", "Signal QQmlEngine::quit()", "Detected locale", "Could not register app ID",
@@ -26,8 +29,8 @@ def stamp(s):
 
 def events(name):
     raw, t0, off = [], None, None
-    for l in open(os.path.join(logs, name + ".log"), errors="replace"):
-        m = LINE.match(l.rstrip("\n"))
+    for line in open(os.path.join(logs, name + ".log"), errors="replace"):
+        m = LINE.match(line.rstrip("\n"))
         if not m:
             continue
         t, level, cat, text = stamp(m[1]), m[2], m[3], m[4]
@@ -49,8 +52,8 @@ def events(name):
                 raw.append((t, f"unexpected {cat or ''}: {text}"))
     assert t0 is not None, f"{name}: no t0"
     ev = [(round(t + off - t0), x) for t, x in raw]
-    for l in open(os.path.join(logs, name + ".fake")):
-        ms, x = l.rstrip("\n").split(" ", 1)
+    for line in open(os.path.join(logs, name + ".fake")):
+        ms, x = line.rstrip("\n").split(" ", 1)
         ev.append((int(ms) - t0, x))
     ev.sort()
     return ev
@@ -58,8 +61,8 @@ def events(name):
 
 def read(path):
     out = []
-    for l in open(path):
-        t, x = l.rstrip("\n").split("\t", 1)
+    for line in open(path):
+        t, x = line.rstrip("\n").split("\t", 1)
         out.append((int(t), x))
     return out
 

@@ -11,7 +11,8 @@
 #   pressout press-out.qml: a press outside a typing NumberField (slider
 #            drag, button, empty spot) ends the typing and still acts
 T=$(cd "$(dirname "$0")/.." && pwd)
-. "$T/lib/suite.sh" controls
+export SUITE=controls
+. "$T/lib/suite.sh"
 PHASES=${PHASES:-pieces hold pressout}
 
 # qmltest <name> <qml> <timeout s>: the qml as shell.qml of a copy of the

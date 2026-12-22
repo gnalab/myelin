@@ -16,7 +16,10 @@
 # modulelist/ is edited as by hand for each module added or left out.
 # dup-target: the probe's target turned into the core one "settings" (the
 # run-time backstop must warn).
-import os, re, shutil, sys
+import os
+import re
+import shutil
+import sys
 
 out, variant = sys.argv[1:3]
 here = os.path.dirname(os.path.realpath(__file__))

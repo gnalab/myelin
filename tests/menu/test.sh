@@ -21,7 +21,8 @@
 #   rebuilt  a MenuLayer that goes (the island rebuilt for a new output)
 #            closes the menu: menuShown off, no spec
 T=$(cd "$(dirname "$0")/.." && pwd)
-. "$T/lib/suite.sh" menu
+export SUITE=menu
+. "$T/lib/suite.sh"
 
 menu() {
   CFG=$W/cfg-menu
