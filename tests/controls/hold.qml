@@ -1,10 +1,8 @@
-// A held Stepper button speeds up (controls/Stepper.qml; design "General
-// rules" F): one step on the press, after Theme.stepRepeatDelay (400 ms)
-// one every Theme.stepRepeatInterval (100 ms), and from the Stepper's
-// burstAfter (2 s) on ten at a time. The single steps are counted (16
-// repeats between 400 ms and 2 s), so a late timer stretches the times but
-// never changes the steps; the times are checked as never early. Real
-// pointer events (QtTest's TestCase, never run as a test case itself).
+// A held Stepper button repeats at Qt's button rate (controls/Stepper.qml,
+// autoRepeat, Qt's default timing): nothing on the press, a step after
+// 300 ms, one every 100 ms, one more on the release, then none. One step at a time all along (no speed-up).
+// The times are checked as never early. A click without a hold steps once.
+// Real pointer events (QtTest's TestCase, never run as a test case itself).
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -25,6 +23,9 @@ ShellRoot {
     // A timer may fire this much early (Qt's coarse timers: 5 % of its
     // interval), each of a row of them
     readonly property int early: 25
+    // Qt's button repeat: the first after this long, then one every interval
+    readonly property int delay: 300
+    readonly property int interval: 100
 
     function more(): var {
         return t.find(st, x => x.steps !== undefined && x.steps > 0);
@@ -66,23 +67,25 @@ ShellRoot {
 
         prefix: "hold: "
         steps: [() => t.waitFor(() => root.more()?.width > 0, 5000, "the stepper laid out"), () => {
-                t.check("burst after 16 repeats", st.burstRepeats, 16);
+                // A click: one step
+                tc.mouseClick(root.more(), 5, 5);
+                t.check("a click steps once", root.deltas(), [1]);
+                root.moves = [];
+                st.value = 0;
                 root.pressedAt = Date.now();
                 tc.mousePress(root.more(), 5, 5);
-                // The press, 16 single repeats, then three bursts
-                return t.waitFor(() => root.moves.length >= 20, 10000, "20 steps while held");
+                t.check("nothing on the press", root.moves.length, 0);
+                return t.waitFor(() => root.moves.length >= 12, 10000, "12 steps while held");
             }, () => {
                 tc.mouseRelease(root.more(), 5, 5);
                 root.atRelease = root.moves.length;
                 const d = root.deltas();
-                t.check("one step on the press, 16 repeats of one", d.slice(0, 17), Array(17).fill(1));
-                t.check("then ten at a time", d.slice(17).every(x => x === 10) ? d.slice(17, 20) : d.slice(17), [10, 10, 10]);
+                t.check("one step at a time", d.every(x => x === 1), true);
                 const at = root.moves.map(m => m[1]);
-                t.ok("the press steps at once", at[0] < 300, at[0]);
-                t.ok("the first repeat after the delay", at[1] >= Theme.stepRepeatDelay - root.early, at[1]);
-                const gaps = at.slice(2).map((x, i) => x - at[i + 1]);
-                t.ok("a repeat every interval, never sooner", gaps.every(g => g >= Theme.stepRepeatInterval - root.early), gaps);
-                t.ok("the burst after burstAfter", at[17] >= 0.95 * st.burstAfter - root.early, at[17]);
+                t.ok("the first repeat after the delay", at[0] >= root.delay - root.early, at[0]);
+                // (the last step is the release's)
+                const gaps = at.slice(1).map((x, i) => x - at[i]);
+                t.ok("a repeat every interval, never sooner", gaps.slice(0, -1).every(g => g >= root.interval - root.early), gaps);
                 return t.hold(400);
             }, () => {
                 t.check("stops on release", root.moves.length, root.atRelease);

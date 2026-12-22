@@ -2233,9 +2233,9 @@ Controls (`shell/controls/`):
   rounded to a multiple of its step) and emits `typed(v)`; Esc or a text that is no number leave
   it as it was. `typing: false` keeps it
   a plain value; `editing` is true while typed.
-- `Stepper`: two quiet IconButtons (− and +) around a NumberField; held, a button repeats after
-  400 ms every 100 ms, from 2 s on ten steps at a time; Enter types the value; nothing steps while
-  it is typed.
+- `Stepper`: two quiet IconButtons (− and +) around a NumberField; a click steps once, held a
+  button repeats at Qt's rate (after 300 ms, every 100 ms); Enter types the value; nothing steps
+  while it is typed.
 - `Field`: the search line sits on the rows' grid (glyph in the lead column, text at the text
   column); `backTo` is the way back: a quiet back button on the lead column, the name on the text
   column, a "/", then the text; a boxed field is the form height with corners `controlRadius`;

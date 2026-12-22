@@ -2,12 +2,12 @@
 # The controls suite: the shared controls (shell/controls/, widgets/Track) in
 # a copy of the installed shell, real pointer and key events (QtTest).
 #   pieces   controls.qml: NumberField's typing (Enter takes it, clamped and
-#            snapped; Esc, focus loss and no number leave it), the Stepper's
+#            snapped, focus loss too; Esc and no number leave it), the Stepper's
 #            typing and keys, IconButton quiet at rest, Chip at the control
 #            height with its chevron and menu, Segmented, Slider steps,
 #            Button and Field forms, Track a pill, HoverFill's levels
-#   hold     hold.qml: a held Stepper button's speed-up, its steps and their
-#            times (400 ms, then every 100 ms, ten at a time from 2 s)
+#   hold     hold.qml: a held Stepper button's repeat, its steps and their
+#            times (Qt's: 300 ms, then every 100 ms, one more on release)
 # Run by tests/run.sh (or alone: sh tests/controls/test.sh). Phases: $PHASES
 # (default all).
 T=$(cd "$(dirname "$0")/.." && pwd)

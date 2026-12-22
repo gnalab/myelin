@@ -36,17 +36,11 @@
  "stepper-typed": [
   ["controls/Stepper.qml", "onTyped: v => root.moved(v)", "onTyped: v => {}"]
  ],
- "stepper-burst": [
-  ["controls/Stepper.qml", "root.stepBy(button.repeats >= root.burstRepeats ? root.burstSteps * button.steps : button.steps);", "root.stepBy(button.steps);"]
- ],
- "stepper-burstcount": [
-  ["controls/Stepper.qml", "readonly property int burstRepeats: Math.ceil((burstAfter - Theme.stepRepeatDelay) / Theme.stepRepeatInterval)", "readonly property int burstRepeats: Math.ceil(burstAfter / Theme.stepRepeatInterval)"]
- ],
  "stepper-delay": [
-  ["controls/Stepper.qml", "repeat.interval = Theme.stepRepeatDelay;", "repeat.interval = Theme.stepRepeatInterval;"]
+  ["controls/Stepper.qml", "autoRepeat: true", "autoRepeat: true\n        autoRepeatDelay: 100"]
  ],
  "stepper-interval": [
-  ["controls/Stepper.qml", "                interval = Theme.stepRepeatInterval;", "                interval = Theme.stepRepeatInterval / 2;"]
+  ["controls/Stepper.qml", "autoRepeat: true", "autoRepeat: true\n        autoRepeatInterval: 50"]
  ],
  "stepper-quiet": [
   ["controls/Stepper.qml", "component StepButton: IconButton {", "component StepButton: IconButton {\n        active: true"]

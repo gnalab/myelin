@@ -116,13 +116,13 @@ ShellRoot {
                 eq("stops on release", st.value, root.held);
                 // Keys with the focus ring
                 setup(5, 0, 10, 1);
-                st.forceActiveFocus();
+                st.forceActiveFocus(Qt.TabFocusReason);
                 tc.keyClick(Qt.Key_Right);
                 eq("Right steps", st.value, 6);
                 tc.keyClick(Qt.Key_Left);
                 tc.keyClick(Qt.Key_Left);
                 eq("Left steps", st.value, 4);
-                const ring = t.find(st, x => x.byPointer !== undefined);
+                const ring = t.find(st, x => x instanceof FocusRing);
                 eq("ring shown", ring?.shown, true);
                 tc.mousePress(buttons().less, 5, 5);
                 tc.mouseRelease(buttons().less, 5, 5);

@@ -182,8 +182,8 @@
  "stepper-norelease": [
   [
    "controls/Stepper.qml",
-   "            if (!held) {\n                repeat.stop();\n                return;\n            }",
-   "            if (!held)\n                return;"
+   "autoRepeat: true",
+   "autoRepeat: false"
   ]
  ],
  "stepper-disable": [
@@ -196,15 +196,15 @@
  "stepper-keys": [
   [
    "controls/Stepper.qml",
-   "    Keys.onRightPressed: {\n        ring.keyUsed();\n        stepBy(1);\n    }",
+   "    Keys.onRightPressed: root.stepBy(1)\n",
    ""
   ]
  ],
  "stepper-ring": [
   [
    "controls/Stepper.qml",
-   "            ring.pointerUsed();\n            root.stepBy(steps);",
-   "            root.stepBy(steps);"
+   "onPressed: ring.pointerUsed()",
+   "onPressed: {}"
   ]
  ],
  "overrides-undo": [

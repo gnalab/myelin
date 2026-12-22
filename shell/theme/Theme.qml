@@ -720,12 +720,6 @@ Singleton {
     // A danger button's second step waits this long for the second click
     // (also a power tile's Again, power.confirm "twice")
     readonly property int confirmTimeout: 2000
-    // A stepper's − or + held down steps again after stepRepeatDelay, then
-    // every stepRepeatInterval (no motion: a key-repeat-like rate)
-    readonly property int stepRepeatDelay: 400
-    readonly property int stepRepeatInterval: 100
-    // ... and from stepBurstAfter on (from the press) ten steps at a time
-    readonly property int stepBurstAfter: 2000
     // The settings page's step for a value in ms: msStep, and msStepLong for
     // a value above msStepLongFrom (design "Options", Units on the page)
     readonly property int msStep: 10
