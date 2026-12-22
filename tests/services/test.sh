@@ -40,7 +40,7 @@ svccfg "$W/cfg-unit" unit
 # quit) or its timeout, then its events compared
 scenario() {
   n=$1 wd=$W/$1
-  line=$("$PY" -B "$S/setup.py" "$wd" "$n") || exit 2
+  line=$("$PY" -B "$S/prepare.py" "$wd" "$n") || exit 2
   IFS='|' read -r svc tl to << EOF
 $line
 EOF

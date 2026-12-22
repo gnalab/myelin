@@ -1,4 +1,4 @@
-# setup.py <work dir> <name>: makes <work>/fake (plans) and <work>/bin (the fakes
+# prepare.py <work dir> <name>: makes <work>/fake (plans) and <work>/bin (the fakes
 # on PATH, the scenario's missing ones left out) for scenario <name> ("unit"
 # for the unit phase); prints
 # "<svc>|<timeline json>|<timeout s>".
