@@ -379,7 +379,6 @@
           ];
           launcher = {
             frecency = 7;
-            rows = 6;
             history = 0;
             shiftEnter = "run";
             terminal = ''"my term" -e'';
