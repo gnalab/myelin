@@ -9,19 +9,12 @@ import "../../lib/Exit.js" as Exit
 import "NmProfiles.js" as NmProfiles
 import "VpnModel.js" as VpnModel
 
-// The VPN panel's NetworkManager source: the VPN and WireGuard profiles
-// (`nmcli connection show`), each connected and disconnected by its uuid.
-// While shown, `nmcli monitor` says when to list them again (300 ms after
-// its last line), with a poll every 60 s (30 s while the panel shows) in
-// case it missed one. A profile that needs a password NetworkManager has no
-// agent for asks for it (`asking`); the typed values go to `connection up`
-// on stdin as a passwd-file (Job.input), never on argv, and are kept
-// nowhere. Every nmcli runs with LC_ALL=C, each but `nmcli monitor` under
-// coreutils' `timeout`;
-// what it writes is never logged (only the kind of a failure and its exit
-// code). A profile that connects can be cancelled (cancel(): `connection
-// down` beside the running up, whose failure then is none). Vpn.qml makes
-// one and binds `live`, `viewing`, `listed`, `auto`.
+// VPN source "nm": NetworkManager VPN and WireGuard profiles, switched by uuid. While shown,
+// `nmcli monitor` triggers a relist 300 ms after its last line, plus a safety poll every 60 s (30 s
+// while viewing). Passwords without an agent are asked for (`asking`); typed values go to
+// `connection up` on stdin as a passwd-file, never on argv, and are kept nowhere. nmcli runs with
+// LC_ALL=C, all but `monitor` under `timeout`; its output is never logged, only failure kind and
+// exit code.
 Scope {
     id: root
 
@@ -31,29 +24,24 @@ Scope {
     property bool listed: false
     property bool auto: false
 
-    // The profiles of the last good list; `present`: it had one
+    // From the last good list
     property var profiles: []
     readonly property bool present: found
     property bool found: false
     readonly property bool shown: live && (listed || auto && found)
-    // "probing", "ready", "missing" (no nmcli), "daemon" (NetworkManager
-    // isn't running), "unknown"
+    // "probing", "ready", "missing" (no nmcli), "daemon" (NetworkManager not running), "unknown"
     property string state: "probing"
-    // What is missing, while `state` is "missing"
     property string missingNote: ""
-    // The profile an up or down runs for and what it is
+    // Profile id and action ("up"/"down") running
     property string actionId: ""
     property string action: ""
-    // A failed action: { id, text }
+    // { id, text }
     property var failed: null
-    // The profile whose connecting was cancelled (its up's end is no
-    // failure)
+    // Cancelled profile: its up's failure is not shown
     property string cancelled: ""
-    // The profile asking for secrets: { id, asks: [{ id, label }], wrong }
+    // { id, asks: [{ id, label }], wrong }
     property var asking: null
-    // Secrets went with the running up
     property bool sentSecrets: false
-    // When the last probe ran (ms)
     property real probedAt: 0
 
     readonly property var env: ({
@@ -108,7 +96,7 @@ Scope {
         listJob.run();
     }
 
-    // Looks for profiles while not shown: at most once per 30 s
+    // While not shown: at most once per 30 s
     function probe(): void {
         if (!live || shown || !auto || Date.now() - probedAt < 30000)
             return;
@@ -145,8 +133,7 @@ Scope {
         downJob.run();
     }
 
-    // Ends `id`'s connecting (one that runs here or that NetworkManager
-    // reports activating): `connection down` by its uuid
+    // `connection down` of a profile activating (here or elsewhere)
     function cancel(id: string): void {
         if (!shown || cancelJob.busy)
             return;
@@ -155,14 +142,13 @@ Scope {
         cancelJob.run();
     }
 
-    // The values typed for `id`'s asks: { <entry id>: text }; used once
+    // Typed values { <entry id>: text }, used once
     function answer(id: string, values: var): void {
         if (asking === null || asking.id !== id)
             return;
         let secrets = "";
         for (const a of asking.asks)
             secrets += `${a.id}:${Nmcli.passwdValue(values[a.id] ?? "")}\n`;
-        // A refusal before is old news once it is sent again
         asking = Object.assign({}, asking, {
             wrong: false
         });
@@ -188,18 +174,15 @@ Scope {
         upJob.run();
     }
 
-    // A failed list or action: logs its kind and exit code, never what
-    // nmcli wrote
+    // Logs only the kind and exit code, never what nmcli wrote
     function fail(what: string, code: int, err: string): var {
         const f = NmProfiles.failure(code, err, what === "up" && sentSecrets, Nmcli.commonError, Nmcli.errorLine);
-        // A profile asking for its password is no failure
         if (f.kind !== "ask")
             Log.warnOnce("vpn", `nm ${what} ${f.kind} ${code}`, `nmcli connection ${what}: ${f.kind} (exit ${code})`);
         return f;
     }
 
-    // A failure that says the tool or its daemon is gone: the state for it
-    // (true), else false
+    // Sets the state for a missing tool or daemon; false for other failures
     function gone(f: var): bool {
         if (f.kind !== "missing" && f.kind !== "daemon")
             return false;
@@ -213,7 +196,6 @@ Scope {
         const id = actionId;
         action = "";
         if (what === "up" && cancelled === id && code !== 0) {
-            // Cancelled: the up's failure is the cancel's doing
             cancelled = "";
             asking = null;
         } else if (code === 0) {
@@ -223,7 +205,7 @@ Scope {
             const f = fail(what, code, err);
             gone(f);
             if (f.kind === "ask") {
-                // Secrets sent but more wanted: ask for all of them again
+                // Secrets sent but more wanted: ask for all again
                 const before = sentSecrets && asking !== null && asking.id === id ? asking.asks : [];
                 asking = {
                     id: id,
@@ -292,7 +274,7 @@ Scope {
         onFinished: (code, out, err) => root.ended("down", code, err)
     }
 
-    // Cancel's down, beside a running up (exit 10: it wasn't active)
+    // Runs beside the up (exit 10: it wasn't active)
     Job {
         id: cancelJob
 
@@ -326,7 +308,6 @@ Scope {
             root.list()
     }
 
-    // The safety poll
     Timer {
         interval: root.viewing ? 30000 : 60000
         repeat: true

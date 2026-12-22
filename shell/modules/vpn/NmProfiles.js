@@ -1,12 +1,10 @@
-// The VPN panel's NetworkManager source (VpnNm.qml): nmcli's profile list
-// and what a failed `connection up` or `down` means. nmcli runs with LC_ALL=C,
-// so its messages are fixed English.
+// Parsers for VpnNm: nmcli's profile list and failed `connection up`/`down` runs (nmcli runs with
+// LC_ALL=C, so its messages are fixed English).
 .pragma library
 .import "../../lib/Exit.js" as Exit
 
-// `nmcli -t -f NAME,UUID,TYPE,ACTIVE,DEVICE,STATE connection show` -> the
-// VPN and WireGuard profiles: [{ name, uuid, type, active, state }] by name.
-// `split` is Nmcli.fields (a terse line's fields, escapes undone).
+// `nmcli -t -f NAME,UUID,TYPE,ACTIVE,DEVICE,STATE connection show` -> VPN and WireGuard profiles
+// [{ name, uuid, type, active, state }] by name. `split` is Nmcli.fields.
 function profiles(text, split) {
     const out = [];
     for (const line of text.split("\n")) {
@@ -26,25 +24,20 @@ function profiles(text, split) {
     return out.sort((a, b) => a.name.localeCompare(b.name) || a.uuid.localeCompare(b.uuid));
 }
 
-// An entry id's label: its last segment, capitalised
-// ("vpn.secrets.password" -> "Password")
+// "vpn.secrets.password" -> "Password"
 function label(id) {
     const last = id.split(".").pop() || id;
     return last.charAt(0).toUpperCase() + last.slice(1).replace(/[-_]/g, " ");
 }
 
-// Entries an interactive login fills (OpenConnect's single sign-on and
-// one-time codes): no field of the panel can answer them
+// Entries only an interactive login can fill (OpenConnect SSO, one-time codes)
 function interactive(id) {
     return /cookie|gwcert|gateway|resolve|otp|token/i.test(id);
 }
 
-// What a failed nmcli run means: { kind, text, asks }. kind: "missing"
-// (nmcli isn't there), "daemon" (NetworkManager isn't running), "polkit",
-// "ask" (asks: the entries to type, [{ id, label }]), "wrong" (the secrets
-// sent were refused), "sso", "timeout", "gone" (no such profile), "failed".
-// `code`: the exit code (Exit.kind; 3: nmcli's own --wait ran out);
-// `sent`: secrets went with it; `common` is Nmcli.commonError.
+// A failed nmcli run -> { kind, text, asks }. kind: "missing", "daemon", "polkit", "ask" (asks:
+// [{ id, label }] to type), "wrong" (sent secrets refused), "sso", "timeout", "gone", "failed".
+// `code` 3: nmcli's --wait ran out; `sent`: secrets went with it; `common` is Nmcli.commonError.
 function failure(code, err, sent, common, errorLine) {
     const exit = Exit.kind(code);
     if (exit === "missing")

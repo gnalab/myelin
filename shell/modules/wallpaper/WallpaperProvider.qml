@@ -4,9 +4,7 @@ import QtQuick
 
 import qs.services
 
-// Gives Bus the wallpaper Wallpapers picked for each output (the lock
-// screen's lock.background "wallpaper"), while it exists: Main.qml makes one
-// while the module is on.
+// Gives Bus each output's wallpaper (lock.background "wallpaper") while the module is on
 WallpaperSource {
     id: root
 

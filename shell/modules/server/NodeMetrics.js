@@ -1,5 +1,5 @@
-// The Server panel's node source: node_exporter's /metrics text, only the
-// metrics it shows read; CPU between two reads (the memo).
+// Server source "node": node_exporter's /metrics text, only the shown metrics; CPU between two
+// reads (the memo).
 .pragma library
 
 function requests(src, memo) {

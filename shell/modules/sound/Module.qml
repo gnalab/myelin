@@ -1,7 +1,5 @@
-// Sound: the default output's volume, the outputs, the apps playing audio
-// and the microphone while an app records (Audio.qml, PipeWire) as a panel
-// with a dock icon, set by the volume keys (`volume` IPC), with the volume
-// and output peeks.
+// Sound: volume, outputs, playing apps and the recording microphone over PipeWire as a panel with
+// a dock icon, the `volume` IPC target for the volume keys, and volume and output peeks.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -83,7 +81,7 @@ ModuleSpec {
                     muted: d.muted === true
                 })
         },
-        // The default output switched to another device: { name, headphones }
+        // Default output switched to another device: { name, headphones }
         PeekSpec {
             kind: "output"
             shape: "status"

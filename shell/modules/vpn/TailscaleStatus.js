@@ -1,14 +1,11 @@
-// The VPN panel's Tailscale source (VpnTailscale.qml): `tailscale status
-// --json` read defensively (its format isn't stable), the exit nodes as
-// rows and what a failed tailscale run means.
+// Parsers for VpnTailscale: `tailscale status --json` read defensively (the format isn't stable),
+// exit nodes as rows, failed runs.
 .pragma library
 .import "../../lib/Exit.js" as Exit
 
-// The id of the "No exit node" row (an exit node's id is its first
-// Tailscale IP)
+// Id of the "No exit node" row (exit node ids are their first Tailscale IP)
 var noExitNode = "none";
 
-// status --json text -> the object, or null
 function parse(text) {
     try {
         const s = JSON.parse(text);
@@ -18,9 +15,8 @@ function parse(text) {
     }
 }
 
-// The backend's state as the panel's status: "ready" (Running, Starting,
-// Stopped), "login" (NeedsLogin), "approval" (NeedsMachineAuth),
-// "unknown" (NoState or anything else)
+// "ready" (Running, Starting, Stopped), "login" (NeedsLogin), "approval" (NeedsMachineAuth), else
+// "unknown"
 function state(s) {
     switch (s?.BackendState) {
     case "Running":
@@ -52,17 +48,14 @@ function located(peer) {
     return str(peer.Location?.City) !== "" || str(peer.Location?.CountryCode) !== "";
 }
 
-// The exit node in use: its peer, or null
+// Peer of the exit node in use, or null
 function current(s) {
     const id = str(s?.ExitNodeStatus?.ID);
     return peers(s).find(p => p.ExitNode === true || id !== "" && p.ID === id) ?? null;
 }
 
-// The exit nodes as rows ({ id, name, detail, current, offline, ... }):
-// "No exit node" first, the tailnet's own nodes (no location) by host
-// name, then the located ones (Mullvad's) by `mode`: "city" one row per
-// city (the node in use there, else the online one of highest Priority),
-// "all" every node, "own" none.
+// Exit node rows: "No exit node", own nodes by host name, then located (Mullvad) ones by `mode`:
+// "city" one per city (the one in use, else the online one of highest Priority), "all", "own" none.
 function exitNodes(s, mode) {
     const cur = current(s);
     const options = peers(s).filter(p => p.ExitNodeOption === true && ip(p) !== "");
@@ -106,8 +99,7 @@ function exitNodes(s, mode) {
         })).concat(own, away);
 }
 
-// The line under the title while connected: the exit node's city, else
-// the tailnet's name
+// Exit node's city, else the tailnet name
 function subtitle(s) {
     const cur = current(s);
     if (cur !== null && str(cur.Location?.City) !== "")
@@ -115,9 +107,8 @@ function subtitle(s) {
     return str(s?.CurrentTailnet?.Name);
 }
 
-// What a failed tailscale run means: { kind, text }. kind: "missing",
-// "daemon", "denied", "flags" (`up` would need the user's flags), "timeout",
-// "failed".
+// { kind, text }; kind "missing", "daemon", "denied", "flags" (`up` needs the user's flags),
+// "timeout", "failed"
 function failure(code, err) {
     if (Exit.kind(code) === "missing")
         return { kind: "missing", text: Exit.missingText(code, "tailscale") };
@@ -132,7 +123,7 @@ function failure(code, err) {
     return { kind: "failed", text: `tailscale failed (exit ${code})` };
 }
 
-// A login link the panel opens: https only
+// https only
 function loginUrl(s) {
     const u = str(s?.AuthURL);
     return /^https:\/\/[^\s]+$/.test(u) ? u : "";

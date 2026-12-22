@@ -12,31 +12,16 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// Power (design "System" E): with a battery the PanelHeader (the battery's
-// glyph, green while charging; its level as the title, the estimate as the
-// status line: UPower's time left or until full, "on AC"; below battery.low
-// on battery "· plug in the charger" after it, the line red); without one no
-// header and the profiles come first.
-// Then the profile switcher (when power-profiles-daemon runs), a Segmented
-// at the panel's width, and the actions power.actions names as tiles, in
-// its order. Awake (Idle.keepAwake) is a toggle, lit
-// while on, and keeps the panel open; any other tile closes the island and
-// runs. Those that can't be undone (Actions.js `asks`) ask first, as
-// power.confirm says: "hold" runs once the pointer or Enter held the tile
-// for Theme.holdTime (a ring fills, the label says Hold; letting go or
-// leaving the tile cancels), "twice" arms it for Theme.confirmTimeout (the
-// label says Again in bad) and a second click or Enter runs, "off" runs on
-// the first click. A held key's repeats count for nothing. A second hold
-// (the pointer and Enter at once) ends both; an arrow key, the key help and
-// a change of power.confirm or power.actions end a hold and an Again.
+// Power panel: with a battery a PanelHeader (level, UPower estimate, red below battery.low), the
+// profile switcher (with power-profiles-daemon), and a tile per power.actions entry. Awake toggles
+// Idle.keepAwake and keeps the panel open; other tiles close the island and run. Actions with
+// `asks` follow power.confirm: "hold" runs after Theme.holdTime held (pointer or Enter; releasing
+// or leaving cancels), "twice" arms for Theme.confirmTimeout and runs on the second use, "off" runs
+// at once. A second simultaneous hold, an arrow key, the key help, closing, or a change of
+// power.confirm or power.actions ends a hold or an Again. Key repeats count for nothing.
 //
-// Keys: Left and Right move the keyboard focus between the tiles (from
-// none, the first; they stop at the ends), Up to the profile switcher
-// (whose own Left and Right pick), Down back to the tile it came from;
-// Enter uses the focused tile; L locks at once; 1 2 3 pick the shown
-// profiles by place. Nothing is focused on opening. F1 or "?" shows the
-// keys (PanelView's key help, from `keys`); any key closes it. Esc and the
-// rest go on to the island. Closing ends a hold and an Again.
+// Keys (see `keys`): Left/Right move between tiles, Up to the switcher, Down back; Enter uses the
+// focused tile; L locks; 1 2 3 pick a profile. Nothing is focused on opening.
 PanelView {
     id: root
 
@@ -65,24 +50,21 @@ PanelView {
             shutdown: "power",
             logout: "log-out"
         })
-    // Under the level: "about 3 h 10 min left", "charging · full in about
-    // 40 min"; without UPower's estimate nothing on battery, "on AC" plugged
-    // in; low on battery "plug in the charger" after it
+    // "about 3 h 10 min left", "charging · full in about 40 min", "on AC" without an estimate;
+    // "plug in the charger" appended when low
     readonly property string batteryDetail: Battery.charging ? (Battery.timeToFull > 0 ? "charging · full in about " + Format.duration(Battery.timeToFull) : "on AC") : [Battery.timeToEmpty > 0 ? "about " + Format.duration(Battery.timeToEmpty) + " left" : "", Battery.batteryLow ? "plug in the charger" : ""].filter(t => t !== "").join(" · ")
 
-    // power.confirm: "hold", "twice" or "off"
+    // "hold", "twice" or "off"
     readonly property string confirm: Settings.values.power.confirm
-    // The tile a hold runs ("" for none), what holds it ("pointer" or
-    // "key") and how far the hold is, 0 to 1 (holdAnimation)
+    // Held tile id or "", held by "pointer" or "key", progress 0 to 1
     property string holdId: ""
     property string holdBy: ""
     property real holdProgress: 0
-    // The tile a first click armed ("twice"; "" for none)
+    // Tile armed by a first use ("twice"), or ""
     property string armedId: ""
-    // The tile Down goes back to from the profile switcher
+    // Tile Down returns to from the switcher
     property int lastTile: 0
-    // The keys and what they do; the key help lists them. Read with press()
-    // and release() below, which it describes.
+    // For the key help; press() and release() implement them
     keys: {
         const tiles = Power.actions.length > 0;
         const asking = Power.actions.filter(a => a.asks).map(a => a.label).join(", ");
@@ -115,8 +97,7 @@ PanelView {
     }
     helpQuestion: true
 
-    // Whatever changes under a hold or an Again ends it: tiles made anew
-    // may never report their release
+    // Recreated tiles may never report their release
     onConfirmChanged: reset()
     Connections {
         target: Power
@@ -131,20 +112,18 @@ PanelView {
         if (active)
             opened();
     }
-    // Made while already active (the gallery remakes its views)
+    // Created while already active (the gallery recreates its views)
     Component.onCompleted: {
         if (active)
             opened();
     }
 
-    // Opening: the key help closed, nothing focused, the keys here
     function opened(): void {
         hideHelp();
         lastTile = 0;
         dropFocus();
     }
 
-    // No tile or switcher focused; the keys stay with the view
     function dropFocus(): void {
         for (const t of tileItems())
             t.focus = false;
@@ -152,13 +131,11 @@ PanelView {
         root.forceActiveFocus();
     }
 
-    // No hold, nothing armed
     function reset(): void {
         cancelHold();
         disarm();
     }
 
-    // The tiles, in their order
     function tileItems(): var {
         const out = [];
         for (let i = 0; i < tileRepeater.count; i++)
@@ -166,8 +143,7 @@ PanelView {
         return out.filter(t => t !== null);
     }
 
-    // Left and Right: the tile `delta` on from the focused one (from none,
-    // the first)
+    // Focus the tile `delta` from the focused one (from none: the first)
     function moveFocus(delta: int): void {
         const list = tileItems();
         if (list.length === 0)
@@ -176,13 +152,11 @@ PanelView {
         list[lastTile].forceActiveFocus(Qt.TabFocusReason);
     }
 
-    // `action` runs only after a hold (power.confirm "hold")
     function holds(action: var): bool {
         return action.asks && confirm === "hold";
     }
 
-    // A hold of tile `id` by `by` ("pointer" or "key"); a second one while
-    // a hold runs ends both
+    // A second hold while one runs ends both
     function startHold(id: string, by: string): void {
         if (holdId !== "") {
             cancelHold();
@@ -211,8 +185,8 @@ PanelView {
         armedId = "";
     }
 
-    // A tile used (a click, or Enter where no hold runs it): Awake toggles,
-    // one that asks arms ("twice") or waits for its hold, the rest run
+    // A click, or Enter without a hold: Awake toggles, "twice" arms first, a "hold" action waits
+    // for its hold, the rest run
     function use(action: var): void {
         if (holds(action))
             return;
@@ -227,16 +201,14 @@ PanelView {
             run(action.id);
     }
 
-    // Close first: the focus goes back to where it was taken from before
-    // the lock (niri refuses focus moves while locked)
+    // Close first so focus returns before the lock (niri refuses focus moves while locked)
     function run(id: string): void {
         reset();
         IslandState.close();
         Power.run(id);
     }
 
-    // The view's keys (`keys`); the rest goes on to the island. With the
-    // key help open any key only closes it.
+    // With the key help open any key only closes it; unhandled keys go on to the island
     function press(event: var): bool {
         const helpWasOpen = helpShown;
         if (helpKey(event, true) || helpWasOpen) {
@@ -249,7 +221,6 @@ PanelView {
         if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
             return false;
         const list = tileItems();
-        // An arrow ends a hold or an Again
         const arrow = [Qt.Key_Left, Qt.Key_Right, Qt.Key_Up, Qt.Key_Down].includes(event.key);
         if (arrow)
             reset();
@@ -271,7 +242,6 @@ PanelView {
         case Qt.Key_Return:
         case Qt.Key_Enter:
             {
-                // A held key's repeats do nothing
                 const t = list[RowFocus.focused(list)];
                 if (event.isAutoRepeat || t === undefined)
                     return true;
@@ -300,7 +270,7 @@ PanelView {
         return false;
     }
 
-    // Enter let go ends its hold; a held key's repeats don't
+    // Releasing Enter ends its hold
     function release(event: var): bool {
         if (event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter || event.isAutoRepeat || holdBy !== "key")
             return false;
@@ -308,8 +278,7 @@ PanelView {
         return true;
     }
 
-    // The hold: its time is a safety catch, the same with every
-    // island.motion and island.speed
+    // A safety catch: same duration under every island.motion and island.speed
     NumberAnimation {
         id: holdAnimation
 
@@ -331,8 +300,7 @@ PanelView {
         onTriggered: root.armedId = ""
     }
 
-    // The view holds the keys while no tile or the switcher has them (the
-    // tiles' and the switcher's keys come up to it too)
+    // Also receives the keys the tiles and the switcher pass up
     Keys.onPressed: event => {
         event.accepted = root.press(event);
     }
@@ -359,7 +327,7 @@ PanelView {
             width: parent.width
             spacing: Theme.panelGap
 
-            // Stays open: the raised segment shows the switch took
+            // The panel stays open: the raised segment confirms the switch
             Segmented {
                 id: switcher
 
@@ -371,7 +339,6 @@ PanelView {
                 onPicked: index => Power.setProfile(root.profiles[index].value)
             }
 
-            // The tiles power.actions names; none, no row
             RowLayout {
                 Layout.fillWidth: true
                 visible: Power.actions.length > 0
@@ -396,8 +363,7 @@ PanelView {
                         toggles: awake
                         lit: awake && Idle.keepAwake
                         onClicked: root.use(tile.modelData)
-                        // The pointer holds it ("hold"): letting go or
-                        // leaving the tile before the hold ran cancels it
+                        // Releasing or leaving the tile before the hold ran cancels it
                         onPressedChanged: {
                             if (tile.pressed && root.holds(tile.modelData))
                                 root.startHold(tile.modelData.id, "pointer");

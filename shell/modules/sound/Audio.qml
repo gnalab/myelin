@@ -11,105 +11,83 @@ import qs.services
 
 import "Sinks.js" as Sinks
 
-// Volume of the default output (sink), the outputs to pick from, the apps
-// playing audio (and moving one to another output), the apps recording from
-// a microphone with the default input's volume, and the default output
-// switching to another device, over PipeWire. A Bluetooth output's battery
-// comes from BlueZ (Quickshell's Bluetooth), an app's icon from its stream
-// or its desktop entry.
+// PipeWire audio: default output volume, the outputs, apps playing (and moving them to another
+// output), apps recording with the default input's volume, and default-output switches. A
+// Bluetooth output's battery comes from BlueZ, an app's icon from its stream or desktop entry.
 Singleton {
     id: root
 
     readonly property PwNode sink: Pipewire.defaultAudioSink
     // A node's audio properties stay empty until it is tracked (bound)
     readonly property bool ready: sink !== null && sink.ready && sink.audio !== null
-    // 0..1, above 1 when boosted (up to `max`, or further by another
-    // mixer); 0 without a sink
+    // 0..1, above 1 when boosted (up to `max`, or further by another mixer); 0 without a sink
     readonly property real volume: ready ? sink.audio.volume : 0
-    // The highest volume set here (Sinks.highest)
+    // Highest volume set here
     readonly property real max: Sinks.highest(Settings.values.sound.max)
-    // A slider's step and a volume key's (Sinks.step)
+    // Slider and volume key step
     readonly property real step: Sinks.step(Settings.values.sound.step)
     readonly property bool muted: ready ? sink.audio.muted : false
 
     // qmllint disable missing-property
     readonly property var nodes: Pipewire.nodes.values
     // qmllint enable missing-property
-    // Outputs (hardware or virtual sinks, media class Audio/Sink or
-    // Audio/Duplex); `sink` is the one in use. Their names need no binding,
-    // their properties (Sinks.kind) do; see viewing.
+    // Outputs (Audio/Sink or Audio/Duplex). Names need no binding, properties (Sinks.kind) do;
+    // see viewing.
     readonly property var sinks: nodes.filter(n => n.isSink && !n.isStream && n.audio !== null)
-    // Apps playing audio (media class Stream/Output/Audio). Their volume and
-    // properties are only real once bound; see viewing.
+    // Apps playing (Stream/Output/Audio); volume and properties are real only once bound
     readonly property var streams: nodes.filter(n => n.isSink && n.isStream && n.audio !== null)
-    // The streams that are bound, so their names and levels can be shown
     readonly property var readyStreams: streams.filter(n => n.ready)
     // qmllint disable missing-property
     readonly property var links: Pipewire.linkGroups.values
     // qmllint enable missing-property
-    // One entry per app (owner: a browser's tabs are one row, not one each),
-    // by appName(); the functions below take such a name
+    // One entry per appName() (a browser's tabs are one row); the app functions below take it
     readonly property var apps: [...new Set(readyStreams.map(n => appName(n)))]
-    // Set while a view shows the outputs and the streams; only then are they
-    // bound, so they cost nothing while the sound view is closed
+    // Set while a view shows outputs and streams; only then are they bound
     property bool viewing: false
 
-    // The default input (a microphone); its volume and mute are real while
-    // it is bound: while `viewing` and micShown
+    // Default input; volume and mute are real while bound (`viewing` and micShown)
     readonly property PwNode source: Pipewire.defaultAudioSource
     readonly property bool micReady: source !== null && source.ready && source.audio !== null
     readonly property real micVolume: micReady ? source.audio.volume : 0
     readonly property bool micMuted: micReady ? source.audio.muted : false
-    // The links from an audio source (a microphone, Audio/Source) into a
-    // capture stream (media class Stream/Input/Audio), bound always (a
-    // link's state is real only then). A reader of an output's monitor (the
-    // bar's synth: cava) reads from a sink, so it isn't among them.
+    // Links from a microphone (Audio/Source) into a capture stream (Stream/Input/Audio), always
+    // bound (a link's state is real only then). Monitor readers like cava read a sink: not included.
     readonly property var micLinks: links.filter(l => l.source && l.target && isMic(l.source) && l.target.isStream)
-    // The streams of those links that carry sound (Active: not paused, not
-    // a filter idling on the mic), bound always too, for their properties
+    // Their streams carrying sound (Active: not paused, not an idle filter), always bound
     readonly property var capturing: [...new Set(micLinks.filter(l => l.state === PwLinkState.Active).map(l => l.target))]
-    // Apps recording: the capturing streams but level meters (isMeter)
+    // Capturing streams except level meters
     readonly property var recorders: capturing.filter(n => !isMeter(n))
     readonly property var recordingApps: [...new Set(recorders.filter(n => n.ready).map(n => appName(n)))]
-    // The microphone shows (Sinks.micShown)
     readonly property bool micShown: Sinks.micShown(Settings.values.sound.mic, recorders.length > 0)
 
-    // "Play on" can move an app to another output: pw-metadata is there and
-    // there is more than one output
+    // "Play on" works: pw-metadata present and more than one output
     readonly property bool canMove: Tools.available("pw-metadata") && sinks.length > 1
-    // The desktop entries, for the apps' icons (read so an icon looked up
-    // before the first scan finished is looked up again)
+    // Read so appIcon() runs again once the first desktop entry scan finishes
     // qmllint disable missing-property
     readonly property var entries: DesktopEntries.applications.values
     // qmllint enable missing-property
 
-    // Volume or mute of the same sink changed (keys, another mixer, the
-    // slider). Not sent for the first value of a sink: at startup, after a
-    // default-sink switch (a headset connecting) or a PipeWire restart.
+    // Volume or mute of the same sink changed (keys, another mixer, the slider). Not sent for a
+    // sink's first value: at startup, after a default-sink switch or a PipeWire restart.
     signal adjusted(volume: real, muted: bool)
 
-    // The last value seen while ready, { sink, volume, muted }; null while not
-    // ready, so the first value after that is taken without a signal
+    // { sink, volume, muted } last seen while ready; null while not, so the next first value
+    // emits nothing
     property var last: null
 
-    // The default output became another one: its name, and whether it is
-    // headphones or a headset. Sent once the new sink stayed the default for
-    // `settleTime` ms, and only while the one before is still there: not at
-    // startup, not after a PipeWire restart (Quickshell drops every node),
-    // not when the output before went away (a headset turned off, or a
-    // Bluetooth headset switching profiles: its sink is a new node, and the
-    // default may pass another sink meanwhile, which the settle time
-    // hides), not for an output picked here (setDefaultSink).
+    // The default output changed to another device, after `settleTime` ms. Not sent at startup,
+    // after a PipeWire restart (Quickshell drops every node), when the previous output went away
+    // (headset off; a Bluetooth profile switch makes a new node and may pass another sink, which
+    // the settle time hides), or for setDefaultSink().
     signal switched(name: string, headphones: bool)
 
-    // The default output that stayed (a node), null for none
+    // Default output after settling, or null
     property var settled: null
-    // The output setDefaultSink() asked for, until the next settled one
+    // Output setDefaultSink() asked for, until the next settle
     property var picked: null
     readonly property int settleTime: 500
 
-    // Reads the sink itself, not the properties above: on a sink switch their
-    // bindings may still hold the old sink's values when this runs
+    // Reads the sink itself: on a switch the properties above may still hold the old sink's values
     function track(): void {
         const audio = sink !== null && sink.ready ? sink.audio : null;
         if (audio === null) {
@@ -137,8 +115,7 @@ Singleton {
     onVolumeChanged: track()
     onMutedChanged: track()
 
-    // The sink stayed the default for settleTime: see switched. A sink not
-    // bound yet waits for onReadyChanged.
+    // See switched; an unbound sink waits for onReadyChanged
     function settle(): void {
         if (sink !== null && !ready)
             return;
@@ -159,8 +136,7 @@ Singleton {
         onTriggered: root.settle()
     }
 
-    // Within 0..max; false when there is no output or the volume is that
-    // already
+    // Clamped to 0..max; false without an output or when unchanged
     function setVolume(value: real): bool {
         const v = Math.max(0, Math.min(max, value));
         if (!ready || Math.abs(v - volume) < 0.0005)
@@ -169,8 +145,7 @@ Singleton {
         return true;
     }
 
-    // `steps` times `step` up (or down), as the sliders move (Steps.by);
-    // false when the volume doesn't change
+    // `steps` times `step`, as the sliders move (Steps.by); false when unchanged
     function stepVolume(steps: int): bool {
         const v = Steps.by(volume, steps, step, max);
         return v >= 0 && setVolume(v);
@@ -185,20 +160,18 @@ Singleton {
         setMuted(!muted);
     }
 
-    // An audio source: a microphone (Audio/Source), not an output, not a
-    // stream
+    // An Audio/Source node: not an output, not a stream
     function isMic(node: var): bool {
         return !node.isSink && !node.isStream && node.audio !== null;
     }
 
-    // A stream that only measures a level (a mixer's peak meter: PipeWire's
-    // stream.monitor, or media.category Monitor or Manager); known once bound
+    // A level meter stream (stream.monitor, or media.category Monitor or Manager); known once bound
     function isMeter(node: var): bool {
         const p = node.properties ?? {};
         return String(p["stream.monitor"]) === "true" || ["Monitor", "Manager"].includes(p["media.category"]);
     }
 
-    // The default input's volume, within 0..1
+    // Clamped to 0..1
     function setMicVolume(value: real): void {
         if (micReady)
             source.audio.volume = Math.max(0, Math.min(1, value));
@@ -209,9 +182,8 @@ Singleton {
             source.audio.muted = value;
     }
 
-    // A Bluetooth output's battery (0..1), -1 when it isn't one or its
-    // device doesn't report one: the BlueZ device with the sink's address
-    // (BlueZ is asked only for a Bluetooth output)
+    // Battery 0..1 of the BlueZ device with the sink's address; -1 for non-Bluetooth outputs or
+    // when unreported
     function sinkBattery(node: var): real {
         const address = (node?.properties?.["api.bluez5.address"] ?? "").toUpperCase();
         if (address === "")
@@ -222,10 +194,8 @@ Singleton {
         return device && device.batteryAvailable ? device.battery : -1;
     }
 
-    // Makes an output the default, as `wpctl set-default` does: WirePlumber
-    // moves the streams over and remembers the choice. `sink` follows once
-    // WirePlumber has switched; track() takes the new sink's first value
-    // without a signal, so no peek, and no `switched` either.
+    // Like `wpctl set-default`: WirePlumber moves the streams and remembers the choice. `sink`
+    // follows once it switched; neither `adjusted` nor `switched` is sent.
     function setDefaultSink(node: var): void {
         if (node && sinks.includes(node)) {
             picked = node;
@@ -233,7 +203,7 @@ Singleton {
         }
     }
 
-    // An app's name: what it calls itself, else the node's own names
+    // application.name, else the node's description or name
     function appName(node: var): string {
         const props = node.ready ? node.properties : {};
         return props["application.name"] || node.description || node.name;
@@ -243,9 +213,8 @@ Singleton {
         return readyStreams.filter(n => appName(n) === app);
     }
 
-    // The app's icon as an image source, "" for none: the icon its stream
-    // names, else the icon of its desktop entry (by the app's id, its
-    // program or its name)
+    // Image source of the icon its stream names, else of its desktop entry (by app id, program or
+    // name), or ""
     function appIcon(app: string): string {
         for (const n of appStreams(app)) {
             const p = n.properties;
@@ -267,13 +236,12 @@ Singleton {
         return "";
     }
 
-    // A themed icon's name (or a file's path) as an image source, "" when
-    // the theme has no such icon
+    // Themed icon name or file path -> image source, "" when the theme lacks it
     function iconSource(icon: string): string {
         return icon.startsWith("/") ? "file://" + icon : Quickshell.iconPath(icon, true);
     }
 
-    // The loudest of the app's streams
+    // Loudest of its streams
     function appVolume(app: string): real {
         return appStreams(app).reduce((v, n) => Math.max(v, n.audio.volume), 0);
     }
@@ -284,7 +252,7 @@ Singleton {
         return streams.length > 0 && streams.every(n => n.audio.muted);
     }
 
-    // Sets every stream of the app to the same level, within 0..max
+    // Every stream to the same level, clamped to 0..max
     function setAppVolume(app: string, value: real): void {
         const v = Math.max(0, Math.min(max, value));
         for (const n of appStreams(app))
@@ -296,8 +264,7 @@ Singleton {
             n.audio.muted = value;
     }
 
-    // The output the app plays on: the one its first linked stream links
-    // to; null while none is linked
+    // Output its first linked stream links to, or null
     function appOutput(app: string): var {
         for (const n of appStreams(app)) {
             const link = links.find(l => l.source === n && sinks.includes(l.target));
@@ -307,14 +274,10 @@ Singleton {
         return null;
     }
 
-    // Moves the app's streams to an output, as `pw-metadata <stream id>
-    // target.object <output's object.serial>` does: WirePlumber links them
-    // there and remembers it for the app (it stores a target only when the
-    // value is a serial; a node.name moves the stream but forgets it, the
-    // fallback while the output's properties aren't bound). The default
-    // output deletes that key instead, so they follow the default again. A
-    // stream that doesn't move (node.dont-move) stays; an output gone
-    // meanwhile: WirePlumber uses the default.
+    // `pw-metadata <stream id> target.object <object.serial>`: WirePlumber moves the streams and
+    // remembers the target only for a serial (node.name, the fallback while unbound, moves without
+    // remembering). For the default output the key is deleted so they follow the default again.
+    // node.dont-move streams stay; a vanished target falls back to the default.
     function playOn(app: string, node: var): void {
         if (!canMove || !sinks.includes(node))
             return;
@@ -324,10 +287,7 @@ Singleton {
             Quickshell.execDetached(node === sink ? ["pw-metadata", "-d", String(n.id), "target.object"] : ["pw-metadata", String(n.id), "target.object", target]);
     }
 
-    // Binds the default sink, the microphone's links and their capturing
-    // streams; the tracker further down binds the other outputs and the
-    // apps' streams while `viewing` is set, and the default input while the
-    // microphone is shown too.
+    // Always bound; the second tracker binds outputs, streams and the shown mic while `viewing`
     PwObjectTracker {
         objects: (root.sink ? [root.sink] : []).concat(root.micLinks, root.capturing)
     }

@@ -1,12 +1,9 @@
-// The VPN command backend's formats (VpnCommand.qml): a status line in
-// waybar's custom-module JSON and the argv templates of vpn.command.*.
+// VpnCommand formats: the status line (waybar custom-module JSON) and vpn.command.* argv templates.
 .pragma library
 
-// One line of the status command: waybar's { text, alt, tooltip, class,
-// percentage } plus the optional connected, location, server, servers
-// [{ name, latency }] and killSwitch. null when the line is no JSON object.
-// connected: the `connected` boolean, else "connected" as the class (or one
-// of the classes) or the alt; connecting likewise from "connecting".
+// Waybar's { text, alt, tooltip, class, percentage } plus optional connected, location, server,
+// servers [{ name, latency }], killSwitch; null unless a JSON object. Without a `connected`
+// boolean, "connected" (or "connecting") as a class or the alt decides.
 function parse(line) {
     let o;
     try {
@@ -34,24 +31,20 @@ function parse(line) {
     };
 }
 
-// A server's latency as the panel writes it: a number in ms -> "12 ms", a
-// text as it is, else ""
+// 12 -> "12 ms", a string as is, else ""
 function latency(v) {
     if (typeof v === "number" && isFinite(v))
         return Math.round(v) + " ms";
     return typeof v === "string" ? v : "";
 }
 
-// The last non-empty line of a command's output
 function lastLine(out) {
     const lines = out.split("\n").map(l => l.trim()).filter(l => l !== "");
     return lines.length > 0 ? lines[lines.length - 1] : "";
 }
 
-// An argv template with its placeholders filled: an element that is exactly
-// "{name}" for a name in `vars` becomes that value (one element, whatever it
-// holds), or is left out when the value is null or undefined; a placeholder
-// inside a longer element stays as written
+// Fills an argv template: an element exactly "{name}" becomes vars.name as one element (dropped
+// when null or undefined); placeholders inside longer elements stay literal
 function argv(template, vars) {
     const out = [];
     for (const el of template) {

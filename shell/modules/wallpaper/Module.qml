@@ -1,8 +1,5 @@
-// Wallpaper: the shell draws the wallpaper on every monitor (a background
-// layer surface each), with a picker over the images of wallpaper.folder
-// (the first section of the shared Look panel), the `wallpaper` IPC target,
-// rotation and the picks kept per monitor; the lock screen's wallpaper
-// background comes from it (Bus).
+// Wallpaper: drawn on every output, a picker over wallpaper.folder (first section of the Look
+// panel), rotation, per-output picks, the `wallpaper` IPC target and the lock screen background.
 pragma ComponentBehavior: Bound
 
 import QtQuick

@@ -9,35 +9,21 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// The tray module's part of the bar: the tray icons, traySpacing apart.
-// Where it folds (its zone sets `room`; BarView.foldZone: the first tray
-// part of the left, centre and right zones), it draws the mic glyph while
-// an app records (Bus.micShown), then as many icons as fit in that room
-// after the glyph (and at most tray.max), and a +n chip for the others
-// that opens the tray list (TrayView, which shows those:
-// IslandState.barFoldCount). Any other tray part draws the icons only, all
-// of them. The icons stay in one Repeater over Tray.shown (only hidden past
-// `count`): a new model would rebuild them and close an open menu.
+// Tray bar part. Where it folds (`room` >= 0, BarView.foldZone) it draws the mic glyph, as many
+// icons as fit (at most tray.max) and a +n chip opening TrayView; elsewhere all icons. One Repeater
+// over Tray.shown, hiding past `count`: a new model would rebuild the icons and close an open menu.
 BarPart {
     id: root
 
-    // The widest the +n chip gets: its text with as many digits as the tray
-    // has items (tabular digits: every count with that many digits is as
-    // wide)
+    // Widest +n chip: tabular digits, as many as the tray has items
     readonly property real chipReserve: Math.ceil(chipMetrics.advanceWidth) + 2 * Theme.pillPadding
-    // One tray icon and the gap after it
     readonly property real step: Theme.trayIconSize + Theme.traySpacing
-    // The room the mic glyph takes from the icons while it shows: one icon
-    // step
     readonly property real micStep: Bus.micShown ? step : 0
-    // The tray's colour (tray.tint): the accent ink for "accent", inkDim
-    // for "mono", ink for "color" (the mic glyph; tray icons keep their own
-    // colours then)
+    // tray.tint colour; under "color" only the mic glyph uses it
     readonly property color tint: Settings.values.tray.tint === "accent" ? Theme.accentInk : Settings.values.tray.tint === "mono" ? Theme.inkDim : Theme.ink
 
-    // How many of `total` tray icons fit in `room` px (Theme.trayIconSize,
-    // Theme.traySpacing apart), at most `max` (0: no limit). When not all
-    // of them can show, the +n chip's room is kept after the ones that do.
+    // Icons of `total` that fit in `room` px, at most `max` (0: no limit), keeping room for the
+    // chip when not all fit
     function fitCount(total: int, room: real, max: int): int {
         if (total * step - Theme.traySpacing <= room && (max === 0 || total <= max))
             return total;
@@ -62,13 +48,12 @@ BarPart {
     Row {
         id: tray
 
-        // The mic glyph shows: only where the part folds
+        // Only where the part folds
         readonly property bool mic: root.room >= 0 && Bus.micShown
 
         spacing: Theme.traySpacing
 
-        // The microphone in use, in the tray's colour (tray.tint); a
-        // click opens Sound (while the sound module is on)
+        // Microphone in use; a click opens Sound
         Icon {
             anchors.verticalCenter: parent.verticalCenter
             visible: tray.mic
@@ -112,8 +97,7 @@ BarPart {
             }
         }
 
-        // The others: opens the tray list; an accent dot under it while
-        // one of them asks for attention
+        // Accent dot while a folded item needs attention
         Pill {
             id: chip
 

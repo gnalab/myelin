@@ -8,23 +8,20 @@ import qs.lib
 
 import "ServerModel.js" as ServerModel
 
-// The Server panel's one HTTP helper, one per HTTP source: get(path, done)
-// asks `src.url` + path and calls done({ status, text }) or, when it
-// failed, done({ state, note }): "unreachable" (no answer, or none within
-// `timeout` ms: aborted), "auth" (401/403, a secret file that can't be read,
-// or an answer from another host than the one set: Qt follows redirects and
-// would take the Authorization header along, so the source stops asking
-// until its settings change), "error" (any other status >= 400). The
-// Authorization header is built at each call from the file the settings
-// name (`passwordFile` with `user`: Basic; `tokenFile`: Bearer), read then
+// HTTP client of one server source: get(path, done) fetches `src.url` + path and calls
+// done({ status, text }) or done({ state, note }) with state "unreachable" (no answer within
+// `timeout` ms), "error" (other status >= 400) or "auth": 401/403, an unreadable secret file, or an
+// answer from another host. Qt follows redirects and would carry the Authorization header along, so
+// after one the source stops asking until its settings change. The header is built per call from
+// the file the settings name (`passwordFile` with `user`: Basic; `tokenFile`: Bearer), read then
 // and kept nowhere. Bodies and headers are never logged.
 Scope {
     id: root
 
-    // The source (ServerModel.normalize): url, user, passwordFile, tokenFile
+    // From ServerModel.normalize: url, user, passwordFile, tokenFile
     required property var src
     property int timeout: 10000
-    // An answer came from another host: no more requests
+    // Set after a redirect to another host: no more requests
     property bool blocked: false
     property var pending: []
 
@@ -63,7 +60,7 @@ Scope {
         return t.split("\n")[0].replace(/\r$/, "");
     }
 
-    // The header's value: "" for none, null when a file can't be read
+    // Header value: "" for none, null when a file can't be read
     function authorization(): var {
         if (typeof src.tokenFile === "string") {
             const t = secret(src.tokenFile);
@@ -139,7 +136,7 @@ Scope {
         });
     }
 
-    // Drops a request: its handler first, as abort() calls it at once
+    // Clears the handler first: abort() calls it synchronously
     function drop(e: var, why: var): void {
         e.x.onreadystatechange = null;
         e.x.abort();

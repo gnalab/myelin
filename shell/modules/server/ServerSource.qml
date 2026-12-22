@@ -3,25 +3,21 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 
-// One entry of server.sources, read every `interval` seconds while the panel
-// shows and every server.background seconds while it doesn't (0: not then).
-// `result` is what Server.qml merges: { name, kind, state, note, uptime,
-// cpu, mem, disk, load (-1: unknown), services, stale }. A failed read keeps
-// the last good numbers, marked `stale` (ServerModel.merge shows its
-// services as unknown). Its kind's object
-// (ServerLocal, ServerCommand, ServerRemote) is made only for that kind;
-// nothing runs while `live` is false, and requests under way are dropped
-// when it turns false.
+// One server.sources entry, read every `interval` s while the panel shows, else every
+// server.background s (0: never). `result` = { name, kind, state, note, uptime, cpu, mem, disk,
+// load (-1: unknown), services, stale }; a failed read keeps the last good numbers, marked `stale`.
+// Only the kind's reader is created; nothing runs while `live` is false, and turning it false drops
+// requests under way.
 Scope {
     id: root
 
-    // The source (ServerModel.normalize)
+    // From ServerModel.normalize
     required property var src
     property bool live: false
     property bool viewing: false
     property int background: 0
 
-    // The kind's object (ServerLocal, ServerCommand, ServerRemote)
+    // ServerLocal, ServerCommand or ServerRemote
     readonly property var reader: local.item ?? command.item ?? remote.item
     property real lastGood: 0
     property var result: ({
@@ -46,8 +42,7 @@ Scope {
             reader.poll();
     }
 
-    // A read's result: good ones replace everything, a failure only the
-    // state and note
+    // A good read replaces everything, a failure only the state and note
     function take(r: var): void {
         const good = r.state === "ok" || r.state === "down";
         if (good)
@@ -82,7 +77,7 @@ Scope {
 
     onLiveChanged: if (!live && reader && typeof reader.abortAll === "function")
         reader.abortAll()
-    // The kind's object may come after the timer's first tick: that read now
+    // The reader may be created after the timer's first tick: read now
     onReaderChanged: if (reader && ticker.running)
         poll()
 

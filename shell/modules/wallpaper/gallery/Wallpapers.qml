@@ -7,15 +7,10 @@ import Quickshell
 import qs.lib
 import qs.services
 
-// Gallery fixture for modules/wallpaper/Wallpapers.qml: the world's folder
-// and images (generated ones, Fixture in qs.services); nothing is set or
-// saved, the picker's sets and previews only recorded (calls: { fn, args }).
-// It gives Bus the wallpaper itself (the gallery has no Main.qml): the
-// context background and the lock screen's.
+// Gallery fixture for Wallpapers.qml: the world's generated images; sets and previews only recorded
+// in `calls`. Gives Bus the wallpaper itself (no Main.qml in the gallery).
 //
-// world.wallpapers: { exists, items: [{ name, image }], current (index of
-// the image showing), screens (as the real one's); its dir is the clipboard
-// fixture's }
+// world.wallpapers: { exists, items: [{ name, image }], current (index), screens }
 Singleton {
     id: root
 
@@ -28,7 +23,6 @@ Singleton {
             })) : []
     readonly property string path: items[data.current ?? 0]?.path ?? ""
     readonly property var screens: data.screens ?? []
-    // No picks being checked: a set does nothing here
     readonly property var probes: []
     property var calls: []
 

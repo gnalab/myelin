@@ -8,9 +8,7 @@ import qs.services
 
 import "VpnModel.js" as VpnModel
 
-// Gallery fixture for modules/vpn/Vpn.qml: the world's vpn (Fixture, in
-// qs.services), `sources` as Vpn.qml makes them; a field left out takes
-// the value below. Actions do nothing.
+// Gallery fixture for Vpn.qml: `sources` from the world, missing fields defaulted. Actions do nothing.
 Singleton {
     readonly property var data: Fixture.world.vpn ?? {}
     property bool viewing: false

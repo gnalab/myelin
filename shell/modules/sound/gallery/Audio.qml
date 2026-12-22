@@ -8,19 +8,12 @@ import qs.services
 
 import "Sinks.js" as Sinks
 
-// Gallery fixture for modules/sound/Audio.qml: the world's outputs, app
-// streams and microphone (Fixture, in qs.services) as plain objects (no
-// PipeWire, no BlueZ); setters change nothing, they only add to `calls`
-// (for tests: what the view asked for). It gives Bus the microphone
-// itself while the sound module is on (the gallery runs no Main.qml): the
-// bar's mic glyph.
+// Gallery fixture for Audio.qml: the world's outputs, streams and mic as plain objects. Setters
+// only record into `calls`. Gives Bus the mic itself while the module is on (no Main.qml here).
 //
-// world.audio: { volume, muted, ready, sink (index into sinks), sinks: [{
-// name, description, properties (PipeWire's: Sinks.kind reads them),
-// battery (0..1, a Bluetooth output's) }], streams: [{ app, icon (a
-// picture's path), volume, muted, sink (index into sinks: the output it
-// plays on) }], mic: { volume, muted, apps (the apps recording) },
-// canMove (Play on works; default true) }
+// world.audio: { volume, muted, ready, sink (index), sinks: [{ name, description, properties,
+// battery }], streams: [{ app, icon (path), volume, muted, sink (index) }], mic: { volume, muted,
+// apps }, canMove (default true) }
 Singleton {
     id: root
 
@@ -60,7 +53,7 @@ Singleton {
     readonly property bool micShown: Sinks.micShown(Settings.values.sound.mic, recordingApps.length > 0)
     readonly property bool canMove: data.canMove ?? true
 
-    // The setters called, oldest first: { fn (its name), args (an array) }
+    // Setter calls, oldest first: { fn, args }
     property var calls: []
 
     signal adjusted(volume: real, muted: bool)
@@ -108,13 +101,12 @@ Singleton {
         return readyStreams.filter(n => n.app === app);
     }
 
-    // The first picture among the app's streams
     function appIcon(app: string): string {
         const s = appStreams(app).find(n => n.icon !== "");
         return s ? "file://" + s.icon : "";
     }
 
-    // Same rules as the real ones: the loudest stream; muted when all are
+    // Same rules as the real ones
     function appVolume(app: string): real {
         return appStreams(app).reduce((v, n) => Math.max(v, n.volume), 0);
     }
@@ -132,7 +124,6 @@ Singleton {
         called("setAppMuted", [app, value]);
     }
 
-    // The output of the app's first stream
     function appOutput(app: string): var {
         const s = appStreams(app)[0];
         return s ? sinks[s.sink] ?? null : null;

@@ -1,7 +1,5 @@
-// The Server panel's Prometheus source: instant queries against
-// {url}/api/v1/query. Every query holds SEL where the source's `selector`
-// goes (the default queries in every metric's braces; the user's own
-// `queries` too, when they want it).
+// Server source "prometheus": instant queries against {url}/api/v1/query. SEL in a query (default
+// or the user's `queries`) is replaced by the source's `selector`.
 .pragma library
 .import "ServerModel.js" as ServerModel
 
@@ -18,7 +16,7 @@ function query(q, selector) {
     return q.replace(/SEL/g, selector);
 }
 
-// The requests of one read: [{ key, path }] (metric names, then "svc:<i>")
+// One read: [{ key, path }] (metric names, then "svc:<i>")
 function requests(src, memo) {
     const sel = typeof src.selector === "string" ? src.selector : 'job="node"';
     const own = src.queries ?? {};

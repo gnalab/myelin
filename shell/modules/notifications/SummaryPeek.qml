@@ -5,10 +5,8 @@ import QtQuick
 import qs.island
 import qs.lib
 
-// The summary peek's content (kind "summary"): the notifications waiting,
-// collapsed into one (NotificationPeeks.collapsible, counted live). "4 new ·
-// App, App" and the newest one's "Summary: body"; the bell leads, the right
-// slot stays empty. A click opens the history.
+// Summary peek content (kind "summary"): "4 new · App, App" over NotificationPeeks.collapsible,
+// and the newest one's "Summary: body".
 PeekContent {
     readonly property var collapsed: NotificationPeeks.collapsible
     readonly property NotificationEntry newest: NotificationPeeks.newest

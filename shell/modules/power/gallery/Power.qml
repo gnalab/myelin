@@ -10,9 +10,7 @@ import qs.services
 
 import "Actions.js" as Actions
 
-// Gallery fixture for modules/power/Power.qml: the world's power profiles
-// (Fixture, in qs.services); the actions power.actions names, which do
-// nothing.
+// Gallery fixture for Power.qml: power profiles from the world; actions do nothing.
 Singleton {
     id: root
 

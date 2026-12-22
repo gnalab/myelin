@@ -10,20 +10,15 @@ import "../../lib/Exit.js" as Exit
 import "VpnModel.js" as VpnModel
 import "WaybarJson.js" as WaybarJson
 
-// The VPN panel's command source (vpn.command.*): the status command's last
-// line, waybar's JSON, every vpn.command.interval seconds (0: one run that
-// keeps writing lines, restarted after a crash); up, down and the kill
-// switch as commands of their own. Each command but the continuous status
-// runs under coreutils' `timeout`. What the commands write is never logged
-// (only the kind of a failure and its exit code): a status may carry
-// anything. A bad line, a failure or a time-out keeps the last good status
-// (stale) and shows "No status". Vpn.qml makes one and binds `live`,
-// `listed` and `auto`; nothing runs unless `shown`.
+// VPN source "command" (vpn.command.*): the status command's last line as waybar JSON every
+// vpn.command.interval s (0: one continuous run, restarted after a crash); up, down and kill switch
+// commands. All but the continuous status run under `timeout`. Command output is never logged, only
+// the failure kind and exit code (a status may carry anything). A bad line, failure or time-out keeps
+// the last good status and shows "No status". Nothing runs unless `shown`.
 Scope {
     id: root
 
     readonly property string kind: "command"
-    // The module is on
     property bool live: false
     // vpn.sources names it
     property bool listed: false
@@ -36,26 +31,23 @@ Scope {
     readonly property var downArgv: config.down ?? []
     readonly property var killArgv: config.killSwitch ?? []
     readonly property int interval: config.interval ?? 0
-    // Found: a status command is set
     readonly property bool present: statusArgv.length > 0
     readonly property bool shown: live && (listed || auto && present)
     readonly property bool polling: shown && present && interval > 0
     readonly property bool continuous: shown && present && interval === 0
 
-    // The last good status (WaybarJson.parse), null before one
+    // Last good WaybarJson.parse result, or null
     property var data: null
-    // "probing" (no answer yet), "ready", "missing" (the command isn't
-    // there), "unknown" (no good status lately)
+    // "probing", "ready", "missing" (command not there), "unknown" (no good status lately)
     property string state: "probing"
     property string note: ""
-    // The action running ("up", "down", "killSwitch") and the server an up
-    // runs for
+    // Running action ("up", "down", "killSwitch") and the server an up is for
     property string action: ""
     property string actionServer: ""
-    // A failed action's text and the row it was for ("" for the switch)
+    // Failed action's text and its row ("" for the switch)
     property string actionError: ""
     property string actionRow: ""
-    // The server last connected to, for the switch's up
+    // For the switch's up
     property string lastServer: ""
 
     readonly property bool canPick: present && upArgv.includes("{server}")
@@ -131,8 +123,8 @@ Scope {
         act("killSwitch", killArgv, "", "", on ? "on" : "off");
     }
 
-    // Runs one action (one at a time: one while another runs is dropped);
-    // `server` and `turn` fill {server} and {state}, "" leaves them out
+    // One at a time (dropped while another runs); `server` and `turn` fill the server and state
+    // placeholders, "" leaves them out
     function act(name: string, template: var, server: string, row: string, turn: string): void {
         if (!shown || actionJob.busy || template.length === 0)
             return;
@@ -150,7 +142,7 @@ Scope {
         actionJob.run();
     }
 
-    // What a failed run says on screen; logs its kind and exit code only
+    // Text for the screen; logs only the kind and exit code
     function failure(what: string, argv: var, code: int): string {
         const kind = Exit.kind(code);
         Log.warnOnce("vpn", `command ${what} ${code}`, `the command source's ${what} command: ${kind} (exit ${code})`);
@@ -176,7 +168,6 @@ Scope {
             lastServer = d.server || d.location;
     }
 
-    // Listed without a status command: says what is missing
     function reset(): void {
         state = shown && !present ? "missing" : "probing";
         note = shown && !present ? "Set vpn.command.status" : "";

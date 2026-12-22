@@ -6,30 +6,20 @@ import Quickshell
 import qs.island
 import qs.services
 
-// The notifications waiting (Notifications.queue, with Do not disturb, muted
-// apps and stack tags) as a peek source (Main.qml makes one): kinds
-// notification and summary. The best waiting one (best()) ranks by its own
-// kind (critical, normal, low: NotificationPeeks.kindOf) and may show over a
-// fullscreen window by its own kind's class. They peek by priority, then in
-// order; a higher one pushes the one showing aside, which goes back to the
-// queue with the time it had left (Notifications.peekDone).
+// Notifications.queue as a peek source for kinds "notification" and "summary". Entries rank and
+// pass the fullscreen check by their own kind (NotificationPeeks.kindOf), peek by priority, then in
+// order; a higher one pushes the showing one back into the queue with its time left.
 //
-// More non-critical notifications waiting than notifications.collapse collapse into
-// one summary peek (decided when the next peek is picked: until then the one
-// showing counts them as +n). It leaves them in the queue and counts them
-// live (NotificationPeeks.collapsible); when it times out, is dismissed or
-// clicked they leave the queue (they stay in the history); one pushed aside
-// comes back with the time it had left. Critical ones never collapse, nor
-// with notifications.popups "replace".
+// More waiting non-critical ones than notifications.collapse collapse into one summary peek
+// (decided at the next pick). It counts them live; when it ends (timeout, dismissed, clicked) they
+// leave the queue but stay in the history. Critical ones never collapse, nor under
+// notifications.popups "replace".
 PeekSource {
     id: root
 
-    // ms the summary had left when it was pushed aside; -1: none. Gone once
-    // too few are left to collapse: the next summary is a new one.
+    // ms the pushed-aside summary had left; -1: none. Reset once too few are left to collapse.
     property int summaryLeft: -1
-    // Non-critical notifications go to the history without a peek:
-    // notifications.peek is off, or something is open under notifications.whileOpen
-    // "history"
+    // notifications.peek off, or something open under notifications.whileOpen "history"
     readonly property bool routeToHistory: !Settings.values.notifications.peek || Settings.values.notifications.whileOpen === "history" && Peeks.open
 
     kinds: ["notification", "summary"]
@@ -38,8 +28,7 @@ PeekSource {
         return e === null ? -1 : Peeks.priorities[NotificationPeeks.kindOf(e)];
     }
 
-    // A notification peek ranks by its notification's kind; one whose
-    // notification is gone and the summary by their PeekSpec's rank
+    // By the entry's kind; the summary and a gone entry by their PeekSpec rank
     function rankOf(kind: string, data: var): int {
         return kind === "notification" && data.entry ? Peeks.priorities[NotificationPeeks.kindOf(data.entry)] : Peeks.specRank(kind);
     }
@@ -49,8 +38,7 @@ PeekSource {
         return true;
     }
 
-    // The waiting notification to peek next, or null: the first of the
-    // highest priority among those that may peek now
+    // The first of the highest priority among those that may peek now, or null
     function best(): NotificationEntry {
         let pick = null;
         for (const e of Notifications.queue) {
@@ -60,12 +48,9 @@ PeekSource {
         return pick;
     }
 
-    // Peeks the best waiting notification when it may: over the rest notch
-    // (or the summary, when it collapses), or over a notification peek of a
-    // lower priority (that one goes back to the queue) or one
-    // notifications.popups "replace" lets it replace (that one is done); a
-    // critical one over the summary. A summary with nothing left to stand
-    // for ends.
+    // Peeks best() from rest (or the summary when it collapses), over a lower-priority
+    // notification peek, over one "replace" mode preempts, and a critical one over the summary.
+    // Ends a summary with nothing left to stand for.
     function turn(): void {
         const mode = IslandState.mode;
         const e = best();
@@ -92,8 +77,7 @@ PeekSource {
         if (IslandState.peekKind !== "notification" || shown === null)
             return;
         if (Notifications.preempts(e)) {
-            // take() finishes the one showing, so its peekEnded finds
-            // nothing to put back
+            // take() finishes the one showing, so its peekEnded has nothing to put back
             const first = e.remaining;
             Notifications.take(e);
             IslandState.peek("notification", {
@@ -104,25 +88,20 @@ PeekSource {
         }
     }
 
-    // The best waiting one, `e`, would show: the queue collapses into the
-    // summary instead (notifications.collapse 0: never)
+    // Show the summary instead of `e` (notifications.collapse 0: never)
     function collapses(e: NotificationEntry): bool {
         const max = Settings.values.notifications.collapse;
         return !e.critical && max > 0 && NotificationPeeks.collapsible.length > max && Notifications.config.popups !== "replace";
     }
 
-    // The summary peek, for as long as its newest notification would peek
-    // (or what it had left when it was pushed aside)
+    // For its newest entry's peek time, or what it had left
     function showSummary(): void {
         IslandState.peek("summary", {}, Notifications.peekDuration(NotificationPeeks.newest), summaryLeft);
         summaryLeft = -1;
     }
 
-    // How the summary peek ended: pushed aside (or under an opened state
-    // with notifications.whileOpen "after") it keeps its notifications waiting and
-    // the time it had left; else (timeout, dismissed, clicked) they leave
-    // the queue and stay in the history. Opened under "history", the queue
-    // goes to the history anyway.
+    // Pushed aside (or opened under whileOpen "after"): keeps its entries waiting and its time
+    // left. Otherwise they leave the queue.
     function summaryDone(reason: string, remaining: int): void {
         if (reason === "replaced" || reason === "opened" && Settings.values.notifications.whileOpen === "after") {
             summaryLeft = remaining > 0 ? remaining : -1;
@@ -132,9 +111,7 @@ PeekSource {
         Notifications.unqueue(NotificationPeeks.collapsible);
     }
 
-    // Peeks `e` (first for what it had left when it was pushed aside): the
-    // peek showing ends first ("replaced": a notification goes back to the
-    // queue), then `e` leaves the queue
+    // Peeks `e` for its time left, if any; the showing peek ends "replaced" first
     function show(e: NotificationEntry): void {
         IslandState.peek("notification", {
             entry: e
@@ -143,18 +120,13 @@ PeekSource {
             Notifications.take(e);
     }
 
-    // The fullscreen window is gone: a non-critical notification that waited
-    // longer than notifications.fullscreenWait stays in the history only
+    // Non-critical ones that waited longer than notifications.fullscreenWait leave the queue
     function leftFullscreen(): void {
         const wait = Settings.values.notifications.fullscreenWait * 1000;
         const now = Date.now();
         Notifications.unqueue(Notifications.queue.filter(e => !e.critical && (wait === 0 || now - e.time > wait)));
     }
 
-    // A notification peek pushed away by another peek or an opened state
-    // comes back later with the time it had left (Notifications.peekDone);
-    // the summary's notifications leave the queue or keep waiting
-    // (summaryDone)
     onEnded: (kind, data, reason, remaining) => {
         if (kind === "notification")
             Notifications.peekDone(data.entry ?? null, reason, remaining);
@@ -162,23 +134,20 @@ PeekSource {
             summaryDone(reason, remaining);
     }
 
-    // While the bar or a panel is open (notifications.whileOpen "history") or
-    // notifications.peek is off, non-critical ones go to the history
     Binding {
         target: Notifications
         property: "routeToHistory"
         value: root.routeToHistory
     }
 
-    // Also keeps the Notifications singleton (the server) loaded from the start
+    // Also creates the Notifications singleton (the server) at start
     Connections {
         target: Notifications
 
-        // Any change: a critical one may arrive behind waiting ones
+        // On any change: a critical one may arrive behind waiting ones
         function onQueueChanged(): void {
             Peeks.pickLater();
         }
-        // Dismissed, withdrawn by its app or replaced by a stack tag
         function onWithdrawn(entry: NotificationEntry): void {
             if (IslandState.mode === "peek" && IslandState.peekKind === "notification" && IslandState.peekData.entry === entry)
                 IslandState.closeWith("dismissed");
@@ -205,8 +174,6 @@ PeekSource {
             if (IslandState.mode === "notifications")
                 Notifications.markSeen();
         }
-        // The fullscreen window went away: what waited not too long peeks
-        // now (Peeks picks)
         function onFullscreenWindowChanged(): void {
             if (!IslandState.fullscreenWindow)
                 root.leftFullscreen();

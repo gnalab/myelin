@@ -4,9 +4,7 @@ import QtQuick
 
 import qs.services
 
-// Gives Bus the microphone in use (the bar's mic glyph), while it exists
-// (one in Main.qml: while the sound module is on). `shown` follows
-// Audio.micShown, so sound.mic false hides the glyph too.
+// Gives Bus the microphone in use for the bar's mic glyph while the sound module is on
 MicSource {
     id: root
 

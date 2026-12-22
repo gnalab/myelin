@@ -12,33 +12,17 @@ import qs.theme
 
 import "Sinks.js" as Sinks
 
-// Sound (design "Listen"): the panel starts with its main control, the
-// default output's volume (a LevelRow in the main form, its icon the mute
-// toggle), and under it the output as a chip (its kind's icon, its name, a
-// Bluetooth output's battery, a chevron): the header. The chip opens the
-// outputs as a Menu over the panel (IslandState.openMenu), the one in use
-// checked with its battery as detail; a pick makes another the default.
-// The body, its groups parted by Dividers: the microphone while an app
-// records (sound.mic; the default input's level in the main form, under
-// its section title) and the apps playing audio (one ListBox, a LevelRow in
-// the list form each: its icon or a glyph, its name, its mute toggle, its
-// own volume; a muted app is dimmed). The rows never light: only a level's
-// toggle and its slider do under the pointer. A right click on an app's
-// row opens "Play on" as a Menu at the click, "Play on" its title, the
-// output the app plays on checked; a pick moves the app there (only with
-// pw-metadata and more than one output). Without an output the volume
-// greys out, the chip goes and "No output" says why. Past the panel's
-// maximum the body is the one scroll: the apps' list unfolds into it, the
-// volume and the chip stay. The output sliders go up to sound.max (a mark
-// at 100 % above it); the wheel and the arrow keys move every slider by
-// sound.step. Every level's value takes typing (a click on it, or Enter on
-// its row: 35 sets 35 %). Keys: Up and Down move the keyboard focus between
-// the sliders, Left and Right change the focused one (none focused: the
-// volume), m mutes it, Enter types its value.
+// Sound panel. Header: the default output's volume (LevelRow, icon toggles mute, slider up to
+// sound.max with a mark at 100 %) and the output chip, which opens the outputs Menu (a pick sets
+// the default). Body: the microphone while an app records (sound.mic) and the playing apps, each a
+// LevelRow in a ListBox; a right click on an app opens "Play on" (with pw-metadata and more than
+// one output). Past the panel's maximum the app list unfolds into the body scroll.
+//
+// Keys: Up/Down move focus between sliders, Left/Right change the focused one (none: the volume),
+// m mutes it, Enter types its value. Wheel and arrows step by sound.step.
 PanelView {
     id: root
 
-    // The dock's speaker: struck out while muted
     dockLive: ({
             icon: Audio.muted ? "volume-x" : "volume-2"
         })
@@ -51,21 +35,18 @@ PanelView {
             speaker: "speaker"
         })
     readonly property real battery: Audio.ready ? Audio.sinkBattery(Audio.sink) : -1
-    // The outputs' Menu shows (opened by the chip)
     readonly property bool outputsOpen: IslandState.menuSpec?.anchorItem === chip
 
-    // The groups bring their own gaps (Divider, Section, LevelRow)
+    // Divider, Section and LevelRow have their own gaps
     spacing: 0
 
-    // The outputs' properties and the apps' streams are bound only while
-    // this view is open
+    // Outputs and app streams are bound only while this view is open
     Binding {
         target: Audio
         property: "viewing"
         value: root.active
     }
 
-    // The view takes the keyboard focus, for the keys below
     onActiveChanged: {
         if (active)
             forceActiveFocus();
@@ -77,7 +58,7 @@ PanelView {
         if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
             moveFocus(event.key === Qt.Key_Down ? 1 : -1);
         } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) {
-            // A focused slider takes these itself: here none is, so the volume
+            // A focused slider handles these itself; none is, so they go to the volume
             if (!Audio.ready || !focusAt(0))
                 return;
             (volumeRow.control as Slider).stepBy(event.key === Qt.Key_Right ? 1 : -1);
@@ -99,13 +80,11 @@ PanelView {
         event.accepted = true;
     }
 
-    // The volume's value selected for typing
     function editVolume(): void {
         volumeRow.edit();
     }
 
-    // The outputs as Menu entries (kind icon, name, a Bluetooth output's
-    // battery as detail), `current` checked; `node` is the output
+    // Outputs as Menu entries (`node`: the output), `current` checked
     function outputEntries(current: var): var {
         return Sinks.shown(Audio.sinks, Settings.values.sound.hide, current).map(n => {
             const b = Audio.sinkBattery(n);
@@ -119,7 +98,6 @@ PanelView {
         });
     }
 
-    // The outputs' Menu under the chip; a pick makes one the default
     function openOutputs(): void {
         if (!Audio.ready)
             return;
@@ -130,9 +108,7 @@ PanelView {
         });
     }
 
-    // Play on of `app` as a Menu at its row, `x` px into it (where the
-    // right click was; the row's start without one); a pick moves the app
-    // to that output
+    // "Play on" Menu for `app` at its row, `x` px in (the click; the row's start without one)
     function openPlayOn(app: string, x: var): void {
         const i = Audio.apps.indexOf(app);
         if (i < 0 || !Audio.canMove)
@@ -157,14 +133,12 @@ PanelView {
         // qmllint enable missing-property
     }
 
-    // The rows with a slider above the apps: the volume (while there is an
-    // output), the microphone (while it shows)
+    // Slider rows above the apps: the volume (with an output), the mic (while shown)
     function fixedRows(): var {
         return (Audio.ready ? [volumeRow] : []).concat(root.showMic ? [micRow] : []);
     }
 
-    // The rows with a slider, top down: fixedRows, then the apps; null for
-    // an app's row the list hasn't made
+    // Slider rows top down: fixedRows, then the apps (null for one the list hasn't created)
     function rows(): var {
         const list = fixedRows();
         for (let i = 0; i < appList.count; i++) {
@@ -177,14 +151,13 @@ PanelView {
         return list;
     }
 
-    // Their sliders, the stops of RowFocus
+    // Their sliders, for RowFocus
     function controls(): var {
         return rows().map(r => r ? r.control : null);
     }
 
-    // Gives row i's slider the keyboard focus, an app's row brought into
-    // view first (which makes it) with Theme.scrollAhead rows past it;
-    // false when there is no such row
+    // Focuses row i's slider, revealing an app row first (which creates it) with
+    // Theme.scrollAhead rows past it; false when there is no such row
     function focusAt(i: int): bool {
         const appsFrom = fixedRows().length;
         if (i >= appsFrom)
@@ -196,14 +169,12 @@ PanelView {
         return true;
     }
 
-    // The focus `delta` rows down (up); from none to the first
     function moveFocus(delta: int): void {
         const count = rows().length;
         if (count > 0)
             focusAt(RowFocus.next(RowFocus.focused(controls()), delta, count));
     }
 
-    // The panel's main control: the volume and the output's chip
     header: ColumnLayout {
         spacing: Theme.panelGap
 
@@ -211,7 +182,6 @@ PanelView {
             id: volumeRow
 
             enabled: Audio.ready
-            // The volume peek's icons; a click toggles mute
             icon: Audio.muted ? "volume-x" : "volume-2"
             toggles: Audio.ready
             toggleName: Audio.muted ? "Unmute" : "Mute"
@@ -237,8 +207,7 @@ PanelView {
 
             objectName: "outputs"
             Layout.leftMargin: Theme.rowPadding
-            // A long name elides (and scrolls under the pointer) at the
-            // row's inset
+            // A long name elides (and scrolls under the pointer) at the row inset
             Layout.maximumWidth: parent.width - 2 * Theme.rowPadding
             visible: Audio.ready
             icon.name: Audio.ready ? root.kindIcons[Sinks.kind(Audio.sink)] : ""
@@ -254,8 +223,6 @@ PanelView {
         visible: root.showMic || root.showApps
     }
 
-    // The microphone while an app records (Audio.micShown), once the
-    // default input is bound
     Section {
         id: micSection
 
@@ -287,12 +254,11 @@ PanelView {
         title: "Apps"
     }
 
-    // Never folded under its rows: past the panel's maximum it unfolds and
-    // the body is the one scroll (design "General rules" L)
+    // Shows all rows; past the panel's maximum it unfolds into the body scroll
     ListBox {
         id: appList
 
-        // The flickable its rows scroll in: its own, or unfolded the body's
+        // Its own flickable, or the body's once unfolded
         readonly property Flickable scroll: unfolded ? root.bodyScroll.flick : appList
 
         objectName: "apps"
@@ -305,14 +271,13 @@ PanelView {
 
             required property string modelData
             readonly property LevelRow row: appRow
-            // Where Play on opens (openPlayOn moves it to the click)
+            // Play on anchor (openPlayOn moves it to the click)
             readonly property Item anchor: playOnAnchor
-            // Its middle is in view of the scroll it is in (its icons hide
-            // past that edge: the software renderer draws them past a clip)
+            // Row middle within the scroll; icons hide past that (the software renderer draws them
+            // past a clip)
             readonly property bool middleIn: {
                 const f = appList.scroll;
-                // Read for their changes (the row moving, the scroll's size):
-                // mapToItem() alone follows none
+                // Dependencies: mapToItem() alone tracks no changes
                 void [y, f.contentHeight];
                 const middle = mapToItem(f.contentItem, 0, height / 2).y;
                 return middle >= f.contentY && middle <= f.contentY + f.height;
@@ -322,8 +287,7 @@ PanelView {
             implicitHeight: Theme.rowHeight
             height: implicitHeight
 
-            // A removed row's slider had the focus: the view takes it back.
-            // Its Play on closes.
+            // Takes back the focus from a removed row's slider, closes its Play on
             ListView.onRemove: {
                 if (appRow.control.activeFocus)
                     root.forceActiveFocus();
@@ -337,7 +301,6 @@ PanelView {
                 height: parent.height
             }
 
-            // Opens the app's Play on where the click was
             TapHandler {
                 acceptedButtons: Qt.RightButton
                 enabled: Audio.canMove

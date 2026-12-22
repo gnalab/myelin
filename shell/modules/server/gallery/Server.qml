@@ -9,9 +9,7 @@ import qs.services
 
 import "ServerModel.js" as ServerModel
 
-// Gallery fixture for modules/server/Server.qml: the world's servers
-// (Fixture, in qs.services), each with its defaults; the same model as the
-// real one (ServerModel.js).
+// Gallery fixture for Server.qml: the world's servers with their defaults, through ServerModel.js.
 Singleton {
     readonly property var data: Fixture.world.server ?? {}
     property bool viewing: false

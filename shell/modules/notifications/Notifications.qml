@@ -9,66 +9,48 @@ import qs.services
 
 import "History.js" as History
 
-// The notification server (org.freedesktop.Notifications, through Quickshell's
-// NotificationServer): the history, the queue of peeks, Do not disturb and
-// muted apps (notifications.muted, which Mute and Unmute change in
-// overrides.json). Quickshell only receives; timeouts, history, queue and rules
-// live here. The notifications' peek source (NotificationSource) picks which
-// waiting one peeks and when, takes it with take() and tells how its peek
-// ended through peekDone().
+// The notification server (org.freedesktop.Notifications through Quickshell's NotificationServer):
+// history, peek queue, Do not disturb and muted apps. NotificationSource picks which waiting entry
+// peeks, takes it with take() and reports how its peek ended through peekDone().
 //
-// Only one server can own the bus name: another one (mako, dunst, or its D-Bus
-// activation file) must be gone first; Quickshell takes the name over when
-// the other one leaves. With the notifications module off at start
-// (notifications.enable) nothing creates this singleton: the shell never
-// takes the name. Turned off at run time, nothing reaches the shell any
-// more, but Quickshell keeps the name (its server is one per process, never
-// unregistered) until the shell restarts: notifications sent meanwhile are
-// accepted and dropped.
+// One process owns the bus name: mako, dunst or their D-Bus activation file must be gone. With the
+// module off at start nothing creates this singleton and the name stays free. Turned off at run time,
+// Quickshell keeps the name until the shell restarts (its server is never unregistered); what arrives
+// meanwhile is accepted and dropped.
 Singleton {
     id: root
 
     readonly property var config: Settings.values.notifications
-    // ms in which the same app, text and urgency again is dropped
+    // ms within which the same app, text and urgency again is dropped
     readonly property int dedupeWindow: 3000
 
-    // Every entry, newest first (an update keeps a progress notification in
-    // its place): the history and the transient ones that only peek
-    // (inHistory false)
+    // Newest first: the history and the transient ones that only peek (inHistory false)
     property list<NotificationEntry> entries: []
     readonly property list<NotificationEntry> history: entries.filter(e => e.inHistory)
     readonly property int unread: history.filter(e => !e.seen).length
 
-    // Waiting to peek, in order of arrival (one pushed aside goes back to the
-    // front); the island picks from it by priority
+    // Waiting to peek, in order of arrival; the island picks from it by priority
     property list<NotificationEntry> queue: []
-    // On the peek right now (take() sets it, peekDone() clears it)
+    // On the peek (take() sets it, peekDone() clears it)
     property NotificationEntry showing: null
 
-    // Do not disturb, and until when (ms since the epoch; 0 = until turned off)
+    // dndUntil: ms since the epoch; 0 = until turned off
     property bool dnd: false
     property real dndUntil: 0
-    // The entry a click on its peek opened the notifications view for
-    // (NotificationPeek sets it, the view selects that entry and clears it);
-    // "" otherwise
+    // Entry the view should select (NotificationPeek sets it on a click, the view clears it), or ""
     property string focusId: ""
-    // Muted app keys (NotificationEntry.appKey): notifications.muted; muted
-    // apps go to the history without a peek
+    // notifications.muted: app keys (NotificationEntry.appKey) that go to the history without a peek
     readonly property list<string> mutedApps: config.muted
-    // Why muteApp() and unmuteApp() change nothing now (they write
-    // overrides.json: Settings.overridesBlocked), or ""
+    // Why muteApp() and unmuteApp() cannot write overrides.json, or ""
     readonly property string muteBlocked: Settings.overridesBlocked
-    // Non-critical ones go to the history without a peek, and the waiting
-    // ones leave the queue (NotificationSource sets it)
+    // Set by NotificationSource: non-critical ones skip the peek, waiting ones leave the queue
     property bool routeToHistory: false
 
-    // A notification was added (after the rules ran)
+    // Added, after the rules ran
     signal arrived(NotificationEntry entry)
-    // The entry showing on the peek went away (dismissed, withdrawn by its
-    // app, replaced by a stack tag): its peek should end
+    // The entry on the peek went away (dismissed, withdrawn, replaced by a stack tag): end its peek
     signal withdrawn(NotificationEntry entry)
-    // The same notification came again: the peek showing it gets its full
-    // time again
+    // The same notification came again: its peek gets its full time again
     signal repeated(NotificationEntry entry)
 
     property int counter: 0
@@ -76,21 +58,18 @@ Singleton {
 
     // ---- Interface for the island ----
 
-    // `e` (from the queue) should take the place of the notification peek
-    // showing now: "replace" mode, but a non-critical one never pushes a
-    // critical one away
+    // `e` (from the queue) replaces the peek showing: "replace" mode only, and never a
+    // non-critical one over a critical one
     function preempts(e: NotificationEntry): bool {
         return config.popups === "replace" && showing !== null && e !== null && (e.critical || !showing.critical);
     }
 
-    // Takes `e` (from the queue) off the queue; it is `showing` until
-    // peekDone(). Its remaining time is used up (the island reads it first).
+    // Moves `e` from the queue to `showing` until peekDone(); the island reads e.remaining first.
     function take(e: NotificationEntry): NotificationEntry {
         if (e === null || !queue.includes(e))
             return null;
-        // "replace": the one on the peek gives way. Its peekEnded comes after
-        // `showing` moved on, so peekDone() won't see it: finish it here
-        // (stays in the history if it is there, else it goes).
+        // The replaced one's peekEnded arrives after `showing` moved on, so peekDone() won't
+        // see it: finish it here.
         if (showing !== null) {
             const old = showing;
             showing = null;
@@ -103,8 +82,7 @@ Singleton {
         return e;
     }
 
-    // The timeout `e` asks for, in ms, 0 = none. Critical ones have none
-    // (they stay until dismissed); others may take the app's own.
+    // Timeout of `e` in ms, 0 = none (always for critical ones)
     function timeoutOf(e: NotificationEntry): int {
         const t = config.timeout;
         if (e.critical)
@@ -114,9 +92,7 @@ Singleton {
         return e.urgency === NotificationUrgency.Low ? t.low : t.normal;
     }
 
-    // ms the peek of `e` shows (its full time), 0 = until clicked or
-    // dismissed. One pushed aside first shows what it had left
-    // (NotificationEntry.remaining).
+    // Full peek time of `e` in ms, 0 = until clicked or dismissed
     function peekDuration(e: NotificationEntry): int {
         const ms = timeoutOf(e);
         if (ms > 0 || e.critical || config.stickyNormal === "stay")
@@ -125,14 +101,12 @@ Singleton {
         return normal > 0 ? normal : Settings.defaults.notifications.timeout.normal;
     }
 
-    // Without a timeout of its own; under history.keep "timeout" it stays in
-    // the history after its peek
+    // No timeout: under history.keep "timeout" it stays in the history after its peek
     function sticky(e: NotificationEntry): bool {
         return timeoutOf(e) === 0;
     }
 
-    // How the peek of `e` ended (IslandState.peekEnded reasons), and the ms it
-    // had left
+    // The peek of `e` ended: reason from IslandState.peekEnded, `remaining` in ms
     function peekDone(e: NotificationEntry, reason: string, remaining: int): void {
         if (e === null || e !== showing)
             return;
@@ -140,9 +114,7 @@ Singleton {
         switch (reason) {
         case "replaced":
         case "opened":
-            // Back to the front of the queue with the time it had left, when
-            // it may still peek; opening the notifications view empties the
-            // queue right after (markSeen)
+            // Back to the queue front with its time left ("opened" empties the queue via markSeen)
             if (mayPeek(e)) {
                 e.remaining = remaining;
                 queue = [e, ...queue];
@@ -151,7 +123,6 @@ Singleton {
             }
             break;
         case "clicked":
-            // Its action ran or its state opened: seen, and done peeking
             e.seen = true;
             if (!e.inHistory)
                 removeEntry(e, "dismiss");
@@ -168,13 +139,13 @@ Singleton {
             if (!e.inHistory)
                 removeEntry(e, "dismiss");
         }
-        // prune() spares the entry on the peek; it may be over the cap now
+        // prune() spared it while it was on the peek
         prune();
     }
 
     // ---- Actions ----
 
-    // Dismisses one: out of the history, and closed on D-Bus if it lives
+    // Out of the history, and closed on D-Bus if live
     function dismiss(e: NotificationEntry): void {
         if (e !== null && entries.includes(e))
             removeEntry(e, "dismiss");
@@ -188,10 +159,8 @@ Singleton {
         removeMany(history);
     }
 
-    // Runs an action: `id` or, if empty, the "default" one, else the first.
-    // The app's notification closes itself unless it is resident (Quickshell's
-    // invoke() does that; a second dismiss would fail). Returns false without
-    // actions.
+    // Runs action `id`, or with "" the "default" one, else the first; false if none. Quickshell's
+    // invoke() closes a non-resident notification itself (a second dismiss would fail).
     function invoke(e: NotificationEntry, id: string): bool {
         if (e === null || !e.live)
             return false;
@@ -210,11 +179,9 @@ Singleton {
         return true;
     }
 
-    // A notification from the shell itself (a launch that failed, and what
-    // posts through Bus.notify, both wired in Main.qml): { appName, icon
-    // (an icon name or an image file), summary, body, urgency, transient
-    // (only peeks: not in the history, never saved) }. Otherwise it peeks and stays in the history like one that
-    // came over D-Bus, made the way restored ones are (no link, no actions).
+    // A notification from the shell itself (failed launches, Bus.notify; wired in Main.qml):
+    // d = { appName, icon (name or image file), summary, body, urgency, transient (peek only,
+    // never saved) }. No D-Bus link, no actions.
     function post(d: var): void {
         const now = Date.now();
         const icon = str(d.icon);
@@ -237,10 +204,9 @@ Singleton {
         add(e, -1);
     }
 
-    // The state a click on the peek of `e` opens when it has no actions: the
-    // `open` of the first notifications.clickOpens rule whose app (appName) and
-    // summary match, whole text and any case (a rule without one matches any
-    // value of it); "" when none does. IslandState checks the name.
+    // State a click on an action-less peek opens: `open` of the first notifications.clickOpens
+    // rule whose app and summary match (whole text, any case; a missing field matches all), or "".
+    // IslandState checks the name.
     function clickTarget(e: NotificationEntry): string {
         if (e === null)
             return "";
@@ -249,7 +215,7 @@ Singleton {
         return rule ? rule.open : "";
     }
 
-    // The notifications view opened: all seen, nothing left to peek
+    // The view opened: all seen, nothing left to peek
     function markSeen(): void {
         for (const e of entries)
             e.seen = true;
@@ -259,33 +225,28 @@ Singleton {
         saveHistory();
     }
 
-    // The newest: the one on the peek, else the newest in the history
     function latest(): NotificationEntry {
         return showing ?? (history.length > 0 ? history[0] : null);
     }
 
-    // The view's switch and IPC `dnd`: on for notifications.dnd.duration
-    // minutes (0: until turned off), or off
+    // View switch and IPC `dnd`: on for notifications.dnd.duration minutes, or off
     function toggleDnd(): void {
         setDnd(!dnd, config.dnd.duration);
     }
 
-    // minutes > 0: for that long; 0: until turned off
+    // minutes 0: until turned off
     function setDnd(on: bool, minutes: int): void {
         dndUntilTime(on, on && minutes > 0 ? Date.now() + minutes * 60000 : 0);
     }
 
-    // The view's step buttons (notifications.dnd.steps): `minutes` more. On
-    // with an end: that end plus them (from now once the end has passed: the
-    // minute tick ends it up to a minute late); off or on until turned off:
-    // on until now plus them
+    // Step buttons: extends a timed end by `minutes` (from now if it passed: the minute tick
+    // ends it up to a minute late), else on until now plus `minutes`
     function addDnd(minutes: int): void {
         const from = dnd && dndUntil > 0 ? Math.max(dndUntil, Date.now()) : Date.now();
         dndUntilTime(true, from + minutes * 60000);
     }
 
-    // The view's minus button (the first notifications.dnd.steps entry), on
-    // with an end only: `minutes` less; an end at or before now turns it off
+    // Minus button, timed DnD only: `minutes` earlier; an end at or before now turns it off
     function subtractDnd(minutes: int): void {
         if (!dnd || dndUntil <= 0)
             return;
@@ -296,8 +257,7 @@ Singleton {
             dndUntilTime(true, until);
     }
 
-    // Until the next notifications.dnd.morning (HH:MM; the view's "Until
-    // HH:MM" button while it is set)
+    // Until the next notifications.dnd.morning (HH:MM)
     function setDndUntilMorning(): void {
         const [h, m] = config.dnd.morning.split(":").map(Number);
         const until = new Date();
@@ -307,7 +267,6 @@ Singleton {
         dndUntilTime(true, until.getTime());
     }
 
-    // Turning it on drops the waiting peeks it holds back
     function dndUntilTime(on: bool, until: real): void {
         dnd = on;
         dndUntil = on ? until : 0;
@@ -324,9 +283,8 @@ Singleton {
         setMuted(mutedApps.filter(k => k !== key));
     }
 
-    // notifications.muted set in overrides.json, as the settings page sets a
-    // key (Settings.setOverride refuses lists): a list equal to the settings
-    // files' takes the override out. Nothing while muteBlocked says why.
+    // Writes notifications.muted to overrides.json (Settings.setOverride refuses lists); a list
+    // equal to the settings files' removes the override. No-op while muteBlocked.
     function setMuted(list: var): void {
         if (muteBlocked !== "")
             return;
@@ -335,19 +293,16 @@ Singleton {
         Settings.commit(Settings.edited(Settings.overrides, key, same ? undefined : list));
     }
 
-    // An app muted (here or in a settings file) leaves the queue
     onMutedAppsChanged: dropHeldBack()
     onRouteToHistoryChanged: dropHeldBack()
 
-    // Out of the queue without a peek: kept in the history, a transient one
-    // dismissed
+    // Out of the queue without a peek; a transient one is dismissed
     function unqueue(list: var): void {
         const gone = new Set(list);
         queue = queue.filter(e => !gone.has(e) || keepOutOfQueue(e));
     }
 
-    // A muted app's { name, icon, image } (History.appInfo): its newest
-    // entry's, else its desktop entry's, else its key
+    // A muted app's { name, icon, image }, see History.appInfo
     function appInfo(key: string): var {
         return History.appInfo(key, history, k => {
             const d = DesktopEntries.heuristicLookup(k);
@@ -358,15 +313,14 @@ Singleton {
         });
     }
 
-    // Body markup for a StyledText label: line breaks kept, images out (an
-    // <img> could load any file or URL)
+    // Body markup for a StyledText label: line breaks kept, <img> removed (it could load any
+    // file or URL)
     function styledText(markup: string): string {
         return markup.replace(/<img\b[^>]*>/gi, "").replace(/\n/g, "<br>");
     }
 
-    // Links in a body open only for these schemes, with xdg-open in a scope
-    // of their own (Launch), so a browser started by the click outlives a
-    // restart of the shell
+    // Opens http(s) and mailto links only, through Launch (own scope: the browser outlives a
+    // shell restart)
     function openLink(url: string): void {
         if (/^(https?|mailto):/i.test(url))
             Launch.run(["xdg-open", url], {
@@ -377,16 +331,14 @@ Singleton {
 
     // ---- Inside ----
 
-    // Leaves the queue; an entry that is only there to peek goes entirely.
-    // Returns false (for filter()).
+    // filter() callback: always false; a transient entry is dismissed as well
     function keepOutOfQueue(e: NotificationEntry): bool {
         if (!e.inHistory)
             Qt.callLater(() => root.dismiss(e));
         return false;
     }
 
-    // Peeks at all? Not under Do not disturb (critical ones may), not for a
-    // muted app, not while routed to the history (critical ones may)
+    // Not for a muted app; under DnD or routeToHistory only a critical one
     function mayPeek(e: NotificationEntry): bool {
         if (mutedApps.includes(e.appKey))
             return false;
@@ -395,12 +347,12 @@ Singleton {
         return !dnd || e.critical && config.dnd.allowCritical;
     }
 
-    // The waiting ones that may no longer peek leave the queue
+    // Waiting ones that may no longer peek leave the queue
     function dropHeldBack(): void {
         queue = queue.filter(e => mayPeek(e) || keepOutOfQueue(e));
     }
 
-    // A new peek of `e` (it came, or came again), with its full time
+    // Queues a peek of `e` at index `at` (-1: the end) with its full time
     function enqueue(e: NotificationEntry, at: int): void {
         e.remaining = -1;
         if (config.popups === "replace") {
@@ -423,10 +375,8 @@ Singleton {
         queue = q;
     }
 
-    // Takes `e` out of everything. how: "silent" (the app's notification is
-    // closing already: never call dismiss() or expire() from its closed()),
-    // "dismiss" or "expire" (closes it on D-Bus). The live link goes first,
-    // so the closed() this causes finds nothing left to do.
+    // Removes `e` everywhere. how: "dismiss" or "expire" close it on D-Bus; "silent" when it is
+    // closing already (from its closed()). The link is cleared first so that closed() is a no-op.
     function removeEntry(e: NotificationEntry, how: string): void {
         const n = e.notif;
         e.notif = null;
@@ -445,7 +395,7 @@ Singleton {
         saveHistory();
     }
 
-    // Many at once (clear all, a group): one model change, not one per entry
+    // Dismisses many with one model change
     function removeMany(list: var): void {
         if (list.length === 0)
             return;
@@ -471,8 +421,7 @@ Singleton {
         saveHistory();
     }
 
-    // A file path from an image or icon value, "" if it is none.
-    // "image://icon//x.png" (Quickshell's image-path), "file:///x.png", "/x.png".
+    // File path from "image://icon//x.png" (Quickshell's image-path), "file:///x.png" or "/x.png", else ""
     function filePath(v: string): string {
         if (v.startsWith("image://icon/"))
             v = v.substring(13);
@@ -488,10 +437,9 @@ Singleton {
         return v === "" || v.startsWith("/") || v.includes("://") ? "" : v;
     }
 
-    // Copies the app's notification into the entry. image and app_icon both
-    // may be an image: Quickshell's image-data URL (image://qsimage/..., dies
-    // with the notification), a file (screenshot tools send it as app_icon) or
-    // an icon name.
+    // Copies `n` into `e`. image and app_icon may each be Quickshell's image-data URL
+    // (image://qsimage/..., dies with the notification), a file (screenshot tools send it as
+    // app_icon) or an icon name.
     function fill(e: NotificationEntry, n: Notification): void {
         const hints = n.hints;
         const image = n.image;
@@ -516,7 +464,6 @@ Singleton {
             return;
         const old = e.imageFile;
         store.saveImage(e.liveImage, `${e.entryId}-${++counter}`, path => {
-            // The entry may have gone meanwhile
             if (!root.entries.includes(e)) {
                 store.deleteImage(path);
                 return;
@@ -532,11 +479,10 @@ Singleton {
         const key = n.desktopEntry !== "" ? n.desktopEntry : n.appName;
         const now = Date.now();
 
-        // The same again within the window: dropped (untracked, so
-        // Quickshell closes it), the one showing gets its time again
+        // A repeat within dedupeWindow is dropped (left untracked, Quickshell closes it); the
+        // earlier entry's peek gets its full time again
         const same = entries.find(x => x.appKey === key && x.summary === n.summary && x.body === n.body && x.urgency === n.urgency && now - x.time < dedupeWindow);
         if (same) {
-            // Its next peek gets its full time
             same.remaining = -1;
             if (same === showing)
                 repeated(same);
@@ -550,7 +496,6 @@ Singleton {
         });
         fill(e, n);
 
-        // Transient and not going to peek: nothing to keep
         if (!e.inHistory && !mayPeek(e)) {
             e.destroy();
             return;
@@ -560,8 +505,7 @@ Singleton {
         e.updated.connect(changes => root.update(e, changes));
         e.closed.connect(() => root.removeEntry(e, "silent"));
 
-        // A stack tag replaces the earlier one of the same app: it goes
-        // silently, the new one takes its place in the queue or on the peek
+        // A stack tag replaces the app's earlier entry with that tag, in its queue or peek place
         let at = -1;
         if (e.stackTag !== "") {
             const old = entries.find(x => x.live && x.appKey === e.appKey && x.stackTag === e.stackTag);
@@ -574,8 +518,7 @@ Singleton {
         add(e, at);
     }
 
-    // A new entry in: first in the list, into the queue at `at` (-1: the
-    // end) when it may peek, its image saved, the history pruned and saved
+    // Adds `e` first and queues it at `at` (-1: the end) when it may peek
     function add(e: NotificationEntry, at: int): void {
         entries = [e, ...entries];
         if (mayPeek(e))
@@ -586,9 +529,8 @@ Singleton {
         arrived(e);
     }
 
-    // The app changed it in place (replaces_id): new text, progress or image.
-    // New text moves it to the top with a new time, except while it carries
-    // a progress value (a download counting up stays where it is).
+    // The app replaced it (replaces_id). New text moves it to the top with a new time, unless it
+    // carries a progress value (a download counting up stays in place).
     function update(e: NotificationEntry, changes: var): void {
         const n = e.notif;
         if (n === null)
@@ -600,16 +542,13 @@ Singleton {
             saveImage(e);
         if (textChanged) {
             e.seen = false;
-            // New text: its next peek gets its full time
             e.remaining = -1;
             if (e.progress < 0) {
                 e.time = Date.now();
-                // Newest first again
                 entries = [e, ...entries.filter(x => x !== e)];
             }
         }
         if (e === showing) {
-            // Shown already: a new text gets the full time
             if (textChanged)
                 repeated(e);
         } else if (!queue.includes(e) && mayPeek(e)) {
@@ -621,8 +560,7 @@ Singleton {
         saveHistory();
     }
 
-    // history.max and history.maxAgeDays; the entry on the peek stays
-    // until its peek ends
+    // Applies history.max and history.maxAgeDays; spares the entry on the peek
     function prune(): void {
         const days = config.history.maxAgeDays;
         const oldest = days > 0 ? Date.now() - days * 86400000 : 0;
@@ -665,9 +603,8 @@ Singleton {
         return typeof v === "string" ? v : "";
     }
 
-    // An entry without a link from saved or posted values (the history
-    // file's form: id, appName, appIcon, ...); anything missing or of the
-    // wrong type gets its default
+    // An unlinked entry from the history file's form (id, appName, appIcon, ...); a missing or
+    // mistyped field gets its default
     function made(d: var): NotificationEntry {
         return entryComponent.createObject(root, {
             entryId: d.id,
@@ -684,8 +621,7 @@ Singleton {
         }) as NotificationEntry;
     }
 
-    // Restored entries go after the ones that came in meanwhile; no link,
-    // no actions
+    // Merges the saved history, sorted by time, skipping ids already present
     function restore(list: var): void {
         const have = new Set(entries.map(e => e.entryId));
         const restored = [];
@@ -701,8 +637,7 @@ Singleton {
         saveHistory();
     }
 
-    // Timed Do not disturb ends on the minute tick (a long one-shot timer
-    // would stop during suspend)
+    // Timed DnD ends on the minute tick (a long one-shot timer would stop during suspend)
     Connections {
         target: Clock
 
@@ -713,8 +648,7 @@ Singleton {
 
     readonly property bool persist: config.history.persist
 
-    // Switched on: write what there is (once the store has the new value);
-    // off: the store deletes the files, the entries forget their copies
+    // On: save once the store has the new value. Off: the store deletes the files.
     onPersistChanged: {
         if (persist) {
             Qt.callLater(saveHistory);
@@ -740,21 +674,17 @@ Singleton {
         NotificationEntry {}
     }
 
-    // Only while the module is on (the singleton outlives a module turned
-    // off at run time): nothing is received, queued or kept while it is off
+    // The singleton outlives the module turned off at run time; the server does not
     LazyLoader {
         active: Settings.moduleOn("notifications")
 
         NotificationServer {
-            // The history file covers a reload; carrying the old generation's
-            // objects over too would give each of them a second entry
+            // The history file covers a reload; kept objects would each get a second entry
             keepOnReload: false
             actionsSupported: true
             imageSupported: true
             bodyMarkupSupported: true
-            // The history view's links open (http, https, mailto)
             bodyHyperlinksSupported: true
-            // The history keeps them after the peek
             persistenceSupported: true
 
             onNotification: n => root.receive(n)

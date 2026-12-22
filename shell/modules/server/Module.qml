@@ -1,7 +1,5 @@
-// Server: the status of the user's servers and their services, read-only,
-// as a panel with a dock icon. Off by default. Sources: this machine (local),
-// Prometheus, node_exporter, Glances, Uptime Kuma and a status command of the
-// user's.
+// Server: read-only status of the user's servers and services as a panel with a dock icon, off by
+// default. Sources: this machine, Prometheus, node_exporter, Glances, Uptime Kuma, a status command.
 pragma ComponentBehavior: Bound
 
 import QtQuick

@@ -8,20 +8,13 @@ import qs.patterns
 import qs.theme
 import qs.widgets
 
-// The muted apps (notifications.muted) at the end of the notifications view
-// (`view`; design "System" D), a group like any other: a Divider, then a
-// Section "Muted · n apps" that folds (`view.mutedOpen`, closed each time
-// the view opens), a row per app with Unmute. An app's name and icon come
-// from its newest entry, else its desktop entry; with neither its key shows
-// as what it is, in the code role, and the bell. While Unmute can't write
-// notifications.muted (Notifications.muteBlocked, e.g. "Declared in
-// settings.json") the Section's status line says why and Unmute is greyed
-// out. None muted: nothing.
+// Muted apps (notifications.muted) at the end of the NotificationsView: a Divider and a folding
+// Section (`view.mutedOpen`) with a row per app and Unmute. An app without a known name shows its
+// key in mono. The status line shows Notifications.muteBlocked. Hidden when none is muted.
 ColumnLayout {
     id: root
 
-    // The NotificationsView; null while it goes away (the module turned
-    // off), hence `view?.` in the bindings
+    // The NotificationsView; null while it is destroyed (module turned off), hence `view?.`
     required property var view
     readonly property int count: Notifications.mutedApps.length
 

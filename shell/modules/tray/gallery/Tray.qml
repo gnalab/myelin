@@ -9,28 +9,21 @@ import qs.services
 
 import "../../lib/Hide.js" as Hide
 
-// Gallery fixture for modules/tray/Tray.qml: the world's tray, plain objects
-// { id, title, icon, status ("passive", "active" or "attention"),
-// tooltipTitle, tooltipDescription, hasMenu, onlyMenu, menu } (TrayItem
-// takes var in the gallery copy). `menu`: the item's menu as plain entries
-// (the gallery's TrayMenuOpener reads them): from the world's list of
-// { text, icon, enabled, separator, check ("checkbox" or "radio"), checked,
-// children }; hasMenu is true with one unless the world says otherwise.
-// activate(), secondaryActivate(), scroll() and an entry's triggered() only
-// add to `calls`, for tests; menusPending holds menus' entries back.
+// Gallery fixture for Tray.qml: the world's items as plain objects { id, title, icon, status
+// ("passive", "active", "attention"), tooltipTitle, tooltipDescription, hasMenu, onlyMenu, menu };
+// `menu` is a list of { text, icon, enabled, separator, check ("checkbox", "radio"), checked,
+// children }. Item and entry actions only record into `calls`.
 Singleton {
     id: root
 
-    // What was asked, oldest first: { fn, args }, args starting with the
-    // item's id (a menu entry's: "triggered", [id, its text])
+    // Oldest first: { fn, args }, args starting with the item id (entries: "triggered", [id, text])
     property var calls: []
 
     function called(fn: string, args: var): void {
         calls = Fixture.called(calls, fn, args);
     }
 
-    // Tests: while on, a menu asked for gets its entries only at
-    // feedMenus() (the gallery's TrayMenuOpener), as from a slow app
+    // Tests: menus get their entries only at feedMenus(), like a slow app
     property bool menusPending: false
 
     signal menusFed
@@ -40,8 +33,7 @@ Singleton {
         menusFed();
     }
 
-    // A world menu's entries as a tray menu's (QsMenuEntry's fields), for
-    // the item `id`
+    // World entries -> QsMenuEntry-shaped objects for item `id`
     function entriesOf(id: string, list: var): var {
         return (list ?? []).map(e => ({
                     text: e.text ?? "",

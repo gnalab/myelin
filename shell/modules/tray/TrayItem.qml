@@ -9,27 +9,18 @@ import qs.island
 import qs.services
 import qs.theme
 
-// Tray icon: left click activates, middle click secondary-activates,
-// right click opens the item's menu (TrayMenu: the island's Menu under the
-// icon, its start on the icon's), the wheel goes to the item (SNI Scroll).
-// The island stays open while the menu is. Hovered, it names the
-// app and its tooltip's first line in the caption slot. With tray.tint
-// "accent" (default) or "mono" it is drawn in `tint`, the accent or inkDim
-// (desaturated, then coloured), in its own colours under the pointer and
-// while it asks for attention; an item asking for attention also has an
-// accent dot under it. Tray.qml answers what the item is (needsAttention,
-// nameOf, detailOf), so this file needs no SystemTray enum.
+// Tray icon: left click activates, middle click secondary-activates, right click opens TrayMenu,
+// the wheel scrolls the item. Hover shows a caption. Under tray.tint it is drawn in `tint`, except
+// under the pointer and while it needs attention (then also an accent dot).
 Item {
     id: root
 
     required property SystemTrayItem item
-    // The colour it is drawn in while tinted (the tray part's)
     required property color tint
 
     readonly property bool attention: Tray.needsAttention(item)
-    // Drawn through the effect below. Not with the software renderer (the
-    // gallery's offscreen run), which draws no shaders: the effect would
-    // leave the icon blank, so it shows in its own colours there.
+    // Never under the software renderer (gallery offscreen): it draws no shaders and the effect
+    // would leave the icon blank
     readonly property bool tinted: Settings.values.tray.tint !== "color" && !hover.hovered && !attention && GraphicsInfo.api !== GraphicsInfo.Software
 
     implicitWidth: Theme.trayIconSize
@@ -41,13 +32,12 @@ Item {
         anchors.fill: parent
         source: root.item.icon
         asynchronous: true
-        // While tinted only the effect's source, not drawn itself
+        // While tinted only the effect's source
         visible: !root.tinted
     }
 
-    // Colourised in the tint colour (colorization alone: MultiEffect applies
-    // saturation after it, so saturation -1 turned every tint grey); a
-    // sibling of the hidden icon, not a layer.effect
+    // Colorization alone: MultiEffect applies saturation after it, so saturation -1 would turn
+    // every tint grey. A sibling of the hidden icon, not a layer.effect.
     MultiEffect {
         anchors.fill: icon
         source: icon
@@ -57,7 +47,6 @@ Item {
         colorizationColor: root.tint
     }
 
-    // Asks for attention: an accent dot under the icon
     Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.bottom
@@ -83,8 +72,7 @@ Item {
         }
     }
 
-    // Each wheel event as it comes, its delta in eighths of a degree (120
-    // per notch). A WheelHandler takes one orientation, so one for each.
+    // Raw deltas (120 per notch); a WheelHandler takes one orientation, so one each
     WheelHandler {
         target: null
         margin: Theme.hitMargin
@@ -103,7 +91,6 @@ Item {
     HoverHandler {
         id: hover
 
-        // Like the click area
         margin: Theme.hitMargin
     }
 

@@ -1,7 +1,5 @@
-// Tray: the apps' status icons (Tray.qml, Quickshell's SystemTray) as a part
-// of the bar that folds into `+n` (TrayPart, with the mic glyph while an app
-// records), the list of the icons the bar has no room for (TrayView, no
-// default dock section) and the `tray` IPC target (Main.qml).
+// Tray: status icons as a bar part folding into `+n` (with the mic glyph), the overflow list
+// (TrayView) and the `tray` IPC target.
 pragma ComponentBehavior: Bound
 
 import QtQuick

@@ -1,6 +1,5 @@
-// The Server panel's Glances source: its REST API, version 4 or 5 (the
-// first read tries /api/5, a 404 there switches to /api/4 for good). Not
-// tested against a live Glances.
+// Server source "glances": the REST API v5, or v4 for good after a 404 on /api/5. Not tested
+// against a live Glances.
 .pragma library
 .import "ServerModel.js" as ServerModel
 
@@ -12,7 +11,7 @@ function requests(src, memo) {
             }));
 }
 
-// A failed read worth trying again at once: the memo for that, or null
+// The memo for an immediate retry of a failed read, or null
 function retry(failure, memo) {
     return failure.note === "HTTP 404" && (memo?.version ?? 5) === 5 ? Object.assign({}, memo, {
         version: 4

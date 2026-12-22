@@ -1,9 +1,6 @@
-// Notifications: the shell is the notification server
-// (org.freedesktop.Notifications): notifications peek (their peek source and
-// the notification and summary peeks), wait in a queue and go to a history,
-// the Notifications panel with the dock's bell, Do not disturb and muted
-// apps (notifications.muted), the `notifications` IPC target, and the
-// notifications the shell itself posts (a launch that failed, Bus.notify).
+// Notifications: the shell as notification server (org.freedesktop.Notifications) with peeks, a
+// queue, a history, the Notifications panel with the dock's bell, Do not disturb, muted apps, the
+// `notifications` IPC target and the shell's own notifications.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -270,11 +267,8 @@ ModuleSpec {
         }
     ]
     peeks: [
-        // A notification: { entry } (a NotificationEntry). Its source
-        // (NotificationSource.qml) ranks it and takes its fullscreen
-        // class by its own kind (critical, normal, low:
-        // NotificationPeeks.kindOf); the rank here is one's whose
-        // notification is gone.
+        // data: { entry } (a NotificationEntry). NotificationSource ranks it by its own kind
+        // (NotificationPeeks.kindOf); this rank applies once the notification is gone.
         PeekSpec {
             kind: "notification"
             shape: "wide"
@@ -282,9 +276,8 @@ ModuleSpec {
             opens: "notifications"
             content: Qt.resolvedUrl("NotificationPeek.qml")
         },
-        // The notifications waiting, collapsed into one
-        // (NotificationSource): {}. Over a fullscreen window it follows the
-        // notifications it stands for.
+        // The waiting notifications collapsed into one (data: {}); over a fullscreen window it
+        // follows the notifications it stands for
         PeekSpec {
             kind: "summary"
             shape: "wide"

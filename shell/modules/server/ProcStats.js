@@ -1,5 +1,4 @@
-// The Server panel's local source (ServerLocal.qml): /proc's numbers and
-// what df and systemctl print.
+// Parsers for ServerLocal: /proc files and df and systemctl output.
 .pragma library
 
 // /proc/stat's first line -> { busy, total } (jiffies), or null
@@ -57,8 +56,8 @@ function diskPercent(out) {
     return isNaN(used) || isNaN(avail) || used + avail <= 0 ? -1 : Math.round(100 * used / (used + avail));
 }
 
-// `systemctl is-active <units…>` (one word per unit, in order) -> services:
-// active up, activating/reloading pending, anything else down
+// `systemctl is-active <units…>` (one word per unit, in order) -> services: active up,
+// activating/reloading pending, a missing word unknown, anything else down
 function services(units, out) {
     const words = out.split("\n").map(l => l.trim()).filter(l => l !== "");
     return units.map((u, i) => ({

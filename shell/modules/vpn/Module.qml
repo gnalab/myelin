@@ -1,7 +1,5 @@
-// VPN: the state of the VPN connections the user has, their switches, kill
-// switch and server lists, as a panel with a dock icon. Off by default.
-// Sources: NetworkManager's VPN and WireGuard profiles (nmcli), Tailscale
-// (its exit nodes), a status command of the user's (vpn.command.*).
+// VPN: connection state, switches, kill switch and server lists as a panel with a dock icon, off
+// by default. Sources: NetworkManager VPN/WireGuard profiles, Tailscale, vpn.command.* commands.
 pragma ComponentBehavior: Bound
 
 import QtQuick

@@ -1,6 +1,5 @@
-// The Server panel's model, for Server.qml and its gallery fixture: the
-// sources as settings give them, the servers they add up to, the line under
-// a server's name.
+// Server panel model shared by Server.qml and its gallery fixture: sources from the settings, the
+// servers they merge into, and the text under a server's name.
 .pragma library
 
 // Seconds between reads while the panel shows, per kind
@@ -28,15 +27,14 @@ function json(text) {
     }
 }
 
-// A source's name when it has none: the URL's host for a URL, else by kind
-// (local: "" until the host name is read)
+// Name of a source without one: the URL's host, else "server" for a command, else "" (local
+// fills in the host name)
 function defaultName(s) {
     const host = typeof s.url === "string" ? hostOf(s.url) : "";
     return host !== "" ? host : s.kind === "command" ? "server" : "";
 }
 
-// server.sources (valid) -> [{ id, kind, name, interval, ... }]: the
-// settings' fields plus an id (its place) and the defaults
+// Valid server.sources -> the settings' fields plus id (index), name and interval defaults
 function normalize(list) {
     return (Array.isArray(list) ? list : []).map((s, i) => Object.assign({}, s, {
                 id: i,
@@ -47,12 +45,10 @@ function normalize(list) {
 
 var bad = ["down", "unreachable", "auth", "error", "missing"];
 
-// The results of the sources (in their order; { name, kind, state, note,
-// uptime, cpu, mem, disk, load, services, stale }) -> servers by name, in the
-// order first seen: the numbers from the first source that has them, the
-// services one after another (unknown from a source whose read failed); the
-// state is the first source's, and every other source that failed adds a
-// note ("Command: error").
+// Source results ({ name, kind, state, note, uptime, cpu, mem, disk, load, services, stale }) ->
+// servers by name, in first-seen order. Each number comes from the first source that has it,
+// services are concatenated (unknown from a failed source), the state is the first source's, and
+// each later failed or loading source adds a note ("Command: error").
 function merge(results) {
     const out = [];
     for (const r of results) {
@@ -81,8 +77,7 @@ function merge(results) {
     return out;
 }
 
-// The line under a server's name: the metrics asked for (server.metrics)
-// it has, "Up 14d · CPU 22% · Disk 61%"; `uptimeText` is Format.uptimeText
+// "Up 14d · CPU 22% · Disk 61%" over the known `metrics`; `uptimeText` is Format.uptimeText
 function summary(s, metrics, uptimeText) {
     const parts = [];
     for (const m of metrics) {
@@ -94,7 +89,6 @@ function summary(s, metrics, uptimeText) {
     return parts.join(" · ");
 }
 
-// A state's word beside the name
 function stateText(state) {
     return {
         ok: "reachable",
@@ -108,7 +102,7 @@ function stateText(state) {
     }[state] ?? state;
 }
 
-// A server counts as down (the dock's icon in bad)
+// Shown as down (the dock icon turns bad)
 function isDown(s) {
     return bad.includes(s.state);
 }
@@ -117,7 +111,6 @@ function anyDown(servers) {
     return servers.some(isDown);
 }
 
-// A service's state -> its word
 function serviceText(state) {
     return {
         up: "running",
@@ -128,9 +121,8 @@ function serviceText(state) {
     }[state] ?? state;
 }
 
-// A status command's last line -> { reachable, uptime, cpu, mem, disk,
-// load, services } (numbers -1 when missing), or null when it isn't a JSON
-// object
+// A status command's last line -> { reachable, uptime, cpu, mem, disk, load, services } (numbers
+// -1 when missing), or null unless it is a JSON object
 function commandJson(line) {
     const o = json(line);
     if (o === null || typeof o !== "object" || Array.isArray(o))

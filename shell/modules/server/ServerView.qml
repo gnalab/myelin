@@ -10,21 +10,13 @@ import qs.widgets
 
 import "ServerModel.js" as ServerModel
 
-// Server: read-only status of the servers in server.sources. A server: its
-// name, a line under it (its numbers, server.metrics, and a note, dimmed
-// while they are kept from before a failed read; what failed alone, in
-// bad, when a read failed, got no answer or was refused), its
-// state word at its end (good while reachable, bad while down, unreachable,
-// refused or failing, muted while it checks or finds nothing), then its
-// services (a dot and running / stopped / pending / maintenance / unknown),
-// rows nothing happens on (they don't light). One server: its name and
-// state are the panel's header, its services the body. Several: a section
-// per server, Dividers between them, all in one list that scrolls.
-// Restart/reboot buttons are a separate decision.
+// Server panel, read-only: per server its name, a line (server.metrics numbers and note, dimmed
+// when stale; only the failure, in bad, after a failed read), a coloured state word, and its
+// services as non-clickable rows. One server fills the header; several get a section each.
 PanelView {
     id: root
 
-    // The dock's server: red while one is down or can't be read
+    // Red while a server is down or can't be read
     dockLive: ({
             color: Server.anyDown ? Theme.bad : Theme.inkDim
         })
@@ -33,20 +25,17 @@ PanelView {
     readonly property bool single: servers.length === 1
     readonly property var only: single ? servers[0] : null
 
-    // Its line says what failed (a failed read, no answer, a refused login)
+    // The line shows the failure instead of the numbers
     function failed(s: var): bool {
         return ["error", "unreachable", "auth"].includes(s.state) && (s.note ?? "") !== "";
     }
 
-    // A server's line: what failed, else its numbers and its note
     function line(s: var): string {
         if (failed(s))
             return s.note;
         return [Server.summary(s), s.note ?? ""].filter(t => t !== "").join(" · ");
     }
 
-    // Its line's tone: red for what failed, dimmed for numbers kept from
-    // before (stale)
     function lineTone(s: var): string {
         if (failed(s))
             return "bad";
@@ -63,7 +52,6 @@ PanelView {
         value: root.active
     }
 
-    // One server: its name, its line and its state word
     header: PanelHeader {
         visible: root.single
         title: root.only?.name ?? ""
@@ -81,7 +69,7 @@ PanelView {
         reason: "server.sources is empty"
     }
 
-    // One server's services
+    // Single server: its services
     ListBox {
         visible: root.single && (root.only?.services ?? []).length > 0
         values: root.single ? root.only.services.map(v => v.name) : []
@@ -97,7 +85,7 @@ PanelView {
         }
     }
 
-    // Several: a section per server
+    // Several servers: a section each
     ListBox {
         visible: root.servers.length > 1
         values: root.servers.length > 1 ? root.servers.map(s => s.name) : []
@@ -105,7 +93,6 @@ PanelView {
         delegate: ServerBlock {}
     }
 
-    // A server's state as a word in its colour
     component StateWord: Label {
         property string serverState
 
@@ -115,7 +102,6 @@ PanelView {
         font.weight: Font.DemiBold
     }
 
-    // A service: read-only, nothing happens on a click
     component ServiceRow: ItemRow {
         id: row
 
@@ -140,8 +126,6 @@ PanelView {
         }
     }
 
-    // A server among several: a Divider before it (but the first), its
-    // section (name, line, state word), its services
     component ServerBlock: ColumnLayout {
         id: block
 

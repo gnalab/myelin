@@ -12,41 +12,25 @@ import qs.widgets
 
 import "History.js" as History
 
-// One notification as a row of the notifications view (`view`; design
-// "System" C), on the rows' grid: its picture, else its app's icon, as the
-// lead; the summary (in bad for a critical one; `showApp`: the app's name
-// before it), the body under it (one line, four while selected; a link in
-// it in the accent opens, Notifications.openLink), a progress value as a bar
-// at the text's width under the body (its percent after the body); its age
-// as the detail, and under the pointer × (dismiss) in the age's place. While
-// selected its actions follow on a line of their own (the default one
-// first; the first one primary, so without a default the app's first, as on
-// the peek; what doesn't fit folds into "+n"). The lead and the age
-// stay centred on the first two lines whatever opens under them.
-//
-// The selection fill while selected once the view shows it
-// (`view.fillShown`), the hover fill under the pointer. A click (not on a
-// link or a button) goes to view.clicked(); the selected row tells the view
-// where it is (view.rowSelected) whenever it moves or grows.
+// One notification in the NotificationsView: picture or app icon, summary (`showApp`: app name
+// first), body (one line, four while selected; links open via Notifications.openLink), progress
+// bar, age (× under the pointer). While selected, its actions on a FoldRow, default first. Lead and
+// age stay centred on the first two lines. A click (not on a link or button) goes to view.clicked();
+// the selected row reports itself through view.rowSelected whenever it moves or grows.
 Item {
     id: row
 
     required property NotificationEntry entry
-    // The NotificationsView; null while it goes away (the module turned
-    // off), hence `view?.` in the bindings
+    // The NotificationsView; null while it is destroyed (module turned off), hence `view?.`
     required property var view
     property bool showApp: false
     readonly property bool selected: entry.entryId === view?.selectedId
     readonly property bool hovered: hover.hovered
-    // The app's icon for an entry without a picture
     readonly property var app: Notifications.appInfo(entry.appKey)
-    // The default action first, the first one primary (History.actionOrder,
-    // History.actionKind)
     readonly property var actions: History.actionOrder(entry.actions)
-    // The summary's line and the body's first: where the lead and the age
-    // are centred
+    // Height of the summary and the first body line: lead and age centre on it
     readonly property real firstLines: summary.implicitHeight + (body.visible ? Theme.bodyLineHeight : 0)
-    // Above the text: a row's height with those two lines in its middle
+    // Puts those two lines in the middle of a tall row
     readonly property real textTop: Math.max(Theme.rowInset, Math.round((Theme.rowHeightTall - firstLines) / 2))
 
     Layout.fillWidth: true
@@ -90,7 +74,6 @@ Item {
         width: row.width - 2 * Theme.rowPadding
         spacing: Theme.rowPadding
 
-        // The lead column
         Item {
             Layout.alignment: Qt.AlignTop
             Layout.topMargin: Math.round((row.firstLines - height) / 2)
@@ -147,8 +130,7 @@ Item {
                 value: row.entry.progress / 100
             }
 
-            // On the selected entry, while the app's notification lives
-            // (restored entries have none)
+            // Restored entries have no actions
             FoldRow {
                 id: actionLine
 
@@ -174,8 +156,7 @@ Item {
             }
         }
 
-        // Its age, or under the pointer × in its place; as wide as the wider
-        // of the two, so the swap moves nothing
+        // Age, or × under the pointer; as wide as the wider so the swap moves nothing
         Item {
             Layout.alignment: Qt.AlignTop
             Layout.topMargin: Math.round((row.firstLines - height) / 2)

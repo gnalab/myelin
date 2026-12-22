@@ -1,21 +1,15 @@
 .pragma library
 
-// Rules the notifications view, Notifications and the gallery's
-// Notifications share. An entry is a NotificationEntry (or anything of its
-// shape: appKey, appName, appIcon, critical, time, body, progress).
+// History rules shared by the notifications view, Notifications and the gallery fixture. An entry
+// is a NotificationEntry or any object with appKey, appName, appIcon, critical, time, body, progress.
 
-// The newest first; with `criticalFirst`
-// (notifications.history.criticalFirst) critical ones before all others. A
-// new array.
+// A new array, newest first; with `criticalFirst` critical ones before all others
 function order(list, criticalFirst) {
     const rank = e => criticalFirst && e.critical ? 1 : 0;
     return Array.from(list).sort((a, b) => rank(b) - rank(a) || b.time - a.time);
 }
 
-// The history by app: [{ key, appName, appIcon, entries }], each group's
-// entries in order(), the groups by their first entry the same way (the one
-// with the newest entry first; with `criticalFirst` a group holding a
-// critical one before the others)
+// The history by app: [{ key, appName, appIcon, entries }]; entries and groups both in order()
 function groups(history, criticalFirst) {
     const byKey = {};
     const out = [];
@@ -35,14 +29,12 @@ function groups(history, criticalFirst) {
     return out;
 }
 
-// What a group shows: all its entries while open (`open`: app key -> true),
-// else its first
+// All entries while open (`open`: app key -> true), else the first
 function shown(group, open) {
     return open[group.key] === true ? group.entries : group.entries.slice(0, 1);
 }
 
-// The entries the view shows, top to bottom: grouped, each group's shown();
-// else all of them in order()
+// Entries the view shows, top to bottom: grouped, each group's shown(); else all in order()
 function visible(groups, open, grouped, criticalFirst) {
     if (!grouped)
         return order(groups.reduce((all, g) => all.concat(g.entries), []), criticalFirst);
@@ -61,37 +53,31 @@ function age(now, time) {
     return Math.floor(s / 86400) + "d";
 }
 
-// An entry's body as the view shows it: with a progress value, " · n%"
-// after it (only the percent without a body)
+// Body plus " · n%" with a progress value
 function bodyLine(e) {
     const percent = e.progress >= 0 ? e.progress + "%" : "";
     return [e.body, percent].filter(s => s !== "").join(" · ");
 }
 
-// An action button's label (one of NotificationEntry.actions): its text;
-// the default one without a text reads "Open"
+// The action's text; "Open" for a default action without one
 function actionLabel(a) {
     return a.identifier === "default" && a.text === "" ? "Open" : a.text;
 }
 
-// A notification's actions (NotificationEntry.actions) in the order their
-// buttons go: the default one first, the others as the app lists them
+// Button order: the default action first, the others as the app lists them
 function actionOrder(actions) {
     const all = Array.from(actions);
     return all.filter(a => a.identifier === "default").concat(all.filter(a => a.identifier !== "default"));
 }
 
-// An action button's kind (Button.kind) by its place in actionOrder(): the
-// first is the primary (the default one, else the first the app lists)
+// Button.kind by place in actionOrder(): the first is primary
 function actionKind(index) {
     return index === 0 ? "primary" : "secondary";
 }
 
-// A muted app's name and icon by its key (NotificationEntry.appKey): from its
-// newest entry in `history`, else from `lookup(key)` (its desktop entry:
-// { name, icon } or null), else the key itself and no icon (`named` false:
-// the key is no name). `icon` is a themed icon name; an icon that is a file
-// comes as `image` (a file:// URL).
+// { name, named, icon, image } of app key `key`: from its newest entry in `history`, else from
+// `lookup(key)` ({ name, icon } or null), else the key itself with `named` false. `icon` is a
+// themed name; a file icon comes as `image` (file:// URL).
 function appInfo(key, history, lookup) {
     let newest = null;
     for (const e of history) {
@@ -110,9 +96,8 @@ function appInfo(key, history, lookup) {
     };
 }
 
-// Do not disturb's status line: "Off", "On" (until turned off), "On until
-// HH:mm" today, else "On until ddd HH:mm". `until` in ms since the epoch (0:
-// no end), `now` a Date.
+// "Off", "On", "On until HH:mm" (today) or "On until ddd HH:mm". `until` in ms since the epoch
+// (0: no end), `now` a Date.
 function dndText(dnd, until, now) {
     if (!dnd)
         return "Off";
@@ -123,8 +108,7 @@ function dndText(dnd, until, now) {
     return "On until " + Qt.formatDateTime(end, sameDay ? "HH:mm" : "ddd HH:mm");
 }
 
-// A Do not disturb step button's label (notifications.dnd.steps): "+15m",
-// "+1h", "+1h 30m"
+// "+15m", "+1h", "+1h 30m"
 function stepLabel(minutes) {
     const h = Math.floor(minutes / 60);
     const m = minutes % 60;

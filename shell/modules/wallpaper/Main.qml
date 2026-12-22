@@ -1,6 +1,5 @@
-// The wallpaper module's runtime, while it is on: the wallpaper on every
-// monitor, its provider for Bus (the lock screen's background) and the
-// `wallpaper` IPC target
+// Wallpaper module runtime: a WallpaperWindow per output, the Bus provider and the `wallpaper` IPC
+// target
 
 // Bound: the Variants delegate takes modelData as a required property
 pragma ComponentBehavior: Bound
@@ -21,14 +20,11 @@ Scope {
         }
     }
 
-    // Each monitor's wallpaper, for Bus (the lock screen's background)
     WallpaperProvider {}
 
     // myelin ipc call wallpaper set ~/Pictures/Wallpapers/a.jpg
-    // With wallpaper.perScreen, set, next, previous, random and get act on
-    // the island's monitor (setOutput names one); otherwise on every monitor.
-    // set and setOutput answer "ok" or what is wrong with the path; a file
-    // that turns out not to load gets a warning in the log and changes nothing.
+    // Under perScreen the island's output (setOutput names one), else all. set and setOutput
+    // answer "ok" or the path's problem; a file that fails to load only logs a warning.
     IpcHandler {
         target: "wallpaper"
 

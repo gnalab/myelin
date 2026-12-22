@@ -9,28 +9,24 @@ import qs.services
 
 import "ServerModel.js" as ServerModel
 
-// The Server panel's state: one ServerSource per entry of server.sources,
-// their results merged into servers by name (ServerModel.merge): [{ name,
-// state, note, uptime, cpu, mem, disk, load, services, stale }]. The
-// sources are made again only when server.sources itself changes. Nothing
-// runs while the module is off (`live`).
+// Server panel state: a ServerSource per server.sources entry (recreated only when that key
+// changes), merged into `servers` by ServerModel.merge. Nothing runs while the module is off.
 Singleton {
     id: root
 
     readonly property bool live: Settings.moduleOn("server")
-    // The panel shows (ServerView binds it)
+    // Bound by ServerView
     property bool viewing: false
     readonly property int background: Settings.values.server.background
     readonly property var metrics: Settings.values.server.metrics
     readonly property string sourcesKey: JSON.stringify(Settings.values.server.sources)
     readonly property var sources: ServerModel.normalize(JSON.parse(sourcesKey))
 
-    // The sources made (a binding over objectAt() misses later ones)
+    // Created sources (a binding over objectAt() misses later ones)
     property var made: []
     readonly property var servers: ServerModel.merge(made.slice().sort((a, b) => a.src.id - b.src.id).map(s => s.result))
     readonly property bool anyDown: ServerModel.anyDown(servers)
 
-    // A server's line under its name
     function summary(s: var): string {
         return ServerModel.summary(s, metrics, Format.uptimeText);
     }

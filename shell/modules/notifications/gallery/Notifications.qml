@@ -8,20 +8,15 @@ import qs.services
 
 import "History.js" as History
 
-// Gallery fixture for modules/notifications/Notifications.qml: no
-// notification server; the world's history as real NotificationEntry objects
-// (their actions set through the gallery copy's `fixtureActions`), Do not
-// disturb from the world, the muted apps from notifications.muted (a
-// scenario's settings or overrides). The text helpers are the real ones'; a
-// muted app's name and icon come from the world's history, else its apps
-// (never the machine's desktop entries). Nothing is sent or saved.
+// Gallery fixture for Notifications.qml: no server; the world's history as real NotificationEntry
+// objects (actions through the gallery copy's `fixtureActions`), muted apps from
+// notifications.muted, app names and icons from the world, never the machine. Nothing is sent or
+// saved.
 //
-// world.notifications: { dnd, dndMinutes (until now + that; 0: until turned
-// off), history: [{ app, desktop, icon, summary, body,
-// urgency ("low", "normal", "critical"), age (minutes), image, progress,
-// actions: [{ id, text }], seen, copies (that many of it, default 1) }]
-// (newest first), waiting: [index in the history] (the peek queue, in
-// order) }
+// world.notifications: { dnd, dndMinutes (0: until turned off), history: [{ app, desktop, icon,
+// summary, body, urgency ("low", "normal", "critical"), age (minutes), image, progress,
+// actions: [{ id, text }], seen, copies (default 1) }] (newest first), waiting: [history index]
+// (the peek queue, in order) }
 Singleton {
     id: root
 

@@ -7,20 +7,13 @@ import Quickshell.Wayland
 import qs.lib
 import qs.services
 
-// The wallpaper of one monitor: a background layer surface over the whole
-// output (namespace "myelin-wallpaper") that takes no input and no keyboard,
-// in wallpaper.color, with the image Wallpapers names for this output on top.
-// Not part of the island: it lives on every monitor, below all windows.
-//
-// - A new image loads in the hidden one of two Images and crossfades in once
-//   it is ready (wallpaper.transition ms; none for the window's first image);
-//   then the old one is emptied, so a monitor holds one full-size image.
-// - wallpaper.fill "cover" and "contain" decode at the window's size in device
-//   pixels (an 8K file is not decoded at full size); "center" needs the
-//   native size.
-// - An image that fails to load (gone, broken, over Qt's 256 MB image limit)
-//   gets one warning per path. The image shown stays; with none shown yet the
-//   window tries wallpaper.default, then shows only the colour.
+// One output's wallpaper: a background layer surface ("myelin-wallpaper"), no input, in
+// wallpaper.color with the image Wallpapers names on top. A new image loads into the hidden one of
+// two Images and crossfades in (wallpaper.transition ms, none for the first); the old one is then
+// emptied, so an output holds one full-size image. "cover" and "contain" decode at the window's
+// device-pixel size; "center" needs the native size. A failed load (gone, broken, over Qt's 256 MB
+// limit) warns once per path and keeps the shown image; with none yet it tries wallpaper.default,
+// then shows only the colour.
 // qmllint disable uncreatable-type
 PanelWindow {
     // qmllint enable uncreatable-type
@@ -31,18 +24,17 @@ PanelWindow {
     readonly property string output: screen ? screen.name : ""
     // qmllint enable missing-property
 
-    // The path to show (preview included), and the one after it on a first load
+    // Preview included; `fallback` applies on a first load
     readonly property string wanted: Wallpapers.shownFor(output)
     readonly property string fallback: Paths.expand(config.default)
     readonly property bool sized: width > 0 && height > 0
 
-    // The Image showing (null: none yet) and its path; the path loading into
-    // the other one
+    // Image showing (null: none yet) and its path; the path loading into the other
     property Image front: null
     property string shown: ""
     property string loading: ""
     readonly property Image back: front === one ? two : one
-    // During a crossfade: the Image fading out
+    // Fading out during a crossfade
     property Image leaving: null
 
     readonly property bool scaled: config.fill !== "center"
@@ -64,10 +56,8 @@ PanelWindow {
     WlrLayershell.namespace: "myelin-wallpaper"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
-    // No input: clicks reach the desktop as before
     mask: Region {}
 
-    // What to show now: the wanted path, else the default
     function update(): void {
         if (!sized)
             return;
@@ -85,7 +75,7 @@ PanelWindow {
             shown = "";
             return;
         }
-        // Back to the image showing: a load meanwhile is dropped
+        // Back to the shown image: a pending load is dropped
         if (p === shown) {
             loading = "";
             back.source = "";
@@ -102,7 +92,6 @@ PanelWindow {
         back.source = Wallpapers.url(p);
     }
 
-    // The back Image finished loading `loading`
     function loaded(ok: bool): void {
         const p = loading;
         loading = "";
@@ -128,7 +117,6 @@ PanelWindow {
         fade.restart();
     }
 
-    // A running crossfade jumps to its end
     function endFade(): void {
         if (!leaving)
             return;

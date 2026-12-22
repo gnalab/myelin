@@ -9,16 +9,14 @@ import qs.lib
 import "../../lib/Exit.js" as Exit
 import "ProcStats.js" as ProcStats
 
-// The Server panel's local source: this machine's numbers from /proc (CPU
-// between two reads, memory, uptime, load, the host name for the server's
-// name), its disk from `df -P -B1 <mount>` and its `units` from `systemctl
-// [--user] is-active`, each under coreutils' `timeout 5`. MYELIN_PROC
-// replaces /proc (tests). poll() reads it all and emits `read` with the
-// result ({ name, state, note, uptime, cpu, mem, disk, load, services }).
+// Server source "local": /proc (CPU between two reads, memory, uptime, load, host name), disk from
+// `df -P -B1 <mount>`, `units` from `systemctl [--user] is-active`, each command under
+// `timeout 5`. MYELIN_PROC replaces /proc (tests). poll() emits `read` with { name, state, note,
+// uptime, cpu, mem, disk, load, services }.
 Scope {
     id: root
 
-    // The source (ServerModel.normalize): mount, units, user
+    // From ServerModel.normalize: mount, units, user
     required property var src
     readonly property string proc: Quickshell.env("MYELIN_PROC") || "/proc"
     readonly property var units: src.units ?? []
@@ -143,7 +141,7 @@ Scope {
                     root.part.note = gone;
                 Log.warnOnce("server", "local systemctl missing", `the local source's systemctl: ${gone}`);
             } else {
-                // is-active exits 3 when a unit isn't active: its words count
+                // is-active exits 3 when a unit isn't active; the words still count
                 root.part.services = ProcStats.services(root.units, out);
             }
             root.done();

@@ -8,21 +8,14 @@ import qs.island
 import qs.patterns
 import qs.theme
 
-// Tray: the tray items the bar has no room for (its +n chip opens this;
-// with no tray on the bar, all of them), one row each with the app's icon
-// and name; a panel like every other (Theme.panelWidth), with no dock item
-// and so no tab. A click closes the island, then activates the item (an
-// item that is only a menu opens its menu instead); a middle click closes,
-// then secondary-activates; a right click or the row's menu button opens
-// the item's own menu (TrayMenu: the island's Menu under the row, its end
-// on the row's end, where the button is). Items come as they are (var):
-// Tray.qml answers what they are.
+// Tray panel: the items the bar has no room for (all without a tray on the bar), no dock item.
+// Click activates (onlyMenu items open their menu), middle click secondary-activates, right click
+// or the menu button opens TrayMenu at the row's end.
 PanelView {
     id: root
 
     readonly property var items: Tray.shown.slice(IslandState.barFoldCount)
 
-    // The menu of the listed item `id` (as its menu button opens it)
     function openMenu(id: string): void {
         const i = items.findIndex(t => t.id === id);
         if (i < 0)
@@ -53,8 +46,7 @@ PanelView {
 
             required property var modelData
 
-            // The island closes first, then the app acts (a window it
-            // raises gets the focus back from the island)
+            // Close first so a window the app raises gets the focus back
             function activate(): void {
                 IslandState.close();
                 modelData.activate();
@@ -78,7 +70,6 @@ PanelView {
                 asynchronous: true
             }
 
-            // Asks for attention: the accent dot, as on the bar
             tag: Rectangle {
                 visible: Tray.needsAttention(row.modelData)
                 implicitWidth: Theme.attentionDot

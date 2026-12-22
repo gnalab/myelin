@@ -10,25 +10,17 @@ import qs.widgets
 
 import "History.js" as History
 
-// An app's notifications in the notifications view (`view`), grouped: a Box
-// (design "System" B) whose header is the app's icon on the lead column,
-// its name and, with more than one entry, " · n" and a chevron (right
-// closed, down open; the header is then a click that opens or closes the
-// group). Under the pointer the header lights and Mute and Clear (quiet
-// icon buttons) show before the chevron; the name gives way only to them.
-// While Mute can't write notifications.muted (Notifications.muteBlocked) it
-// is greyed out, its name saying why. Under the header the app's entries
-// (EntryRow): all of them while open, else the newest.
+// One app's notifications in the NotificationsView: a Box whose header shows icon, name,
+// " · n" and a chevron (more than one entry: a click opens or closes the group), and Mute and
+// Clear under the pointer. Then its EntryRows: all while open, else the newest.
 Box {
     id: box
 
     required property var group
-    // The NotificationsView; null while it goes away (the module turned
-    // off), hence `view?.` in the bindings
+    // The NotificationsView; null while it is destroyed (module turned off), hence `view?.`
     required property var view
     readonly property int count: group.entries.length
     readonly property bool open: view?.openGroups[group.key] === true
-    // Its icon: the notifications' own, else the desktop entry's
     readonly property var app: Notifications.appInfo(group.key)
     readonly property bool headerHovered: hover.hovered
 
@@ -36,8 +28,7 @@ Box {
         Layout.fillWidth: true
         Layout.fillHeight: true
 
-        // The hover fill across the box's whole header line, its padding
-        // included
+        // Hover fill over the whole header line, padding included
         Item {
             x: -Theme.rowPadding
             y: -Theme.groupPadding
@@ -64,7 +55,6 @@ Box {
             anchors.fill: parent
             spacing: Theme.gap
 
-            // On the lead column, the name on the text column
             Item {
                 Layout.rightMargin: Theme.rowPadding - Theme.gap
                 implicitWidth: Theme.rowIconSize
@@ -80,8 +70,7 @@ Box {
                 }
             }
 
-            // The name (cut first when the room is short), the count right
-            // after it
+            // The name is cut first when room is short; the count follows it
             Item {
                 Layout.fillWidth: true
                 implicitHeight: name.implicitHeight
@@ -125,8 +114,7 @@ Box {
                 onClicked: Notifications.dismissGroup(box.group.key)
             }
 
-            // In a box as big as the buttons, so they and the chevron line
-            // up from box to box
+            // Button-sized so the chevrons line up from box to box
             Item {
                 visible: box.count > 1
                 implicitWidth: Theme.controlHeight

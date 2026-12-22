@@ -8,13 +8,10 @@ import "Kuma.js" as Kuma
 import "NodeMetrics.js" as NodeMetrics
 import "Prometheus.js" as Prometheus
 
-// The Server panel's HTTP sources (prometheus, node, glances, kuma): a read
-// sends the
-// kind's requests at once through ServerHttp and, once all answered, hands
-// the answers to the kind's parse() (with what it kept from the read
-// before, the memo), then emits `read` with the result. The first request
-// that failed decides the result instead ({ state, note }), unless the
-// kind's retry() turns it into another try at once (Glances 5 -> 4).
+// HTTP server sources (prometheus, node, glances, kuma): a read sends the kind's requests through
+// ServerHttp at once, then passes all answers and the previous read's memo to the kind's parse()
+// and emits `read`. The first failure decides the result ({ state, note }) unless the kind's
+// retry() asks for another try (Glances 5 -> 4).
 Scope {
     id: root
 

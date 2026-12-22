@@ -9,18 +9,12 @@ import qs.services
 import "TailscaleStatus.js" as TailscaleStatus
 import "VpnModel.js" as VpnModel
 
-// The VPN panel's Tailscale source: `tailscale status --json`, its exit
-// nodes as rows (vpn.exitNodes), the switch as a bare `tailscale up` /
-// `down` (any flag makes `up` demand all of the user's non-default flags).
-// While shown, `tailscale debug watch-ipn` says when to read the status
-// again (1 s after its last line), with a poll every 60 s; once the watcher
-// gave up, every 5 s while the panel shows, 30 s otherwise. Logged out, the
-// panel's Log in runs a bare `tailscale up`, and the login link the status
-// then carries opens in the browser (https only; the link stays in here,
-// out of the log and the launch's description). Every run but the watcher
-// is under coreutils' `timeout`; what tailscale writes is never logged (only the
-// kind of a failure and its exit code). Vpn.qml makes one and binds `live`,
-// `viewing`, `listed`, `auto`.
+// VPN source "tailscale": `tailscale status --json`, exit nodes as rows (vpn.exitNodes), a bare
+// `tailscale up`/`down` switch (any flag makes `up` demand all the user's non-default flags). While
+// shown, `tailscale debug watch-ipn` triggers a reread 1 s after its last line, plus a poll every
+// 60 s (once the watcher gave up: 5 s while viewing, else 30 s). Log in opens the status's login
+// link (https only, never logged nor put in the launch description). All but the watcher run under
+// `timeout`; tailscale's output is never logged, only failure kind and exit code.
 Scope {
     id: root
 
@@ -30,20 +24,18 @@ Scope {
     property bool listed: false
     property bool auto: false
 
-    // The last good status (holds the login link: never logged or shown)
+    // Last good status (holds the login link: never logged or shown)
     property var status: null
     property bool found: false
     readonly property bool shown: live && (listed || auto && found)
     // "probing", "ready", "login", "approval", "missing", "daemon", "unknown"
     property string state: "probing"
-    // What is missing, while `state` is "missing"
     property string missingNote: ""
-    // The running action ("up", "down", "pick", "login") and its row
+    // Running action ("up", "down", "pick", "login") and its row
     property string action: ""
     property string actionId: ""
-    // A failed action: { text, hint }
+    // { text, hint }
     property var failed: null
-    // The watcher gave up
     property bool watchDown: false
     property real probedAt: 0
 
@@ -118,7 +110,6 @@ Scope {
         actionJob.run();
     }
 
-    // Bare up and down: a flag would ask for every non-default one
     function toggle(on: bool): void {
         if (on && state === "login")
             login();
@@ -130,8 +121,8 @@ Scope {
         act("pick", id, ["timeout", "30", "tailscale", "set", `--exit-node=${id === TailscaleStatus.noExitNode ? "" : id}`]);
     }
 
-    // The login link when the status has one, else a bare `up` (it waits
-    // for the login, up to 120 s; the status shows the link meanwhile)
+    // Opens the status's login link, else runs a bare `up` (waits up to 120 s; the link appears in
+    // the status meanwhile)
     function login(): void {
         if (!shown)
             return;
@@ -148,8 +139,7 @@ Scope {
         later.restart();
     }
 
-    // A failure that says the tool or its daemon is gone: the state for it
-    // (true), else false
+    // Sets the state for a missing tool or daemon; false for other failures
     function gone(f: var): bool {
         if (f.kind !== "missing" && f.kind !== "daemon")
             return false;
@@ -183,7 +173,6 @@ Scope {
                 return;
             const s = code === 0 ? TailscaleStatus.parse(out) : null;
             if (s !== null) {
-                // A failure said is old news once the state moved on
                 if (s.BackendState !== root.backend)
                     root.failed = null;
                 root.status = s;
@@ -219,7 +208,7 @@ Scope {
         }
     }
 
-    // A login's `up` puts the link in the status a moment later
+    // The link appears in the status a moment after the login's `up`
     Timer {
         id: later
 

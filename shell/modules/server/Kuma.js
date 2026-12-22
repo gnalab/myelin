@@ -1,8 +1,7 @@
-// The Server panel's Uptime Kuma source: a public status page's monitors
-// as services ({url}/api/status-page/<slug> for their names, again every
-// 10th read; /api/status-page/heartbeat/<slug> for their state, the newest
-// heartbeat of each: 0 down, 1 up, 2 pending, 3 maintenance). Not tested
-// against a live Uptime Kuma.
+// Server source "kuma": a public Uptime Kuma status page's monitors as services. Names from
+// /api/status-page/<slug> (every 10th read), states from the newest heartbeat in
+// /api/status-page/heartbeat/<slug> (0 down, 1 up, 2 pending, 3 maintenance). Not tested against a
+// live Uptime Kuma.
 .pragma library
 .import "ServerModel.js" as ServerModel
 
@@ -36,7 +35,7 @@ function parse(src, answers, memo) {
         return { result: { state: "error", note: "Not a status page" }, memo: next };
     const services = names.map(n => {
         const list = Array.isArray(beats[n.id]) ? beats[n.id] : [];
-        // The newest by time (the order isn't relied on)
+        // Newest by time; the list order isn't relied on
         const last = list.reduce((a, b) => a === null || String(b?.time ?? "") > String(a?.time ?? "") ? b : a, null);
         return { name: n.name, state: states[last?.status] ?? "unknown" };
     });

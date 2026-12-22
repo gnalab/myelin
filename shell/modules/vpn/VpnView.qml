@@ -11,18 +11,9 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// VPN: a PanelHeader with the connection's state ("VPN connected", where to
-// under it) and a switch at its end: with one source its switch, with
-// several one for all (on: the first that can be switched, off: every
-// connected one; Vpn.toggleAll); then each source
-// (Vpn.qml): what is missing for it (Missing: its tool or daemon), its note
-// (a failure in bad, the command that helps in the code role), a login
-// (Tailscale logged out: an EmptyState and its button), its kill switch (a
-// named switch in a list: a row), then its list (servers, profiles, exit
-// nodes) under its section. One source: the list's section has the list's
-// title. Several: a section per source, its line under the title and its
-// switch at its end, Dividers between them. No source: what the panel looks
-// for.
+// VPN panel: a PanelHeader with the state and a switch (one source's, or Vpn.toggleAll for
+// several), then per source: Missing, its note, a login, its kill switch row and its list (servers,
+// profiles, exit nodes). Several sources get a section each with their own switch.
 PanelView {
     id: root
 
@@ -30,7 +21,7 @@ PanelView {
     readonly property bool single: sources.length === 1
     readonly property var only: single ? sources[0] : null
 
-    // The dock's shield: green while connected, never red
+    // Green while connected, never red
     dockLive: ({
             color: Vpn.connected ? Theme.good : Theme.inkMuted
         })
@@ -41,8 +32,7 @@ PanelView {
         value: root.active
     }
 
-    // A password form takes the keys; closing the panel drops every form
-    // (and what was typed)
+    // A password form takes the keys; closing the panel drops every form and what was typed
     wantsKeyboard: sources.some(s => s.rows.some(r => (r.asks ?? []).length > 0))
     onActiveChanged: if (!active)
         Vpn.cancelAsks()
@@ -74,8 +64,6 @@ PanelView {
         SourceBlock {}
     }
 
-    // One source: its section (several sources), what is missing or wrong,
-    // its login, its kill switch, its list
     component SourceBlock: ColumnLayout {
         id: block
 
@@ -88,8 +76,7 @@ PanelView {
         Layout.fillWidth: true
         spacing: Theme.rowGap
 
-        // Several: a Divider before each section (the first parts it from
-        // the header)
+        // Several sources: before each section, the first too (it parts it from the header)
         Divider {
             visible: !root.single
         }
@@ -108,12 +95,11 @@ PanelView {
             }
         }
 
-        // Its tool or its daemon isn't there
         Missing {
             tool: block.missing
         }
 
-        // Logged out: what it needs and the button that does it
+        // Logged out
         EmptyState {
             visible: block.missing === null && block.src !== null && block.src.canLogin
             text: block.src?.note ?? ""
@@ -129,8 +115,7 @@ PanelView {
             onClicked: Vpn.login(block.modelData)
         }
 
-        // What is wrong or going on (no status, a failed action), and a
-        // command that helps
+        // The note (no status, a failed action) and a command that helps
         ColumnLayout {
             id: note
 
@@ -160,8 +145,7 @@ PanelView {
             }
         }
 
-        // A named switch in a list is a row; read-only, its switch is the
-        // control
+        // Not clickable: the switch is the control
         ItemRow {
             id: killRow
 
@@ -190,7 +174,6 @@ PanelView {
             role: "secondary"
         }
 
-        // One source: its list parted from what is above it (the header)
         Divider {
             visible: root.single && block.hasRows
         }
@@ -211,16 +194,10 @@ PanelView {
         }
     }
 
-    // A row of a source's list: lit while current; a click picks it (a
-    // server, an exit node), or its buttons under the pointer connect and
-    // disconnect it (a profile). Connecting: "Connecting" on its second line
-    // and, where the source can end it, Cancel without the pointer. A row
-    // that asks for secrets opens a box at the row (design "General rules"
-    // J): the row its head, a password line per entry, the action line
-    // (Cancel, Connect); read-only while it connects, "Wrong password?" with
-    // the text selected when the secrets were refused. What was typed lives
-    // in the fields only, goes to Vpn.answer() once and goes with them when
-    // the form closes.
+    // A list row: a click picks it (server, exit node) or its hover buttons connect a profile.
+    // A row asking for secrets opens a box with a password line per entry and Cancel/Connect,
+    // read-only while connecting. Typed text lives only in the fields, goes to Vpn.answer() once,
+    // and is destroyed with the form.
     component VpnRow: ColumnLayout {
         id: vrow
 
@@ -239,7 +216,6 @@ PanelView {
         }
         readonly property var asks: r.asks ?? []
         readonly property bool asking: asks.length > 0
-        // The fields made for the asks
         property var fields: []
 
         function submit(): void {
@@ -257,14 +233,13 @@ PanelView {
 
         onAskingChanged: if (asking)
             Qt.callLater(() => vrow.fields[0]?.forceActiveFocus())
-        // Refused: the text selected for typing it again, once the field is
-        // no longer read-only (that change, in the same update, drops a
-        // selection)
+        // Refused: select the text once the field turns editable (that change drops a selection
+        // made in the same update)
         readonly property bool wrong: r.wrong ?? false
         onWrongChanged: if (wrong)
             Qt.callLater(() => vrow.fields[0]?.selectAll())
 
-        // The form, as its FormFields take it: read-only while it connects
+        // For its FormFields: read-only while connecting
         readonly property QtObject askForm: QtObject {
 
             readonly property bool busy: vrow.r.connecting
@@ -313,8 +288,6 @@ PanelView {
                     }
                 }
 
-                // The action line: a refusal at its start, the buttons at
-                // its end
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.leftMargin: Theme.rowPadding
@@ -346,8 +319,7 @@ PanelView {
         }
     }
 
-    // The row itself; `head`: the head of its open box (the box is lit,
-    // not the row)
+    // `head`: heads an open box (the box is lit, not the row)
     component VpnItem: ItemRow {
         id: vitem
 
@@ -370,8 +342,6 @@ PanelView {
             color: vitem.owner.r.current ? Theme.accentInk : Theme.dotIdle
         }
 
-        // Its detail (latency, kind, country); connecting, Cancel where
-        // the source can end it
         trailing: [
             Label {
                 visible: !vitem.owner.r.error && !vitem.owner.r.connecting
@@ -387,7 +357,6 @@ PanelView {
             }
         ]
 
-        // A profile's buttons, under the pointer
         actions: [
             Button {
                 visible: vitem.owner.src !== null && vitem.owner.src.rowButtons && !vitem.owner.r.current && !vitem.owner.r.connecting && !vitem.owner.asking
@@ -402,7 +371,6 @@ PanelView {
         ]
     }
 
-    // A secret's line: its label, its password field
     component AskLine: FormRow {
         id: line
 

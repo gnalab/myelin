@@ -1,5 +1,4 @@
-// The sound module's runtime, while it is on: the volume and output peeks,
-// the `volume` IPC target of the volume keys, Bus's microphone provider
+// Sound module runtime: volume and output peeks, the `volume` IPC target, Bus's mic provider
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -11,7 +10,6 @@ import qs.island
 Scope {
     id: root
 
-    // The microphone in use, for Bus (the bar's mic glyph)
     MicProvider {}
 
     function peekVolume(volume: real, muted: bool): void {
@@ -21,15 +19,13 @@ Scope {
         });
     }
 
-    // A volume key that changes nothing (up at sound.max, down at 0) peeks
-    // the volume as it is; a change peeks through Audio's `adjusted`
+    // A key that changed nothing (at sound.max or 0) still peeks; a change peeks via `adjusted`
     function keyPressed(changed: bool): void {
         if (!changed && Audio.ready)
             peekVolume(Audio.volume, Audio.muted);
     }
 
-    // Audio's events peek through Peeks (the rules: island/Peeks.qml): only
-    // over the rest notch or a peek, so never while the sound state is open.
+    // Peeks show only over the rest notch or a peek, never while the sound panel is open
     Connections {
         target: Audio
 
@@ -44,10 +40,8 @@ Scope {
         }
     }
 
-    // myelin ipc call volume up
-    // For the volume keys, on the default output: up and down step by
-    // sound.step percent (as the sliders do, up to sound.max), set <percent>
-    // sets it (0 to sound.max), mute toggles its mute.
+    // myelin ipc call volume up|down|set <percent>|mute: default output, by sound.step up to
+    // sound.max
     IpcHandler {
         target: "volume"
 

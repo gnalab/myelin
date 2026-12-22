@@ -1,10 +1,8 @@
-// What the VPN panel derives from its sources (Vpn.qml and its gallery
-// fixture alike): the title, the subtitle and whether any is connected;
-// and a source's missing tool as the panel's Missing shows it.
+// VPN panel state derived from its sources, shared by Vpn.qml and its gallery fixture.
 .pragma library
 .import "../../lib/Exit.js" as Exit
 
-// What the panel looks for with vpn.sources empty (its empty state's reason)
+// Empty state reason with vpn.sources empty
 var findable = "NetworkManager, Tailscale or vpn.command.status";
 
 function connected(sources) {
@@ -19,8 +17,7 @@ function title(sources) {
     return connected(sources) ? "VPN connected" : connecting(sources) ? "VPN connecting" : "VPN disconnected";
 }
 
-// The connected sources' subtitles joined; while none is: the names of the
-// rows that connect, else the one source's own line ("" for several)
+// Connected sources' subtitles; else the connecting rows' names; else a single source's line
 function subtitle(sources) {
     const on = sources.filter(s => s.connected).map(s => s.subtitle).filter(t => t !== "");
     if (on.length > 0)
@@ -35,9 +32,8 @@ function subtitle(sources) {
     return sources.length === 1 ? sources[0].subtitle : "";
 }
 
-// A missing tool as Missing shows it (Exit.notFound): `note` is a failure's
-// text (Exit.missingText names the command; any other line, such as a
-// daemon not running, shows as it is), `reason` what it costs
+// A failure `note` as Missing shows it (command from Exit.missingText, else the line as is);
+// `reason`: what it costs
 function missing(note, reason) {
     const cmd = Exit.missingCmd(note);
     return cmd !== "" ? Exit.notFound(cmd, reason) : {
@@ -46,14 +42,12 @@ function missing(note, reason) {
     };
 }
 
-// The sources the header's switch turns to `on` with several sources: on,
-// the first one that can be switched; off, every connected one that can
+// Sources the header switch toggles: on, the first switchable; off, every connected switchable one
 function switched(sources, on) {
     const can = sources.filter(s => s.canToggle && !s.busy);
     return on ? can.slice(0, 1) : can.filter(s => s.connected);
 }
 
-// A source's row by id, or null
 function row(sources, kind, id) {
     const s = sources.find(x => x.kind === kind);
     return s ? s.rows.find(r => r.id === id) ?? null : null;

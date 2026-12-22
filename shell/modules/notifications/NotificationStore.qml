@@ -7,22 +7,15 @@ import Quickshell.Wayland
 
 import qs.lib
 
-// Files of the notification server (Notifications): the history, the small
-// state file (Do not disturb) and the image cache.
+// Files of Notifications:
+// - $XDG_STATE_HOME/myelin/notifications.json (else ~/.local/state/myelin/): the history with
+//   message texts, only while notifications.history.persist is on (off deletes it and the images).
+// - $XDG_STATE_HOME/myelin/notifications-state.json: Do not disturb, always kept.
+// - $XDG_CACHE_HOME/myelin/notification-images/ (else ~/.cache/myelin/): a small copy of each
+//   entry's image (image-data dies with the notification, screenshot tools overwrite their file).
 //
-// - $XDG_STATE_HOME/myelin/notifications.json (else ~/.local/state/myelin/):
-//   the history, with message texts. Only while notifications.history.persist
-//   is on; switching it off deletes the file and the image cache.
-// - $XDG_STATE_HOME/myelin/notifications-state.json: Do not disturb, kept
-//   whatever history.persist says.
-// - $XDG_CACHE_HOME/myelin/notification-images/ (else ~/.cache/myelin/): a
-//   small copy of each entry's image, so the history still shows it after a
-//   restart (image-data dies with the notification, screenshot tools overwrite
-//   their file).
-//
-// The folders are made 0700 and the files 600 before the first write (FileView
-// would create them with the umask's modes); a later write keeps the mode.
-// Nothing here logs a notification's text.
+// Folders are made 0700 and files 600 before the first write (FileView would use the umask);
+// later writes keep the mode. Nothing here logs a notification's text.
 Scope {
     id: root
 
@@ -33,22 +26,20 @@ Scope {
     readonly property string historyPath: stateDir + "/notifications.json"
     readonly property string statePath: stateDir + "/notifications-state.json"
 
-    // The folders and files exist with their modes and both files were read;
-    // before that nothing is written, so an early save can't wipe the history
+    // Folders and files exist with their modes and both files were read; nothing is written
+    // before, so an early save can't wipe the history
     readonly property bool ready: prepared && stateRead && historyRead
     property bool prepared: false
     property bool stateRead: false
     property bool historyRead: false
 
-    // The files' contents once read: [entry fields] and { dnd, dndUntil }
+    // Contents once read: [entry fields] and { dnd, dndUntil }
     signal historyLoaded(var entries)
     signal stateLoaded(var state)
 
-    // Called by Notifications. A write goes out on the next turn of the event
-    // loop, so the changes of one turn share it. No longer wait: a reload or
-    // the shell's exit interrupts the engine before any cleanup code could
-    // still write, so a waiting change would be lost (a dismissed one coming
-    // back). The files are small; a progress update a second costs nothing.
+    // A save is written on the next event-loop turn, shared by that turn's changes. Never wait
+    // longer: a reload or exit interrupts the engine before cleanup code could write, losing the
+    // change (a dismissed entry would come back).
     property var historyData: null
     property var stateData: null
 
@@ -64,8 +55,8 @@ Scope {
         stateTimer.restart();
     }
 
-    // Writes what waits now, blocking. Best effort only: on a reload or exit
-    // the engine is usually interrupted before this runs.
+    // Writes pending data, blocking. Best effort: on reload or exit the engine is usually
+    // interrupted before this runs.
     function flush(): void {
         historyFile.blockWrites = true;
         stateFile.blockWrites = true;
@@ -92,11 +83,11 @@ Scope {
             stateFile.setText(JSON.stringify(stateData));
     }
 
-    // Image files to delete, gathered and removed in one go
+    // Image files to delete in one go
     property list<string> doomed: []
 
     function deleteImage(path: string): void {
-        // Only files in the image folder, also when the history file was edited
+        // Only files in the image folder, even if the history file was edited by hand
         if (path === "" || !path.startsWith(imageDir + "/") || path.includes("/../"))
             return;
         doomed = [...doomed, path];
@@ -111,16 +102,14 @@ Scope {
         remover.running = true;
     }
 
-    // Keeps only the image files the history refers to (a crash or a reload
-    // can leave others behind)
+    // Deletes image files not in `keep` (a crash or reload can leave some behind)
     function sweepImages(keep: var): void {
         sweepKeep = keep;
         sweeper.running = true;
     }
     property var sweepKeep: []
 
-    // Saves a small copy of `source` (an image URL) for an entry; `done` gets
-    // the file's path, or "" if it failed
+    // Saves a small copy of image URL `source`; `done` gets the path, or "" on failure
     function saveImage(source: string, name: string, done: var): void {
         if (!persist || source === "")
             return;
@@ -133,7 +122,6 @@ Scope {
     }
 
     property var jobs: []
-    // The job the grabber works on, null between jobs
     property var job: null
 
     function nextJob(): void {
@@ -183,9 +171,8 @@ Scope {
         }
     }
 
-    // The command is built here, not bound: a binding on `persist` may update
-    // only after onPersistChanged ran, and the old list would make the history
-    // file again
+    // Built here, not bound: a binding on `persist` may update after onPersistChanged ran, and
+    // the old list would create the history file again
     function runPrepare(): void {
         const paths = [stateDir + "/", statePath].concat(persist ? [imageDir + "/", historyPath] : []);
         prepare.command = ["sh", "-c", 'umask 077; for p; do case "$p" in */) mkdir -p "$p" && chmod 700 "$p" ;; *) [ -e "$p" ] || : > "$p" ;; esac; done', "sh", ...paths];
@@ -195,10 +182,8 @@ Scope {
     Component.onCompleted: runPrepare()
     Component.onDestruction: flush()
 
-    // Folders (given with a trailing /) 0700 (also when they were there:
-    // Quickshell makes the state folder with the umask's mode) and empty
-    // files 600 where missing, before FileView reads or writes them
-    // (runPrepare()); then the files load
+    // Folders (trailing /) chmod 0700 even when present (Quickshell makes the state folder with
+    // the umask), missing files created empty 600; then the files load
     Process {
         id: prepare
 
@@ -214,7 +199,7 @@ Scope {
         }
     }
 
-    // Persist switched off: the history file and the image cache go
+    // Persist turned off
     Process {
         id: dropper
 
@@ -241,7 +226,7 @@ Scope {
         }
     }
 
-    // Writes what was saved before the files were read
+    // Writes saves made before the files were read
     onReadyChanged: {
         if (!ready)
             return;
@@ -263,7 +248,7 @@ Scope {
     FileView {
         id: historyFile
 
-        // Only this shell writes it; no need to follow changes
+        // Only this shell writes it
         watchChanges: false
         printErrors: false
         onLoaded: {
@@ -319,11 +304,9 @@ Scope {
         onTriggered: root.finishJob("")
     }
 
-    // grabToImage only renders an item that sits in a window being drawn; a
-    // service has none. This tiny transparent layer surface takes no input
-    // and is mapped only while images wait to be saved (a fresh one each
-    // time, so a monitor going away can't leave a dead one). The image in it
-    // is drawn invisibly at the saved size.
+    // grabToImage renders only items in a window being drawn. This 1 px transparent layer surface
+    // takes no input and exists only while images wait (fresh each time, so a removed monitor
+    // can't leave a dead one); the image is drawn in it invisibly at the saved size.
     LazyLoader {
         active: root.job !== null || root.jobs.length > 0
 
