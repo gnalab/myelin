@@ -208,7 +208,7 @@ mods = {
     "bare": [],
 }[variant]
 for m in mods:
-    shutil.copytree(os.path.join(here, m), os.path.join(out, "modules", m))
+    shutil.copytree(os.path.join(here, "modules", m), os.path.join(out, "modules", m))
 # The modules with sections of look (display, wallpaper) left out: the look
 # probes alone in the panel (in display's two section Repeaters); bare, no
 # section for look at all

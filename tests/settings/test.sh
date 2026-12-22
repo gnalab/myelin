@@ -11,7 +11,7 @@
 #            the engine (cases.qml), the result compared with golden.txt
 #            (UPDATE=1: written to golden.txt instead)
 #   probe    the engine with modules of every rule kind and modules that
-#            break the key rules (probe/, probe.qml)
+#            break the key rules (modules/, probe.qml)
 T=$(cd "$(dirname "$0")/.." && pwd)
 export SUITE=settings
 . "$T/lib/suite.sh"
@@ -208,13 +208,13 @@ cases() {
 probe() {
   SRC=$W/probe-src
   pkgcopy "$SRC"
-  cp -r "$S/probe/." "$SRC/modules/"
+  cp -r "$S/modules/." "$SRC/modules/"
   for m in probe_off probe_dup probe_core probe; do listmodule "$SRC" "$m"; done
   CFG=$W/cfg-probe
   lightcopy "$CFG" "$SRC"
   # The probe modules' other files follow their manifests (a module
   # singleton the test imports)
-  for m in "$S"/probe/*/; do cp "$m"*.qml "$CFG/modules/$(basename "$m")/"; done
+  for m in "$S"/modules/*/; do cp "$m"*.qml "$CFG/modules/$(basename "$m")/"; done
   testlib "$CFG"
   cp "$S/probe.qml" "$CFG/shell.qml"
   newhome "$W/h-probe"

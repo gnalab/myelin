@@ -20,7 +20,7 @@
 #            pinned), an absent section left out; open and close reach each
 #            section; past the panel's maximum the body scrolls under a
 #            pinned lead, which stays
-#   none, on, off, flip, dup   the probe modules (probe/, probe_noen/):
+#   none, on, off, flip, dup   the probe modules (modules/probe/, probe_noen/):
 #            the targets (targets.py: every module on by default answers
 #            with its Main.qml's, so each Main is in modulelist/Mains.qml and
 #            created); none: no probe, nor the display and wallpaper
