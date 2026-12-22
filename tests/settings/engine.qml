@@ -26,6 +26,8 @@ ShellRoot {
     property var first
     property int valuesChanged: 0
     property int saves: 0
+    // Writes started before the state folder was made private
+    property int earlyWrites: 0
     // The last run()s, by name
     property var got: ({})
     property var noevent: null
@@ -37,6 +39,10 @@ ShellRoot {
         }
         function onValuesChanged() {
             root.valuesChanged++;
+        }
+        function onSavingChanged() {
+            if (Settings.saving && !Settings.folderMade)
+                root.earlyWrites++;
         }
     }
 
@@ -199,20 +205,22 @@ ShellRoot {
                     eq("step", Settings.valueAt("sound.step"), 20);
                     eq("max", Settings.valueAt("sound.max"), 130);
                 }],
-            // overrides.json missing at the start (Quickshell made its
-            // folder then), then written: a reload sees it
+            // The state folder removed while the shell runs (its watch goes
+            // with it), made again and overrides.json written: unseen until
+            // a reload
             later: [() => {
                     eq("none", Settings.valueAt("sound.step"), 5);
-                    return sh(`mkdir -p "${stateDir}" && printf '{"sound":{"step":14}}' > "${ov}"`);
-                }, () => {
+                    return sh(`rm -r "${stateDir}"`);
+                }, () => sh(`mkdir -p "${stateDir}" && printf '{"sound":{"step":14}}' > "${ov}"`), () => t.hold(800), () => {
+                    eq("unwatched", Settings.valueAt("sound.step"), 5);
                     Settings.reloadAll();
                     return t.waitFor(() => Settings.valueAt("sound.step") === 14, 5000, "the reload");
                 }, () => {
                     eq("after reload", Settings.valueAt("sound.step"), 14);
                 }],
             // set: at once; the file nested and pretty after the debounce,
-            // the folder made 0700 (Quickshell makes it at start with the
-            // umask's mode: opened here, as a umask would)
+            // the folder made 0700 before the write (Quickshell makes it at
+            // start with the umask's mode: opened here, as a umask would)
             set: [() => cap({
                         pre: `chmod 755 "${stateDir}" && echo opened`
                     }), () => {
@@ -232,8 +240,23 @@ ShellRoot {
                 }, () => {
                     eq("file", root.got.file, root.pretty10);
                     eq("folder 0700", root.got.mode, "700");
+                    eq("no write before the folder was private", root.earlyWrites, 0);
                     eq("values changes", root.valuesChanged, 1);
                 }],
+            // The state folder removed before the first write: the write
+            // makes it 0700 again and starts the file's watch (an edit by
+            // hand is seen)
+            remade: [() => sh(`rm -r "${stateDir}"`), () => {
+                    eq("set", Settings.setOverride("sound.step", 10), "");
+                    return saved(1);
+                }, () => cap({
+                        mode: `stat -c %a "${stateDir}"`
+                    }), () => {
+                    eq("folder 0700", root.got.mode, "700");
+                    eq("no write before the folder was private", root.earlyWrites, 0);
+                    t.run(`printf '{"sound":{"step":33}}' > "${ov}.t" && mv "${ov}.t" "${ov}"`);
+                    return t.waitFor(() => Settings.valueAt("sound.step") === 33, 5000, "the edit by hand seen");
+                }, () => eq("watched", Settings.valueAt("sound.step"), 33)],
             // Back to the files' value: the key goes, {} stays
             back: [() => {
                     eq("set", Settings.setOverride("sound.step", 10), "");

@@ -39,7 +39,7 @@ import qs.modules.$2 as M_$2
 
 # The engine's cases, and the files each lays out in home $2
 ENGINE="none first delete bad off usertrue sysoff fileonly unknown broken brokenstart notobject denied shadow later
-  set back undo debounce own external loaded recheck atomic refuse brokenset offset resetunknown savefail mkdirfail quiet entries issues"
+  set remade back undo debounce own external loaded recheck atomic refuse brokenset offset resetunknown savefail mkdirfail quiet entries issues"
 setup() {
   st=$2/state/myelin u=$2/config/myelin sy=$2/xdg/myelin
   case $1 in
@@ -93,7 +93,7 @@ want() {
   broken|brokenstart) echo "+settings: $ov is not valid JSON" ;;
   notobject) echo "+settings: $ov should hold an object, not array" ;;
   shadow) echo "+settings: $ov sets sound.step, sound.max, which win over the settings files" ;;
-  none|first|set|undo|own|debounce) echo "-settings:" ;;
+  none|first|later|set|remade|undo|own|debounce) echo "-settings:" ;;
   quiet) echo "+settings: sound.max should be at most 150, not 300; using the default (in $2/config/myelin/settings.json)" ;;
   savefail) echo "+settings: can't write $ov: " ;;
   esac
