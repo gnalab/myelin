@@ -33,6 +33,61 @@ import qs.widgets
             pointer.mouseClick(item, item.width / 2, item.height / 2);
         }
 
+        // A NetworkManager VPN source of `count` profiles (ids p0, p1, ...); `asking`: the index of
+        // the one asking for a password (-1: none)
+        function nmSource(count: int, asking: int): var {
+            const rows = [];
+            for (let i = 0; i < count; i++)
+                rows.push({
+                    id: "p" + i,
+                    name: "Profile " + i,
+                    detail: "VPN",
+                    asks: i === asking ? [
+                        {
+                            id: "vpn.secrets.password",
+                            label: "Password"
+                        }
+                    ] : []
+                });
+            return {
+                kind: "nm",
+                title: "NetworkManager",
+                listTitle: "Profiles",
+                rowButtons: true,
+                canToggle: false,
+                rows: rows
+            };
+        }
+
+        // A command source of `count` servers
+        function serverSource(count: int): var {
+            const rows = [];
+            for (let i = 0; i < count; i++)
+                rows.push({
+                    name: "Server " + i,
+                    detail: i + " ms"
+                });
+            return {
+                kind: "command",
+                title: "Command",
+                rows: rows
+            };
+        }
+
+        // The VPN world with these sources
+        function vpnWorld(sources: var): var {
+            return {
+                vpn: {
+                    sources: sources
+                }
+            };
+        }
+
+        // The focused password field of the VPN panel, else null
+        function askField(): var {
+            return pieces(panel("vpn"), FormField).find(f => f.visible && f.activeFocus) ?? null;
+        }
+
         steps: [
             // An action row opens its Box in place, under the list; the
             // list keeps its room
@@ -360,6 +415,48 @@ import qs.widgets
             () => {
                 const r = row(find(panel("network"), "wifi"), "Home-5G");
                 ok("clickable: a network lights", r.hoverShown);
+            },
+            // A VPN password box is temporary: opening under one source's list, the other list
+            // keeps its height
+            () => scene("vpn/nm", {
+                    world: vpnWorld([nmSource(3, -1), serverSource(30)])
+                }),
+            () => {
+                const lists = pieces(panel("vpn"), ListBox).filter(l => l.visible);
+                check("vpn box: two lists", lists.length, 2);
+                before = {
+                    height: lists[1]?.height ?? -1
+                };
+                Fixture.apply(vpnWorld([nmSource(3, 2), serverSource(30)]));
+                return waitFor(() => askField() !== null, 3000, "the password field focused");
+            },
+            // The panel measures after the layout
+            () => hold(300),
+            () => {
+                const lists = pieces(panel("vpn"), ListBox).filter(l => l.visible);
+                ok("vpn box: the box shows", pieces(panel("vpn"), Box).some(b => b.visible && b.kind === "open"));
+                check("vpn box: the other list keeps its height", lists[1]?.height, before.height);
+            },
+            // ... and its focused field scrolls into the list's view (the row asking at the list's
+            // lower edge)
+            () => scene("vpn/nm", {
+                    world: vpnWorld([nmSource(30, -1)])
+                }),
+            () => {
+                const l = pieces(panel("vpn"), ListBox).find(x => x.visible);
+                ok("vpn box: the list scrolls", l.scrolls, [l.contentHeight, l.height]);
+                l.positionViewAtIndex(12, ListView.End);
+                return hold(100);
+            },
+            () => {
+                Fixture.apply(vpnWorld([nmSource(30, 12)]));
+                return waitFor(() => askField() !== null, 3000, "the password field focused");
+            },
+            () => hold(300),
+            () => {
+                const l = pieces(panel("vpn"), ListBox).find(x => x.visible);
+                const f = askField();
+                ok("vpn box: the focused field in the list's view", f !== null && inView(l, f), f ? [f.mapToItem(l, 0, 0).y, f.height, l.height] : null);
             }
         ]
     }

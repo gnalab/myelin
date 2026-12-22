@@ -73,6 +73,15 @@ ListView {
             scroller.reveal(row, revealedAhead > 0);
     }
 
+    // `item`, a part of a row (a form's line), in view: in the list's own view, then in the body's while
+    // that scrolls too
+    function revealItem(item: Item): void {
+        const top = item.mapToItem(contentItem, 0, 0).y;
+        contentY = Reveal.span(contentY, height, contentHeight, originY, top, top + item.height, 0);
+        if (nested)
+            scroller.reveal(item, false);
+    }
+
     onMovementStarted: revealedRow = null
     onValuesChanged: revealedRow = null
 

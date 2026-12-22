@@ -178,5 +178,26 @@
  ],
  "connect-svc-uuid-first-read-only": [
   ["modules/network/Network.qml", "        blockAllReads: true\n", "        blockLoading: true\n"]
+ ],
+ "connect-vpn-box-not-temporary": [
+  [
+   "modules/vpn/VpnView.qml",
+   "            temporary: true\n            visible: vrow.asking\n",
+   "            visible: vrow.asking\n"
+  ]
+ ],
+ "connect-vpn-box-no-reveal": [
+  [
+   "modules/vpn/VpnView.qml",
+   "                Qt.callLater(vrow.showForm);\n",
+   ""
+  ]
+ ],
+ "connect-panel-box-in-list-ignored": [
+  [
+   "island/PanelView.qml",
+   "out.open = out.open || boxIn(p);",
+   "out.open = out.open || (p as ScrollBox) !== null && boxIn(p);"
+  ]
  ]
 }

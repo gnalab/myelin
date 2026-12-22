@@ -12,7 +12,9 @@
 #            list and the body both scrolling, each bar has its place; a source's
 #            missing tool shows as Missing (its line, what it costs); the
 #            read-only rows (services, the wired row, the kill switch, a
-#            pairing request) don't light under the pointer
+#            pairing request) don't light under the pointer; a VPN password
+#            box keeps the other lists' heights, its focused field scrolls
+#            into the list's view
 #   service  the services under a fake nmcli (nmcli.sh, in an offscreen copy
 #            of the installed shell with service.qml as shell.qml): one
 #            attempt at a time (a second join clears the first's error),

@@ -99,8 +99,8 @@ IslandView {
 
     // The shown parts under `item` into `out`, depth first: its lists (`boxed`
     // ones inside an open temporary Box), the open temporary Boxes, the
-    // EmptyStates; `out.open` when a temporary Box shows, one in a growable
-    // ScrollBox too. Nothing inside a list or another ListView.
+    // EmptyStates; `out.open` when a temporary Box shows, one in a list's
+    // rows too. Nothing else inside a list or another ListView.
     function partsIn(item: Item, boxed: bool, out: var): var {
         for (const c of item.children) {
             const p = c as Item;
@@ -108,7 +108,7 @@ IslandView {
                 continue;
             if (isList(p)) {
                 (boxed ? out.boxed : out.lists).push(p);
-                out.open = out.open || (p as ScrollBox) !== null && boxIn(p);
+                out.open = out.open || boxIn(p);
             } else if ((p as EmptyState) !== null) {
                 out.empties.push(p);
             } else if (isOpenBox(p)) {

@@ -218,9 +218,10 @@ PanelView {
     }
 
     // A list row: a click picks it (server, exit node) or its hover buttons connect a profile.
-    // A row asking for secrets opens a box with a password line per entry and Cancel/Connect,
-    // read-only while connecting. Typed text lives only in the fields, goes to Vpn.answer() once,
-    // and is destroyed with the form.
+    // A row asking for secrets opens a temporary box (the panel keeps its lists' rooms) with a
+    // password line per entry and Cancel/Connect, read-only while connecting; the focused field's
+    // line scrolls into view. Typed text lives only in the fields, goes to Vpn.answer() once, and
+    // is destroyed with the form.
     component VpnRow: ColumnLayout {
         id: vrow
 
@@ -250,6 +251,20 @@ PanelView {
         function cancel(): void {
             Vpn.cancelAsk(kind);
         }
+        // The box's head, then the focused field's line, in the list's view (and the body's while that
+        // scrolls too); after layout
+        function showForm(): void {
+            const list = ListView.view as ListBox;
+            const field = fields.find(f => f.activeFocus) ?? null;
+            if (list === null || !asking)
+                return;
+            list.revealItem(boxHead);
+            let line = field;
+            while (line !== null && (line as AskLine) === null)
+                line = line.parent;
+            if (line !== null)
+                list.revealItem(line);
+        }
 
         width: ListView.view ? ListView.view.width : implicitWidth
         spacing: 0
@@ -276,6 +291,7 @@ PanelView {
             }
 
             function reveal(): void {
+                Qt.callLater(vrow.showForm);
             }
         }
 
@@ -286,9 +302,12 @@ PanelView {
 
         Box {
             kind: "open"
+            temporary: true
             visible: vrow.asking
 
             VpnItem {
+                id: boxHead
+
                 owner: vrow
                 head: true
             }
