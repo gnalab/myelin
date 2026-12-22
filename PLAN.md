@@ -16,13 +16,13 @@ decided.
 - Every tool a feature uses comes with myelin: tools the shell runs itself are on its launcher's `PATH`
   (on Nix the package's own, elsewhere the distro package's dependencies), tools a launched program runs
   are installed system-wide (by the NixOS module, or as a distro package's dependencies). Only tools that must match the running
-  system come from the system. Each is listed once, in the dependency table `packaging/deps.json` (its
-  commands, the feature, required or optional, what goes without it, where it comes from: `source`
-  `package`, `session` or `system`, its package on Nix, Arch, Debian and Ubuntu, Fedora); the Nix
-  package, the NixOS module, the devShell, README's Dependencies, the AUR and Debian packages' lists
-  (`packaging/distro.py`) and the shell's start-up check (`services/Tools.qml`: one warning per entry
-  with a command missing, naming the feature; features ask it whether a command is there) all read it.
-  Nix is one distribution among others.
+  system come from the system. Each package keeps its own hand-written list (owner, 2026-12-22: no
+  generator): `nix/package.nix` (the package's, the session's and the system's tools), the AUR
+  PKGBUILDs, `debian/control` and README's Dependencies. The shell's start-up check
+  (`services/Tools.qml`) lists the tools it runs, one warning per tool with a command missing,
+  saying what goes without it; features ask it whether a command is there. The flake check
+  `tools-listed` fails on a tool it checks that `nix/package.nix` doesn't name. Nix is one
+  distribution among others.
 - One floating panel, the island, on the main output (a setting, else the largest monitor). At rest it is a
   small notch at the top edge that reserves no space. When used it hovers over windows.
 - Everything comes from the island: launcher, menus, notifications, media, … The same panel morphs into
@@ -1226,8 +1226,8 @@ height, tab position and rise); the lip is clamped to the header, so the outline
 - Tailscale: `tailscale up` and `down` always bare (with any flag `up` demands every non-default flag of
   the user's); the exit node by `tailscale set --exit-node=<ip>`; `debug watch-ipn --peer-patches=false`
   as the trigger (1 s debounce), 60 s poll, 5 s/30 s once it gave up. The login link (AuthURL) stays in
-  the backend: opened with Launch's `keep: false`, https only, never logged. `check: false` in deps:
-  most users have no Tailscale, no start-up warning for it.
+  the backend: opened with Launch's `keep: false`, https only, never logged. Not in Tools' start-up
+  check: most users have no Tailscale, no warning for it.
 - Command source: waybar's custom-module JSON, polled (`vpn.command.interval`) or one long run (0,
   `Supervised`); a bad line keeps the last good state ("No status"); `{server}`/`{state}` fill whole
   argv elements only.

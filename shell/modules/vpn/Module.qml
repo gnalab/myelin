@@ -10,7 +10,6 @@ import qs.registry
 
 ModuleSpec {
     name: "vpn"
-    deps: ["coreutils", "networkmanager", "tailscale", "xdg-utils"]
     settings: [
         Key {
             key: "vpn.enable"

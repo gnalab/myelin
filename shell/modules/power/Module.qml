@@ -10,7 +10,6 @@ import qs.registry
 
 ModuleSpec {
     name: "power"
-    deps: ["systemd"]
     settings: [
         Key {
             key: "power.enable"

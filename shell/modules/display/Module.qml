@@ -10,7 +10,6 @@ import qs.registry
 
 ModuleSpec {
     name: "display"
-    deps: ["ddcutil"]
     settings: [
         Key {
             key: "display.enable"

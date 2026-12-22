@@ -10,7 +10,6 @@ import qs.registry
 
 ModuleSpec {
     name: "server"
-    deps: ["coreutils", "systemd"]
     settings: [
         Key {
             key: "server.enable"

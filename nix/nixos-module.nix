@@ -56,10 +56,10 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # With the session's tools from the dependency table
-    # (packaging/deps.json, source "session"). Launched programs get the
-    # user's PATH (not the package's), so tools they run are installed here.
-    environment.systemPackages = [ cfg.package ] ++ (import ./deps.nix pkgs).session;
+    # With the session's tools (the package's sessionTools, nix/package.nix).
+    # Launched programs get the user's PATH (not the package's), so tools
+    # they run are installed here.
+    environment.systemPackages = [ cfg.package ] ++ lib.attrValues cfg.package.sessionTools;
 
     # External monitors' brightness (ddcutil, DDC/CI) needs read/write access
     # to /dev/i2c-*: this loads i2c-dev and gives the seat's user access
@@ -101,8 +101,8 @@ in
       # A notification can activate the unit before the compositor is up
       # (outside a graphical session too): skip instead of failing in a loop
       unitConfig.ConditionEnvironment = "WAYLAND_DISPLAY";
-      # The shell calls the system's own tools (the dependency table's source
-      # "system", packaging/deps.json): they must match the running
+      # The shell calls the system's own tools (the package's systemTools,
+      # nix/package.nix): they must match the running
       # NetworkManager and systemd, so the unit keeps the system's PATH
       # instead of NixOS's minimal unit PATH.
       environment.PATH = lib.mkForce "/run/wrappers/bin:/etc/profiles/per-user/%u/bin:/run/current-system/sw/bin";

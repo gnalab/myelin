@@ -10,7 +10,6 @@ import qs.registry
 
 ModuleSpec {
     name: "clipboard"
-    deps: ["cliphist", "wl-clipboard", "wtype", "coreutils", "grep"]
     settings: [
         Key {
             key: "clipboard.enable"

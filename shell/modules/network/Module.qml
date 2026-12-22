@@ -11,7 +11,6 @@ import qs.registry
 ModuleSpec {
     name: "network"
     prefixes: ["network", "bluetooth"]
-    deps: ["networkmanager", "zenity"]
     settings: [
         Key {
             key: "network.rows"

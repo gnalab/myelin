@@ -4,7 +4,7 @@ import QtQuick
 
 // A module's manifest: shell/modules/<name>/Module.qml is one ModuleSpec. It
 // declares what the module brings (its settings, panels, sections of shared
-// panels, bar parts, peek kinds and the tools it runs); the framework derives
+// panels, bar parts and peek kinds); the framework derives
 // the rest. modulelist/Modules.qml lists every manifest. A Module.qml imports
 // only QtQuick, Quickshell and qs.registry, so the settings check can load
 // the manifests without the module's services. Its runtime Scope is no
@@ -20,9 +20,6 @@ QtObject {
     // The first words of the settings keys it owns (e.g. ["network", "bluetooth"]);
     // no two modules share one
     property list<string> prefixes: [name]
-    // Entries of the dependency table (packaging/deps.json, by id) its
-    // features run or load
-    property list<string> deps: []
     // Its settings keys, each with its default, rule and docs
     property list<Key> settings
     // Its panels (island views)

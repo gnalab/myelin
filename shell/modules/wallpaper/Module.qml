@@ -11,7 +11,6 @@ import qs.registry
 
 ModuleSpec {
     name: "wallpaper"
-    deps: ["qt-labs-folderlistmodel", "qtimageformats", "kimageformats"]
     settings: [
         Key {
             key: "wallpaper.enable"

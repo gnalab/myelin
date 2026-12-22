@@ -63,11 +63,6 @@
       # dir they land in
       plugin = pkgs: pkgs.callPackage ./nix/plugin.nix { };
       pluginQml = pkgs: "${plugin pkgs}/lib/qt-6/qml";
-      # The dependency table (packaging/deps.json) as packages
-      deps = pkgs: import ./nix/deps.nix pkgs;
-      # The .SRCINFO of the PKGBUILD in the current folder, on stdout
-      printSrcinfo =
-        pkgs: "MAKEPKG_CONF=${pkgs.pacman}/etc/makepkg.conf ${pkgs.pacman}/bin/makepkg --printsrcinfo";
       # A command run in the repo (it writes files there)
       inRepo =
         pkgs: name: text:
@@ -99,22 +94,6 @@
         # SVG files into shell/icons/, every one there and the names given
         # (nix/icons.nix)
         update-icons = pkgs.callPackage ./nix/icons.nix { };
-        # `nix run .#update-deps` in the repo: rewrites what derives from
-        # packaging/deps.json (shell/services/Deps.qml, README's Dependencies)
-        update-deps = inRepo pkgs "myelin-update-deps" "python3 packaging/deps.py";
-        # `nix run .#update-packaging` in the repo (as a user, not root):
-        # rewrites the AUR and Debian packages' generated parts from
-        # packaging/deps.json and VERSION (packaging/distro.py; its arguments,
-        # e.g. --sha256 at a release, pass through), then each PKGBUILD's
-        # .SRCINFO (makepkg --printsrcinfo)
-        update-packaging = inRepo pkgs "myelin-update-packaging" ''
-          python3 packaging/distro.py "$@"
-          for dir in packaging/aur/*/; do
-            (cd "$dir" && ${printSrcinfo pkgs} > .SRCINFO.new)
-            mv "$dir.SRCINFO.new" "$dir.SRCINFO"
-            echo "Wrote $dir.SRCINFO."
-          done
-        '';
         # `nix run .#update-settings-docs` in the repo: rewrites README's settings
         # key reference from the keys (nix/settings-check/docs.py, run by this
         # flake's quickshell)
@@ -152,15 +131,15 @@
 
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
-          # The shell's tools from the dependency table (packaging/deps.json),
-          # as the package's launcher has them
+          # The shell's tools, as the package's launcher has them
+          # (nix/package.nix)
           packages = [
             pkgs.quickshell
             pkgs.kdePackages.qtdeclarative # qmllint, qmlls, qmlformat
             pkgs.nixfmt
-            pkgs.python3 # packaging/deps.py
+            pkgs.python3 # nix/settings-check/docs.py, the tests
           ]
-          ++ (deps pkgs).path;
+          ++ pkgs.lib.attrValues (myelinOf pkgs).tools;
           # nix/qmllint.sh shell $QML_DIRS
           QML_DIRS = "${pkgs.quickshell}/lib/qt-6/qml ${pkgs.kdePackages.qtdeclarative}/lib/qt-6/qml ${pluginQml pkgs}";
           # `quickshell -p shell` finds the Myelin.* QML modules (the
@@ -170,7 +149,7 @@
           # the package's launcher; quickshell's own wrapper prefixes its dirs
           QT_PLUGIN_PATH =
             pkgs.lib.concatMapStringsSep ":" (p: "${p}/lib/qt-6/plugins")
-              (deps pkgs).qtPlugins;
+              (myelinOf pkgs).qtPlugins;
         };
       });
 
@@ -292,53 +271,29 @@
               ];
               targets = coreTargets ++ [ "probe" ];
             };
-        # The committed shell/services/Deps.qml and README's Dependencies
-        # section are what packaging/deps.py writes from packaging/deps.json
-        deps-current = pkgs.runCommand "myelin-deps-current" { nativeBuildInputs = [ pkgs.python3 ]; } ''
-          python3 ${./packaging/deps.py} --check --deps ${./packaging/deps.json} \
-            --qml ${./shell/services/Deps.qml} --readme ${./README.md}
-          touch $out
-        '';
-        # The AUR and Debian packages' generated parts are what
-        # packaging/distro.py writes from packaging/deps.json and VERSION
-        # (and the shell's QML imports are the table's qml-module entries);
-        # every entry's packages.nix is a package of this nixpkgs; the fonts
-        # the other packages bundle are the release nixpkgs' adwaita-fonts is
-        packaging-current =
+        # Every tool services/Tools.qml checks at start is one nix/package.nix
+        # names: the package's (on its launcher's PATH), the session's (the
+        # NixOS module installs it) or the system's, so a Nix user sees no
+        # tool warning
+        tools-listed =
           let
-            table = (builtins.fromJSON (builtins.readFile ./packaging/deps.json)).deps;
-            noAttr = builtins.filter (
-              d: !pkgs.lib.hasAttrByPath (pkgs.lib.splitString "." d.packages.nix) pkgs
-            ) table;
-            bundle = (builtins.head (builtins.filter (d: d.bundled or false) table)).bundle;
-            nixFonts = builtins.head (deps pkgs).fonts;
-            bundleHash = builtins.convertHash {
-              hash = bundle.sha256;
-              hashAlgo = "sha256";
-              toHashFormat = "sri";
-            };
-            src = pkgs.lib.fileset.toSource {
-              root = ./.;
-              fileset = pkgs.lib.fileset.unions [
-                ./VERSION
-                ./packaging
-                ./shell
-              ];
-            };
+            p = myelinOf pkgs;
+            known = builtins.attrNames p.tools ++ builtins.attrNames p.sessionTools ++ p.systemTools;
           in
-          pkgs.runCommand "myelin-packaging-current" { nativeBuildInputs = [ pkgs.python3 ]; } ''
-            ${pkgs.lib.concatMapStrings (d: ''
-              echo "packaging/deps.json: ${d.id}: packages.nix ${d.packages.nix} is no package of nixpkgs" >&2
-            '') noAttr}
-            ${pkgs.lib.optionalString
-              (nixFonts.version != bundle.version || nixFonts.src.outputHash != bundleHash)
-              ''
-                echo "packaging/deps.json: the fonts' bundle (${bundle.version}) is not nixpkgs' ${nixFonts.name} (${nixFonts.src.outputHash}): update bundle.version and bundle.sha256" >&2
-                exit 1
-              ''
-            }
-            ${pkgs.lib.optionalString (noAttr != [ ]) "exit 1"}
-            python3 ${src}/packaging/distro.py --check --root ${src}
+          pkgs.runCommand "myelin-tools-listed" { } ''
+            ids=$(sed -n 's/^ *id: "\([^"]*\)",$/\1/p' ${./shell/services/Tools.qml})
+            [ -n "$ids" ] || { echo "shell/services/Tools.qml: no tools found" >&2; exit 1; }
+            missing=0
+            for id in $ids; do
+              case " ${toString known} " in
+                *" $id "*) ;;
+                *)
+                  echo "shell/services/Tools.qml checks $id, which nix/package.nix doesn't name" >&2
+                  missing=1
+                  ;;
+              esac
+            done
+            [ "$missing" = 0 ]
             touch $out
           '';
         # The committed .SRCINFO files are what makepkg --printsrcinfo makes
@@ -351,9 +306,9 @@
                 name=$(basename "$dir")
                 mkdir "$name"
                 cp "$dir/PKGBUILD" "$name/"
-                (cd "$name" && ${printSrcinfo pkgs} > .SRCINFO)
+                (cd "$name" && MAKEPKG_CONF=${pkgs.pacman}/etc/makepkg.conf makepkg --printsrcinfo > .SRCINFO)
                 if ! diff -u "$dir/.SRCINFO" "$name/.SRCINFO"; then
-                  echo "packaging/aur/$name/.SRCINFO is stale: run nix run .#update-packaging" >&2
+                  echo "packaging/aur/$name/.SRCINFO is stale: run makepkg --printsrcinfo > .SRCINFO there" >&2
                   stale=1
                 fi
               done
@@ -643,7 +598,6 @@
                 ./tests
                 ./nix/settings-check
                 ./nix/boot-check
-                ./packaging/deps.json
                 ./README.md
               ];
             };

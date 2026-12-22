@@ -12,7 +12,6 @@ import qs.registry
 
 ModuleSpec {
     name: "notifications"
-    deps: ["xdg-utils", "findutils"]
     settings: [
         Key {
             key: "notifications.enable"

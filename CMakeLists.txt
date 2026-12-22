@@ -8,7 +8,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS VERSION)
 # it too):
 #   bin/myelin                    the launcher (packaging/myelin.in)
 #   share/myelin/                 the shell (QS_CONFIG_PATH), with its
-#                                 generated files and fonts.conf
+#                                 generated file and fonts.conf
 #   share/myelin/fonts/           the bundled fonts, when
 #                                 MYELIN_FONTS_DIR names them (and
 #                                 MYELIN_FONTS_COPY is on)
@@ -68,13 +68,11 @@ endif()
 set(MYELIN_SHELL_DIR "${CMAKE_INSTALL_FULL_DATADIR}/myelin")
 set(MYELIN_LAUNCHER "${CMAKE_INSTALL_FULL_BINDIR}/myelin")
 
-# The shell, staged in the build folder with its generated files written
-# afresh (a stale commit can't ship): the commands the shell checks at start
-# (packaging/deps.py) and the keyboard layouts' short names ("English (US)"
-# -> "en") for services/Xkb.qml (nix/xkb-layouts.py). Python runs only here,
-# at build time.
+# The shell, staged in the build folder with its generated file written
+# afresh (a stale commit can't ship): the keyboard layouts' short names
+# ("English (US)" -> "en") for services/Xkb.qml (nix/xkb-layouts.py). Python
+# runs only here, at build time.
 set(stage "${CMAKE_CURRENT_BINARY_DIR}/shell")
-set(deps_json "${CMAKE_CURRENT_SOURCE_DIR}/packaging/deps.json")
 file(GLOB_RECURSE shell_files CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/shell/*")
 # The file list itself, rewritten only when it changes (a file added, removed
 # or renamed: CONFIGURE_DEPENDS re-runs the configure), so such a change
@@ -85,14 +83,12 @@ add_custom_command(
     OUTPUT "${stage}.stamp"
     COMMAND "${CMAKE_COMMAND}" -E rm -rf "${stage}"
     COMMAND "${CMAKE_COMMAND}" -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/shell" "${stage}"
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/packaging/deps.py" --deps "${deps_json}"
-        --qml "${stage}/services/Deps.qml"
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/nix/xkb-layouts.py"
         "${stage}/services/xkb-layouts.json" ${xkb_rules}
     COMMAND "${CMAKE_COMMAND}" -E touch "${stage}.stamp"
-    DEPENDS ${shell_files} "${stage}-files.txt" "${deps_json}" ${xkb_rules}
-        "${CMAKE_CURRENT_SOURCE_DIR}/packaging/deps.py" "${CMAKE_CURRENT_SOURCE_DIR}/nix/xkb-layouts.py"
-    COMMENT "Staging the shell with its generated files"
+    DEPENDS ${shell_files} "${stage}-files.txt" ${xkb_rules}
+        "${CMAKE_CURRENT_SOURCE_DIR}/nix/xkb-layouts.py"
+    COMMENT "Staging the shell with its generated file"
     VERBATIM
 )
 add_custom_target(myelin-shell ALL DEPENDS "${stage}.stamp")

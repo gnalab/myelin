@@ -11,7 +11,6 @@ import qs.registry
 
 ModuleSpec {
     name: "launcher"
-    deps: ["qalc", "xdg-terminal-exec", "coreutils", "systemd"]
     settings: [
         Key {
             key: "launcher.enable"

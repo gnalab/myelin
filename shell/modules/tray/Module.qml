@@ -10,7 +10,6 @@ import qs.registry
 
 ModuleSpec {
     name: "tray"
-    deps: ["qtquick-effects"]
     settings: [
         Key {
             key: "tray.enable"

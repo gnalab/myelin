@@ -10,7 +10,6 @@ import qs.registry
 
 ModuleSpec {
     name: "sound"
-    deps: ["pw-metadata"]
     settings: [
         Key {
             key: "sound.enable"
