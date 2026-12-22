@@ -2,7 +2,8 @@
 // tests/view-connect "service" phase, under nmcli.sh as nmcli. Also the
 // attempt on a network (begin/finish) with stand-in networks: Cancel ends it
 // at once, also when the down is refused or there is no profile yet; a try
-// again on the same network downs nothing; A then B downs A only.
+// again on the same network downs nothing; A then B downs A only. A join's
+// profile UUID comes from the kernel, a new one each time.
 import QtQuick
 import Quickshell
 
@@ -142,6 +143,10 @@ ShellRoot {
             // Cancel: `connection down` of the join's profile
             () => {
                 t.before = Network.joinUuid;
+                const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+                ok("the join's profile has a random UUID", uuid.test(t.before), t.before);
+                const [a, b] = [Network.newUuid(), Network.newUuid()];
+                ok("newUuid: a new one each call", uuid.test(a) && uuid.test(b) && a !== b && a !== t.before, `${a} ${b}`);
                 Network.cancelJoin();
                 return waitFor(() => !Network.joinBusy, 10000, "the cancelled join's end");
             },

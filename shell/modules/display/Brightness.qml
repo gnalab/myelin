@@ -266,7 +266,7 @@ Singleton {
     function kick(d: var): void {
         if (!alive(d) || d.job.running || d.settle.running)
             return;
-        if (d.kind === "ddc" && (detectWanted || detect.running))
+        if (d.kind === "ddc" && (detectWanted || detect.busy))
             return;
         if (d.pending >= 0) {
             const v = d.pending;
@@ -399,10 +399,10 @@ Singleton {
     }
 
     function tryDetect(): void {
-        if (!detectWanted || detect.running || ddcDevices.some(d => d.job.running))
+        if (!detectWanted || detect.busy || ddcDevices.some(d => d.job.running))
             return;
         detectWanted = false;
-        detect.running = true;
+        detect.run();
     }
 
     function dropDdc(): void {
@@ -660,30 +660,16 @@ Singleton {
         onFinished: (code, out) => root.scanned(out)
     }
 
-    Process {
+    Job {
         id: detect
 
-        property int code: -1
-
         command: ["ddcutil", "--terse", "detect"]
-        onStarted: code = -1
-        onExited: c => code = c
-        onRunningChanged: {
-            if (running)
-                return;
-            root.detected(code, detectOut.text, detectErr.text);
-            code = -1;
+        onFinished: (code, out, err) => {
+            root.detected(code, out, err);
             if (root.detectWanted)
                 root.tryDetect();
             for (const d of root.ddcDevices)
                 root.kick(d);
-        }
-
-        stdout: StdioCollector {
-            id: detectOut
-        }
-        stderr: StdioCollector {
-            id: detectErr
         }
     }
 }

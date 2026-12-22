@@ -254,7 +254,7 @@ Singleton {
         for (const u of uuids)
             command = command.concat(["uuid", u]);
         stopper.command = command;
-        stopper.running = true;
+        stopper.run();
     }
 
     // Ends the running attempt (unless it is on `keep`) and clears the last result
@@ -331,11 +331,10 @@ Singleton {
         return "";
     }
 
+    // A random UUID from the kernel, a new one each call
     function newUuid(): string {
-        return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
-            const r = Math.floor(Math.random() * 16);
-            return (c === "x" ? r : r & 3 | 8).toString(16);
-        });
+        uuidFile.reload();
+        return uuidFile.text().trim();
     }
 
     // o: { ssid, hidden, security: "open" | "psk" | "eap", password, eap, phase2,
@@ -513,8 +512,8 @@ Singleton {
             return;
         addressReader.command = ["nmcli", "-t", "-f", "IP4.ADDRESS", "device", "show", wifiDevice.name];
         linkReader.command = ["nmcli", "-t", "-f", "IN-USE,FREQ,CHAN,RATE", "device", "wifi", "list", "--rescan", "no", "ifname", wifiDevice.name];
-        addressReader.running = true;
-        linkReader.running = true;
+        addressReader.run();
+        linkReader.run();
     }
 
     // `IP4.ADDRESS[1]:192.168.1.23/24` -> { address: "192.168.1.23" }
@@ -634,47 +633,47 @@ Singleton {
         }
     }
 
-    Process {
+    // 10: not active; -1: didn't start
+    Job {
         id: stopper
 
-        // qmllint disable incompatible-type
         environment: ({
                 LC_ALL: "C"
             })
-        // qmllint enable incompatible-type
 
-        onExited: code => {
-            if (code !== 0 && code !== 10)
+        onFinished: code => {
+            if (code !== 0 && code !== 10 && code !== -1)
                 console.warn(`network: nmcli connection down failed (${code})`);
         }
     }
 
-    Process {
+    Job {
         id: addressReader
 
-        // qmllint disable incompatible-type
         environment: ({
                 LC_ALL: "C"
             })
-        // qmllint enable incompatible-type
 
-        stdout: StdioCollector {
-            onStreamFinished: root.addDetails(root.parseAddress(text))
-        }
+        onFinished: (code, out) => root.addDetails(root.parseAddress(out))
     }
 
-    Process {
+    Job {
         id: linkReader
 
-        // qmllint disable incompatible-type
         environment: ({
                 LC_ALL: "C"
             })
-        // qmllint enable incompatible-type
 
-        stdout: StdioCollector {
-            onStreamFinished: root.addDetails(root.parseLink(text))
-        }
+        onFinished: (code, out) => root.addDetails(root.parseLink(out))
+    }
+
+    // blockAllReads: blockLoading blocks only the first read; after that, reload() reads in the
+    // background and text() still gives the old UUID
+    FileView {
+        id: uuidFile
+
+        path: "/proc/sys/kernel/random/uuid"
+        blockAllReads: true
     }
 
     Timer {

@@ -89,13 +89,14 @@ ShellRoot {
         id: emptyStore
     }
 
-    // Read at once by readNow(); one per file: after a path change, reload()
-    // can return the old file's text
+    // Read at once by readNow(). blockAllReads: blockLoading blocks only the
+    // first read; a later reload() reads in the background and text() still
+    // gives the old text
     FileView {
         id: brokenReader
 
         path: Quickshell.env("HOME") + "/broken.txt"
-        blockLoading: true
+        blockAllReads: true
         printErrors: false
     }
 
@@ -103,7 +104,7 @@ ShellRoot {
         id: emptyReader
 
         path: Quickshell.env("HOME") + "/empty.txt"
-        blockLoading: true
+        blockAllReads: true
         printErrors: false
     }
 

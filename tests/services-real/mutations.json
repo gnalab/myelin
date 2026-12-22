@@ -61,5 +61,12 @@
    "fullName = fields[4].split(\",\")[0].trim();",
    "fullName = fields[0];"
   ]
+ ],
+ "real-ddc-detect-output-lost": [
+  [
+   "modules/display/Brightness.qml",
+   "            root.detected(code, out, err);",
+   "            root.detected(code, \"\", err);"
+  ]
  ]
 }

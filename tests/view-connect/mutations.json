@@ -172,5 +172,11 @@
  ],
  "empty-room-not-frozen": [
   ["island/PanelView.qml", "        if (atRestNow)\n            for (const e of parts.empties)", "        if (true)\n            for (const e of parts.empties)"]
+ ],
+ "connect-svc-uuid-no-reload": [
+  ["modules/network/Network.qml", "        uuidFile.reload();\n", ""]
+ ],
+ "connect-svc-uuid-first-read-only": [
+  ["modules/network/Network.qml", "        blockAllReads: true\n", "        blockLoading: true\n"]
  ]
 }
