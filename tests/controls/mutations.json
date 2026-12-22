@@ -66,9 +66,6 @@
  "chip-menuopen": [
   ["controls/Chip.qml", "readonly property bool lit: active || menuOpen", "readonly property bool lit: active"]
  ],
- "chip-opens": [
-  ["controls/Chip.qml", "property bool chevron: opens", "property bool chevron: false"]
- ],
  "segmented-form": [
   ["controls/Segmented.qml", "implicitHeight: size === \"form\" ? Theme.formHeight : Theme.controlHeight", "implicitHeight: Theme.controlHeight"]
  ],

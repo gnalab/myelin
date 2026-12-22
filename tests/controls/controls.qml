@@ -141,15 +141,6 @@ ShellRoot {
             chevron: true
         }
 
-        Chip {
-            id: oldChip
-
-            x: 200
-            y: 110
-            text: "Old"
-            opens: true
-        }
-
         Segmented {
             id: seg
 
@@ -362,7 +353,6 @@ ShellRoot {
                 chip.menuOpen = true;
                 eq("chip: lit while its menu is open", hex(chip.background.color), hex(Theme.accentSoft));
                 chip.menuOpen = false;
-                eq("chip: opens is the chevron", oldChip.chevron, true);
                 // A chip narrower than its text: the text takes what the
                 // rest leaves, elided; icon and chevron keep their size
                 const name = t.piece(longChip, ScrollingLabel);

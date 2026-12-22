@@ -17,9 +17,7 @@ T.Button {
     id: root
 
     property string detail: ""
-    property bool chevron: opens
-    // Sets `chevron`'s default
-    property bool opens: false
+    property bool chevron: false
     property bool dot: false
     property bool active: false
     property bool menuOpen: false
