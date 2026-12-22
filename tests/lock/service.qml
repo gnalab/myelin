@@ -22,11 +22,6 @@ ShellRoot {
     property bool secureNow: true
     // Lock.state's changes since the last clear
     property var seen: []
-    property real successAt: 0
-    property real unlockAt: 0
-    // Run (once, a moment later) when the state turns "success"
-    property var onSuccess: null
-    property real at: 0
     // Locks the compositor refuses before it takes one (-1: every one)
     property int refuse: 0
     // When the wish turned on (each a try to take the lock)
@@ -49,21 +44,8 @@ ShellRoot {
             }
             Lock.report(Lock.wanted, root.secureNow);
         }
-        function onActiveChanged(): void {
-            if (!Lock.active)
-                root.unlockAt = Date.now();
-        }
         function onStateChanged(): void {
             root.seen = root.seen.concat([Lock.state]);
-            if (Lock.state !== "success")
-                return;
-            root.successAt = Date.now();
-            const fn = root.onSuccess;
-            root.onSuccess = null;
-            // (after the change has run its course: Lock starts the leave
-            // delay after it sets the state)
-            if (fn)
-                Qt.callLater(fn);
         }
     }
 
@@ -140,7 +122,6 @@ ShellRoot {
         steps: [
             // Locked, at rest; a wrong password
             () => {
-                Lock.leaveDelay = 300;
                 root.service("no");
                 Lock.lock();
                 t.ok("lock: locked, at rest", root.locked() && !Lock.prompt && Lock.state === "idle", root.st());
@@ -171,7 +152,6 @@ ShellRoot {
             // process's arguments and environment while it runs
             () => {
                 root.service("slow");
-                root.at = Date.now();
                 root.typeAndSubmit();
                 t.ok("slow: verifying", Lock.state === "verifying", root.st());
                 // (one cat for all: a fork per process takes seconds when
@@ -183,40 +163,10 @@ ShellRoot {
                 t.ok("rest while verifying: the prompt kept", Lock.prompt && Lock.state === "verifying", root.st());
                 return t.waitFor(() => !Lock.wanted && root.argv.done, 15000, "the slow check's unlock");
             },
-            () => t.ok("slow: accepted (success), unlocked after the delay, input reset", root.successAt > root.at && !Lock.active && Lock.state === "idle" && !Lock.prompt && Lock.length === 0, root.st()),
-            // The leave delay: no input, Escape and Enter do nothing, then
-            // the unlock
-            () => {
-                root.service("ok");
-                root.relock(true);
-                root.onSuccess = () => {
-                    t.ok("ok: success, still locked a moment later", root.locked(), root.st());
-                    Lock.clear();
-                    t.ok("Escape during success: nothing", Lock.state === "success", root.st());
-                    Lock.input("q");
-                    t.ok("input during success: ignored", Lock.length === 0 && Lock.state === "success", root.st());
-                    Lock.submit();
-                    t.ok("Enter during success: nothing", Lock.state === "success", root.st());
-                };
-                root.successAt = 0;
-                root.typeAndSubmit();
-                return t.waitFor(() => !Lock.wanted, 10000, "the unlock");
-            },
-            () => t.ok("ok: unlocked after leaveDelay", root.successAt > 0 && !Lock.active && root.unlockAt - root.successAt >= 280, [root.unlockAt - root.successAt, root.st()]),
-            // lock() during the delay: back to the prompt, locked
-            () => {
-                root.relock(true);
-                root.onSuccess = () => {
-                    Lock.lock();
-                    t.ok("lock() during the delay: the prompt, locked, the buffer empty", Lock.state !== "success" && Lock.prompt && root.locked() && Lock.length === 0, root.st());
-                };
-                root.typeAndSubmit();
-                return t.waitFor(() => root.seen.includes("success"), 10000, "the success");
-            },
-            () => t.hold(700),
-            () => t.ok("lock() during the delay: still locked after it", root.locked() && Lock.state !== "success", root.st()),
+            () => t.ok("slow: accepted, unlocked, input reset", !Lock.active && Lock.state === "idle" && !Lock.prompt && Lock.length === 0, root.st()),
             // Accepted before the lock is secure: the unlock waits for it
             () => {
+                root.service("ok");
                 root.relock(false);
                 t.ok("not secure: locked", Lock.active && !Lock.secure, root.st());
                 root.typeAndSubmit();
@@ -235,46 +185,14 @@ ShellRoot {
             },
             () => {
                 Lock.lock();
-                t.ok("lock() while pending: cancelled, the prompt", !Lock.unlockPending && Lock.prompt && Lock.state !== "success", root.st());
+                t.ok("lock() while pending: cancelled, the prompt", !Lock.unlockPending && Lock.prompt && Lock.state === "idle", root.st());
                 Lock.report(true, true);
                 t.ok("secure after the cancel: still locked", root.locked(), root.st());
                 return t.hold(500);
             },
             () => t.ok("secure after the cancel: still locked later", root.locked() && !Lock.unlockPending, root.st()),
-            // The system goes to sleep during the leave delay (secure):
-            // cancelled, locked after the delay
-            () => {
-                root.relock(true);
-                root.onSuccess = () => {
-                    Lock.sleeping(true);
-                    t.ok("sleep during success: cancelled, locked", Lock.state !== "success" && !Lock.unlockPending && root.locked(), root.st());
-                };
-                root.typeAndSubmit();
-                return t.waitFor(() => root.seen.includes("success"), 10000, "the success");
-            },
-            () => t.hold(700),
-            () => {
-                t.ok("sleep during success: still locked after the delay", root.locked() && Lock.state !== "success", root.st());
-                Lock.sleeping(false);
-            },
-            // ... before secure: the success and the unlock that would wait
-            // for secure, both cancelled
-            () => {
-                root.relock(false);
-                root.onSuccess = () => {
-                    Lock.sleeping(true);
-                    t.ok("sleep during success before secure: cancelled", Lock.state !== "success" && !Lock.unlockPending && Lock.wanted, root.st());
-                };
-                root.typeAndSubmit();
-                return t.waitFor(() => root.seen.includes("success"), 10000, "the success");
-            },
-            () => t.hold(700),
-            () => {
-                Lock.report(true, true);
-                t.ok("secure after that sleep: still locked", root.locked() && Lock.secure && !Lock.unlockPending, root.st());
-                Lock.sleeping(false);
-            },
-            // ... while the unlock waits for secure
+            // The system goes to sleep while the unlock waits for secure:
+            // cancelled, locked
             () => {
                 root.relock(false);
                 root.typeAndSubmit();
@@ -282,28 +200,31 @@ ShellRoot {
             },
             () => {
                 Lock.sleeping(true);
-                t.ok("sleep while pending: cancelled", !Lock.unlockPending && Lock.state !== "success" && Lock.wanted, root.st());
+                t.ok("sleep while pending: cancelled", !Lock.unlockPending && Lock.state === "idle" && Lock.wanted, root.st());
                 Lock.report(true, true);
                 t.ok("secure after that sleep: still locked", root.locked(), root.st());
                 Lock.sleeping(false);
             },
-            // The compositor ends the lock during the delay: nothing
-            // unlocks, the retry locks again
+            // The compositor ends the lock while the unlock waits for secure:
+            // cancelled at once, the retry locks again, nothing unlocks once
+            // it is secure
             () => {
-                root.relock(true);
-                root.onSuccess = () => {
-                    Lock.report(false, false);
-                    t.ok("lock lost during success: cancelled, not wanted until the retry", Lock.state !== "success" && !Lock.unlockPending && !Lock.wanted, root.st());
-                };
+                root.relock(false);
                 root.typeAndSubmit();
-                return t.waitFor(() => root.seen.includes("success") && !Lock.wanted, 10000, "the lock lost");
+                return t.waitFor(() => Lock.unlockPending, 10000, "the pending unlock");
             },
-            () => t.waitFor(() => root.locked(), 5000, "the retry"),
             () => {
-                t.ok("lock lost during success: retried, locked", root.locked() && Lock.state !== "success", root.st());
-                return t.hold(700);
+                Lock.report(false, false);
+                t.ok("lock lost while pending: cancelled, not wanted until the retry", !Lock.unlockPending && Lock.state === "idle" && !Lock.wanted, root.st());
+                return t.waitFor(() => root.locked(), 5000, "the retry");
             },
-            () => t.ok("lock lost during success: still locked after the delay", root.locked() && Lock.state !== "success", root.st()),
+            () => {
+                t.ok("lock lost while pending: retried, locked, no unlock waiting", root.locked() && !Lock.unlockPending, root.st());
+                root.secureNow = true;
+                Lock.report(true, true);
+                return t.hold(500);
+            },
+            () => t.ok("lock lost while pending: still locked once secure", root.locked() && Lock.secure, root.st()),
             // ... and at rest: the retry locks again
             () => {
                 Lock.report(false, false);
@@ -355,14 +276,12 @@ ShellRoot {
                 Lock.lock();
                 t.ok("lock() after: locked", root.locked(), root.st());
             },
-            // leaveDelay 0: at once
+            // Accepted: unlocked at once
             () => {
-                Lock.leaveDelay = 0;
-                root.successAt = 0;
                 root.typeAndSubmit();
                 return t.waitFor(() => !Lock.wanted, 10000, "the unlock");
             },
-            () => t.ok("leaveDelay 0: unlocked, no success state", !Lock.active && root.successAt === 0, root.st()),
+            () => t.ok("ok: unlocked at once", !Lock.active && Lock.state === "idle", root.st()),
             // The lock lost during a check (slow: accepts after 2 s): the
             // check ends with it; its success can't end the tries
             () => {

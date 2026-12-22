@@ -2103,9 +2103,9 @@ lib itself, and a PAM login and a private D-Bus in the sandbox), `core` (the sta
 the IPC targets each answers with), `services` (`lib/`'s Job and Supervised, cava and dconf over the fakes,
 against `expected/` event logs within 250 ms), `lock` (the Lock service and the lock screen over a fake
 session lock and test PAM services: nothing but the password unlocks, a lock(), sleep or a lost lock
-during the leave delay cancels the unlock, no unlock over IPC, the password in no log, file or
-process's arguments; the plugin's Keyboard offscreen; the idle dim and its countdown peek; the side
-strip and workspace stepping), `controls` (the shared controls: NumberField typing, the Stepper's
+while an unlock waits for the lock to be secure cancels it, no unlock over IPC, the password in no
+log, file or process's arguments; the plugin's Keyboard offscreen; the idle dim and its countdown
+peek; the side strip and workspace stepping), `controls` (the shared controls: NumberField typing, the Stepper's
 typing and its held speed-up, IconButton quiet at rest, Chip at the control height, its chevron and
 a long name cut short and scrolling under the pointer, Segmented, Slider steps, Button and Field
 forms, Track, HoverFill), `patterns` (Menu with a title entry and a dot, FoldRow with `max`, a dot

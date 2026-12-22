@@ -21,7 +21,7 @@ Item {
     property real unit: 18
 
     readonly property string mode: source.state
-    readonly property bool checking: mode === "verifying" || mode === "success"
+    readonly property bool checking: mode === "verifying"
     readonly property bool wrong: mode === "wrong"
     // The submitted password's length while it is checked and after it
     // was accepted (the buffer is empty then)

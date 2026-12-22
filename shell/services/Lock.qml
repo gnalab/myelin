@@ -40,10 +40,9 @@ import Myelin.Logind
 //
 // The lock screen rests (the clock) until a key or a click wakes it
 // (`prompt`: the field); 30 s after the last one it rests again, unless a
-// check runs. When PAM accepts, the unlock waits `leaveDelay` (state
-// "success", which takes no input; 0, the default, unlocks at once: the lock
-// screen sets none): it only postpones the unlock PAM granted. A lock(), the
-// lock lost and the system going to sleep meanwhile cancel it.
+// check runs. When PAM accepts, it unlocks at once (once the lock is secure:
+// `unlockPending` until then). A lock(), the lock lost and the system going
+// to sleep meanwhile cancel an unlock that waits.
 //
 // A check that hangs (PAM says nothing and gives no result within
 // lock.checkTimeout seconds of getting the password, or of its last message)
@@ -64,17 +63,12 @@ Singleton {
     property string buffer: ""
     readonly property int length: buffer.length
     // "idle" (nothing typed), "typing", "verifying" (PAM is checking),
-    // "wrong" (rejected, for a moment), "cleared" (Escape, for a moment),
-    // "success" (PAM accepted; unlocking after leaveDelay)
+    // "wrong" (rejected, for a moment), "cleared" (Escape, for a moment)
     property string state: "idle"
     // The prompt is up (a key or a click woke the lock screen); false: at rest
     property bool prompt: false
     // How many characters went to the check running (the dimmed bullets)
     property int checking: 0
-    // How long an accepted password waits before the unlock; 0: at once.
-    // The lock screen sets none (design v2.2: no fill, it just unlocks);
-    // kept, with its cancels, for a leave motion that needs the time
-    property int leaveDelay: 0
     // Caps Lock is on (the seat's keyboard; false where unknown)
     readonly property bool capsLock: keyboard.capsLock
     // PAM's own text (an info or error message, a prompt it asks next)
@@ -106,12 +100,11 @@ Singleton {
         acquire();
     }
 
-    // Drops an unlock that waits (the leave delay after PAM's success, or
-    // the compositor's confirmation): back to the prompt, nothing unlocks
-    // (resetInput stops the leave delay). Every lock, the lock lost and the
-    // system going to sleep run it first.
+    // Drops an unlock that waits for the compositor's confirmation: back to
+    // the prompt, nothing unlocks. Every lock, the lock lost and the system
+    // going to sleep run it first.
     function cancelUnlock(): void {
-        const waiting = unlockPending || state === "success";
+        const waiting = unlockPending;
         unlockPending = false;
         if (waiting) {
             resetInput();
@@ -231,7 +224,6 @@ Singleton {
         checking = 0;
         stateTimer.stop();
         restTimer.stop();
-        leaveTimer.stop();
         checkTimer.stop();
     }
 
@@ -244,7 +236,7 @@ Singleton {
     // From a surface's text field: the whole text after a change. Nothing
     // while PAM checks or after it accepted (the field takes no input then)
     function input(text: string): void {
-        if (text === buffer || state === "verifying" || state === "success")
+        if (text === buffer || state === "verifying")
             return;
         // Dead keys and compose arrive as text, without a key event
         if (text !== "")
@@ -257,8 +249,6 @@ Singleton {
     // Escape; while PAM checks, it also gives up that check (a PAM module
     // that hangs would otherwise leave no way to try again)
     function clear(): void {
-        if (state === "success")
-            return;
         buffer = "";
         if (state === "verifying") {
             pam.abort();
@@ -273,7 +263,7 @@ Singleton {
 
     // Enter: checks the typed password, or answers the prompt PAM waits on
     function submit(): void {
-        if (!active || buffer === "" || state === "success")
+        if (!active || buffer === "")
             return;
         if (pam.active) {
             // Still checking the last answer
@@ -393,16 +383,7 @@ Singleton {
         answer = "";
         answered = false;
         if (result === PamResult.Success) {
-            // The leave motion first; the unlock is the one PAM granted,
-            // only later
-            if (leaveDelay > 0) {
-                state = "success";
-                stateTimer.stop();
-                restTimer.stop();
-                leaveTimer.restart();
-            } else {
-                unlock();
-            }
+            unlock();
             return;
         }
         if (result === PamResult.Error)
@@ -501,20 +482,12 @@ Singleton {
 
         interval: 30000
         onTriggered: {
-            if (root.state === "verifying" || root.state === "success" || pam.active)
+            if (root.state === "verifying" || pam.active)
                 return;
             root.buffer = "";
             root.prompt = false;
             root.state = "idle";
         }
-    }
-
-    // The leave delay after PAM accepted
-    Timer {
-        id: leaveTimer
-
-        interval: root.leaveDelay
-        onTriggered: root.unlock()
     }
 
     // lock.checkTimeout: PAM's time for its next word

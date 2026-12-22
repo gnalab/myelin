@@ -3,11 +3,9 @@
 # strip around it. Each phase runs an offscreen copy of the installed shell
 # with its own test as shell.qml.
 #   service  the Lock service (service.qml): typing, a wrong password, the
-#            rest, a slow check, the leave delay, and what must never unlock:
-#            lock() during the delay, the unlock that waits for secure
-#            cancelled by lock() and by sleep, sleep during the delay
-#            (secure or not), the lock lost during the delay or at rest
-#            (the retry locks again), a compositor that refuses the lock
+#            rest, a slow check, and what must never unlock: the unlock
+#            that waits for secure cancelled by lock(), by sleep and by the
+#            lock lost, the lock lost at rest (the retry locks again), a compositor that refuses the lock
 #            a few times or for good (tried on, never given up, one
 #            notification and one log line per streak; unlock() ends the
 #            tries), the lock lost during a check; the password in no log,
@@ -17,8 +15,10 @@
 #            given up after lock.checkTimeout, still locked, the next Enter
 #            checks anew; 0 waits; the password in no log or file
 #   flow     the lock screen over a fake session lock (flow.qml): the
-#            curtains and the fill before the unlock, lock() during the fill,
-#            the unlock that waits for secure, the lock the compositor ends
+#            curtains while PAM checks and their fade after the unlock, a
+#            wrong password and Escape taking them down, the unlock that
+#            waits for secure, the lock lost while it waits, the lock the
+#            compositor ends
 #   ipc      the whole shell: its lock target has lock and isLocked, no
 #            unlock; a call of unlock is refused, nothing unlocks
 #   keyboard the plugin's Keyboard offscreen (keyboard.qml)

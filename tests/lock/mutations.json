@@ -1,11 +1,4 @@
 {
- "lock-success-direct": [
-  [
-   "services/Lock.qml",
-   "            if (leaveDelay > 0) {",
-   "            if (false) {"
-  ]
- ],
  "lock-no-secure-guard": [
   [
    "services/Lock.qml",
@@ -16,35 +9,21 @@
  "lock-input-verifying": [
   [
    "services/Lock.qml",
-   "if (text === buffer || state === \"verifying\" || state === \"success\")",
-   "if (text === buffer || state === \"success\")"
-  ]
- ],
- "lock-input-success": [
-  [
-   "services/Lock.qml",
-   "if (text === buffer || state === \"verifying\" || state === \"success\")",
-   "if (text === buffer || state === \"verifying\")"
+   "if (text === buffer || state === \"verifying\")",
+   "if (text === buffer)"
   ]
  ],
  "lock-rest-verifying": [
   [
    "services/Lock.qml",
-   "if (root.state === \"verifying\" || root.state === \"success\" || pam.active)",
-   "if (root.state === \"success\")"
-  ]
- ],
- "lock-clear-success": [
-  [
-   "services/Lock.qml",
-   "    function clear(): void {\n        if (state === \"success\")\n            return;\n",
-   "    function clear(): void {\n"
+   "if (root.state === \"verifying\" || pam.active)",
+   "if (false)"
   ]
  ],
  "lock-cancel-flag": [
   [
    "services/Lock.qml",
-   "const waiting = unlockPending || state === \"success\";",
+   "const waiting = unlockPending;",
    "const waiting = false;"
   ]
  ],
@@ -53,13 +32,6 @@
    "services/Lock.qml",
    "        cancelUnlock();\n        if (active)\n",
    "        if (active)\n"
-  ]
- ],
- "lock-sleep-no-cancel": [
-  [
-   "services/Lock.qml",
-   "        cancelUnlock();\n        if (pam.active)\n            resetInput();\n        if (secure) {",
-   "        if (pam.active)\n            resetInput();\n        if (secure) {"
   ]
  ],
  "lock-lost-no-cancel": [
@@ -163,8 +135,8 @@
  "lock-pending-direct": [
   [
    "services/Lock.qml",
-   "        onTriggered: root.unlock()\n",
-   "        onTriggered: root.wanted = false\n"
+   "        if (result === PamResult.Success) {\n            unlock();\n",
+   "        if (result === PamResult.Success) {\n            wanted = false;\n"
   ]
  ],
  "lock-ipc-unlock": [
@@ -347,20 +319,6 @@
    "services/Lock.qml",
    "        cancelUnlock();\n        if (pam.active)\n            resetInput();\n",
    "        cancelUnlock();\n"
-  ]
- ],
- "leave-success-only": [
-  [
-   "lock/LockScreen.qml",
-   "if (Lock.active && (Lock.state === \"verifying\" || Lock.state === \"success\")) {",
-   "if (Lock.active && Lock.state === \"success\") {"
-  ]
- ],
- "leave-fill-delay": [
-  [
-   "lock/LockScreen.qml",
-   "    Connections {\n        target: Lock\n\n        function onStateChanged(): void {",
-   "    Binding {\n        target: Lock\n        property: \"leaveDelay\"\n        value: 150\n    }\n\n    Connections {\n        target: Lock\n\n        function onStateChanged(): void {"
   ]
  ]
 }

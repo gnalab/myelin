@@ -60,8 +60,7 @@ ShellRoot {
             active: Lock.active,
             secure: Lock.secure,
             pending: Lock.unlockPending,
-            leaving: lockScreen.leaving,
-            delay: Lock.leaveDelay
+            leaving: lockScreen.leaving
         };
     }
     function service(name: string): void {
@@ -95,14 +94,12 @@ ShellRoot {
                 return t.waitFor(() => Lock.active && Lock.secure, 5000, "the lock, secure");
             },
             () => {
-                t.ok("no leave delay: the lock screen sets none", Lock.leaveDelay === 0, root.st());
                 t.ok("no curtain while locked", !lockScreen.leaving, root.st());
                 root.typeAndSubmit();
                 return t.waitFor(() => !Lock.active, 10000, "the unlock");
             },
             () => {
                 t.ok("checking: the curtains came up under the lock", root.leavingAtCheck, root.st());
-                t.ok("accepted: unlocked at once, no success state", !root.seen.includes("success"), [root.seen, root.st()]);
                 t.ok("the curtains there when the lock ended", root.leavingAtUnlock, root.st());
                 return t.waitFor(() => !lockScreen.leaving, 5000, "the curtains' end");
             },

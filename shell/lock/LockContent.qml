@@ -56,7 +56,7 @@ Item {
             return [source.message, source.messageIsError ? Theme.bad : Theme.inkDim];
         if (source.state === "wrong")
             return ["Wrong password", Theme.bad];
-        if (source.state === "verifying" || source.state === "success")
+        if (source.state === "verifying")
             return ["Checking", Theme.inkDim];
         return ["", Theme.inkDim];
     }
@@ -80,7 +80,7 @@ Item {
         enabled: root.interactive
         focus: root.interactive
         // Nothing to type while PAM checks or after it accepted
-        readOnly: Lock.state === "verifying" || Lock.state === "success"
+        readOnly: Lock.state === "verifying"
         echoMode: TextInput.NoEcho
         cursorVisible: false
         inputMethodHints: Qt.ImhSensitiveData | Qt.ImhHiddenText | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase

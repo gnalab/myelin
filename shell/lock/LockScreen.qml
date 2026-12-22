@@ -108,17 +108,17 @@ Scope {
     // The leave: while PAM checks (and while an accepted password waits
     // for the lock to be secure) a LeaveCurtain per monitor is up under the
     // lock, a still copy of what it shows, so the curtain is on screen by
-    // the time PAM accepts. The unlock waits for nothing (no fill: Lock's
-    // leaveDelay stays 0); after it the curtains fade out what the lock
-    // showed. A check that ends without an unlock (wrong, Escape, given up)
-    // takes them down at once, and so does the lock lost: nothing fades over
-    // a desktop that was never unlocked. Everything below comes after
-    // lockReport: a reload matches children by position.
+    // the time PAM accepts. The unlock waits for nothing (no fill); after
+    // it the curtains fade out what the lock showed. A check that ends
+    // without an unlock (wrong, Escape, given up) takes them down at once,
+    // and so does the lock lost: nothing fades over a desktop that was never
+    // unlocked. Everything below comes after lockReport: a reload matches
+    // children by position.
     Connections {
         target: Lock
 
         function onStateChanged(): void {
-            if (Lock.active && (Lock.state === "verifying" || Lock.state === "success")) {
+            if (Lock.active && Lock.state === "verifying") {
                 leaveEnd.stop();
                 root.leaving = true;
             } else if (!leaveEnd.running) {

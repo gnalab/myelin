@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 
 // Gallery fixture for services/Lock.qml: the world's lock state (idle,
-// typing, verifying, wrong, cleared, success; the prompt, how many
+// typing, verifying, wrong, cleared; the prompt, how many
 // characters are typed or being checked, Caps Lock, a message), nothing
 // locks; the gallery draws LockContent itself.
 Singleton {

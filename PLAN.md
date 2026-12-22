@@ -1173,10 +1173,9 @@ height, tab position and rise); the lip is clamped to the header, so the outline
   field (PAM's text, else a wrong password, else "Checking"), its room kept when empty, a long one wrapping
   downward; Caps Lock is said only by the glyph. Caps Lock is exact (`Myelin.Keyboard`). Sizes are in L,
   the lock's own unit: its screen's height / 60; `island.scale` and `fonts.size` don't reach it.
-- Leave (as built, S5): the unlock waits for nothing (`Lock.leaveDelay` stays 0: no fill; the mechanism
-  is still in Lock.qml, unused). While PAM checks (and while an accepted password waits for the lock to be
-  secure) a `LeaveCurtain` per monitor (an overlay layer surface under the lock, no input) shows a still
-  copy of the face; after the unlock it fades out (`lockLeaveFade`, 200 ms) and goes. A check that ends
+- Leave (as built, S5): the unlock waits for nothing (no fill). While PAM checks (and while an accepted
+  password waits for the lock to be secure) a `LeaveCurtain` per monitor (an overlay layer surface under
+  the lock, no input) shows a still copy of the face; after the unlock it fades out (`lockLeaveFade`, 200 ms) and goes. A check that ends
   without an unlock, or the lock lost, takes the curtains down at once: nothing fades over a desktop that
   was never unlocked. Unverified on hardware that the compositor shows it with no desktop frame between
   (locktest). The island closes to rest when the lock comes up.
