@@ -18,7 +18,7 @@ own.
   Dependencies names.
 - Fedora and openSUSE: no package yet (neither has a recent enough Quickshell); build from source.
 
-`packaging/README.md` says how to make a release.
+Packaging says how to make a release.
 
 From source, with CMake; the paths are written into the launcher and the unit when configuring,
 so set the prefix there (not with `cmake --install --prefix`):
@@ -2476,6 +2476,32 @@ and `present` in place of `content`: a function from the event's data to its loo
 `opens` a shared panel can name the section that takes the keyboard on a click (`section`, the
 section's objectName, e.g. `"look.display"`): that section's `takeKeys(data)` gets the peek's data
 (the brightness peek passes its `output`, so that display's level gets the keys).
+
+## Packaging
+
+The AUR packages are in `packaging/aur/` (`myelin`, `myelin-git`), the Debian package for the
+Open Build Service in `packaging/obs/` (`debian/`, `myelin.dsc`, `_service`). All are written by
+hand. A dependency added or removed goes into both PKGBUILDs (then `makepkg --printsrcinfo >
+.SRCINFO` in each folder), `obs/debian/control` and `nix/package.nix`. Build the AUR packages in a
+copy (the AUR clone): makepkg writes into the folder, and `myelin-git`'s `pkgver()` rewrites its
+PKGBUILD.
+
+A release:
+
+1. Write the version to `VERSION`; set `pkgver` and `pkgrel=1` in `aur/myelin/PKGBUILD`; in
+   `obs/`, the version in `myelin.dsc` (`Version`, `DEBTRANSFORM-TAR`) and `_service`, and a new
+   `debian/changelog` entry (`dch -v <version>-1`). `nix flake check` has a `release-versions`
+   check that these agree.
+2. Tag the commit `v<version>` and push the tag.
+3. Put the release tarball's `sha256sum` into `aur/myelin/PKGBUILD`, regenerate its `.SRCINFO`,
+   and push both to the AUR clone.
+4. Open Build Service: copy `obs/_service`, `obs/myelin.dsc` and `debian.tar.gz`
+   (`tar -C packaging/obs -czf debian.tar.gz debian`) into the `osc` checkout, then
+   `osc addremove` and `osc commit`. The OBS project config needs `Preinstall: tar` for Debian
+   Testing and Unstable.
+
+A packaging-only fix raises `pkgrel` (AUR) or the Debian revision (`<version>-2` in the
+changelog and `myelin.dsc`).
 
 ## License
 
