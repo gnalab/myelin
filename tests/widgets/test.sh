@@ -12,6 +12,9 @@
 #              Theme.sectionGapBelow to the content; the status line in its
 #              statusTone
 #   EmptyState fills a taller parent's room, its lines in the middle
+#   Icon       (icon.qml) a known name draws; a missing one draws nothing
+#              and warns once ("island: "); a transparent colour or an
+#              empty name draws nothing
 # Run by tests/run.sh (or alone: sh tests/widgets/test.sh).
 T=$(cd "$(dirname "$0")/.." && pwd)
 S=$T/widgets
@@ -31,5 +34,18 @@ pieces() {
   qmllog pieces "$OUT/pieces.log"
 }
 
+icon() {
+  CFG=$W/cfg-icon
+  shellcopy "$CFG"
+  testlib "$CFG"
+  cp "$S/icon.qml" "$CFG/shell.qml"
+  newhome "$W/h-icon"
+  L=$OUT/icon.log
+  runqml "$CFG" "$L" 60
+  (ALLOW='island: no icon "no-such-icon"' && qmllog icon "$L")
+  expect "icon: a missing name warns once, as the island's" "$(grep -c 'island: no icon "no-such-icon" in shell/icons/' "$L")" 1
+}
+
 job pieces pieces
+job icon icon
 summary

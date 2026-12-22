@@ -108,5 +108,26 @@
    "tone === \"muted\" ? Theme.inkMuted : ",
    ""
   ]
+ ],
+ "icon-clear-draws": [
+  [
+   "widgets/Icon.qml",
+   "visible: root.name !== \"\" && root.color.a > 0",
+   "visible: root.name !== \"\""
+  ]
+ ],
+ "icon-no-warning": [
+  [
+   "widgets/Icon.qml",
+   "onStatusChanged: if (status === Image.Error)",
+   "onStatusChanged: if (false)"
+  ]
+ ],
+ "icon-warns-each": [
+  [
+   "widgets/Icon.qml",
+   "Log.warnOnce(\"island\", `icon ${root.name}`, ",
+   "Log.warnOnce(\"island\", `icon ${root.name} ${Math.random()}`, "
+  ]
  ]
 }
