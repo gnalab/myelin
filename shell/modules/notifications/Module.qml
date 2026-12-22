@@ -18,7 +18,7 @@ ModuleSpec {
                 + "peeks, the Notifications panel with the dock's bell, the history, Do not disturb, the "
                 + "`notifications` IPC target and the shell's own notifications (a launch or a Wi-Fi join "
                 + "that failed, a low battery). `false` leaves notifications to another daemon (mako, dunst); the NixOS "
-                + "module then installs no D-Bus activation for the name. See Notifications."
+                + "module then installs no D-Bus activation for the name."
         },
         Key {
             key: "notifications.popups"
@@ -205,7 +205,8 @@ ModuleSpec {
             key: "notifications.history.persist"
             value: true
             label: "Keep across restarts"
-            doc: "keep the history across restarts (see Notifications)."
+            doc: "keep the history (message texts and images) across restarts, under $XDG_STATE_HOME/myelin "
+                + "and $XDG_CACHE_HOME/myelin; `false` deletes the saved history."
         },
         Key {
             key: "notifications.history.max"

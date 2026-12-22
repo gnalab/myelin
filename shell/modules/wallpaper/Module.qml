@@ -14,7 +14,7 @@ ModuleSpec {
             value: true
             label: "Wallpaper"
             doc: "the shell draws the wallpaper, with its picker and the `wallpaper` IPC target; `false` "
-                + "for another wallpaper tool (swww, hyprpaper or similar). See Wallpaper."
+                + "for another wallpaper tool (swww, hyprpaper or similar)."
         },
         Key {
             key: "wallpaper.folder"
@@ -80,7 +80,8 @@ ModuleSpec {
             value: "off"
             oneOf: ["off", "timed", "login"]
             label: "Change"
-            doc: "`\"off\"`, `\"timed\"` (every `interval` minutes) or `\"login\"` (see Wallpaper)."
+            doc: "`\"off\"`, `\"timed\"` (every `interval` minutes) or `\"login\"` (once per boot, at the shell's "
+                + "first start)."
         },
         // A Timer's interval is an int of ms (max ~35791 min)
         Key {
@@ -99,7 +100,7 @@ ModuleSpec {
             value: true
             label: "Per screen"
             doc: "each monitor its own image, the picker with a screen control for more than one; "
-                + "`false` sets every monitor at once (see Wallpaper)."
+                + "`false` sets every monitor at once."
         }
     ]
     sections: [
