@@ -2200,9 +2200,9 @@ one list (`bodyList`, which takes the room the rest of the body leaves): the key
 selection and Esc on the field; `MenuLayer` the island's menu, a `Menu` over the panel that
 `IslandState.openMenu({ anchorItem, entries, current, onPick, source })` opens: its start on the
 trigger's start, under it, above it where the island's surface has no room left, up to the panel's
-maximum and then it scrolls, a submenu beside its row (on the left at the screen's right edge); while
-it shows it holds the island (`IslandState.menuShown`), has the keyboard and closes on a pick, Esc
-(one level), a click elsewhere or a change of state) and the views (`shell/island/views/`). Views
+maximum and then it scrolls, a submenu beside its row (Qt's cascade: on the left at the window's
+right edge); while it shows it holds the island (`IslandState.menuShown`), has the keyboard (a modal
+popup) and closes on a pick, Esc (one level), a click elsewhere or a change of state) and the views (`shell/island/views/`). Views
 compose: they set no colour, size, radius or animation of their own (every size is a Theme token,
 which applies `island.scale` once through `Theme.px()`); when one needs a new look, a control or
 pattern grows a property. Every `.qml` file says
@@ -2270,15 +2270,17 @@ Patterns (`shell/patterns/`):
 - `PanelHeader`, `PanelFooter`: a panel's first and last line. Header: `glyph`, a bold `title` and
   a `status` (in its `statusTone`), or `tabs` in their place; `trailing` (one switch or state
   word). Footer: text buttons in `actions`, then a `count` or a named switch in `trailing`.
-- `Menu` (rows: `MenuRow`): a small island over the panel; duck-typed `entries` (text, icon,
-  enabled, isSeparator, isTitle, checkState, hasChildren, detail, dot; a tray's `QsMenuEntry`
-  objects as they are), `childrenOf(e)`, `trigger(e)`, `current`, `maxHeight`/`maxWidth`,
-  `openLeft`; `open(anchor)`, `close()`, `pick(i)`, `press(key)`; readonly `shown`, `anchor`,
-  `submenu`; signal `picked(e)`. A title entry is its first line in the secondary role at the
-  row's inset, never current or picked; a `dot` shows before an entry's detail. It opens on the
-  checked entry; Up/Down move (separators, titles and disabled entries skipped, no wrap),
-  Enter/Return/Space pick, Right opens a submenu beside the row, Left and Esc close one level. Its
-  host (the island's menu layer) places it and gives it the keyboard.
+- `Menu` (rows: `MenuRow`): Qt's `T.Menu`/`T.MenuItem`, a popup in the window's overlay drawn as a
+  small island; duck-typed `entries` (text, icon, enabled, isSeparator, isTitle, checkState,
+  hasChildren, detail, dot; a tray's `QsMenuEntry` objects as they are), `childrenOf(e)`,
+  `trigger(e)`, `current`, `maxHeight`/`maxWidth`; `show(current)`, `close()`, `pick(i)`,
+  `press(key)`; readonly `shown`, `submenu`; signal `picked(e)`. A title entry is its first line in
+  the secondary role at the row's inset, never current or picked; a `dot` shows before an entry's
+  detail. It opens on the checked entry; keys, hover and submenus are Qt's: Up/Down move
+  (separators, titles and disabled entries skipped), Tab and Shift+Tab move with wrap,
+  Enter/Return/Space pick, Right or a hover (after a moment) opens a submenu beside the row, Left
+  and Esc close a submenu, Esc the menu (Left on a top menu does nothing). Its host (the island's
+  menu layer) places it.
 - `FoldRow`: a line of chips or buttons (`items`, entries as a Menu takes them; `delegate`, a Chip
   by default) that folds its last ones into "+n", past its width or past `max` items; `keep` items
   never fold; "+n" carries a dot when a folded entry has one, and opens a Menu of them: its own,

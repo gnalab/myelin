@@ -100,7 +100,7 @@ Item {
         if (folded.length === 0 || moreOpen)
             return;
         if (menuHost === null) {
-            menu.open(more);
+            menu.open();
             return;
         }
         own.spec = {

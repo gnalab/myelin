@@ -16,29 +16,22 @@
  "menu-open-unchecked": [
   [
    "patterns/Menu.qml",
-   "usable(i) && e.checkState === Qt.Checked",
-   "false"
+   "const i = current >= 0 && usable(current) ? current : items.findIndex((e, j) => usable(j) && e.checkState === Qt.Checked);",
+   "const i = current >= 0 && usable(current) ? current : -1;"
   ]
  ],
  "menu-wraps": [
   [
    "patterns/Menu.qml",
-   "for (i += step; i >= 0 && i < items.length; i += step) {",
-   "for (i += step; i >= -1 && i <= items.length; i += step) {\n            i = (i + items.length) % items.length;"
-  ]
- ],
- "menu-pick-stays-open": [
-  [
-   "patterns/Menu.qml",
-   "        root.picked(e);\n        close();\n",
-   "        root.picked(e);\n"
+   "for (let i = currentIndex + (key === Qt.Key_Up ? -1 : 1); i >= 0 && i < items.length; i += key === Qt.Key_Up ? -1 : 1)\n                if (usable(i)) {",
+   "for (let i = currentIndex + (key === Qt.Key_Up ? -1 : 1), n = 0; n < items.length; i += key === Qt.Key_Up ? -1 : 1, n++)\n                if (usable(i = (i + items.length) % items.length)) {"
   ]
  ],
  "menu-pick-silent": [
   [
    "patterns/Menu.qml",
-   "        root.picked(e);\n        close();\n",
-   "        close();\n"
+   "        run(e);\n        root.picked(e);\n",
+   "        run(e);\n"
   ]
  ],
  "menu-pick-no-trigger": [
@@ -51,7 +44,7 @@
  "menu-right-noop": [
   [
    "patterns/Menu.qml",
-   "            if (usable(current) && items[current].hasChildren === true)\n                openSub(current);",
+   "            if (usable(currentIndex) && items[currentIndex].hasChildren === true)\n                pick(currentIndex);",
    "            {}"
   ]
  ],
@@ -65,36 +58,36 @@
  "menu-sub-esc-closes-all": [
   [
    "patterns/Menu.qml",
-   "            if (submenu !== null && !menu.shown)\n                closeSub();",
-   "            if (submenu !== null && !menu.shown)\n                close();"
+   "        case Qt.Key_Escape:\n            close();",
+   "        case Qt.Key_Escape:\n            for (let m = root; m !== null; m = m.parentMenu)\n                m.close();"
   ]
  ],
  "menu-sub-pick-lost": [
   [
    "patterns/Menu.qml",
-   "                root.picked(e);\n                root.close();\n",
-   "                root.close();\n"
+   "                sub.picked.connect(entry => root.picked(entry));\n",
+   ""
   ]
  ],
  "menu-no-reveal": [
   [
    "patterns/Menu.qml",
-   "                if (row !== null)\n                    box.reveal(row, true);",
-   "                if (row !== null) {}"
+   "            list.positionViewAtIndex(currentIndex, ListView.Contain);",
+   "            {}"
   ]
  ],
  "menu-no-max": [
   [
    "patterns/Menu.qml",
-   "implicitHeight: Math.min(maxHeight, box.contentHeight + 2 * Theme.menuPadding)",
-   "implicitHeight: box.contentHeight + 2 * Theme.menuPadding"
+   "implicitHeight: Math.min(maxHeight, contentHeight + topPadding + bottomPadding)",
+   "implicitHeight: contentHeight + topPadding + bottomPadding"
   ]
  ],
  "menu-sub-same-side": [
   [
    "patterns/Menu.qml",
-   ": root.width + Theme.gapSmall",
-   ": 0"
+   "    overlap: -Theme.gapSmall\n",
+   "    overlap: Theme.gapSmall\n"
   ]
  ],
  "fold-keep-folds": [
@@ -282,8 +275,8 @@
  "fold-host-ignored": [
   [
    "patterns/FoldRow.qml",
-   "        if (menuHost === null) {\n            menu.open(more);\n            return;\n        }\n",
-   "        menu.open(more);\n        return;\n"
+   "        if (menuHost === null) {\n            menu.open();\n            return;\n        }\n",
+   "        menu.open();\n        return;\n"
   ]
  ],
  "fold-host-not-lit": [
@@ -303,8 +296,8 @@
  "menurow-title-in-line": [
   [
    "patterns/MenuRow.qml",
-   "        anchors.leftMargin: Theme.rowPadding\n        anchors.rightMargin: Theme.rowPadding\n        anchors.verticalCenter: parent.verticalCenter\n        visible: root.title\n",
-   "        anchors.leftMargin: Theme.rowPadding + Theme.rowIconSize + Theme.rowPadding\n        anchors.rightMargin: Theme.rowPadding\n        anchors.verticalCenter: parent.verticalCenter\n        visible: root.title\n"
+   "            anchors.leftMargin: Theme.rowPadding\n            anchors.rightMargin: Theme.rowPadding\n            anchors.verticalCenter: parent.verticalCenter\n            visible: root.title\n",
+   "            anchors.leftMargin: Theme.rowPadding + Theme.rowIconSize + Theme.rowPadding\n            anchors.rightMargin: Theme.rowPadding\n            anchors.verticalCenter: parent.verticalCenter\n            visible: root.title\n"
   ]
  ],
  "menurow-no-dot": [

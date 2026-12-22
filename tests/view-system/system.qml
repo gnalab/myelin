@@ -269,6 +269,8 @@ import qs.widgets
                 ok("choice: no Segmented shown", !pieces(row, Segmented).some(s => s.visible));
                 const short = rowOf(p, m => m.key === "clipboard.onPick");
                 ok("choice: two short ones a Segmented", pieces(short, Segmented).some(s => s.visible) && !pieces(short, Chip).some(c => c.visible));
+                t.focusBefore = p.Window.activeFocusItem;
+                t.selectedBefore = p.selected;
                 p.activate(p.results[p.selected]);
                 return waitFor(() => menu().shown, 3000, "the choices' Menu");
             },
@@ -285,6 +287,9 @@ import qs.widgets
                 return waitFor(() => !IslandState.menuShown, 3000, "the Menu closed by the pick");
             },
             () => {
+                const p = panel("settings");
+                check("choice: the focus back on the item that had it before the menu", [p.Window.activeFocusItem === t.focusBefore, String(p.Window.activeFocusItem)], [true, String(t.focusBefore)]);
+                check("choice: the selected row stays", p.selected, t.selectedBefore);
                 check("choice: a pick sets the key", Settings.valueAt(t.choiceKey), t.choicePick);
                 check("choice: in overrides.json", Settings.valueIn(Settings.overrides, t.choiceKey), t.choicePick);
                 Settings.resetOverride(t.choiceKey);
@@ -385,5 +390,7 @@ import qs.widgets
         ]
 
         property string choiceKey: ""
+        property var focusBefore: null
+        property int selectedBefore: -1
         property var choicePick: null
     }

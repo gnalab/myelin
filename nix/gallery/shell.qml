@@ -3,6 +3,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Templates as T
 import QtTest
 import Quickshell
 import Quickshell.Io
@@ -450,16 +451,18 @@ ShellRoot {
         return sideStrip && sideLoader.item ? sideLoader.item.contentItem : screen;
     }
 
-    // The item a hover or press spec names (see the step list at the top)
+    // The item a hover or press spec names (see the step list at the top);
+    // without `in`, the window's popups (the island's menu) are searched too
     function match(spec: var): var {
         const top = spec.in ? match(spec.in) : searchTop();
         if (!top)
             return null;
+        const popups = spec.in ? null : overlayShot.overlay;
         const valueAt = it => spec.prop.split(".").reduce((v, key) => v === null || v === undefined ? undefined : v[key], it);
         const pred = it => (spec.text !== undefined ? it.text === spec.text && it instanceof Text : valueAt(it) === spec.value) && reachable(it);
         if (spec.nth === undefined)
-            return find(top, pred);
-        const hits = findAll(top, pred).map(it => ({
+            return find(top, pred) ?? find(popups, pred);
+        const hits = findAll(top, pred).concat(findAll(popups, pred)).map(it => ({
                     item: it,
                     p: it.mapToItem(null, 0, 0)
                 }));
@@ -556,7 +559,9 @@ ShellRoot {
             Qt.callLater(next);
             return;
         }
+        overlayShot.take();
         const ok = item.grabToImage(r => {
+            overlayShot.giveBack();
             record.ok = r.saveToFile(outDir + "/raw/" + record.file);
             if (!record.ok)
                 console.error(`gallery: ${s.name}: saving the grab failed`);
@@ -564,6 +569,7 @@ ShellRoot {
             Qt.callLater(next);
         });
         if (!ok) {
+            overlayShot.giveBack();
             console.error(`gallery: ${s.name}: grabToImage refused`);
             results = results.concat([record]);
             Qt.callLater(next);
@@ -750,6 +756,36 @@ ShellRoot {
                     sourceComponent: IslandBody {
                         output: root.outputName
                     }
+                }
+
+                // The island's menu is a popup in the window's overlay, not
+                // under the stage, so a grab of the stage misses it (and a
+                // grab of the overlay or a ShaderEffectSource copy of it
+                // comes out empty): for the grab the popups' items move in
+                // here, where the overlay is, and back after it
+                Item {
+                    id: overlayShot
+
+                    readonly property Item overlay: T.Overlay.overlay
+                    property var moved: []
+
+                    function take(): void {
+                        moved = overlay ? Array.from(overlay.children).filter(c => c.visible) : [];
+                        for (const c of moved)
+                            c.parent = overlayShot;
+                    }
+
+                    function giveBack(): void {
+                        for (const c of moved)
+                            c.parent = overlay;
+                        moved = [];
+                    }
+
+                    x: -screen.x
+                    y: -screen.y
+                    z: 1
+                    width: overlay?.width ?? 0
+                    height: overlay?.height ?? 0
                 }
             }
 

@@ -432,7 +432,7 @@ ShellRoot {
         prefix: "patterns: "
         steps: [() => t.waitFor(() => fold.slots.length === 8 && fold.slots.every(s => s.implicitWidth > 0) && capped.slots.length === 8 && capped.slots.every(s => s.implicitWidth > 0) && scroll.height > 0, 5000, "the pieces laid out"), () => {
                 // A title entry: the first line, at the inset, never current
-                titled.open(anchorItem);
+                titled.show(-1);
                 const rows = t.pieces(titled, MenuRow);
                 eq("menu title: opens on the checked row, not the title", titled.current, 2);
                 eq("menu title: not usable", [titled.usable(0), titled.pick(0), titled.shown], [false, false, true]);
@@ -492,8 +492,8 @@ ShellRoot {
                 eq("fold host: the row gone, its menu closes", host.menuSpec, null);
             }, () => {
                 // Menu: opens with the checked entry current
-                menu.open(anchorItem);
-                eq("menu: open shows it", [menu.shown, menu.visible, menu.anchor === anchorItem], [true, true, true]);
+                menu.show(-1);
+                eq("menu: open shows it", [menu.shown, menu.visible], [true, true]);
                 eq("menu: opens on the checked entry", menu.current, 3);
                 // Up skips the disabled entry and the separator
                 menu.press(Qt.Key_Up);
@@ -526,16 +526,17 @@ ShellRoot {
                 eq("menu: Esc closes the submenu only", [menu.submenu, menu.shown], [null, true]);
                 menu.press(Qt.Key_Escape);
                 eq("menu: Esc then closes the menu", [menu.shown, menu.visible], [false, false]);
-                menu.open(anchorItem);
+                menu.show(-1);
                 menu.press(Qt.Key_Left);
-                eq("menu: Left closes the menu", menu.shown, false);
+                eq("menu: Left on a top menu does nothing (Qt's)", menu.shown, true);
+                menu.close();
                 // Picks
-                menu.open(anchorItem);
+                menu.show(-1);
                 eq("menu: a disabled entry can't be picked", [menu.pick(2), menu.shown, root.pickedLog], [false, true, []]);
                 eq("menu: a separator can't be picked", [menu.pick(1), menu.shown, root.pickedLog], [false, true, []]);
                 eq("menu: pick", [menu.pick(5), root.pickedLog, root.triggered, menu.shown], [true, ["Echo"], ["Echo"], false]);
                 // Enter on a submenu entry opens it; Return in it picks
-                menu.open(anchorItem);
+                menu.show(-1);
                 menu.press(Qt.Key_Down);
                 menu.press(Qt.Key_Return);
                 eq("menu: Enter on a submenu entry opens it", [menu.submenu?.shown, menu.shown], [true, true]);
@@ -544,7 +545,16 @@ ShellRoot {
                 eq("menu: a pick in the submenu", [root.pickedLog, root.triggered, menu.shown, menu.submenu], [["Echo", "Sub two"], ["Echo", "Sub two"], false, null]);
                 // Past its maximum it scrolls, the current row in view
                 longMenu.open(anchorItem);
-                const lbox = t.piece(longMenu, ScrollBox);
+                // (the menu's ListView as a ScrollBox: flick, contentY, scrolls)
+                const ll = longMenu.contentItem;
+                const lbox = {
+                    flick: ll,
+                    get contentY() {
+                        return ll.contentY;
+                    },
+                    height: ll.height,
+                    scrolls: ll.contentHeight > ll.height
+                };
                 eq("menu: stops at its maximum", [longMenu.height, lbox?.scrolls], [120, true]);
                 for (let i = 0; i < 11; i++)
                     longMenu.press(Qt.Key_Down);

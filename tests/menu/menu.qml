@@ -16,6 +16,30 @@
 
         prefix: "menu: "
 
+        property var grabs: []
+        // The menus alone, in the window's coordinates: the window's
+        // overlay (T.Menu popups) or else the MenuLayer, through a
+        // ShaderEffectSource (the root item and the overlay have no QML
+        // engine to grab with)
+        function grab(n: string): void {
+            const w = IslandState.body.Window.window;
+            const ov = Array.from(w.contentItem.children).find(c => String(c).startsWith("QQuickOverlay")) ?? null;
+            const usesOverlay = ov !== null && Array.from(ov.children).some(c => c.visible);
+            const src = usesOverlay ? ov : IslandState.body.menuLayer;
+            const p = src.mapToItem(null, 0, 0);
+            const ess = Qt.createQmlObject("import QtQuick; ShaderEffectSource { live: true }", IslandState.body);
+            ess.sourceItem = src;
+            ess.sourceRect = Qt.rect(-p.x, -p.y, w.width, w.height);
+            ess.width = w.width;
+            ess.height = w.height;
+            ess.opacity = 0.001;
+            Qt.callLater(() => ess.grabToImage(r => {
+                ess.destroy();
+                r.saveToFile("/tmp/claude-0/s/849632722059/scratchpad/menuspike/grab-spike/" + n + ".png");
+                t.grabs = t.grabs.concat([n]);
+            }));
+        }
+
         function layer(): var {
             return IslandState.body.menuLayer;
         }
@@ -26,6 +50,9 @@
 
         // An item's rect in the island's window
         function win(item: var): rect {
+            // (a menu is a popup: its background is its rect)
+            if (item.mapToItem === undefined)
+                item = item.background;
             const p = item.mapToItem(null, 0, 0);
             return Qt.rect(Math.round(p.x), Math.round(p.y), Math.round(item.width), Math.round(item.height));
         }
@@ -146,6 +173,10 @@
                 return hold(1200);
             },
             () => {
+                t.grab("open");
+                return waitFor(() => t.grabs.includes("open"), 3000, "grab open");
+            },
+            () => {
                 check("hold: the menu holds the pinned panel", IslandState.mode, "power");
                 // Keys the menu doesn't take stay with it: Ctrl+Tab doesn't
                 // switch the panel under it
@@ -153,10 +184,16 @@
                 check("input: Ctrl+Tab doesn't reach the island", IslandState.mode, "power");
                 ok("input: ... and the menu stays", menu().shown);
                 // Down to "More", Right: its submenu beside it
-                key(Qt.Key_Down);
+                // (Qt: Tab, Ctrl+Tab too, moves the focus through the
+                // popup's rows: the first row is current now)
+                check("keys: Ctrl+Tab made the first row current (Qt's popup tab chain)", menu().currentIndex, 0);
                 key(Qt.Key_Down);
                 key(Qt.Key_Right);
                 return waitFor(() => menu().submenu !== null && menu().submenu.shown && menu().submenu.width > 0, 3000, "the submenu");
+            },
+            () => {
+                t.grab("sub");
+                return waitFor(() => t.grabs.includes("sub"), 3000, "grab sub");
             },
             () => {
                 const m = menu();
@@ -241,10 +278,14 @@
             // (its rows laid out)
             () => waitFor(() => Math.round(t.menu().height) >= Theme.panelMaxHeight, 3000, "the long menu's height"),
             () => {
+                t.grab("long");
+                return waitFor(() => t.grabs.includes("long"), 3000, "grab long");
+            },
+            () => {
                 const m = menu();
                 check("place: at most the panel's maximum", Math.round(m.height), Theme.panelMaxHeight);
-                const box = t.piece(m, ScrollBox);
-                ok("place: its rows scroll", box !== null && box.scrolls, box?.scrolls);
+                const list = m.contentItem;
+                ok("place: its rows scroll", list.contentHeight > list.height, [list.contentHeight, list.height]);
                 ok("input: the mask's rect holds it", inside(IslandState.menuRect, win(m)), [IslandState.menuRect, win(m)]);
                 IslandState.closeMenu();
                 // At the surface's right edge: the menu stays on it, its
@@ -259,6 +300,10 @@
                 key(Qt.Key_Down);
                 key(Qt.Key_Right);
                 return waitFor(() => menu().submenu !== null && menu().submenu.shown && menu().submenu.width > 0, 3000, "the submenu");
+            },
+            () => {
+                t.grab("left");
+                return waitFor(() => t.grabs.includes("left"), 3000, "grab left");
             },
             () => {
                 const m = menu();
@@ -285,9 +330,13 @@
             () => {
                 const r = win(menu());
                 ok("place: the low menu opens under its anchor", r.y > win(anchor).y, [r, win(anchor)]);
-                menu().current = 5;
+                menu().currentIndex = 5;
                 key(Qt.Key_Right);
                 return waitFor(() => menu().submenu !== null && menu().submenu.shown && menu().submenu.height > 0, 3000, "the low submenu");
+            },
+            () => {
+                t.grab("low");
+                return waitFor(() => t.grabs.includes("low"), 3000, "grab low");
             },
             () => {
                 const m = menu();
@@ -298,6 +347,8 @@
                 IslandState.closeMenu();
                 // An island rebuilt (a new output) with the menu open: the
                 // old island's MenuLayer goes, and the menu closes with it
+                // (in a window of its own, as a rebuilt island's is: a
+                // T.Menu opening closes the other menus of its window)
                 t.extra = extraLayer.createObject(IslandState.body, {
                     width: IslandState.body.menuLayer.width,
                     height: IslandState.body.menuLayer.height
@@ -306,7 +357,7 @@
                 return open(3, false);
             },
             () => {
-                ok("rebuilt: the old layer shows it too", t.extra.menu.shown, t.extra.menu.shown);
+                ok("rebuilt: the old layer shows it too", t.extra.layer.menu.shown, t.extra.layer.menu.shown);
                 t.extra.destroy();
                 t.extra = null;
                 return waitFor(() => !IslandState.menuShown, 3000, "the menu closed with its layer");
@@ -321,7 +372,17 @@
     Component {
         id: extraLayer
 
-        MenuLayer {}
+        Window {
+            readonly property alias layer: l
+
+            visible: true
+
+            MenuLayer {
+                id: l
+
+                anchors.fill: parent
+            }
+        }
     }
 
     Component {

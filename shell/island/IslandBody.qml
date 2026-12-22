@@ -324,7 +324,10 @@ FocusScope {
     }
 
     // The hit area's place, from this body's (Island centres the body in
-    // it, the gap above a floating island included)
+    // it, the gap above a floating island included). The menu is a popup in
+    // the window's overlay, not under the hit area: while the island lends
+    // the keyboard (its hit area not drawn) the menu would still show, so it
+    // closes
     MenuLayer {
         id: menus
 
@@ -333,4 +336,7 @@ FocusScope {
         width: root.hitWidth
         height: root.hitHeight
     }
+
+    onLendsKeyboardChanged: if (lendsKeyboard)
+        menus.close()
 }

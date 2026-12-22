@@ -2,34 +2,31 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Templates as T
 
 import qs.theme
 
-// A list to pick one thing from, opened by a chip, a right click or a menu
-// button: a small island of its own over the panel (the island's surface,
+// The island's menu on Qt's T.Menu (design "General rules" B and J): a popup in its window's overlay
+// (Popup.Item), drawn as a small island of its own (the island's surface,
 // corners and outline; its shadow with `shadow`), its rows Theme.menuPadding
-// in from its edges, the right padding the scroll lane. Its host places it
-// (at `anchor`, what open() got: an item or a rect) and gives it the
-// keyboard; it opens with the checked entry current. As tall as its rows up to `maxHeight`, then they
-// scroll (ScrollBox); as wide as its widest row up to `maxWidth`.
+// in from its edges, the right padding the scroll lane. As tall as its rows
+// up to `maxHeight`, then they scroll; as wide as its widest row up to
+// `maxWidth`. Keys, hover, submenus (beside their row, flipped left and moved
+// up inside the window), Esc and a press outside are T.Menu's.
 //
 // `entries` are duck-typed (MenuRow): text, icon, enabled, isSeparator,
-// isTitle (a title line, such as "Play on" first), checkState, hasChildren,
-// detail, dot; a tray's QsMenuEntry objects as they are.
-// `childrenOf(e)` gives an entry's submenu entries, `trigger(e)` runs a
-// picked one (by default: its own `triggered`, as a QsMenuEntry has).
-// `current`: the row the keys and the pointer are on (-1: none).
-// pick(i): a submenu entry opens its submenu beside the row (at its right,
-// at its left with `openLeft`, one level at a time); any other usable entry
-// is triggered, `picked(e)` emitted and the whole menu closed. Separators,
-// titles and disabled entries are never current and can't be picked. Keys (press()):
-// Up and Down move (no wrap), Enter, Return and Space pick, Right opens a
-// submenu, Left and Escape close one level (the open submenu, else the menu).
-Item {
+// isTitle, checkState, hasChildren, detail, dot; a tray's QsMenuEntry objects
+// as they are. `childrenOf(e)` gives an entry's submenu entries (asked when
+// the submenu opens), `trigger(e)` runs a picked one (by default its own
+// `triggered`). A pick calls trigger(e), emits `picked(e)` and closes every
+// level. `current` is T.Menu's currentIndex; pick(i) and press(key) do what
+// a click on row i and a key do. A popup is no Item: `children` and
+// mapToItem() stand in for an item's, for code that walks or maps items
+// (tests, the gallery).
+T.Menu {
     id: root
 
     property var entries: []
-    property int current: -1
     property var childrenOf: e => e?.children ?? []
     property var trigger: e => {
         if (typeof e?.triggered === "function")
@@ -37,111 +34,62 @@ Item {
     }
     property real maxHeight: Infinity
     property real maxWidth: Infinity
-    property bool openLeft: false
-    // The room above its top and below it (its host's surface): a submenu
-    // moves up to stay inside, never past the top
-    property real roomAbove: Infinity
-    property real roomBelow: Infinity
-    // The island's shadow under it (its host says whether the island has
-    // one: island.shadow)
     property bool shadow: false
-    readonly property var anchor: own.anchor
-    readonly property bool shown: own.shown
-    // The open submenu (a Menu), else null
-    readonly property var submenu: own.sub >= 0 ? subLoader.item : null
-    // It and its open submenus as one rect, in its own coordinates (for its
-    // host: where the input goes)
-    readonly property rect span: {
-        const sub = submenu;
-        if (sub === null || !sub.shown)
-            return Qt.rect(0, 0, width, height);
-        const s = sub.span;
-        const x0 = Math.min(0, subLoader.x + s.x);
-        const y0 = Math.min(0, subLoader.y + s.y);
-        const x1 = Math.max(width, subLoader.x + s.x + s.width);
-        const y1 = Math.max(height, subLoader.y + s.y + s.height);
-        return Qt.rect(x0, y0, x1 - x0, y1 - y0);
-    }
+    // The entry this menu is the submenu of (null for a top menu)
+    property var parentEntry: null
+    readonly property bool shown: visible
     readonly property var items: Array.from(entries ?? [])
     // Some row has an icon: every row keeps the lead column
     readonly property bool hasIcons: items.some(e => e?.isSeparator !== true && e?.isTitle !== true && (e?.icon ?? "") !== "")
+    // The open submenu, else null
+    readonly property var submenu: {
+        const s = currentIndex >= 0 ? (itemAt(currentIndex) as T.MenuItem)?.subMenu ?? null : null;
+        return s !== null && s.visible ? s : null;
+    }
 
     signal picked(var entry)
 
-    function usable(i: int): bool {
-        const e = items[i];
-        return e !== undefined && e !== null && e.isSeparator !== true && e.isTitle !== true && e.enabled !== false;
-    }
+    property alias current: root.currentIndex
+    readonly property var children: [background, contentItem]
 
-    function open(anchor: var): void {
-        closeSub();
-        own.anchor = anchor ?? null;
-        current = items.findIndex((e, i) => usable(i) && e.checkState === Qt.Checked);
-        own.shown = true;
-    }
-
-    function close(): void {
-        closeSub();
-        own.shown = false;
-        current = -1;
+    function mapToItem(item: var, x: real, y: real): point {
+        return background.mapToItem(item?.background ?? item, x, y);
     }
 
     function pick(i: int): bool {
         if (!usable(i))
             return false;
-        current = i;
-        const e = items[i];
-        if (e.hasChildren === true) {
-            openSub(i);
-            return true;
-        }
-        const run = root.trigger;
-        run(e);
-        root.picked(e);
-        close();
+        (itemAt(i) as T.MenuItem).click();
         return true;
     }
 
-    // The next usable row from `current` in direction `step`; stays put at
-    // the end
-    function move(step: int): void {
-        let i = current < 0 ? (step > 0 ? -1 : items.length) : current;
-        for (i += step; i >= 0 && i < items.length; i += step) {
-            if (usable(i)) {
-                current = i;
-                const row = rows.itemAt(i);
-                if (row !== null)
-                    box.reveal(row, true);
-                return;
-            }
-        }
-    }
-
     function press(key: int): bool {
-        const menu = submenu;
-        if (menu !== null) {
-            const handled = menu.press(key);
-            if (submenu !== null && !menu.shown)
-                closeSub();
-            return handled;
-        }
+        const sub = submenu;
+        if (sub !== null)
+            return sub.press(key);
         switch (key) {
         case Qt.Key_Up:
-            move(-1);
-            return true;
         case Qt.Key_Down:
-            move(1);
+            for (let i = currentIndex + (key === Qt.Key_Up ? -1 : 1); i >= 0 && i < items.length; i += key === Qt.Key_Up ? -1 : 1)
+                if (usable(i)) {
+                    currentIndex = i;
+                    break;
+                }
             return true;
         case Qt.Key_Return:
         case Qt.Key_Enter:
         case Qt.Key_Space:
-            pick(current);
+            pick(currentIndex);
             return true;
         case Qt.Key_Right:
-            if (usable(current) && items[current].hasChildren === true)
-                openSub(current);
+            if (usable(currentIndex) && items[currentIndex].hasChildren === true)
+                pick(currentIndex);
             return true;
         case Qt.Key_Left:
+            // (Qt: Left closes a submenu; on a top menu it does nothing)
+            if (parentEntry !== null)
+                close();
+            return true;
         case Qt.Key_Escape:
             close();
             return true;
@@ -149,134 +97,185 @@ Item {
         return false;
     }
 
-    function openSub(i: int): void {
-        closeSub();
-        const row = rows.itemAt(i);
-        own.subY = row === null ? 0 : row.mapToItem(root, 0, 0).y - Theme.menuPadding;
-        // Made once and kept: a pick in it closes this menu while its own
-        // pick() still runs
-        if (subLoader.item === null) {
-            subLoader.setSource(Qt.resolvedUrl("Menu.qml"));
-            const made = own.loaded();
-            made.childrenOf = Qt.binding(() => root.childrenOf);
-            made.trigger = Qt.binding(() => root.trigger);
-            made.maxHeight = Qt.binding(() => root.maxHeight);
-            made.maxWidth = Qt.binding(() => root.maxWidth);
-            made.openLeft = Qt.binding(() => root.openLeft);
-            made.roomAbove = Qt.binding(() => root.roomAbove + subLoader.y);
-            made.roomBelow = Qt.binding(() => root.roomBelow - subLoader.y);
-            made.shadow = Qt.binding(() => root.shadow);
-            made.picked.connect(e => {
-                root.picked(e);
-                root.close();
-            });
+    function usable(i: int): bool {
+        const e = items[i];
+        return e !== undefined && e !== null && e.isSeparator !== true && e.isTitle !== true && e.enabled !== false;
+    }
+
+    // Opens with row `current` (default: the checked usable entry) current
+    function show(current: int): void {
+        open();
+        const i = current >= 0 && usable(current) ? current : items.findIndex((e, j) => usable(j) && e.checkState === Qt.Checked);
+        currentIndex = i;
+    }
+
+    function pickEntry(e: var): void {
+        const run = root.trigger;
+        run(e);
+        root.picked(e);
+    }
+
+    // One row per entry; an entry with children gets a submenu (made from
+    // this file: a type can't hold itself)
+    function rebuild(): void {
+        // (no current row while rows go: the list's own current index would
+        // move and hand focus to another row)
+        currentIndex = -1;
+        while (count > 0) {
+            const sub = menuAt(0);
+            removeItem(itemAt(0));
+            sub?.destroy();
         }
-        own.sub = i;
-        const menu = submenu;
+        items.forEach((e, i) => {
+            if (e?.hasChildren === true) {
+                const sub = own.subType.createObject(root, {
+                    parentEntry: e
+                });
+                sub.childrenOf = Qt.binding(() => root.childrenOf);
+                sub.trigger = Qt.binding(() => root.trigger);
+                sub.maxHeight = Qt.binding(() => root.maxHeight);
+                sub.maxWidth = Qt.binding(() => root.maxWidth);
+                sub.shadow = Qt.binding(() => root.shadow);
+                sub.picked.connect(entry => root.picked(entry));
+                root.insertMenu(i, sub);
+            } else {
+                // Made in the list: T.Menu adds a child of its content item
+                // as its next row (and a row with no parent would be the
+                // garbage collector's)
+                row.createObject(list, {
+                    entry: e
+                });
+            }
+        });
+        list.currentIndex = currentIndex;
+    }
+
+    onItemsChanged: rebuild()
+    // The list's current row is the menu's, set (not bound): the list makes
+    // its first row current when rows come into an empty list, and that row
+    // would take the focus, and with it T.Menu's current index, on open
+    onCurrentIndexChanged: {
+        list.currentIndex = currentIndex;
+        if (currentIndex >= 0)
+            list.positionViewAtIndex(currentIndex, ListView.Contain);
+    }
+    // A submenu asks for its entries as it opens (a tray app learns it shows)
+    onAboutToShow: if (parentEntry !== null) {
         const of = root.childrenOf;
-        menu.entries = of(items[i]);
-        menu.open(row);
-        if (menu.current < 0)
-            menu.move(1);
+        entries = of(parentEntry);
+    }
+    // A submenu opens with its checked row current, else its first usable
+    // one (its rows came in aboutToShow, after T.Menu chose its first item)
+    onOpened: if (parentEntry !== null && currentIndex < 0) {
+        const i = items.findIndex((e, j) => usable(j) && e.checkState === Qt.Checked);
+        currentIndex = i >= 0 ? i : items.findIndex((e, j) => usable(j));
     }
 
-    function closeSub(): void {
-        const menu = submenu;
-        own.sub = -1;
-        if (menu !== null)
-            menu.close();
+    popupType: T.Popup.Item
+    modal: true
+    dim: false
+    focus: true
+    cascade: true
+    overlap: -Theme.gapSmall
+    margins: 0
+    padding: Theme.menuPadding
+    implicitWidth: Math.min(maxWidth, contentWidth + leftPadding + rightPadding)
+    implicitHeight: Math.min(maxHeight, contentHeight + topPadding + bottomPadding)
+    // A row made by insertMenu (an entry with a submenu)
+    delegate: MenuRow {
+        lead: root.hasIcons
+        radius: Math.max(0, Theme.panelRadius - Theme.menuPadding)
     }
-
-    visible: shown
-    implicitWidth: Math.min(maxWidth, box.implicitWidth + 2 * Theme.menuPadding)
-    implicitHeight: Math.min(maxHeight, box.contentHeight + 2 * Theme.menuPadding)
-
-    Keys.onPressed: event => event.accepted = root.press(event.key)
 
     QtObject {
         id: own
 
-        property bool shown: false
-        property var anchor: null
-        // The row whose submenu is open, and its top in the menu
-        property int sub: -1
-        property real subY: 0
+        readonly property Component subType: Qt.createComponent(Qt.resolvedUrl("Menu.qml"))
+    }
 
-        // The Loader's item as the Menu it is (lint knows it as a QObject)
-        function loaded(): var {
-            return subLoader.item;
+    Component {
+        id: row
+
+        MenuRow {
+            lead: root.hasIcons
+            radius: Math.max(0, Theme.panelRadius - Theme.menuPadding)
+            onTriggered: root.pickEntry(entry)
         }
     }
 
-    // The island's shadow (its offset, blur and colour, as IslandShape
-    // draws it)
-    RectangularShadow {
-        anchors.fill: parent
-        visible: root.shadow
-        offset.y: Theme.shadowOffset
-        blur: Theme.shadowBlur
-        radius: Theme.panelRadius
-        color: Theme.shadow
+    contentItem: ListView {
+        id: list
+
+        implicitWidth: {
+            let w = 0;
+            for (let i = 0; i < root.count; ++i)
+                w = Math.max(w, root.itemAt(i)?.implicitWidth ?? 0);
+            return w;
+        }
+        implicitHeight: contentHeight
+        model: root.contentModel
+        clip: lane.scrolls
+        interactive: lane.scrolls
+        boundsBehavior: Flickable.StopAtBounds
     }
 
-    // The island's outline outside the border (Theme.shadowOutline), as
-    // IslandShape draws it
-    Rectangle {
-        anchors.fill: parent
-        anchors.margins: -1
-        radius: Theme.panelRadius + 1
-        color: "transparent"
-        border.color: Theme.shadowOutline
-        border.width: 1
-    }
+    background: Item {
+        // The island's shadow (its offset, blur and colour, as IslandShape
+        // draws it)
+        RectangularShadow {
+            anchors.fill: parent
+            visible: root.shadow
+            offset.y: Theme.shadowOffset
+            blur: Theme.shadowBlur
+            radius: Theme.panelRadius
+            color: Theme.shadow
+        }
 
-    Rectangle {
-        anchors.fill: parent
-        radius: Theme.panelRadius
-        color: Theme.surface
-        border.color: Theme.border
-        border.width: 1
-    }
+        // The island's outline outside the border (Theme.shadowOutline)
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -1
+            radius: Theme.panelRadius + 1
+            color: "transparent"
+            border.color: Theme.shadowOutline
+            border.width: 1
+        }
 
-    ScrollBox {
-        id: box
+        Rectangle {
+            anchors.fill: parent
+            radius: Theme.panelRadius
+            color: Theme.surface
+            border.color: Theme.border
+            border.width: 1
+        }
 
-        x: Theme.menuPadding
-        y: Theme.menuPadding
-        width: root.width - 2 * Theme.menuPadding
-        height: root.height - 2 * Theme.menuPadding
-        lane: Theme.menuPadding
-        ground: Theme.surface
+        // Over the list, beside it in the popup (a child of the list would
+        // become a menu row): its cut edges' fade and the scroll lane
+        Item {
+            id: over
 
-        Repeater {
-            id: rows
+            parent: list.parent
+            x: list.x
+            y: list.y
+            width: list.width
+            height: list.height
+            z: 1
 
-            model: root.items
+            ScrollFade {
+                parent: over
+                anchors.fill: parent
+                flick: list
+                ground: Theme.surface
+            }
 
-            MenuRow {
-                required property var modelData
-                required property int index
+            ScrollLane {
+                id: lane
 
-                entry: modelData
-                lead: root.hasIcons
-                lit: index === root.current
-                radius: Math.max(0, Theme.panelRadius - Theme.menuPadding)
-                onHovered: {
-                    if (root.current !== index && own.sub >= 0)
-                        root.closeSub();
-                    root.current = index;
-                }
-                onClicked: root.pick(index)
+                flick: list
+                edge: parent.width
+                lane: Theme.menuPadding
+                height: parent.height
             }
         }
-    }
-
-    // The submenu: beside the row that opened it, its first row level with
-    // that row; moved up where it would leave the room below
-    Loader {
-        id: subLoader
-
-        x: root.openLeft ? -width - Theme.gapSmall : root.width + Theme.gapSmall
-        y: Math.max(-root.roomAbove, Math.min(own.subY, root.roomBelow - height))
     }
 }
