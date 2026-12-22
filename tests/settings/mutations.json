@@ -410,11 +410,11 @@
    "        Key {\n            key: \"island.shadowX\""
   ]
  ],
- "keys-palette-colour-off": [
+ "keys-colour-off": [
   [
-   "registry/CoreSettings.qml",
-   "value: \"#1c1e27\"\n            color: true",
-   "value: \"#1c1e27\""
+   "modules/wallpaper/Module.qml",
+   "value: \"#000000\"\n            color: true",
+   "value: \"#000000\""
   ]
  ],
  "keys-field-dropped": [

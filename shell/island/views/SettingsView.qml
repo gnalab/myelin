@@ -46,8 +46,8 @@ import "../../services/Match.js" as Match
 // typed in that unit too), a boxed field (text:
 // Enter or leaving it sets it, Esc puts it back; a refused text shows why
 // on the second line in warn and changes nothing), island.output a Chip
-// opening a Menu of the monitors, or a list or map (and the palette as one
-// row) with its summary on the second line ("None" when empty) and Open
+// opening a Menu of the monitors, or a list or map with its summary on the
+// second line ("None" when empty) and Open
 // file (edited in the settings file; Copy in its place while no writable
 // settings file or no xdg-open is there). A change applies at once and goes
 // to overrides.json (Settings.setOverride, written when the page closes at
@@ -170,12 +170,11 @@ ListPanel {
     }
 
     // The groups and their rows, the keys in `hidden` left out. A row:
-    // { kind, key, keys (what it shows: the palette row all palette.* keys),
-    // label, unit, step (a number's: stepOf; both as shownAs says), advanced,
-    // needs, group (its title), groupId, folded (what search looks in) }; a
-    // group: { kind "group", id, title, icon, rows, advanced (its advanced
-    // rows), fold (its Advanced row: { kind "advanced", id, title, rows (the
-    // advanced ones), groupId, group }), folded }.
+    // { kind, key, label, unit, step (a number's: stepOf; both as shownAs
+    // says), advanced, needs, group (its title), groupId, folded (what search
+    // looks in) }; a group: { kind "group", id, title, icon, rows, advanced
+    // (its advanced rows), fold (its Advanced row: { kind "advanced", id,
+    // title, rows (the advanced ones), groupId, group }), folded }.
     function buildGroups(entries: var, views: var, hidden: var): var {
         const shown = entries.filter(e => !(hidden ?? []).includes(e.key));
         const word = e => e.key.split(".")[0];
@@ -183,28 +182,18 @@ ListPanel {
         const make = (id, title, icon, list) => {
             const rows = [];
             for (const e of list) {
-                if (word(e) === "palette") {
-                    const palette = rows.find(r => r.kind === "palette");
-                    if (palette) {
-                        palette.keys.push(e.key);
-                        continue;
-                    }
-                }
-                const kind = word(e) === "palette" ? "palette" : kindOf(e.key);
-                const key = kind === "palette" ? "palette" : e.key;
-                const label = kind === "palette" ? "Palette" : e.label;
+                const kind = kindOf(e.key);
                 rows.push({
                     kind: kind,
-                    key: key,
-                    keys: [e.key],
-                    label: label,
-                    unit: kind === "palette" ? "" : e.shownAs?.unit ?? e.unit,
+                    key: e.key,
+                    label: e.label,
+                    unit: e.shownAs?.unit ?? e.unit,
                     step: kind === "number" ? e.shownAs?.step ?? stepOf(e) : 0,
                     advanced: e.advanced,
                     needs: e.needs,
                     group: title,
                     groupId: id,
-                    folded: Match.fold(`${label} ${key} ${title}`)
+                    folded: Match.fold(`${e.label} ${e.key} ${title}`)
                 });
             }
             const advanced = rows.filter(r => r.advanced);
@@ -269,19 +258,16 @@ ListPanel {
         return out;
     }
 
-    // overrides.json gives the row a value (one of the palette's keys);
-    // while settings.overrides is false, what it holds (ignored, but Reset
-    // still cleans it up)
+    // overrides.json gives the row a value; while settings.overrides is
+    // false, what it holds (ignored, but Reset still cleans it up)
     function changed(row: var): bool {
-        return row.keys.some(k => Settings.overridesOn ? Settings.isOverridden(k) : !Settings.schema.fileOnly.includes(k) && Settings.holdsIn(Settings.overrides, k));
+        return Settings.overridesOn ? Settings.isOverridden(row.key) : !Settings.schema.fileOnly.includes(row.key) && Settings.holdsIn(Settings.overrides, row.key);
     }
 
     // The value as the page shows it in text: a number with its unit
     // ("5%", "300 ms", "15 min"), on/off, a choice with a capital, a list's
     // summary
     function valueText(row: var): string {
-        if (row.kind === "palette")
-            return `${row.keys.length} colours`;
         const v = Settings.valueAt(row.key);
         switch (row.kind) {
         case "bool":
@@ -341,23 +327,20 @@ ListPanel {
         return why;
     }
 
-    // Takes the row's keys out of overrides.json
+    // Takes the row's key out of overrides.json
     function reset(row: var): void {
-        if (!row?.keys)
+        if (!row?.key)
             return;
-        for (const k of row.keys)
-            Settings.resetOverride(k);
+        Settings.resetOverride(row.key);
         if (refused?.key === row.key)
             refused = null;
     }
 
     // Puts the row on the clipboard as JSON, e.g. {"sound":{"max":150}}
     function copy(row: var): void {
-        if (!row?.keys)
+        if (!row?.key)
             return;
-        const tree = row.kind === "palette" ? {
-            palette: Settings.values.palette
-        } : Settings.nest(row.key, Settings.valueAt(row.key));
+        const tree = Settings.nest(row.key, Settings.valueAt(row.key));
         lastCopy = JSON.stringify(tree);
         Quickshell.clipboardText = lastCopy;
     }
@@ -450,7 +433,7 @@ ListPanel {
             change(row.key, all[(all.indexOf(v) + 1) % all.length]);
         } else if (row.kind === "text")
             list.itemAtIndex(selected - topCount)?.edit();
-        else if ((row.kind === "list" || row.kind === "palette") && canOpen)
+        else if (row.kind === "list" && canOpen)
             openFile();
     }
 
@@ -472,7 +455,7 @@ ListPanel {
     // Ctrl+Left and Ctrl+Right: a number by its step (in the unit shown), a
     // choice to the one before or after (no wrapping)
     function stepRow(row: var, steps: int): bool {
-        if (!row?.keys || readOnly || Settings.schema.fileOnly.includes(row.key) || !Settings.needsMet(row.needs))
+        if (!row?.key || readOnly || Settings.schema.fileOnly.includes(row.key) || !Settings.needsMet(row.needs))
             return false;
         const v = Settings.valueAt(row.key);
         if (row.kind === "enum") {
@@ -507,7 +490,7 @@ ListPanel {
             reset(row);
             return true;
         }
-        if (event.key === Qt.Key_C && readOnly && row?.keys) {
+        if (event.key === Qt.Key_C && readOnly && row?.key) {
             copy(row);
             return true;
         }

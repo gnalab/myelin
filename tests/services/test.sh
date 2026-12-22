@@ -23,7 +23,7 @@ mkdir -p "$OUT/logs"
 
 # svccfg <out> <svc|unit>: a config of the installed shell's lib/ and
 #   svc:  driver.qml as shell.qml, services/Spectrum.qml, GnomeTheme.qml and
-#         cava.conf, a stub Settings (theme.source from $THEME, writable)
+#         cava.conf
 #   unit: unit.qml as shell.qml
 svccfg() {
   rm -rf "$1"
@@ -32,8 +32,6 @@ svccfg() {
   if [ "$2" = svc ]; then
     cp "$S/driver.qml" "$1/shell.qml"
     for f in Spectrum.qml GnomeTheme.qml cava.conf; do cp "$P/share/myelin/services/$f" "$1/services/$f"; done
-    printf '%s\n' 'pragma Singleton' '' 'import QtQuick' 'import Quickshell' '' 'Singleton {' \
-      '    property var values: ({ theme: { source: Quickshell.env("THEME") || "x" } })' '}' > "$1/services/Settings.qml"
   else
     cp "$S/unit.qml" "$1/shell.qml"
   fi
@@ -48,7 +46,7 @@ svccfg "$W/cfg-unit" unit
 scenario() {
   n=$1 wd=$W/$1
   line=$("$PY" -B "$S/setup.py" "$wd" "$n") || exit 2
-  IFS='|' read -r svc theme tl to << EOF
+  IFS='|' read -r svc tl to << EOF
 $line
 EOF
   [ "$n" = unit ] && CFG=$W/cfg-unit || CFG=$W/cfg-svc
@@ -57,7 +55,7 @@ EOF
   # Only the scenario's fakes, sh and coreutils: a missing tool is missing
   QS_ARGS=--log-times DONE_RE='EV act end$' runqml "$CFG" "$L" "$to" \
     TEST_PATH="$wd/bin:$(dirname "$(command -v sh)"):$(dirname "$(command -v cat)")" \
-    FAKEDIR="$wd/fake" FB="$wd/bin" SVC="$svc" THEME="$theme" TIMELINE="$tl"
+    FAKEDIR="$wd/fake" FB="$wd/bin" SVC="$svc" TIMELINE="$tl"
   cp "$wd/fake/fake.log" "$OUT/logs/$n.fake" 2> /dev/null || : > "$OUT/logs/$n.fake"
   if [ -n "${UPDATE:-}" ]; then
     "$PY" -B "$S/compare.py" "$OUT/logs" "$n" --write && pass "services: $n: expected/$n written"

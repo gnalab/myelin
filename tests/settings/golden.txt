@@ -1,20 +1,7 @@
 ## defaults
-default palette.background = "#0c0c12"
-default palette.surface = "#1c1e27"
-default palette.selection = "#323947"
-default palette.muted = "#3f4757"
-default palette.text = "#a5b6cf"
-default palette.textBright = "#e6e8ee"
-default palette.accent = "#8aa2ff"
-default palette.urgent = "#ff6b7a"
-default palette.green = "#95d3af"
-default palette.yellow = "#f1d8a5"
-default palette.magenta = "#c79bf0"
-default palette.cyan = "#98d3ee"
 default fonts.ui = "Adwaita Sans"
 default fonts.mono = "Adwaita Mono"
 default fonts.size = 12
-default theme.source = "gnome"
 default theme.mode = "auto"
 default theme.labels = "heading"
 default island.output = ""
@@ -166,12 +153,10 @@ default wallpaper.perScreen = true
 ## empty
 user {}
 ## good
-user {"palette":{"accent":"#ff8800"},"island":{"output":"DP-1","closeDelay":5000,"hover":{"open":false},"separator":"groove","scale":1,"escape":"close"},"peek":{"hold":{"level":1500,"status":2000},"status":false},"theme":{"source":"palette","mode":"auto","labels":"caps"},"bar":{"right":["layout","tray","battery"],"battery":"always","layout":"off"},"workspaces":{"empty":false},"tray":{"hide":[],"tint":"color","max":0},"fonts":{"size":13,"ui":"JetBrains Mono","mono":"JetBrains Mono"},"dock":{"sections":[{"name":"find","items":["launcher","clipboard"]},{"name":"system","items":["power"]}]},"launcher":{"frecency":7,"rows":6,"history":0,"shiftEnter":"run","terminal":"\"my term\" -e"},"notifications":{"whileOpen":"after","peekClick":"panel","clickOpens":[{"app":"niri","open":"clipboard"}],"history":{"max":50}},"clipboard":{"max":50,"pasteKeys":"shift-insert"},"display":{"step":10,"ddc":false,"min":5,"keys":"all","exponent":1},"battery":{"low":20},"wallpaper":{"folder":"~/Walls"}}
-value palette.accent = "#ff8800"
+user {"island":{"output":"DP-1","closeDelay":5000,"hover":{"open":false},"separator":"groove","scale":1,"escape":"close"},"peek":{"hold":{"level":1500,"status":2000},"status":false},"theme":{"mode":"auto","labels":"caps"},"bar":{"right":["layout","tray","battery"],"battery":"always","layout":"off"},"workspaces":{"empty":false},"tray":{"hide":[],"tint":"color","max":0},"fonts":{"size":13,"ui":"JetBrains Mono","mono":"JetBrains Mono"},"dock":{"sections":[{"name":"find","items":["launcher","clipboard"]},{"name":"system","items":["power"]}]},"launcher":{"frecency":7,"rows":6,"history":0,"shiftEnter":"run","terminal":"\"my term\" -e"},"notifications":{"whileOpen":"after","peekClick":"panel","clickOpens":[{"app":"niri","open":"clipboard"}],"history":{"max":50}},"clipboard":{"max":50,"pasteKeys":"shift-insert"},"display":{"step":10,"ddc":false,"min":5,"keys":"all","exponent":1},"battery":{"low":20},"wallpaper":{"folder":"~/Walls","color":"#ff8800"}}
 value fonts.ui = "JetBrains Mono"
 value fonts.mono = "JetBrains Mono"
 value fonts.size = 13
-value theme.source = "palette"
 value theme.labels = "caps"
 value island.output = "DP-1"
 value island.hover.open = false
@@ -205,12 +190,11 @@ value notifications.history.max = 50
 value tray.tint = "color"
 value tray.max = 0
 value wallpaper.folder = "~/Walls"
+value wallpaper.color = "#ff8800"
 dock [{"name": "find", "items": ["launcher", "clipboard"]}, {"name": "system", "items": ["power"]}]
 ## bad
-user {"bar":{"left":"clock","battery":"sometimes"},"tray":{"tint":"grey","max":2.5},"colours":{"accent":"#ff8800"},"island":{"hover":{"delay":-1},"opacity":0.5,"scale":2,"escape":"back"},"palette":{"accent":"not a colour"},"theme":{"source":"wallpaper","mode":"dim","labels":"small"},"peek":{"fullscreen":"loud"},"launcher":{"frecency":0,"rows":0.5,"history":2.5,"shiftEnter":"tab","terminal":"foot -e 'sh"},"clipboard":{"max":0,"pasteKeys":"insert"},"display":{"step":0},"battery":{"low":0.15}}
+user {"bar":{"left":"clock","battery":"sometimes"},"tray":{"tint":"grey","max":2.5},"colours":{"accent":"#ff8800"},"island":{"hover":{"delay":-1},"opacity":0.5,"scale":2,"escape":"back"},"wallpaper":{"color":"not a colour"},"theme":{"mode":"dim","labels":"small"},"peek":{"fullscreen":"loud"},"launcher":{"frecency":0,"rows":0.5,"history":2.5,"shiftEnter":"tab","terminal":"foot -e 'sh"},"clipboard":{"max":0,"pasteKeys":"insert"},"display":{"step":0},"battery":{"low":0.15}}
 log settings: unknown key colours, ignored (in $H/config/myelin/settings.json)
-log settings: palette.accent is not a colour: not a colour; using the default (in $H/config/myelin/settings.json)
-log settings: theme.source should be one of "gnome", "palette", not "wallpaper"; using the default (in $H/config/myelin/settings.json)
 log settings: theme.mode should be one of "auto", "dark", "light", not "dim"; using the default (in $H/config/myelin/settings.json)
 log settings: theme.labels should be one of "heading", "caps", not "small"; using the default (in $H/config/myelin/settings.json)
 log settings: island.hover.delay should be at least 0, not -1; using the default (in $H/config/myelin/settings.json)
@@ -231,9 +215,8 @@ log settings: launcher.history should be a whole number, not 2.5; using the defa
 log settings: launcher.shiftEnter should be one of "workspace", "run", not "tab"; using the default (in $H/config/myelin/settings.json)
 log settings: tray.tint should be one of "accent", "mono", "color", not "grey"; using the default (in $H/config/myelin/settings.json)
 log settings: tray.max should be a whole number, not 2.5; using the default (in $H/config/myelin/settings.json)
+log settings: wallpaper.color is not a colour: not a colour; using the default (in $H/config/myelin/settings.json)
 problem unknown key colours
-problem palette.accent is not a colour: not a colour
-problem theme.source should be one of "gnome", "palette", not "wallpaper"
 problem theme.mode should be one of "auto", "dark", "light", not "dim"
 problem theme.labels should be one of "heading", "caps", not "small"
 problem island.hover.delay should be at least 0, not -1
@@ -254,14 +237,13 @@ problem launcher.history should be a whole number, not 2.5
 problem launcher.shiftEnter should be one of "workspace", "run", not "tab"
 problem tray.tint should be one of "accent", "mono", "color", not "grey"
 problem tray.max should be a whole number, not 2.5
+problem wallpaper.color is not a colour: not a colour
 ## not-an-object
 user [1]
 log settings: $H/config/myelin/settings.json should hold an object, not array; keeping its last good settings
 problem should hold an object, not array
 ## theme-mode
-user {"theme":{"source":"palette","mode":"dark"}}
-log settings: theme.mode "dark" has no effect with theme.source "palette" (the palette's own colours are used)
-value theme.source = "palette"
+user {"theme":{"mode":"dark"}}
 value theme.mode = "dark"
 ## unknown-keys
 user {"nope":1,"island":{"nope":{"a":1}},"tray":{"x":1}}
@@ -272,10 +254,10 @@ problem unknown key nope
 problem unknown key island.nope
 problem unknown key tray.x
 ## kind-object-for-value
-user {"island":{"closeDelay":{"a":1}},"palette":5}
-log settings: palette should be object, not number; using the default (in $H/config/myelin/settings.json)
+user {"island":{"closeDelay":{"a":1}},"fonts":5}
+log settings: fonts should be object, not number; using the default (in $H/config/myelin/settings.json)
 log settings: island.closeDelay should be number, not object; using the default (in $H/config/myelin/settings.json)
-problem palette should be object, not number
+problem fonts should be object, not number
 problem island.closeDelay should be number, not object
 ## ids-good
 user {"bar":{"left":[],"center":["clock","clock"],"right":["battery"]}}
@@ -439,20 +421,36 @@ problem clock.date should look like a Qt date format (e.g. ddd d MMM), not ""
 ## clock-format
 user {"clock":{"time":"h:mm:ss AP"}}
 value clock.time = "h:mm:ss AP"
-## colours
-user {"palette":{"accent":"#abc","green":"transparent","cyan":"#80ff0000","text":"red"}}
-value palette.text = "red"
-value palette.accent = "#abc"
-value palette.green = "transparent"
-value palette.cyan = "#80ff0000"
-## colours-bad
-user {"palette":{"background":"#12","cyan":"blue-ish","text":""}}
-log settings: palette.background is not a colour: #12; using the default (in $H/config/myelin/settings.json)
-log settings: palette.text is not a colour: ; using the default (in $H/config/myelin/settings.json)
-log settings: palette.cyan is not a colour: blue-ish; using the default (in $H/config/myelin/settings.json)
-problem palette.background is not a colour: #12
-problem palette.text is not a colour: 
-problem palette.cyan is not a colour: blue-ish
+## colour-short
+user {"wallpaper":{"color":"#abc"}}
+value wallpaper.color = "#abc"
+## colour-transparent
+user {"wallpaper":{"color":"transparent"}}
+value wallpaper.color = "transparent"
+## colour-alpha
+user {"wallpaper":{"color":"#80ff0000"}}
+value wallpaper.color = "#80ff0000"
+## colour-name
+user {"wallpaper":{"color":"red"}}
+value wallpaper.color = "red"
+## colour-bad-short
+user {"wallpaper":{"color":"#12"}}
+log settings: wallpaper.color is not a colour: #12; using the default (in $H/config/myelin/settings.json)
+problem wallpaper.color is not a colour: #12
+## colour-bad-word
+user {"wallpaper":{"color":"blue-ish"}}
+log settings: wallpaper.color is not a colour: blue-ish; using the default (in $H/config/myelin/settings.json)
+problem wallpaper.color is not a colour: blue-ish
+## colour-bad-empty
+user {"wallpaper":{"color":""}}
+log settings: wallpaper.color is not a colour: ; using the default (in $H/config/myelin/settings.json)
+problem wallpaper.color is not a colour: 
+## cut-keys
+user {"theme":{"source":"palette"},"palette":{"accent":"#ff8800"}}
+log settings: unknown key palette, ignored (in $H/config/myelin/settings.json)
+log settings: unknown key theme.source, ignored (in $H/config/myelin/settings.json)
+problem unknown key palette
+problem unknown key theme.source
 ## tray-hide
 user {"tray":{"hide":["a","B"]}}
 value tray.hide = ["a", "B"]
@@ -580,23 +578,10 @@ value island.closeDelay = 4000
 user {"settings":{"overrides":true}}
 system {"settings":{"overrides":false}}
 ## kinds-bad
-user {"palette":{"background":5,"surface":5,"selection":5,"muted":5,"text":5,"textBright":5,"accent":5,"urgent":5,"green":5,"yellow":5,"magenta":5,"cyan":5},"fonts":{"ui":5,"mono":5,"size":"x"},"theme":{"source":5,"mode":5,"labels":5},"island":{"output":5,"hover":{"open":"x","delay":"x","leave":"x"},"closeDelay":"x","separator":5,"shadow":"x","opacity":"x","radius":"x","scale":"x","motion":5,"speed":"x","fullscreen":{"hide":"x"},"escape":5},"peek":{"hold":{"level":"x","status":"x"},"level":"x","status":"x","fullscreen":5},"bar":{"left":"x","center":"x","right":"x","synth":"x","caption":"x","battery":5,"layout":5},"workspaces":{"empty":"x"},"clock":{"time":5,"date":5,"bar":5},"dock":{"sections":"x","badges":"x"},"battery":{"low":"x"},"lock":{"background":5,"clock":"x","beforeSleep":"x","logindUnlock":"x","checkTimeout":"x","pam":{"directory":5,"service":5}},"idle":{"lock":"x","monitorsOff":"x","dim":"x","dimOpacity":"x","suspend":"x","inhibitWhenPlaying":"x"},"settings":{"enable":"x","overrides":"x"},"clipboard":{"enable":"x","watch":"x","history":5,"max":"x","images":"x","maxImages":"x","onPick":5,"pasteKeys":5,"terminals":"x","pasteDelay":"x"},"display":{"enable":"x","step":"x","min":"x","ddc":"x","keys":5,"exponent":"x"},"launcher":{"enable":"x","terminal":5,"calculator":5,"qalc":"x","run":"x","tab":5,"rows":"x","frecency":"x","history":"x","shiftEnter":5},"media":{"enable":"x","players":"x","hide":"x","dock":5},"network":{"enable":"x","rows":"x","rowsFixed":"x"},"bluetooth":{"enable":"x","agent":"x"},"notifications":{"enable":"x","popups":5,"peek":"x","collapse":"x","peekClick":5,"whileOpen":5,"respectAppTimeout":"x","timeout":{"low":"x","normal":"x"},"stickyNormal":5,"repeekOnUpdate":5,"fullscreenWait":"x","dedupeWindow":"x","clickOpens":"x","dnd":{"allowCritical":"x","duration":"x","steps":"x","morning":5},"history":{"keep":5,"persist":"x","max":"x","maxAgeDays":"x","group":"x","criticalFirst":"x","click":5},"muted":"x"},"power":{"enable":"x","actions":"x","confirm":5},"server":{"enable":"x","sources":"x","metrics":"x","background":"x"},"sound":{"enable":"x","step":"x","max":"x","mic":"x"},"tray":{"enable":"x","hide":"x","tint":5,"max":"x"},"vpn":{"enable":"x","sources":"x","rows":"x","exitNodes":5,"command":{"name":5,"status":"x","interval":"x","up":"x","down":"x","killSwitch":"x"}},"wallpaper":{"enable":"x","folder":5,"default":5,"fill":5,"color":5,"transition":"x","confirm":"x","preview":"x","openOn":5,"rotate":5,"interval":"x","perScreen":"x"}}
-log settings: palette.background should be string, not number; using the default (in $H/config/myelin/settings.json)
-log settings: palette.surface should be string, not number; using the default (in $H/config/myelin/settings.json)
-log settings: palette.selection should be string, not number; using the default (in $H/config/myelin/settings.json)
-log settings: palette.muted should be string, not number; using the default (in $H/config/myelin/settings.json)
-log settings: palette.text should be string, not number; using the default (in $H/config/myelin/settings.json)
-log settings: palette.textBright should be string, not number; using the default (in $H/config/myelin/settings.json)
-log settings: palette.accent should be string, not number; using the default (in $H/config/myelin/settings.json)
-log settings: palette.urgent should be string, not number; using the default (in $H/config/myelin/settings.json)
-log settings: palette.green should be string, not number; using the default (in $H/config/myelin/settings.json)
-log settings: palette.yellow should be string, not number; using the default (in $H/config/myelin/settings.json)
-log settings: palette.magenta should be string, not number; using the default (in $H/config/myelin/settings.json)
-log settings: palette.cyan should be string, not number; using the default (in $H/config/myelin/settings.json)
+user {"fonts":{"ui":5,"mono":5,"size":"x"},"theme":{"mode":5,"labels":5},"island":{"output":5,"hover":{"open":"x","delay":"x","leave":"x"},"closeDelay":"x","separator":5,"shadow":"x","opacity":"x","radius":"x","scale":"x","motion":5,"speed":"x","fullscreen":{"hide":"x"},"escape":5},"peek":{"hold":{"level":"x","status":"x"},"level":"x","status":"x","fullscreen":5},"bar":{"left":"x","center":"x","right":"x","synth":"x","caption":"x","battery":5,"layout":5},"workspaces":{"empty":"x"},"clock":{"time":5,"date":5,"bar":5},"dock":{"sections":"x","badges":"x"},"battery":{"low":"x"},"lock":{"background":5,"clock":"x","beforeSleep":"x","logindUnlock":"x","checkTimeout":"x","pam":{"directory":5,"service":5}},"idle":{"lock":"x","monitorsOff":"x","dim":"x","dimOpacity":"x","suspend":"x","inhibitWhenPlaying":"x"},"settings":{"enable":"x","overrides":"x"},"clipboard":{"enable":"x","watch":"x","history":5,"max":"x","images":"x","maxImages":"x","onPick":5,"pasteKeys":5,"terminals":"x","pasteDelay":"x"},"display":{"enable":"x","step":"x","min":"x","ddc":"x","keys":5,"exponent":"x"},"launcher":{"enable":"x","terminal":5,"calculator":5,"qalc":"x","run":"x","tab":5,"rows":"x","frecency":"x","history":"x","shiftEnter":5},"media":{"enable":"x","players":"x","hide":"x","dock":5},"network":{"enable":"x","rows":"x","rowsFixed":"x"},"bluetooth":{"enable":"x","agent":"x"},"notifications":{"enable":"x","popups":5,"peek":"x","collapse":"x","peekClick":5,"whileOpen":5,"respectAppTimeout":"x","timeout":{"low":"x","normal":"x"},"stickyNormal":5,"repeekOnUpdate":5,"fullscreenWait":"x","dedupeWindow":"x","clickOpens":"x","dnd":{"allowCritical":"x","duration":"x","steps":"x","morning":5},"history":{"keep":5,"persist":"x","max":"x","maxAgeDays":"x","group":"x","criticalFirst":"x","click":5},"muted":"x"},"power":{"enable":"x","actions":"x","confirm":5},"server":{"enable":"x","sources":"x","metrics":"x","background":"x"},"sound":{"enable":"x","step":"x","max":"x","mic":"x"},"tray":{"enable":"x","hide":"x","tint":5,"max":"x"},"vpn":{"enable":"x","sources":"x","rows":"x","exitNodes":5,"command":{"name":5,"status":"x","interval":"x","up":"x","down":"x","killSwitch":"x"}},"wallpaper":{"enable":"x","folder":5,"default":5,"fill":5,"color":5,"transition":"x","confirm":"x","preview":"x","openOn":5,"rotate":5,"interval":"x","perScreen":"x"}}
 log settings: fonts.ui should be string, not number; using the default (in $H/config/myelin/settings.json)
 log settings: fonts.mono should be string, not number; using the default (in $H/config/myelin/settings.json)
 log settings: fonts.size should be number, not string; using the default (in $H/config/myelin/settings.json)
-log settings: theme.source should be string, not number; using the default (in $H/config/myelin/settings.json)
 log settings: theme.mode should be string, not number; using the default (in $H/config/myelin/settings.json)
 log settings: theme.labels should be string, not number; using the default (in $H/config/myelin/settings.json)
 log settings: island.output should be string, not number; using the default (in $H/config/myelin/settings.json)
@@ -745,22 +730,9 @@ log settings: wallpaper.openOn should be string, not number; using the default (
 log settings: wallpaper.rotate should be string, not number; using the default (in $H/config/myelin/settings.json)
 log settings: wallpaper.interval should be number, not string; using the default (in $H/config/myelin/settings.json)
 log settings: wallpaper.perScreen should be boolean, not string; using the default (in $H/config/myelin/settings.json)
-problem palette.background should be string, not number
-problem palette.surface should be string, not number
-problem palette.selection should be string, not number
-problem palette.muted should be string, not number
-problem palette.text should be string, not number
-problem palette.textBright should be string, not number
-problem palette.accent should be string, not number
-problem palette.urgent should be string, not number
-problem palette.green should be string, not number
-problem palette.yellow should be string, not number
-problem palette.magenta should be string, not number
-problem palette.cyan should be string, not number
 problem fonts.ui should be string, not number
 problem fonts.mono should be string, not number
 problem fonts.size should be number, not string
-problem theme.source should be string, not number
 problem theme.mode should be string, not number
 problem theme.labels should be string, not number
 problem island.output should be string, not number
@@ -910,55 +882,7 @@ problem wallpaper.rotate should be string, not number
 problem wallpaper.interval should be number, not string
 problem wallpaper.perScreen should be boolean, not string
 ## defaults-set
-user {"palette":{"background":"#0c0c12","surface":"#1c1e27","selection":"#323947","muted":"#3f4757","text":"#a5b6cf","textBright":"#e6e8ee","accent":"#8aa2ff","urgent":"#ff6b7a","green":"#95d3af","yellow":"#f1d8a5","magenta":"#c79bf0","cyan":"#98d3ee"},"fonts":{"ui":"Adwaita Sans","mono":"Adwaita Mono","size":12},"theme":{"source":"gnome","mode":"auto","labels":"heading"},"island":{"output":"","hover":{"open":true,"delay":120,"leave":350},"closeDelay":3000,"separator":"hairline","shadow":true,"opacity":0.97,"radius":1,"scale":1.15,"motion":"full","speed":1,"fullscreen":{"hide":true},"escape":"clear"},"peek":{"hold":{"level":1200,"status":1500},"level":true,"status":true,"fullscreen":"quiet"},"bar":{"left":["workspaces"],"center":["clock"],"right":["layout","tray","battery"],"synth":true,"caption":true,"battery":"auto","layout":"auto"},"workspaces":{"empty":true},"clock":{"time":"HH:mm","date":"ddd d MMM","bar":"{time} · {date}"},"dock":{"sections":[],"badges":true},"battery":{"low":15},"lock":{"background":"color","clock":true,"beforeSleep":true,"logindUnlock":true,"checkTimeout":15,"pam":{"directory":"","service":"myelin"}},"idle":{"lock":900,"monitorsOff":1200,"dim":0,"dimOpacity":0.6,"suspend":0,"inhibitWhenPlaying":false},"settings":{"enable":true,"overrides":true},"clipboard":{"enable":true,"watch":true,"history":"session","max":100,"images":true,"maxImages":50,"onPick":"paste","pasteKeys":"shift-insert","terminals":["Alacritty","kitty","foot","footclient","org.wezfurlong.wezterm","com.mitchellh.ghostty","org.gnome.Console","org.gnome.Ptyxis","org.kde.konsole","konsole","xterm","st","st-256color","com.raggesilver.BlackBox","rio"],"pasteDelay":100},"display":{"enable":true,"step":5,"min":1,"ddc":true,"keys":"focused","exponent":4},"launcher":{"enable":true,"terminal":"xdg-terminal-exec","calculator":"prefix","qalc":true,"run":true,"tab":"mode","rows":8,"frecency":14,"history":20,"shiftEnter":"workspace"},"media":{"enable":true,"players":3,"hide":[],"dock":"always"},"network":{"enable":true,"rows":3.5,"rowsFixed":true},"bluetooth":{"enable":true,"agent":true},"notifications":{"enable":true,"popups":"queue","peek":true,"collapse":3,"peekClick":"action","whileOpen":"history","respectAppTimeout":true,"timeout":{"low":2500,"normal":5000},"stickyNormal":"cap","repeekOnUpdate":"summary","fullscreenWait":300,"dedupeWindow":3000,"clickOpens":[{"app":"niri","summary":"Screenshot captured","open":"clipboard"}],"dnd":{"allowCritical":true,"duration":0,"steps":[60,180],"morning":""},"history":{"keep":"dismissed","persist":true,"max":200,"maxAgeDays":7,"group":true,"criticalFirst":false,"click":"select"},"muted":[]},"power":{"enable":true,"actions":["awake","lock","sleep","restart","shutdown","logout"],"confirm":"hold"},"server":{"enable":false,"sources":[{"kind":"local"}],"metrics":["uptime","cpu","disk"],"background":60},"sound":{"enable":true,"step":5,"max":100,"mic":true},"tray":{"enable":true,"hide":[],"tint":"accent","max":6},"vpn":{"enable":false,"sources":[],"rows":6,"exitNodes":"city","command":{"name":"VPN","status":[],"interval":5,"up":[],"down":[],"killSwitch":[]}},"wallpaper":{"enable":true,"folder":"~/Pictures/Wallpapers","default":"","fill":"cover","color":"#000000","transition":400,"confirm":false,"preview":true,"openOn":"all","rotate":"off","interval":30,"perScreen":true}}
-## rule palette.background: not a colour
-user {"palette":{"background":"nope"}}
-log settings: palette.background is not a colour: nope; using the default (in $H/config/myelin/settings.json)
-problem palette.background is not a colour: nope
-## rule palette.surface: not a colour
-user {"palette":{"surface":"nope"}}
-log settings: palette.surface is not a colour: nope; using the default (in $H/config/myelin/settings.json)
-problem palette.surface is not a colour: nope
-## rule palette.selection: not a colour
-user {"palette":{"selection":"nope"}}
-log settings: palette.selection is not a colour: nope; using the default (in $H/config/myelin/settings.json)
-problem palette.selection is not a colour: nope
-## rule palette.muted: not a colour
-user {"palette":{"muted":"nope"}}
-log settings: palette.muted is not a colour: nope; using the default (in $H/config/myelin/settings.json)
-problem palette.muted is not a colour: nope
-## rule palette.text: not a colour
-user {"palette":{"text":"nope"}}
-log settings: palette.text is not a colour: nope; using the default (in $H/config/myelin/settings.json)
-problem palette.text is not a colour: nope
-## rule palette.textBright: not a colour
-user {"palette":{"textBright":"nope"}}
-log settings: palette.textBright is not a colour: nope; using the default (in $H/config/myelin/settings.json)
-problem palette.textBright is not a colour: nope
-## rule palette.accent: not a colour
-user {"palette":{"accent":"nope"}}
-log settings: palette.accent is not a colour: nope; using the default (in $H/config/myelin/settings.json)
-problem palette.accent is not a colour: nope
-## rule palette.urgent: not a colour
-user {"palette":{"urgent":"nope"}}
-log settings: palette.urgent is not a colour: nope; using the default (in $H/config/myelin/settings.json)
-problem palette.urgent is not a colour: nope
-## rule palette.green: not a colour
-user {"palette":{"green":"nope"}}
-log settings: palette.green is not a colour: nope; using the default (in $H/config/myelin/settings.json)
-problem palette.green is not a colour: nope
-## rule palette.yellow: not a colour
-user {"palette":{"yellow":"nope"}}
-log settings: palette.yellow is not a colour: nope; using the default (in $H/config/myelin/settings.json)
-problem palette.yellow is not a colour: nope
-## rule palette.magenta: not a colour
-user {"palette":{"magenta":"nope"}}
-log settings: palette.magenta is not a colour: nope; using the default (in $H/config/myelin/settings.json)
-problem palette.magenta is not a colour: nope
-## rule palette.cyan: not a colour
-user {"palette":{"cyan":"nope"}}
-log settings: palette.cyan is not a colour: nope; using the default (in $H/config/myelin/settings.json)
-problem palette.cyan is not a colour: nope
+user {"fonts":{"ui":"Adwaita Sans","mono":"Adwaita Mono","size":12},"theme":{"mode":"auto","labels":"heading"},"island":{"output":"","hover":{"open":true,"delay":120,"leave":350},"closeDelay":3000,"separator":"hairline","shadow":true,"opacity":0.97,"radius":1,"scale":1.15,"motion":"full","speed":1,"fullscreen":{"hide":true},"escape":"clear"},"peek":{"hold":{"level":1200,"status":1500},"level":true,"status":true,"fullscreen":"quiet"},"bar":{"left":["workspaces"],"center":["clock"],"right":["layout","tray","battery"],"synth":true,"caption":true,"battery":"auto","layout":"auto"},"workspaces":{"empty":true},"clock":{"time":"HH:mm","date":"ddd d MMM","bar":"{time} · {date}"},"dock":{"sections":[],"badges":true},"battery":{"low":15},"lock":{"background":"color","clock":true,"beforeSleep":true,"logindUnlock":true,"checkTimeout":15,"pam":{"directory":"","service":"myelin"}},"idle":{"lock":900,"monitorsOff":1200,"dim":0,"dimOpacity":0.6,"suspend":0,"inhibitWhenPlaying":false},"settings":{"enable":true,"overrides":true},"clipboard":{"enable":true,"watch":true,"history":"session","max":100,"images":true,"maxImages":50,"onPick":"paste","pasteKeys":"shift-insert","terminals":["Alacritty","kitty","foot","footclient","org.wezfurlong.wezterm","com.mitchellh.ghostty","org.gnome.Console","org.gnome.Ptyxis","org.kde.konsole","konsole","xterm","st","st-256color","com.raggesilver.BlackBox","rio"],"pasteDelay":100},"display":{"enable":true,"step":5,"min":1,"ddc":true,"keys":"focused","exponent":4},"launcher":{"enable":true,"terminal":"xdg-terminal-exec","calculator":"prefix","qalc":true,"run":true,"tab":"mode","rows":8,"frecency":14,"history":20,"shiftEnter":"workspace"},"media":{"enable":true,"players":3,"hide":[],"dock":"always"},"network":{"enable":true,"rows":3.5,"rowsFixed":true},"bluetooth":{"enable":true,"agent":true},"notifications":{"enable":true,"popups":"queue","peek":true,"collapse":3,"peekClick":"action","whileOpen":"history","respectAppTimeout":true,"timeout":{"low":2500,"normal":5000},"stickyNormal":"cap","repeekOnUpdate":"summary","fullscreenWait":300,"dedupeWindow":3000,"clickOpens":[{"app":"niri","summary":"Screenshot captured","open":"clipboard"}],"dnd":{"allowCritical":true,"duration":0,"steps":[60,180],"morning":""},"history":{"keep":"dismissed","persist":true,"max":200,"maxAgeDays":7,"group":true,"criticalFirst":false,"click":"select"},"muted":[]},"power":{"enable":true,"actions":["awake","lock","sleep","restart","shutdown","logout"],"confirm":"hold"},"server":{"enable":false,"sources":[{"kind":"local"}],"metrics":["uptime","cpu","disk"],"background":60},"sound":{"enable":true,"step":5,"max":100,"mic":true},"tray":{"enable":true,"hide":[],"tint":"accent","max":6},"vpn":{"enable":false,"sources":[],"rows":6,"exitNodes":"city","command":{"name":"VPN","status":[],"interval":5,"up":[],"down":[],"killSwitch":[]}},"wallpaper":{"enable":true,"folder":"~/Pictures/Wallpapers","default":"","fill":"cover","color":"#000000","transition":400,"confirm":false,"preview":true,"openOn":"all","rotate":"off","interval":30,"perScreen":true}}
 ## rule fonts.size: below min
 user {"fonts":{"size":7}}
 log settings: fonts.size should be at least 8, not 7; using the default (in $H/config/myelin/settings.json)
@@ -977,10 +901,6 @@ value fonts.size = 24
 user {"fonts":{"size":8.5}}
 log settings: fonts.size should be a whole number, not 8.5; using the default (in $H/config/myelin/settings.json)
 problem fonts.size should be a whole number, not 8.5
-## rule theme.source: not one of
-user {"theme":{"source":"x-nope"}}
-log settings: theme.source should be one of "gnome", "palette", not "x-nope"; using the default (in $H/config/myelin/settings.json)
-problem theme.source should be one of "gnome", "palette", not "x-nope"
 ## rule theme.mode: not one of
 user {"theme":{"mode":"x-nope"}}
 log settings: theme.mode should be one of "auto", "dark", "light", not "x-nope"; using the default (in $H/config/myelin/settings.json)

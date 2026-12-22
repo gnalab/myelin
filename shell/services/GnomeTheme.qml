@@ -4,10 +4,10 @@ import QtQuick
 import Quickshell
 import qs.lib
 
-// GNOME's style and accent colour, for theme.source "gnome": the keys
+// GNOME's style and accent colour, the island's colours (Theme): the keys
 // color-scheme and accent-color of org.gnome.desktop.interface, read with the
-// dconf tool (README, Dependencies) while that source is on: once when
-// it turns on, then on every change `dconf watch` reports. No GNOME session,
+// dconf tool (README, Dependencies): once at start, then on every change
+// `dconf watch` reports. No GNOME session,
 // schema or GIO module is needed: `dconf read` reads the user's database
 // itself, and changes (GNOME Settings, `gsettings set`, `dconf write`) reach
 // `dconf watch` over the session bus from dconf's own service. Without dconf
@@ -22,15 +22,8 @@ Singleton {
     property string accentColor: ""
 
     readonly property string dir: "/org/gnome/desktop/interface/"
-    // Settings is read once the singletons exist (a binding at creation can
-    // still see it undefined)
-    property bool started: false
-    readonly property bool active: started && Settings.values.theme.source === "gnome"
 
-    Component.onCompleted: Qt.callLater(() => root.started = true)
-
-    onActiveChanged: if (active)
-        readKeys()
+    Component.onCompleted: readKeys()
 
     function readKeys(): void {
         schemeRead.run();
@@ -105,7 +98,7 @@ Singleton {
         property string key: ""
 
         command: ["dconf", "watch", root.dir]
-        wanted: root.active
+        wanted: true
         backoff: [10000]
 
         onLine: text => root.watchLine(text)

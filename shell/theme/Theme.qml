@@ -7,10 +7,10 @@ import qs.services
 
 import "Oklab.js" as Oklab
 
-// Look and motion. Colours, fonts and the look's variants come from
-// Settings (palette, fonts, theme, island.separator; IslandShape switches
-// the shadow on and off with island.shadow) and, with theme.source "gnome",
-// from GNOME's style and accent (GnomeTheme); sizes
+// Look and motion. Colours come from GNOME's style and accent (GnomeTheme)
+// and theme.mode; fonts and the look's variants from Settings (fonts,
+// theme, island.separator; IslandShape switches the shadow on and off with
+// island.shadow); sizes
 // and motion from the design ("Tokens", "Anatomy"). Sizes come in three kinds: font units (multiples of `unit`,
 // the font size: everything that holds text), logical px (radii, gaps,
 // borders, insets; radii times island.radius) and fractions of the output
@@ -20,20 +20,16 @@ import "Oklab.js" as Oklab
 // lines (borders, hairlines, dividers) stay 1 px at any scale.
 Singleton {
     // Colours: roles, the only colour names the views use (the design's
-    // "Colour roles"; README "Colour roles" has the table). Two colour sets
-    // (theme.source): "gnome", libadwaita's own colours in GNOME's light or
-    // dark style with GNOME's accent, and "palette", mapped by hand from the
-    // settings palette (a theme generator will compute them with contrast
-    // floors later). No role name starts with "on": QML reads a property
-    // on<Name> beside a property <name> as a signal handler and it silently
-    // stays black.
-    readonly property bool gnome: Settings.values.theme.source === "gnome"
+    // "Colour roles"; README "Colour roles" has the table): libadwaita's own
+    // colours in GNOME's light or dark style with GNOME's accent (a theme
+    // generator will compute them with contrast floors later). No role name
+    // starts with "on": QML reads a property on<Name> beside a property
+    // <name> as a signal handler and it silently stays black.
     // GNOME's light style: theme.mode, else GNOME's color-scheme in GNOME's
     // meaning ("default" and "prefer-light" are light; "prefer-dark" and
-    // unset, a box that never ran GNOME, are dark). The palette set has no
-    // light variant (theme.mode has no effect there).
+    // unset, a box that never ran GNOME, are dark)
     readonly property bool gnomeLight: GnomeTheme.colorScheme === "default" || GnomeTheme.colorScheme === "prefer-light"
-    readonly property bool light: gnome && (Settings.values.theme.mode === "auto" ? gnomeLight : Settings.values.theme.mode === "light")
+    readonly property bool light: Settings.values.theme.mode === "auto" ? gnomeLight : Settings.values.theme.mode === "light"
     // GNOME's accent colours (accent_bg_color, libadwaita 1.10); an unset or
     // unknown accent-color is blue
     readonly property var gnomeAccents: ({
@@ -89,8 +85,8 @@ Singleton {
 
     // Grounds: the bar, peeks and dock; panels and the rest notch; the
     // opaque ones for the lock screen
-    readonly property color surfaceSolid: gnome ? adwaita.surface : Settings.values.palette.surface
-    readonly property color ground: gnome ? adwaita.ground : Settings.values.palette.background
+    readonly property color surfaceSolid: adwaita.surface
+    readonly property color ground: adwaita.ground
     readonly property color surface: Qt.alpha(surfaceSolid, Settings.values.island.opacity)
     readonly property color sunken: Qt.alpha(ground, Settings.values.island.opacity - 0.01)
     // The four strengths of ink every fill and line takes (design "Scales",
@@ -101,50 +97,48 @@ Singleton {
     readonly property real alphaMedium: 0.12
     readonly property real alphaStrong: 0.15
     // A selected row (also a raised segment); a hovered row or dock icon
-    readonly property color selection: gnome ? Qt.alpha(adwaita.text, alphaMedium) : Settings.values.palette.selection
-    readonly property color hover: gnome ? Qt.alpha(adwaita.text, alphaFaint) : Qt.alpha(Settings.values.palette.selection, 0.5)
+    readonly property color selection: Qt.alpha(adwaita.text, alphaMedium)
+    readonly property color hover: Qt.alpha(adwaita.text, alphaFaint)
     // An open row's card: its details or form under it, the row on top in
     // the selection fill
-    readonly property color openRow: gnome ? Qt.alpha(adwaita.text, alphaMedium) : Qt.alpha(Settings.values.palette.selection, 0.8)
+    readonly property color openRow: Qt.alpha(adwaita.text, alphaMedium)
     // Outlines
-    readonly property color border: gnome ? Qt.alpha(adwaita.text, alphaSoft) : Qt.alpha(Settings.values.palette.muted, 0.6)
+    readonly property color border: Qt.alpha(adwaita.text, alphaSoft)
     // Text and icons (the design's onSurface, onSurfaceDim, onSurfaceMuted):
     // names and values that matter; secondary values and icons; hints and
-    // labels. With "palette" inkMuted is the text colour at 70 %, against the
-    // design's rule (no alpha text: it fails contrast on light themes); the
-    // generator replaces it with a colour of its own.
-    readonly property color ink: gnome ? Qt.alpha(adwaita.text, adwaita.ink) : Settings.values.palette.textBright
-    readonly property color inkDim: gnome ? Qt.alpha(adwaita.text, adwaita.inkDim) : Settings.values.palette.text
-    readonly property color inkMuted: gnome ? Qt.alpha(adwaita.text, adwaita.inkMuted) : Qt.alpha(Settings.values.palette.text, 0.70)
+    // labels.
+    readonly property color ink: Qt.alpha(adwaita.text, adwaita.ink)
+    readonly property color inkDim: Qt.alpha(adwaita.text, adwaita.inkDim)
+    readonly property color inkMuted: Qt.alpha(adwaita.text, adwaita.inkMuted)
     // The accent as a fill: a switch that is on, a slider's or a progress
     // bar's filled part, a primary button, a count badge, the active
     // workspace's pill (anything with inkOnAccent on it, too)
-    readonly property color accent: gnome ? (gnomeAccents[GnomeTheme.accentColor] ?? gnomeAccents.blue) : Settings.values.palette.accent
+    readonly property color accent: gnomeAccents[GnomeTheme.accentColor] ?? gnomeAccents.blue
     // The accent alone on a surface: text, glyphs, lines and dots in the
     // accent colour (GNOME's standalone accent_color, which stays readable
-    // on the style's background; the palette's accent with "palette")
-    readonly property color accentInk: gnome ? standalone(accent, !light) : Settings.values.palette.accent
+    // on the style's background)
+    readonly property color accentInk: standalone(accent, !light)
     // Text and icons on an accent fill (the design's onAccent)
-    readonly property color inkOnAccent: gnome ? "#ffffff" : Settings.values.palette.background
+    readonly property color inkOnAccent: "#ffffff"
     // A switch's knob, on the accent fill or the bare track: white on both
-    // GNOME styles (libadwaita's), the ink with the palette
-    readonly property color knob: gnome ? "#ffffff" : ink
+    // GNOME styles (libadwaita's)
+    readonly property color knob: "#ffffff"
     // A lit icon button or chip
     readonly property color accentSoft: Qt.alpha(accent, 0.16)
     // A lit tile (the power panel's Awake while on), under accentInk
     readonly property color accentLit: Qt.alpha(accent, 0.28)
     // Status: charging or connected; a warning; something down or failed
     // (GNOME: the standalone success, warning and error colours)
-    readonly property color good: gnome ? standalone(adwaita.success, !light) : Settings.values.palette.green
-    readonly property color warn: gnome ? standalone(adwaita.warning, !light) : Settings.values.palette.yellow
-    readonly property color bad: gnome ? standalone(adwaita.error, !light) : Settings.values.palette.urgent
+    readonly property color good: standalone(adwaita.success, !light)
+    readonly property color warn: standalone(adwaita.warning, !light)
+    readonly property color bad: standalone(adwaita.error, !light)
     // The red as a fill under white text (the media panel's LIVE tag):
     // libadwaita's error fill, not the lighter colour for text; the text on
     // it (a live Pill's label)
-    readonly property color badFill: gnome ? adwaita.error : Settings.values.palette.urgent
+    readonly property color badFill: adwaita.error
     readonly property color inkOnBad: "#ffffff"
     // Overlays are ink at a fixed alpha, so they turn from white to black on
-    // a light palette by themselves: buttons and chips, slider tracks (and
+    // the light style by themselves: buttons and chips, slider tracks (and
     // a power tile's hold ring), separators, idle workspace dots; fillStrong
     // the strongest of the four levels: a secondary button's border
     readonly property color fill: Qt.alpha(ink, alphaSoft)
@@ -236,14 +230,12 @@ Singleton {
     readonly property int shadowMargin: px(48)
     readonly property int surfaceHeight: floatGap + barHeight + dockHeight + 2 * dockMargin + panelMaxHeight + frameInset + shadowMargin
     // The island's one shadow (island.shadow): this far down, blurred this
-    // much, this dark, and a thin dark outline around the shape. The set
-    // follows the colour set (theme.source): Adwaita's popover shadow with
-    // "gnome" (0 4 14, black 45 %, a 1 px outline in black 35 %), the
-    // classic one with "palette" (0 8 18, black 55 %, no outline).
-    readonly property int shadowOffset: px(gnome ? 4 : 8)
-    readonly property int shadowBlur: px(gnome ? 14 : 18)
-    readonly property color shadow: Qt.rgba(0, 0, 0, gnome ? 0.45 : 0.55)
-    readonly property color shadowOutline: gnome ? Qt.rgba(0, 0, 0, 0.35) : "transparent"
+    // much, this dark, and a thin dark outline around the shape: Adwaita's
+    // popover shadow (0 4 14, black 45 %, a 1 px outline in black 35 %).
+    readonly property int shadowOffset: px(4)
+    readonly property int shadowBlur: px(14)
+    readonly property color shadow: Qt.rgba(0, 0, 0, 0.45)
+    readonly property color shadowOutline: Qt.rgba(0, 0, 0, 0.35)
 
     // Rest: a thin notch at the top edge. Reserves no space, so it hovers over
     // whatever reaches past niri's gap. Without workspaces it is an empty

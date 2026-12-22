@@ -41,7 +41,7 @@ Item {
     }
 
     // An overlay that darkens the screen, not a theme colour: black in
-    // every palette
+    // either style
     Rectangle {
         anchors.fill: parent
         visible: !root.cut

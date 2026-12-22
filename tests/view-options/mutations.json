@@ -128,8 +128,8 @@
  "options-needs-steps": [
   [
    "island/views/SettingsView.qml",
-   "        if (!row?.keys || readOnly || Settings.schema.fileOnly.includes(row.key) || !Settings.needsMet(row.needs))\n",
-   "        if (!row?.keys || readOnly || Settings.schema.fileOnly.includes(row.key))\n"
+   "        if (!row?.key || readOnly || Settings.schema.fileOnly.includes(row.key) || !Settings.needsMet(row.needs))\n",
+   "        if (!row?.key || readOnly || Settings.schema.fileOnly.includes(row.key))\n"
   ]
  ],
  "options-shown-unit": [

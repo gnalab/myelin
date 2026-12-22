@@ -48,8 +48,8 @@ ItemRow {
     readonly property bool fileOnly: !isHead && Settings.schema.fileOnly.includes(key)
     // The value as text, no control
     readonly property bool asText: !isHead && (view.readOnly || fileOnly)
-    readonly property var value: isHead || modelData.kind === "palette" ? undefined : Settings.valueAt(key)
-    readonly property var rule: isHead ? ({}) : Settings.rules[modelData.keys[0]] ?? {}
+    readonly property var value: isHead ? undefined : Settings.valueAt(key)
+    readonly property var rule: isHead ? ({}) : Settings.rules[key] ?? {}
     readonly property var issue: isHead ? undefined : Settings.issues[key]
     readonly property string refusal: !isHead && view.refused?.key === key ? view.refused.text : ""
     // Its Key's needs aren't met: greyed, what it needs on the second line
@@ -59,7 +59,7 @@ ItemRow {
     readonly property int changedCount: isGroup ? modelData.rows.concat(modelData.advanced).filter(r => view.changed(r)).length : isFold ? modelData.rows.filter(r => view.changed(r)).length : 0
     readonly property string titleText: isHead ? modelData.title : view.groupId === "" ? `${modelData.group} · ${modelData.label}` : modelData.label
     // A list's summary takes the key path's line
-    readonly property bool summary: modelData.kind === "list" || modelData.kind === "palette"
+    readonly property bool summary: modelData.kind === "list"
     // The reset button's name: where the value goes back to
     readonly property string backTo: isHead ? "" : Settings.holdsIn(Settings.file, key) ? "settings.json's value" : Settings.systemOf(key) !== "" ? "the system settings' value" : "the default"
 
@@ -376,8 +376,7 @@ ItemRow {
         }
     }
 
-    // A list or a map (and the palette; its summary on the second line):
-    // Open file, or Copy
+    // A list or a map (its summary on the second line): Open file, or Copy
     Component {
         id: summaryView
 

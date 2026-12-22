@@ -12,7 +12,7 @@
 
 # `nix run .#gallery`: every view and state of the island, the side strip and
 # the lock screen rendered to PNGs for the design pass, with an index.html
-# contact sheet, tokens.md (Theme, palette, fonts, layout settings),
+# contact sheet, tokens.md (Theme, fonts, layout settings),
 # coverage.md (which scenario shows which branch of a view) and a zip.
 #
 # The gallery shell (nix/gallery/shell.qml) runs the package's views over

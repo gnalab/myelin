@@ -1,7 +1,7 @@
 # setup.py <work dir> <name>: makes <work>/fake (plans) and <work>/bin (the fakes
 # on PATH, the scenario's missing ones left out) for scenario <name> ("unit"
 # for the unit phase); prints
-# "<svc>|<theme>|<timeline json>|<timeout s>".
+# "<svc>|<timeline json>|<timeout s>".
 import json, os, shutil, sys
 
 here = os.path.dirname(os.path.realpath(__file__))
@@ -34,13 +34,13 @@ UNIT_PLANS = {
 }
 
 if name == "unit":
-    plans, missing, out = UNIT_PLANS, [], "unit|x|[]|30"
+    plans, missing, out = UNIT_PLANS, [], "unit|[]|30"
 else:
     s = SCEN[name]
     plans, missing = s.get("plans", {}), s.get("missing", [])
     svc = "spectrum" if name.startswith("sp-") else "gnome"
     end = max(t for t, a in s["timeline"]) / 1000
-    out = f"{svc}|{s.get('theme', 'x')}|{json.dumps(s['timeline'])}|{int(end) + 15}"
+    out = f"{svc}|{json.dumps(s['timeline'])}|{int(end) + 15}"
 for p, lines in plans.items():
     for l in lines:
         assert "\n" not in l, (p, l)

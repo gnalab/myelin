@@ -546,7 +546,7 @@
             '';
         # The settings check passes a good file through
         settings-good = checkSettings pkgs {
-          palette.accent = "#ff8800";
+          wallpaper.color = "#ff8800";
           island = {
             output = "DP-1";
             closeDelay = 5000;
@@ -561,7 +561,6 @@
             status = false;
           };
           theme = {
-            source = "palette";
             mode = "auto";
             labels = "caps";
           };
@@ -734,8 +733,8 @@
             island.hover.delay = -1;
             island.opacity = 0.5;
             island.scale = 2;
-            palette.accent = "not a colour";
-            theme.source = "wallpaper";
+            wallpaper.color = "not a colour";
+            theme.source = "palette";
             theme.mode = "dim";
             theme.labels = "small";
             peek.fullscreen = "loud";
@@ -760,8 +759,8 @@
             "island.hover.delay should be at least 0, not -1"
             "island.opacity should be at least 0.8, not 0.5"
             "island.scale should be at most 1.5, not 2"
-            "palette.accent is not a colour: not a colour"
-            ''theme.source should be one of "gnome", "palette", not "wallpaper"''
+            "wallpaper.color is not a colour: not a colour"
+            "unknown key theme.source"
             ''theme.mode should be one of "auto", "dark", "light", not "dim"''
             ''theme.labels should be one of "heading", "caps", not "small"''
             ''peek.fullscreen should be one of "quiet", "all", "none", not "loud"''

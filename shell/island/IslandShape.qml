@@ -207,9 +207,9 @@ Item {
         opacity: Theme.shadow.a
     }
 
-    // The shadow's outline (Theme.shadowOutline, transparent in the classic
-    // set): the outline's path stroked 3 px wide under the shape, so 1 px of
-    // it shows outside the shape's own 1 px border (centred on the path)
+    // The shadow's outline (Theme.shadowOutline): the outline's path stroked
+    // 3 px wide under the shape, so 1 px of it shows outside the shape's own
+    // 1 px border (centred on the path)
     Shape {
         anchors.fill: outline
         visible: Settings.values.island.shadow && Theme.shadowOutline.a > 0

@@ -30,23 +30,6 @@ ShellRoot {
         else if (w[0] === "rewant") {
             Spectrum.wanted = false;
             Spectrum.wanted = true;
-        } else if (w[0] === "theme")
-            Settings.values = {
-                theme: {
-                    source: w[1]
-                }
-            };
-        else if (w[0] === "toggle") {
-            Settings.values = {
-                theme: {
-                    source: "x"
-                }
-            };
-            Settings.values = {
-                theme: {
-                    source: "gnome"
-                }
-            };
         } else if (w[0] === "rm")
             sh("rm -f \"$FB/" + w[1] + "\"");
         else if (w[0] === "kill")

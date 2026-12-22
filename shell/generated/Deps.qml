@@ -68,8 +68,8 @@ Singleton {
             id: "dconf",
             cmds: ["dconf"],
             need: "optional",
-            feature: "GNOME's style and accent colour (theme.source \"gnome\")",
-            without: "the GNOME colours stay dark with the blue accent"
+            feature: "GNOME's style and accent colour, which the island's colours follow",
+            without: "the island stays dark with the blue accent"
         },
         {
             id: "xdg-terminal-exec",

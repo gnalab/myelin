@@ -1,9 +1,8 @@
 # The scenarios of the services suite: per scenario the fake plans (one shell line per
-# run, the last repeats), the fakes left out (not on PATH), the theme source at
-# start and the driver's timeline ([ms after t0, action]).
+# run, the last repeats), the fakes left out (not on PATH) and the driver's
+# timeline ([ms after t0, action]).
 # Actions: "want 1|0" (Spectrum.wanted), "rewant" (want 0 then 1 in one go),
-# "theme <source>", "toggle" (theme x then gnome in one go), "rm <fake>",
-# "kill <plan>" (SIGTERM to the plan's last pid), "end".
+# "rm <fake>", "kill <plan>" (SIGTERM to the plan's last pid), "end".
 I = "/org/gnome/desktop/interface/"
 
 
@@ -37,8 +36,8 @@ SCEN = {
     "sp-missing": dict(missing=["cava"], timeline=[[300, "want 1"], [3500, "end"]]),
     "sp-lasterror": dict(plans={"cava": ["echo errA >&2; sleep 0.3; exit 1", "sleep 0.3; exit 1"]},
                          timeline=[[300, "want 1"], [3500, "end"]]),
-    # GnomeTheme (theme.source "gnome" from the start)
-    "gn-normal": dict(theme="gnome", plans={
+    # GnomeTheme (always on: from the start)
+    "gn-normal": dict(plans={
         "dconf-read-color-scheme": ["echo \"'prefer-light'\"", "echo \"'prefer-dark'\""],
         "dconf-read-accent-color": ["echo \"'purple'\"", ":"],
         # Two keys in one write: the empty line between them comes glued to the second path
@@ -46,31 +45,16 @@ SCEN = {
                         + "; sleep 0.5; " + pr(f"{I}accent-color\n  unset\n\n")
                         + "; sleep 0.5; " + pr(f"{I}\n\n") + "; exec sleep 1000"]},
         timeline=[[2500, "end"]]),
-    "gn-retry": dict(theme="gnome", plans={
+    "gn-retry": dict(plans={
         "dconf-read-color-scheme": ["echo \"'prefer-light'\"", "echo \"'prefer-dark'\"", "echo \"'default'\""],
         "dconf-read-accent-color": ["echo \"'purple'\"", "echo \"'teal'\"", "echo \"'red'\""],
         "dconf-watch": ["sleep 0.5; exit 1", "sleep 0.5; exit 1", "exec sleep 1000"]},
         timeline=[[22500, "end"]]),
-    "gn-missing": dict(theme="gnome", missing=["dconf"], timeline=[[1500, "end"]]),
-    "gn-toggle": dict(theme="gnome", plans={
-        "dconf-read-color-scheme": ["echo \"'prefer-dark'\""],
-        "dconf-read-accent-color": ["echo \"'blue'\""],
-        "dconf-watch": ["exec sleep 1000"]},
-        timeline=[[1000, "toggle"], [12000, "kill dconf-watch"], [23000, "end"]]),
-    "gn-stale": dict(theme="gnome", plans={
-        "dconf-read-color-scheme": ["echo \"'prefer-dark'\""],
-        "dconf-read-accent-color": ["echo \"'blue'\""],
-        "dconf-watch": ["exec sleep 1000"]},
-        timeline=[[1000, "theme x"], [1500, "rm dconf"], [2000, "theme gnome"], [13000, "end"]]),
-    "gn-readfail": dict(theme="gnome", plans={
+    "gn-missing": dict(missing=["dconf"], timeline=[[1500, "end"]]),
+    "gn-readfail": dict(plans={
         "dconf-read-color-scheme": ["sleep 0.3; exit 1"],
         "dconf-read-accent-color": ["sleep 0.3; exit 1"],
         # Two folder lines 0.1 s apart: the second while the reads of the first still run
         "dconf-watch": ["sleep 0.5; " + pr(f"{I}\n\n") + "; sleep 0.1; " + pr(f"{I}\n\n") + "; exec sleep 1000"]},
         timeline=[[2000, "end"]]),
-    "gn-off": dict(theme="x", plans={
-        "dconf-read-color-scheme": ["echo \"'prefer-dark'\""],
-        "dconf-read-accent-color": ["echo \"'blue'\""],
-        "dconf-watch": ["exec sleep 1000"]},
-        timeline=[[500, "theme gnome"], [1500, "theme x"], [2500, "end"]]),
 }

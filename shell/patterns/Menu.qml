@@ -221,8 +221,8 @@ Item {
         color: Theme.shadow
     }
 
-    // The island's outline outside the border (Theme.shadowOutline,
-    // transparent in the classic set), as IslandShape draws it
+    // The island's outline outside the border (Theme.shadowOutline), as
+    // IslandShape draws it
     Rectangle {
         anchors.fill: parent
         anchors.margins: -1

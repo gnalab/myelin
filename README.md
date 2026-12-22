@@ -387,7 +387,7 @@ command missing, naming what goes without it.
 | coreutils (`timeout`, `env`, `sleep`, `df`), required | the clipboard history's script, starting apps from the launcher, the VPN and Server panels' commands (timeout) and the Server panel's local disk (df) | the clipboard history breaks, the launcher starts nothing and the VPN and Server panels run no command | `coreutils` | `coreutils` | `coreutils` |
 | grep (`grep`), required | the clipboard history's script | the clipboard history breaks | `grep` | `grep` | `grep` |
 | ddcutil (`ddcutil`), optional | external monitors' brightness (DDC/CI) | external monitors get no brightness slider | `ddcutil` | `ddcutil` | `ddcutil` |
-| dconf (`dconf`), optional | GNOME's style and accent colour (theme.source "gnome") | the GNOME colours stay dark with the blue accent | `dconf` | `dconf-cli` | `dconf` |
+| dconf (`dconf`), optional | GNOME's style and accent colour, which the island's colours follow | the island stays dark with the blue accent | `dconf` | `dconf-cli` | `dconf` |
 | qtimageformats, optional | webp and tiff wallpapers | webp and tiff wallpapers don't load | `qt6-imageformats` | `qt6-image-formats-plugins` | `qt6-qtimageformats` |
 | kimageformats, optional | avif, jxl and heif wallpapers | avif, jxl and heif wallpapers don't load | `kimageformats` | `kimageformat6-plugins` | `kf6-kimageformats` |
 | adwaita-fonts, required, bundled (50.0) | the island's default fonts (Adwaita Sans and Adwaita Mono), for the shell only | the island's text falls back to another font | `adwaita-fonts` | `fonts-adwaita-sans` | `adwaita-sans-fonts`, `adwaita-mono-fonts` |
@@ -1122,8 +1122,7 @@ inhibitors stop counting: the monitors still go off.
 
 ## Colours from GNOME
 
-With `theme.source` `"gnome"` (the default) the island takes libadwaita's colours (1.10) and
-follows two of GNOME's settings live, as GNOME's own apps do: `color-scheme` (the light or dark
+The island takes libadwaita's colours (1.10) and follows two of GNOME's settings live, as GNOME's own apps do: `color-scheme` (the light or dark
 style) and `accent-color`, both in `org.gnome.desktop.interface`. GNOME Settings' Appearance page
 changes them, and so does `gsettings set org.gnome.desktop.interface accent-color purple` or
 `dconf write /org/gnome/desktop/interface/color-scheme "'prefer-dark'"`.
@@ -1138,8 +1137,8 @@ changes them, and so does `gsettings set org.gnome.desktop.interface accent-colo
   darker (light style) variant libadwaita makes for them, which stays readable. The status
   colours (charging, a warning, something failed) are made the same way from libadwaita's.
 
-The shell reads both keys with `dconf read` when it starts (or when `theme.source` turns to
-`"gnome"`) and runs `dconf watch` while that source is on (dconf: see Dependencies). No GNOME
+The shell reads both keys with `dconf read` when it starts and runs `dconf watch` from then on
+(dconf: see Dependencies). No GNOME
 session is needed: `dconf read` reads the user's settings database itself, and changes reach `dconf
 watch` over the session bus from dconf's own service, which D-Bus starts when something writes
 (on NixOS `programs.dconf.enable`; GNOME, Plasma and other desktops turn it on). Without that
@@ -1299,13 +1298,8 @@ The defaults:
 <!-- keys: defaults -->
 ```json
 {
-  "palette": {
-    "background": "#0c0c12", "surface": "#1c1e27", "selection": "#323947", "muted": "#3f4757",
-    "text": "#a5b6cf", "textBright": "#e6e8ee", "accent": "#8aa2ff", "urgent": "#ff6b7a",
-    "green": "#95d3af", "yellow": "#f1d8a5", "magenta": "#c79bf0", "cyan": "#98d3ee"
-  },
   "fonts": { "ui": "Adwaita Sans", "mono": "Adwaita Mono", "size": 12 },
-  "theme": { "source": "gnome", "mode": "auto", "labels": "heading" },
+  "theme": { "mode": "auto", "labels": "heading" },
   "island": {
     "output": "", "hover": { "open": true, "delay": 120, "leave": 350 }, "closeDelay": 3000,
     "separator": "hairline", "shadow": true, "opacity": 0.97, "radius": 1, "scale": 1.15,
@@ -1388,19 +1382,7 @@ The defaults:
 The defaults are a GNOME look: libadwaita's colours in GNOME's light or dark style with GNOME's
 accent colour, followed live (see "Colours from GNOME"), Adwaita Sans, sentence-case bold headings,
 a hairline between bar and dock, Adwaita's shadow, everything 1.15 times the design's size
-(Adwaita's 39 px rows and 14 px text). The classic look (a monospace font, the palette's colours
-with a softer shadow, small upper-case labels, a groove between bar and dock, the design's size)
-is these values:
-
-```json
-{
-  "fonts": { "ui": "JetBrains Mono" },
-  "theme": { "source": "palette", "labels": "caps" },
-  "island": { "separator": "groove", "scale": 1 }
-}
-```
-
-JetBrains Mono doesn't come with myelin: any installed monospace font does.
+(Adwaita's 39 px rows and 14 px text).
 
 ### The settings page
 
@@ -1428,7 +1410,7 @@ with a menu of the monitors), a stepper (by the key's step, within its range, wi
 a few keys show in a handier unit: idle times in minutes, fractions such as `island.scale` as
 percents glued to the number, typed in that unit too, and written back as the file holds them) or a
 text field (Enter or leaving it sets the text, Esc puts it back; a text the key doesn't take shows
-why under the label and changes nothing; a colour has its swatch). A list, a map and the palette
+why under the label and changes nothing; a colour has its swatch). A list and a map
 show a summary and Open file, which opens the user's settings.json with `xdg-open` (while it is
 there and writable; otherwise a copy button). A change applies at once and goes to overrides.json
 (written when the page closes at the latest): a changed row has a dot after its label and Reset,
@@ -1458,30 +1440,6 @@ modules' manifests; each key also needs a `label`, its name on the settings page
 `nix run .#update-settings-docs` (or `python3 nix/settings-check/docs.py` with quickshell on
 `PATH`); the flake check `settings-docs-current` fails while this list is behind.
 
-#### palette
-
-The colours the shell's colour roles are made from with `theme.source` `"palette"` (see "Colour
-roles" under Develop); the views use only the roles. A user's `palette.*` applies only with
-`theme.source` `"palette"`: the default, `"gnome"`, takes libadwaita's colours and GNOME's accent
-instead. Colours (these and `wallpaper.color`) take anything Qt reads as a colour (`#rrggbb`,
-`#aarrggbb`, names like `red`).
-
-<!-- keys: palette -->
-- `palette.background`: panels, the rest and side notches, text on an accent fill, the lock screen.
-- `palette.surface`: the bar, peeks and dock, the inside of the lock screen's ring.
-- `palette.selection`: row highlight and hover.
-- `palette.muted`: borders, the lock screen's ring.
-- `palette.text`: secondary text and icons, hints (at 70 %).
-- `palette.textBright`: main text; buttons, tracks, separators and idle dots as see-through
-  overlays.
-- `palette.accent`: accent.
-- `palette.urgent`: something down or failed.
-- `palette.green`: success, charging.
-- `palette.yellow`: warnings.
-- `palette.magenta`: not used by the shell yet.
-- `palette.cyan`: not used by the shell yet.
-<!-- keys: end -->
-
 #### fonts
 
 <!-- keys: fonts -->
@@ -1504,13 +1462,8 @@ own `FONTCONFIG_FILE` loses it inside the shell; apps the launcher starts get it
 #### theme
 
 <!-- keys: theme -->
-- `theme.source`: where the colour set comes from: `"gnome"` (libadwaita's colours in GNOME's light
-  or dark style with GNOME's accent colour, followed live, see "Colours from GNOME"; Adwaita's
-  popover shadow, darker, with a 1 px dark outline) or `"palette"` (the `palette.*` keys; the
-  classic shadow, softer, without the outline).
-- `theme.mode`: `"auto"` (GNOME's `color-scheme`), `"dark"` or `"light"`: GNOME's light or dark
-  style whatever GNOME says. With `"palette"` it has no effect (the palette's own colours) and a
-  value other than `"auto"` gets a warning.
+- `theme.mode`: `"auto"` (GNOME's `color-scheme`, see "Colours from GNOME"), `"dark"` or `"light"`:
+  GNOME's light or dark style whatever GNOME says.
 - `theme.labels`: section labels (Apps, Pinned, Other displays, ...): `"heading"`, a bold heading in
   sentence case at the text size, or `"caps"`, small, upper case and letter-spaced in the muted text
   colour.
@@ -1532,8 +1485,8 @@ own `FONTCONFIG_FILE` loses it inside the shell; apps the launcher starts get it
 - `island.separator`: the line between the bar and the dock: `"hairline"` (one faded line),
   `"groove"` (a dark line over a light one) or `"auto"` (the groove on a dark surface, the hairline
   on a light one).
-- `island.shadow`: the drop shadow under the island (its look follows `theme.source`); `false`:
-  none.
+- `island.shadow`: the drop shadow under the island (Adwaita's popover shadow, with a 1 px dark
+  outline); `false`: none.
 - `island.opacity`: how opaque the bar, the dock and peeks are, 0.8 to 1; panels are 0.01 less.
 - `island.radius`: multiplies every corner radius of the island, 0 to 1.5; 0 is square.
 - `island.scale`: multiplies every size of the island, 0.8 to 1.5, on top of the output's own scale:
@@ -2009,7 +1962,8 @@ The modules' keys, by module:
   loaded at start); `""`: only the colour.
 - `wallpaper.fill`: for images of another shape than the monitor: `"cover"` (covers it, cropping),
   `"contain"` (the whole image, bars in the colour) or `"center"` (native size).
-- `wallpaper.color`: behind the image, and alone while there is none.
+- `wallpaper.color`: behind the image, and alone while there is none: anything Qt reads as a colour
+  (`#rrggbb`, `#aarrggbb`, names like `red`).
 - `wallpaper.transition`: ms of the crossfade to a new image (0 to 5000; 0: at once).
 - `wallpaper.confirm`: `false`: moving in the picker sets the image after a short pause (on All
   screens every monitor's), Enter and Esc close it; `true`: moving only selects, Enter keeps the
@@ -2050,7 +2004,7 @@ rebuild it.
 
 `nix run .#gallery` renders every view and state (the scenarios in `nix/gallery/scenarios.json`)
 at 2x in a nested niri and writes `~/myelin-gallery/myelin-gallery-<date>/` (cropped PNGs per
-`<state>/<scenario>`, `index.html`, `tokens.md` with the Theme values, palette, fonts and layout
+`<state>/<scenario>`, `index.html`, `tokens.md` with the Theme values, fonts and layout
 settings, `coverage.md`) and a zip of it next to it. Keep the pointer out of the nested window
 while it runs. The views are the package's own; the services are fixtures
 (`nix/gallery/services/`, a module's in its `gallery/` folder; same interface, data from
@@ -2167,16 +2121,15 @@ not caught). A mutation targets logic the suite asserts; one that changes no out
 
 ### Colour roles
 
-Views and widgets name colours only by role (`shell/theme/Theme.qml`), never by palette key or as
-a literal, so a later theme generator can fill the roles. The roles follow the design ("Colour
-roles"). Theme fills them from one of two colour sets (`theme.source`): libadwaita's
-colours in GNOME's style with GNOME's accent (`"gnome"`, see "Colours from GNOME"), or the
-palette, mapped by hand (`"palette"`). No name starts with `on`: QML reads a property `onFoo`
+Views and widgets name colours only by role (`shell/theme/Theme.qml`), never as a literal, so a
+later theme generator can fill the roles. The roles follow the design ("Colour roles"). Theme fills
+them from libadwaita's colours in GNOME's style with GNOME's accent (see "Colours from GNOME"). No
+name starts with `on`: QML reads a property `onFoo`
 beside a property `foo` as a signal handler and it silently stays black, so the design's `on…`
 roles are `ink…` here.
 
 The accent has two roles: `accent` for fills (and anything carrying `inkOnAccent`), `accentInk`
-for text, glyphs, lines and dots alone on a surface. With `"gnome"` the second is libadwaita's
+for text, glyphs, lines and dots alone on a surface. The second is libadwaita's
 standalone colour (`shell/theme/Oklab.js`): the fill's OKLab lightness raised to at least 0.85 in
 the dark style, lowered to at most 0.5 in the light one, then each sRGB channel clamped; good,
 warn and bad are made the same way from libadwaita's success, warning and error fills (dark:
@@ -2185,27 +2138,27 @@ of a toggle group is `selection` grey, not the accent. Fills and lines of ink ov
 take one of four strengths (Theme's `alphaFaint`, `alphaSoft`, `alphaMedium`, `alphaStrong`:
 6, 8, 12 and 15 %).
 
-| Design role | Theme | GNOME dark | GNOME light | From the palette |
-|---|---|---|---|---|
-| surface | `surface` | `#2e2e32` (header bar) at `island.opacity` | `#ffffff` (header bar) at `island.opacity` | `surface` at `island.opacity` (97 %) |
-| sunken | `sunken` | `#252529` (secondary sidebar, backdrop) at `island.opacity` - 1 % | `#f3f3f5` (secondary sidebar) at `island.opacity` - 1 % | `background` at `island.opacity` - 1 % (96 %) |
-| (lock screen, opaque) | `ground`, `surfaceSolid` | `#252529`, `#2e2e32` | `#f3f3f5`, `#ffffff` | `background`, `surface` |
-| selection, hover | `selection`, `hover` | white 12 %, 6 % | RGB 0 0 6 at 12 %, 6 % | `selection`, at 50 % |
-| border | `border` | white 8 % | RGB 0 0 6 at 8 % | `muted` at 60 % |
-| onSurface, onSurfaceDim, onSurfaceMuted | `ink`, `inkDim`, `inkMuted` | white, 72 %, 55 % | RGB 0 0 6 at 80 %, 67 %, 55 % | `textBright`, `text`, `text` at 70 % |
-| accent (fills), onAccent, accentSoft | `accent`, `inkOnAccent`, `accentSoft` | GNOME's accent (`#3584e4` blue, ...), white, accent at 16 % | the same | `accent`, `background`, `accent` at 16 % |
-| (a lit tile) | `accentLit` | accent at 28 % | the same | `accent` at 28 % |
-| accent (text, icons, lines) | `accentInk` | the accent's standalone colour (blue: `#81d0ff`) | the same, light style (blue: `#0461be`) | `accent` |
-| good, warn, bad | `good`, `warn`, `bad` | `#78e9ab`, `#ffc252`, `#ff938c` | `#007c3d`, `#905400`, `#c30000` | `green`, `yellow`, `urgent` |
-| (a switch's knob) | `knob` | white | white | `ink` |
-| fill, fillSubtle, track | `fill`, `fillSubtle`, `track` | `ink` at 8, 6, 12 % | the same | the same |
-| (dividers), dotIdle | `divider`, `hairline`, `dotIdle` | `ink` at 12, 8, 36 % | the same | the same |
-| (controls: segmented track border, hovered button) | `fillBorder`, `lift` | `ink` at 6 % | the same | the same |
-| (controls: held button) | `pressShade` | black at 15 % | the same | the same |
-| (danger button) | `badSoft`, `badBorder` | `bad` at 12, 30 % | the same | the same |
-| (groove separator) | `grooveDark`, `grooveLight` | black 50 %, `ink` 7 % | black 15 %, white 90 % | black 50 %, `ink` 7 % |
-| (lock screen over the wallpaper) | `lockDim` | black 50 % | `ground` at 60 % | black 50 % |
-| (side monitors' notch) | `sideBackground`, `sideDotActive` | `ground`, `ink`, at 85 % | the same | the same |
+| Design role | Theme | GNOME dark | GNOME light |
+|---|---|---|---|
+| surface | `surface` | `#2e2e32` (header bar) at `island.opacity` | `#ffffff` (header bar) at `island.opacity` |
+| sunken | `sunken` | `#252529` (secondary sidebar, backdrop) at `island.opacity` - 1 % | `#f3f3f5` (secondary sidebar) at `island.opacity` - 1 % |
+| (lock screen, opaque) | `ground`, `surfaceSolid` | `#252529`, `#2e2e32` | `#f3f3f5`, `#ffffff` |
+| selection, hover | `selection`, `hover` | white 12 %, 6 % | RGB 0 0 6 at 12 %, 6 % |
+| border | `border` | white 8 % | RGB 0 0 6 at 8 % |
+| onSurface, onSurfaceDim, onSurfaceMuted | `ink`, `inkDim`, `inkMuted` | white, 72 %, 55 % | RGB 0 0 6 at 80 %, 67 %, 55 % |
+| accent (fills), onAccent, accentSoft | `accent`, `inkOnAccent`, `accentSoft` | GNOME's accent (`#3584e4` blue, ...), white, accent at 16 % | the same |
+| (a lit tile) | `accentLit` | accent at 28 % | the same |
+| accent (text, icons, lines) | `accentInk` | the accent's standalone colour (blue: `#81d0ff`) | the same, light style (blue: `#0461be`) |
+| good, warn, bad | `good`, `warn`, `bad` | `#78e9ab`, `#ffc252`, `#ff938c` | `#007c3d`, `#905400`, `#c30000` |
+| (a switch's knob) | `knob` | white | white |
+| fill, fillSubtle, track | `fill`, `fillSubtle`, `track` | `ink` at 8, 6, 12 % | the same |
+| (dividers), dotIdle | `divider`, `hairline`, `dotIdle` | `ink` at 12, 8, 36 % | the same |
+| (controls: segmented track border, hovered button) | `fillBorder`, `lift` | `ink` at 6 % | the same |
+| (controls: held button) | `pressShade` | black at 15 % | the same |
+| (danger button) | `badSoft`, `badBorder` | `bad` at 12, 30 % | the same |
+| (groove separator) | `grooveDark`, `grooveLight` | black 50 %, `ink` 7 % | black 15 %, white 90 % |
+| (lock screen over the wallpaper) | `lockDim` | black 50 % | `ground` at 60 % |
+| (side monitors' notch) | `sideBackground`, `sideDotActive` | `ground`, `ink`, at 85 % | the same |
 
 The accents (libadwaita's `accent_bg_color`): blue `#3584e4`, teal `#2190a4`, green `#3a944a`,
 yellow `#c88800`, orange `#ed5b00`, red `#e62d42`, pink `#d56199`, purple `#9141ac`, slate

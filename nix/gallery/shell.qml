@@ -570,7 +570,7 @@ ShellRoot {
         }
     }
 
-    // Theme, palette, fonts as rendered, and the settings that shape the
+    // Theme, fonts as rendered, and the settings that shape the
     // layout, for tokens.md
     function writeTokens(): void {
         const theme = {};
@@ -583,7 +583,6 @@ ShellRoot {
         }
         tokensFile.setText(JSON.stringify({
             theme: theme,
-            palette: Settings.values.palette,
             fonts: Settings.values.fonts,
             resolvedFonts: {
                 mono: monoProbe.fontInfo.family,
@@ -635,7 +634,7 @@ ShellRoot {
 
         implicitWidth: 1600
         implicitHeight: 1000
-        color: Settings.values.palette.background
+        color: "#0c0c12"
         title: "myelin gallery"
 
         TestCase {
@@ -712,7 +711,7 @@ ShellRoot {
                     radius: root.fullscreenWindow ? 0 : 12
                     color: "#16171f"
                     border.width: root.fullscreenWindow ? 0 : 2
-                    border.color: Settings.values.palette.accent
+                    border.color: "#8aa2ff"
 
                     Column {
                         x: 28
@@ -726,7 +725,7 @@ ShellRoot {
                                 required property string modelData
 
                                 text: modelData
-                                color: Settings.values.palette.text
+                                color: "#a5b6cf"
                                 font.pixelSize: 15
                             }
                         }

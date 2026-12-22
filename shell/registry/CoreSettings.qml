@@ -44,7 +44,7 @@ Singleton {
         {
             title: "Look",
             icon: "sun",
-            words: ["theme", "palette", "fonts"]
+            words: ["theme", "fonts"]
         },
         {
             modules: true
@@ -62,90 +62,6 @@ Singleton {
     ]
 
     readonly property list<Key> keys: [
-        Key {
-            key: "palette.background"
-            value: "#0c0c12"
-            color: true
-            label: "Background"
-            doc: "panels, the rest and side notches, text on an accent fill, the lock screen."
-        },
-        Key {
-            key: "palette.surface"
-            value: "#1c1e27"
-            color: true
-            label: "Surface"
-            doc: "the bar, peeks and dock, the inside of the lock screen's ring."
-        },
-        Key {
-            key: "palette.selection"
-            value: "#323947"
-            color: true
-            label: "Selection"
-            doc: "row highlight and hover."
-        },
-        Key {
-            key: "palette.muted"
-            value: "#3f4757"
-            color: true
-            label: "Muted"
-            doc: "borders, the lock screen's ring."
-        },
-        Key {
-            key: "palette.text"
-            value: "#a5b6cf"
-            color: true
-            label: "Text"
-            doc: "secondary text and icons, hints (at 70 %)."
-        },
-        Key {
-            key: "palette.textBright"
-            value: "#e6e8ee"
-            color: true
-            label: "Bright text"
-            doc: "main text; buttons, tracks, separators and idle dots as see-through overlays."
-        },
-        Key {
-            key: "palette.accent"
-            value: "#8aa2ff"
-            color: true
-            label: "Accent"
-            doc: "accent."
-        },
-        Key {
-            key: "palette.urgent"
-            value: "#ff6b7a"
-            color: true
-            label: "Urgent"
-            doc: "something down or failed."
-        },
-        Key {
-            key: "palette.green"
-            value: "#95d3af"
-            color: true
-            label: "Green"
-            doc: "success, charging."
-        },
-        Key {
-            key: "palette.yellow"
-            value: "#f1d8a5"
-            color: true
-            label: "Yellow"
-            doc: "warnings."
-        },
-        Key {
-            key: "palette.magenta"
-            value: "#c79bf0"
-            color: true
-            label: "Magenta"
-            doc: "not used by the shell yet."
-        },
-        Key {
-            key: "palette.cyan"
-            value: "#98d3ee"
-            color: true
-            label: "Cyan"
-            doc: "not used by the shell yet."
-        },
         Key {
             key: "fonts.ui"
             value: "Adwaita Sans"
@@ -172,23 +88,12 @@ Singleton {
                 + "both scaled), and so does the lock screen. The side notches keep their own sizes."
         },
         Key {
-            key: "theme.source"
-            value: "gnome"
-            oneOf: ["gnome", "palette"]
-            label: "Colours from"
-            doc: "where the colour set comes from: `\"gnome\"` (libadwaita's colours in GNOME's light or "
-                + "dark style with GNOME's accent colour, followed live, see \"Colours from GNOME\"; "
-                + "Adwaita's popover shadow, darker, with a 1 px dark outline) or `\"palette\"` (the "
-                + "`palette.*` keys; the classic shadow, softer, without the outline)."
-        },
-        Key {
             key: "theme.mode"
             value: "auto"
             oneOf: ["auto", "dark", "light"]
             label: "Style"
-            doc: "`\"auto\"` (GNOME's `color-scheme`), `\"dark\"` or `\"light\"`: GNOME's light or dark "
-                + "style whatever GNOME says. With `\"palette\"` it has no effect (the palette's own "
-                + "colours) and a value other than `\"auto\"` gets a warning."
+            doc: "`\"auto\"` (GNOME's `color-scheme`, see \"Colours from GNOME\"), `\"dark\"` or "
+                + "`\"light\"`: GNOME's light or dark style whatever GNOME says."
         },
         Key {
             key: "theme.labels"
@@ -254,7 +159,8 @@ Singleton {
             key: "island.shadow"
             value: true
             label: "Shadow"
-            doc: "the drop shadow under the island (its look follows `theme.source`); `false`: none."
+            doc: "the drop shadow under the island (Adwaita's popover shadow, with a 1 px dark outline); "
+                + "`false`: none."
         },
         Key {
             key: "island.opacity"

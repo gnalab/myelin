@@ -1,8 +1,0 @@
-501	act theme gnome
-510	start dconf-read-accent-color 1 cfg=other
-510	start dconf-read-color-scheme 1 cfg=other
-511	start dconf-watch 1 cfg=other
-514	accent blue
-514	scheme prefer-dark
-1501	act theme x
-2500	act end

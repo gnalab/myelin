@@ -46,7 +46,8 @@ ModuleSpec {
             value: "#000000"
             color: true
             label: "Colour"
-            doc: "behind the image, and alone while there is none."
+            doc: "behind the image, and alone while there is none: anything Qt reads as a colour "
+                + "(`#rrggbb`, `#aarrggbb`, names like `red`)."
         },
         Key {
             key: "wallpaper.transition"

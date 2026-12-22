@@ -741,7 +741,6 @@ Singleton {
     function applyOverrides(warn: bool): void {
         if (!started)
             return;
-        const was = values.theme;
         let next = below;
         const found = Object.assign({}, fileIssues);
         if (!below.settings.overrides) {
@@ -753,8 +752,6 @@ Singleton {
         }
         issues = found;
         values = next;
-        if (next.theme.source === "palette" && next.theme.mode !== "auto" && (warn || was.source !== next.theme.source || was.mode !== next.theme.mode))
-            console.warn(`settings: theme.mode "${next.theme.mode}" has no effect with theme.source "palette" (the palette's own colours are used)`);
     }
 
     // `layer` without the keys only a settings file sets (schema.fileOnly),

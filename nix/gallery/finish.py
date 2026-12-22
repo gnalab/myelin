@@ -86,14 +86,6 @@ lines = [
     "defaults in `shell/registry/CoreSettings.qml`). Sizes are in logical pixels; the images are at",
     f"{scale:g}x.",
     "",
-    "## Palette (settings `palette`: the colours of `theme.source` \"palette\")",
-    "",
-    "| key | value |",
-    "|---|---|",
-]
-lines += [f"| `{k}` | `{v}` |" for k, v in tokens["palette"].items()]
-lines += [
-    "",
     "## Fonts (settings `fonts`)",
     "",
     "| key | value | resolves to |",
@@ -130,7 +122,7 @@ layout = {
     "clock.time / date / bar": f"`{s['clock']['time']}` / `{s['clock']['date']}` / `{s['clock']['bar']}`",
     "dock.sections": json.dumps(s["dock"]["sections"]),
     "dock (as shown: sections, else the registry's groups)": tokens["dockSections"],
-    "theme.source, theme.mode, theme.labels": json.dumps([s["theme"][k] for k in ("source", "mode", "labels")]),
+    "theme.mode, theme.labels": json.dumps([s["theme"][k] for k in ("mode", "labels")]),
     "island.opacity, island.radius, island.scale, island.separator, island.shadow": json.dumps([s["island"][k] for k in ("opacity", "radius", "scale", "separator", "shadow")]),
     "the modules' <name>.enable": json.dumps({k: value_at(s, k) for k in tokens["moduleEnables"]}),
     "notifications.history.group": value_at(s, "notifications.history.group"),

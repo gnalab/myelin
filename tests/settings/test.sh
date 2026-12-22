@@ -320,13 +320,13 @@ EOF
     must_fail no-step "key island.closeDelay is a number without \`integer\` or \`step\`" --check $(A no-step)
   ) & track "docs/no-step"
   ( BGJOBS=
-    dcopy "$D/doc-changed"; edit "$D/doc-changed/shell/$CS" 'doc: "row highlight and hover."' 'doc: "row highlight."'
+    dcopy "$D/doc-changed"; edit "$D/doc-changed/shell/$CS" 'doc: "lock before the system sleeps (see Lock)."' 'doc: "lock before the system sleeps."'
     must_fail doc-changed "is not what the Keys say" --check $(A doc-changed)
     # Write mode writes what the check wants
     gen "$D/doc-changed" $(A doc-changed) > "$OUT/docs-write.log" 2>&1
     must_pass doc-changed --check $(A doc-changed)
     expect "docs: write puts the new doc in README.md" \
-      "$(grep -cF -- '- `palette.selection`: row highlight.' "$D/doc-changed/README.md")" 1
+      "$(grep -cF -- '- `lock.beforeSleep`: lock before the system sleeps.' "$D/doc-changed/README.md")" 1
   ) & track "docs/doc-changed"
   ( BGJOBS=
     dcopy "$D/default-changed"; edit "$D/default-changed/shell/$CS" '            value: 3000
@@ -395,11 +395,11 @@ EOF
   "$PY" -B - "$D/dump.json" "$D/dump-nodoc.json" <<'EOF'
 import json, sys
 d = json.load(open(sys.argv[1]))
-d["entries"][0]["doc"] = ""
+next(e for e in d["entries"] if e["key"] == "fonts.ui")["doc"] = ""
 json.dump(d, open(sys.argv[2], "w"))
 EOF
   dcopy "$D/dump-nodoc"
-  must_fail dump-nodoc "key palette.background has no doc" --check --dump "$D/dump-nodoc.json" --readme "$D/dump-nodoc/README.md"
+  must_fail dump-nodoc "key fonts.ui has no doc" --check --dump "$D/dump-nodoc.json" --readme "$D/dump-nodoc/README.md"
   dcopy "$D/gen-nodoc-off"; edit "$D/gen-nodoc-off/nix/settings-check/docs.py" '        if not doc:
             problems.append' '        if False:
             problems.append'

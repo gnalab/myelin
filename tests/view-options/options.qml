@@ -45,7 +45,7 @@
         }
 
         function keysShown(): var {
-            return page().results.filter(r => r.keys).map(r => r.key);
+            return page().results.filter(r => r.key).map(r => r.key);
         }
 
         function fold(): var {
