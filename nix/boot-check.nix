@@ -2,10 +2,10 @@
 # the package's quickshell (its launcher, with the tools on PATH and the
 # native QML modules) starts the installed shell offscreen with the software
 # renderer, its PanelWindows made FloatingWindows
-# (nix/boot-check/offscreen.py), the user's settings file only when one is
+# (tests/lib/offscreen.py), the user's settings file only when one is
 # given, no D-Bus and no Wayland. Once the config is loaded and the IPC
 # answers, each IPC call must give its fixed answer; then the shell is
-# stopped. Fails on a log line matching SHELL_FAILS (boot-check/shellenv.sh:
+# stopped. Fails on a log line matching SHELL_FAILS (tests/lib/shellenv.sh:
 # QML errors, "island: ", "settings: ", "will not be used"). Runs in the build
 # sandbox.
 {
@@ -34,8 +34,8 @@ let
 in
 pkgs.runCommand name { nativeBuildInputs = [ pkgs.python3 ]; } ''
   # Every folder quickshell or the shell touches lives in the build's TMPDIR
-  # (boot-check/shellenv.sh, as the tests have it)
-  . ${./boot-check/shellenv.sh}
+  # (tests/lib/shellenv.sh, as the tests have it)
+  . ${../tests/lib/shellenv.sh}
   shell_env "$TMPDIR" "$TMPDIR/r"
   mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$XDG_CONFIG_DIRS" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" \
     "$XDG_DATA_HOME" "$XDG_RUNTIME_DIR"
@@ -44,7 +44,7 @@ pkgs.runCommand name { nativeBuildInputs = [ pkgs.python3 ]; } ''
     mkdir -p "$XDG_CONFIG_HOME/myelin"
     cp ${settingsFile} "$XDG_CONFIG_HOME/myelin/settings.json"
   ''}
-  python3 ${./boot-check/offscreen.py} ${myelin}/share/myelin cfg
+  python3 ${../tests/lib/offscreen.py} ${myelin}/share/myelin cfg
 
   ${myelinExe} -p "$PWD/cfg" > boot.log 2>&1 &
   pid=$!

@@ -57,13 +57,13 @@ newhome() {
 
 # ( inhome [VAR=value...] <command> [args...] ): becomes the command (exec:
 # always call it in a subshell), in home $H (after newhome) with nothing of
-# the caller's environment: nix/boot-check/shellenv.sh's (offscreen, software
+# the caller's environment: lib/shellenv.sh's (offscreen, software
 # renderer, no D-Bus), no reload popup, H, the fakes first on PATH; the extra
 # assignments go last (they win). Every step execs, so a background
 # `( inhome ... ) &`'s $! is the command's own pid.
 inhome() {
   exec env -i PATH="$TPATH" sh -c '. "$1"; shell_env "$2" "$3"; shift 3; exec env "$@"' \
-    inhome "$R/nix/boot-check/shellenv.sh" "$H" "$RT" PATH="$TPATH" H="$H" QS_NO_RELOAD_POPUP=1 "$@"
+    inhome "$T/lib/shellenv.sh" "$H" "$RT" PATH="$TPATH" H="$H" QS_NO_RELOAD_POPUP=1 "$@"
 }
 
 # cleanup: the runtime folders of this run (call on exit)

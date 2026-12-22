@@ -8,8 +8,8 @@
 #     "LOAD" too when the config didn't load: a mutation runner counts those apart),
 #   - a line (not an assert) matches $FAILS, unless it also matches $ALLOW
 #     (a suite's allow-list: an extended regex, e.g. the warnings it provokes).
-# ($FAILS: the boot check's list, nix/boot-check/shellenv.sh)
-. "$R/nix/boot-check/shellenv.sh"
+# ($FAILS: the boot check's list, lib/shellenv.sh)
+. "$T/lib/shellenv.sh"
 . "$T/lib/strays.sh"
 FAILS=$SHELL_FAILS
 ALLOW=${ALLOW:-}

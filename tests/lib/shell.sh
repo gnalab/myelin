@@ -2,7 +2,7 @@
 # tests/lib/shell.sh: sourced after env.sh. Configs to run and the shells
 # that run them.
 #   launcher            $W/myelin: the package's launcher with the fakes first
-#   shellcopy <out>     the installed shell, offscreen (nix/boot-check/offscreen.py)
+#   shellcopy <out>     the installed shell, offscreen (lib/offscreen.py)
 #   pkgcopy <out>       a writable copy of the installed shell (share/myelin)
 #   lightcopy <out> [shell dir]  the settings check's light config (Settings,
 #                       the registry, the manifests: nix/settings-check/config.sh)
@@ -53,7 +53,7 @@ mutate() {
 
 shellcopy() {
   rm -rf "${1:?}"
-  "$PY" -B "$R/nix/boot-check/offscreen.py" "$P/share/myelin" "$1" || exit 2
+  "$PY" -B "$T/lib/offscreen.py" "$P/share/myelin" "$1" || exit 2
   mutate "$1"
 }
 

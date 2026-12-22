@@ -613,7 +613,6 @@
               fileset = pkgs.lib.fileset.unions [
                 ./tests
                 ./nix/settings-check
-                ./nix/boot-check
               ];
             };
           in
@@ -640,7 +639,6 @@
               root = ./.;
               fileset = pkgs.lib.fileset.unions [
                 ./tests
-                ./nix/boot-check
               ];
             };
           in
@@ -663,7 +661,6 @@
               root = ./.;
               fileset = pkgs.lib.fileset.unions [
                 ./tests
-                ./nix/boot-check
               ];
             };
           in
@@ -689,7 +686,6 @@
               root = ./.;
               fileset = pkgs.lib.fileset.unions [
                 ./tests
-                ./nix/boot-check
               ];
             };
           in

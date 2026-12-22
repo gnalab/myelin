@@ -1,6 +1,6 @@
 # shellcheck shell=sh
-# nix/boot-check/shellenv.sh: sourced. What a shell started by a check or a
-# test runs in, and what in its log fails it; read by nix/boot-check.nix and
+# tests/lib/shellenv.sh: sourced. What a shell started by a check or a test
+# runs in, and what in its log fails it; read by nix/boot-check.nix and
 # tests/lib (env.sh, report.sh).
 # shell_env <home folder> <runtime folder>: exports the environment: the XDG
 # folders under <home folder> (home, config, xdg, state, cache, data), the
