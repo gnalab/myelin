@@ -9,6 +9,8 @@ import Quickshell.Wayland
 import qs.lib
 import qs.services
 
+import "../../lib/Exit.js" as Exit
+import "../../lib/Hide.js" as Hide
 import "Clip.js" as Clip
 
 // Clipboard history in cliphist databases, filled by the shell's own watcher
@@ -34,10 +36,8 @@ Singleton {
     property var files: ({})
 
     readonly property string script: Quickshell.shellPath("modules/clipboard/clipboard.sh")
-    readonly property string runtimeBase: Quickshell.env("XDG_RUNTIME_DIR") ?? ""
     readonly property string stateDir: Paths.state
-    // Without XDG_RUNTIME_DIR: under the state folder
-    readonly property string runDir: runtimeBase !== "" ? runtimeBase + "/myelin" : stateDir + "/run"
+    readonly property string runDir: Paths.run
     readonly property string historyDb: (config.history === "persistent" ? stateDir : runDir) + "/clipboard.db"
     readonly property string pinnedDb: stateDir + "/clipboard-pinned.db"
     // What the last clipboard event stored (clipboard.sh's clear rule)
@@ -154,7 +154,7 @@ Singleton {
 
     // In a process of its own (a hung network mount delays nothing); after existsTimeout what was found counts
     function checkFiles(): void {
-        if (existsJob.running) {
+        if (existsJob.busy) {
             existsJob.again = true;
             return;
         }
@@ -172,7 +172,7 @@ Singleton {
         }
         existsJob.keys = keys;
         existsJob.command = ["timeout", String(existsTimeout), "sh", script, "exists"].concat(paths);
-        existsJob.running = true;
+        existsJob.run();
     }
     readonly property int existsTimeout: 2
 
@@ -262,8 +262,7 @@ Singleton {
         if (entry.kind === "image")
             return "ctrl-v";
         const top = ToplevelManager.activeToplevel;
-        const app = top ? top.appId.toLowerCase() : "";
-        return config.terminals.some(t => t.toLowerCase() === app) && app !== "" ? "ctrl-shift-v" : "ctrl-v";
+        return Hide.named(config.terminals, [top ? top.appId : ""]) ? "ctrl-shift-v" : "ctrl-v";
     }
 
     // No window had the focus before the island (empty workspace): copied only.
@@ -305,49 +304,15 @@ Singleton {
     property var pasteEntry: null
     property int focusWaited: 0
 
+    // A running watcher with another command is started again with the new one
     function syncWatcher(): void {
-        watchRetry.stop();
-        if (!watching) {
-            if (watcher.running) {
-                watcher.expectedStop = true;
-                watcher.running = false;
-            }
+        if (JSON.stringify(watcher.command) === JSON.stringify(watchCommand))
             return;
-        }
-        if (watcher.running) {
-            if (JSON.stringify(watcher.command) === JSON.stringify(watchCommand))
-                return;
-            watcher.expectedStop = true;
-            watcher.running = false;
-        }
-        watcher.didStart = false;
         watcher.command = watchCommand;
-        watcher.running = true;
-    }
-
-    // Ended on its own: retries from 1 s backing off to a minute; not found: no retry until the settings change
-    function watcherStopped(): void {
-        if (watcher.expectedStop) {
-            watcher.expectedStop = false;
-            return;
-        }
-        if (!watching)
-            return;
-        if (!watcher.didStart) {
-            console.warn("clipboard: wl-paste not found, no clipboard history");
-            return;
-        }
-        if (Date.now() - watcher.startedAt > 10000)
-            watcher.failures = 0;
-        watcher.failures++;
-        if (watcher.failures === 1)
-            console.warn(`clipboard: wl-paste stopped${watcher.lastError ? ": " + watcher.lastError : ""}; restarting`);
-        watchRetry.interval = Math.min(60000, 1000 * Math.pow(2, watcher.failures - 1));
-        watchRetry.restart();
+        watcher.restart();
     }
 
     onWatchCommandChanged: Qt.callLater(syncWatcher)
-    onWatchingChanged: Qt.callLater(syncWatcher)
     // Another db's ids can equal the old one's: forget the old entries and thumbnails first
     onHistoryDbChanged: {
         entries = [];
@@ -365,7 +330,8 @@ Singleton {
     }
 
     Component.onCompleted: {
-        if (runtimeBase === "")
+        syncWatcher();
+        if (Paths.runtime === "")
             console.warn("clipboard: XDG_RUNTIME_DIR is not set; the session history goes to", runDir);
         run(["init", runDir, stateDir, thumbDir], code => {
             if (code !== 0)
@@ -378,46 +344,30 @@ Singleton {
         });
     }
 
-    Process {
+    // Ended on its own: started again after 1 s, backing off to a minute; one that can't start waits for
+    // the next command. Logs one line per clipboard event (what happened, never the content).
+    Supervised {
         id: watcher
 
-        property bool didStart: false
-        property real startedAt: 0
-        property int failures: 0
-        property bool expectedStop: false
-        property string lastError: ""
+        wanted: root.watching && Tools.available("wl-paste")
+        backoff: [1000, 2000, 4000, 8000, 16000, 32000, 60000]
+        resetAfter: 10000
 
-        onStarted: {
-            didStart = true;
-            startedAt = Date.now();
-            lastError = "";
+        onLine: text => {
+            if (text === "")
+                return;
+            console.info("clipboard:", text);
+            if (/^(stored|cleared) /.test(text) && root.viewing)
+                changed.restart();
         }
-        onRunningChanged: if (!running)
-            root.watcherStopped()
-
-        // One line per clipboard event (what happened, never the content)
-        stdout: SplitParser {
-            onRead: line => {
-                console.info("clipboard:", line);
-                if (/^(stored|cleared) /.test(line) && root.viewing)
-                    changed.restart();
-            }
+        onErrorLine: text => {
+            if (text !== "")
+                console.warn("clipboard:", text);
         }
-        stderr: SplitParser {
-            onRead: line => {
-                watcher.lastError = line;
-                console.warn("clipboard:", line);
-            }
-        }
-    }
-
-    Timer {
-        id: watchRetry
-
-        onTriggered: if (root.watching && !watcher.running) {
-            watcher.didStart = false;
-            watcher.command = root.watchCommand;
-            watcher.running = true;
+        onFailedStart: console.warn("clipboard: wl-paste could not be started; no clipboard history")
+        onCrashed: failures => {
+            if (failures === 1)
+                console.warn(`clipboard: wl-paste stopped${watcher.lastError ? ": " + watcher.lastError : ""}; restarting`);
         }
     }
 
@@ -535,25 +485,22 @@ Singleton {
         }
     }
 
-    Process {
+    Job {
         id: existsJob
 
+        // This run's paths: the keys of the entries naming each
         property var keys: ({})
+        // checkFiles() was called during the run: it runs again after it
         property bool again: false
-        property int code: -1
 
-        onStarted: code = -1
-        onExited: c => code = c
-        onRunningChanged: {
-            if (running)
-                return;
+        onFinished: (code, out) => {
             const found = {};
-            for (const p of existsOut.text.split("\n")) {
+            for (const p of out.split("\n")) {
                 for (const k of keys[p] ?? [])
                     found[k] = true;
             }
             root.files = found;
-            if (code === 124)
+            if (Exit.kind(code) === "timeout")
                 console.warn(`clipboard: checking which copied paths exist took over ${root.existsTimeout} s; the rest show as text`);
             else if (code !== 0)
                 console.warn("clipboard: checking which copied paths exist failed (exit " + code + ")");
@@ -561,10 +508,6 @@ Singleton {
                 again = false;
                 Qt.callLater(root.checkFiles);
             }
-        }
-
-        stdout: StdioCollector {
-            id: existsOut
         }
     }
 

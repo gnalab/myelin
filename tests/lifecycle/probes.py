@@ -4,7 +4,8 @@
 #   "PROBE created <Name>" when a module singleton is created (Audio, Media,
 #   Network, Bluez, Wallpapers, Brightness, Power, Apps, Calculator,
 #   Clipboard, Tray, Notifications); Clipboard also "PROBE watch on|off" each
-#   time it syncs its watcher and "PROBE list" each time it reads a list;
+#   time its watcher turns wanted or not and "PROBE list" each time it reads a
+#   list;
 #   Notifications "PROBE server up|down" with its NotificationServer.
 #   services/ProbeLog.qml (touched from shell.qml, so it exists in every
 #   variant: the probe modules count their life events there).
@@ -92,15 +93,16 @@ edit(
 )
 edit(
     "Clipboard.qml",
-    "    Component.onCompleted: {\n        if (runtimeBase",
+    "    Component.onCompleted: {\n        syncWatcher();\n",
     "    Component.onCompleted: {\n        "
     + warn("created Clipboard")
-    + ";\n        if (runtimeBase",
+    + ";\n        syncWatcher();\n",
 )
 edit(
     "Clipboard.qml",
-    "    function syncWatcher(): void {\n",
-    '    function syncWatcher(): void {\n        console.warn("PROBE watch " + (watching ? "on" : "off"));\n',
+    '        wanted: root.watching && Tools.available("wl-paste")\n',
+    '        wanted: root.watching && Tools.available("wl-paste")\n'
+    + '        onWantedChanged: console.warn("PROBE watch " + (wanted ? "on" : "off"))\n',
 )
 edit(
     "Clipboard.qml",

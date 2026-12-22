@@ -133,6 +133,13 @@
    "return 0;"
   ]
  ],
+ "clip-watcher-ignores-module": [
+  [
+   "modules/clipboard/Clipboard.qml",
+   "readonly property bool watching: ready && moduleOn && config.watch",
+   "readonly property bool watching: ready && config.watch"
+  ]
+ ],
  "notif-state-any-json": [
   [
    "modules/notifications/NotificationStore.qml",
