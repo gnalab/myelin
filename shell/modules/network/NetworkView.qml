@@ -257,7 +257,7 @@ PanelView {
                 name: head.wifi ? "Wi-Fi" : "Bluetooth"
                 checked: head.wifi ? Network.wifiEnabled && !root.wifiBlocked : Bluez.enabled
                 enabled: head.wifi ? !root.wifiBlocked : !Bluez.blocked
-                onToggled: head.wifi ? Network.setWifi(!Network.wifiEnabled) : Bluez.setEnabled(!Bluez.enabled)
+                onClicked: head.wifi ? Network.setWifi(!Network.wifiEnabled) : Bluez.setEnabled(!Bluez.enabled)
             }
         }
     }

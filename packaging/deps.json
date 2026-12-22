@@ -64,8 +64,8 @@
       "kind": "qml-module",
       "need": "required",
       "source": "package",
-      "modules": ["QtQuick.Controls.impl"],
-      "feature": "the icons (ColorImage)",
+      "modules": ["QtQuick.Controls.impl", "QtQuick.Templates"],
+      "feature": "the icons (ColorImage) and the controls (Qt's templates)",
       "without": "the shell doesn't start",
       "packages": { "nix": "kdePackages.qtdeclarative", "arch": "qt6-declarative", "debian": "qml6-module-qtquick-controls", "fedora": "qt6-qtdeclarative" }
     },

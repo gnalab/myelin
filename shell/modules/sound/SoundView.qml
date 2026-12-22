@@ -192,7 +192,7 @@ PanelView {
         const row = rows()[i] ?? null;
         if (!row)
             return false;
-        row.control.forceActiveFocus();
+        row.control.forceActiveFocus(Qt.TabFocusReason);
         return true;
     }
 

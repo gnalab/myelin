@@ -56,7 +56,7 @@ PanelView {
             enabled: !root.sources.some(s => s.busy)
             name: "VPN"
             checked: root.single ? root.only.connected : Vpn.connected
-            onToggled: root.single ? Vpn.toggle(root.only.kind, !checked) : Vpn.toggleAll(!checked)
+            onClicked: root.single ? Vpn.toggle(root.only.kind, !checked) : Vpn.toggleAll(!checked)
         }
     }
 
@@ -104,7 +104,7 @@ PanelView {
                 enabled: block.src !== null && !block.src.busy
                 name: block.src?.title ?? ""
                 checked: block.src !== null && block.src.connected
-                onToggled: Vpn.toggle(block.modelData, !checked)
+                onClicked: Vpn.toggle(block.modelData, !checked)
             }
         }
 
@@ -178,7 +178,7 @@ PanelView {
                 name: "Kill switch"
                 enabled: block.src !== null && !block.src.busy
                 checked: block.src !== null && block.src.killSwitch === true
-                onToggled: Vpn.setKillSwitch(block.modelData, !checked)
+                onClicked: Vpn.setKillSwitch(block.modelData, !checked)
             }
         }
 

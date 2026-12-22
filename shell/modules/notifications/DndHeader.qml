@@ -75,7 +75,7 @@ ColumnLayout {
         trailing: Switch {
             name: "Do not disturb"
             checked: Notifications.dnd
-            onToggled: Notifications.toggleDnd()
+            onClicked: Notifications.toggleDnd()
         }
     }
 

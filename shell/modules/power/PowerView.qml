@@ -173,7 +173,7 @@ PanelView {
         if (list.length === 0)
             return;
         lastTile = RowFocus.next(RowFocus.focused(list), delta, list.length);
-        list[lastTile].forceActiveFocus();
+        list[lastTile].forceActiveFocus(Qt.TabFocusReason);
     }
 
     // `action` runs only after a hold (power.confirm "hold")
@@ -260,12 +260,12 @@ PanelView {
             return true;
         case Qt.Key_Up:
             if (switcher.visible)
-                switcher.forceActiveFocus();
+                switcher.forceActiveFocus(Qt.TabFocusReason);
             return true;
         case Qt.Key_Down:
             if (RowFocus.focused(list) < 0 && list.length > 0) {
                 lastTile = Math.min(lastTile, list.length - 1);
-                list[lastTile].forceActiveFocus();
+                list[lastTile].forceActiveFocus(Qt.TabFocusReason);
             }
             return true;
         case Qt.Key_Return:

@@ -378,7 +378,7 @@ command missing, naming what goes without it.
 | qtquick-layouts (`QtQuick.Layouts`), required | the island's rows, columns and grids | the shell doesn't start | `qt6-declarative` | `qml6-module-qtquick-layouts` | `qt6-qtdeclarative` |
 | qtquick-shapes (`QtQuick.Shapes`), required | the island's outline and the lock screen's shade | the shell doesn't start | `qt6-declarative` | `qml6-module-qtquick-shapes` | `qt6-qtdeclarative` |
 | qtquick-effects (`QtQuick.Effects`), required | the island's shadow and the tray icons' tint | the shell doesn't start | `qt6-declarative` | `qml6-module-qtquick-effects` | `qt6-qtdeclarative` |
-| qtquick-controls-impl (`QtQuick.Controls.impl`), required | the icons (ColorImage) | the shell doesn't start | `qt6-declarative` | `qml6-module-qtquick-controls` | `qt6-qtdeclarative` |
+| qtquick-controls-impl (`QtQuick.Controls.impl`, `QtQuick.Templates`), required | the icons (ColorImage) and the controls (Qt's templates) | the shell doesn't start | `qt6-declarative` | `qml6-module-qtquick-controls` | `qt6-qtdeclarative` |
 | qt-labs-folderlistmodel (`Qt.labs.folderlistmodel`), required | listing the wallpaper folder | the shell doesn't start | `qt6-declarative` | `qml6-module-qt-labs-folderlistmodel` | `qt6-qtdeclarative` |
 | cava (`cava`), optional | the bar's synth (its audio spectrum) | the bar's synth stays hidden | `cava` | `cava` | `cava` |
 | qalc (`qalc`), optional | the launcher's calculator | the launcher calculates nothing | `libqalculate` | `qalc` | `qalculate` |

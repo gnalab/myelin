@@ -365,7 +365,7 @@ ColumnLayout {
             trailing: Switch {
                 name: "Visible"
                 checked: Bluez.visible
-                onToggled: Bluez.setVisible(!Bluez.visible)
+                onClicked: Bluez.setVisible(!Bluez.visible)
             }
         }
 

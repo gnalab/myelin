@@ -235,7 +235,7 @@ ItemRow {
         Switch {
             checked: row.value === true
             name: row.modelData.label
-            onToggled: row.view.change(row.key, !row.value)
+            onClicked: row.view.change(row.key, !row.value)
         }
     }
 
