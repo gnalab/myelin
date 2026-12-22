@@ -60,45 +60,179 @@ import qs.widgets
                 check("action: the list stays where it was", list.mapToItem(w, 0, 0).y, before.top);
                 ok("action: the box is under the list", box.mapToItem(w, 0, 0).y >= list.mapToItem(w, 0, 0).y + list.height - 0.5, [box.mapToItem(w, 0, 0).y, list.mapToItem(w, 0, 0).y, list.height]);
             },
-            // At the maximum the header stays, the body is the one scroll
-            // and shows the box from its head
+            // At the maximum the header stays; the Wi-Fi list keeps its
+            // height and the rows above the box their places; the body
+            // scrolls the rest and shows the box from its head
+            () => scene("network/default"),
+            () => {
+                const p = panel("network");
+                const w = find(p, "wifi");
+                const list = pieces(w, ScrollBox).find(s => s.visible);
+                before = {
+                    header: p.header.mapToItem(p, 0, 0).y,
+                    home: row(w, "Home").mapToItem(p, 0, 0).y,
+                    list: list.height
+                };
+                check("room: the list's room is the panel's level", list.room, p.listRoom);
+                p.openJoin("");
+                p.joinSecurity = "eap";
+                return waitFor(() => p.atMax && p.bodyScroll.scrolls, 3000, "the panel at its maximum");
+            },
+            () => hold(400),
+            () => {
+                const p = panel("network");
+                const w = find(p, "wifi");
+                const list = pieces(w, ScrollBox).find(s => s.visible);
+                const box = pieces(w, Box).find(b => b.visible && b.kind === "open");
+                const head = pieces(box, ItemRow)[0];
+                ok("max: the panel at its maximum", p.atMax && p.implicitHeight === Theme.panelMaxHeight, [p.atMax, p.implicitHeight]);
+                check("max: the header stays where it was", p.header.mapToItem(p, 0, 0).y, before.header);
+                ok("max: the body scrolls the rest", p.bodyScroll.scrolls, p.bodyScroll.contentHeight);
+                check("max: the list keeps its height", list.height, before.list);
+                check("max: nothing above the box moved", row(w, "Home").mapToItem(p, 0, 0).y, before.home);
+                check("max: the body not scrolled", p.bodyScroll.contentY, 0);
+                ok("max: the box's head in view", inView(p.bodyScroll.flick, head), head.mapToItem(p.bodyScroll.flick, 0, 0).y);
+            },
+            // An 802.1X network's box opens in the list, at its row: the
+            // rows above it stay, the list keeps its room
             () => scene("network/default"),
             () => {
                 const p = panel("network");
                 const w = find(p, "wifi");
                 before = {
-                    header: p.header.mapToItem(p, 0, 0).y,
-                    home: row(w, "Home").mapToItem(p, 0, 0).y
+                    home: row(w, "Home").mapToItem(p, 0, 0).y,
+                    room: p.listRoom
                 };
-                p.openJoin("");
-                p.joinSecurity = "eap";
-                return waitFor(() => p.atMax && w.unfolded, 3000, "the panel at its maximum");
+                p.openJoin("Campus");
+                return waitFor(() => w.rowBoxOpen, 3000, "Campus's box");
             },
             () => hold(400),
             () => {
                 const p = panel("network");
                 const w = find(p, "wifi");
+                const list = pieces(w, ScrollBox).find(s => s.visible);
                 const box = pieces(w, Box).find(b => b.visible && b.kind === "open");
                 const head = pieces(box, ItemRow)[0];
-                ok("max: the panel at its maximum", p.atMax && p.implicitHeight === Theme.panelMaxHeight, [p.atMax, p.implicitHeight]);
-                check("max: the header stays where it was", p.header.mapToItem(p, 0, 0).y, before.header);
-                ok("max: the body is the one scroll", p.bodyScroll.scrolls, p.bodyScroll.contentHeight);
-                check("max: nothing above the box moved", row(w, "Home").mapToItem(p, 0, 0).y, before.home);
-                check("max: the body not scrolled", p.bodyScroll.contentY, 0);
-                ok("max: the box's head in view", inView(p.bodyScroll.flick, head), head.mapToItem(p.bodyScroll.flick, 0, 0).y);
+                check("eap: nothing above the box moved", row(w, "Home").mapToItem(p, 0, 0).y, before.home);
+                check("eap: the list's room stays", [p.listRoom, list.room], [before.room, before.room]);
+                ok("eap: the list within its room", list.height <= before.room + 0.5, [list.height, before.room]);
+                ok("eap: the box's head in the list's view", inView(list.flick, head), head.mapToItem(list.flick, 0, 0).y);
             },
-            // Pair new device pushing the panel to its maximum: the paired rows stay put, the box opens below
-            () => scene("network/bluetooth", {
-                    settings: { island: { scale: 1.3 } },
-                    world: { bluetooth: { searching: false, visible: true, devices: [{ name: "WH-1000XM4", icon: "audio-headset", connected: true, paired: true, battery: 0.8 }, { name: "MX Master 3", icon: "input-mouse", paired: true }, { name: "Pixel 8", icon: "phone", paired: true }, { name: "JBL Flip 6", icon: "audio-card" }, { name: "Tile Mate" }, { name: "Canon EOS R8", icon: "camera-photo" }, { name: "Galaxy S24", icon: "phone" }, { name: "Keychron K3", icon: "input-keyboard" }] } }
+            // Networks a scan adds while Other network is open: the list at
+            // its room keeps its height, the box and the rows above stay put
+            () => scene("network/many"),
+            () => {
+                const p = panel("network");
+                p.openJoin("");
+                return waitFor(() => find(p, "wifi").otherOpen, 3000, "Other network's box");
+            },
+            () => hold(400),
+            () => {
+                const p = panel("network");
+                const w = find(p, "wifi");
+                const list = pieces(w, ScrollBox).find(s => s.visible);
+                const head = row(w, "Other network");
+                ok("scan: the list at its room", list.scrolls, list.contentHeight);
+                before = {
+                    list: list.height,
+                    top: list.mapToItem(p, 0, 0).y,
+                    head: head.mapToItem(p, 0, 0).y
+                };
+                const net = Fixture.world.network;
+                Fixture.apply(Object.assign({}, Fixture.world, {
+                    network: Object.assign({}, net, {
+                        networks: net.networks.concat([1, 2, 3].map(i => ({
+                                    name: `New ${i}`,
+                                    signal: 0.9,
+                                    security: "wpa2"
+                                })))
+                    })
+                }));
+                return waitFor(() => find(p, "wifi").shownNetworks.length === net.networks.length + 3, 3000, "three more networks");
+            },
+            () => hold(400),
+            () => {
+                const p = panel("network");
+                const w = find(p, "wifi");
+                const list = pieces(w, ScrollBox).find(s => s.visible);
+                check("scan: the list keeps its height", list.height, before.list);
+                check("scan: the list stays where it was", list.mapToItem(p, 0, 0).y, before.top);
+                check("scan: the box's head stays", row(w, "Other network").mapToItem(p, 0, 0).y, before.head);
+            },
+            // A row cut at the list's end opens its box: the list scrolls
+            // so the box's head shows
+            () => scene("network/many"),
+            () => {
+                const p = panel("network");
+                const list = pieces(find(p, "wifi"), ScrollBox).find(s => s.visible);
+                const cut = pieces(list, ItemRow).find(r => r.visible && r.mapToItem(list, 0, 0).y + r.height > list.height + 0.5) ?? null;
+                ok("cut: a row cut at the list's end", cut !== null);
+                p.toggleDetails(cut.title);
+                return waitFor(() => find(p, "wifi").rowBoxOpen, 3000, "the cut row's box");
+            },
+            () => hold(400),
+            () => {
+                const p = panel("network");
+                const w = find(p, "wifi");
+                const list = pieces(w, ScrollBox).find(s => s.visible);
+                const box = pieces(w, Box).find(b => b.visible && b.kind === "open");
+                const head = pieces(box, ItemRow)[0];
+                ok("cut: the box's head in the list's view", inView(list.flick, head), head.mapToItem(list.flick, 0, 0).y);
+            },
+            // Both scroll (the list at its room, the body past the maximum):
+            // the list's bar inside its right edge, the body's in the lane
+            () => scene("network/other-eap", {
+                    settings: {
+                        island: {
+                            scale: 1.5
+                        }
+                    },
+                    use: ["manyNetworks"]
                 }),
             () => hold(400),
             () => {
                 const p = panel("network");
-                const pair = row(p, "Pair new device");
+                const list = pieces(find(p, "wifi"), ScrollBox).find(s => s.visible);
+                const lanes = pieces(p, ScrollLane);
+                const lb = lanes.find(b => b.flick === list.flick) ?? null, bb = lanes.find(b => b.flick === p.bodyScroll.flick) ?? null;
+                ok("lanes: the list and the body scroll", list.scrolls && p.bodyScroll.scrolls, [list.scrolls, p.bodyScroll.scrolls]);
+                ok("lanes: both bars show", lb?.visible && bb?.visible, [lb?.visible, bb?.visible]);
+                const lx = lb ? lb.mapToItem(list, 0, 0).x : -1;
+                ok("lanes: the list's bar inside its right edge", lx >= 0 && lx + lb.width <= list.width + 0.5, [lx, list.width]);
+                ok("lanes: the body's bar right of the list", bb && bb.mapToItem(p, 0, 0).x >= list.mapToItem(p, 0, 0).x + list.width - 0.5, bb?.mapToItem(p, 0, 0).x);
+            },
+            // Pair new device pushing the panel to its maximum: the paired
+            // list keeps its height and its rows their places, the box opens
+            // below; devices found while it searches grow the list in it
+            () => {
                 before = {
+                    world: {
+                        bluetooth: {
+                            searching: false,
+                            visible: true,
+                            devices: [{ name: "WH-1000XM4", icon: "audio-headset", connected: true, paired: true, battery: 0.8 }, { name: "MX Master 3", icon: "input-mouse", paired: true }, { name: "Pixel 8", icon: "phone", paired: true }, { name: "JBL Flip 6", icon: "audio-card" }, { name: "Tile Mate" }, { name: "Canon EOS R8", icon: "camera-photo" }, { name: "Galaxy S24", icon: "phone" }, { name: "Keychron K3", icon: "input-keyboard" }]
+                        }
+                    }
+                };
+                return scene("network/bluetooth", {
+                    settings: {
+                        island: {
+                            scale: 1.3
+                        }
+                    },
+                    world: before.world
+                });
+            },
+            () => hold(400),
+            () => {
+                const p = panel("network");
+                const pair = row(p, "Pair new device");
+                const paired = pieces(find(p, "bluetooth"), ScrollBox).find(s => s.visible && s.grows);
+                before = {
+                    world: before.world,
                     first: row(p, "WH-1000XM4").mapToItem(p, 0, 0).y,
-                    pair: pair.mapToItem(p, 0, 0).y
+                    pair: pair.mapToItem(p, 0, 0).y,
+                    paired: paired.height
                 };
                 pointer.mouseClick(pair, pair.width / 2, pair.height / 2);
                 return waitFor(() => p.atMax, 3000, "pair: the panel at its maximum");
@@ -106,11 +240,36 @@ import qs.widgets
             () => hold(700),
             () => {
                 const p = panel("network");
+                const bt = find(p, "bluetooth");
                 const box = pieces(p, Box).find(b => b.visible && b.kind === "open") ?? null;
+                const lists = pieces(bt, ScrollBox).filter(s => s.visible && s.grows);
                 ok("pair: the box opens", box !== null);
                 check("pair: the paired rows stay put", row(p, "WH-1000XM4").mapToItem(p, 0, 0).y, before.first);
+                check("pair: the paired list keeps its height", lists[0]?.height, before.paired);
                 const head = box ? pieces(box, ItemRow)[0] : null;
                 ok("pair: the box's head where the row was, or under it", head && head.mapToItem(p, 0, 0).y >= before.pair - 0.5, [head?.mapToItem(p, 0, 0).y, before.pair]);
+                check("pair: the found devices' list has the paired one's room", lists[1]?.room, lists[0]?.room);
+                before.head = head.mapToItem(p, 0, 0).y;
+                before.found = lists[1].height;
+                const devices = before.world.bluetooth.devices.concat([{ name: "Pixel Buds", icon: "audio-headset" }, { name: "Garmin", icon: "phone" }]);
+                Fixture.apply({
+                    bluetooth: Object.assign({}, before.world.bluetooth, {
+                        searching: true,
+                        devices: devices
+                    })
+                });
+                return waitFor(() => find(p, "bluetooth").nearbyDevices.length === 7, 3000, "two more devices found");
+            },
+            () => hold(400),
+            () => {
+                const p = panel("network");
+                const bt = find(p, "bluetooth");
+                const box = pieces(p, Box).find(b => b.visible && b.kind === "open") ?? null;
+                const lists = pieces(bt, ScrollBox).filter(s => s.visible && s.grows);
+                check("search: the paired rows stay put", row(p, "WH-1000XM4").mapToItem(p, 0, 0).y, before.first);
+                check("search: the paired list keeps its height", lists[0]?.height, before.paired);
+                check("search: the box's head stays", box ? pieces(box, ItemRow)[0].mapToItem(p, 0, 0).y : null, before.head);
+                ok("search: the found list grows, within its room", lists[1].height > before.found && lists[1].height <= lists[1].room + 0.5, [lists[1].height, before.found, lists[1].room]);
             },
             // A source's missing tool: Missing, its line in the body role
             // and what it costs in the secondary one

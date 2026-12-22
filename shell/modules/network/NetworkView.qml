@@ -56,13 +56,6 @@ PanelView {
     readonly property bool pairAtEnd: pairOpen && !bluetooth.requestNested
     readonly property bool codeOpen: pairOpen && PairKinds.entry.includes(Bluez.requestKind)
 
-    // network.rows rows (a fraction shows part of the next) and their gaps
-    readonly property real rowsRoom: {
-        const n = Settings.values.network.rows;
-        return Math.floor(n * Theme.rowHeightTall + (Math.ceil(n) - 1) * Theme.rowGap);
-    }
-    readonly property bool rowsFixed: Settings.isOn("network.rowsFixed")
-
     // Set and called by the gallery's steps
     property alias joinSecurity: wifi.otherSecurity
     property alias joinCa: wifi.rowCa
@@ -243,9 +236,6 @@ PanelView {
         panel: root
         picker: caPicker
         shown: root.tab === "wifi"
-        rowsRoom: root.rowsRoom
-        rowsFixed: root.rowsFixed
-        room: root.bodyRoom
     }
 
     BluetoothList {
@@ -254,15 +244,15 @@ PanelView {
         objectName: "bluetooth"
         panel: root
         shown: root.tab === "bluetooth"
-        rowsRoom: root.rowsRoom
-        rowsFixed: root.rowsFixed
-        room: root.bodyRoom - (root.pairAtEnd ? pairBox.implicitHeight + root.spacing : 0)
     }
 
+    // Nothing in its place at rest, its gap too
     Box {
         id: pairBox
 
         kind: "open"
+        temporary: true
+        restRoom: -root.spacing
         visible: root.pairAtEnd
 
         PairBox {

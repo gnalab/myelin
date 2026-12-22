@@ -6,11 +6,11 @@
    ""
   ]
  ],
- "connect-other-grows-list": [
+ "connect-other-box-not-temporary": [
   [
    "modules/network/WifiList.qml",
-   "readonly property real listRoom: rowsRoom + (rowBoxOpen ? rowBox.implicitHeight - Theme.rowHeightTall : 0)",
-   "readonly property real listRoom: rowsRoom + (boxOpen ? (otherOpen ? otherBox : rowBox).implicitHeight - Theme.rowHeightTall : 0)"
+   "        kind: \"open\"\n        temporary: true\n        restRoom: otherRow.implicitHeight\n",
+   "        kind: \"open\"\n"
   ]
  ],
  "connect-other-not-action": [
@@ -20,17 +20,31 @@
    "        visible: root.otherRowWanted\n"
   ]
  ],
- "connect-never-unfolds": [
+ "connect-row-box-not-temporary": [
   [
    "modules/network/WifiList.qml",
-   "readonly property bool unfolded: listShown && foldedHeight + restHeight > room + 0.5",
-   "readonly property bool unfolded: false"
+   "            kind: \"open\"\n            temporary: true\n",
+   "            kind: \"open\"\n"
+  ]
+ ],
+ "connect-pair-box-not-temporary": [
+  [
+   "modules/network/BluetoothList.qml",
+   "        kind: \"open\"\n        temporary: true\n        restRoom: pairRow.implicitHeight\n",
+   "        kind: \"open\"\n"
+  ]
+ ],
+ "connect-list-not-growable": [
+  [
+   "modules/network/WifiList.qml",
+   "        grows: true\n        rowHeight: Theme.rowHeightTall\n        visible: root.listShown\n",
+   "        visible: root.listShown\n"
   ]
  ],
  "connect-no-reveal": [
   [
    "modules/network/WifiList.qml",
-   "        if (withBox)\n            scroller.reveal(box, false);\n        const line = activeForm.focusedLine();\n        if (line)\n            scroller.reveal(line, false);\n",
+   "        if (withBox)\n            scroller.reveal(head, false);\n        const line = activeForm.focusedLine();\n        if (line)\n            scroller.reveal(line, false);\n",
    ""
   ]
  ],
@@ -150,7 +164,7 @@
   ["modules/network/BluetoothList.qml", "panel.bodyScroll.reveal(boxHead, false);", "panel.bodyScroll.reveal(box, false);"]
  ],
  "wifi-reveal-whole-box": [
-  ["modules/network/WifiList.qml", "const box = otherOpen ? otherHead : rowBox;", "const box = otherOpen ? otherBox : rowBox;"],
-  ["modules/network/WifiList.qml", "    onUnfoldedChanged: showOpen(false)", "    onUnfoldedChanged: showOpen(true)"]
+  ["modules/network/WifiList.qml", "const head = otherOpen ? otherHead : rowHead;", "const head = otherOpen ? otherBox : rowBox;"],
+  ["modules/network/WifiList.qml", "        function onScrollsChanged(): void {\n            root.showOpen(false);", "        function onScrollsChanged(): void {\n            root.showOpen(true);"]
  ]
 }

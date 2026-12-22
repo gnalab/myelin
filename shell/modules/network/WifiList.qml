@@ -12,21 +12,18 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// The Wi-Fi tab's body: the networks in `rowsRoom`, then "Other network". One
-// box opens at a time where it was pressed (a row's details or JoinForm, or the
-// hidden network's join under the list). The box lives outside the rows, so a
-// scan that re-sorts or drops its network keeps what is typed.
+// The Wi-Fi tab's body: the networks (a list in the panel's body, its room from
+// the panel), then "Other network". One box opens at a time where it was
+// pressed (a row's details or JoinForm inside the list, or the hidden network's
+// join under it). The box lives outside the rows, so a scan that re-sorts or
+// drops its network keeps what is typed.
 ColumnLayout {
     id: root
 
-    // Its body is the one scroll past the panel's maximum
+    // Its body scrolls past the panel's maximum
     required property PanelView panel
     property CaPicker picker: null
     property bool shown: false
-    property real rowsRoom: 0
-    property bool rowsFixed: true
-    // The most this part may take of the panel's body
-    property real room: Infinity
 
     // The open row's network name; "" for none
     property string openFor: ""
@@ -64,13 +61,6 @@ ColumnLayout {
     }
     readonly property int openIndex: openFor === "" ? -1 : shownNetworks.findIndex(n => n.name === openFor)
     readonly property bool listShown: listOpen && shownNetworks.length > 0
-
-    // network.rows rows, grown by an open box's lines
-    readonly property real listRoom: rowsRoom + (rowBoxOpen ? rowBox.implicitHeight - Theme.rowHeightTall : 0)
-    readonly property real foldedHeight: rowsFixed ? listRoom : Math.min(list.contentHeight, listRoom)
-    readonly property real restHeight: (emptyWanted ? (rowsFixed ? empty.Layout.preferredHeight : empty.implicitHeight) + spacing : 0) + (otherRowWanted ? otherRow.implicitHeight + spacing : 0) + (otherOpen ? otherBox.implicitHeight + spacing : 0)
-    // Past the panel's maximum: the list as tall as its rows, the body scrolls
-    readonly property bool unfolded: listShown && foldedHeight + restHeight > room + 0.5
     readonly property bool emptyWanted: shown && (!listOpen || shownNetworks.length === 0 && !boxOpen)
     readonly property bool otherRowWanted: listOpen && form !== "other"
 
@@ -210,7 +200,9 @@ ColumnLayout {
         Qt.callLater(scrollOpen);
     }
 
-    // The box from its head, then the focused field's line, in whichever view scrolls
+    // The box's head, then the focused field's line: a row's box in the list's
+    // view (and the body's while that scrolls too), Other network's in the
+    // body's; the rows above stay put
     function scrollOpen(): void {
         const withBox = boxAsked;
         boxAsked = false;
@@ -218,11 +210,10 @@ ColumnLayout {
             return;
         panel.bodyScroll.settle();
         list.settle();
-        const inList = rowBoxOpen && !unfolded;
-        const scroller = inList ? list : panel.bodyScroll;
-        const box = otherOpen ? otherHead : rowBox;
+        const scroller = rowBoxOpen ? list : panel.bodyScroll;
+        const head = otherOpen ? otherHead : rowHead;
         if (withBox)
-            scroller.reveal(box, false);
+            scroller.reveal(head, false);
         const line = activeForm.focusedLine();
         if (line)
             scroller.reveal(line, false);
@@ -276,7 +267,15 @@ ColumnLayout {
         if (formOpen)
             Qt.callLater(focusForm);
     }
-    onUnfoldedChanged: showOpen(false)
+
+    // The body starts scrolling: the focused line in its view
+    Connections {
+        target: root.panel.bodyScroll
+
+        function onScrollsChanged(): void {
+            root.showOpen(false);
+        }
+    }
 
     Connections {
         target: root.picker
@@ -315,8 +314,8 @@ ColumnLayout {
         id: slot
 
         readonly property Flickable flick: list.flick
-        readonly property bool inView: root.unfolded || y + height > flick.contentY && y < flick.contentY + flick.height
-        readonly property bool middleIn: root.unfolded || y + height / 2 >= flick.contentY && y + height / 2 < flick.contentY + flick.height
+        readonly property bool inView: y + height > flick.contentY && y < flick.contentY + flick.height
+        readonly property bool middleIn: y + height / 2 >= flick.contentY && y + height / 2 < flick.contentY + flick.height
 
         Layout.fillWidth: true
         implicitHeight: item.implicitHeight
@@ -411,7 +410,6 @@ ColumnLayout {
     EmptyState {
         id: empty
 
-        Layout.preferredHeight: root.rowsFixed ? root.rowsRoom + (root.otherRowWanted ? 0 : root.spacing + otherRow.implicitHeight) : -1
         visible: root.emptyWanted
         text: root.wifiBlocked ? "Wi-Fi is blocked" : !Network.wifiEnabled ? "Wi-Fi is off" : "Scanning"
         reason: root.wifiBlocked ? "A hardware switch or rfkill turned it off" : ""
@@ -421,9 +419,9 @@ ColumnLayout {
     ScrollBox {
         id: list
 
-        Layout.preferredHeight: root.unfolded ? contentHeight : root.foldedHeight
+        grows: true
+        rowHeight: Theme.rowHeightTall
         visible: root.listShown
-        room: root.unfolded ? Infinity : root.listRoom
         spacing: Theme.rowGap
         onHeightChanged: root.showOpen(false)
 
@@ -440,14 +438,18 @@ ColumnLayout {
             delegate: InView {}
         }
 
+        // In a row's place
         Box {
             id: rowBox
 
             kind: "open"
+            temporary: true
             visible: root.rowBoxOpen
             onImplicitHeightChanged: root.showOpen(true)
 
             WifiItem {
+                id: rowHead
+
                 Layout.fillWidth: true
                 head: true
                 modelData: root.openNetwork ?? {
@@ -493,10 +495,13 @@ ColumnLayout {
         onClicked: root.openJoin("")
     }
 
+    // In the Other network row's place
     Box {
         id: otherBox
 
         kind: "open"
+        temporary: true
+        restRoom: otherRow.implicitHeight
         visible: root.otherOpen
         onImplicitHeightChanged: root.showOpen(false)
 

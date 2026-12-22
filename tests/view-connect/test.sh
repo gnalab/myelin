@@ -3,8 +3,13 @@
 #   view     in the gallery's offscreen config, its scenarios (view.qml,
 #            cut into the gallery shell; GALLERY_HOLD: no walk): an action
 #            row (Other network) opens its Box under the list, the list
-#            keeps its room; at the panel's maximum the header stays and the
-#            body, the one scroll, shows the box from its head; a source's
+#            keeps its room; a box opening (Other network, an 802.1X row's,
+#            Pair new device) moves no row above it and changes no list's
+#            height, at the panel's maximum the header stays and the body
+#            scrolls the rest, showing the box from its head; networks or
+#            devices found while a box shows move nothing above it; a row
+#            cut at the list's end opens its box with its head shown; with the
+#            list and the body both scrolling, each bar has its place; a source's
 #            missing tool shows as Missing (its line, what it costs); the
 #            read-only rows (services, the wired row, the kill switch, a
 #            pairing request) don't light under the pointer

@@ -12,18 +12,15 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// The Bluetooth tab's body: the paired devices in `rowsRoom`, then "Pair new
-// device", whose box searches with a Visible switch and lists the devices found.
-// A pairing request for one of those opens at its row (PairBox).
+// The Bluetooth tab's body: the paired devices (a list in the panel's body, its
+// room from the panel), then "Pair new device", whose box searches with a
+// Visible switch and lists the devices found (a list of the same room). A
+// pairing request for one of those opens at its row (PairBox).
 ColumnLayout {
     id: root
 
     required property PanelView panel
     property bool shown: false
-    property real rowsRoom: 0
-    property bool rowsFixed: true
-    // The most this part may take of the panel's body
-    property real room: Infinity
     // Until Done
     property bool pressed: false
 
@@ -52,13 +49,6 @@ ColumnLayout {
             "camera-video": ["camera", "Camera"],
             "printer": ["printer", "Printer"]
         })
-
-    readonly property real pairedFolded: pairedDevices.length === 0 ? 0 : rowsFixed ? rowsRoom : Math.min(paired.contentHeight, rowsRoom)
-    readonly property real nearbyFolded: Math.min(nearby.contentHeight, rowsRoom)
-    readonly property real boxRest: boxHead.implicitHeight + visibleRow.implicitHeight + (nearbyDevices.length > 0 ? divider.implicitHeight : 0) + 3 * Theme.rowGap + 2 * Theme.groupPadding
-    readonly property real restHeight: (emptyWanted ? (rowsFixed ? empty.Layout.preferredHeight : empty.implicitHeight) + spacing : 0) + (listOpen && !boxOpen ? pairRow.implicitHeight + spacing : 0) + (boxOpen ? boxRest + spacing : 0)
-    // Past the panel's maximum the panel's body is the one scroll
-    readonly property bool unfolded: listOpen && pairedFolded + (boxOpen ? nearbyFolded : 0) + restHeight > room + 0.5
 
     function search(): void {
         pressed = true;
@@ -90,10 +80,8 @@ ColumnLayout {
             return;
         panel.bodyScroll.settle();
         nearby.settle();
-        if (unfolded)
-            panel.bodyScroll.reveal(slot, false);
-        else
-            nearby.reveal(slot, false);
+        // In the list's view, then the body's while that scrolls too
+        nearby.reveal(slot, false);
     }
 
     function forget(): void {
@@ -124,7 +112,15 @@ ColumnLayout {
         if (requestNested)
             Qt.callLater(showRequest);
     }
-    onUnfoldedChanged: Qt.callLater(showRequest)
+
+    // The body starts scrolling: the request in its view
+    Connections {
+        target: root.panel.bodyScroll
+
+        function onScrollsChanged(): void {
+            Qt.callLater(root.showRequest);
+        }
+    }
 
     // Buttons only under the pointer, so the battery shows
     component BtRow: ItemRow {
@@ -190,8 +186,8 @@ ColumnLayout {
 
         required property var modelData
         property Flickable flick
-        readonly property bool inView: root.unfolded || y + height > flick.contentY && y < flick.contentY + flick.height
-        readonly property bool middleIn: root.unfolded || y + height / 2 >= flick.contentY && y + height / 2 < flick.contentY + flick.height
+        readonly property bool inView: y + height > flick.contentY && y < flick.contentY + flick.height
+        readonly property bool middleIn: y + height / 2 >= flick.contentY && y + height / 2 < flick.contentY + flick.height
         readonly property bool nests: root.requestNested && Bluez.isPairing(modelData)
 
         function clear(): void {
@@ -248,7 +244,6 @@ ColumnLayout {
     EmptyState {
         id: empty
 
-        Layout.preferredHeight: root.rowsFixed ? root.rowsRoom + (root.listOpen ? 0 : root.spacing + pairRow.implicitHeight) : -1
         visible: root.emptyWanted
         text: Bluez.blocked ? "Bluetooth is blocked" : !Bluez.enabled ? "Bluetooth is off" : "No devices"
         reason: Bluez.blocked ? "A hardware switch or rfkill turned it off" : ""
@@ -257,10 +252,9 @@ ColumnLayout {
     ScrollBox {
         id: paired
 
-        // Unfolding never shrinks it: what is under it stays put
-        Layout.preferredHeight: root.unfolded ? Math.max(contentHeight, root.pairedFolded) : root.pairedFolded
+        grows: true
+        rowHeight: Theme.rowHeightTall
         visible: root.listOpen && root.pairedDevices.length > 0
-        room: root.unfolded ? Infinity : root.rowsRoom
         spacing: Theme.rowGap
 
         Repeater {
@@ -283,10 +277,13 @@ ColumnLayout {
         onClicked: root.search()
     }
 
+    // In the Pair new device row's place
     Box {
         id: box
 
         kind: "open"
+        temporary: true
+        restRoom: pairRow.implicitHeight
         visible: root.boxOpen
 
         ItemRow {
@@ -308,8 +305,6 @@ ColumnLayout {
         }
 
         ItemRow {
-            id: visibleRow
-
             clickable: false
             title: "Visible to other devices"
             subtitle: "Other devices can find this computer"
@@ -327,17 +322,15 @@ ColumnLayout {
         }
 
         Divider {
-            id: divider
-
             visible: root.nearbyDevices.length > 0
         }
 
         ScrollBox {
             id: nearby
 
-            Layout.preferredHeight: root.unfolded ? contentHeight : root.nearbyFolded
+            grows: true
+            rowHeight: Theme.rowHeightTall
             visible: root.nearbyDevices.length > 0
-            room: root.unfolded ? Infinity : root.rowsRoom
             spacing: Theme.rowGap
             ground: Theme.selection
 
