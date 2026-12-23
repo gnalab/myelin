@@ -79,6 +79,7 @@ GalleryRunner {
             const kb = rows("look.keyboard")[0];
             check("ticks: the keyboard light's steps as ticks", kb?.control?.steps, 3);
             check("ticks: the value names the step", kb?.valueText, "Low");
+            check("rows: the keyboard light one row high", kb?.height, Theme.rowHeight);
             return scene("look/display-off");
         }, () => {
             check("display off: the wallpaper alone", present(), ["look.wallpaper"]);
@@ -115,6 +116,9 @@ GalleryRunner {
             check("linked: three rows, the island's first", r.map(x => x.title), ["DELL U2720Q", "Built-in · eDP-1", "LG HDR 4K · DP-2"]);
             check("linked: the link lit on the linked rows", r.map(x => link(x)?.active), [true, true, false]);
             check("linked: each row's value is its level", r.map(x => x.valueText), ["70%", "55%", "30%"]);
+            check("rows: each display one row high", r.map(x => x.height), [Theme.rowHeight, Theme.rowHeight, Theme.rowHeight]);
+            check("rows: a row and a row gap apart", [1, 2].map(i => Math.round(r[i].mapToItem(null, 0, 0).y - r[i - 1].mapToItem(null, 0, 0).y)), [Theme.rowHeight + Theme.rowGap, Theme.rowHeight + Theme.rowGap]);
+            check("rows: the content at the row inset", Math.round(r[0].contentItem.x), Theme.rowPadding);
             // DELL from 0.7 to 0.8: Built-in from 0.55 by the same 0.1
             Brightness.calls = [];
             r[0].moved(0.8);

@@ -55,6 +55,7 @@ GalleryRunner {
             const l = piece(p, ListBox, "apps");
             check("apps: the list's room is the panel's level", l.room, p.listRoom);
             ok("apps: the list in it, scrolling", l.scrolls && l.height === l.heightIn(p.listRoom), [l.scrolls, l.height, p.listRoom]);
+            check("apps: a row and a row gap apart", Math.round(l.itemAtIndex(1).y - l.itemAtIndex(0).y), Theme.rowHeight + Theme.rowGap);
             p.focusAt(p.rows().length - 1);
             return waitFor(() => {
                 const last = l.itemAtIndex(l.count - 1);
@@ -83,6 +84,10 @@ GalleryRunner {
             field.accept();
             check("typing: past the top, the top", last(Audio), ["setVolume", Audio.max]);
             const app = appRow("Firefox").row;
+            // Every level is a row: one row high, its content at the row inset
+            const at = x => Math.round(x.mapToItem(p, 0, 0).x);
+            check("rows: the volume and an app one row high", [volume.height, app.height], [Theme.rowHeight, Theme.rowHeight]);
+            check("rows: the volume's and an app's slider at the row inset", [at(piece(volume, Slider)) - at(volume) >= Theme.rowPadding, at(app.contentItem) - at(app)], [true, Theme.rowPadding]);
             app.field.type("20");
             app.field.accept();
             check("typing: an app's level", last(Audio), ["setAppVolume", "Firefox", 0.2]);

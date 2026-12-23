@@ -107,9 +107,8 @@ ItemRow {
             Component.onCompleted: row.level = level
             Layout.fillWidth: false
             Layout.preferredWidth: Math.round(row.width * Theme.rowDetailShare)
-            Layout.leftMargin: 0
-            Layout.rightMargin: 0
-            Layout.bottomMargin: 0
+            // Inside the row's own padding
+            horizontalPadding: 0
             form: "list"
             step: row.entry.step
             typing: true

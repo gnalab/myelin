@@ -119,6 +119,7 @@ PanelSection {
                 Layout.preferredHeight: Math.max(contentHeight, contentItem.childrenRect.height)
                 visible: count > 0 || rows > 0
                 interactive: false
+                spacing: Theme.rowGap
                 model: ScriptModel {
                     values: root.ordered
                 }
@@ -159,8 +160,8 @@ PanelSection {
                         })
                     property IconButton link: null
 
-                    width: list.width
-                    implicitHeight: box.implicitHeight
+                    width: ListView.view ? ListView.view.width : implicitWidth
+                    implicitHeight: level.implicitHeight
                     Component.onCompleted: {
                         list.rows++;
                         link = root.buttonIn(level);
@@ -189,28 +190,22 @@ PanelSection {
                         when: entry.link !== null
                     }
 
-                    ColumnLayout {
-                        id: box
+                    LevelRow {
+                        id: level
 
                         width: parent.width
-                        spacing: 0
-
-                        LevelRow {
-                            id: level
-
-                            form: root.many ? "list" : "main"
-                            glyph: root.many ? "monitor" : ""
-                            icon: root.many ? "link" : "sun"
-                            toggles: root.many
-                            toggleName: "Link"
-                            title: root.many ? entry.shown.name : ""
-                            step: levelKeys.step
-                            typing: true
-                            value: entry.shown.level
-                            onMoved: value => Brightness.lead(entry.modelData, value)
-                            onTyped: value => Brightness.lead(entry.modelData, value)
-                            onToggled: Brightness.setLinked(entry.modelData, !entry.modelData.linked)
-                        }
+                        form: root.many ? "list" : "main"
+                        glyph: root.many ? "monitor" : ""
+                        icon: root.many ? "link" : "sun"
+                        toggles: root.many
+                        toggleName: "Link"
+                        title: root.many ? entry.shown.name : ""
+                        step: levelKeys.step
+                        typing: true
+                        value: entry.shown.level
+                        onMoved: value => Brightness.lead(entry.modelData, value)
+                        onTyped: value => Brightness.lead(entry.modelData, value)
+                        onToggled: Brightness.setLinked(entry.modelData, !entry.modelData.linked)
                     }
                 }
             }

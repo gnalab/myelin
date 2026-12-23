@@ -30,8 +30,8 @@
  "look-lead-alone": [
   [
    "modules/display/DisplaySection.qml",
-   "                            onMoved: value => Brightness.lead(entry.modelData, value)\n",
-   "                            onMoved: value => Brightness.setLevel(entry.modelData, value)\n"
+   "                        onMoved: value => Brightness.lead(entry.modelData, value)\n",
+   "                        onMoved: value => Brightness.setLevel(entry.modelData, value)\n"
   ]
  ],
  "look-link-toggle-same": [
@@ -79,22 +79,22 @@
  "look-display-no-typing": [
   [
    "modules/display/DisplaySection.qml",
-   "                            typing: true\n",
-   "                            typing: false\n"
+   "                        typing: true\n",
+   "                        typing: false\n"
   ]
  ],
  "look-display-typed-ignored": [
   [
    "modules/display/DisplaySection.qml",
-   "                            onTyped: value => Brightness.lead(entry.modelData, value)\n",
-   "                            onTyped: value => {}\n"
+   "                        onTyped: value => Brightness.lead(entry.modelData, value)\n",
+   "                        onTyped: value => {}\n"
   ]
  ],
  "look-keyboard-typed-ignored": [
   [
    "modules/display/KeyboardSection.qml",
-   "                onTyped: value => Brightness.setLevel(root.light, value)\n",
-   "                onTyped: value => {}\n"
+   "            onTyped: value => Brightness.setLevel(root.light, value)\n",
+   "            onTyped: value => {}\n"
   ]
  ],
  "look-keyboard-no-ticks": [
@@ -206,8 +206,29 @@
  "look-ddc-value-waits": [
   [
    "modules/display/DisplaySection.qml",
-   "                            value: entry.shown.level\n",
-   "                            value: entry.shown.level\n                            valueText: \"…\"\n"
+   "                        value: entry.shown.level\n",
+   "                        value: entry.shown.level\n                        valueText: \"…\"\n"
+  ]
+ ],
+ "look-level-row-short": [
+  [
+   "patterns/LevelRow.qml",
+   "implicitHeight: Math.max(Theme.rowHeight, implicitContentHeight + topPadding + bottomPadding)",
+   "implicitHeight: implicitContentHeight + topPadding + bottomPadding"
+  ]
+ ],
+ "look-level-no-inset": [
+  [
+   "patterns/LevelRow.qml",
+   "horizontalPadding: Theme.rowPadding",
+   "horizontalPadding: 0"
+  ]
+ ],
+ "look-display-rows-touch": [
+  [
+   "modules/display/DisplaySection.qml",
+   "                spacing: Theme.rowGap\n",
+   ""
   ]
  ]
 }

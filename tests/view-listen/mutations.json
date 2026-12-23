@@ -257,5 +257,12 @@
    "        column.uniformCellSizes = !column.uniformCellSizes;\n        column.uniformCellSizes = !column.uniformCellSizes;\n",
    ""
   ]
+ ],
+ "listen-app-row-short": [
+  [
+   "modules/sound/SoundView.qml",
+   "implicitHeight: appRow.implicitHeight",
+   "implicitHeight: Theme.sliderHeight"
+  ]
  ]
 }

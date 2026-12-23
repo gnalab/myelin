@@ -296,9 +296,8 @@ PanelView {
                 return middle >= f.contentY && middle <= f.contentY + f.height;
             }
 
-            width: appList.width
-            implicitHeight: Theme.rowHeight
-            height: implicitHeight
+            width: ListView.view ? ListView.view.width : implicitWidth
+            implicitHeight: appRow.implicitHeight
 
             // Takes back the focus from a removed row's slider, closes its Play on
             ListView.onRemove: {
@@ -323,9 +322,7 @@ PanelView {
             LevelRow {
                 id: appRow
 
-                anchors.verticalCenter: parent.verticalCenter
-                x: Theme.rowPadding
-                width: parent.width - 2 * Theme.rowPadding
+                width: parent.width
                 form: "list"
                 title: app.modelData
                 picture: Audio.appIcon(app.modelData)

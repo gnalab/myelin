@@ -52,27 +52,21 @@ PanelSection {
     LevelKeys {
         id: levelKeys
 
-        implicitHeight: column.implicitHeight
+        implicitHeight: row.implicitHeight
         rows: () => [row]
 
-        ColumnLayout {
-            id: column
+        LevelRow {
+            id: row
 
             width: parent.width
-            spacing: 0
-
-            LevelRow {
-                id: row
-
-                icon: "keyboard"
-                step: levelKeys.step
-                value: root.light?.level ?? 0
-                valueText: root.stepped ? root.stepNames[Math.round(Math.max(0, Math.min(1, value)) * (root.stepNames.length - 1))] : Format.percent(value)
-                // A value naming a step has no field (LevelRow types percents)
-                typing: true
-                onMoved: value => Brightness.setLevel(root.light, value)
-                onTyped: value => Brightness.setLevel(root.light, value)
-            }
+            icon: "keyboard"
+            step: levelKeys.step
+            value: root.light?.level ?? 0
+            valueText: root.stepped ? root.stepNames[Math.round(Math.max(0, Math.min(1, value)) * (root.stepNames.length - 1))] : Format.percent(value)
+            // A value naming a step has no field (LevelRow types percents)
+            typing: true
+            onMoved: value => Brightness.setLevel(root.light, value)
+            onTyped: value => Brightness.setLevel(root.light, value)
         }
 
         // Steps as ticks on the bar (LevelRow's own steps are a Segmented)

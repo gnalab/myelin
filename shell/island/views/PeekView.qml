@@ -150,9 +150,8 @@ IslandView {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.leftMargin: root.padding
-        anchors.rightMargin: root.padding
         anchors.verticalCenter: parent.verticalCenter
+        horizontalPadding: root.padding
         visible: root.isLevel || root.isStatus
         enabled: false
         icon: root.iconName()
