@@ -70,13 +70,8 @@ ColumnLayout {
         }
     }
 
-    // Button labels on the text inset; ∞ ends where the switch ends
-    RowLayout {
-        Layout.fillWidth: true
-        Layout.leftMargin: Theme.rowPadding - Theme.buttonPadding
-        Layout.rightMargin: Theme.rowPadding
-        spacing: Theme.gap
-
+    // ∞ ends where the switch ends
+    ButtonLine {
         FoldRow {
             id: stepRow
 

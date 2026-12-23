@@ -285,5 +285,12 @@
    "        standsFor: root.bodyScroll\n",
    ""
   ]
+ ],
+ "system-footer-no-inset": [
+  [
+   "patterns/ButtonLine.qml",
+   "    leftPadding: Theme.rowPadding - Theme.buttonPadding",
+   "    leftPadding: 0"
+  ]
  ]
 }

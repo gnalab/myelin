@@ -8,16 +8,13 @@ import qs.widgets
 
 // A panel's last line: text buttons (`actions`) at the start, one named switch (`trailing`) or a `count` at
 // the end
-RowLayout {
+ButtonLine {
     id: root
 
     property string count: ""
     property alias actions: actionsRow.data
     property alias trailing: trailingRow.data
 
-    Layout.fillWidth: true
-    Layout.leftMargin: Theme.rowPadding - Theme.buttonPadding
-    Layout.rightMargin: Theme.rowPadding
     spacing: Theme.rowPadding
 
     RowLayout {

@@ -88,6 +88,7 @@ GalleryRunner {
             check("footer: the count", f.count, n + (n === 1 ? " notification" : " notifications"));
             const clear = pieces(f, Button).find(b => b.text === "Clear all") ?? null;
             ok("footer: Clear all in it", clear !== null && clear.visible);
+            check("footer: its label on the text inset", clear ? Math.round(clear.mapToItem(f, 0, 0).x) + Theme.buttonPadding : null, Theme.rowPadding);
             ok("footer: no Clear all in the body", !pieces(p.bodyScroll, Button).some(b => b.text === "Clear all"));
             const acts = pieces(p, FoldRow, "actions");
             ok("actions: each entry's +n opens the island's menu", acts.length > 0 && acts.every(r => r.menuHost === IslandState), acts.length);
