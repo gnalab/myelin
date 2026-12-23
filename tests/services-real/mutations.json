@@ -159,5 +159,19 @@
    "\nbackground {{myelin.ground.hex}}\n",
    "\nbackground {{myelin.surface.hex}}\n"
   ]
+ ],
+ "real-ddc-debounced": [
+  [
+   "modules/display/Brightness.qml",
+   "        d.generation++;\n        kick(d);\n",
+   "        d.generation++;\n        if (d.kind === \"ddc\")\n            d.settle.restart();\n        else\n            kick(d);\n"
+  ]
+ ],
+ "real-ddc-checks-run": [
+  [
+   "modules/display/Brightness.qml",
+   "\"--skip-ddc-checks\", \"--noverify\", \"setvcp\"",
+   "\"--noverify\", \"setvcp\""
+  ]
  ]
 }

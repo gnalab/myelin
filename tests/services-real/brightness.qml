@@ -79,6 +79,33 @@ ShellRoot {
                     panel: 150,
                     monitor: 65
                 });
-            }]
+                const r = t.run(`: > "${root.ddc}/calls"`);
+                return t.waitFor(() => r.done, 5000, "the calls cleared");
+            }, () => {
+                // A drag: a change every 100 ms; the first is written at once, the newest after the write
+                Brightness.lead(root.monitor, 0.70);
+                return t.hold(100);
+            }, () => {
+                Brightness.lead(root.monitor, 0.72);
+                return t.hold(100);
+            }, () => {
+                Brightness.lead(root.monitor, 0.74);
+                return t.hold(100);
+            }, () => {
+                const r = t.run(`cat "${root.ddc}/calls"`);
+                t.files = {
+                    c: r
+                };
+                return t.waitFor(() => r.done, 5000, "the calls read");
+            }, () => {
+                t.check("drag: written while dragging", t.files.c.out.trim().split("\n").filter(l => l.includes("setvcp")), ["--bus 5 --skip-ddc-checks --noverify setvcp 10 70"]);
+                return t.waitFor(() => root.monitor.raw === 74 && !root.monitor.waiting && !root.monitor.busy, 10000, "the drag's end written");
+            }, () => {
+                const r = t.run(`grep setvcp "${root.ddc}/calls"`);
+                t.files = {
+                    c: r
+                };
+                return t.waitFor(() => r.done, 5000, "the calls read");
+            }, () => t.check("drag: the newest value next, the one between skipped", t.files.c.out.trim().split("\n").map(l => l.split(" ").pop()), ["70", "74"])]
     }
 }

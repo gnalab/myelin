@@ -31,7 +31,8 @@ Singleton {
     // DisplaySection sets it: DDC monitors (not polled) are read on opening
     property bool viewing: false
 
-    readonly property int ddcSettle: 250
+    // Least time between two DDC writes' starts: the monitor follows a drag, at most ~7 writes a second
+    readonly property int ddcGap: 150
 
     // How far the linked displays moved together (a level; Links.js)
     property real linkShift: 0
@@ -89,7 +90,7 @@ Singleton {
         }
 
         property Timer settle: Timer {
-            interval: root.ddcSettle
+            interval: root.ddcGap
             onTriggered: root.kick(device)
         }
 
@@ -161,18 +162,15 @@ Singleton {
         return d !== null && devices.includes(d);
     }
 
-    // Shown at once, written when the device is free (DDC: ddcSettle ms after the last change).
-    // False when the device has or gets it already.
+    // Shown at once, written when the device is free (DDC: at once, then the newest value ddcGap ms after
+    // the last write started). False when the device has or gets it already.
     function setRaw(d: var, v: int): bool {
         if (!alive(d) || d.max <= 0 || v === d.target)
             return false;
         d.wanted = v;
         d.pending = v;
         d.generation++;
-        if (d.kind === "ddc")
-            d.settle.restart();
-        else
-            kick(d);
+        kick(d);
         return true;
     }
 
@@ -260,8 +258,8 @@ Singleton {
         Log.warnOnce("brightness", key, text);
     }
 
-    // The waiting write, else (DDC) a due read. DDC jobs wait for a detect and for the changes to
-    // settle; one job per device; detect waits for every bus.
+    // The waiting write, else (DDC) a due read. DDC jobs wait for a detect and for ddcGap after a write;
+    // one job per device; detect waits for every bus.
     function kick(d: var): void {
         if (!alive(d) || d.job.running || d.settle.running)
             return;
@@ -282,9 +280,12 @@ Singleton {
         d.jobValue = v;
         d.jobGen = d.generation;
         d.jobCode = -1;
-        if (d.kind === "ddc")
-            d.job.command = kind === "get" ? ["ddcutil", "--bus", d.name, "--brief", "getvcp", "10"] : ["ddcutil", "--bus", d.name, "--noverify", "setvcp", "10", String(v)];
-        else
+        // --skip-ddc-checks: ddcutil's per-run checks cost more DDC round trips than the command
+        if (d.kind === "ddc") {
+            d.job.command = kind === "get" ? ["ddcutil", "--bus", d.name, "--skip-ddc-checks", "--brief", "getvcp", "10"] : ["ddcutil", "--bus", d.name, "--skip-ddc-checks", "--noverify", "setvcp", "10", String(v)];
+            if (kind === "set")
+                d.settle.restart();
+        } else
             d.job.command = ["brightnessctl", "-q", "-d", d.name, "set", String(v)];
         d.job.running = true;
     }
