@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 
 import qs.controls
 import qs.island
@@ -32,7 +31,6 @@ SettingsPanel {
             title: Settings.overridesBlocked || "Declared in settings.json",
             detail: "read-only"
         })
-    property string lastCopy: ""
 
     // "" at the root
     property string groupId: ""
@@ -248,9 +246,7 @@ SettingsPanel {
     function copy(row: var): void {
         if (!row?.key)
             return;
-        const tree = Settings.nest(row.key, Settings.valueAt(row.key));
-        lastCopy = JSON.stringify(tree);
-        Quickshell.clipboardText = lastCopy;
+        copyText(JSON.stringify(Settings.nest(row.key, Settings.valueAt(row.key))));
     }
 
     // Opened, its field focused (the gallery and tests)

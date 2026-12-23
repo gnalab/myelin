@@ -44,7 +44,8 @@ own lock screen and idle handling. Built with [Quickshell](https://quickshell.or
 - Battery, power profiles, lock, sleep, restart, shut down, log out
 - Lock screen and idle: dim, lock, monitors off, suspend
 - libadwaita colours with GNOME's accent, or Material You's from the wallpaper or a colour; GNOME's
-  light or dark style followed live; a Theme panel to pick them, the island as the preview
+  light or dark style followed live; a Theme panel to pick them, the island as the preview; the
+  colours exported to GTK, Qt, niri, Hyprland and terminals
 - VPN and Server panels, off by default
 
 Every module can be turned off with `<module>.enable: false`.
@@ -110,7 +111,8 @@ Optional, one feature each:
 - cliphist, wl-clipboard, wtype: clipboard history and pasting
 - ddcutil: external monitors' brightness (needs access to `/dev/i2c-*`)
 - dconf: following GNOME's colours
-- matugen: Material You colours (`theme.source` `"wallpaper"` or `"custom"`)
+- matugen: Material You colours (`theme.source` `"wallpaper"` or `"custom"`) and the theme export
+- procps' `pkill`: reloading running kitty and Ghostty after a theme export
 - NetworkManager's `nmcli`: Wi-Fi details, enterprise and hidden networks, VPN profiles
 - tailscale: Tailscale in the VPN panel
 - zenity: picking an 802.1X CA certificate
@@ -192,6 +194,26 @@ in the dock) shows every key, searchable, and applies changes at once. Each key'
 next to its default in `shell/registry/CoreSettings.qml` and `shell/modules/<name>/Module.qml`.
 `myelin ipc call settings get <key>` shows a value and the layer it comes from; `set`, `reset`
 and `reload` work the same way, and `list` shows the settings page's changes.
+
+### Export
+
+The Theme panel's Export section writes the island's colours for other apps into
+`~/.local/state/myelin/theme/` (`theme.export.<app>`, all off by default; matugen renders them). myelin
+never edits an app's own config: add the line once (the panel shows it with the real path and copies it).
+
+| App | File and line | Takes a change |
+|---|---|---|
+| GTK 4, libadwaita | `~/.config/gtk-4.0/gtk.css`: `@import url("file:///…/theme/gtk4.css");` | at app start |
+| GTK 3 | `~/.config/gtk-3.0/gtk.css`: `@import url("file:///…/theme/gtk3.css");` (themes that read the colours, like adw-gtk3) | at app start |
+| Qt (qt6ct) | `qt6ct.conf`, `[Appearance]`: `custom_palette=true`, `color_scheme_path=/…/theme/qt6ct-colors.conf` | at app start |
+| niri | end of `config.kdl`: `include optional=true "/…/theme/niri.kdl"` | at once |
+| Hyprland | end of `hyprland.lua`: `require("/…/theme/hyprland.lua")` | at once |
+| kitty | `kitty.conf`: `include /…/theme/kitty.conf` | at once (SIGUSR1) |
+| foot | `foot.ini`, before the first section: `include=/…/theme/foot.ini` | new windows |
+| Alacritty | `alacritty.toml`, `[general]`: `import = ["/…/theme/alacritty.toml"]` | at once |
+| Ghostty | its config: `config-file = ?/…/theme/ghostty.conf` | at once (SIGUSR2) |
+
+niri's file sets only colours: the focus ring and borders stay on or off as `config.kdl` has them.
 
 ## Troubleshooting
 

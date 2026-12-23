@@ -8,11 +8,15 @@ import qs.patterns
 import qs.services
 import qs.theme
 
+import "../../theme/export/Targets.js" as Targets
+
 // The theme panel: theme.source, theme.mode, theme.scheme, theme.contrast and, for custom colours,
-// theme.accent, one row each (ThemeRow). A change applies at once (the island shows it) and goes to
+// theme.accent, one row each (ThemeRow); then the Export section, a row per theme.export.* target with the
+// line its app's config takes (ExportRow). A change applies at once (the island shows it) and goes to
 // overrides.json. Wallpaper is greyed without a wallpaper image or matugen, Custom without matugen; rows
-// whose needs aren't met are greyed with the reason. Keys: Up/Down (Ctrl+J/K) select a row, Left/Right step
-// its value, Enter the next choice, the scheme's Menu or typing.
+// whose needs aren't met are greyed with the reason. Keys: Up/Down (Ctrl+J/K) select a row (past the
+// section's header), Left/Right step its value, Enter the next choice, the scheme's Menu, typing or the
+// export's switch, Ctrl+C copies an export's line.
 SettingsPanel {
     id: root
 
@@ -35,12 +39,25 @@ SettingsPanel {
         }
     ]
     readonly property var theme: Settings.values.theme
-    readonly property var rows: all.filter(r => r.key !== "theme.accent" || theme.source === "custom")
+    readonly property var keyRows: all.filter(r => r.key !== "theme.accent" || theme.source === "custom")
+    readonly property var exportHead: ({
+            head: true
+        })
+    readonly property var exports: Targets.all.map(t => ({
+                key: "theme.export." + t.id,
+                target: t
+            }))
+    // Every item of the list: the keys' rows, the Export header, the targets
+    readonly property var rows: keyRows.concat([exportHead], exports)
+    // Where the export writes
+    readonly property string exportDir: Paths.state + "/theme"
     // Tools.missing's { cmd, text, reason } while matugen is missing (tests set it)
     property var missing: Tools.missing("matugen", "")
     readonly property bool hasWallpaper: Matugen.wallpaper !== ""
     // Why a source is greyed, or ""
     readonly property string sourceNote: missing !== null ? missing.text : !hasWallpaper ? "Wallpaper needs an image" : ""
+    // The Export header's status line
+    readonly property string exportNote: missing !== null ? missing.text + ": nothing is exported" : ""
     // GNOME's accents, as the preset swatches
     readonly property var presets: Object.values(Theme.gnomeAccents)
     // The hex field has the keys (set by its row): the panel then stays open off the island
@@ -57,7 +74,11 @@ SettingsPanel {
         },
         {
             keys: "Enter",
-            text: "The next choice, the scheme's menu, or type"
+            text: "The next choice, the scheme's menu, type, or switch an export"
+        },
+        {
+            keys: "Ctrl+C",
+            text: "Copy an export's line"
         }
     ]
     helpQuestion: true
@@ -76,10 +97,22 @@ SettingsPanel {
         return missing === null && (v === "custom" || hasWallpaper);
     }
 
-    // Row `index` while its control takes input, else null
+    // Key row `index` while its control takes input, else null
     function rowAt(index: int): ThemeRow {
-        const item = list.itemAtIndex(index) as ThemeRow;
+        const item = (list.itemAtIndex(index) as ThemeItem)?.row as ThemeRow;
         return item !== null && !item.waiting ? item : null;
+    }
+
+    // The line target `t`'s app takes
+    function lineOf(t: var): string {
+        return t.line(exportDir + "/" + t.file);
+    }
+
+    // Up/Down: past the Export header
+    function moveRow(delta: int): void {
+        move(delta, true);
+        if (rows[selected]?.head)
+            move(delta, true);
     }
 
     // Left/Right: the neighbouring choice, a contrast step, the neighbouring preset
@@ -99,8 +132,15 @@ SettingsPanel {
         }
     }
 
-    // Enter: the next choice (round), the scheme's Menu, the contrast's or the accent's typing
+    // Enter: the next choice (round), the scheme's Menu, the contrast's or the accent's typing, an export on
+    // or off
     function activate(index: int): void {
+        const target = rows[index]?.target;
+        if (target) {
+            if (missing === null)
+                change(rows[index].key, theme.export[target.id] !== true);
+            return;
+        }
         const item = rowAt(index);
         const key = item?.key ?? "";
         if (key === "theme.source" || key === "theme.mode")
@@ -118,7 +158,11 @@ SettingsPanel {
             return false;
         const ctrl = (event.modifiers & Qt.ControlModifier) !== 0;
         if (!ctrl && (event.key === Qt.Key_Up || event.key === Qt.Key_Down) || ctrl && (event.key === Qt.Key_J || event.key === Qt.Key_K)) {
-            move(event.key === Qt.Key_Down || event.key === Qt.Key_J ? 1 : -1, true);
+            moveRow(event.key === Qt.Key_Down || event.key === Qt.Key_J ? 1 : -1);
+            return true;
+        }
+        if (ctrl && event.key === Qt.Key_C && rows[selected]?.target) {
+            copyText(lineOf(rows[selected].target));
             return true;
         }
         // While the hex field types, Left/Right past its text step nothing
@@ -138,7 +182,12 @@ SettingsPanel {
     listBox: list
     count: rows.length
     wantsKeyboard: typing
-    onCountChanged: selected = Math.min(selected, Math.max(0, count - 1))
+    // The selection stays in the list and off the header
+    onCountChanged: {
+        selected = Math.min(selected, Math.max(0, count - 1));
+        if (rows[selected]?.head)
+            selected -= 1;
+    }
     onActiveChanged: {
         if (active) {
             refused = null;
@@ -161,14 +210,15 @@ SettingsPanel {
 
         HoverSelect {
             listView: list
-            onPicked: index => root.selected = index
+            onPicked: index => {
+                if (!root.rows[index]?.head)
+                    root.selected = index;
+            }
         }
 
-        delegate: ThemeRow {
+        delegate: ThemeItem {
             width: list.width
-            hoverSelects: true
             view: root
-            selected: index === root.selected
         }
     }
 }

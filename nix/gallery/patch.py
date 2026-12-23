@@ -111,6 +111,13 @@ if apps:
     )
     edit(apps, "        target: DesktopEntries\n", "        target: null\n")
 
+# The Theme panel's export lines under a fixed home, not the run's temporary state folder
+edit(
+    find("ThemeView.qml"),
+    '    readonly property string exportDir: Paths.state + "/theme"',
+    '    readonly property string exportDir: "/home/you/.local/state/myelin/theme"',
+)
+
 # scenarios.json with its looks expanded, which --list and finish.py read too
 shutil.copy(os.path.join(gallery, "shell.qml"), os.path.join(out, "shell.qml"))
 os.makedirs(os.path.join(out, "gallery"))

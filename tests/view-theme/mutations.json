@@ -100,14 +100,14 @@
  "theme-no-wrap": [
   [
    "island/views/ThemeView.qml",
-   "event.key === Qt.Key_J ? 1 : -1, true);",
-   "event.key === Qt.Key_J ? 1 : -1, false);"
+   "        move(delta, true);\n        if (rows[selected]?.head)\n            move(delta, true);\n",
+   "        move(delta, false);\n        if (rows[selected]?.head)\n            move(delta, false);\n"
   ]
  ],
  "theme-no-clamp-on-count": [
   [
    "island/views/ThemeView.qml",
-   "    onCountChanged: selected = Math.min(selected, Math.max(0, count - 1))\n",
+   "        selected = Math.min(selected, Math.max(0, count - 1));\n",
    ""
   ]
  ],
@@ -250,6 +250,90 @@
    "island/views/ThemeView.qml",
    "        if (ctrl || typing)\n",
    "        if (ctrl)\n"
+  ]
+ ],
+ "theme-export-move-onto-head": [
+  [
+   "island/views/ThemeView.qml",
+   "        move(delta, true);\n        if (rows[selected]?.head)\n            move(delta, true);\n",
+   "        move(delta, true);\n"
+  ]
+ ],
+ "theme-export-hover-head": [
+  [
+   "island/views/ThemeView.qml",
+   "                if (!root.rows[index]?.head)\n                    root.selected = index;\n",
+   "                root.selected = index;\n"
+  ]
+ ],
+ "theme-export-enter-only-on": [
+  [
+   "island/views/ThemeView.qml",
+   "change(rows[index].key, theme.export[target.id] !== true);",
+   "change(rows[index].key, true);"
+  ]
+ ],
+ "theme-export-enter-without-matugen": [
+  [
+   "island/views/ThemeView.qml",
+   "            if (missing === null)\n                change(rows[index].key",
+   "            change(rows[index].key"
+  ]
+ ],
+ "theme-export-no-ctrl-c": [
+  [
+   "island/views/ThemeView.qml",
+   "        if (ctrl && event.key === Qt.Key_C && rows[selected]?.target) {",
+   "        if (false) {"
+  ]
+ ],
+ "theme-export-selection-on-head": [
+  [
+   "island/views/ThemeView.qml",
+   "        if (rows[selected]?.head)\n            selected -= 1;\n",
+   ""
+  ]
+ ],
+ "theme-export-no-note": [
+  [
+   "island/views/ThemeView.qml",
+   "missing !== null ? missing.text + \": nothing is exported\" : \"\"",
+   "\"\""
+  ]
+ ],
+ "theme-export-switch-live": [
+  [
+   "island/views/ExportRow.qml",
+   "            enabled: row.view.missing === null\n",
+   ""
+  ]
+ ],
+ "theme-export-not-muted": [
+  [
+   "island/views/ExportRow.qml",
+   "    muted: view.missing !== null\n",
+   ""
+  ]
+ ],
+ "theme-export-copy-always": [
+  [
+   "island/views/ExportRow.qml",
+   "            visible: row.hovered || row.selected\n",
+   ""
+  ]
+ ],
+ "theme-export-copy-unkept": [
+  [
+   "island/SettingsPanel.qml",
+   "        lastCopy = text;\n",
+   ""
+  ]
+ ],
+ "theme-export-head-row": [
+  [
+   "island/views/ThemeItem.qml",
+   "    readonly property var row: modelData.head ? null : loader.item\n",
+   "    readonly property var row: loader.item\n"
   ]
  ]
 }

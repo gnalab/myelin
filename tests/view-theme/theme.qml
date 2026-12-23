@@ -8,6 +8,7 @@ GalleryRunner {
     id: t
 
     readonly property var keys: ["theme.source", "theme.mode", "theme.scheme", "theme.contrast", "theme.accent"]
+    readonly property var targets: ["gtk4", "gtk3", "qt6ct", "niri", "hyprland", "kitty", "foot", "alacritty", "ghostty"]
 
     prefix: "theme: "
     gallery: root
@@ -24,14 +25,16 @@ GalleryRunner {
         return scene(name, more);
     }
 
+    // The keys' rows shown, in order
     function shown(): var {
-        return panel().rows.map(r => r.key);
+        return panel().keyRows.map(r => r.key);
     }
 
+    // The row of a key (a theme.export.* key: its target's), or null
     function row(key: string): var {
         const p = panel();
         for (let i = 0; i < p.listBox.count; i++) {
-            const r = p.listBox.itemAtIndex(i);
+            const r = p.listBox.itemAtIndex(i)?.row;
             if (r && r.key === key)
                 return r;
         }
@@ -41,6 +44,11 @@ GalleryRunner {
     // A Segmented row's segments, left to right
     function segs(key: string): var {
         return findAll(row(key)?.segments, i => i.label !== undefined && i.checked !== undefined);
+    }
+
+    // A target's Switch
+    function exportSwitch(id: string): var {
+        return find(row("theme.export." + id), i => i instanceof Switch);
     }
 
     // The settings page's row of a key, or null
@@ -59,7 +67,7 @@ GalleryRunner {
     }
 
     function value(key: string): var {
-        return Settings.values.theme[key.split(".")[1]];
+        return Settings.valueAt(key);
     }
 
     function focused(): var {
@@ -91,17 +99,18 @@ GalleryRunner {
             return focused();
         }, () => {
             const p = panel();
-            // Up/Down go round; Ctrl+J/K too
+            // Up/Down go round (the last row an export's); Ctrl+J/K too
             key(Qt.Key_Down);
             check("keys: Down", p.selected, 1);
             key(Qt.Key_Up);
             key(Qt.Key_Up);
-            check("keys: Up past the first goes round", p.selected, 3);
+            check("keys: Up past the first goes round", p.selected, p.count - 1);
             key(Qt.Key_J, Qt.ControlModifier);
             check("keys: Ctrl+J", p.selected, 0);
             key(Qt.Key_K, Qt.ControlModifier);
-            check("keys: Ctrl+K", p.selected, 3);
+            check("keys: Ctrl+K", p.selected, p.count - 1);
             // A greyed row takes no step and no Enter
+            p.selected = 3;
             key(Qt.Key_Right);
             key(Qt.Key_Return);
             key(Qt.Key_Up);
@@ -113,7 +122,7 @@ GalleryRunner {
             // The key help: F1, then any key only closes it
             key(Qt.Key_F1);
             check("help: F1 opens it", p.helpShown, true);
-            check("help: its rows", p.helpRows.map(r => r.keys), ["↑ ↓ · Ctrl+J/K", "← →", "Enter", "Esc", "Ctrl+Tab", "F1 · ?"]);
+            check("help: its rows", p.helpRows.map(r => r.keys), ["↑ ↓ · Ctrl+J/K", "← →", "Enter", "Ctrl+C", "Esc", "Ctrl+Tab", "F1 · ?"]);
             key(Qt.Key_Down);
             check("help: a key only closes it", [p.helpShown, p.selected], [false, 2]);
             key(Qt.Key_Question, Qt.ShiftModifier);
@@ -249,7 +258,7 @@ GalleryRunner {
             f.selectAll();
             f.setText("#335577");
             key(Qt.Key_J, Qt.ControlModifier);
-            check("move: Ctrl+J commits and goes round", [value("theme.accent"), p.selected, p.activeFocus], ["#335577", 0, true]);
+            check("move: Ctrl+J commits, past the Export header", [value("theme.accent"), p.selected, p.activeFocus], ["#335577", 6, true]);
             // The pointer selecting another row: committed, the keys with the panel
             p.selected = 4;
             f.selectAll();
@@ -264,7 +273,16 @@ GalleryRunner {
             Settings.setOverride("theme.source", "gnome");
             return waitFor(() => shown().length === 4, 3000, "the Accent row gone");
         }, () => {
-            check("rows: the selection kept in the list", panel().selected, 3);
+            check("rows: the selection kept off the Export header", panel().selected, 3);
+            // The last row selected while the accent row leaves: the new last
+            Settings.setOverride("theme.source", "custom");
+            return waitFor(() => shown().length === 5, 3000, "the Accent row back");
+        }, () => {
+            panel().selected = panel().count - 1;
+            Settings.setOverride("theme.source", "gnome");
+            return waitFor(() => shown().length === 4, 3000, "the Accent row gone again");
+        }, () => {
+            check("rows: the selection kept in the list", panel().selected, panel().count - 1);
             // Reopened: the first row selected again
             panel().selected = 2;
             IslandState.close();
@@ -306,6 +324,64 @@ GalleryRunner {
         }, () => {
             check("matugen: with a wallpaper only Wallpaper and Custom greyed", segs("theme.source").map(s => s.enabled), [true, false, false]);
             panel().missing = null;
+        },
+        // The Export section: a header after the keys, a row per target with its line; the switches show
+        // the keys
+        () => fresh("theme/export"), () => focused(), () => {
+            const p = panel();
+            const d = "/home/you/.local/state/myelin/theme";
+            check("export: a target per theme.export.* key", Object.keys(Settings.values.theme.export), targets);
+            check("export: the header after the keys, then the targets", p.rows.map(r => r.head ? "head" : r.key), keys.slice(0, 4).concat(["head"], targets.map(i => "theme.export." + i)));
+            check("export: the header", [findAll(p.listBox.itemAtIndex(4), i => i.title === "Export").length, p.listBox.itemAtIndex(4).row], [1, null]);
+            check("export: titled by the keys' labels", targets.map(i => row("theme.export." + i)?.title), targets.map(i => Settings.entryOf["theme.export." + i].label));
+            check("export: each app's line under it", targets.map(i => [row("theme.export." + i)?.subtitle, row("theme.export." + i)?.subtitleMono]), [`@import url("file://${d}/gtk4.css");`, `@import url("file://${d}/gtk3.css");`, `color_scheme_path=${d}/qt6ct-colors.conf`, `include optional=true "${d}/niri.kdl"`, `require("${d}/hyprland.lua")`, `include ${d}/kitty.conf`, `include=${d}/foot.ini`, `import = ["${d}/alacritty.toml"]`, `config-file = ?${d}/ghostty.conf`].map(l => [l, true]));
+            check("export: the switches show the keys", targets.map(i => exportSwitch(i).checked), targets.map(i => i === "niri" || i === "kitty"));
+            // Down from the last key skips the header; Up back
+            p.selected = 3;
+            key(Qt.Key_Down);
+            check("export: Down past the header", p.selected, 5);
+            key(Qt.Key_Up);
+            check("export: Up past the header", p.selected, 3);
+            // The pointer over the header selects nothing
+            const h = p.listBox.itemAtIndex(4);
+            pointer.mouseMove(h, 40, h.height / 2);
+            pointer.mouseMove(h, 41, h.height / 2);
+            check("export: the header takes no hover", p.selected, 3);
+            pointer.mouseMove(screen, -40, -40);
+            // Enter switches the selected target; its Switch too
+            p.selected = 5;
+            key(Qt.Key_Return);
+            check("export: Enter switches it on", value("theme.export.gtk4"), true);
+            key(Qt.Key_Return);
+            check("export: Enter again off", value("theme.export.gtk4"), false);
+            centre(exportSwitch("gtk3"));
+            check("export: a click on the switch", value("theme.export.gtk3"), true);
+            // Ctrl+C and the copy button: the line
+            p.selected = p.rows.findIndex(r => r.key === "theme.export.niri");
+            p.lastCopy = "";
+            key(Qt.Key_C, Qt.ControlModifier);
+            check("export: Ctrl+C copies the line", p.lastCopy, `include optional=true "${d}/niri.kdl"`);
+            const copy = find(row("theme.export.niri"), i => i.icon?.name === "copy");
+            check("export: the copy button beside the switch while selected", copy?.visible, true);
+            p.lastCopy = "";
+            centre(copy);
+            check("export: the copy button copies it", p.lastCopy, `include optional=true "${d}/niri.kdl"`);
+            p.selected = 3;
+            check("export: no copy button off the selection", copy.visible, false);
+            // matugen missing: why in the header, the switches greyed, Enter does nothing
+            p.missing = {
+                cmd: "matugen",
+                text: "matugen not found",
+                reason: ""
+            };
+        }, () => {
+            const p = panel();
+            check("export: without matugen, why in the header", findAll(p.listBox.itemAtIndex(4), i => i.text === "matugen not found: nothing is exported").length, 1);
+            check("export: without matugen, rows muted, switches off", [row("theme.export.foot").muted, exportSwitch("foot").enabled], [true, false]);
+            p.selected = p.rows.findIndex(r => r.key === "theme.export.foot");
+            key(Qt.Key_Return);
+            check("export: without matugen, Enter switches nothing", value("theme.export.foot"), false);
+            p.missing = null;
         },
         // The keys stay on the settings page
         () => fresh("settings/groups"), () => {
