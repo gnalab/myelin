@@ -413,6 +413,21 @@ import qs.widgets
                 const src = sourceMaker.createObject(t);
                 check("held: without the window it peeks", src.best()?.summary, "Alex");
                 src.destroy();
+                // Hidden by the user: at rest only, every output's side strip too
+                IslandState.userHidden = true;
+                check("user hidden: the notch hides at rest", IslandState.hidden, true);
+                IslandState.open("sound", false);
+                return hold(200);
+            },
+            () => {
+                check("user hidden: an opened view still shows", [IslandState.mode, IslandState.hidden], ["sound", false]);
+                IslandState.close();
+                return hold(200);
+            },
+            () => {
+                check("user hidden: hidden again at rest", IslandState.hidden, true);
+                IslandState.userHidden = false;
+                check("user hidden: shown again", IslandState.hidden, false);
             },
             // The tray's menu: the app's entries as the island's Menu rows
             () => scene("tray/menu", {

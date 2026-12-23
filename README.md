@@ -146,6 +146,7 @@ Key bindings stay in the compositor and call the shell over IPC:
 |---|---|
 | `myelin ipc call island toggle` | Pin the bar open, or close what is open |
 | `myelin ipc call island open <panel>` | Open `launcher`, `clipboard`, `sound`, `settings`, ... |
+| `myelin ipc call island toggleHidden` | Hide the notch to see the whole screen (`hide`, `show`); pop-ups still show |
 | `myelin ipc call sound up` | Also `down`, `toggle` (mute), `set <percent>` |
 | `myelin ipc call display up` | Also `down`, `set <percent>`, `keyboardUp`, `keyboardDown` |
 | `myelin ipc call media toggle` | Also `next`, `previous` |

@@ -30,7 +30,7 @@ PanelWindow {
     implicitWidth: dots.implicitWidth + 2 * Theme.sidePadding
     implicitHeight: Theme.sideHeight
     color: "transparent"
-    visible: dots.count > 0 && !(Settings.values.island.fullscreen.hide && Compositor.fullscreenOn(root.output))
+    visible: dots.count > 0 && !IslandState.userHidden && !(Settings.values.island.fullscreen.hide && Compositor.fullscreenOn(root.output))
 
     exclusionMode: ExclusionMode.Ignore
 

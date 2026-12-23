@@ -131,6 +131,17 @@ ShellRoot {
             if (IslandState.mode === "peek")
                 IslandState.closeWith("dismissed");
         }
+        // Hides the notch and the side strip at rest, so the whole screen
+        // shows; peeks and opened views still show
+        function hide(): void {
+            IslandState.userHidden = true;
+        }
+        function show(): void {
+            IslandState.userHidden = false;
+        }
+        function toggleHidden(): void {
+            IslandState.userHidden = !IslandState.userHidden;
+        }
     }
 
     // Tells IslandState which output it is on, for the fullscreen check and

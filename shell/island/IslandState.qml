@@ -80,8 +80,11 @@ Singleton {
     property rect hitRect: Qt.rect(0, 0, 0, 0)
     readonly property bool fullscreenWindow: output !== "" && Compositor.fullscreenOn(output)
     readonly property bool fullscreen: Settings.values.island.fullscreen.hide && fullscreenWindow
-    // At rest over that window: the notch is hidden and takes no input
-    readonly property bool hidden: fullscreen && mode === "rest"
+    // Hidden by the user (IPC `island hide|show|toggleHidden`) on every output
+    property bool userHidden: false
+    // At rest over that window, or hidden by the user: the notch is hidden and
+    // takes no input; peeks and opened views still show
+    readonly property bool hidden: (fullscreen || userHidden) && mode === "rest"
 
     // Rest, peek and the bar always; a view while its enable key is on (none:
     // always); a shared panel while any of its modules is on

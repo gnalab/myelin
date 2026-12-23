@@ -306,5 +306,11 @@
    "return Array.from(all).filter(i => !Hide.named(hide, [i.id, i.title]));",
    "return Array.from(all);"
   ]
+ ],
+ "bar-user-hidden-ignored": [
+  ["island/IslandState.qml", "readonly property bool hidden: (fullscreen || userHidden) && mode === \"rest\"", "readonly property bool hidden: fullscreen && mode === \"rest\""]
+ ],
+ "bar-user-hidden-not-rest-only": [
+  ["island/IslandState.qml", "readonly property bool hidden: (fullscreen || userHidden) && mode === \"rest\"", "readonly property bool hidden: fullscreen && mode === \"rest\" || userHidden"]
  ]
 }

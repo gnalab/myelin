@@ -132,7 +132,7 @@ ipcphase() {
   # Every target's functions as "target function", sorted
   table=$(printf '%s\n' "$show" | sed -n '/^target /{s/^target //;h;};/^  function /{s/^  function \([a-zA-Z]*\).*/\1/;H;x;s/\n/ /;p;s/ .*//;x;}' | sort | tr '\n' ' ')
   expect "ipc: every target's functions" "$table" "display down display get display keyboardDown display keyboardUp display set display up \
-idle allowSleep idle get idle keepAwake idle toggle island close island dismissPeek island get island list island open island toggle \
+idle allowSleep idle get idle keepAwake idle toggle island close island dismissPeek island get island hide island list island open island show island toggle island toggleHidden \
 lock get lock lock media next media previous media toggle network acceptPairing network rejectPairing network submitPairing \
 notifications clear notifications dismiss notifications get notifications invoke notifications off notifications on notifications toggle \
 settings get settings list settings reload settings reset settings resetAll settings set sound down sound set sound toggle sound up \
