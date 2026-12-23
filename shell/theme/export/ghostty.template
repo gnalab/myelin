@@ -1,0 +1,7 @@
+# myelin's colours (theme.export.ghostty), rendered by matugen; replaced on every change
+background = {{myelin.ground.hex}}
+foreground = {{myelin.ink.hex}}
+cursor-color = {{myelin.accent.hex}}
+cursor-text = {{myelin.inkOnAccent.hex}}
+selection-background = {{myelin.selection.hex}}
+selection-foreground = {{myelin.ink.hex}}

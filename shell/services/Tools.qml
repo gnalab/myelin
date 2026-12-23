@@ -102,7 +102,12 @@ Singleton {
         {
             id: "matugen",
             cmds: ["matugen"],
-            without: "the wallpaper and custom themes use GNOME's colours"
+            without: "the wallpaper and custom themes use GNOME's colours, the theme export writes nothing"
+        },
+        {
+            id: "procps",
+            cmds: ["pkill"],
+            without: "running kitty and Ghostty don't take an exported theme"
         },
         {
             id: "xdg-terminal-exec",

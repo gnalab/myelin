@@ -1,6 +1,7 @@
 //@ pragma StateDir $BASE/myelin
 // The theme suite's shell: THEME_PHASE "gnome" prints every Theme colour per case ("COLOUR <case> <name>
-// <#rrrrggggbbbbaaaa>"); "material" and "cache" drive Matugen over the fake matugen ($FAKEDIR).
+// <#rrrrggggbbbbaaaa>"); "material" and "cache" drive Matugen, "export" ThemeExport, over the fake matugen
+// ($FAKEDIR).
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -26,6 +27,11 @@ ShellRoot {
         function urlFor(output: string): string {
             return output === "DP-1" ? url : "";
         }
+    }
+
+    // The export, as the shell has it
+    ThemeExport {
+        theme: Theme
     }
 
     // Switch knobs, on and off
@@ -291,6 +297,81 @@ ShellRoot {
                 }, () => ok("then the run's: kept", true)];
         }
 
-        steps: root.phase === "gnome" ? gnomeSteps() : root.phase === "material" ? materialSteps() : root.phase === "cache" ? cacheSteps() : [() => ok("THEME_PHASE known", false, root.phase)]
+        // The export's files: { colors (parsed), toml (text) }
+        function exported(): var {
+            const text = readNow(`${root.stateDir}/colors.json`);
+            return {
+                colors: text === "" ? null : JSON.parse(text),
+                toml: readNow(`${root.stateDir}/matugen.toml`)
+            };
+        }
+
+        // The targets the toml turns on, by their [templates.<id>] tables
+        function enabled(toml: string): var {
+            return toml.split("\n[templates.").slice(1).filter(b => b.includes("\nenabled = true")).map(b => b.split("]")[0]);
+        }
+
+        // Run n has written what it records (its $SHELL first, its arguments last)
+        function ran(n: int): bool {
+            return runs() >= n && args(n).length > 0;
+        }
+
+        function exportSteps(): var {
+            const files = [`${root.stateDir}/colors.json`, `${root.stateDir}/matugen.toml`];
+            const exportArgs = ["json", files[0], "--config", files[1], "--quiet"];
+            const hex = c => "#" + [c.r, c.g, c.b].map(v => Math.round(v * 255).toString(16).padStart(2, "0")).join("");
+            return [() => waitFor(() => Settings.valueAt("theme.source") === "gnome", 5000, "the settings"), () => hold(1200), () => {
+                    stateSeen = run(`[ -e "${root.stateDir}" ] && echo there || echo none`);
+                    return waitFor(() => stateSeen.done, 5000, "the state folder looked at");
+                }, () => {
+                    check("off: no state folder, no run", [stateSeen.out.trim(), runs()], ["none", 0]);
+                    return set("theme.export.kitty", true);
+                }, () => waitFor(() => ran(1), 5000, "the first run"), () => {
+                    check("on: the arguments", args(1), exportArgs);
+                    check("on: hooks under sh", readNow(`${root.fakeDir}/matugen.shell.1`).trim(), "sh");
+                    const e = exported();
+                    check("on: the style", [e.colors?.mode, e.colors?.is_dark_mode], ["dark", true]);
+                    check("on: the roles, opaque", [e.colors?.myelin.accent.color, e.colors?.myelin.ground.color, e.colors?.myelin.border.color], [hex(Theme.accent), hex(Theme.ground), hex(Qt.tint(Theme.ground, Theme.border))]);
+                    check("on: every role", Object.keys(e.colors?.myelin ?? {}).sort(), ["accent", "accentInk", "accentSoft", "bad", "badFill", "border", "good", "ground", "ink", "inkDim", "inkMuted", "inkOnAccent", "inkOnBad", "selection", "surface", "warn"]);
+                    check("on: MD3 names as roles", [e.colors?.colors.primary.default.color, e.colors?.colors.on_surface.default.color, e.colors?.colors.surface_container.default.color], [hex(Theme.accent), hex(Theme.ink), hex(Theme.surfaceSolid)]);
+                    check("on: only kitty's template", enabled(e.toml), ["kitty"]);
+                    check("on: kitty's template, output and reload", ["input_path", "output_path", "post_hook"].map(k => e.toml.split("\n[templates.kitty]\n")[1]?.split("\n").find(l => l.startsWith(k + " = "))), [`input_path = "${Quickshell.shellPath("theme/export/kitty.template")}"`, `output_path = "${root.stateDir}/kitty.conf"`, `post_hook = "pkill -USR1 -x 'kitty|\\\\.kitty-wrapped'"`]);
+                    stateSeen = run(`stat -c %a "${root.stateDir}" ${files.map(f => `"${f}"`).join(" ")}`);
+                    return waitFor(() => stateSeen.done, 5000, "the modes");
+                }, () => {
+                    check("on: the folder 700, its files 600", stateSeen.out.trim().split("\n"), ["700", "600", "600"]);
+                    return set("theme.accent", "#ff0000");
+                }, () => hold(1200), () => {
+                    check("unchanged colours: no run", runs(), 1);
+                    return set("theme.export.foot", true);
+                }, () => waitFor(() => ran(2), 5000, "the run for foot"), () => {
+                    check("a target on: in the toml, run", [enabled(exported().toml), args(2)], [["kitty", "foot"], exportArgs]);
+                    return set("theme.mode", "light");
+                }, () => waitFor(() => ran(3), 5000, "the run for the light style"), () => {
+                    const e = exported();
+                    check("light: the style and its roles", [e.colors?.mode, e.colors?.is_dark_mode, e.colors?.myelin.ground.color], ["light", false, hex(Theme.ground)]);
+                    Settings.setOverride("theme.mode", "dark");
+                    return set("theme.export.niri", true);
+                }, () => waitFor(() => ran(4), 5000, "the burst's run"), () => hold(1200), () => {
+                    check("a burst: one run", [runs(), enabled(exported().toml), exported().colors?.mode], [4, ["niri", "kitty", "foot"], "dark"]);
+                    return set("theme.export.kitty", false);
+                }, () => waitFor(() => ran(5), 5000, "the failing run"), () => hold(600), () => {
+                    check("a target off: out of the toml", enabled(exported().toml), ["niri", "foot"]);
+                    Settings.setOverride("theme.export.niri", false);
+                    return set("theme.export.foot", false);
+                }, () => hold(600), () => set("theme.mode", "light"), () => hold(1200), () => {
+                    check("all off: no run, the files kept", [runs(), enabled(exported().toml), exported().colors?.mode], [5, ["niri", "foot"], "dark"]);
+                    Settings.setOverride("theme.mode", "dark");
+                    return set("theme.export.foot", true);
+                }, () => waitFor(() => ran(6), 5000, "the run on again"), () => {
+                    check("on again: the toml's change alone, run", enabled(exported().toml), ["foot"]);
+                    return set("theme.export.foot", false);
+                }, () => hold(600), () => set("theme.export.foot", true), () => hold(1200), () => {
+                    check("on again over files that match: no run", runs(), 6);
+                    return set("theme.export.niri", true);
+                }, () => waitFor(() => ran(7), 5000, "niri's run"), () => hold(600), () => check("niri on: one run", [runs(), enabled(exported().toml)], [7, ["niri", "foot"]])];
+        }
+
+        steps: root.phase === "gnome" ? gnomeSteps() : root.phase === "material" ? materialSteps() : root.phase === "cache" ? cacheSteps() : root.phase === "export" ? exportSteps() : [() => ok("THEME_PHASE known", false, root.phase)]
     }
 }

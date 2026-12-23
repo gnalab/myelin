@@ -142,6 +142,60 @@ Singleton {
             doc: "section labels (Apps, Pinned, Other displays, ...): `\"heading\"`, a bold heading in sentence case at the text size, or `\"caps\"`, small, upper case and letter-spaced in the muted text colour."
         },
         Key {
+            key: "theme.export.gtk4"
+            value: false
+            label: "GTK 4 and libadwaita"
+            doc: "the island's colours for GTK 4 and libadwaita (needs matugen), written to `<state>/theme/gtk4.css`: libadwaita's named colours, for `~/.config/gtk-4.0/gtk.css` to import; apps read it when they start."
+        },
+        Key {
+            key: "theme.export.gtk3"
+            value: false
+            label: "GTK 3"
+            doc: "the island's colours for GTK 3 (needs matugen), written to `<state>/theme/gtk3.css`: GTK 3's and libadwaita's named colours, for `~/.config/gtk-3.0/gtk.css` to import; themes that read them (adw-gtk3) take them, when an app starts."
+        },
+        Key {
+            key: "theme.export.qt6ct"
+            value: false
+            label: "Qt (qt6ct)"
+            doc: "the island's colours for Qt (qt6ct) (needs matugen), written to `<state>/theme/qt6ct-colors.conf`: a qt6ct colour scheme, for `color_scheme_path` (with `custom_palette=true`) in qt6ct.conf; Qt apps read it when they start."
+        },
+        Key {
+            key: "theme.export.niri"
+            value: false
+            label: "niri"
+            doc: "the island's colours for niri (needs matugen), written to `<state>/theme/niri.kdl`: the focus ring's, borders' and tab indicators' colours, for an `include` at the end of niri's config.kdl; niri reloads it on its own."
+        },
+        Key {
+            key: "theme.export.hyprland"
+            value: false
+            label: "Hyprland"
+            doc: "the island's colours for Hyprland (needs matugen), written to `<state>/theme/hyprland.lua`: the border colours, for a `require` at the end of hyprland.lua; Hyprland reloads it on its own."
+        },
+        Key {
+            key: "theme.export.kitty"
+            value: false
+            label: "kitty"
+            doc: "the island's colours for kitty (needs matugen), written to `<state>/theme/kitty.conf`: text, background, cursor, selection and tab colours, for an `include` in kitty.conf; running kittys reload (SIGUSR1)."
+        },
+        Key {
+            key: "theme.export.foot"
+            value: false
+            label: "foot"
+            doc: "the island's colours for foot (needs matugen), written to `<state>/theme/foot.ini`: text, background, cursor and selection colours (both colour themes), for an `include=` in foot.ini's main section; foot reads it when it starts."
+        },
+        Key {
+            key: "theme.export.alacritty"
+            value: false
+            label: "Alacritty"
+            doc: "the island's colours for Alacritty (needs matugen), written to `<state>/theme/alacritty.toml`: text, background, cursor and selection colours, for an `import` in alacritty.toml's [general]; Alacritty reloads it on its own (its own settings win)."
+        },
+        Key {
+            key: "theme.export.ghostty"
+            value: false
+            label: "Ghostty"
+            doc: "the island's colours for Ghostty (needs matugen), written to `<state>/theme/ghostty.conf`: text, background, cursor and selection colours, for a `config-file` in Ghostty's config; running Ghosttys reload (SIGUSR2)."
+        },
+        Key {
             key: "island.output"
             value: ""
             label: "Main monitor"

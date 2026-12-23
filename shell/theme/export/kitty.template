@@ -1,0 +1,15 @@
+# myelin's colours (theme.export.kitty), rendered by matugen; replaced on every change
+foreground {{myelin.ink.hex}}
+background {{myelin.ground.hex}}
+selection_foreground {{myelin.ink.hex}}
+selection_background {{myelin.selection.hex}}
+cursor {{myelin.accent.hex}}
+cursor_text_color {{myelin.inkOnAccent.hex}}
+url_color {{myelin.accentInk.hex}}
+active_border_color {{myelin.accent.hex}}
+inactive_border_color {{myelin.border.hex}}
+active_tab_foreground {{myelin.inkOnAccent.hex}}
+active_tab_background {{myelin.accent.hex}}
+inactive_tab_foreground {{myelin.inkDim.hex}}
+inactive_tab_background {{myelin.surface.hex}}
+tab_bar_background {{myelin.ground.hex}}

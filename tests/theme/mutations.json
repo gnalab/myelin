@@ -166,5 +166,82 @@
    "        if (!same(ran, inputs)) {\n",
    "        if (false) {\n"
   ]
+ ],
+ "theme-export-always": [
+  [
+   "services/ThemeExport.qml",
+   "        active: Object.values(Settings.values.theme.export).some(v => v === true)\n",
+   "        active: true\n"
+  ]
+ ],
+ "theme-export-all-enabled": [
+  [
+   "services/ThemeExport.qml",
+   "`enabled = ${on[t.id] === true}`",
+   "`enabled = true`"
+  ]
+ ],
+ "theme-export-no-hook": [
+  [
+   "services/ThemeExport.qml",
+   "                if (t.hook !== \"\")\n                    lines.push(`post_hook = ${tomlString(t.hook)}`);\n",
+   ""
+  ]
+ ],
+ "theme-export-runs-unchanged": [
+  [
+   "services/ThemeExport.qml",
+   "            } else if (changed) {\n",
+   "            } else {\n"
+  ]
+ ],
+ "theme-export-write-not-marked": [
+  [
+   "services/ThemeExport.qml",
+   "            writing = true;\n            changed = true;\n",
+   "            writing = true;\n"
+  ]
+ ],
+ "theme-export-user-shell": [
+  [
+   "services/ThemeExport.qml",
+   "            environment: ({\n                    SHELL: \"sh\"\n                })\n",
+   ""
+  ]
+ ],
+ "theme-export-alpha-raw": [
+  [
+   "services/ThemeExport.qml",
+   "(v * c.a + u * (1 - c.a))",
+   "(v)"
+  ]
+ ],
+ "theme-export-mode-fixed": [
+  [
+   "services/ThemeExport.qml",
+   "                mode: theme.light ? \"light\" : \"dark\",\n",
+   "                mode: \"dark\",\n"
+  ]
+ ],
+ "theme-export-md3-primary": [
+  [
+   "services/ThemeExport.qml",
+   "                primary: \"accent\",\n",
+   "                primary: \"accentInk\",\n"
+  ]
+ ],
+ "theme-export-config-unwatched": [
+  [
+   "services/ThemeExport.qml",
+   "        onConfigTextChanged: settle.restart()\n",
+   ""
+  ]
+ ],
+ "theme-export-warn-raw": [
+  [
+   "services/ThemeExport.qml",
+   "err.replace(/\\x1b\\[[0-9;]*m/g, \"\")",
+   "err"
+  ]
  ]
 }

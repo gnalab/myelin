@@ -1,0 +1,26 @@
+/* myelin's colours (theme.export.gtk4), rendered by matugen; replaced on every change. libadwaita derives
+   its CSS variables (--window-bg-color, --accent-color, ...) from these. */
+@define-color accent_bg_color {{myelin.accent.hex}};
+@define-color accent_fg_color {{myelin.inkOnAccent.hex}};
+@define-color window_bg_color {{myelin.ground.hex}};
+@define-color window_fg_color {{myelin.ink.hex}};
+@define-color view_bg_color {{myelin.ground.hex}};
+@define-color view_fg_color {{myelin.ink.hex}};
+@define-color headerbar_bg_color {{myelin.surface.hex}};
+@define-color headerbar_fg_color {{myelin.ink.hex}};
+@define-color headerbar_backdrop_color {{myelin.ground.hex}};
+@define-color sidebar_bg_color {{myelin.surface.hex}};
+@define-color sidebar_fg_color {{myelin.ink.hex}};
+@define-color sidebar_backdrop_color {{myelin.ground.hex}};
+@define-color secondary_sidebar_bg_color {{myelin.ground.hex}};
+@define-color secondary_sidebar_fg_color {{myelin.ink.hex}};
+@define-color card_bg_color {{myelin.surface.hex}};
+@define-color card_fg_color {{myelin.ink.hex}};
+@define-color dialog_bg_color {{myelin.surface.hex}};
+@define-color dialog_fg_color {{myelin.ink.hex}};
+@define-color popover_bg_color {{myelin.surface.hex}};
+@define-color popover_fg_color {{myelin.ink.hex}};
+@define-color destructive_bg_color {{myelin.badFill.hex}};
+@define-color destructive_fg_color {{myelin.inkOnBad.hex}};
+@define-color error_bg_color {{myelin.badFill.hex}};
+@define-color error_fg_color {{myelin.inkOnBad.hex}};

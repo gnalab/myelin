@@ -8,10 +8,14 @@
 #             scheme kept in <state>/theme/scheme.json (folder 700); exit 1, panic 101 or bad output:
 #             GNOME's roles and one warning each, without colour codes; no wallpaper: no run
 #   cache     a kept scheme.json gives its roles at once, before the next run ends
+#   export    theme.export.* over the fake matugen: nothing while all are off; on: colors.json (opaque roles,
+#             MD3 names, the style) and matugen.toml (only the on targets enabled, hooks) in the 700 state
+#             folder, then one `matugen json` with SHELL=sh; no run for unchanged colours or files that match;
+#             a target or style change runs again, a burst once; a failed run warns once, without colour codes
 T=$(cd "$(dirname "$0")/.." && pwd)
 export SUITE=theme
 . "$T/lib/suite.sh"
-PHASES=${PHASES:-gnome material cache}
+PHASES=${PHASES:-gnome material cache export}
 
 CFG=$W/cfg
 shellcopy "$CFG"
@@ -30,10 +34,16 @@ phase() {
   case $ph in
   material) plans_material "$wd/fake" ;;
   cache) plans_cache "$wd/fake" "$H" ;;
+  export) plans_export "$wd/fake" ;;
   esac
   runqml "$CFG" "$OUT/$ph.log" 90 THEME_PHASE="$ph" FAKEDIR="$wd/fake" \
     TEST_PATH="$wd/bin:$(dirname "$(command -v sh)"):$(dirname "$(command -v cat)")"
   qmllog "$ph" "$OUT/$ph.log"
+  if [ "$ph" = export ]; then
+    expect "export: one warning for the failed run, without colour codes" "$(sed -n 's/.*qml: \(theme export: .*\)$/\1/p' "$OUT/$ph.log")" \
+      "theme export: matugen failed (exit code 1: ResolveError)"
+    return 0
+  fi
   [ "$ph" = material ] || return 0
   expect "material: one warning per failure, without colour codes" "$(sed -n 's/.*qml: \(theme: matugen .*\)$/\1/p' "$OUT/$ph.log")" \
     "theme: matugen failed for /walls/missing.png (exit code 1: Failed to get source color.); using GNOME's colours
@@ -53,6 +63,19 @@ $args; printf '\033[91mError:\033[0m \n   0: \033[91mFailed to get source color.
 $args; printf '\033[31mThe application panicked (crashed).\033[0m\nMessage:  \033[36mbad image\033[0m\n' >&2; exit 101
 $args; echo 'not a scheme'
 $args; cat "\$FAKEDIR/scheme-a.json"
+EOF
+}
+
+# The export's runs: each writes its arguments and $SHELL; the fifth fails as a bad template does
+plans_export() {
+  args='echo "$SHELL" > "$FAKEDIR/matugen.shell.$c"; printf "%s\n" "$@" > "$FAKEDIR/matugen.args.$c"'
+  cat > "$1/matugen.plan" << EOF
+$args
+$args
+$args
+$args
+$args; printf '\033[31mError:\033[0m ResolveError\n   \033[38;5;246m╭─[ kitty:3:12 ]\033[0m\n' >&2; exit 1
+$args
 EOF
 }
 
@@ -88,7 +111,7 @@ gnome() {
 for ph in $PHASES; do
   case $ph in
   gnome) job gnome gnome ;;
-  material | cache) job "$ph" phase "$ph" ;;
+  material | cache | export) job "$ph" phase "$ph" ;;
   *) fail "theme: phase $ph" "no such phase" ;;
   esac
 done

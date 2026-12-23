@@ -11,12 +11,16 @@
 #               to qalc, the "auto" gate
 #   matugen     Matugen over the real matugen and theme/matugen.toml: a colour's and an image's scheme
 #               parse with every role Theme maps; nothing of matugen's own in the home
+#   export      ThemeExport over the real matugen, every theme.export.* on: each target's file rendered
+#               (no `{{`), niri's include passes `niri validate`, foot's `foot --check-config`, Hyprland's
+#               runs in Lua against a stub of hl.config; the others parse and hold the roles; kitty's and
+#               Ghostty's hooks ran pkill (a fake) with their signal and name. Checkers: $XTOOLS
 T=$(cd "$(dirname "$0")/.." && pwd)
 export SUITE=services-real
 . "$T/lib/suite.sh"
 . "$T/fakes/sysfs.sh"
 . "$T/fakes/nss.sh"
-PHASES=${PHASES:-mute brightness calc account matugen}
+PHASES=${PHASES:-mute brightness calc account matugen export}
 
 # realcopy <out> <qml>: installed shell offscreen, <qml> as shell.qml, the test lib
 realcopy() {
@@ -97,9 +101,50 @@ PNG
   expect "matugen: nothing of its own in the home" "$(find "$H" -mindepth 1 -iname '*matugen*')" ""
 }
 
+export_() {
+  CFG=$W/cfg-export
+  realcopy "$CFG" export.qml
+  newhome "$W/h-export"
+  wd=$W/export
+  rm -rf "$wd"
+  mkdir -p "$wd/bin" "$wd/fake"
+  ln -s "$FAKEBIN/fake" "$wd/bin/pkill"
+  echo 'printf "%s\n" "$@" >> "$FAKEDIR/pkill.args"' > "$wd/fake/pkill.plan"
+  "$PY" -B - "$H/config/myelin/settings.json" "$CFG/theme/export/Targets.js" << 'EOF'
+import json, re, sys
+out, targets = sys.argv[1:3]
+ids = re.findall(r'^        id: "([^"]+)"', open(targets).read(), re.M)
+json.dump({"theme": {"export": {i: True for i in ids}}}, open(out, "w"))
+EOF
+  tools=$(sed -n "s/^prefix PATH '\([^']*\)'\$/\1/p" "$P/bin/myelin")
+  runqml "$CFG" "$OUT/export.log" 60 FAKEDIR="$wd/fake" \
+    TEST_PATH="$wd/bin:$tools:$(dirname "$(command -v sh)"):$(dirname "$(command -v cat)")"
+  qmllog export "$OUT/export.log"
+  d=$H/state/myelin/theme
+  expect "export: nothing of matugen's own in the home" "$(find "$H" -mindepth 1 -iname '*matugen*' ! -path "$d/matugen.toml")" ""
+  # (matugen runs the templates in no fixed order)
+  expect "export: kitty's and Ghostty's reloads" "$(paste -d ' ' - - - < "$wd/fake/pkill.args" 2> /dev/null | sort)" "-USR1 -x kitty|\.kitty-wrapped
+-USR2 -x ghostty|\.ghostty-wrappe"
+  xt=${XTOOLS:?set XTOOLS=<bin folders of niri, foot and lua> (run.sh does)}
+  printf 'include optional=true "%s"\n' "$d/niri.kdl" > "$wd/config.kdl"
+  expect "export: niri's include valid" "$(PATH=$xt niri validate -c "$wd/config.kdl" > "$wd/niri.txt" 2>&1 && echo ok || tail -n 5 "$wd/niri.txt")" ok
+  printf 'include=%s\n' "$d/foot.ini" > "$wd/foot.ini"
+  expect "export: foot's include valid" "$(HOME=$H/home PATH=$xt foot --check-config -c "$wd/foot.ini" > "$wd/foot.txt" 2>&1 && echo ok || tail -n 5 "$wd/foot.txt")" ok
+  expect "export: Hyprland's file sets the border colours" "$(PATH=$xt lua -e '
+hl = { config = function(t)
+  local col = t.general.col
+  for _, k in ipairs({ "active_border", "inactive_border" }) do
+    assert(type(col[k]) == "string" and col[k]:match("^rgb%(%x%x%x%x%x%x%)$"), k)
+  end
+  calls = (calls or 0) + 1
+end }' -e "dofile('$d/hyprland.lua'); assert(calls == 1, 'one hl.config')" 2>&1 && echo ok)" ok
+  expect "export: every file rendered, parses, holds the roles" "$("$PY" -B "$S/export-check.py" "$d")" ""
+}
+
 for ph in $PHASES; do
   case $ph in
   mute | brightness | calc | account | matugen) job "$ph" "$ph" ;;
+  export) job export export_ ;;
   *) fail "services-real: phase $ph" "no such phase" ;;
   esac
 done

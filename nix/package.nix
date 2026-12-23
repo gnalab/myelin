@@ -21,6 +21,7 @@
   ddcutil,
   dconf,
   matugen,
+  procps,
   zenity,
   libnotify,
   xdg-terminal-exec,
@@ -42,6 +43,7 @@ let
       ddcutil
       dconf
       matugen
+      procps
       zenity
       ;
     qalc = libqalculate;

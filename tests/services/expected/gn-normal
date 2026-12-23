@@ -1,5 +1,6 @@
 -1	warn tools: cliphist not found on PATH (optional, cliphist): the clipboard history keeps nothing
--1	warn tools: matugen not found on PATH (optional, matugen): the wallpaper and custom themes use GNOME's colours
+-1	warn tools: matugen not found on PATH (optional, matugen): the wallpaper and custom themes use GNOME's colours, the theme export writes nothing
+-1	warn tools: pkill not found on PATH (optional, procps): running kitty and Ghostty don't take an exported theme
 -1	warn tools: qalc not found on PATH (optional, qalc): the launcher calculates nothing
 0	warn tools: brightnessctl not found on PATH (optional, brightnessctl): the built-in display's and the keyboard light's brightness can't be changed
 0	warn tools: ddcutil not found on PATH (optional, ddcutil): external monitors get no brightness slider

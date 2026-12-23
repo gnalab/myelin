@@ -1,0 +1,22 @@
+// myelin's colours (theme.export.niri), rendered by matugen; replaced on every change. Colours only: whether
+// the focus ring and borders show stays the config's.
+layout {
+    focus-ring {
+        active-color "{{myelin.accent.hex}}"
+        inactive-color "{{myelin.border.hex}}"
+        urgent-color "{{myelin.bad.hex}}"
+    }
+    border {
+        active-color "{{myelin.accent.hex}}"
+        inactive-color "{{myelin.border.hex}}"
+        urgent-color "{{myelin.bad.hex}}"
+    }
+    tab-indicator {
+        active-color "{{myelin.accent.hex}}"
+        inactive-color "{{myelin.border.hex}}"
+        urgent-color "{{myelin.bad.hex}}"
+    }
+    insert-hint {
+        color "{{myelin.accent.hex}}80"
+    }
+}

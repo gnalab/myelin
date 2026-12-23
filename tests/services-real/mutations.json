@@ -82,5 +82,82 @@
    "const dark = rolesOf(d?.colors, c => c?.dark?.color);",
    "const dark = rolesOf(d?.colors, c => c?.dark);"
   ]
+ ],
+ "real-export-niri-hint": [
+  [
+   "theme/export/niri.template",
+   "    insert-hint {\n",
+   "    insert-hints {\n"
+  ]
+ ],
+ "real-export-foot-hash": [
+  [
+   "theme/export/foot.template",
+   "[colors-light]\nforeground={{myelin.ink.hex_stripped}}\n",
+   "[colors-light]\nforeground={{myelin.ink.hex}}\n"
+  ]
+ ],
+ "real-export-hyprland-hash": [
+  [
+   "theme/export/hyprland.template",
+   "active_border = \"rgb({{myelin.accent.hex_stripped}})\"",
+   "active_border = \"rgb({{myelin.accent.hex}})\""
+  ]
+ ],
+ "real-export-hyprland-twice": [
+  [
+   "theme/export/hyprland.template",
+   "\n})\n",
+   "\n})\nhl.config({})\n"
+  ]
+ ],
+ "real-export-kitty-no-hook": [
+  [
+   "theme/export/Targets.js",
+   "        hook: \"pkill -USR1 -x 'kitty|\\\\.kitty-wrapped'\"\n",
+   "        hook: \"\"\n"
+  ]
+ ],
+ "real-export-qt-role-short": [
+  [
+   "theme/export/qt6ct.template",
+   "\nactive_colors={{myelin.ink.hex}}, ",
+   "\nactive_colors="
+  ]
+ ],
+ "real-export-gtk4-accent": [
+  [
+   "theme/export/gtk4.template",
+   "@define-color accent_bg_color {{myelin.accent.hex}};",
+   "@define-color accent_bg_color {{myelin.accentInk.hex}};"
+  ]
+ ],
+ "real-export-gtk3-statement": [
+  [
+   "theme/export/gtk3.template",
+   "@define-color borders {{myelin.border.hex}};",
+   "@define-color borders {{myelin.border.hex}}"
+  ]
+ ],
+ "real-export-alacritty-toml": [
+  [
+   "theme/export/alacritty.template",
+   "[colors.primary]\n",
+   "[colors.primary\n"
+  ]
+ ],
+ "real-export-ghostty-cursor": [
+  [
+   "theme/export/ghostty.template",
+   "cursor-color = {{myelin.accent.hex}}",
+   "cursor-color = {{myelin.inkOnAccent.hex}}"
+  ]
+ ],
+ "real-export-kitty-bg": [
+  [
+   "theme/export/kitty.template",
+   "\nbackground {{myelin.ground.hex}}\n",
+   "\nbackground {{myelin.surface.hex}}\n"
+  ]
  ]
 }

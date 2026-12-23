@@ -1,0 +1,25 @@
+/* myelin's colours (theme.export.gtk3), rendered by matugen; replaced on every change. GTK 3's own Adwaita
+   draws fixed colours; themes that read these names (adw-gtk3, apps' own CSS) take them. */
+@define-color theme_bg_color {{myelin.ground.hex}};
+@define-color theme_fg_color {{myelin.ink.hex}};
+@define-color theme_base_color {{myelin.surface.hex}};
+@define-color theme_text_color {{myelin.ink.hex}};
+@define-color theme_selected_bg_color {{myelin.accent.hex}};
+@define-color theme_selected_fg_color {{myelin.inkOnAccent.hex}};
+@define-color insensitive_fg_color {{myelin.inkMuted.hex}};
+@define-color borders {{myelin.border.hex}};
+@define-color success_color {{myelin.good.hex}};
+@define-color warning_color {{myelin.warn.hex}};
+@define-color error_color {{myelin.bad.hex}};
+@define-color accent_bg_color {{myelin.accent.hex}};
+@define-color accent_fg_color {{myelin.inkOnAccent.hex}};
+@define-color window_bg_color {{myelin.ground.hex}};
+@define-color window_fg_color {{myelin.ink.hex}};
+@define-color view_bg_color {{myelin.ground.hex}};
+@define-color view_fg_color {{myelin.ink.hex}};
+@define-color headerbar_bg_color {{myelin.surface.hex}};
+@define-color headerbar_fg_color {{myelin.ink.hex}};
+@define-color card_bg_color {{myelin.surface.hex}};
+@define-color card_fg_color {{myelin.ink.hex}};
+@define-color popover_bg_color {{myelin.surface.hex}};
+@define-color popover_fg_color {{myelin.ink.hex}};

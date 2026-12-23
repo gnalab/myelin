@@ -1,0 +1,17 @@
+# myelin's colours (theme.export.foot), rendered by matugen; replaced on every change. Both sections hold
+# the island's current style, so either of foot's themes shows it.
+[colors-dark]
+foreground={{myelin.ink.hex_stripped}}
+background={{myelin.ground.hex_stripped}}
+selection-foreground={{myelin.ink.hex_stripped}}
+selection-background={{myelin.selection.hex_stripped}}
+cursor={{myelin.inkOnAccent.hex_stripped}} {{myelin.accent.hex_stripped}}
+urls={{myelin.accentInk.hex_stripped}}
+
+[colors-light]
+foreground={{myelin.ink.hex_stripped}}
+background={{myelin.ground.hex_stripped}}
+selection-foreground={{myelin.ink.hex_stripped}}
+selection-background={{myelin.selection.hex_stripped}}
+cursor={{myelin.inkOnAccent.hex_stripped}} {{myelin.accent.hex_stripped}}
+urls={{myelin.accentInk.hex_stripped}}

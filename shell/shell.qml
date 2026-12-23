@@ -13,6 +13,7 @@ import qs.island
 import qs.lock
 import qs.registry
 import qs.services
+import qs.theme
 
 ShellRoot {
     id: root
@@ -198,5 +199,10 @@ ShellRoot {
     // While the idle dim is up, the countdown to the lock as a peek
     IdleCountdown {
         id: countdown
+    }
+
+    // The island's colours for other apps, while a theme.export.* key is on
+    ThemeExport {
+        theme: Theme
     }
 }

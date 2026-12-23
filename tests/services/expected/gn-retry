@@ -3,8 +3,9 @@
 0	warn tools: ddcutil not found on PATH (optional, ddcutil): external monitors get no brightness slider
 0	warn tools: getent not found on PATH (optional, getent): the lock screen shows the login name, not the full name
 0	warn tools: nmcli not found on PATH (optional, networkmanager): no WPA-Enterprise or hidden networks to join, no details of the connected Wi-Fi network, no NetworkManager VPN profiles in the VPN panel
+0	warn tools: pkill not found on PATH (optional, procps): running kitty and Ghostty don't take an exported theme
 0	warn tools: pw-metadata not found on PATH (optional, pw-metadata): the Play on menu is hidden
-0	warn tools: matugen not found on PATH (optional, matugen): the wallpaper and custom themes use GNOME's colours
+0	warn tools: matugen not found on PATH (optional, matugen): the wallpaper and custom themes use GNOME's colours, the theme export writes nothing
 0	warn tools: qalc not found on PATH (optional, qalc): the launcher calculates nothing
 0	warn tools: systemctl, busctl, systemd-run, systemd-cat not found on PATH (required, systemd): no suspend or power off, apps end with the shell, and the Server panel's local units show as unknown
 0	warn tools: wl-copy, wl-paste not found on PATH (optional, wl-clipboard): the clipboard history keeps nothing and copies nothing

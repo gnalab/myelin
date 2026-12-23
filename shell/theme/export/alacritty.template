@@ -1,0 +1,12 @@
+# myelin's colours (theme.export.alacritty), rendered by matugen; replaced on every change
+[colors.primary]
+background = "{{myelin.ground.hex}}"
+foreground = "{{myelin.ink.hex}}"
+
+[colors.cursor]
+text = "{{myelin.inkOnAccent.hex}}"
+cursor = "{{myelin.accent.hex}}"
+
+[colors.selection]
+text = "{{myelin.ink.hex}}"
+background = "{{myelin.selection.hex}}"

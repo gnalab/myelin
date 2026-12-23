@@ -1,0 +1,9 @@
+-- myelin's colours (theme.export.hyprland), rendered by matugen; replaced on every change
+hl.config({
+    general = {
+        col = {
+            active_border = "rgb({{myelin.accent.hex_stripped}})",
+            inactive_border = "rgb({{myelin.border.hex_stripped}})",
+        },
+    },
+})

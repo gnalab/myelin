@@ -16,6 +16,7 @@
 #                go to $W/<suite>/out. A suite run on its own takes W and OUT; neither in the repo.
 #   P G DBUS NSSW GLIB TINI   store paths, built once (the package, the gallery config, dbus,
 #                nss_wrapper, glib.bin, tini); used as given when set (the flake's tests-* checks)
+#   XTOOLS       services-real's checkers' bin folders (niri, foot, lua; colon-separated), the same way
 T=$(cd "$(dirname "$0")" && pwd)
 R=$(cd "$T/.." && pwd)
 . "$T/lib/strays.sh"
@@ -112,7 +113,12 @@ DBUS=${DBUS:-$(nix build --inputs-from "path:$R" "nixpkgs#dbus.out" --no-link --
 NSSW=${NSSW:-$(nix build --inputs-from "path:$R" "nixpkgs#nss_wrapper.out" --no-link --print-out-paths)} || exit 1
 # glib's gdbus: a D-Bus client
 GLIB=${GLIB:-$(nix build --inputs-from "path:$R" "nixpkgs#glib.bin" --no-link --print-out-paths)} || exit 1
-export P G R RUNW UPDATE DBUS NSSW GLIB
+# niri, foot and lua: services-real checks the theme export's files with them
+case " $SUITES " in *" services-real "*)
+  XTOOLS=${XTOOLS:-$(nix build --inputs-from "path:$R" nixpkgs#niri nixpkgs#foot nixpkgs#lua --no-link --print-out-paths | sed 's|$|/bin|' | paste -sd:)} || exit 1
+  ;;
+esac
+export P G R RUNW UPDATE DBUS NSSW GLIB XTOOLS
 
 now() { date +%s; }
 alone() { grep -q '^# needs: .*alone' "$T/$1/test.sh"; }
