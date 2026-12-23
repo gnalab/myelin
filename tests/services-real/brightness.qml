@@ -63,7 +63,7 @@ ShellRoot {
                 Brightness.setLinked(root.panel, true);
                 Brightness.setLinked(root.monitor, true);
                 Brightness.lead(root.monitor, 0.6);
-                return t.waitFor(() => root.panel.raw === 140 && root.monitor.raw === 60 && !root.monitor.waiting && !root.panel.busy && !root.monitor.busy, 10000, "both moved");
+                return t.waitFor(() => root.panel.raw === 140 && root.monitor.raw === 60 && root.monitor.wanted < 0 && !root.panel.busy && !root.monitor.busy, 10000, "both moved");
             }, () => t.readFiles(), () => {
                 t.check("linked: lead() moves the other by as much", t.held(), {
                     panel: 140,
@@ -73,7 +73,7 @@ ShellRoot {
                 displayMain.peekBrightness("brightness", Brightness.step(1, "DP-1"));
                 t.check("key: its peek", IslandState.peekKind, "brightness");
                 t.check("key: the peek names the display's output", IslandState.peekData.output, "DP-1");
-                return t.waitFor(() => root.panel.raw === 150 && root.monitor.raw === 65 && !root.monitor.waiting && !root.panel.busy && !root.monitor.busy, 10000, "both stepped");
+                return t.waitFor(() => root.panel.raw === 150 && root.monitor.raw === 65 && root.monitor.wanted < 0 && !root.panel.busy && !root.monitor.busy, 10000, "both stepped");
             }, () => t.readFiles(), () => {
                 t.check("key: change() leads with the linked one, the other follows", t.held(), {
                     panel: 150,
@@ -99,7 +99,7 @@ ShellRoot {
                 return t.waitFor(() => r.done, 5000, "the calls read");
             }, () => {
                 t.check("drag: written while dragging", t.files.c.out.trim().split("\n").filter(l => l.includes("setvcp")), ["--bus 5 --skip-ddc-checks --noverify setvcp 10 70"]);
-                return t.waitFor(() => root.monitor.raw === 74 && !root.monitor.waiting && !root.monitor.busy, 10000, "the drag's end written");
+                return t.waitFor(() => root.monitor.raw === 74 && root.monitor.wanted < 0 && !root.monitor.busy, 10000, "the drag's end written");
             }, () => {
                 const r = t.run(`grep setvcp "${root.ddc}/calls"`);
                 t.files = {

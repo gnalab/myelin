@@ -202,5 +202,12 @@
    "readonly property real innerMaxHeight: Theme.panelMaxHeight - 2 * padding",
    "readonly property real innerMaxHeight: Theme.panelMaxHeight"
   ]
+ ],
+ "look-ddc-value-waits": [
+  [
+   "modules/display/DisplaySection.qml",
+   "                            value: entry.shown.level\n",
+   "                            value: entry.shown.level\n                            valueText: \"…\"\n"
+  ]
  ]
 }

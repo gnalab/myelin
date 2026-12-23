@@ -68,7 +68,6 @@ Singleton {
         readonly property int target: wanted >= 0 ? wanted : raw
         readonly property real level: root.levelOf(device, target)
         readonly property bool busy: job.running
-        readonly property bool waiting: kind === "ddc" && wanted >= 0
 
         property string jobKind: ""
         property int jobValue: 0

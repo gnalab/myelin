@@ -114,6 +114,7 @@ GalleryRunner {
             const r = rows("look.display");
             check("linked: three rows, the island's first", r.map(x => x.title), ["DELL U2720Q", "Built-in · eDP-1", "LG HDR 4K · DP-2"]);
             check("linked: the link lit on the linked rows", r.map(x => link(x)?.active), [true, true, false]);
+            check("linked: each row's value is its level", r.map(x => x.valueText), ["70%", "55%", "30%"]);
             // DELL from 0.7 to 0.8: Built-in from 0.55 by the same 0.1
             Brightness.calls = [];
             r[0].moved(0.8);

@@ -6,7 +6,6 @@ import Quickshell
 
 import qs.controls
 import qs.island
-import qs.lib
 import qs.patterns
 import qs.services
 import qs.theme
@@ -66,11 +65,6 @@ PanelSection {
     // Enter: the focused level's value (else the first's) for typing
     function editLevel(): void {
         levelKeys.edit();
-    }
-
-    // A display's value: "…" while a monitor hasn't taken it yet
-    function valueOf(level: real, waiting: bool): string {
-        return waiting ? "…" : Format.percent(level);
     }
 
     // Takes var: Quickshell.screens is a typed list
@@ -161,7 +155,6 @@ PanelSection {
                     property var shown: ({
                             name: "",
                             level: 0,
-                            waiting: false,
                             linked: false
                         })
                     property IconButton link: null
@@ -183,7 +176,6 @@ PanelSection {
                         value: entry.modelData ? {
                             name: root.nameOf(entry.modelData),
                             level: entry.modelData.level,
-                            waiting: entry.modelData.waiting,
                             linked: entry.modelData.linked
                         } : null
                         restoreMode: Binding.RestoreNone
@@ -215,7 +207,6 @@ PanelSection {
                             step: levelKeys.step
                             typing: true
                             value: entry.shown.level
-                            valueText: root.valueOf(value, entry.shown.waiting)
                             onMoved: value => Brightness.lead(entry.modelData, value)
                             onTyped: value => Brightness.lead(entry.modelData, value)
                             onToggled: Brightness.setLinked(entry.modelData, !entry.modelData.linked)
