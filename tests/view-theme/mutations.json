@@ -64,9 +64,9 @@
  ],
  "theme-scheme-no-clamp": [
   [
-   "island/views/ThemeView.qml",
-   "all[Math.max(0, Math.min(all.length - 1, all.indexOf(theme.scheme) + steps))]",
-   "all[(all.indexOf(theme.scheme) + steps + all.length) % all.length]"
+   "lib/Steps.qml",
+   "return all[Math.max(0, Math.min(all.length - 1, all.indexOf(current) + steps))];",
+   "return all[(all.indexOf(current) + steps + all.length) % all.length];"
   ]
  ],
  "theme-contrast-step": [
@@ -127,7 +127,7 @@
  ],
  "theme-refusal-raw": [
   [
-   "island/views/ThemeView.qml",
+   "island/SettingsPanel.qml",
    "text: Settings.refusalShown(key, why)",
    "text: why"
   ]
@@ -162,22 +162,22 @@
  ],
  "theme-field-no-commit": [
   [
-   "island/views/ThemeRow.qml",
-   "                    if (text !== accent.current)\n                        row.view.change(row.key, text);\n",
+   "patterns/ValueField.qml",
+   "        if (text !== current)\n            committed(text);\n",
    ""
   ]
  ],
  "theme-field-esc-keeps": [
   [
-   "island/views/ThemeRow.qml",
-   "                onCancelled: {\n                    setText(accent.current);\n",
-   "                onCancelled: {\n"
+   "patterns/ValueField.qml",
+   "        else if (event.key === Qt.Key_Escape)\n            setText(current);\n",
+   ""
   ]
  ],
  "theme-field-not-followed": [
   [
-   "island/views/ThemeRow.qml",
-   "            onCurrentChanged: if (!field.activeFocus)\n                field.setText(current)\n",
+   "patterns/ValueField.qml",
+   "    onCurrentChanged: if (!activeFocus)\n        setText(current)\n",
    ""
   ]
  ],
@@ -222,6 +222,34 @@
    "                    text: \"Needs the wallpaper or custom colours\"\n",
    "",
    2
+  ]
+ ],
+ "theme-field-hover-keeps": [
+  [
+   "island/views/ThemeRow.qml",
+   "    onSelectedChanged: if (!selected && field?.activeFocus)\n        view.forceActiveFocus()\n",
+   ""
+  ]
+ ],
+ "theme-always-keyboard": [
+  [
+   "island/views/ThemeView.qml",
+   "    wantsKeyboard: typing\n",
+   "    wantsKeyboard: true\n"
+  ]
+ ],
+ "theme-typing-unset": [
+  [
+   "island/views/ThemeRow.qml",
+   "                value: field.activeFocus\n",
+   "                value: false\n"
+  ]
+ ],
+ "theme-typing-steps": [
+  [
+   "island/views/ThemeView.qml",
+   "        if (ctrl || typing)\n",
+   "        if (ctrl)\n"
   ]
  ]
 }

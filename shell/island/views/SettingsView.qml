@@ -19,7 +19,7 @@ import "../../services/Match.js" as Match
 // the root. A change applies at once and goes to overrides.json. Read-only (settings.overrides false,
 // overrides.json broken, settings.json not writable): values as text with a copy-as-JSON button; Reset
 // stays for what overrides.json holds unless it is broken.
-ListPanel {
+SettingsPanel {
     id: root
 
     // "rw", "ro" (declared) or "none", as found on opening
@@ -33,8 +33,6 @@ ListPanel {
             detail: "read-only"
         })
     property string lastCopy: ""
-    // { key, text }, or null
-    property var refused: null
 
     // "" at the root
     property string groupId: ""
@@ -239,16 +237,6 @@ ListPanel {
         return `${shown(v)} in ${file} ${why}`;
     }
 
-    // "" or why not (shown on its row)
-    function change(key: string, value: var): string {
-        const why = Settings.setOverride(key, value);
-        refused = why === "" ? null : {
-            key: key,
-            text: Settings.refusalShown(key, why)
-        };
-        return why;
-    }
-
     function reset(row: var): void {
         if (!row?.key)
             return;
@@ -360,9 +348,7 @@ ListPanel {
             return false;
         const v = Settings.valueAt(row.key);
         if (row.kind === "enum") {
-            const all = Settings.rules[row.key].oneOf;
-            const i = Math.max(0, Math.min(all.length - 1, all.indexOf(v) + steps));
-            change(row.key, all[i]);
+            change(row.key, Steps.choice(Settings.rules[row.key].oneOf, v, steps));
             return true;
         }
         if (row.kind !== "number")

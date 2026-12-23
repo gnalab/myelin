@@ -16,6 +16,11 @@ Singleton {
         return Math.max(min, Math.min(max, v));
     }
 
+    // The choice `steps` away from `current` in `all`, stopping at the ends
+    function choice(all: var, current: var, steps: int): var {
+        return all[Math.max(0, Math.min(all.length - 1, all.indexOf(current) + steps))];
+    }
+
     // `v` in whole percents (0.01), within 0..to
     function snapped(v: real, to: real): real {
         return Math.max(0, Math.min(to, Math.round(v * 100) / 100));

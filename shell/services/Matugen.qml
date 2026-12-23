@@ -28,8 +28,10 @@ Singleton {
 
     readonly property var theme: Settings.values.theme
     readonly property bool wanted: theme.source !== "gnome"
-    // A local path; "" without one
-    readonly property string image: theme.source === "wallpaper" ? Paths.local(Bus.wallpaperFor(outputName)) : ""
+    // The island output's wallpaper as a local path; "" without one
+    readonly property string wallpaper: Paths.local(Bus.wallpaperFor(outputName))
+    // The wallpaper while it is the source
+    readonly property string image: theme.source === "wallpaper" ? wallpaper : ""
     // { source, seed, scheme, contrast }; null with nothing to run
     readonly property var inputs: theme.source === "custom" || image !== "" ? {
         source: theme.source,

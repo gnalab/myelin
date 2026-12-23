@@ -71,13 +71,7 @@ ItemRow {
     }
 
     function openMenu(chip: var, entries: var): void {
-        IslandState.openMenu({
-            anchorItem: chip,
-            entries: entries.map(e => Object.assign({
-                    checkState: e.value === row.value ? Qt.Checked : Qt.Unchecked
-                }, e)),
-            onPick: e => row.view.change(row.key, e.value)
-        });
+        row.view.openChoices(chip, row.key, entries);
     }
 
     // As tall as the key rows (two lines): the list cuts its half row by one row
@@ -293,39 +287,29 @@ ItemRow {
             }
 
             function accept(): void {
-                commit();
+                field.commit();
                 row.view.focusSearch();
             }
 
-            function commit(): void {
-                if (field.text !== current)
-                    row.view.change(row.key, field.text);
-            }
-
             spacing: Theme.gap
-            onCurrentChanged: if (!field.activeFocus)
-                field.setText(current)
 
             Swatch {
                 visible: row.rule.color === true
                 color: Settings.isColor(editor.current) ? editor.current : "transparent"
             }
 
-            Field {
+            ValueField {
                 id: field
 
                 Layout.fillWidth: false
                 Layout.preferredWidth: Math.round(row.width * Theme.rowDetailShare)
-                boxed: true
-                Component.onCompleted: setText(editor.current)
-                onAccepted: editor.accept()
+                current: editor.current
+                onCommitted: text => row.view.change(row.key, text)
+                onAccepted: row.view.focusSearch()
                 onCancelled: {
-                    setText(editor.current);
                     row.view.refused = null;
                     row.view.focusSearch();
                 }
-                onActiveFocusChanged: if (!activeFocus)
-                    editor.commit()
             }
         }
     }

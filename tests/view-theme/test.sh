@@ -5,7 +5,8 @@
 #   greyed    Scheme and Contrast on GNOME's colours: why in the path's place, no step, Enter or click
 #   keys      Up/Down and Ctrl+J/K go round, the key help (F1, ?), the pointer selecting a row
 #   live      each row's steps, Enter, clicks and the scheme's Menu write the override; Theme follows
-#   accent    the presets (the one in use ringed), the hex field, a refused text, Esc
+#   accent    the presets (the one in use ringed), the hex field, a refused text, Esc; a move key or another row
+#             selected commits it; the keyboard held only while it types
 #   source    Wallpaper greyed without an image, Wallpaper and Custom without matugen: skipped, why shown
 #   settings  the keys stay on the settings page
 # needs: gallery

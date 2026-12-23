@@ -76,6 +76,7 @@ GalleryRunner {
             check("dock: Theme after Look in the look section", Views.sections.find(s => s.name === "look")?.items, ["look", "theme"]);
             check("dock: the palette", Views.byId("theme")?.icon, "palette");
             check("open: the first row selected", p.selected, 0);
+            check("keyboard: not held while no field has the keys (the panel may close on its own)", p.wantsKeyboard, false);
             return focused();
         }, () => {
             const p = panel();
@@ -203,6 +204,7 @@ GalleryRunner {
         }, () => {
             const p = panel();
             const f = row("theme.accent").field;
+            check("keyboard: held while the hex field has the keys", p.wantsKeyboard, true);
             f.setText("#123456");
             key(Qt.Key_Return);
             check("accent: a typed colour", value("theme.accent"), "#123456");
@@ -223,6 +225,29 @@ GalleryRunner {
             f.setText("blue");
             key(Qt.Key_Escape);
             check("refused: Esc puts the text back, drops why", [f.text, p.refused], [Theme.gnomeAccents.blue, null]);
+            check("keyboard: given back after Esc", p.wantsKeyboard, false);
+            // A move key in the field: the text committed, the selection moved, the keys with the panel
+            f.selectAll();
+            f.setText("#224466");
+            key(Qt.Key_Right);
+            check("typing: Right past the text steps no preset", [value("theme.accent"), f.text, f.activeFocus], [Theme.gnomeAccents.blue, "#224466", true]);
+            key(Qt.Key_Up);
+            check("move: Up commits the typed colour", value("theme.accent"), "#224466");
+            check("move: Up selects Contrast, the keys with the panel", [p.selected, p.activeFocus, f.activeFocus], [3, true, false]);
+            p.selected = 4;
+            f.selectAll();
+            f.setText("#335577");
+            key(Qt.Key_J, Qt.ControlModifier);
+            check("move: Ctrl+J commits and goes round", [value("theme.accent"), p.selected, p.activeFocus], ["#335577", 0, true]);
+            // The pointer selecting another row: committed, the keys with the panel
+            p.selected = 4;
+            f.selectAll();
+            f.setText("#446688");
+            const r = row("theme.mode");
+            pointer.mouseMove(r, 40, r.height / 2);
+            pointer.mouseMove(r, 41, r.height / 2);
+            check("hover: another row commits the field", [value("theme.accent"), p.selected, p.activeFocus, f.activeFocus], ["#446688", 1, true, false]);
+            pointer.mouseMove(screen, -40, -40);
             // The accent row leaves under the selection: the last row selected
             p.selected = 4;
             Settings.setOverride("theme.source", "gnome");

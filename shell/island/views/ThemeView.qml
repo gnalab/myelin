@@ -13,7 +13,7 @@ import qs.theme
 // overrides.json. Wallpaper is greyed without a wallpaper image or matugen, Custom without matugen; rows
 // whose needs aren't met are greyed with the reason. Keys: Up/Down (Ctrl+J/K) select a row, Left/Right step
 // its value, Enter the next choice, the scheme's Menu or typing.
-ListPanel {
+SettingsPanel {
     id: root
 
     // The rows in order; the accent's only for custom colours
@@ -38,13 +38,13 @@ ListPanel {
     readonly property var rows: all.filter(r => r.key !== "theme.accent" || theme.source === "custom")
     // Tools.missing's { cmd, text, reason } while matugen is missing (tests set it)
     property var missing: Tools.missing("matugen", "")
-    readonly property bool hasWallpaper: Bus.wallpaperFor(Matugen.outputName) !== ""
+    readonly property bool hasWallpaper: Matugen.wallpaper !== ""
     // Why a source is greyed, or ""
     readonly property string sourceNote: missing !== null ? missing.text : !hasWallpaper ? "Wallpaper needs an image" : ""
     // GNOME's accents, as the preset swatches
     readonly property var presets: Object.values(Theme.gnomeAccents)
-    // { key, text }, or null
-    property var refused: null
+    // The hex field has the keys (set by its row): the panel then stays open off the island
+    property bool typing: false
 
     keys: [
         {
@@ -76,16 +76,6 @@ ListPanel {
         return missing === null && (v === "custom" || hasWallpaper);
     }
 
-    // "" or why not (shown on its row)
-    function change(key: string, value: var): string {
-        const why = Settings.setOverride(key, value);
-        refused = why === "" ? null : {
-            key: key,
-            text: Settings.refusalShown(key, why)
-        };
-        return why;
-    }
-
     // Row `index` while its control takes input, else null
     function rowAt(index: int): ThemeRow {
         const item = list.itemAtIndex(index) as ThemeRow;
@@ -99,8 +89,7 @@ ListPanel {
         if (key === "theme.source" || key === "theme.mode") {
             item.segments.stepBy(steps);
         } else if (key === "theme.scheme") {
-            const all = Settings.rules[key].oneOf;
-            change(key, all[Math.max(0, Math.min(all.length - 1, all.indexOf(theme.scheme) + steps))]);
+            change(key, Steps.choice(Settings.rules[key].oneOf, theme.scheme, steps));
         } else if (key === "theme.contrast") {
             const rule = Settings.rules[key];
             change(key, Steps.stepped(theme.contrast, steps, Settings.entryOf[key].step, rule.min, rule.max));
@@ -132,7 +121,8 @@ ListPanel {
             move(event.key === Qt.Key_Down || event.key === Qt.Key_J ? 1 : -1, true);
             return true;
         }
-        if (ctrl)
+        // While the hex field types, Left/Right past its text step nothing
+        if (ctrl || typing)
             return false;
         if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) {
             stepRow(selected, event.key === Qt.Key_Left ? -1 : 1);
@@ -147,7 +137,7 @@ ListPanel {
 
     listBox: list
     count: rows.length
-    wantsKeyboard: true
+    wantsKeyboard: typing
     onCountChanged: selected = Math.min(selected, Math.max(0, count - 1))
     onActiveChanged: {
         if (active) {

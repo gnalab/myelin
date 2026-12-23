@@ -113,15 +113,15 @@
  ],
  "system-choice-pick-ignored": [
   [
-   "island/views/SettingsRow.qml",
-   "            onPick: e => row.view.change(row.key, e.value)\n",
+   "island/SettingsPanel.qml",
+   "            onPick: e => root.change(key, e.value)\n",
    "            onPick: e => {}\n"
   ]
  ],
  "system-choice-unchecked": [
   [
-   "island/views/SettingsRow.qml",
-   "                    checkState: e.value === row.value ? Qt.Checked : Qt.Unchecked\n",
+   "island/SettingsPanel.qml",
+   "                    checkState: e.value === v ? Qt.Checked : Qt.Unchecked\n",
    "                    checkState: Qt.Unchecked\n"
   ]
  ],

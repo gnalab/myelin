@@ -48,6 +48,10 @@ ItemRow {
     }
 
     clickable: false
+    // Another row selected (a move key the field passes on, the pointer) takes the keyboard back from the
+    // hex field, which commits it
+    onSelectedChanged: if (!selected && field?.activeFocus)
+        view.forceActiveFocus()
     title: entry.label
     muted: waiting
     subtitle: reason !== "" ? reason : key
@@ -86,15 +90,10 @@ ItemRow {
             text: row.view.choiceText(row.key, String(row.value))
             chevron: true
             menuOpen: IslandState.menuAt(chip)
-            onOpened: IslandState.openMenu({
-                anchorItem: chip,
-                entries: row.choices.map(c => ({
-                            text: row.view.choiceText(row.key, c),
-                            value: c,
-                            checkState: c === row.value ? Qt.Checked : Qt.Unchecked
-                        })),
-                onPick: e => row.view.change(row.key, e.value)
-            })
+            onOpened: row.view.openChoices(chip, row.key, row.choices.map(c => ({
+                        text: row.view.choiceText(row.key, c),
+                        value: c
+                    })))
         }
     }
 
@@ -120,7 +119,8 @@ ItemRow {
         }
     }
 
-    // A click on a swatch takes its colour; the field takes a typed one (Enter or leaving), Esc puts it back
+    // A click on a swatch takes its colour; the field takes a typed one (Enter, leaving, another row
+    // selected), Esc puts it back
     Component {
         id: accentView
 
@@ -130,8 +130,6 @@ ItemRow {
             readonly property string current: String(row.value ?? "")
 
             spacing: Theme.gap
-            onCurrentChanged: if (!field.activeFocus)
-                field.setText(current)
 
             Repeater {
                 model: row.view.presets
@@ -167,31 +165,24 @@ ItemRow {
                 }
             }
 
-            Field {
+            ValueField {
                 id: field
 
-                function commit(): void {
-                    if (text !== accent.current)
-                        row.view.change(row.key, text);
-                }
-
-                Component.onCompleted: {
-                    row.field = field;
-                    setText(accent.current);
-                }
+                Component.onCompleted: row.field = field
                 Layout.preferredWidth: Theme.formLabelWidth
-                boxed: true
-                onAccepted: {
-                    commit();
-                    row.view.forceActiveFocus();
-                }
+                current: accent.current
+                onCommitted: text => row.view.change(row.key, text)
+                onAccepted: row.view.forceActiveFocus()
                 onCancelled: {
-                    setText(accent.current);
                     row.view.refused = null;
                     row.view.forceActiveFocus();
                 }
-                onActiveFocusChanged: if (!activeFocus)
-                    commit()
+            }
+
+            Binding {
+                target: row.view
+                property: "typing"
+                value: field.activeFocus
             }
         }
     }
