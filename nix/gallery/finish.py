@@ -156,8 +156,8 @@ layout = {
     "clipboard.onPick, clipboard.watch": json.dumps(
         [value_at(s, k) for k in ("clipboard.onPick", "clipboard.watch")]
     ),
-    "lock.background, lock.clock": json.dumps(
-        [s["lock"]["background"], s["lock"]["clock"]]
+    "lock.background, lock.clock, lock.scale": json.dumps(
+        [s["lock"]["background"], s["lock"]["clock"], s["lock"]["scale"]]
     ),
     "idle.dimOpacity": s["idle"]["dimOpacity"],
 }
