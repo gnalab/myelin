@@ -1,11 +1,7 @@
 #!/usr/bin/env python3
-"""A copy of an installed shell (share/myelin) that runs offscreen: every
-PanelWindow becomes a FloatingWindow, without its layer-shell lines (anchors,
-exclusionMode, WlrLayershell.*, mask), which only a Wayland compositor takes.
-Afterwards no file of the copy may name PanelWindow outside a comment (a
-window written in a form the swap misses fails here instead of booting a
-shell that is not the real one), and at least one file must have been
-swapped.
+"""A copy of an installed shell that runs offscreen: every PanelWindow becomes a
+FloatingWindow without its layer-shell lines (anchors, exclusionMode, WlrLayershell.*, mask).
+Fails when a PanelWindow is left outside a comment (a form the swap misses) or none was swapped.
 
 Usage: offscreen.py <shell dir> <out dir>
 """

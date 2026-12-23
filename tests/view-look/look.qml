@@ -1,10 +1,8 @@
 import qs.controls
 import qs.patterns
 
-// tests/view-look: the Look panel, the wallpaper's and the display's
-// sections (cut into the gallery shell by test.sh; `root`, `body`,
-// `screen` and `pointer` are the gallery's). Brightness is the
-// gallery's fake: its `calls` list what the sections asked for.
+// tests/view-look, cut into the gallery shell (`root`, `body`, `screen`, `pointer` are the gallery's).
+// Brightness is the gallery's fake: `calls` lists what the sections asked.
 GalleryRunner {
     id: t
 
@@ -23,8 +21,7 @@ GalleryRunner {
         return body.item.panels["look"];
     }
 
-    // A section by its name (look.wallpaper, look.display,
-    // look.keyboard), or null
+    // A section by name (look.wallpaper, look.display, look.keyboard), or null
     function section(name: string): var {
         return find(panel(), name);
     }
@@ -38,12 +35,10 @@ GalleryRunner {
         return present().find(n => section(n).lead) ?? "";
     }
 
-    // A section's LevelRows, top to bottom
     function rows(name: string): var {
         return pieces(section(name), LevelRow).filter(r => r.visible).sort((a, b) => a.mapToItem(null, 0, 0).y - b.mapToItem(null, 0, 0).y);
     }
 
-    // A row's link button
     function link(row: var): var {
         return pieces(row, IconButton).find(b => b.visible) ?? null;
     }
@@ -62,8 +57,7 @@ GalleryRunner {
         return false;
     }
 
-    // What the picker asked of the wallpaper fixture since `calls` was
-    // emptied: "set" (one monitor or all) and "preview"
+    // What the picker asked of the wallpaper fixture since `calls` was emptied: "set" or "preview"
     function asked(): var {
         return Wallpapers.calls.map(c => c.fn === "setAll" ? "set" : c.fn).filter(f => f !== "stopPreview");
     }
@@ -73,8 +67,7 @@ GalleryRunner {
     }
 
     steps: [
-        // Sections: both modules on: the wallpaper the pinned lead, the
-        // display under it
+        // Both modules on: the wallpaper the pinned lead, the display under it
         () => scene("display/default"), () => {
             check("sections: both on", present(), ["look.wallpaper", "look.display"]);
             check("sections: the wallpaper leads", lead(), "look.wallpaper");
@@ -129,13 +122,11 @@ GalleryRunner {
             Brightness.calls = [];
             r[2].moved(0.5);
             check("linked: an unlinked row moves alone", callsOf("setLevel").map(a => [a[0], round2(a[1])]), [["LG HDR 4K", 0.5]]);
-            // Its link button links it
             Brightness.calls = [];
             pointer.mouseClick(link(r[2]));
             check("linked: the link button links its display", callsOf("setLinked"), [["LG HDR 4K", true]]);
             return scene("wallpaper/two-screens");
         }, () => {
-            // The screen Chip opens its Menu
             const w = section("look.wallpaper");
             check("screens: on the island's monitor", w.target, "GALLERY-1");
             w.openScreens();
@@ -154,7 +145,6 @@ GalleryRunner {
             const w = section("look.wallpaper");
             check("screens: a pick sets the target", w.target, "DP-2");
             check("screens: the chip names it", find(w, "screens").text, "LG HDR 4K");
-            // Tab: the strip, the Chip, the levels
             return waitFor(() => w.focusTarget.activeFocus, 3000, "the strip with the keys");
         }, () => {
             key(Qt.Key_Tab);
@@ -210,7 +200,6 @@ GalleryRunner {
         }, () => {
             const field = piece(rows("look.keyboard")[0], NumberField);
             check("typing: steps don't type", field?.visible ?? false, false);
-            // The brightness peek: a click opens the Look panel
             return scene("peek/brightness");
         }, () => {
             check("peek: a brightness peek", [IslandState.mode, IslandState.peekKind], ["peek", "brightness"]);
@@ -220,8 +209,7 @@ GalleryRunner {
             check("peek: the Look panel open", IslandState.mode, "look");
             return waitFor(() => panel().opacity === 1, 3000, "the Look panel shown");
         }, () => {
-            // ... on the levels: Right moves the brightness, not the
-            // wallpaper
+            // ... on the levels: Right moves the brightness, not the wallpaper
             t.was = section("look.wallpaper").selected;
             Brightness.calls = [];
             key(Qt.Key_Right);
@@ -229,8 +217,7 @@ GalleryRunner {
         }, () => {
             check("peek: Right moves the brightness", callsOf("setLevel").map(a => a[0]), ["DELL U2720Q"]);
             check("peek: Right leaves the wallpaper", section("look.wallpaper").selected, t.was);
-            // Opened another way the lead takes the keys: the levels
-            // with the wallpaper off
+            // Opened another way the lead takes the keys (the levels with the wallpaper off)
             return scene("look/wallpaper-off");
         }, () => {
             Brightness.calls = [];
@@ -257,8 +244,7 @@ GalleryRunner {
             return hold(300);
         }, () => {
             check("peek: from DP-2, Right moves DP-2's display", callsOf("setLevel").map(a => a[0]), ["LG HDR 4K"]);
-            // The keyboard light's peek: its level takes the keys,
-            // unfocused, also when Tab left the focus on it last time
+            // The keyboard light's peek: its level takes the keys, unfocused, also after Tab left it focused
             return scene("display/laptop");
         }, () => {
             const w = section("look.wallpaper");
@@ -288,9 +274,7 @@ GalleryRunner {
         }, () => {
             check("keyboard peek: Right moves the keyboard light", callsOf("setLevel").map(a => a[0]), ["Keyboard"]);
         },
-        // wallpaper.pick: "move" sets after the pause and Enter closes;
-        // "preview" shows the selection, Enter keeps it (the preview
-        // held while the pick is saved); "enter" only selects
+        // wallpaper.pick: "move" sets after the pause; "preview" shows, Enter keeps it; "enter" only selects
         () => scene("wallpaper/default", {
                 settings: {
                     wallpaper: {

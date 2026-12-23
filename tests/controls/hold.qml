@@ -1,7 +1,6 @@
 //@ pragma StateDir $BASE/myelin
-// tests/controls "hold" phase: a held Stepper button steps at Qt's autoRepeat
-// rate, one step at a time (no speed-up); times checked as never early. A
-// click without a hold steps once. Pointer events through QtTest's TestCase.
+// tests/controls "hold" phase: a held Stepper button steps at Qt's autoRepeat rate, no speed-up; times
+// checked as never early. A click steps once. Pointer events through QtTest's TestCase.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -65,7 +64,6 @@ ShellRoot {
 
         prefix: "hold: "
         steps: [() => t.waitFor(() => root.more()?.width > 0, 5000, "the stepper laid out"), () => {
-                // A click: one step
                 tc.mouseClick(root.more(), 5, 5);
                 t.check("a click steps once", root.deltas(), [1]);
                 root.moves = [];

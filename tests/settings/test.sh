@@ -1,28 +1,21 @@
 #!/bin/sh
-# The settings suite: services/Settings.qml and its keys.
-#   engine   one shell per case (engine.qml) in the settings check's light
-#            config, each in a home with its files laid out first (user,
-#            system, overrides.json): layers, the overrides file (read,
-#            watched, written, refused), issues, entries; plus the lines its
-#            log must or must not have
+# Settings suite: services/Settings.qml and its keys.
+#   engine   one shell per case (engine.qml) in the light config, home files laid out first: layers,
+#            overrides file (read, watched, written, refused), issues, entries; log lines wanted/unwanted
 #   ipc      the `settings` IPC target over a running shell
-#   stepper  the Stepper control (stepper.qml) in a copy of the shell
-#   cases    every case of cases.json and every rule's own cases through
-#            the engine (cases.qml), the result compared with golden.txt
-#            (UPDATE=1: written to golden.txt instead)
-#   probe    the engine with modules of every rule kind and modules that
-#            break the key rules (modules/, probe.qml)
+#   stepper  the Stepper control in a copy of the shell
+#   cases    every cases.json case and every rule's own cases through the engine, compared with
+#            golden.txt (UPDATE=1 writes it)
+#   probe    the engine with modules of every rule kind and modules that break the key rules
 T=$(cd "$(dirname "$0")/.." && pwd)
 export SUITE=settings
 . "$T/lib/suite.sh"
-# The warnings Settings gives are what this suite provokes: the cases assert
-# them where they matter (ALLOW: read by lib/report.sh)
+# Settings warnings are what this suite provokes; the cases assert them where they matter
 # shellcheck disable=SC2034
 ALLOW=' settings: '
 PHASES=${PHASES:-engine ipc stepper cases probe}
 
-# listmodule <shell dir> <name>: the module listed first in the copy's
-# modulelist/Modules.qml, as a module added by hand is
+# listmodule <shell dir> <name>: lists the module first in modulelist/Modules.qml, as by hand
 listmodule() {
   edit "$1/modulelist/Modules.qml" 'import qs.registry
 ' "import qs.registry
@@ -76,8 +69,7 @@ setup() {
     printf '{"sound":{"step":8}}' > "$st/overrides.json" ;;
   esac
 }
-# What case $1's log (home $2) must hold once (+) or must not hold (-),
-# its asserts aside
+# What case $1's log (home $2) must hold once (+) or must not hold (-)
 want() {
   ov=$2/state/myelin/overrides.json
   case $1 in
@@ -212,8 +204,7 @@ probe() {
   for m in probe_off probe_dup probe_core probe; do listmodule "$SRC" "$m"; done
   CFG=$W/cfg-probe
   lightcopy "$CFG" "$SRC"
-  # The probe modules' other files follow their manifests (a module
-  # singleton the test imports)
+  # The probe modules' other files (a module singleton the test imports)
   for m in "$S"/modules/*/; do cp "$m"*.qml "$CFG/modules/$(basename "$m")/"; done
   testlib "$CFG"
   cp "$S/probe.qml" "$CFG/shell.qml"

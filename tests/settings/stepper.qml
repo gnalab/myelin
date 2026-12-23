@@ -1,7 +1,6 @@
 //@ pragma StateDir $BASE/myelin
-// The Stepper (controls/Stepper.qml): steps without drift, the ends, press
-// and hold, keys and the focus ring. Real pointer and key events through
-// QtTest's TestCase, never run as a test case itself.
+// Stepper: steps without drift, the ends, press and hold, keys, focus ring. Real pointer and key events
+// through QtTest's TestCase (never run as a test case itself).
 import QtQuick
 import QtTest
 import Quickshell

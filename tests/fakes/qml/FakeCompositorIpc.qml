@@ -3,10 +3,8 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// services/Niri.qml or services/HyprlandIpc.qml in a copy (copied over
-// either): the compositor's state, set by the test, and the requests the
-// shell makes to focus, recorded in `calls` ([name, argument] each; the
-// other requests do nothing)
+// Copied over services/Niri.qml or HyprlandIpc.qml: compositor state set by the test; focus requests
+// recorded in `calls` ([name, argument] each), other requests do nothing
 Singleton {
     property var workspaces: []
     property string focusedOutput: ""

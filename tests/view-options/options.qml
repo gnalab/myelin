@@ -1,14 +1,11 @@
 import qs.controls
 
-// tests/view-options: the settings page's Advanced row, needs and units
-// (cut into the gallery shell by test.sh; `root`, `body`, `screen` and
-// `pointer` are the gallery's). Settings is the real one, a scenario's
-// settings and overrides loaded into it; what a step overrides it resets.
+// tests/view-options, cut into the gallery shell (`root`, `body`, `screen`, `pointer` are the gallery's).
+// Settings is the real one with a scenario's settings loaded; a step resets what it overrides.
 GalleryRunner {
     id: t
 
-    // A row delegate kept across a value change (the groups not made
-    // again)
+    // A row delegate kept across a value change (groups not rebuilt)
     property var kept: null
 
     readonly property string lockGroup: "core:Lock and idle"
@@ -45,9 +42,8 @@ GalleryRunner {
     }
 
     steps: [
-        // The Advanced row: closed at the group's end, its count; Enter
-        // opens and closes it, Right only opens; closed again on each
-        // opening of the group
+        // The Advanced row: closed at the group's end; Enter opens and closes, Right only opens; closed on
+        // each group opening
         () => scene("settings/lock"), () => {
             const p = page();
             const lock = ["lock.logindUnlock", "lock.checkTimeout", "lock.pam.directory", "lock.pam.service"];
@@ -81,7 +77,6 @@ GalleryRunner {
             return waitFor(() => rowOf(m => m.kind === "advanced") !== null, 3000, "the Advanced row");
         }, () => {
             const p = page();
-            // A click on the row opens it too
             rowOf(m => m.kind === "advanced").clicked();
             check("advanced: a click opens it", p.advancedOpen, t.lockGroup);
             // A search in the group finds advanced keys, no Advanced row
@@ -92,8 +87,7 @@ GalleryRunner {
             const p = page();
             check("search: the group's advanced keys", keysShown(), ["lock.pam.directory", "lock.pam.service"]);
             ok("search: no Advanced row", fold() === null);
-            // Across every group: an advanced key found; Right opens its
-            // group with the Advanced row open, the row selected
+            // Across every group: Right on a found advanced key opens its group with Advanced open, row selected
             p.back();
             p.field.setText("logind");
             return waitFor(() => p.groupId === "" && p.results.some(r => r.key === "lock.logindUnlock"), 3000, "lock.logindUnlock found");
@@ -102,7 +96,6 @@ GalleryRunner {
             p.forward(p.results.find(r => r.key === "lock.logindUnlock"));
             check("search: Right opens the group, Advanced open", [p.groupId, p.advancedOpen], [t.lockGroup, t.lockGroup]);
             check("search: the row selected", p.results[p.selected]?.key, "lock.logindUnlock");
-            // A changed advanced key counts on its group and its Advanced row
             Settings.setOverride("lock.checkTimeout", 30);
             p.back();
             return waitFor(() => rowOf(m => m.id === t.lockGroup) !== null, 3000, "the groups");
@@ -113,8 +106,7 @@ GalleryRunner {
             check("changed: so does the Advanced row", find(rowOf(m => m.kind === "advanced"), "changedCount")?.text, "1");
             Settings.resetOverride("lock.checkTimeout");
         },
-        // A module that is off: its switch alone, its keys found by no
-        // search; on, they are back; vpn.command.* hidden until
+        // A module that is off: its switch alone, keys found by no search; vpn.command.* hidden until
         // vpn.sources holds "command"
         () => scene("settings/module-off"), () => {
             const p = page();
@@ -141,8 +133,7 @@ GalleryRunner {
             check("hidden: shown once vpn.sources holds command", fold()?.rows.map(r => r.key), ["vpn.command.name", "vpn.command.status", "vpn.command.interval", "vpn.command.up", "vpn.command.down", "vpn.command.killSwitch"]);
             check("hidden: under the opened Advanced row", keysShown().slice(-6), ["vpn.command.name", "vpn.command.status", "vpn.command.interval", "vpn.command.up", "vpn.command.down", "vpn.command.killSwitch"]);
         },
-        // needs: greyed with what it needs, its control too, no change
-        // from the page; once met, as any row (the same delegate)
+        // Unmet needs: greyed with the reason, control too; once met the same delegate as any row
         () => scene("settings/needs"), () => {
             const p = page();
             const row = keyRow("idle.dim");
@@ -162,7 +153,6 @@ GalleryRunner {
             ok("needs: the same row (no rebuild)", row === t.kept);
             check("needs: met, the key path back", [row.subtitle, piece(row, Stepper).enabled], ["idle.dim", true]);
             Settings.resetOverride("idle.lock");
-            // A needs with its own text
             Settings.setOverride("notifications.peek", false);
             page().openGroup("module:notifications");
             return waitFor(() => keyRow("notifications.dnd.allowCritical") !== null, 3000, "the notifications group");
@@ -171,8 +161,7 @@ GalleryRunner {
             check("needs: its own text", [row.muted, row.subtitle], [true, "Nothing peeks anyway"]);
             Settings.resetOverride("notifications.peek");
         },
-        // Units: idle seconds as minutes, fractions as percents; typed
-        // and stepped in that unit, written back as the file holds them
+        // Idle seconds as minutes, fractions as percents; written back as the file holds them
         () => scene("settings/lock"), () => {
             const p = page();
             const row = keyRow("idle.lock");

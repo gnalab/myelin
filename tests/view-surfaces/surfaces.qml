@@ -1,9 +1,7 @@
-    // tests/view-surfaces (cut into the gallery shell by test.sh; `root`,
-    // `body`, `screen` are the gallery's)
+    // tests/view-surfaces, cut into the gallery shell (`root`, `body`, `screen` are the gallery's)
     GalleryRunner {
         id: t
 
-        // Saved between steps
         property var seen: ({})
 
         prefix: "surfaces: "
@@ -47,7 +45,6 @@
                 t.seen.fieldY = yIn(field(lc), lc);
                 check("prompt: the line keeps its room, one line of 1.3 L", l ? l.height : null, Math.round(1.3 * lc.unit));
                 ok("prompt: no Caps Lock glyph", !caps(lc).visible);
-                // No ring anywhere: the lock has one face
                 check("no ring item", findAll(screen, x => x.lit !== undefined && x.angle !== undefined).length, 0);
                 check("no lock.input key", Settings.values.lock.input, undefined);
                 // The column: its middle 3 L above the screen's, the line
@@ -101,7 +98,6 @@
                 check("long message: the field where it was (it grows downward)", yIn(field(lc), lc), t.seen.fieldY);
                 ok("long message: at most one and a half fields wide", l.width <= Math.round(33 * lc.unit), [l.width, 33 * lc.unit]);
             },
-            // Checking: one word, no dots
             () => scene("lock/checking"),
             () => {
                 const lc = lock();

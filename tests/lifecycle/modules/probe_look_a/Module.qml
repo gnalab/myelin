@@ -1,7 +1,5 @@
-// A probe module with a section of the shared panel look, order 20 (after
-// probe_look_b's though its folder comes first) and no panel; its
-// probe_look_a.present takes it out of the panel, probe_look_a.tall makes
-// it taller than the panel's maximum
+// A probe module with a shared panel look section, order 20 (after probe_look_b's despite its folder),
+// no panel; probe_look_a.present takes it out, probe_look_a.tall makes it taller than the panel's maximum
 import QtQuick
 import qs.registry
 

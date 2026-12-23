@@ -2,10 +2,8 @@ import qs.controls
 import qs.patterns
 import qs.widgets
 
-// tests/view-listen: the sound and media panels (cut into the gallery
-// shell by test.sh; `root`, `body`, `screen` and `pointer` are the
-// gallery's). Audio and Media are the gallery's fakes: their `calls`
-// list what the views asked for.
+// tests/view-listen, cut into the gallery shell (`root`, `body`, `screen`, `pointer` are the gallery's).
+// Audio and Media are the gallery's fakes: `calls` lists what the views asked.
 GalleryRunner {
     id: t
 
@@ -20,7 +18,6 @@ GalleryRunner {
         return c ? [c.fn].concat(c.args) : null;
     }
 
-    // An app's row (its ListBox delegate) in the sound panel
     function appRow(app: string): var {
         const l = piece(panel("sound"), ListBox, "apps");
         for (let i = 0; i < l.count; i++) {
@@ -38,9 +35,7 @@ GalleryRunner {
     }
 
     steps: [
-        // The apps' list takes the room under the volume and the chip,
-        // cut through a row's middle; the keys reach its last app: in
-        // the list's view (and the body's while that scrolls too)
+        // The apps' list takes the room under the volume and the chip, cut mid-row; keys reach its last app
         () => scene("sound/apps-many", {
                 settings: {
                     island: {
@@ -62,8 +57,7 @@ GalleryRunner {
             ok("apps: the last app's slider has the keyboard", l.itemAtIndex(l.count - 1).row.control.activeFocus);
             ok("apps: the list scrolled to it", l.contentY > l.originY, l.contentY);
         },
-        // Typing a level: 35 sets the volume to 0.35; past the top it
-        // is the top; an app's too
+        // A typed level: 35 sets 0.35; past the top the top; an app's too
         () => scene("sound/default"), () => {
             const p = panel("sound");
             const volume = pieces(p, LevelRow)[0];
@@ -85,8 +79,7 @@ GalleryRunner {
             app.field.accept();
             check("typing: an app's level", last(Audio), ["setAppVolume", "Firefox", 0.2]);
         },
-        // sound.hide leaves outputs out of the Menu, by node name or by
-        // the name they show in any case; the one in use stays
+        // sound.hide by node or shown name, any case; the one in use stays
         () => scene("sound/bluetooth", {
                 settings: {
                     sound: {
@@ -101,8 +94,7 @@ GalleryRunner {
             IslandState.closeMenu();
             return waitFor(() => !IslandState.menuShown, 3000, "hide: the Menu closed");
         },
-        // The output chip opens the outputs as the island's Menu under
-        // it (manySinks: four outputs, the headset in use)
+        // The output chip opens the outputs as a Menu (manySinks: four, the headset in use)
         () => scene("sound/bluetooth"), () => {
             const chip = piece(panel("sound"), Chip, "outputs");
             ok("outputs: the chip has a chevron", chip?.chevron === true, chip?.chevron);
@@ -172,7 +164,6 @@ GalleryRunner {
             const lit = pieces(row, HoverFill).filter(h => h.visible && h.shown);
             ok("rows: the toggle lights, nothing else", lit.length === 1 && toggle.background.children.includes(lit[0]), lit.length);
             pointer.mouseMove(screen, -40, -40);
-            // A menu goes when the island switches to another panel
             piece(panel("sound"), Chip, "outputs").click();
             return waitFor(() => IslandState.menuShown, 3000, "the outputs' Menu");
         }, () => {
@@ -182,8 +173,7 @@ GalleryRunner {
             check("switch: the menu closed with the panel", IslandState.menuShown, false);
             check("switch: no menu shows", menu().shown, false);
         },
-        // Long player names: the last chips fold into +2 by width, clear
-        // of the transport
+        // Long player names: the last chips fold into +2 by width, clear of the transport
         () => scene("media/chips-long"), () => {
             const p = panel("media");
             const row = piece(p, FoldRow, "players");
@@ -194,8 +184,7 @@ GalleryRunner {
             ok("chips: clear of the transport", chips.every(c => !overlapX(c, previous)) && row.mapToItem(null, row.width, 0).x <= previous.mapToItem(null, 0, 0).x, row.width);
             check("chips: the current one lit", chips.filter(c => c.active).map(c => c.text), ["Spotify"]);
         },
-        // Past media.players: three chips and the rest in "+5"; its Menu
-        // under it, each player's state as detail
+        // Past media.players: three chips, the rest in "+5" with each player's state as detail
         () => scene("media/more"), () => {
             const p = panel("media");
             const row = piece(p, FoldRow, "players");
@@ -220,9 +209,7 @@ GalleryRunner {
         }, () => {
             const c = Media.calls[Media.calls.length - 1];
             check("chips: a pick selects that player", c ? [c.fn, c.args[0].identity] : null, ["select", "Signal"]);
-        },
-        // The time under the pointer in the elapsed time's place
-        () => scene("media/playing"), () => {
+        }, () => scene("media/playing"), () => {
             const p = panel("media");
             const bar = piece(p, SeekBar);
             pointer.mouseMove(bar, bar.width * 0.2, bar.height / 2);
@@ -242,8 +229,7 @@ GalleryRunner {
             const p = panel("media");
             ok("seek: the elapsed time back in the plain ink", pieces(p, Label).some(l => l.text === p.clock(p.elapsed) && l.tone === ""));
         },
-        // Play or pause, a button: the pointer lights it, a click toggles, the keyboard stays
-        // with the panel
+        // The play button lights under the pointer, a click toggles, the keyboard stays with the panel
         () => scene("media/playing"), () => {
             const disc = find(panel("media"), x => x.name === "Pause" && x.icon?.name === "pause");
             ok("disc: the play button shows Pause", disc !== null);
@@ -259,8 +245,7 @@ GalleryRunner {
             check("disc: the keyboard stays with the panel", [disc.activeFocus, p.activeFocus], [false, true]);
             pointer.mouseMove(screen, -40, -40);
         },
-        // An app's level and mute come from its streams, the real Audio's rules (Sinks.js): the
-        // loudest stream's level; muted only when all are
+        // An app's level is its loudest stream's; muted only when all are (Sinks.js)
         () => scene("sound/default", {
                 world: {
                     audio: {
@@ -295,9 +280,7 @@ GalleryRunner {
             check("streams: an app's level is its loudest stream's", Audio.appVolume("Firefox"), 0.8);
             check("streams: one muted stream of several leaves it unmuted", Audio.appMuted("Firefox"), false);
             check("streams: all muted: muted", Audio.appMuted("Signal"), true);
-        },
-        // With the key help open a key only closes it: m mutes nothing
-        () => scene("sound/default"), () => {
+        }, () => scene("sound/default"), () => {
             const p = panel("sound");
             key(Qt.Key_F1);
             check("help: F1 shows the sound panel's keys", p.helpShown, true);

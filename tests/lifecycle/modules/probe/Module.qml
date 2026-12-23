@@ -1,5 +1,4 @@
-// A probe module: a runtime Scope (Main.qml) and one panel in group
-// "connect" (between network and vpn)
+// A probe module: a runtime Scope (Main.qml) and one panel in group "connect"
 import QtQuick
 import qs.registry
 

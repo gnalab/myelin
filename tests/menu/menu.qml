@@ -1,7 +1,5 @@
-    // tests/menu: the island's menu (cut into the real shell.qml by
-    // test.sh). Anchors are test items on the island's surface, placed in
-    // its window's coordinates; keys and clicks are QtQuick.Test's, sent to
-    // the island's window.
+    // tests/menu, cut into the real shell.qml: anchors are test items on the island's surface in its
+    // window's coordinates; QtQuick.Test keys and clicks go to the island's window.
     Runner {
         id: t
 
@@ -11,7 +9,6 @@
         property var tc: null
         // A second MenuLayer (the layer of an island about to be rebuilt)
         property var extra: null
-        // The menu's height, for the next anchor
         property real tall: 0
         // The five-entry menu's width, away from the surface's sides
         property real wide: 0
@@ -26,7 +23,6 @@
             return layer().menu;
         }
 
-        // An item's rect in the island's window
         function win(item: var): rect {
             // (a menu is a popup: its background is its rect)
             if (item.mapToItem === undefined)
@@ -79,10 +75,8 @@
                 });
         }
 
-        // A menu of `n` entries at the anchor, once the anchor has the
-        // keyboard; waits until it shows. The island's window gets the
-        // keyboard first (a compositor gives the layer surface its Exclusive
-        // focus; offscreen a click catcher's window took it when it showed)
+        // A menu of `n` entries at the anchor, shown. The island's window takes the keyboard first (offscreen
+        // a click catcher's window took it; a compositor gives the layer its Exclusive focus)
         function open(n: int, sub: bool, subAt: var): var {
             const w = IslandState.body.Window.window;
             w.requestActivate();
@@ -112,27 +106,22 @@
             () => waitFor(() => IslandState.body !== null && Theme.outputWidth > 0 && IslandState.body.width > 0, 10000, "the island"),
             () => {
                 tc = testCase.createObject(IslandState.body);
-                // The island's window spans the output (the layer surface's
-                // anchors, which the offscreen copy drops) and the pointer is
-                // off the island (offscreen it starts on it)
+                // Span the output (the offscreen copy drops the layer anchors), pointer off the island
                 const w = IslandState.body.Window.window;
                 w.width = Theme.outputWidth;
                 ok("setup: the window spans the surface", w.width === Theme.outputWidth && w.height === Theme.surfaceHeight, [w.width, w.height, Theme.outputWidth, Theme.surfaceHeight]);
                 const p = IslandState.body.mapFromItem(null, 2, w.height - 2);
                 tc.mouseMove(IslandState.body, p.x, p.y);
-                // A pinned panel to open menus over
                 IslandState.open("power", false);
                 return waitFor(() => IslandState.mode === "power", 3000, "power open");
             },
-            // Without a menu the pinned panel closes on its own after
-            // island.closeDelay (the pointer is off the island)
+            // Without a menu the pinned panel closes after island.closeDelay
             () => waitFor(() => IslandState.mode === "rest", 3000, "the panel's own close"),
             () => {
                 ok("hold: without a menu the panel closes on its own", IslandState.mode === "rest");
                 IslandState.open("power", false);
                 return waitFor(() => IslandState.mode === "power", 3000, "power open");
             },
-            // Under the anchor, its start on the anchor's start
             () => {
                 anchorAt(200, 120, 80, 22);
                 return open(5, true);
@@ -148,19 +137,16 @@
                 ok("input: menuShown", IslandState.menuShown);
                 ok("input: the mask's rect holds the menu", inside(IslandState.menuRect, r), [IslandState.menuRect, r]);
                 ok("input: the menu has the keyboard", m.activeFocus);
-                // Held: past the close delay the panel stays
                 return hold(1200);
             },
             () => {
                 check("hold: the menu holds the pinned panel", IslandState.mode, "power");
-                // Keys the menu doesn't take stay with it: Ctrl+Tab doesn't
-                // switch the panel under it
+                // Ctrl+Tab stays with the menu: no panel switch under it
                 key(Qt.Key_Tab, Qt.ControlModifier);
                 check("input: Ctrl+Tab doesn't reach the island", IslandState.mode, "power");
                 ok("input: ... and the menu stays", menu().shown);
                 // Down to "More", Right: its submenu beside it
-                // (Qt: Tab, Ctrl+Tab too, moves the focus through the
-                // popup's rows: the first row is current now)
+                // (Qt: Tab and Ctrl+Tab move focus through the popup's rows)
                 check("keys: Ctrl+Tab made the first row current (Qt's popup tab chain)", menu().currentIndex, 0);
                 key(Qt.Key_Down);
                 key(Qt.Key_Right);
@@ -172,7 +158,6 @@
                 const s = win(m.submenu);
                 ok("place: the submenu on the right", s.x >= r.x + r.width, [r, s]);
                 ok("input: the mask's rect holds the submenu", inside(IslandState.menuRect, s), [IslandState.menuRect, s]);
-                // Esc: the submenu goes, the menu stays
                 key(Qt.Key_Escape);
                 ok("keys: Esc closes the submenu", m.submenu === null || !m.submenu.shown);
                 ok("keys: ... not the menu", m.shown);
@@ -183,7 +168,6 @@
                 check("input: the mask's rect is empty again", IslandState.menuRect.width, 0);
                 ok("input: the keyboard back with the anchor", t.anchor.activeFocus);
                 check("input: ... with its Tab reason (its ring shows again)", t.anchor.focusReason, Qt.TabFocusReason);
-                // The panel closes on its own again
                 return waitFor(() => IslandState.mode === "rest", 3000, "the panel's own close");
             },
             () => {
@@ -191,7 +175,6 @@
                 IslandState.open("power", false);
                 return waitFor(() => IslandState.mode === "power", 3000, "power open");
             },
-            // A pick calls onPick once and closes the menu
             () => {
                 anchorAt(200, 120, 80, 22);
                 return open(5, true);
@@ -216,8 +199,7 @@
                 ok("keys: ... and the whole menu closes", !menu().shown && IslandState.menuSpec === null);
                 return open(5, false);
             },
-            // A click on the island off the menu closes only the menu: the
-            // item under it gets no press
+            // A click on the island off the menu closes only the menu; the item under it gets no press
             () => {
                 const b = IslandState.body;
                 const under = clickTarget.createObject(b, {
@@ -234,14 +216,12 @@
                 check("input: ... and reaches nothing under it", presses, 0);
                 return open(5, false);
             },
-            // A change of state closes it
             () => {
                 IslandState.open("bar", false);
                 ok("input: a change of state closes the menu", !menu().shown && IslandState.menuSpec === null && !IslandState.menuShown);
                 IslandState.open("power", false);
                 return waitFor(() => IslandState.mode === "power", 3000, "power open");
             },
-            // Near the surface's bottom: above the anchor
             () => {
                 anchorAt(200, Theme.surfaceHeight - 30, 80, 22);
                 return open(5, false);
@@ -253,7 +233,6 @@
                 ok("place: ... on the surface", r.y >= 0, r.y);
                 check("place: ... its start on the anchor's start", r.x, a.x);
                 IslandState.closeMenu();
-                // Many entries: the panel's maximum, then they scroll
                 anchorAt(200, 120, 80, 22);
                 return open(80, false);
             },
@@ -266,8 +245,7 @@
                 ok("place: its rows scroll", list.contentHeight > list.height, [list.contentHeight, list.height]);
                 ok("input: the mask's rect holds it", inside(IslandState.menuRect, win(m)), [IslandState.menuRect, win(m)]);
                 IslandState.closeMenu();
-                // At the surface's right edge: the menu stays on it, its
-                // submenu turns left
+                // At the right edge: the menu stays on the surface, its submenu turns left
                 anchorAt(Theme.outputWidth - 60, 120, 50, 22);
                 return open(5, true);
             },
@@ -289,12 +267,11 @@
                 ok("input: the mask's rect holds both", inside(IslandState.menuRect, r) && inside(IslandState.menuRect, s), [IslandState.menuRect, r, s]);
                 IslandState.closeMenu();
                 ok("input: closeMenu closes it", !m.shown);
-                // A submenu from the last row of a menu that ends at the
-                // surface's bottom: moved up to stay on the surface
+                // A submenu from a last row at the surface's bottom moves up
                 anchorAt(200, 120, 80, 22);
                 return open(6, true, 5);
             },
-            // Its six rows laid out (the height read at once is the old one)
+            // (the height read at once is the old one)
             () => waitFor(() => menu().height === 6 * Theme.menuRowHeight + 2 * Theme.menuPadding, 3000, "the menu's six rows"),
             () => {
                 t.tall = menu().height;
@@ -317,10 +294,8 @@
                 check("place: ... whole, not cut to fit", s.height, 3 * Theme.menuRowHeight + 2 * Theme.menuPadding);
                 ok("input: the mask's rect holds it", inside(IslandState.menuRect, s), [IslandState.menuRect, s]);
                 IslandState.closeMenu();
-                // An island rebuilt (a new output) with the menu open: the
-                // old island's MenuLayer goes, and the menu closes with it
-                // (in a window of its own, as a rebuilt island's is: a
-                // T.Menu opening closes the other menus of its window)
+                // A rebuilt island's old MenuLayer goes and the menu closes with it (in a window of its own:
+                // a T.Menu opening closes the other menus of its window)
                 t.extra = extraLayer.createObject(IslandState.body, {
                     width: IslandState.body.menuLayer.width,
                     height: IslandState.body.menuLayer.height

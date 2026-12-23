@@ -1,29 +1,16 @@
 #!/bin/sh
-# The real services the view suites replace with the gallery's fixtures.
-# Each phase runs an offscreen copy of the installed shell with its own test
-# as shell.qml:
-#   mute        Notifications.muteApp/unmuteApp (mute.qml) over the real
-#               Settings: a mute writes notifications.muted into
-#               overrides.json, a list equal to settings.json's takes the
-#               override out, with settings.overrides false nothing is
-#               written ("Declared in settings.json")
-#   brightness  Brightness (brightness.qml) over a fake sysfs
-#               (fakes/sysfs.sh: a backlight), the fake brightnessctl and the fake
-#               ddcutil (one DDC monitor on DP-1): lead() of an unlinked
-#               display moves it alone, of a linked one every linked one by
-#               as much; a brightness key's change() on the linked monitor's
-#               output leads with it, the backlight follows, and the key's
-#               peek names the monitor's output
-#   account     Account (account.qml) as the test user (fakes/nss.sh:
-#               USER=tester, "Test User" through nss_wrapper): the full
-#               name from getent, the picture from ~/.face
-#   calc        the launcher's Calculator (calc.qml) over the package's
-#               qalc: answers, an echo of the text as no result, text that
-#               never goes to qalc, the "auto" gate
-#   matugen     Matugen (matugen.qml) over the package's matugen (not the
-#               fake) and the shell's theme/matugen.toml: a colour's and an
-#               image's scheme parse, with every role Theme maps; nothing of
-#               matugen's own in the home (config, cache)
+# Real services the view suites replace with gallery fixtures; each phase runs an offscreen copy of the
+# installed shell with its own test as shell.qml:
+#   mute        Notifications.muteApp/unmuteApp over the real Settings: overrides.json written, dropped
+#               when equal to settings.json's, nothing written with settings.overrides false
+#   brightness  Brightness over a fake sysfs backlight, fake brightnessctl and ddcutil (DDC monitor on DP-1):
+#               lead() moves an unlinked display alone, a linked one moves every linked one; a key's change()
+#               on the monitor's output leads with it and its peek names that output
+#   account     Account as the test user via nss_wrapper: full name from getent, picture from ~/.face
+#   calc        launcher Calculator over the package's qalc: answers, echo as no result, text never sent
+#               to qalc, the "auto" gate
+#   matugen     Matugen over the real matugen and theme/matugen.toml: a colour's and an image's scheme
+#               parse with every role Theme maps; nothing of matugen's own in the home
 T=$(cd "$(dirname "$0")/.." && pwd)
 export SUITE=services-real
 . "$T/lib/suite.sh"
@@ -31,8 +18,7 @@ export SUITE=services-real
 . "$T/fakes/nss.sh"
 PHASES=${PHASES:-mute brightness calc account matugen}
 
-# realcopy <out> <qml>: the installed shell offscreen, <qml> as shell.qml,
-# the test lib
+# realcopy <out> <qml>: installed shell offscreen, <qml> as shell.qml, the test lib
 realcopy() {
   shellcopy "$1"
   cp "$S/$2" "$1/shell.qml"
@@ -44,8 +30,7 @@ mute() {
   CFG=$W/cfg-mute
   realcopy "$CFG" mute.qml
   newhome "$W/h-mute"
-  # The module off: no notification server (no bus here); the mute list
-  # is Settings' all the same
+  # Module off: no notification server (no bus here); the mute list still comes from Settings
   cat > "$H/config/myelin/settings.json" << 'EOF'
 { "notifications": { "enable": false, "muted": ["Bar"] } }
 EOF
@@ -63,7 +48,7 @@ brightness() {
   mkdir -p "$D"
   : > "$D/present"
   echo 40 > "$D/cur"
-  # Levels linear (raw / max), as the DDC monitor's
+  # Linear levels (raw / max), as the DDC monitor's
   echo '{ "display": { "exponent": 1 } }' > "$H/config/myelin/settings.json"
   runqml "$CFG" "$OUT/brightness.log" 60 MYELIN_SYSFS="$W/sys" FAKE_DDC_DIR="$D"
   qmllog brightness "$OUT/brightness.log"
@@ -104,8 +89,7 @@ ihdr = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
 png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
 open(sys.argv[1], "wb").write(png)
 PNG
-  # The package's tools (its launcher's PATH) without the fakes: the real
-  # matugen
+  # The package's tools (its launcher's PATH) without the fakes: the real matugen
   tools=$(sed -n "s/^prefix PATH '\([^']*\)'\$/\1/p" "$P/bin/myelin")
   runqml "$CFG" "$OUT/matugen.log" 60 IMAGE="$H/home/wall.png" \
     TEST_PATH="$tools:$(dirname "$(command -v sh)"):$(dirname "$(command -v cat)")"

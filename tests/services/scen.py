@@ -1,8 +1,6 @@
-# The scenarios of the services suite: per scenario the fake plans (one shell line per
-# run, the last repeats), the fakes left out (not on PATH) and the driver's
-# timeline ([ms after t0, action]).
-# Actions: "want 1|0" (Spectrum.wanted), "rewant" (want 0 then 1 in one go),
-# "rm <fake>", "kill <plan>" (SIGTERM to the plan's last pid), "end".
+# Services suite scenarios: the fake plans (one shell line per run, the last repeats), the fakes left
+# off PATH and the driver's timeline ([ms after t0, action]). Actions: "want 1|0" (Spectrum.wanted),
+# "rewant" (0 then 1 in one go), "rm <fake>", "kill <plan>" (SIGTERM to its last pid), "end".
 IFACE = "/org/gnome/desktop/interface/"
 
 

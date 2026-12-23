@@ -1,32 +1,17 @@
 #!/bin/sh
-# The listen suite: the sound and media panels (modules/sound/SoundView,
-# modules/media/MediaView) in the gallery's offscreen config, its worlds and
-# scenarios and its fake Audio and Media (their `calls`: what the view asked
-# for), listen.qml cut into the gallery shell (GALLERY_HOLD: no walk):
-#   apps      the apps' list takes the room under the volume (its level,
-#             cut through a row's middle); the keys reach its last app
-#   typing    a level's value takes typing: 35 sets the volume to 0.35,
-#             past the top the top, an app's level too
-#   outputs   the output chip opens the outputs as the island's Menu under
-#             it, the one in use checked, the chip lit while it shows; a
-#             pick sets the default output
-#   hide      sound.hide leaves outputs out by node name or shown name in
-#             any case; the one in use stays
-#   playon    a right click on an app's row opens Play on as a Menu at the
-#             click, "Play on" its first line, the app's output checked; a
-#             pick moves the app's stream there
+# The listen suite: the sound and media panels in the gallery's offscreen config with its fake Audio and
+# Media (`calls`: what the view asked), listen.qml cut into the gallery shell (GALLERY_HOLD: no walk):
+#   apps      the apps' list takes the room under the volume; the keys reach its last app
+#   typing    a typed level: 35 sets 0.35, past the top the top, an app's level too
+#   outputs   the output chip opens the outputs as a Menu, the one in use checked; a pick sets the default
+#   hide      sound.hide leaves outputs out by node or shown name in any case; the one in use stays
+#   playon    a right click on an app's row opens Play on; a pick moves the app's stream
 #   rows      an app's row never lights under the pointer
-#   switch    a menu closes when the island switches to another panel
-#   chips     media/chips-long: the last chips fold into +2 by width, clear
-#             of the transport; media/more: media.players chips and the rest
-#             in "+n", whose Menu shows them with their state; a pick
-#             selects that player
-#   streams   an app's level is its loudest stream's, muted when all are
-#             (Sinks.js, the real Audio's rules)
-#   disc      the play button lights under the pointer, a click toggles
-#             playing, the keyboard stays with the panel
-#   seek      the pointer on the seek bar puts the time under it in the
-#             elapsed time's place, in the accent
+#   switch    a menu closes when the island switches panel
+#   chips     media chips fold into +n by width, clear of the transport; a pick selects that player
+#   streams   an app's level is its loudest stream's, muted when all are (Sinks.js)
+#   disc      the play button lights under the pointer, a click toggles, the keyboard stays with the panel
+#   seek      the pointer on the seek bar shows its time in the elapsed time's place, in the accent
 #   help      with the sound panel's key help open, m only closes it
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)

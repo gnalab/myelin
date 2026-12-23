@@ -1,7 +1,6 @@
 //@ pragma StateDir $BASE/myelin
-// tests/patterns: the patterns driven through their methods (no synthetic
-// input); FoldRow's menu host is a stand-in. test.sh gives PATH a fake nmcli
-// and no cava. SHOT: where to save a picture of a Menu with its submenu open.
+// tests/patterns: the patterns driven through their methods (no synthetic input); FoldRow's menu host is a
+// stand-in. SHOT: where to save a picture of a Menu with its submenu open.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -119,9 +118,7 @@ ShellRoot {
         return t.findAll(fold, x => x instanceof Chip && x.visible && x.text.startsWith("+") && x.parent === fold)[0] ?? null;
     }
 
-    // How many of the FoldRow's items fold at `room`: the fewest of the last
-    // ones that may fold (keep stays) for which the rest, the "+n" chip and
-    // the gaps fit; worked out apart from FoldRow's own fold()
+    // How many items fold at `room`, worked out apart from FoldRow's own fold()
     function expectFolded(room: real): int {
         const w = fold.slots.map(s => s.implicitWidth);
         const may = [];
@@ -150,7 +147,6 @@ ShellRoot {
         return may.length;
     }
 
-    // The item is wholly in the ScrollBox's view
     function inView(box: var, item: var): bool {
         const y = item.mapToItem(box.flick.contentItem, 0, 0).y;
         return y >= box.contentY - 0.5 && y + item.height <= box.contentY + box.height + 0.5;
@@ -173,7 +169,6 @@ ShellRoot {
             height: 20
         }
 
-        // The picture: the menu with its submenu, room for both
         Rectangle {
             id: stage
 
@@ -207,8 +202,7 @@ ShellRoot {
             entries: root.titledEntries
         }
 
-        // The island's menu host as FoldRow sees it (IslandState's openMenu,
-        // closeMenu, menuSpec)
+        // The island's menu host as FoldRow sees it (openMenu, closeMenu, menuSpec)
         QtObject {
             id: host
 
@@ -247,8 +241,7 @@ ShellRoot {
             entries: root.longEntries
         }
 
-        // A FoldRow made and destroyed by the test (its menu closes when it
-        // goes)
+        // A FoldRow the test makes and destroys
         Component {
             id: foldMaker
 
@@ -428,7 +421,6 @@ ShellRoot {
 
         prefix: "patterns: "
         steps: [() => t.waitFor(() => fold.slots.length === 8 && fold.slots.every(s => s.implicitWidth > 0) && capped.slots.length === 8 && capped.slots.every(s => s.implicitWidth > 0) && scroll.height > 0, 5000, "the pieces laid out"), () => {
-                // A title entry: the first line, at the inset, never current
                 titled.show(-1);
                 const rows = t.pieces(titled, MenuRow);
                 eq("menu title: opens on the checked row, not the title", titled.current, 2);
@@ -443,8 +435,6 @@ ShellRoot {
                 const dots = rows.map(r => t.findAll(r, x => x instanceof StatusDot && x.visible).length);
                 eq("menu dot: on the row that has one", dots, [0, 1, 0]);
                 titled.close();
-                // FoldRow max: no more than 3 show, the kept one among them,
-                // a dot on +n for a folded dot
                 eq("fold max: the last ones past max fold, the kept stays", capped.folded.map(root.textOf), ["Item 3", "Item 4", "Item 5", "Item 7", "Item 8"]);
                 eq("fold max: three show", capped.slots.filter(s => s.visible).length, 3);
                 const more = t.findAll(capped, x => x instanceof Chip && x.visible && x.text.startsWith("+") && x.parent === capped)[0] ?? null;
@@ -460,7 +450,6 @@ ShellRoot {
                 eq("fold host: a pick comes out of the row", root.cappedPicked, ["Item 4"]);
                 more.clicked();
                 eq("fold host: +n again closes it", [host.menuSpec, more.menuOpen], [null, false]);
-                // Its menu closes when the row hides; another's stays
                 more.clicked();
                 capped.visible = false;
                 eq("fold host: hidden, its menu closes", host.menuSpec, null);
@@ -473,12 +462,10 @@ ShellRoot {
                 eq("fold host: hidden, another's menu stays", host.menuSpec === other, true);
                 capped.visible = true;
                 host.closeMenu();
-                // ... and when nothing is folded any more
                 more.clicked();
                 capped.max = Infinity;
                 eq("fold max: no cap, all fit", capped.folded.length, 0);
                 eq("fold host: nothing folded, its menu closes", host.menuSpec, null);
-                // ... and when the row goes
                 const gone = foldMaker.createObject(win.contentItem);
                 gone.openMore();
                 eq("fold host: a made row's menu shows", host.menuSpec?.anchorItem?.parent === gone, true);
@@ -523,7 +510,6 @@ ShellRoot {
                 menu.press(Qt.Key_Left);
                 eq("menu: Left on a top menu does nothing (Qt's)", menu.shown, true);
                 menu.close();
-                // Picks
                 menu.show(-1);
                 eq("menu: a disabled entry can't be picked", [menu.pick(2), menu.shown, root.pickedLog], [false, true, []]);
                 eq("menu: a separator can't be picked", [menu.pick(1), menu.shown, root.pickedLog], [false, true, []]);
@@ -536,7 +522,6 @@ ShellRoot {
                 menu.press(Qt.Key_Down);
                 menu.press(Qt.Key_Return);
                 eq("menu: a pick in the submenu", [root.pickedLog, root.triggered, menu.shown, menu.submenu], [["Echo", "Sub two"], ["Echo", "Sub two"], false, null]);
-                // Past its maximum it scrolls, the current row in view
                 longMenu.open(anchorItem);
                 // (the menu's ListView as a ScrollBox: flick, contentY, scrolls)
                 const ll = longMenu.contentItem;
@@ -555,7 +540,6 @@ ShellRoot {
                 eq("menu: the current row scrolls into view", [longMenu.current, lbox !== null && last !== undefined && root.inView(lbox, last)], [10, true]);
                 longMenu.close();
             }, () => {
-                // FoldRow at 300
                 const n = root.expectFolded(300);
                 eq("fold: something folds at 300", n > 0, true);
                 eq("fold: as few fold as fit", fold.folded.length, n);
@@ -568,7 +552,6 @@ ShellRoot {
                 const before = fold.slots[6 - n];
                 eq("fold: +n stands where the first folded one was", more ? Math.round(more.x) : -1, Math.round(before.x + before.width + fold.spacing));
                 eq("fold: the kept one after it", Math.round(fold.slots[7].x), more ? Math.round(more.x + root.moreWidth() + fold.spacing) : -1);
-                // Its menu has the folded ones; a pick comes out of the row
                 more.clicked();
                 eq("fold: +n opens a menu of the folded ones", [fold.menu.shown, (fold.menu.entries ?? []).map(root.textOf)], [true, fold.folded.map(root.textOf)]);
                 fold.menu.pick(0);
@@ -594,7 +577,6 @@ ShellRoot {
                 return t.waitFor(() => headed.height === Theme.groupHeaderHeight, 2000, "the header alone");
             }, () => {
                 eq("box: folded, the header alone", headed.height, Theme.groupHeaderHeight);
-                // ScrollBox: stops at its room, reveal() scrolls
                 eq("scroll: stops at its room", [scroll.height, scroll.scrolls, scroll.contentY], [100, true, 0]);
                 const row8 = blocks.itemAt(8);
                 scroll.reveal(row8, false);

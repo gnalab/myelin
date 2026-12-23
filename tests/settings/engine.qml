@@ -1,9 +1,6 @@
 //@ pragma StateDir $BASE/myelin
-// The settings engine (services/Settings.qml) in the settings check's light
-// config: one case per shell (CASE), each in its own home whose files
-// test.sh lays out before the start (user, system, overrides.json). The
-// case's steps run in order (tests/lib/Runner.qml); a step that changes a
-// file waits for what the change must bring, not for a fixed time.
+// The settings engine in the light config: one case per shell (CASE), its home's files laid out by
+// test.sh first. Steps run in order (Runner.qml); a step that changes a file waits for its effect.
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -28,7 +25,6 @@ ShellRoot {
     property int saves: 0
     // Writes started before the state folder was made private
     property int earlyWrites: 0
-    // The last run()s, by name
     property var got: ({})
     property var noevent: null
 
@@ -53,8 +49,7 @@ ShellRoot {
     function settled(): bool {
         return !Settings.unsaved && !Settings.saving;
     }
-    // Runs the shell commands of `cmds` ({ name: command }), their stdout
-    // (one trailing newline cut) into got[name]; waits for all of them
+    // Runs `cmds` ({ name: command }), each stdout (one trailing newline cut) into got[name]
     function cap(cmds: var): var {
         const hs = Object.keys(cmds).map(n => [n, t.run(cmds[n])]);
         return t.waitFor(() => {
@@ -166,12 +161,10 @@ ShellRoot {
                             step: 11
                         }
                     });
-                    // Broken past the read after the change settles (300 ms
-                    // on): that one warns (test.sh: once)
+                    // Still broken after the settle re-read (300 ms): that one warns (test.sh: once)
                     return t.hold(800);
                 }, () => {
-                    // Replaced whole too: an in-place write can be read
-                    // empty first (another "not valid JSON")
+                    // Replaced whole too: an in-place write can be read empty first
                     t.run(`printf '{"sound":{"step":13}}' > "${ov}.t" && mv "${ov}.t" "${ov}"`);
                     return t.waitFor(() => !Settings.overridesBroken && Settings.valueAt("sound.step") === 13, 5000, "the fixed file seen");
                 }, () => {
@@ -205,9 +198,8 @@ ShellRoot {
                     eq("step", Settings.valueAt("sound.step"), 20);
                     eq("max", Settings.valueAt("sound.max"), 130);
                 }],
-            // The state folder removed while the shell runs (its watch goes
-            // with it), made again and overrides.json written: unseen until
-            // a reload
+            // State folder removed while running (its watch goes too), remade, overrides.json
+            // written: unseen until a reload
             later: [() => {
                     eq("none", Settings.valueAt("sound.step"), 5);
                     return sh(`rm -r "${stateDir}"`);
@@ -218,9 +210,8 @@ ShellRoot {
                 }, () => {
                     eq("after reload", Settings.valueAt("sound.step"), 14);
                 }],
-            // set: at once; the file nested and pretty after the debounce,
-            // the folder made 0700 before the write (Quickshell makes it at
-            // start with the umask's mode: opened here, as a umask would)
+            // set: at once; the file nested and pretty after the debounce; the folder made 0700
+            // before the write (Quickshell makes it with the umask's mode: opened here like one)
             set: [() => cap({
                         pre: `chmod 755 "${stateDir}" && echo opened`
                     }), () => {
@@ -243,9 +234,8 @@ ShellRoot {
                     eq("no write before the folder was private", root.earlyWrites, 0);
                     eq("values changes", root.valuesChanged, 1);
                 }],
-            // The state folder removed before the first write: the write
-            // makes it 0700 again and starts the file's watch (an edit by
-            // hand is seen)
+            // State folder removed before the first write: the write makes it 0700 and starts the
+            // watch (a hand edit is seen)
             remade: [() => sh(`rm -r "${stateDir}"`), () => {
                     eq("set", Settings.setOverride("sound.step", 10), "");
                     return saved(1);
@@ -278,8 +268,8 @@ ShellRoot {
                     }), () => {
                     eq("file {}", root.got.file, "{}");
                 }],
-            // A change undone before its write: nothing to write (FileView
-            // would signal nothing), later changes still written
+            // A change undone before its write: nothing written (FileView would signal nothing),
+            // later changes still written
             undo: [() => {
                     Settings.setOverride("sound.step", 10);
                     return saved(1);
@@ -329,8 +319,7 @@ ShellRoot {
                     eq("first saved", root.saves, 1);
                     eq("set A", Settings.setOverride("sound.step", 10), "");
                     Settings.flush();
-                    // A's write is under way: an edit by hand read now is
-                    // skipped (the write lands after it and wins)
+                    // A's write is under way: a hand edit read now is skipped (the write wins)
                     Settings.takeOverrides('{"sound":{"step":44}}');
                     eq("set B", Settings.setOverride("sound.step", 20), "");
                     Settings.flush();
@@ -354,8 +343,7 @@ ShellRoot {
                 }, () => {
                     eq("file B", root.got.file.includes('"step": 20'), true);
                 }],
-            // An edit by hand after a save is seen (the watch survives the
-            // atomic rename); an own save swaps the inode
+            // A hand edit after a save is seen (the watch survives the atomic rename)
             external: [() => {
                     eq("set", Settings.setOverride("sound.step", 10), "");
                     return saved(1);
@@ -380,12 +368,8 @@ ShellRoot {
                         }
                     });
                 }],
-            // In-place writes in a row, each over 64 KiB (a read can start
-            // before the write ends): each one ends at its value with no
-            // problem left. Without the read after a change settles, a read
-            // that starts mid-write keeps half the text ("not valid JSON")
-            // and the rest of the write starts no new read: the value stays
-            // the old one.
+            // In-place writes in a row, each over 64 KiB (a read can start mid-write): each ends at
+            // its value with no problem left (needs the settle re-read, else half the text stays)
             loaded: (() => {
                     const rounds = [31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46];
                     const steps = [() => {
@@ -403,9 +387,8 @@ ShellRoot {
                     });
                     return steps;
                 })(),
-            // A change only the read after a change settles finds
-            // (noevent.py: one watched write, then an mmap edit after the
-            // shell read it): without that read the first text stays
+            // A change only the settle re-read finds (noevent.py: one watched write, then an mmap
+            // edit after the shell read it)
             recheck: [() => {
                     eq("start", Settings.valueAt("sound.step"), 21);
                     // (no change of the start still settling)
@@ -538,8 +521,7 @@ ShellRoot {
                 }, () => {
                     eq("written", root.saves, 1);
                 }],
-            // Every key once, in the schema's order; labels and docs;
-            // derived enables labelled; steps; groups cover the core's words
+            // Every key once in schema order; labels, docs, derived enables, steps, group words
             entries: [() => {
                     const keys = Settings.entries.map(e => e.key);
                     const rules = Object.keys(Settings.rules);
@@ -689,8 +671,8 @@ ShellRoot {
                     eq("round trip", [0.8, 0.85, 1.05, 1.15, 1.35, 1.5].map(v => Settings.fromShown("island.scale", Settings.toShown("island.scale", v))), [0.8, 0.85, 1.05, 1.15, 1.35, 1.5]);
                     eq("no shownAs: as it is", [Settings.toShown("sound.max", 120), Settings.fromShown("sound.max", 120)], [120, 120]);
                 }],
-            // Issues per key, the topmost layer's; a good value above clears
-            // a lower one's; the names left out listed
+            // Issues per key from the topmost layer; a good value above clears a lower one's; the
+            // names left out listed
             issues: [() => {
                     const sys = root.home + "/xdg/myelin/settings.json";
                     eq("max: user's", Settings.issues["sound.max"], {

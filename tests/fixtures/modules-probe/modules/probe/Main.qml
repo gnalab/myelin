@@ -1,6 +1,4 @@
-// The probe's runtime (the flake check modules-probe): an IPC target that
-// answers with the probe's key, and with the default of bar.right (which
-// its bar part joins)
+// The probe's runtime (modules-probe): an IPC target answering with its key and bar.right's default
 import Quickshell
 import Quickshell.Io
 

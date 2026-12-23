@@ -1,15 +1,9 @@
 //@ pragma StateDir $BASE/myelin
-// The Lock service (services/Lock.qml) on its own: the real singleton, a
-// stand-in for LockScreen that reports the wish back as the real lock
-// (report(wanted, secureNow): `secureNow` false is a compositor that hasn't
-// covered every output yet; `refuse` a compositor that refuses the lock),
-// PAM through the test services of $PAMDIR (fakes/pam.sh), a notifications
-// provider that keeps what Lock posts. Its rest timer runs 400 ms in this
-// copy (test.sh), the retry after a second loss 500 ms (not 5 s), the
-// check's give-up (lock.checkTimeout) 1 s where a step sets it. Never prints
-// the buffer or the password; ARGV gets every process's arguments and
-// environment while a check runs (test.sh looks for the password in it).
-// Caps Lock from a fake LED ($MYELIN_SYSFS, lit at the start).
+// The real Lock singleton with a stand-in LockScreen that reports the wish back (report(wanted, secureNow):
+// secureNow false = not every output covered yet; `refuse` = a compositor refusing the lock), PAM over
+// $PAMDIR's test services, a notifications provider that keeps Lock's posts. test.sh shortens the rest
+// to 400 ms and the second-loss retry to 500 ms; a step may set lock.checkTimeout to 1 s. Never prints
+// the buffer or password; ARGV gets every process's argv and environment while a check runs.
 import QtQuick
 import Quickshell
 
@@ -20,7 +14,6 @@ ShellRoot {
     id: root
 
     readonly property string pamDir: Quickshell.env("PAMDIR") ?? ""
-    // The fake sysfs with the Caps Lock LED (fakes/sysfs.sh)
     readonly property string sysfs: Quickshell.env("MYELIN_SYSFS") ?? ""
     readonly property string secret: "hunter2Secret"
     property bool secureNow: true
@@ -53,8 +46,7 @@ ShellRoot {
         }
     }
 
-    // lock.pam's service `name` in $PAMDIR, lock.checkTimeout `timeout`
-    // (undefined: the default)
+    // lock.pam's service `name` in $PAMDIR, lock.checkTimeout `timeout` (undefined: the default)
     function service(name: string, timeout: var): void {
         const lock = {
             pam: {
@@ -89,7 +81,6 @@ ShellRoot {
     function locked(): bool {
         return Lock.wanted && Lock.active;
     }
-    // The ms between the tries
     function gaps(): var {
         return root.tries.slice(1).map((x, i) => x - root.tries[i]);
     }
@@ -115,8 +106,7 @@ ShellRoot {
         Lock.input(root.secret);
         Lock.submit();
     }
-    // Unlocked by the test (not by Lock), then locked anew: a fresh start
-    // for a case
+    // Unlocked by the test (not by Lock), then locked anew: a fresh start for a case
     function relock(secure: bool): void {
         root.secureNow = secure;
         Lock.wanted = false;
@@ -155,14 +145,12 @@ ShellRoot {
                 t.ok("input wakes (dead keys, compose)", Lock.prompt, root.st());
                 Lock.input("");
             },
-            // A slow check (pam_exec sleep 2): the rest waits for it; every
-            // process's arguments and environment while it runs
+            // A slow check (pam_exec sleep 2): the rest waits for it; capture every process's argv and env
             () => {
                 root.service("slow");
                 root.typeAndSubmit();
                 t.ok("slow: verifying", Lock.state === "verifying", root.st());
-                // (one cat for all: a fork per process takes seconds when
-                // the machine holds thousands of zombies)
+                // (one cat for all: a fork per process takes seconds with thousands of zombies)
                 root.argv = t.run(`cat /proc/[0-9]*/cmdline /proc/[0-9]*/environ 2> /dev/null | tr '\\0' '\\n' > "$ARGV"; true`);
                 return t.hold(1000);
             }, () => {
@@ -193,8 +181,7 @@ ShellRoot {
                 t.ok("secure after the cancel: still locked", root.locked(), root.st());
                 return t.hold(500);
             }, () => t.ok("secure after the cancel: still locked later", root.locked() && !Lock.unlockPending, root.st()),
-            // The system goes to sleep while the unlock waits for secure:
-            // cancelled, locked
+            // Sleep while the unlock waits for secure: cancelled, locked
             () => {
                 root.relock(false);
                 root.typeAndSubmit();
@@ -206,9 +193,8 @@ ShellRoot {
                 t.ok("secure after that sleep: still locked", root.locked(), root.st());
                 Lock.sleeping(false);
             },
-            // The compositor ends the lock while the unlock waits for secure:
-            // cancelled at once, the retry locks again, nothing unlocks once
-            // it is secure
+            // The compositor ends the lock while the unlock waits for secure: cancelled at once, the
+            // retry locks again, nothing unlocks once it is secure
             () => {
                 root.relock(false);
                 root.typeAndSubmit();
@@ -228,8 +214,7 @@ ShellRoot {
                 Lock.report(false, false);
                 return t.waitFor(() => root.locked(), 5000, "the retry");
             }, () => t.ok("lock lost at rest: retried, locked", root.locked(), root.st()),
-            // A compositor that refuses the lock 3 times: tried again a
-            // second after the first refusal, then every 500 ms here (5 s),
+            // Refused 3 times: retried a second after the first refusal, then every 500 ms here (5 s),
             // locked in the end; one notification, at the second refusal
             () => {
                 root.refused(3);
@@ -247,8 +232,8 @@ ShellRoot {
                 root.refused(1);
                 return t.waitFor(() => root.locked() && Lock.secure, 5000, "the lock after 1 refusal");
             }, () => t.ok("refused once: locked, no notification", root.locked() && root.posts.length === 0, [root.posts, root.st()]),
-            // Refused forever: tries on (no busy loop), one notification,
-            // nothing to check a password against; unlock() ends the tries
+            // Refused forever: tries on (no busy loop), one notification, no password check; unlock()
+            // ends the tries
             () => {
                 root.refused(-1);
                 root.typeAndSubmit();
@@ -273,8 +258,7 @@ ShellRoot {
                 root.typeAndSubmit();
                 return t.waitFor(() => !Lock.wanted, 10000, "the unlock");
             }, () => t.ok("ok: unlocked at once", !Lock.active && Lock.state === "idle", root.st()),
-            // The lock lost during a check (slow: accepts after 2 s): the
-            // check ends with it; its success can't end the tries
+            // Lock lost during a slow check (accepts after 2 s): the check ends; its success can't end the tries
             () => {
                 root.service("slow");
                 root.refused(0);
@@ -292,8 +276,7 @@ ShellRoot {
                 root.refuse = 0;
                 return t.waitFor(() => root.locked() && Lock.secure, 5000, "the lock");
             }, () => t.ok("lost during a check: locked in the end", root.locked() && Lock.state === "idle", root.st()),
-            // Caps Lock from the fake LED (lit by test.sh, so on since the
-            // first lock): off once read again
+            // Caps Lock from the fake LED (lit by test.sh, on since the first lock): off once read again
             () => {
                 t.ok("caps: on from the lit LED", Lock.capsLock, root.st());
                 return root.led("0");

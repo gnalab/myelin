@@ -3,11 +3,9 @@ import Quickshell
 
 import qs.services
 
-// WlSessionLock for a copy of lock/LockScreen.qml (its copy writes `wanted:
-// wish.locked` for `locked: wish.locked`), beside FakeCtl: locks when
-// wanted, secure FakeCtl.secureDelay ms later (-1: never); FakeCtl.end() is
-// the compositor ending the lock (as Quickshell 0.3.2 does it:
-// secureStateChanged first, `locked` false after it).
+// WlSessionLock for a LockScreen copy (`locked: wish.locked` becomes `wanted: wish.locked`): locks when
+// wanted, secure FakeCtl.secureDelay ms later (-1: never); FakeCtl.end() ends it as Quickshell 0.3.2
+// does (secureStateChanged first, `locked` false after it).
 Scope {
     id: fake
 

@@ -1,8 +1,6 @@
 //@ pragma StateDir $BASE/myelin
-// The launcher's Calculator on its own (the real singleton) over the
-// package's qalc: an answer, qalc's minus sign made ASCII, an answer that
-// only repeats the text (1/0) as no result, text that never goes to qalc,
-// and the "auto" gate (looksLikeMath).
+// The real Calculator over the package's qalc: an answer, qalc's minus made ASCII, an answer repeating
+// the text (1/0) as no result, text that never goes to qalc, the "auto" gate (looksLikeMath).
 import QtQuick
 import Quickshell
 
@@ -16,8 +14,7 @@ ShellRoot {
 
         prefix: "calc: "
 
-        // Calculator.expression = text, then until qalc answered (or the
-        // text never goes to it)
+        // Calculator.expression = text, then until qalc answered (or the text never goes to it)
         function ask(text: string): var {
             Calculator.expression = text;
             return waitFor(() => !Calculator.pending, 5000, `qalc answered ${text}`);

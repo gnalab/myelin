@@ -1,6 +1,6 @@
 //@ pragma StateDir $BASE/myelin
-// tests/widgets: each piece on its own. Real pointer moves through QtTest's
-// TestCase, never run as a test case itself.
+// tests/widgets: each piece on its own; real pointer moves through QtTest's TestCase, never run as a
+// test case itself.
 import QtQuick
 import QtQuick.Layouts
 import QtTest
@@ -22,7 +22,6 @@ ShellRoot {
     function eq(name: string, got: var, want: var): bool {
         return t.check(name, got, want);
     }
-    // `item`'s top in `row`'s coordinates
     function top(item: var, row: var): real {
         return item.mapToItem(row, 0, 0).y;
     }
@@ -38,7 +37,6 @@ ShellRoot {
     function fillOf(row: var): var {
         return t.piece(row, SelectionFill);
     }
-    // The pointer onto the middle of `item`
     function point(item: var): void {
         tc.mouseMove(item, item.width / 2, item.height / 2);
     }
@@ -56,9 +54,8 @@ ShellRoot {
             width: 500
             spacing: 10
 
-            // A value and a name in a line too short for both; both fill
-            // (a layout keeps an item that doesn't at its implicit width),
-            // so the layout shrinks both down to their minimums
+            // A value and a name in a line too short for both; both fill (a layout keeps an item that
+            // doesn't at its implicit width), so the layout shrinks both to their minimums
             RowLayout {
                 width: 120
                 spacing: 0
@@ -215,23 +212,17 @@ ShellRoot {
 
         prefix: "pieces: "
         steps: [() => t.waitFor(() => openRow.width > 0 && root.firstLine().title !== null && hsList.itemAtIndex(2) !== null, 5000, "the pieces laid out"), () => {
-                // Label: a value never elides; the layout gives it all of
-                // its width, the name beside it gives way
                 eq("label: value does not elide", valueLabel.elide, Text.ElideNone);
                 t.ok("label: value has its whole width", valueLabel.width >= Math.ceil(valueLabel.implicitWidth), `${valueLabel.width} < ${valueLabel.implicitWidth}`);
                 eq("label: value not truncated", valueLabel.truncated, false);
                 t.ok("label: the name beside it gave way", nameLabel.width < nameLabel.implicitWidth, `${nameLabel.width} of ${nameLabel.implicitWidth}`);
                 eq("label: a name elides at its end", nameLabel.elide, Text.ElideRight);
 
-                // Section: the header at the top, headerHeight tall, the gap
-                // under it, then the content
                 eq("section: header height", bareSection.header.height, Theme.headerHeight);
                 eq("section: no gap above", root.top(bareSection.header, bareSection), 0);
                 eq("section: alone, header and gap below", bareSection.implicitHeight, Theme.headerHeight + Theme.sectionGapBelow);
                 eq("section: content under the gap", root.top(sectionContent, fullSection), Theme.headerHeight + Theme.sectionGapBelow);
 
-                // EmptyState: fills the taller parent, its lines in the
-                // middle both ways
                 eq("empty: fills the parent's height", empty.height, emptyBox.height);
                 const lines = t.findAll(empty, x => x instanceof Label && x.visible);
                 eq("empty: two lines", lines.length, 2);
@@ -266,7 +257,6 @@ ShellRoot {
                 openRow.expanded = false;
                 return t.waitFor(() => openRow.height === Theme.rowHeight, 3000, "the row closed");
             }, () => {
-                // Hover: only a row with a click or actions lights
                 root.point(plainRow);
                 return t.waitFor(() => plainRow.hovered, 3000, "the pointer on the read-only row");
             }, () => {
@@ -287,7 +277,6 @@ ShellRoot {
                 eq("muted: a muted row dims its actions", act.parent.opacity, Theme.disabledOpacity);
                 eq("muted: still enabled", act.parent.enabled, true);
                 actionRow.muted = false;
-                // A section's status line in its tone
                 bareSection.status = "Up 5d";
                 bareSection.statusTone = "muted";
                 const st = t.find(bareSection, x => x instanceof Label && x.text === "Up 5d");

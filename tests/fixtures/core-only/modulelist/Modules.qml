@@ -1,5 +1,4 @@
-// The module list of the core alone (the flake checks' coreOnly: the package
-// without shell/modules/): no module.
+// Module list of the core alone (the flake checks' coreOnly): no module.
 pragma ComponentBehavior: Bound
 pragma Singleton
 

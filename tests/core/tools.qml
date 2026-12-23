@@ -1,8 +1,7 @@
 //@ pragma StateDir $BASE/myelin
-// tests/core "tools" phase: the start-up tool check (services/Tools.qml) and
-// the services reading it, without cava or systemd on PATH; a command run
-// inside Apps.terminalFor's argv: sh expands the terminal part, the command's
-// words stay as they are. test.sh fills in one import per module of the copy.
+// Core "tools" phase: Tools.qml and its readers without cava or systemd on PATH; a command run inside
+// Apps.terminalFor's argv (sh expands the terminal part, the command's words stay). test.sh fills in
+// one import per module of the copy.
 import QtQuick
 import Quickshell
 
@@ -16,7 +15,6 @@ ShellRoot {
 
     // Read at creation: the services' values from the look-up, no fallbacks
     property var first: ({})
-    // t.run's handle of the terminalFor run
     property var inTerminal: null
 
     Component.onCompleted: first = {

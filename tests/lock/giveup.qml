@@ -1,14 +1,9 @@
 //@ pragma StateDir $BASE/myelin
-// The Lock service gives up a check PAM never answers (lock.checkTimeout),
-// as service.qml runs it (a reported fake lock, the test PAM services of
-// $PAMDIR): "hang" asks for the password, then says nothing. With 1 s the
-// check ends after a second: the prompt says so, still locked, nothing
-// unlocks later; the next Enter starts a new check (it ends the same way);
-// with "ok" the next one unlocks. With 0 it waits as long as PAM takes
-// (Escape ends it). The default is 15 s. A check given up that would have
-// accepted later ("slow": 2 s) unlocks nothing then. A check ends with
-// the input when the lock is lost (the retry's prompt takes a new one) and
-// when the system goes to sleep (a "slow" check would accept after it).
+// Lock gives up a check PAM never answers (lock.checkTimeout), set up as in service.qml; "hang" asks for
+// the password, then says nothing. 1 s: ended after a second, the prompt says so, still locked, nothing
+// unlocks later; the next Enter checks anew ("ok" then unlocks). 0: waits as long as PAM takes (Escape
+// ends it). Default 15 s. A given-up "slow" (2 s) check unlocks nothing; a check ends with the input
+// when the lock is lost and when the system sleeps.
 import QtQuick
 import Quickshell
 
@@ -94,8 +89,7 @@ ShellRoot {
                 return t.hold(1500);
             }, () => {
                 t.ok("given up: still locked later, nothing else happened", root.locked() && Lock.message === root.gaveUp && root.seen.join(",") === "typing,verifying,idle", [root.seen, root.st()]);
-                // The next Enter: a new check (the same service: it hangs
-                // again and is given up again)
+                // The next Enter: a new check (same service: hangs and is given up again)
                 root.typeAndSubmit();
                 t.ok("again: a new check, the message gone", Lock.state === "verifying" && Lock.message === "", root.st());
                 return t.waitFor(() => Lock.message === root.gaveUp, 10000, "the check given up");
@@ -126,8 +120,7 @@ ShellRoot {
                 return t.waitFor(() => Lock.message === root.gaveUp, 10000, "the check given up");
             }, () => t.hold(1500), () => {
                 t.ok("slow given up: no unlock when it would have accepted", root.locked() && Lock.message === root.gaveUp, [root.seen, root.st()]);
-                // The lock lost while a check hangs: the retry's prompt
-                // starts a new check
+                // The lock lost while a check hangs: the retry's prompt starts a new check
                 root.service("hang", 0);
                 root.typeAndSubmit();
                 t.ok("lost: verifying", Lock.state === "verifying", root.st());
@@ -141,8 +134,7 @@ ShellRoot {
                 return t.waitFor(() => !Lock.wanted, 10000, "the unlock");
             }, () => {
                 t.ok("lost: the new check unlocked", !Lock.active, root.st());
-                // The system sleeps while a check runs that would accept:
-                // it ends, nothing unlocks after the wake-up
+                // Sleep while a check that would accept runs: it ends, nothing unlocks after wake-up
                 root.service("slow", 0);
                 Lock.lock();
                 root.typeAndSubmit();

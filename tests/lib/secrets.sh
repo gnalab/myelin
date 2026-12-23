@@ -1,11 +1,9 @@
 # shellcheck shell=sh
-# tests/lib/secrets.sh: sourced after report.sh. A secret a test typed or
-# fed (a password, a token, a command typed with a leading space) must leave
-# no trace: no log line, no file under the shell's state or cache, no
-# argument of a fake tool's call (the fakes log their argv to calls.log).
-# secret_check <name> <secret> <file or folder...>: one PASS, or a FAIL
-# naming every file that holds it; a FAIL for a path that doesn't exist or
-# can't be read
+# tests/lib/secrets.sh, sourced after report.sh. A secret a test typed or fed (password, token, a
+# command typed with a leading space) must leave no trace: no log line, no file under state or cache,
+# no fake tool's argv (calls.log).
+# secret_check <name> <secret> <file or folder...>: one PASS, or a FAIL naming every file that holds it;
+# a FAIL for a path that doesn't exist or can't be read
 secret_check() {
   name=$1 secret=$2
   shift 2

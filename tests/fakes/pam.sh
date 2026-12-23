@@ -1,18 +1,14 @@
 # shellcheck shell=sh
-# tests/fakes/pam.sh: sourced. PAM services for the lock: the shell's lock
-# reads them from lock.pam.directory (or the test's PAMDIR).
+# tests/fakes/pam.sh, sourced: PAM services for the lock (lock.pam.directory, or the test's PAMDIR).
 # pam_dir <dir>: writes the services
 #   ok    any password unlocks
 #   no    no password unlocks
 #   slow  any password unlocks after 2 s
-#   hang  asks for the password, then never answers (pam_exec of a script
-#         that waits until the PAM process that ran it ends: an abort ends
-#         it within a second)
-#   other denies: libpam reads it for a service it doesn't find. Without it
-#         libpam logs "no default config" through syslog, which takes glibc's
-#         time zone lock; quickshell forks its PAM child (no exec) while its
-#         log thread may hold that lock, and the child then waits on it
-#         forever (the test's login never answers)
+#   hang  asks for the password, never answers (pam_exec of a script that waits for its PAM process:
+#         an abort ends it within a second)
+#   other denies. Without it libpam logs "no default config" via syslog, taking glibc's time zone lock;
+#         quickshell forks its PAM child (no exec) while its log thread may hold that lock, and the
+#         child waits on it forever
 pam_dir() {
   mkdir -p "$1"
   echo "auth required pam_deny.so" > "$1/other"

@@ -1,14 +1,11 @@
 #!/usr/bin/env -S python3 -I
-# tailscale for the tests. argv to $FAKE/calls.log (never a login link).
-# State in $FAKE/ts.json: { mode, exit, url, denied, flags }. mode: running
-# (2 own exit nodes + 40 Mullvad ones in 25 cities), starting, stopped,
-# needslogin (AuthURL: url), machineauth, daemon (every call fails to reach
-# tailscaled), missing (exits 127). exit: the exit node's IP. denied: set,
-# up and down are refused (no operator). flags: a bare up demands the
-# user's non-default flags. `up` with any flag exits 1 with that complaint.
-# A login's up (mode needslogin) puts $FAKE/ts.url's link in the state and
-# waits for the mode to turn running. `debug watch-ipn` prints a line
-# whenever ts.json changes and ticks $FAKE/ts-alive.
+# tailscale for the tests: argv to $FAKE/calls.log (never a login link). State in $FAKE/ts.json:
+# { mode, exit, url, denied, flags }. mode: running (2 own exit nodes + 40 Mullvad in 25 cities),
+# starting, stopped, needslogin (AuthURL: url), machineauth, daemon (no tailscaled), missing (exit 127).
+# exit: the exit node's IP. denied: up and down refused (no operator). flags: a bare up demands the
+# user's non-default flags; `up` with any flag exits 1 with that complaint. A login's up puts
+# $FAKE/ts.url's link in the state and waits for running. `debug watch-ipn` prints a line per ts.json
+# change and ticks $FAKE/ts-alive.
 import json
 import os
 import sys

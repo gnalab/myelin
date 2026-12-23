@@ -2,9 +2,7 @@ import qs.controls
 import qs.patterns
 import qs.widgets
 
-// tests/view-connect: the Connect views (network, vpn, server) in the
-// gallery (cut into the gallery shell by test.sh; `root`, `body`,
-// `pointer` and `screen` are the gallery's)
+// tests/view-connect, cut into the gallery shell (`root`, `body`, `pointer`, `screen` are the gallery's)
 GalleryRunner {
     id: t
 
@@ -59,7 +57,6 @@ GalleryRunner {
         };
     }
 
-    // A command source of `count` servers
     function serverSource(count: int): var {
         const rows = [];
         for (let i = 0; i < count; i++)
@@ -74,7 +71,6 @@ GalleryRunner {
         };
     }
 
-    // The VPN world with these sources
     function vpnWorld(sources: var): var {
         return {
             vpn: {
@@ -83,14 +79,12 @@ GalleryRunner {
         };
     }
 
-    // The focused password field of the VPN panel, else null
     function askField(): var {
         return pieces(panel("vpn"), FormField).find(f => f.visible && f.activeFocus) ?? null;
     }
 
     steps: [
-        // An action row opens its Box in place, under the list; the
-        // list keeps its room
+        // An action row opens its Box under the list; the list keeps its room
         () => scene("network/default"), () => {
             const w = find(panel("network"), "wifi");
             const list = pieces(w, ScrollBox).find(s => s.visible);
@@ -113,9 +107,7 @@ GalleryRunner {
             check("action: the list stays where it was", list.mapToItem(w, 0, 0).y, before.top);
             ok("action: the box is under the list", box.mapToItem(w, 0, 0).y >= list.mapToItem(w, 0, 0).y + list.height - 0.5, [box.mapToItem(w, 0, 0).y, list.mapToItem(w, 0, 0).y, list.height]);
         },
-        // At the maximum the header stays; the Wi-Fi list keeps its
-        // height and the rows above the box their places; the body
-        // scrolls the rest and shows the box from its head
+        // At the maximum the header, the Wi-Fi list and the rows above the box stay; the body scrolls
         () => scene("network/default"), () => {
             const p = panel("network");
             const w = find(p, "wifi");
@@ -143,8 +135,7 @@ GalleryRunner {
             check("max: the body not scrolled", p.bodyScroll.contentY, 0);
             ok("max: the box's head in view", inView(p.bodyScroll.flick, head), head.mapToItem(p.bodyScroll.flick, 0, 0).y);
         },
-        // An 802.1X network's box opens in the list, at its row: the
-        // rows above it stay, the list keeps its room
+        // An 802.1X network's box opens at its row; the rows above stay
         () => scene("network/default"), () => {
             const p = panel("network");
             const w = find(p, "wifi");
@@ -165,8 +156,7 @@ GalleryRunner {
             ok("eap: the list within its room", list.height <= before.room + 0.5, [list.height, before.room]);
             ok("eap: the box's head in the list's view", inView(list.flick, head), head.mapToItem(list.flick, 0, 0).y);
         },
-        // Networks a scan adds while Other network is open: the list at
-        // its room keeps its height, the box and the rows above stay put
+        // Networks a scan adds while Other network is open move nothing above the box
         () => scene("network/many"), () => {
             const p = panel("network");
             p.openJoin("");
@@ -201,8 +191,7 @@ GalleryRunner {
             check("scan: the list stays where it was", list.mapToItem(p, 0, 0).y, before.top);
             check("scan: the box's head stays", row(w, "Other network").mapToItem(p, 0, 0).y, before.head);
         },
-        // A row cut at the list's end opens its box: the list scrolls
-        // so the box's head shows
+        // A row cut at the list's end opens its box with its head shown
         () => scene("network/many"), () => {
             const p = panel("network");
             const list = pieces(find(p, "wifi"), ScrollBox).find(s => s.visible);
@@ -218,8 +207,7 @@ GalleryRunner {
             const head = pieces(box, ItemRow)[0];
             ok("cut: the box's head in the list's view", inView(list.flick, head), head.mapToItem(list.flick, 0, 0).y);
         },
-        // Both scroll (the list at its room, the body past the maximum):
-        // the list's bar inside its right edge, the body's in the lane
+        // Both scroll: the list's bar inside its right edge, the body's in the lane
         () => scene("network/other-eap", {
                 settings: {
                     island: {
@@ -265,9 +253,7 @@ GalleryRunner {
             const y = head ? head.mapToItem(p, 0, 0).y : -1;
             ok("pair-none: the box's head where the row was (inside the box's padding)", y >= before.pair - 0.5 && y <= before.pair + Theme.groupPadding + 0.5, [y, before.pair]);
         },
-        // Pair new device pushing the panel to its maximum: the paired
-        // list keeps its height and its rows their places, the box opens
-        // below; devices found while it searches grow the list in it
+        // Pair new device at the panel's maximum: the paired list and its rows stay, the box opens below
         () => {
             before = {
                 world: {
@@ -375,8 +361,7 @@ GalleryRunner {
             check("search: the box's head stays", box ? pieces(box, ItemRow)[0].mapToItem(p, 0, 0).y : null, before.head);
             ok("search: the found list grows, within its room", lists[1].height > before.found && lists[1].height <= lists[1].room + 0.5, [lists[1].height, before.found, lists[1].room]);
         },
-        // A source's missing tool: Missing, its line in the body role
-        // and what it costs in the secondary one
+        // A source's missing tool: Missing, its line in the body role, the cost in the secondary one
         () => scene("vpn/missing"), () => {
             const p = panel("vpn");
             const m = pieces(p, Missing).find(x => x.visible) ?? null;
@@ -386,8 +371,7 @@ GalleryRunner {
             check("missing: what it costs", labels.filter(l => l.role === "secondary").map(l => l.text), ["The VPN's state needs it (vpn.command.status)"]);
             check("missing: no switch", pieces(p.header, Switch).filter(s => s.visible).length, 0);
         },
-        // Read-only rows don't light under the pointer: a server's
-        // services, the wired row, the kill switch, a pairing request
+        // Read-only rows don't light under the pointer
         () => scene("server/default"), () => {
             const r = row(panel("server"), "metrics");
             moveOnto(r);
@@ -427,8 +411,7 @@ GalleryRunner {
             const r = row(find(panel("network"), "wifi"), "Home-5G");
             ok("clickable: a network lights", r.hoverShown);
         },
-        // A VPN password box is temporary: opening under one source's list, the other list
-        // keeps its height
+        // A VPN password box under one source's list keeps the other list's height
         () => scene("vpn/nm", {
                 world: vpnWorld([nmSource(3, -1), serverSource(30)])
             }), () => {
@@ -446,8 +429,7 @@ GalleryRunner {
             ok("vpn box: the box shows", pieces(panel("vpn"), Box).some(b => b.visible && b.kind === "open"));
             check("vpn box: the other list keeps its height", lists[1]?.height, before.height);
         },
-        // ... and its focused field scrolls into the list's view (the row asking at the list's
-        // lower edge)
+        // ... and its focused field scrolls into the list's view
         () => scene("vpn/nm", {
                 world: vpnWorld([nmSource(30, -1)])
             }), () => {
@@ -463,8 +445,7 @@ GalleryRunner {
             const f = askField();
             ok("vpn box: the focused field in the list's view", f !== null && inView(l, f), f ? [f.mapToItem(l, 0, 0).y, f.height, l.height] : null);
         },
-        // Opened while a profile already asks: its field keeps the focus (the view takes it only
-        // without a form)
+        // Opened while a profile already asks: its field keeps the focus (the view takes it only without a form)
         () => scene("vpn/nm", {
                 world: vpnWorld([nmSource(3, 2)])
             }), () => hold(300), () => {

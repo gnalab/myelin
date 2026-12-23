@@ -1,9 +1,6 @@
 //@ pragma StateDir $BASE/myelin
-// tests/view-connect "service" phase, under the fake nmcli. Also the
-// attempt on a network (begin/finish) with stand-in networks: Cancel ends it
-// at once, also when the down is refused or there is no profile yet; a try
-// again on the same network downs nothing; A then B downs A only. A join's
-// profile UUID comes from the kernel, a new one each time.
+// tests/view-connect "service" phase, under the fake nmcli; also Network's attempt (begin/finish) on
+// stand-in networks. A join's profile UUID comes from the kernel, a new one each time.
 import QtQuick
 import Quickshell
 
@@ -46,7 +43,7 @@ ShellRoot {
         signal connectionFailed
     }
 
-    // Its `connection down` is refused (the fake nmcli)
+    // Its `connection down` is refused (fake nmcli)
     Net {
         id: refused
 
@@ -59,7 +56,6 @@ ShellRoot {
         ]
     }
 
-    // No profile yet
     Net {
         id: fresh
 
@@ -103,7 +99,6 @@ ShellRoot {
             return waitFor(() => t.h.done, 3000, "the plan");
         }
 
-        // calls.log read anew into `calls` (its lines)
         function readCalls(): var {
             h = run(`cat "${root.fake}/calls.log" 2>/dev/null`);
             return waitFor(() => t.h.done, 3000, "calls.log");
@@ -118,17 +113,14 @@ ShellRoot {
                 ok("nmcli is there", Network.nmcliAvailable);
                 Vpn.viewing = true;
                 return plan("fail");
-            },
-            // The first join fails
-            () => {
+            }, () => {
                 ok("a join starts", root.join("First"));
                 return waitFor(() => !Network.joinBusy && Network.joinError !== "", 10000, "the first join's failure");
             }, () => {
                 ok("the first join's error shows", Network.joinError !== "", Network.joinError);
                 return plan("hang");
             },
-            // One attempt at a time: the second join clears the first's
-            // result as it starts
+            // One attempt at a time: the second join clears the first's result as it starts
             () => {
                 ok("a second join starts", root.join("Second"));
                 check("the first join's error is gone", Network.joinError, "");
@@ -136,9 +128,7 @@ ShellRoot {
                 check("the second join is the one", Network.joinName, "Second");
                 ok("a join while one runs waits", !root.join("Third") && Network.joinName === "Second", Network.joinName);
                 return waitFor(() => Network.joinStage === "up", 10000, "the second join's up");
-            }, () => hold(300),
-            // Cancel: `connection down` of the join's profile
-            () => {
+            }, () => hold(300), () => {
                 t.before = Network.joinUuid;
                 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
                 ok("the join's profile has a random UUID", uuid.test(t.before), t.before);
@@ -164,8 +154,7 @@ ShellRoot {
             }, () => readCalls(), () => {
                 const l = lines();
                 ok("cancel: connection down of a network's profile", l.some(c => c === "connection down uuid u-cafe"), l.join(" | "));
-                // An attempt whose down is refused (polkit): Cancel ends it
-                // at once, with no failure
+                // An attempt whose down is refused (polkit): Cancel ends it at once, no failure
                 Network.begin(refused, false);
                 ok("attempt: busy with it", Network.busyWith(refused));
                 Network.cancel(refused);
@@ -178,8 +167,7 @@ ShellRoot {
                 ok("attempt: the refused down ran", l.some(c => c === "connection down uuid u-refused"), l.join(" | "));
                 ok("attempt: still ended after the refusal", Network.attempt === null);
                 check("attempt: no failure after the refusal", Network.failedName, "");
-                // No profile yet: nothing to down, the attempt ends all the
-                // same
+                // No profile yet: nothing to down, the attempt ends all the same
                 Network.begin(fresh, false);
                 Network.cancel(fresh);
                 ok("attempt: a cancel without a profile ends it", Network.attempt === null);
@@ -193,8 +181,7 @@ ShellRoot {
                 const l = lines();
                 ok("retry: no down of its own profile", !l.some(c => c === "connection down uuid u-alpha"), l.join(" | "));
                 check("retry: no failure", Network.failedName, "");
-                // A then B: A's profile goes down, B is the attempt, A's end
-                // is no failure
+                // A then B: A's profile goes down, B is the attempt, A's end no failure
                 Network.begin(netB, false);
                 ok("a then b: b is the attempt", Network.attempt === netB);
                 check("a then b: no failure of a", Network.failedName, "");
@@ -223,14 +210,12 @@ ShellRoot {
                 const r = Vpn.row("nm", "u-office");
                 ok("vpn: no failure after a cancel", r !== null && !r.error, JSON.stringify(r));
                 check("vpn: no title of a connection", Vpn.title, "VPN disconnected");
-                // The command source's status command isn't there: Missing's
-                // text
+                // The command source's status command isn't there: Missing's text
                 const c = Vpn.source("command");
                 check("missing: the command's tool", c?.missing ?? null, {
                     text: "myvpn-status not found",
                     reason: "The VPN's state needs it (vpn.command.status)"
                 });
-                // No secret on argv
                 ok("the secret is on no argv", !l.some(c => c.includes(root.secret)));
             }]
     }

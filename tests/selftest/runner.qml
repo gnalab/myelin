@@ -1,8 +1,6 @@
 //@ pragma StateDir $BASE/myelin
-// The Runner (lib/Runner.qml) itself: asserts, waitFor, hold, find, piece,
-// run, and DONE. MODE=hang: a step that waits past the shell's timeout
-// (runqml must stop it and report no DONE), and a tool started that runs on
-// (stop must end it too).
+// Runner.qml itself: asserts, waitFor, hold, find, piece, run, DONE. MODE=hang: a step waiting past the
+// shell's timeout (runqml must stop it, report no DONE) and a tool left running (stop must end it).
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -24,8 +22,7 @@ ShellRoot {
             property int depth: 2
         }
 
-        // Two Rectangles (one inside the other), and a Text named like the
-        // inner one
+        // Two Rectangles (one inside the other) and a Text named like the inner one
         Rectangle {
             objectName: "a"
 

@@ -1,43 +1,21 @@
 #!/bin/sh
-# The lifecycle suite: modules on and off, at start and at run time, in the
-# real shell (an offscreen copy of the installed one, probes.py's log lines
-# in it, its modulelist/ edited for the probe modules) driven over its IPC.
-#   gate     sound, media, network, wallpaper, display, power, launcher,
-#            clipboard and tray off at start: none of their singletons is
-#            created, their states don't open, no state files, no tray
-#            target; on at run time each is created once and opens; off
-#            again the singletons stay (never recreated), the targets and the
-#            clipboard watcher go
-#   notify   the notifications module on a private D-Bus: off at start no
-#            singleton, target or bus name; on at run time its server owns
-#            the name and a notification peeks; off at run time the peek
-#            ends, the server goes; the dnd IPC and notifications.dnd.duration
-#   look     the shared panel look with two probe sections (probe_look_a
-#            order 20, probe_look_b order 10 and pinned; probe_look's IPC
-#            reads the layout): listed and on while either module is on,
-#            off and gone with both off; the sections by order with a
-#            Divider between, the first the lead (in the header area when
-#            pinned), an absent section left out; open and close reach each
-#            section; past the panel's maximum the body scrolls under a
-#            pinned lead, which stays
-#   none, on, off, flip, dup   the probe modules (modules/probe/, probe_noen/):
-#            the targets (targets.py: every module on by default answers
-#            with its Main.qml's, so each Main is in modulelist/Mains.qml and
-#            created); none: no probe, nor the display and wallpaper
-#            modules (no section for look: no look listed); on: the probe's
-#            Main.qml created once with its window, gone when off, back when
-#            on, a hot reload of it answers anew, its view listed and opened;
-#            off: never created; flip: off and on in one turn; dup: a target
-#            declared twice warns "will not be used"
+# Lifecycle suite: modules on and off, at start and at run time, in an offscreen copy of the installed
+# shell (probes.py's log lines in it, modulelist/ edited for the probe modules), driven over its IPC.
+#   gate     sound, media, network, wallpaper, display, power, launcher, clipboard, tray off at start: no
+#            singleton, state, state file or tray target; on at run time each created once and opens; off
+#            again the singletons stay, the targets and the clipboard watcher go
+#   notify   notifications on a private D-Bus: server, bus name and peek follow the switch; the dnd IPC
+#   look     shared panel look with two probe sections: listed while either is on, order, lead, Divider,
+#            open/close per section, body scrolling under a pinned lead
+#   none, on, off, flip, dup   the probe modules: IPC targets, Main.qml created once and gone when off,
+#            hot reload, view listed; flip: off and on in one turn; dup: a target declared twice warns
 # notify needs DBUS, NSSW and GLIB.
 T=$(cd "$(dirname "$0")/.." && pwd)
 export SUITE=lifecycle
 . "$T/lib/suite.sh"
 . "$T/fakes/nss.sh"
 . "$T/fakes/dbus.sh"
-# The warnings a refused state gives (the module is off) are what this suite
-# provokes; offscreen wl-paste fails (no Wayland): the clipboard watcher's
-# restarts
+# Expected warnings: refused states of off modules; the clipboard watcher's restarts (no Wayland)
 ALLOW='island: [a-z]+ is off \([a-z]+\.enable\)|clipboard: '
 PHASES=${PHASES:-gate notify look none on off flip dup}
 
@@ -52,7 +30,6 @@ lifecopy() {
 mode() { ipc call island get; }
 count() { grep -c "PROBE created $1\$" "$LOG"; }
 has_target() { ipc show | grep -q "^target $1\$"; }
-# The conditions poll waits for
 mode_is() { [ "$(mode)" = "$1" ]; }
 mode_not() { [ "$(mode)" != "$1" ]; }
 no_target() { ! has_target "$1"; }
@@ -62,7 +39,6 @@ state_has() { ipc call probelog state | grep -q -- "$1"; }
 ping_is() { [ "$(ipc call probe ping)" = "$1" ]; }
 lastwatch() { grep 'PROBE watch ' "$LOG" | tail -n 1 | sed 's/.*PROBE watch //'; }
 lastwatch_is() { [ "$(lastwatch)" = "$1" ]; }
-# check <name> <got> <want>
 check() { expect "$PH: $1" "$2" "$3"; }
 # open_refused <state>: opening it leaves the island in another mode
 open_refused() {
@@ -72,7 +48,6 @@ open_refused() {
   if [ "$m" != "$1" ]; then pass "$PH: $2: $1 refused"; else fail "$PH: $2: $1 refused" "mode $m"; fi
   ipc call island close > /dev/null
 }
-# opens <state>: opening it shows it
 opens() {
   ipc call island open "$1" > /dev/null
   poll 5 mode_is "$1"
@@ -80,8 +55,6 @@ opens() {
   ipc call island close > /dev/null
   poll 5 mode_not "$1"
 }
-# setsettings <json>: the user's settings, applied (the reload answers once
-# the new values are in)
 setsettings() { settings "$1"; }
 
 OFF='"sound": { "enable": false }, "media": { "enable": false }, "network": { "enable": false }, "wallpaper": { "enable": false }, "display": { "enable": false }, "power": { "enable": false }, "launcher": { "enable": false }, "clipboard": { "enable": false }, "tray": { "enable": false }'
@@ -178,8 +151,7 @@ notify() {
   newhome "$W/h-notify"
   nss_setup "$W/nss-notify"
   dbus_start "$RT/bus" || { fail "notify: dbus-daemon starts" ""; return; }
-  # (offscreen the pointer is over the island: hovering would open the bar
-  # once a peek ends)
+  # (offscreen the pointer is over the island: hovering would open the bar once a peek ends)
   NH='"island": { "hover": { "open": false } }'
   printf '{ "notifications": { "enable": false }, %s }\n' "$NH" > "$H/config/myelin/settings.json"
   # A state file that isn't one: left as it is, Do not disturb not saved
@@ -320,13 +292,11 @@ look() {
   ipc call island close > /dev/null
   poll 5 mode_not look
   stop
-  # The refusal with both off names the modules' keys (IslandState.switchOf)
   check "both off: the refusal names both keys" "$(grep -c 'island: look is off (probe_look_b.enable, probe_look_a.enable)' "$LOG")" 1
   # shellcheck disable=SC2030,SC2031
   (ALLOW="$ALLOW|island: look is off \\(probe_look_b\\.enable, probe_look_a\\.enable\\)" && problems look "$LOG")
 }
 
-# The probe modules: one variant per shell
 probes() {
   v=$1 PH=$1
   CFG=$W/cfg-$v
@@ -430,8 +400,7 @@ EOF
     check "probe_noen warned (it reached Settings)" \
       "$(grep -q 'module probe_noen: its prefixes leave out its name, so it has no probe_noen.enable' "$LOG" && echo yes)" yes ;;
   esac
-  # dup: its warning is the point; flip: off and on in one turn registers
-  # the new handler before the old one is gone (a warning, yet it answers)
+  # flip registers the new handler before the old one goes: a warning, yet it answers
   # shellcheck disable=SC2030,SC2031
   case $v in
   dup | flip) (ALLOW="$ALLOW|will not be used|module probe_noen: " && problems "$v" "$LOG") ;;

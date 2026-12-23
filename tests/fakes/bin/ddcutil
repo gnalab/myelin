@@ -1,7 +1,6 @@
 #!/bin/sh
-# Fake ddcutil for the tests: one monitor on bus 5 (DP-1, "LG HDR 4K")
-# while $FAKE_DDC_DIR/present exists; getvcp reads cur, setvcp takes 0.6 s
-# and writes cur. Every call is logged to $FAKE_DDC_DIR/calls.
+# Fake ddcutil: one monitor on bus 5 (DP-1, "LG HDR 4K") while $FAKE_DDC_DIR/present exists; getvcp
+# reads cur, setvcp takes 0.6 s and writes cur. Calls logged to $FAKE_DDC_DIR/calls.
 D=$FAKE_DDC_DIR
 echo "$*" >> "$D/calls"
 case " $* " in

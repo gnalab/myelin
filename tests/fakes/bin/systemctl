@@ -1,7 +1,6 @@
 #!/usr/bin/env -S python3 -I
-# systemctl for the tests: argv to $FAKE/calls.log; `is-active [--user]
-# -- <units>` answers from $FAKE/units.json ({ unit: word }, default
-# inactive) and exits 3 when one isn't active
+# systemctl for the tests: argv to $FAKE/calls.log; `is-active [--user] -- <units>` answers from
+# $FAKE/units.json ({ unit: word }, default inactive), exit 3 when one isn't active
 import json
 import os
 import sys

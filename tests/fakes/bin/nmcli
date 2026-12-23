@@ -1,24 +1,15 @@
 #!/bin/sh
-# nmcli for the tests. With $FAKE set, its argv (never its stdin: a key comes
-# that way) to $FAKE/calls.log, one line per call as it came (without
-# "nmcli"); with $FAKE unset it writes no file. Answers:
-#   -t -f NAME,UUID,TYPE,ACTIVE,DEVICE,STATE connection show
-#                         the lines of $FAKE/nm.profiles (none without it)
+# nmcli for the tests. With $FAKE set, its argv (never stdin: a key comes that way) to $FAKE/calls.log,
+# one line per call without "nmcli"; with $FAKE unset no file. Answers:
+#   -t -f NAME,UUID,TYPE,ACTIVE,DEVICE,STATE connection show   lines of $FAKE/nm.profiles
 #   monitor               waits
 #   connection add|modify|delete ...   exit 0
-#   connection up uuid U ...   reads stdin to its end, then as $FAKE/up.plan
-#                         says: ok (exit 0, also without the file), fail (a
-#                         refused key, exit 4), hang (waits, until a down of
-#                         U ends it)
-#   connection down uuid U ...  ends a hanging up of U, exit 0, also one
-#                         still on its way to hang (the down came first:
-#                         $FAKE/down-U tells it); of u-refused: polkit's
-#                         refusal, exit 5
-# Anything else exits 2. Each line it writes to stderr ends in
-# "(fake nmcli stderr)" (tests/view-connect: no such line in the shell's
-# log) and goes to $FAKE/stderr.log too.
+#   connection up uuid U ...   reads stdin to its end, then per $FAKE/up.plan: ok (exit 0, also without
+#                         the file), fail (refused key, exit 4), hang (until a down of U)
+#   connection down uuid U ...  ends a hanging up of U (also one not hanging yet: $FAKE/down-U), exit 0;
+#                         of u-refused: polkit's refusal, exit 5
+# Anything else exits 2. Stderr lines end in "(fake nmcli stderr)" and go to $FAKE/stderr.log too.
 [ -z "${FAKE:-}" ] || echo "$*" >> "$FAKE/calls.log"
-# err <line>: one line to stderr
 err() {
   if [ -n "${FAKE:-}" ]; then
     echo "$1 (fake nmcli stderr)" | tee -a "$FAKE/stderr.log" >&2
@@ -26,7 +17,6 @@ err() {
     echo "$1 (fake nmcli stderr)" >&2
   fi
 }
-# plan: $FAKE/up.plan's word, empty without it
 plan() {
   [ -z "${FAKE:-}" ] || cat "$FAKE/up.plan" 2> /dev/null
 }

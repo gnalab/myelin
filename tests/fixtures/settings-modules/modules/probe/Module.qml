@@ -1,6 +1,5 @@
-// A module with a settings slice, laid into the core alone for the flake check
-// settings-modules: its keys join the settings check's (a derived
-// probe.enable, rules, an id list, a key of its bar part).
+// A module laid into the core alone for the flake check settings-modules: a derived probe.enable,
+// rules, an id list, a key of its bar part.
 import QtQuick
 import qs.registry
 

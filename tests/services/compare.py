@@ -1,9 +1,7 @@
-# compare.py <logs dir> [name...] [--write]: turns each <scenario>.log and unit.log
-# (+ .fake) into events "<ms after t0>\t<text>" (<logs>/<name>.events) and
-# compares them with expected/<name>: the same texts, as often, each within
-# TOL ms. --write stores the events as the expectations instead (review them
-# before keeping them). Prints "PASS services: <name>" or "FAIL services:
-# <name> :: <mismatches>" per log.
+# compare.py <logs dir> [name...] [--write]: turns each <scenario>.log and unit.log (+ .fake) into
+# "<ms after t0>\t<text>" events (<name>.events) and compares them with expected/<name>: same texts, as
+# often, each within TOL ms. --write stores them as the expectations (review before keeping). Prints
+# "PASS services: <name>" or "FAIL services: <name> :: <mismatches>".
 import datetime
 import os
 import re

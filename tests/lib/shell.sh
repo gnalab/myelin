@@ -1,41 +1,26 @@
 # shellcheck shell=sh
-# tests/lib/shell.sh: sourced after env.sh. Configs to run and the shells
-# that run them.
+# tests/lib/shell.sh, sourced after env.sh: configs to run and the shells that run them.
 #   launcher            $W/myelin: the package's launcher with the fakes first
 #   shellcopy <out>     the installed shell, offscreen (lib/offscreen.py)
 #   pkgcopy <out>       a writable copy of the installed shell (share/myelin)
-#   lightcopy <out> [shell dir]  the settings check's light config (Settings,
-#                       the registry, the manifests: nix/settings-check/config.sh)
-#                       of the installed shell, or of a copy made before
-#   cfgcopy <out> <qml> [splice]  the gallery's offscreen config ($G) with
-#                       <qml> as shell.qml, or with "splice": <qml>'s block cut
-#                       into the gallery shell before its last brace, its
-#                       import lines to the shell's
-#   testlib <cfg>       lib/Runner.qml and GalleryRunner.qml into
-#                       <cfg>/testlib (import qs.testlib)
-#   galleryqml <cfg> <qml> [module...]  cfgcopy's splice of <qml> and the
-#                       testlib; `import <module>` for each, then qs.testlib,
-#                       after the shell's qs.widgets
-#   galleryrun <name> <cfg> <log> <secs>  the gallery config held (no walk)
-#                       in home $H with empty settings, to its DONE; the log
-#                       into result.txt as <name>'s (qmllog)
-#   edit <file> <old> <new>   a test's own change of a copy: <old> exactly
-#                       once, else the setup fails (exit 2)
-#   launch <cfg> <log> [VAR=value...]   starts a shell in home $H; QS_PID
-#                       ($QS_ARGS: more quickshell options, e.g. --log-times)
-#   wait_ready          until the log says "Configuration Loaded" and `ipc show` answers
+#   lightcopy <out> [shell dir]  the settings check's light config (nix/settings-check/config.sh)
+#   cfgcopy <out> <qml> [splice]  the gallery's offscreen config ($G) with <qml> as shell.qml, or
+#                       spliced into the gallery shell before its last brace (imports joined)
+#   testlib <cfg>       lib/Runner.qml and GalleryRunner.qml as qs.testlib
+#   galleryqml <cfg> <qml> [module...]  cfgcopy splice + testlib + `import <module>` for each
+#   galleryrun <name> <cfg> <log> <secs>  the gallery config held (no walk), empty settings, to its DONE
+#   edit <file> <old> <new>   change a copy: <old> exactly once, else exit 2
+#   launch <cfg> <log> [VAR=value...]   starts a shell in home $H; sets QS_PID ($QS_ARGS: more options)
+#   wait_ready          until "Configuration Loaded" is logged and `ipc show` answers
 #   poll <secs> <command...>  until the command succeeds (every 0.1 s)
-#   ipc <args...>       `ipc -p <cfg> <args>` against the last launched shell
-#   settings <json>     writes the user's settings.json and reloads it over IPC
-#   stop                ends the last launched shell and its processes (and waits)
-#   runqml <cfg> <log> <timeout s> [VAR=value...]   a Runner test to its DONE
-#                       (or to a line matching $DONE_RE)
-# Every copy gets the mutation $MUT (mut.py), where its files are.
+#   ipc <args...>       `ipc -p <cfg>` against the last launched shell
+#   settings <json>     writes settings.json and reloads it over IPC
+#   stop                ends the last launched shell and its processes, and waits
+#   runqml <cfg> <log> <timeout s> [VAR=value...]   a Runner test to its DONE (or $DONE_RE)
+# Every copy gets the mutation $MUT (mut.py).
 
-# The launcher prefixes the package's tools (packaging/myelin.in), which would
-# shadow a fake of the same name: the copy puts the fakes back in front just
-# before exec. TEST_PATH (an inhome assignment) replaces the whole PATH, the
-# package's tools left out (a test of a missing tool).
+# The launcher prefixes the package's tools, which would shadow same-named fakes: the copy puts the
+# fakes back in front before exec. TEST_PATH replaces the whole PATH (a test of a missing tool).
 launcher() {
   sed -e "s|^exec |PATH=\"\${TEST_PATH:-$FAKEBIN\${EXTRA_FAKES:+:\$EXTRA_FAKES}:\$PATH}\"; export PATH\nexec |" "$P/bin/myelin" > "$W/myelin.t"
   grep -q "^PATH=\"\${TEST_PATH:-$FAKEBIN" "$W/myelin.t" || { echo "shell.sh: no exec line in $P/bin/myelin" >&2; exit 2; }
@@ -44,8 +29,7 @@ launcher() {
   QS=$W/myelin
 }
 
-# mutate <dir>: the mutation $MUT on a copy (a no-op without MUT); records
-# what it applied in $W/mut-applied
+# mutate <dir>: applies $MUT (no-op without it); records what it applied in $W/mut-applied
 mutate() {
   [ -n "${MUT:-}" ] || return 0
   "$PY" -B "$T/lib/mut.py" apply "$T/$SUITE/mutations.json" "$MUT" "$1" >> "$W/mut-applied" || exit 3
@@ -83,7 +67,6 @@ import sys
 p, test = sys.argv[1:3]
 lines = open(p).read().splitlines(keepends=True)
 cut = open(test).read().splitlines(keepends=True)
-# The test's own import lines join the shell's, after its last one
 imports = [l for l in cut if l.startswith("import ") and l not in lines]
 last = max(i for i, l in enumerate(lines) if l.startswith("import "))
 lines[last + 1:last + 1] = imports
@@ -104,7 +87,7 @@ testlib() {
   chmod u+w "$1/testlib/Runner.qml" "$1/testlib/GalleryRunner.qml"
 }
 
-# (gq_ names: a function's variables are its caller's too, e.g. a test.sh's m)
+# (gq_ names: shell function variables are global, a caller may use m)
 galleryqml() {
   gq_cfg=$1 gq_qml=$2
   shift 2
@@ -137,7 +120,6 @@ open(p, "w").write(s.replace(old, new))
 EOF
 }
 
-# (QS_PID is quickshell's own pid: inhome execs)
 launch() {
   CFG=$1 LOG=$2
   shift 2
@@ -181,8 +163,7 @@ poll() {
   done
 }
 
-# (replaced whole: the shell watches the file, and could read a half-written
-# one as broken JSON)
+# (replaced whole: the shell watches the file and could read a half-written one)
 settings() {
   printf '%s\n' "$1" > "$H/config/myelin/settings.json.t"
   mv "$H/config/myelin/settings.json.t" "$H/config/myelin/settings.json"
@@ -201,15 +182,13 @@ stop() {
   return 0
 }
 
-# below <pid>: the pids of the processes under <pid>, at any depth
 below() {
   sed -n 's/^\([0-9]*\) (.*) [A-Za-z] \([0-9]*\) .*/\2 \1/p' /proc/[0-9]*/stat 2> /dev/null |
     awk -v top="$1" '{ kids[$1] = kids[$1] " " $2 }
       END { n = split(kids[top], q, " "); for (i = 1; i <= n; i++) { print q[i]; m = split(kids[q[i]], r, " "); for (j = 1; j <= m; j++) q[++n] = r[j] } }'
 }
 
-# (stops at DONE, the timeout or the shell's exit; report.sh reports a
-# missing DONE)
+# (stops at DONE, the timeout or the shell's exit; report.sh reports a missing DONE)
 runqml() {
   cfg=$1 log=$2 secs=$3
   shift 3

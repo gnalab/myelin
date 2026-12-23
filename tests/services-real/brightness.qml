@@ -1,10 +1,7 @@
 //@ pragma StateDir $BASE/myelin
-// The display module's Brightness on its own (the real singleton): a fake
-// sysfs backlight ($MYELIN_SYSFS, written by the fake brightnessctl) and one DDC
-// monitor on DP-1 (the fake ddcutil, its value in $FAKE_DDC_DIR/cur), both
-// linear (display.exponent 1). The Look panel's lead() and a brightness
-// key's change() on linked displays, and the key's peek (the module's
-// Main.peekBrightness) naming the display's output.
+// The real Brightness singleton over a fake sysfs backlight and one DDC monitor on DP-1, both linear
+// (display.exponent 1): lead() and a key's change() on linked displays, and the key's peek
+// (Main.peekBrightness) naming the display's output.
 import QtQuick
 import Quickshell
 
@@ -62,8 +59,7 @@ ShellRoot {
                     monitor: 40
                 });
                 t.check("unlinked: the monitor not asked", root.monitor.target, 40);
-                // Linked: the monitor from 0.4 to 0.6, the backlight by as
-                // much, from 0.5 to 0.7
+                // Linked: the monitor from 0.4 to 0.6, the backlight by as much, 0.5 to 0.7
                 Brightness.setLinked(root.panel, true);
                 Brightness.setLinked(root.monitor, true);
                 Brightness.lead(root.monitor, 0.6);
@@ -73,8 +69,7 @@ ShellRoot {
                     panel: 140,
                     monitor: 60
                 });
-                // A brightness key on DP-1: the monitor leads one step (5),
-                // the backlight follows; the peek names DP-1
+                // A brightness key on DP-1: the monitor leads one step (5), the backlight follows; peek names DP-1
                 displayMain.peekBrightness("brightness", Brightness.step(1, "DP-1"));
                 t.check("key: its peek", IslandState.peekKind, "brightness");
                 t.check("key: the peek names the display's output", IslandState.peekData.output, "DP-1");

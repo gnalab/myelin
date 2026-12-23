@@ -1,7 +1,6 @@
 //@ pragma StateDir $BASE/myelin
-// D-Bus in the test sandbox: a NotificationServer on the private bus
-// (fakes/dbus.sh) owns org.freedesktop.Notifications; the test asks the bus
-// for the owner (BUS_CHECK: a command printing it) and checks its answer.
+// A NotificationServer on the private bus owns org.freedesktop.Notifications; the test asks the bus
+// for the owner (BUS_CHECK: a command printing it).
 import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications

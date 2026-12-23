@@ -1,20 +1,11 @@
 #!/bin/sh
-# The widgets suite: the shared pieces of shell/widgets and shell/patterns,
-# each made on its own in a copy of the installed shell with pieces.qml as
-# shell.qml (offscreen, QtTest's pointer events for hover):
-#   Label      fit "value" never elides, and a layout short of room still
-#              gives it its whole width (a "name" beside it gives way)
-#   ItemRow    hover fill only with a click or actions; an open row keeps
-#              its first line (lead, title, detail, buttons) where it was,
-#              the wrapped title and the media under it; a muted row dims
-#              its actions
-#   Section    the header Theme.headerHeight tall at the top (no gap above),
-#              Theme.sectionGapBelow to the content; the status line in its
-#              statusTone
-#   EmptyState fills a taller parent's room, its lines in the middle
-#   Icon       (icon.qml) a known name draws; a missing one draws nothing
-#              and warns once ("island: "); a transparent colour or an
-#              empty name draws nothing
+# The widgets suite: shell/widgets and shell/patterns pieces, each on its own in an installed-shell copy
+# with pieces.qml as shell.qml (offscreen, QtTest's pointer events):
+#   Label      a fit "value" never elides, even short of room
+#   ItemRow    hover fill only with a click or actions; an open row keeps its first line; muted dims actions
+#   Section    header Theme.headerHeight at the top, Theme.sectionGapBelow to the content
+#   EmptyState fills a taller parent, its lines in the middle
+#   Icon       (icon.qml) a missing name draws nothing and warns once; transparent or empty draws nothing
 T=$(cd "$(dirname "$0")/.." && pwd)
 export SUITE=widgets
 . "$T/lib/suite.sh"

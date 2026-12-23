@@ -1,6 +1,6 @@
 //@ pragma StateDir $BASE/myelin
-// tests/controls "pieces" phase. Real pointer and key events through QtTest's
-// TestCase, never run as a test case itself.
+// tests/controls "pieces" phase: real pointer and key events through QtTest's TestCase, never run as a
+// test case itself.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -223,7 +223,6 @@ ShellRoot {
 
         prefix: "pieces: "
         steps: [() => t.waitFor(() => nf.width > 0 && st.width > 0 && search.width > 0, 5000, "the controls laid out"), () => {
-                // NumberField
                 field(50, 0, 100, 5);
                 holder.forceActiveFocus();
                 // (it has the focus already: the reason is set, as a Tab gives it)
@@ -254,8 +253,7 @@ ShellRoot {
                 nf.type("1,234");
                 tc.keyClick(Qt.Key_Return);
                 eq("number: 1,234 snaps to 1.25 (step 0.05)", typedValues, [1.25]);
-                // Esc and a text that is no number leave it; focus loss
-                // takes the number, as Enter does
+                // Esc and a non-number leave it; focus loss takes the number, as Enter does
                 field(40, 0, 100, 5);
                 nf.type("80");
                 tc.keyClick(Qt.Key_Escape);
@@ -276,7 +274,6 @@ ShellRoot {
                 tc.keyClick(Qt.Key_Return);
                 eq("number: Enter on no number types nothing", typedValues, []);
                 eq("number: and ends typing", nf.editing, false);
-                // Without typing it stays a value
                 nf.typing = false;
                 nf.edit();
                 eq("number: no typing without `typing`", nf.editing, false);
@@ -290,8 +287,7 @@ ShellRoot {
                 eq("number: Enter types", nf.editing, true);
                 nf.cancel();
             }, () => {
-                // Stepper: Enter types the value, Left and Right stay in the
-                // text while typing
+                // Stepper: Enter types the value; Left and Right stay in the text while typing
                 st.value = 50;
                 stepMoves = [];
                 st.forceActiveFocus();
@@ -313,7 +309,6 @@ ShellRoot {
                 eq("stepper: two IconButtons", buttons.length, 2);
                 eq("stepper: no fill at rest", buttons.map(b => b.background.color.a), [0, 0]);
             }, () => {
-                // IconButton: quiet at rest
                 holder.forceActiveFocus();
                 tc.mouseMove(nf, 1, 1);
                 eq("iconbutton: no fill at rest", ib.background.color.a, 0);
@@ -332,15 +327,13 @@ ShellRoot {
                 ib.kind = "plain";
                 tc.mouseClick(ib, ib.width / 2, ib.height / 2);
                 eq("iconbutton: a click", iconClicks, 1);
-                // confirm: the first click arms, the second (on the confirm
-                // button) clicks
+                // confirm: the first click arms, the second clicks
                 tc.mouseClick(confirmer, confirmer.width / 2, confirmer.height / 2);
                 eq("iconbutton: confirm arms", [confirmer.armed, iconClicks], [true, 1]);
                 return t.waitFor(() => confirmer.width > Theme.controlHeight, 2000, "the confirm button");
             }, () => {
                 tc.mouseClick(confirmer, confirmer.width - 5, confirmer.height / 2);
                 eq("iconbutton: the armed click fires", [confirmer.armed, iconClicks], [false, 2]);
-                // Chip: the control height, the chevron's menu
                 eq("chip: control height", chip.height, Theme.controlHeight);
                 chipEvents = [];
                 tc.mouseClick(chip, chip.width / 2, chip.height / 2);
@@ -353,8 +346,7 @@ ShellRoot {
                 chip.menuOpen = true;
                 eq("chip: lit while its menu is open", hex(chip.background.color), hex(Theme.accentSoft));
                 chip.menuOpen = false;
-                // A chip narrower than its text: the text takes what the
-                // rest leaves, elided; icon and chevron keep their size
+                // Narrower than its text: the text elides; icon and chevron keep their size
                 const name = t.piece(longChip, ScrollingLabel);
                 eq("chip: a long text is wider than the chip", longChip.implicitWidth > longChip.width, true);
                 eq("chip: the text gets what the rest leaves", Math.round(name.width), Math.round(longChip.width - 2 * Theme.chipPadding - longChip.restWidth));
@@ -368,8 +360,7 @@ ShellRoot {
                 eq("chip: the long text scrolls under the pointer", t.piece(longChip, ScrollingLabel).scrolling, true);
                 tc.mouseMove(longChip, longChip.width + 200, longChip.height + 200);
                 eq("button: a secondary button's border", hex(btn.background.border.color), hex(Theme.fillStrong));
-                // Segmented: a click picks; Left and Right step within the
-                // ends, the ring shown until the pointer picks
+                // Segmented: Left and Right step within the ends, the ring shown until the pointer picks
                 const segs = t.findAll(seg, x => x.label !== undefined && x.checked !== undefined);
                 tc.mouseClick(segs[1], segs[1].width / 2, segs[1].height / 2);
                 eq("segmented: a click picks", [segPicks, segs.map(x => x.checked)], [[1], [false, true, false]]);
@@ -382,7 +373,6 @@ ShellRoot {
                 eq("segmented: the ring with the keys", segRing?.shown, true);
                 tc.mouseClick(segs[0], segs[0].width / 2, segs[0].height / 2);
                 eq("segmented: the pointer hides it", [segRing?.shown, segPicks], [false, [1, 2, 1, 0]]);
-                // Segmented: two heights, the fallback's hook
                 eq("segmented: row height", seg.height, Theme.controlHeight);
                 seg.size = "form";
                 eq("segmented: form height", seg.height, Theme.formHeight);
@@ -393,7 +383,6 @@ ShellRoot {
                 seg.tabs = true;
                 eq("segmented: tabs stretch", seg.stretch, true);
             }, () => {
-                // Slider: steps snap, ticks at each
                 sl.steps = 3;
                 sl.level = 0;
                 sliderMoves = [];
@@ -406,9 +395,7 @@ ShellRoot {
                 sl.stepBy(-2);
                 eq("slider: two steps down", sl.level, 0);
                 eq("slider: a tick per step", t.findAll(sl, x => x.index !== undefined && x.height === Theme.sliderTickHeight).length, 3);
-                // A drag emits `moved` only as it reaches another step (a
-                // view runs its command on each): none inside the first
-                // step's half, one past it, none for the rest of that step
+                // A drag emits `moved` only on reaching another step (a view runs its command on each)
                 sliderMoves = [];
                 tc.mousePress(sl, sl.width * 0.05, sl.height / 2);
                 for (const f of [0.1, 0.15, 0.2, 0.3, 0.35])
@@ -425,8 +412,7 @@ ShellRoot {
                 eq("slider: a key by its step", Math.round(sl.level * 100), 38);
                 sl.level = 2;
                 eq("slider: a level past `to` fills the track", t.find(sl, x => x instanceof Track)?.value >= 1, true);
-                // The wheel: a notch up raises it by its step; with natural scrolling (inverted
-                // deltas) the fingers moving up raise it too
+                // A notch up raises it by its step, with natural scrolling (inverted deltas) too
                 sl.level = 0.5;
                 sl.wheel({
                     angleDelta: Qt.point(0, 120),
@@ -440,11 +426,9 @@ ShellRoot {
                 eq("slider: natural scrolling: up raises it too", Math.round(sl.level * 100), 60);
                 tc.mouseWheel(sl, sl.width / 2, sl.height / 2, 0, -120);
                 eq("slider: a wheel event down lowers it", Math.round(sl.level * 100), 55);
-                // Button: two heights
                 eq("button: row height", btn.height, Theme.controlHeight);
                 btn.size = "form";
                 eq("button: form height", btn.height, Theme.formHeight);
-                // Field: the search line on the rows' grid, the box, Browse
                 const input = t.find(search, x => x.cursorPosition !== undefined);
                 eq("field: the search line's height", search.height, Theme.rowHeight);
                 t.ok("field: the text a line tall", input.height >= input.contentHeight && input.contentHeight > 0, [input.height, input.contentHeight]);
@@ -472,7 +456,6 @@ ShellRoot {
                 tc.mouseClick(browse, browse.width / 2, browse.height / 2);
                 eq("field: Browse clicked", browses, 1);
                 eq("track: a pill", track.radius, track.height / 2);
-                // HoverFill: the hover level, the press shade
                 eq("hoverfill: the hover level", hex(hf.color), hex(Theme.lift));
                 hf.pressed = true;
                 eq("hoverfill: the press shade", hex(hf.color), hex(Theme.pressShade));

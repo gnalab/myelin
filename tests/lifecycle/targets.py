@@ -1,9 +1,7 @@
-# targets.py <shell copy> [module...]: the IPC targets a boot of the copy
-# without a settings file lists, read from its files (sorted, space-separated,
-# a trailing space, as test.sh's targets()): every `target: "<name>"` outside
-# modules/, and a module's Main.qml targets while it is on by default (no
-# declared <name>.enable Key, or one with value true). The modules named
-# after the copy are left out (the probes, which each variant checks itself).
+# targets.py <shell copy> [module...]: the IPC targets a boot of the copy without settings lists, read
+# from its files (sorted, space-separated, trailing space, as test.sh's targets()): every
+# `target: "<name>"` outside modules/, and a module's Main.qml targets while it is on by default. The
+# modules named (the probes) are left out.
 import os
 import re
 import sys

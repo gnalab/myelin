@@ -1,11 +1,7 @@
 # shellcheck shell=sh
-# tests/fakes/sysfs.sh: sourced. A fake /sys (the shell reads $MYELIN_SYSFS
-# in place of /sys): for the display module's brightness a backlight and a
-# keyboard light, which the fake brightnessctl writes into; for the lock's
-# Caps Lock a keyboard's Caps Lock LED.
-# sysfs_setup <dir>: intel_backlight at 89 of 200 (firmware), the
-# keyboard light tpacpi::kbd_backlight at 1 of 3; export MYELIN_SYSFS=<dir>
-# for the shell
+# tests/fakes/sysfs.sh, sourced: a fake /sys ($MYELIN_SYSFS) with a backlight and keyboard light (the fake
+# brightnessctl writes them) and a Caps Lock LED.
+# sysfs_setup <dir>: intel_backlight at 89 of 200, tpacpi::kbd_backlight at 1 of 3; export MYELIN_SYSFS=<dir>
 sysfs_setup() {
   b=$1/class/backlight/intel_backlight k=$1/class/leds/tpacpi::kbd_backlight
   mkdir -p "$b" "$k"

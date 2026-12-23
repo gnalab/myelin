@@ -1,9 +1,8 @@
 #!/bin/sh
 # Fake cava, dconf, matugen and `fake <plan>`: logs "<epoch ms> start <plan> <run> cfg=<cache|other>" to
-# $FAKEDIR/fake.log, then evals line <run> of its plan file (the last line repeats).
-# Plans: cava -> cava.plan; dconf read <dir>/<key> -> dconf-read-<key>.plan;
-# dconf watch -> dconf-watch.plan; matugen -> matugen.plan; fake <name> -> <name>.plan.
-# Writes its pid to <plan>.pid (an `exec` in the plan keeps that pid).
+# $FAKEDIR/fake.log, then evals line <run> of its plan file (the last line repeats). Plans: cava.plan,
+# dconf-read-<key>.plan, dconf-watch.plan, matugen.plan, <name>.plan. Writes its pid to <plan>.pid
+# (an `exec` in the plan keeps that pid).
 n=$(basename "$0")
 case "$n" in
 dconf)

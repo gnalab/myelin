@@ -1,13 +1,10 @@
 import qs.patterns
 
-    // tests/frame: the panel frame (cut into the gallery shell by test.sh;
-    // `root`, `body` and `screen` are the gallery's)
+    // tests/frame, cut into the gallery shell (`root`, `body` and `screen` are the gallery's)
     GalleryRunner {
         id: t
 
-        // The test's own panels (mixedPanel), made on the screen
         property var made: null
-        // The test's shared panel (sharedPanel), made on the screen
         property var shared: null
         // Measures taken in one step, read in the next
         property var before: ({})
@@ -44,7 +41,6 @@ import qs.patterns
             return 2 * (l.rowHeight + l.spacing) + l.rowHeight / 2;
         }
 
-        // n values
         function count(n: int): var {
             return Array.from({
                 length: n
@@ -62,10 +58,8 @@ import qs.patterns
             return p.bodyRoom - (p.bodyScroll.contentHeight - lists.reduce((a, l) => a + l.height, 0));
         }
 
-        // A test panel of `top` px of content, then a ListBox of `rows`
-        // rows, a temporary Box, a growable ScrollBox of `tall` tall rows,
-        // `padding` round it (or an EmptyState alone: `empty`), shown; a
-        // while for its measure
+        // A shown test panel: `top` px of content, a ListBox of `rows`, a temporary Box, a growable
+        // ScrollBox of `tall` tall rows, `padding` round it (or an EmptyState alone: `empty`)
         function mixed(top: int, rows: int, tall: int, empty: bool, padding: var): var {
             if (made)
                 made.destroy();
@@ -90,8 +84,7 @@ import qs.patterns
                 check("width: the panel is Theme.panelWidth", body.item.panelWidth - 2 * Theme.frameInset, Theme.panelWidth);
                 check("width: the panel fills the frame", p.width, Theme.panelWidth);
                 check("width: 552 px at 1.15", Theme.panelWidth, 552);
-                // A short world: under the minimum, the panel is at it (power
-                // with its tiles alone: 101 px at 1080)
+                // A short world sits at the minimum (power's tiles alone: 101 px at 1080)
                 check("min: power with its tiles alone is 101 px", Theme.panelMinHeight, 101);
                 ok("min: its content is shorter", p.naturalHeight < Theme.panelMinHeight, p.naturalHeight);
                 check("min: the panel is at the minimum", p.implicitHeight, Theme.panelMinHeight);
@@ -119,8 +112,7 @@ import qs.patterns
                 ok("clamp: vpn/empty between the minimum and the maximum", p.implicitHeight >= Theme.panelMinHeight && p.implicitHeight < Theme.panelMaxHeight, p.implicitHeight);
                 check("clamp: vpn's title is the header", p.header !== null && p.header.mapToItem(p, 0, 0).y, p.padding);
             },
-            // A long list world: the list takes what the field leaves, cut
-            // through a row's middle, inside the panel's maximum
+            // A long list takes what the field leaves, cut mid-row, inside the maximum
             () => scene("settings/many-scrolled"),
             () => {
                 const p = panel("settings");
@@ -139,7 +131,6 @@ import qs.patterns
                 const l = p.listBox;
                 check("rows: the list's room is the panel's level", l.room, p.listRoom);
                 ok("rows: the list takes the room, n rows and a half", l.scrolls && halfRow(l) && l.height === l.heightIn(p.listRoom), [l.scrolls, l.height, p.listRoom]);
-                // The ScrollLane right of the list, in the panel
                 const bar = pieces(p, ScrollLane).find(b => b.parent === p) ?? null;
                 const at = l.mapToItem(p, 0, 0);
                 ok("lane: the bar shows", bar !== null && bar.visible, bar?.visible);
@@ -148,10 +139,8 @@ import qs.patterns
                 // frame's target before it shows)
                 const hidden = panel("clipboard");
                 ok("hidden: a hidden panel keeps its header's room", !hidden.visible && hidden.headerRoom > 0, [hidden.visible, hidden.headerRoom]);
-                // ... and is measured while hidden: its list has its share
                 ok("hidden: a hidden panel's list has its room", isFinite(hidden.listBox.room) && hidden.listBox.room > 0, hidden.listBox.room);
                 check("lane: the bar in the lane", bar ? [Math.round(bar.x), Math.round(bar.y), bar.height] : null, [Math.round(at.x + l.width + Math.round((p.padding - Theme.scrollBarWidth) / 2)), Math.round(at.y), l.height]);
-                // Reveal: the selected row stays in the list's view
                 p.select(0);
                 return waitFor(() => l.itemAtIndex(0) !== null && inView(l, l.itemAtIndex(0)), 3000, "the first row in view");
             },
@@ -167,9 +156,7 @@ import qs.patterns
                 const l = p.listBox;
                 ok("reveal: the last row in view", inView(l, l.itemAtIndex(p.count - 1)));
             },
-            // The ghost: a query that replaces the selected row's object
-            // (launcher/light then launcher/query, in the gallery's order)
-            // leaves no row of the old list drawn over the new one
+            // The ghost: launcher/light then launcher/query replaces the selected row's object
             () => scene("launcher/empty"),
             () => scene("launcher/light"),
             () => scene("launcher/query"),
@@ -181,8 +168,7 @@ import qs.patterns
                 check("ghost: no current item", l.currentItem, null);
                 check("ghost: one row at each place", new Set(rows.map(c => Math.round(c.y))).size, rows.length);
             },
-            // A short list: as tall as its rows; its room is the panel's
-            // level all the same, the rest of the body (it grows by itself)
+            // A short list is as tall as its rows; its room is still the panel's level
             () => mixed(100, 3, 0, false),
             () => {
                 const l = made.list;
@@ -200,8 +186,7 @@ import qs.patterns
                 ok("long: inside the maximum, within a row of it", made.implicitHeight <= Theme.panelMaxHeight && made.implicitHeight > Theme.panelMaxHeight - (l.rowHeight + l.spacing), made.implicitHeight);
                 ok("long: n rows and a half", halfRow(l), l.height);
             },
-            // Two lists, one short: the short one takes its rows, the long
-            // one what that leaves, cut through a tall row's middle
+            // Two lists: the short one takes its rows, the long one the rest, cut mid-row
             () => mixed(60, 3, 30, false),
             () => {
                 const l = made.list, s = made.tall;
@@ -219,16 +204,14 @@ import qs.patterns
                 made.boxHeight = 3 * Theme.rowHeight;
                 return hold(500);
             },
-            // A temporary Box opening between them: no list's height
-            // changes; the panel grows to its maximum, the body scrolls
+            // A temporary Box between them: no list's height changes, the body scrolls
             () => {
                 const l = made.list, s = made.tall;
                 ok("box: the box shows", made.box.visible);
                 check("box: the lists keep their heights", [l.height, s.height], [before.l, before.s]);
                 check("box: the list above stays put", l.mapToItem(made, 0, 0).y, before.top);
                 ok("box: the panel at its maximum, the body scrolls", made.atMax && made.implicitHeight === Theme.panelMaxHeight && made.bodyScroll.scrolls, [made.atMax, made.implicitHeight, made.bodyScroll.scrolls]);
-                // The short list's rows grow while the box shows: it takes
-                // them, up to its room; the other keeps its height
+                // The short list takes rows that arrive while the box shows, up to its room
                 made.rows = count(5);
                 return hold(500);
             },
@@ -244,8 +227,7 @@ import qs.patterns
                 ok("box: closed, the level again", Math.abs(made.listRoom - (freeOf(made) - l.contentHeight)) < 0.5, [made.listRoom, freeOf(made), l.contentHeight]);
                 ok("box: the long list in it", s.height === s.heightIn(made.listRoom) && s.height < before.s, [s.height, before.s]);
             },
-            // A box under a short list: the panel grows by it, the list
-            // keeps its height; past the maximum the body scrolls
+            // A box under a short list: the panel grows by it, then the body scrolls
             () => mixed(100, 3, 0, false),
             () => {
                 before = {
@@ -265,17 +247,14 @@ import qs.patterns
                 ok("grow: past the maximum the body scrolls", made.atMax && made.bodyScroll.scrolls, [made.atMax, made.bodyScroll.scrolls]);
                 check("grow: the list keeps its height", made.list.height, before.l);
             },
-            // The other parts leave the lists less than their floors: each
-            // at two rows and a half of its own rows, the panel at its
-            // maximum, the body scrolls the rest
+            // Less than the lists' floors left: each at 2.5 of its rows, the body scrolls the rest
             () => mixed(Theme.panelMaxHeight - 2 * Theme.panelPadding - 2 * Theme.rowHeight, 30, 30, false),
             () => {
                 const l = made.list, s = made.tall, b = made.bodyScroll;
                 check("floor: the list at two rows and a half", l.height, floorOf(l));
                 check("floor: the tall list at two tall rows and a half", s.height, floorOf(s));
                 ok("floor: both lists scroll, the body too", l.scrolls && s.scrolls && b.scrolls && made.atMax, [l.scrolls, s.scrolls, b.scrolls, made.atMax]);
-                // The lists' bars inside their right edges, the body's in
-                // the panel's lane, right of them
+                // The lists' bars inside their right edges, the body's in the panel's lane
                 const lb = laneOf(made, l), sb = laneOf(made, s.flick), bb = laneOf(made, b.flick);
                 ok("lanes: the three bars show", lb?.visible && sb?.visible && bb?.visible, [lb?.visible, sb?.visible, bb?.visible]);
                 const lx = lb ? lb.mapToItem(l, 0, 0).x : -1, sx = sb ? sb.mapToItem(s, 0, 0).x : -1;
@@ -301,7 +280,6 @@ import qs.patterns
                 ok("nested: a tall row in its list's view", inView(s.flick, made.tallRow(29)), s.contentY);
                 ok("nested: a tall row in the body's view", inView(b.flick, made.tallRow(29)), b.contentY);
                 const l = made.list;
-                // The wheel over a list at its end scrolls the body
                 b.contentY = 0;
                 pointer.mouseWheel(l, l.width / 2, Theme.rowHeight / 2, 0, -120);
                 return hold(400);
@@ -320,8 +298,7 @@ import qs.patterns
             () => {
                 ok("wheel: over a short list the body scrolls", made.bodyScroll.contentY > 0, made.bodyScroll.contentY);
             },
-            // Under a raised minimum an EmptyState fills the free room, its
-            // lines in the middle
+            // Under a raised minimum an EmptyState fills the free room
             () => mixed(0, 0, 0, true, 0),
             () => {
                 const e = made.emptyState;
@@ -363,8 +340,7 @@ import qs.patterns
                 key(Qt.Key_Right);
                 check("help: power: the closing key moves no focus", [p.helpShown, p.tileItems().some(x => x.activeFocus)], [false, false]);
             },
-            // Every panel has a key help: F1 (and ? where nothing types) on the panel as it opens,
-            // its own keys first
+            // F1 (and ? where nothing types) opens every panel's key help, its own keys first
             // (no flatMap in QML's JS engine)
             ...[["sound/default", "sound"], ["media/playing", "media"], ["vpn/connected", "vpn"], ["tray/default", "tray"], ["server/default", "server"]].reduce((all, [name, id]) => all.concat([
                     () => scene(name),
@@ -381,14 +357,12 @@ import qs.patterns
                         check(`help: ${id}: ? shows it`, p.helpShown, true);
                     }
                 ]), []),
-            // A key that closes the help does only that where nothing types
             () => {
                 key(Qt.Key_Escape);
                 check("help: server: Esc closes the help, not the panel", [panel("server").helpShown, IslandState.mode], [false, "server"]);
                 IslandState.open("tray", false);
                 return hold(300);
             },
-            // The help stays while the panel closes and is closed when it opens again
             () => {
                 const p = panel("tray");
                 key(Qt.Key_F1);

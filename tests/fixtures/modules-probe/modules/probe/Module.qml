@@ -1,8 +1,5 @@
-// A module laid into the core alone (the package without its modules) for the
-// flake check modules-probe: a panel (in the group connect, which the core
-// alone leaves empty: between its find and listen views), a bar part (last in
-// the right zone by default), a key and a runtime Scope with an IPC target
-// (Main.qml).
+// A module laid into the core alone for the flake check modules-probe: a panel in group connect (empty
+// in the core alone), a bar part (last in the right zone by default), a key and a Main.qml IPC target.
 import QtQuick
 
 import qs.registry

@@ -1,31 +1,17 @@
 #!/bin/sh
-# The lock suite: the lock screen fails closed, and the idle dim and side
-# strip around it. Each phase runs an offscreen copy of the installed shell
-# with its own test as shell.qml.
-#   service  the Lock service (service.qml): typing, a wrong password, the
-#            rest, a slow check, and what must never unlock: the unlock
-#            that waits for secure cancelled by lock(), by sleep and by the
-#            lock lost, the lock lost at rest (the retry locks again), a compositor that refuses the lock
-#            a few times or for good (tried on, never given up, one
-#            notification and one log line per streak; unlock() ends the
-#            tries), the lock lost during a check; the password in no log,
-#            file of the home (state, cache, config) or process's
-#            arguments or environment (lib/secrets.sh); Caps Lock from a
-#            fake LED (fakes/sysfs.sh), read when the lock appears and when
-#            the prompt wakes
-#   giveup   a check PAM never answers (giveup.qml, the "hang" service):
-#            given up after lock.checkTimeout, still locked, the next Enter
+# Lock suite: the lock screen fails closed; the idle dim and side strip around it. Each phase runs an
+# offscreen copy of the installed shell with its own test as shell.qml.
+#   service  Lock service: typing, wrong password, rest, slow check; never unlocks when the wait for
+#            secure is cancelled (lock(), sleep, lock lost) or the lock is lost; a refusing compositor is
+#            retried, never given up (one notification and log line per streak); Caps Lock from a fake LED;
+#            the password in no log, home file, argv or environment (lib/secrets.sh)
+#   giveup   a check PAM never answers: given up after lock.checkTimeout, still locked, next Enter
 #            checks anew; 0 waits; the password in no log or file
-#   flow     the lock screen over a fake session lock (flow.qml): the
-#            curtains while PAM checks and their fade after the unlock, a
-#            wrong password and Escape taking them down, the unlock that
-#            waits for secure, the lock lost while it waits, the lock the
-#            compositor ends
-#   ipc      the whole shell: its lock target has lock and get, no
-#            unlock; a call of unlock is refused, nothing unlocks; every
-#            target's functions (the names keybinds call); idle get
-#   idle     the idle dim and the countdown peek (idle.qml)
-#   side     the side strip and workspace stepping (side.qml)
+#   flow     lock screen over a fake session lock: curtains while PAM checks and their fade, wrong
+#            password and Escape, the wait for secure, lock lost while waiting, lock ended by compositor
+#   ipc      whole shell: lock target has lock and get, no unlock; every target's functions; idle get
+#   idle     idle dim and the countdown peek
+#   side     side strip and workspace stepping
 # service, giveup, flow and ipc are the fail-closed cases (checks.tests-lock);
 # service, giveup and flow need NSSW (PAM as the test user).
 T=$(cd "$(dirname "$0")/.." && pwd)
@@ -41,8 +27,7 @@ ALLOW=
 PHASES=${PHASES:-service giveup flow ipc idle side}
 SECRET=hunter2Secret
 
-# lockcopy <out> <qml>: the installed shell offscreen, <qml> as shell.qml,
-# the test lib
+# lockcopy <out> <qml>: installed shell offscreen, <qml> as shell.qml, the test lib
 lockcopy() {
   shellcopy "$1"
   cp "$S/$2" "$1/shell.qml"
@@ -50,8 +35,7 @@ lockcopy() {
   testlib "$1"
 }
 
-# pamrun <name> <secs> [assignment...]: the phase's config ($CFG) with PAM
-# as the test user over the test services, to its DONE
+# pamrun <name> <secs> [assignment...]: $CFG to its DONE, PAM as the test user over the test services
 pamrun() {
   pam_name=$1 pam_secs=$2
   shift 2
@@ -73,8 +57,8 @@ service() {
   newhome "$W/h-service"
   sysfs_caps "$W/sys-service" 1
   pamrun service 90 MYELIN_SYSFS="$W/sys-service"
-  # Each streak of losses logs its first, and its second (with the
-  # notification), never more: 6 streaks, 3 of them with a second loss
+  # Each streak of losses logs its first and second (with the notification), never more:
+  # 6 streaks, 3 with a second loss
   expect "service: a lost lock's first try again logged once per streak" \
     "$(grep -c 'qml: lock: .*; trying again in a second$' "$OUT/service.log")" 6
   expect "service: a lost lock's second loss logged once per streak" \
@@ -118,8 +102,7 @@ ipcphase() {
   wait_ready >> "$OUT/result.txt" || { stop; return; }
   show=$(ipc show)
   printf '%s\n' "$show" > "$OUT/ipc-show.txt"
-  # The lock target's functions: the lines after "target lock" up to the
-  # next target
+  # The lock target's functions: lines after "target lock" up to the next target
   fns=$(printf '%s\n' "$show" | sed -n '/^target lock$/,/^target /{/^  function /s/^  function \([a-zA-Z]*\).*/\1/p}' | sort | tr '\n' ' ')
   expect "ipc: the lock target has lock and get, nothing else" "$fns" "get lock "
   expect "ipc: no target has an unlock function" "$(printf '%s\n' "$show" | grep -ci unlock)" 0
@@ -147,8 +130,7 @@ tray list wallpaper get wallpaper next wallpaper previous wallpaper random wallp
 idle() {
   CFG=$W/cfg-idle
   lockcopy "$CFG" idle.qml
-  # The dim stage is the test's (no idle-notify offscreen); IdleDim's
-  # windows within its reach
+  # The test drives the dim stage (no idle-notify offscreen) and reads IdleDim's windows
   edit "$CFG/services/Idle.qml" '    readonly property bool dimmed: dimStage.isIdle && !Lock.active' '    property bool testIdle: false
     readonly property bool dimmed: testIdle && !Lock.active'
   edit "$CFG/lock/IdleDim.qml" '    id: root

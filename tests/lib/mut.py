@@ -1,22 +1,17 @@
 #!/usr/bin/env python3
 """Mutations of a suite: tests/<suite>/mutations.json, an object
   { "<name>": [[<file>, <old>, <new>, <count>], ...], ... }
-<file> is a path in the shell folder (shell/ in the repo, share/myelin in the
-package: "services/Settings.qml"), or a repo path outside shell/
-("nix/settings-check/config.sh") for a suite that copies those files as the repo lays
-them out; <old> must be in it exactly <count> times
-(default 1; the fourth item may be left out), each replaced by <new>. A
-mutation is a bug the suite must catch: run with it, the suite must fail.
+<file>: a path in the shell folder ("services/Settings.qml") or a repo path outside shell/
+("nix/settings-check/config.sh"); <old> must be in it exactly <count> times (default 1), each
+replaced by <new>. A mutation is a bug the suite must catch: run with it, the suite must fail.
 
   mut.py list <mutations.json> [<repo path>...]
       the names, one per line; with paths (as `git diff --name-only` gives
       them, e.g. shell/services/Settings.qml) only the mutations of those files
   mut.py apply <mutations.json> <name> <dir>
-      applies the edits of <name> whose file is in <dir> (a copy a suite
-      made: a whole shell, a light config, the gallery's config); prints
-      "applied <name> <file>" per edit. An edit whose file is there but whose
-      <old> isn't, <count> times, is an error (exit 4: the anchor is gone,
-      the mutation needs a new one), never silently skipped.
+      applies the edits of <name> whose file is in <dir> (a suite's copy); prints
+      "applied <name> <file>" per edit. An edit whose file is there but whose <old>
+      isn't, <count> times, is an error (exit 4: the anchor is gone), never skipped.
 """
 
 import json

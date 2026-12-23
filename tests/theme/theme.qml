@@ -1,8 +1,6 @@
 //@ pragma StateDir $BASE/myelin
-// The theme suite's shell (theme/test.sh): THEME_PHASE "gnome" prints every
-// colour of Theme per case ("COLOUR <case> <name> <#rrrrggggbbbbaaaa>"),
-// "material" and "cache" drive Matugen over the fake matugen ($FAKEDIR: its
-// plan, the schemes, each run's arguments).
+// The theme suite's shell: THEME_PHASE "gnome" prints every Theme colour per case ("COLOUR <case> <name>
+// <#rrrrggggbbbbaaaa>"); "material" and "cache" drive Matugen over the fake matugen ($FAKEDIR).
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -30,7 +28,7 @@ ShellRoot {
         }
     }
 
-    // Switches on and off: their knobs
+    // Switch knobs, on and off
     Switch {
         id: switchOn
 
@@ -75,7 +73,6 @@ ShellRoot {
             return "#" + [c.r, c.g, c.b, c.a].map(v => Math.round(v * 65535).toString(16).padStart(4, "0")).join("");
         }
 
-        // Every colour property of Theme, by name
         function colours(): var {
             const out = {};
             for (const k of Object.keys(Theme).sort()) {
@@ -143,7 +140,6 @@ ShellRoot {
             return steps;
         }
 
-        // matugen's runs so far
         function runs(): int {
             return Number(readNow(`${root.fakeDir}/matugen.plan.n`).trim() || "0");
         }

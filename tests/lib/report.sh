@@ -1,14 +1,10 @@
 # shellcheck shell=sh
-# tests/lib/report.sh: sourced after env.sh. The result protocol of a suite:
-# every assert is one line in $OUT/result.txt, "PASS <name>" or
-# "FAIL <name> :: <detail>"; the suite's last line says
-# "<suite>: <passed> pass, <failed> fail" and its exit status is non-zero on
-# any FAIL. A shell's log fails its run when
-#   - it has no "DONE <passed> <failed>" line (a Runner test that didn't finish;
-#     "LOAD" too when the config didn't load: a mutation runner counts those apart),
-#   - a line (not an assert) matches $FAILS, unless it also matches $ALLOW
-#     (a suite's allow-list: an extended regex, e.g. the warnings it provokes).
-# ($FAILS: the boot check's list, lib/shellenv.sh)
+# tests/lib/report.sh, sourced after env.sh: the result protocol. Each assert is one line in
+# $OUT/result.txt, "PASS <name>" or "FAIL <name> :: <detail>"; the last line "<suite>: <passed> pass,
+# <failed> fail", exit non-zero on any FAIL. A shell's log fails its run when
+#   - it has no "DONE <passed> <failed>" line ("LOAD" too when the config didn't load: mutation runs
+#     count those apart),
+#   - a non-assert line matches $FAILS (lib/shellenv.sh) and not $ALLOW (the suite's extended regex).
 . "$T/lib/shellenv.sh"
 . "$T/lib/strays.sh"
 FAILS=$SHELL_FAILS
@@ -17,14 +13,12 @@ ALLOW=${ALLOW:-}
 # pass <name> / fail <name> <detail>: one assert from a script
 pass() { echo "PASS $1" >> "$OUT/result.txt"; }
 fail() { echo "FAIL $1 :: ${2:-}" >> "$OUT/result.txt"; }
-# expect <name> <got> <want>
 expect() {
   if [ "$2" = "$3" ]; then pass "$1"; else fail "$1" "got [$2] want [$3]"; fi
 }
 
-# qmllog <name> <log> [nodone]: a shell log's PASS/FAIL lines and problems
-# into result.txt; "nodone" for a shell that runs no Runner. A Runner test's
-# prefix starts with <name>.
+# qmllog <name> <log> [nodone]: a log's PASS/FAIL lines and problems into result.txt ("nodone": no
+# Runner in that shell); a Runner test's prefix starts with <name>
 qmllog() {
   name=$1 log=$2
   sed -n 's/.*qml: \(PASS .*\)$/\1/p; s/.*qml: \(FAIL .*\)$/\1/p' "$log" >> "$OUT/result.txt"
@@ -47,13 +41,10 @@ problems() {
     while IFS= read -r line; do fail "$1: log" "$line"; done
 }
 
-# Jobs run in the background whose exit status counts: a job that gives up
-# (a setup's `exit 2`) loses its asserts, so it fails the suite.
+# Background jobs whose exit status counts (a setup's `exit 2` loses its asserts, so it fails the suite):
 #   job <name> <command...>     runs the command in a background subshell
-#   ( BGJOBS=; ... ) & track <name>   the same for a block (a job starts with
-#                               no list of its own: the parent's isn't its)
-#   bgwait                      waits for each, a FAIL for one that exited
-#                               non-zero
+#   ( BGJOBS=; ... ) & track <name>   the same for a block (it starts with no list of its own)
+#   bgwait                      waits for each, a FAIL for one that exited non-zero
 BGJOBS=
 track() {
   BGJOBS="$BGJOBS
@@ -82,8 +73,7 @@ leftovers() {
   endstrays "$W" | while IFS= read -r line; do fail "$SUITE: left running" "$line"; done
 }
 
-# summary: waits for the jobs, checks leftovers, prints the counts and FAIL
-# lines; non-zero on any FAIL or no assert
+# summary: waits for jobs, checks leftovers, prints counts and FAIL lines; non-zero on any FAIL or no assert
 summary() {
   bgwait
   leftovers

@@ -1,9 +1,7 @@
 //@ pragma StateDir $BASE/myelin
-// The notifications' Mute on the real services (Notifications.setMuted
-// over Settings): settings.json mutes Bar (test.sh); a mute goes into
-// overrides.json's notifications.muted, a list equal to settings.json's
-// takes the override out, and with settings.overrides false (this test
-// rewrites settings.json) Mute writes nothing and says why.
+// Mute over the real Settings: settings.json mutes Bar; a mute goes into overrides.json's
+// notifications.muted, a list equal to settings.json's drops the override, and with
+// settings.overrides false Mute writes nothing and says why.
 import QtQuick
 import Quickshell
 
@@ -16,8 +14,7 @@ ShellRoot {
 
     readonly property string settingsFile: Quickshell.env("SETTINGS_FILE")
 
-    // notifications.muted in overrides.json as Settings holds it (undefined:
-    // none)
+    // notifications.muted in overrides.json as Settings holds it (undefined: none)
     function overridden(): var {
         return Settings.valueIn(Settings.overrides, "notifications.muted");
     }
@@ -30,8 +27,7 @@ ShellRoot {
         // The file's text, once read (run's out)
         property var read: null
 
-        // overrides.json's text (empty while it is missing), read again
-        // until `good` takes it (the write lands a moment after the change)
+        // overrides.json's text ("" while missing), re-read until `good` takes it (the write lands later)
         function readOverrides(good: var): var {
             read = run(`cat "${Settings.overridesPath}" 2> /dev/null`);
             return waitFor(() => {

@@ -1,10 +1,8 @@
 # shellcheck shell=sh
-# tests/fakes/nss.sh: sourced. A passwd entry for the user the tests run as
-# (a sandbox's uid may have none: PAM and dbus-daemon ask getpwuid), through
-# nss_wrapper. Needs NSSW, the nss_wrapper package (store path).
-# nss_setup <dir>: writes <dir>/passwd and <dir>/group (the user "tester",
-# home <dir>) and sets NSS_ENV, the assignments that preload it, for inhome
-# or env: `(inhome $NSS_ENV <command>)` (no spaces in the paths)
+# tests/fakes/nss.sh, sourced: a passwd entry for the test user via nss_wrapper (a sandbox uid may have
+# none: PAM and dbus-daemon ask getpwuid). Needs NSSW (the nss_wrapper store path).
+# nss_setup <dir>: writes <dir>/passwd and group (user "tester", home <dir>) and sets NSS_ENV, the
+# preload assignments for inhome or env: `(inhome $NSS_ENV <command>)` (no spaces in the paths)
 nss_setup() {
   : "${NSSW:?nss.sh needs NSSW, the nss_wrapper package}"
   mkdir -p "$1"

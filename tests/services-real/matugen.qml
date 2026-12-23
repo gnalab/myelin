@@ -1,8 +1,7 @@
 //@ pragma StateDir $BASE/myelin
-// Matugen (the real singleton) over the package's matugen with the shell's
-// theme/matugen.toml: theme.source "custom" (settings.json) gives a scheme
-// with every role Theme maps in both styles, and Theme shows it; then
-// "wallpaper" over an image ($IMAGE, the output DP-1's) gives another.
+// The real Matugen over the package's matugen and theme/matugen.toml: theme.source "custom" gives a
+// scheme with every role Theme maps in both styles, and Theme shows it; "wallpaper" over $IMAGE
+// (DP-1's) gives another.
 import QtQuick
 import Quickshell
 

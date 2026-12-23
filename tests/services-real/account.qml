@@ -1,7 +1,5 @@
 //@ pragma StateDir $BASE/myelin
-// Account on its own (the real singleton) as the test user: USER=tester,
-// whose passwd entry (nss_wrapper, fakes/nss.sh) has the GECOS "Test
-// User,,,", and an empty ~/.face.
+// The real Account as USER=tester (nss_wrapper GECOS "Test User,,,") with an empty ~/.face.
 import QtQuick
 import Quickshell
 

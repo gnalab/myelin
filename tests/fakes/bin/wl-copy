@@ -1,10 +1,8 @@
 #!/bin/sh
-# wl-copy for the tests: logs its arguments and the byte count to $CLIPLOG.
-# With $CLIPSTATE, keeps the selection in $CLIPSTATE/clipboard or /primary
-# (and its type in <name>.type), which the fake wl-paste serves. --primary
-# fails (logged "FAILED") while the file $PRIMARYFAIL exists. With
-# $CLIPWATCH, a clipboard copy then runs that watcher command once with the
-# copy on stdin, as `wl-paste --watch` would (output to $CLIPWATCHLOG).
+# wl-copy for the tests: logs its arguments and byte count to $CLIPLOG. With $CLIPSTATE, keeps the
+# selection in $CLIPSTATE/clipboard or /primary (type in <name>.type) for the fake wl-paste. --primary
+# fails (logged "FAILED") while $PRIMARYFAIL exists. With $CLIPWATCH, a clipboard copy runs that
+# command once with the copy on stdin, as `wl-paste --watch` would (output to $CLIPWATCHLOG).
 primary=0 type=
 prev=
 # --clear (of PRIMARY): logged, the kept selection removed, no stdin read

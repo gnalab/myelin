@@ -1,5 +1,4 @@
-// A module whose keys break each rule, for the flake check
-// settings-modules-bad (each comment says which)
+// A module whose keys break each rule, for the flake check settings-modules-bad (each comment says which)
 import QtQuick
 import qs.registry
 

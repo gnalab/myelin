@@ -1,6 +1,5 @@
-// Test-only core singleton (laid into services/ of the test copy): counts
-// the probe runtime's life events; reload popup inhibited (offscreen it fails
-// and IPC answers "Not ready" after a hot reload)
+// Test-only core singleton (in the copy's services/): counts the probe runtime's life events; inhibits
+// the reload popup (offscreen it fails and IPC answers "Not ready" after a hot reload)
 pragma Singleton
 
 import QtQuick

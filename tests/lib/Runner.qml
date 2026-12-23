@@ -1,18 +1,10 @@
-// The step runner of a test config (shell.sh's testlib copies it to
-// <config>/testlib; `import qs.testlib`). `steps` is a list of functions run
-// one after another, each in its own turn of the event loop (bindings and
-// Qt.callLater merges settle in between). A step may return
-//   waitFor(cond, ms, what)  the next step runs once cond() is true; after
-//                            ms (default 5000) it fails "timed out waiting for <what>"
-//   hold(ms)                 the next step runs ms later (a time window: what
-//                            must not happen, or must have stopped)
-// or nothing (the next step at once). find/findAll look an item up by its
-// objectName or a test, piece/pieces by its QML type.
-// check/ok print one line per assert:
-//   PASS <prefix><name>
-//   FAIL <prefix><name> :: <detail>
-// and after the last step `DONE <passed> <failed>`, then Qt.quit().
-// A step that throws is a FAIL of its own; the steps after it still run.
+// A test config's step runner (testlib, `import qs.testlib`). `steps`: functions run one per turn of the
+// event loop (bindings and Qt.callLater settle in between). A step may return
+//   waitFor(cond, ms, what)  next step once cond() is true; after ms (default 5000) "timed out waiting for <what>"
+//   hold(ms)                 next step ms later (a window in which something must not happen)
+// or nothing (next step at once). find/findAll by objectName or a test, piece/pieces by QML type.
+// Asserts print "PASS <prefix><name>" or "FAIL <prefix><name> :: <detail>"; after the last step
+// `DONE <passed> <failed>`, then Qt.quit(). A step that throws is a FAIL; later steps still run.
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -66,8 +58,7 @@ QtObject {
         };
     }
 
-    // The items under `root` (its children, depth first) for which `match`
-    // holds: a function of the item, or a string, the item's objectName
+    // Items under `root` (depth first) where `match` holds: a function of the item, or an objectName
     function findAll(root: var, match: var): var {
         const test = typeof match === "string" ? x => x.objectName === match : match;
         let out = [];
@@ -83,9 +74,8 @@ QtObject {
         return findAll(root, match)[0] ?? null;
     }
 
-    // The items under `root` of the QML type `type` (`x instanceof type`: a
-    // type built on it counts too), named `name` (objectName) when given;
-    // piece(): the first of them, or null
+    // Items under `root` of `type` (instanceof: derived types count), named `name` when given;
+    // piece(): the first, or null
     function pieces(root: var, type: var, name: var): var {
         return findAll(root, x => x instanceof type && (name === undefined || x.objectName === name));
     }
@@ -94,8 +84,7 @@ QtObject {
         return pieces(root, type, name)[0] ?? null;
     }
 
-    // Runs `sh -c cmd`; returns { done, code, out, err }, filled in when it
-    // exits (wait with waitFor(() => h.done))
+    // Runs `sh -c cmd`; returns { done, code, out, err }, filled in on exit (waitFor(() => h.done))
     function run(cmd: string): var {
         const h = {
             done: false,

@@ -1,12 +1,8 @@
 //@ pragma StateDir $BASE/myelin
-// The lock screen (lock/LockScreen.qml) over FakeSessionLock (fakes/qml:
-// the copy's session lock; FakeCtl says when it turns secure and ends it),
-// the real Lock service, PAM through the test services of $PAMDIR: the
-// leave (the curtains come up under the lock while PAM checks, the unlock
-// waits for nothing, the curtains go after their fade), a wrong password and
-// Escape taking the curtains down, the unlock that waits for secure, the lock
-// lost while it waits (the curtains go at once), the lock the compositor
-// ends (the wish follows, the retry locks again).
+// LockScreen over FakeSessionLock (FakeCtl turns it secure and ends it), the real Lock service, PAM over
+// $PAMDIR: curtains up under the lock while PAM checks and gone after their fade; a wrong password and
+// Escape take them down; the unlock waits for secure; lock lost while waiting (curtains go at once);
+// the lock ended by the compositor (the wish follows, the retry locks again).
 import QtQuick
 import Quickshell
 
@@ -25,8 +21,7 @@ ShellRoot {
 
     readonly property string pamDir: Quickshell.env("PAMDIR") ?? ""
     property var seen: []
-    // lockScreen.leaving when the lock ended; the curtains came up while
-    // the lock was held and PAM checked
+    // lockScreen.leaving when the lock ended: the curtains came up while the lock was held
     property bool leavingAtUnlock: false
     property bool leavingAtCheck: false
 
@@ -42,8 +37,7 @@ ShellRoot {
         }
     }
 
-    // (on the curtains' change: the order of two handlers of one Lock
-    // signal is not fixed)
+    // (on the curtains' change: two handlers of one Lock signal run in no fixed order)
     Connections {
         target: lockScreen
 
@@ -114,8 +108,7 @@ ShellRoot {
                 t.ok("wrong: locked, the curtains down", Lock.active && Lock.wanted && !lockScreen.leaving, root.st());
                 root.service("ok");
             },
-            // Escape while an accepted password waits: nothing unlocks, the
-            // curtains go
+            // Escape while an accepted password waits: nothing unlocks, the curtains go
             () => {
                 Lock.wanted = false;
                 return t.waitFor(() => !Lock.active, 5000, "the test's unlock");
@@ -153,8 +146,7 @@ ShellRoot {
                 t.ok("secure: the curtains there when the lock ended", root.leavingAtUnlock, root.st());
                 return t.waitFor(() => !lockScreen.leaving, 5000, "the curtains' end");
             },
-            // The lock lost while an accepted password waits: nothing
-            // unlocks, the curtains go at once (no fade over the desktop)
+            // Lock lost while an accepted password waits: nothing unlocks, curtains go at once (no fade)
             () => {
                 FakeCtl.secureDelay = -1;
                 Lock.lock();
@@ -178,8 +170,7 @@ ShellRoot {
                 Lock.wanted = false;
                 return t.waitFor(() => !Lock.active, 5000, "the test's unlock");
             },
-            // The compositor ends the lock: the wish follows, the retry
-            // a second later locks again
+            // The compositor ends the lock: the wish follows, the retry a second later locks again
             () => {
                 FakeCtl.secureDelay = 0;
                 Lock.lock();

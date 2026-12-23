@@ -10,8 +10,7 @@ import qs.testlib
 ShellRoot {
     id: root
 
-    // Each service's result, by service (a late one can't count for the
-    // next)
+    // Each service's result, by service (a late one can't count for the next)
     property var results: ({})
 
     PamContext {

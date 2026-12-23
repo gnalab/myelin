@@ -1,7 +1,6 @@
 #!/bin/sh
-# Fake brightnessctl for the tests: `-q -d <name> set <raw>` writes the raw
-# value into the fake sysfs ($MYELIN_SYSFS) of the backlight or keyboard
-# light <name>, as the kernel would; any other argv fails.
+# Fake brightnessctl: `-q -d <name> set <raw>` writes the raw value into the fake sysfs ($MYELIN_SYSFS)
+# of that light, as the kernel would; any other argv fails.
 [ $# -eq 5 ] && [ "$1" = -q ] && [ "$2" = -d ] && [ "$4" = set ] || { echo "fake brightnessctl: unexpected argv: $*" >&2; exit 1; }
 case $5 in '' | *[!0-9]*) echo "Invalid value given" >&2; exit 1 ;; esac
 b=$MYELIN_SYSFS/class/backlight/$3 k=$MYELIN_SYSFS/class/leds/$3

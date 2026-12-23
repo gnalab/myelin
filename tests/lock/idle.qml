@@ -1,13 +1,9 @@
 //@ pragma StateDir $BASE/myelin
-// The idle dim (lock/IdleDim.qml, a DimWindow per screen) and the countdown
-// peek (island/IdleCountdown.qml) over an Idle copy whose dim stage is
-// `testIdle` (test.sh), set here. The dim: a window per screen at once, the
-// shade fades in to idle.dimOpacity (a value on the way, not a jump), lifts
-// on input (the window kept until the lift has run, then gone, well before
-// the dim's own duration), turns back from where it is when dimmed again
-// during the lift. The countdown: a status peek "Locking in 20 s" that
-// lives past peek.hold.status, counts down in place, ends with the dim; its
-// hole is the island's hit area, on the main screen's window only.
+// IdleDim (a DimWindow per screen) and IdleCountdown over an Idle copy whose dim stage is `testIdle`.
+// Dim: a window per screen at once, the shade fades to idle.dimOpacity (no jump), lifts on input (window
+// kept until the lift ran, gone well before the dim's own duration), turns back mid-lift when dimmed
+// again. Countdown: a status peek "Locking in 20 s" past peek.hold.status, counting in place, ending
+// with the dim; its hole is the island's hit area, on the main screen's window only.
 import QtQuick
 import Quickshell
 
@@ -33,8 +29,7 @@ ShellRoot {
     }
 
     readonly property real peak: Settings.values.idle.dimOpacity
-    // The shade's opacity of the first window, sampled every 10 ms while
-    // there is one (the last value before it went)
+    // First window's shade opacity, sampled every 10 ms while there is one (last value before it went)
     property real lastShade: -1
     property real liftAt: 0
     property real goneAt: 0
@@ -87,8 +82,7 @@ ShellRoot {
                 t.ok("dimmed: a window per screen at once", root.wins().length === Quickshell.screens.length && root.wins().length > 0, root.wins().length);
                 return t.waitFor(() => root.shade() > 0.05 && root.shade() < root.peak - 0.05, 3000, "the shade on its way");
             }, () => t.waitFor(() => Math.abs(root.shade() - root.peak) < 0.01, 5000, "the shade at idle.dimOpacity"),
-            // The lift: the window stays for it, then goes, well before
-            // the dim's own duration would have passed
+            // The lift: the window stays for it, then goes, well before the dim's own duration
             () => {
                 t.ok("dimmed: at idle.dimOpacity", Math.abs(root.shade() - root.peak) < 0.01, root.shade());
                 root.goneAt = 0;
@@ -104,8 +98,7 @@ ShellRoot {
                 Idle.testIdle = true;
                 return t.waitFor(() => Math.abs(root.shade() - root.peak) < 0.01, 5000, "the shade at idle.dimOpacity");
             },
-            // Dimmed again during the lift: the same window, back up from
-            // where the shade was
+            // Dimmed again during the lift: the same window, back up from where the shade was
             () => {
                 Idle.testIdle = false;
                 return t.waitFor(() => root.shade() >= 0 && root.shade() < root.peak - 0.1, 3000, "the lift under way");
@@ -118,8 +111,7 @@ ShellRoot {
                 Idle.testIdle = false;
                 return t.waitFor(() => root.wins().length === 0, 5000, "the windows' end");
             },
-            // The countdown: lock 30 s, dim 20 s before it; a status peek
-            // time under the one-second tick
+            // Countdown: lock 30 s, dim 20 s before it; a status peek time under the one-second tick
             () => {
                 Settings.load(JSON.stringify({
                     idle: {

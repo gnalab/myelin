@@ -1,28 +1,11 @@
 #!/bin/sh
 # The Connect views' suite (network, vpn, server):
-#   view     in the gallery's offscreen config, its scenarios (view.qml,
-#            cut into the gallery shell; GALLERY_HOLD: no walk): an action
-#            row (Other network) opens its Box under the list, the list
-#            keeps its room; a box opening (Other network, an 802.1X row's,
-#            Pair new device) moves no row above it and changes no list's
-#            height, at the panel's maximum the header stays and the body
-#            scrolls the rest, showing the box from its head; networks or
-#            devices found while a box shows move nothing above it; a row
-#            cut at the list's end opens its box with its head shown; with the
-#            list and the body both scrolling, each bar has its place; a source's
-#            missing tool shows as Missing (its line, what it costs); the
-#            read-only rows (services, the wired row, the kill switch, a
-#            pairing request) don't light under the pointer; a VPN password
-#            box keeps the other lists' heights, its focused field scrolls
-#            into the list's view
-#   service  the services under the fake nmcli (one VPN profile), in an
-#            offscreen copy of the installed shell with service.qml as
-#            shell.qml: one attempt at a time (a second join clears the
-#            first's error), Cancel runs `connection down` (a join's
-#            profile, a network's, a VPN profile's, with no failure after
-#            it), a missing status command as Missing's text; the key typed
-#            for the joins in no log, argv or file of the shell's; nmcli's
-#            stderr in no log line
+#   view     gallery offscreen config, view.qml cut into the gallery shell (GALLERY_HOLD: no walk): a box
+#            opening moves no row above it and changes no list's height; at the panel's maximum the body
+#            scrolls; Missing tools; read-only rows don't light; a VPN password field scrolls into view
+#   service  the services under the fake nmcli, service.qml as shell.qml of an installed-shell copy: one
+#            attempt at a time, Cancel runs `connection down`; the typed key in no log, argv or file;
+#            nmcli's stderr in no log line
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
 export SUITE=view-connect
@@ -31,9 +14,7 @@ export SUITE=view-connect
 
 view() {
   CFG=$W/cfg-view
-  # The gallery's config has its fixtures in place of the services
-  # (modules/network/Network.qml): a mutation of a service (connect-svc-*)
-  # is the service phase's alone
+  # The gallery config has fixtures in place of the services: connect-svc-* mutations are the service phase's
   m=${MUT:-}
   case $m in connect-svc-*) MUT= ;; esac
   galleryqml "$CFG" "$S/view.qml" qs.patterns
@@ -52,8 +33,7 @@ service() {
   chmod -R u+w "$CFG"
   testlib "$CFG"
   cp "$S/service.qml" "$CFG/shell.qml"
-  # nmcli: the fake's one VPN profile, Office (u-office), not active; the
-  # status command isn't there
+  # nmcli: the fake's one VPN profile, Office (u-office), not active; no status command
   F=$W/fake-service
   rm -rf "$F"
   mkdir -p "$F"

@@ -1,11 +1,8 @@
 //@ pragma StateDir $BASE/myelin
-// The settings files the engine gets, and what it makes of them: every case
-// of cases.json (a user file, maybe a system file) plus cases generated from
-// the keys' rules (each rule broken and at its edge), loaded one after
-// another into Settings. Per case the log gets "CASE <name>", the
-// warnings the merge gives, then "DUMP" and what readers see: problems(),
-// warnings(), the values that differ from the defaults, the dock's sections.
-// golden.py turns the log into the text test.sh compares with golden.txt.
+// Every cases.json case (a user file, maybe a system file) plus cases from the keys' rules (each broken
+// and at its edge), loaded one after another into Settings. Per case the log gets "CASE <name>", the
+// merge's warnings, then "DUMP" and what readers see (problems(), warnings(), non-default values, dock
+// sections); golden.py turns it into what test.sh compares with golden.txt.
 import QtQuick
 import Quickshell
 import Quickshell.Io

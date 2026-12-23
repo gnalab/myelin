@@ -1,15 +1,11 @@
-// The Runner of a test cut into the gallery shell (shell.sh's galleryqml;
-// `import qs.testlib`), with the helpers the gallery's tests share. The test
-// sets `gallery: root` and `body: body`, `pointer: pointer` for key(): the
-// gallery shell's ids. Its own scene() waits on `shown`: a test declares no
-// `shown` of its own.
+// Runner for a test spliced into the gallery shell (galleryqml), with shared gallery helpers. The test
+// sets `gallery: root`, `body: body`, `pointer: pointer` (the gallery shell's ids). scene() waits on
+// `shown`: a test declares no `shown` of its own.
 import QtQuick
 
 Runner {
     id: gr
 
-    // The gallery shell (its scenarios and show()), the island's body (a
-    // Loader) and the TestCase that sends pointer and key events
     property var gallery: null
     property var body: null
     property var pointer: null

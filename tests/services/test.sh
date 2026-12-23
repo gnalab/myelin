@@ -1,25 +1,18 @@
 #!/bin/sh
-# The services suite: the installed shell's Spectrum (cava) and GnomeTheme
-# (dconf) over the fake tools (fakes/bin/fake as cava, dconf and fake, each
-# run following its plan), one shell per scenario of scen.py, driven on a
-# timeline by driver.qml; and lib/'s Job and Supervised on their own
-# (unit.qml). Each shell's events (driver/unit "EV" lines, warnings, the
-# fakes' starts) are compared with expected/<scenario> (compare.py: the same
-# events, as often, each within 250 ms).
+# Services suite: Spectrum (cava) and GnomeTheme (dconf) over fakes/bin/fake, one shell per scen.py
+# scenario driven on a timeline by driver.qml; lib/'s Job and Supervised alone (unit.qml). Each shell's
+# events are compared with expected/<scenario> (compare.py: same events, as often, each within 250 ms).
 # needs: alone (the 250 ms tolerance holds only while no other shells start)
 # PHASES: scenario names and unit (default all).
 T=$(cd "$(dirname "$0")/.." && pwd)
 export SUITE=services
 . "$T/lib/suite.sh"
-# (No log check of its own: compare.py counts every warning, the services'
-# own ones expected, a QML error never)
+# (No log check of its own: compare.py counts every warning; a QML error is never expected)
 PHASES=${PHASES:-$("$PY" -B -c "import sys; sys.path.insert(0, '$S'); from scen import SCEN; print(' '.join(SCEN))") unit}
 mkdir -p "$OUT/logs"
 
-# svccfg <out> <svc|unit>: a config of the installed shell's lib/ and
-#   svc:  driver.qml as shell.qml, services/Spectrum.qml, GnomeTheme.qml,
-#         Tools.qml (GnomeTheme asks it for dconf) and cava.conf
-#   unit: unit.qml as shell.qml
+# svccfg <out> <svc|unit>: the installed lib/ plus, for svc, driver.qml as shell.qml, Spectrum, GnomeTheme,
+# Tools (GnomeTheme asks it for dconf) and cava.conf; for unit, unit.qml as shell.qml
 svccfg() {
   rm -rf "$1"
   mkdir -p "$1/services"
@@ -36,8 +29,7 @@ svccfg() {
 svccfg "$W/cfg-svc" svc
 svccfg "$W/cfg-unit" unit
 
-# scenario <name>: its shell to its end (the driver's "act end", the unit's
-# quit) or its timeout, then its events compared
+# scenario <name>: its shell to its end ("act end" or quit) or timeout, then its events compared
 scenario() {
   n=$1 wd=$W/$1
   line=$("$PY" -B "$S/prepare.py" "$wd" "$n") || exit 2

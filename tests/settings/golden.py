@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """golden.py <cases.qml's log> <home dir> <out.txt> [golden.txt]
-Writes the cases' text (the defaults, then per case what the engine made of
-it: problems, warnings, the merge's log lines, the values that differ from
-the defaults, the dock's sections) to out.txt, the home dir written $H.
-With golden.txt: one line per case, "PASS cases: <name>" when its block is
-the same in both, else "FAIL cases: <name> :: " and the first difference;
-cases only in one of them fail too. `tests/run.sh --update settings` copies
-out.txt over golden.txt (after a change on purpose: review its diff).
+Writes the defaults, then per case what the engine made of it (problems, warnings, log lines,
+non-default values, dock sections) to out.txt, the home dir written $H. With golden.txt: per case
+"PASS cases: <name>" when its block matches, else "FAIL cases: <name> :: " and the first
+difference; a case in only one fails too. `tests/run.sh --update settings` copies out.txt over
+golden.txt (review its diff).
 """
 
 import json

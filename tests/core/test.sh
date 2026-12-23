@@ -1,29 +1,21 @@
 #!/bin/sh
-# The core suite.
-#   tools    the start-up tool check (services/Tools.qml) in an offscreen
-#            copy of the installed shell with tools.qml as shell.qml, its
-#            PATH coreutils, sh, the package's tools minus cava and systemd,
-#            and a fake nmcli; then the whole shell with the package's tools
-#            (its launcher's PATH, the fake dconf first) minus cava: of
-#            them only cava warned about, naming the synth; and with all of
-#            them: no warning for any
-#   lib      lib/ (Format, Markup, Log) against expected outputs (lib.qml
-#            over cases.js and expected.js), and
-#            Log.warnOnce's lines: each tag and key's first, once, in order;
-#            Paths.state from the StateDir pragma, prepare() making it 700
+# Core suite.
+#   tools    start-up tool check (services/Tools.qml) with a minimal PATH and a fake nmcli; then the
+#            whole shell with the package's tools minus cava: only cava warned, naming the synth; with
+#            all of them no warning
+#   lib      lib/ (Format, Markup, Log) against expected.js; Log.warnOnce's lines (each tag and key's
+#            first, once, in order); Paths.state from the StateDir pragma, prepare() making it 700
 T=$(cd "$(dirname "$0")/.." && pwd)
 export SUITE=core
 . "$T/lib/suite.sh"
 PHASES=${PHASES:-tools nocava full lib}
 
-# The package's tools (the launcher's PATH list), and that list without
-# cava (and without systemd's, which the package doesn't bring)
+# The package's tools (launcher PATH), and that list without cava (systemd isn't the package's)
 TOOLS=$(sed -n "s/^prefix PATH '\([^']*\)'\$/\1/p" "$P/bin/myelin")
 [ -n "$TOOLS" ] || { fail "core: the launcher's tools" "no prefix PATH line in $P/bin/myelin"; summary; exit 1; }
 NOCAVA=$(echo "$TOOLS" | tr ':' '\n' | grep -v -- '-cava-' | tr '\n' ':')
 BASE=$(dirname "$(command -v sh)"):$(dirname "$(command -v cat)")
-# The tools of services/Tools.qml whose commands all come with the package
-# (on its launcher's PATH): the names the start-up check's warnings end with
+# Tools.qml tools whose commands all come with the package: the names its warnings end with
 # ("(optional, <id>)")
 PKGTOOLS=$("$PY" -B - "$P/share/myelin/services/Tools.qml" "$TOOLS" << 'EOF'
 import os, re, sys
@@ -33,9 +25,7 @@ tools = re.findall(r'id: "([^"]+)",\s*cmds: \[([^\]]*)\]', open(qml).read())
 print(" ".join(i for i, cmds in tools if all(on(c) for c in re.findall(r'"([^"]+)"', cmds))))
 EOF
 )
-# The fake dconf before the package's: GnomeTheme runs `dconf watch`, which
-# would wait on the user's D-Bus (fakes/bin/fake: reads answer nothing, the
-# watch waits)
+# Fake dconf before the package's: GnomeTheme's `dconf watch` would wait on the user's D-Bus
 mkdir -p "$W/dconf" "$W/dconf-plans"
 ln -sf "$FAKEBIN/dconf" "$W/dconf/dconf"
 echo 'exec sleep 600' > "$W/dconf-plans/dconf-watch.plan"
@@ -58,7 +48,6 @@ s = open(src).read()
 assert s.count("//MODULEIMPORTS//") == 1
 open(out, "w").write(s.replace("//MODULEIMPORTS//", imports))
 EOF
-  # nmcli: there (Network reads only that it is)
   mkdir -p "$W/nmcli"
   ln -sf "$FAKEBIN/nmcli" "$W/nmcli/nmcli"
   newhome "$W/h-tools"
@@ -66,8 +55,7 @@ EOF
   qmllog tools "$OUT/tools.log"
 }
 
-# whole <name> <PATH>: the whole shell until its tool check has warned (or
-# 3 s after it answers: no warning comes)
+# whole <name> <PATH>: the whole shell until its tool check warned (or 3 s after it answers)
 whole() {
   CFG=$W/cfg-$1
   shellcopy "$CFG"

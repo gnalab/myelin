@@ -1,11 +1,8 @@
 # shellcheck shell=sh
-# tests/fakes/dbus.sh: sourced (after nss.sh's nss_setup). A private bus for
-# a test: dbus-daemon's session config on a socket in the test's runtime
-# folder, so nothing reaches the machine's buses. Needs DBUS, the dbus
-# package (store path).
-# dbus_start <socket path>: starts it (with $NSS_ENV), waits up to 10 s for
-# the socket; DBUS_PID, and BUS (unix:path=<socket>) to pass to a shell as
-# DBUS_SESSION_BUS_ADDRESS=$BUS
+# tests/fakes/dbus.sh, sourced after nss_setup: a private session bus on a socket in the test's runtime
+# folder, so nothing reaches the machine's buses. Needs DBUS (the dbus store path).
+# dbus_start <socket path>: starts it (with $NSS_ENV), waits up to 10 s for the socket; sets DBUS_PID
+# and BUS (unix:path=<socket>, for DBUS_SESSION_BUS_ADDRESS)
 # dbus_stop: ends it
 dbus_start() {
   : "${DBUS:?dbus.sh needs DBUS, the dbus package}"

@@ -10,19 +10,15 @@ import qs.testlib
 import "cases.js" as Cases
 import "expected.js" as Expected
 
-// lib/ (Format, Markup, Log) over cases.js against expected.js, except the
-// outputs `changes` lists. Then Log.warnOnce (test.sh checks the log), and
-// Paths: the state folder from the StateDir pragma, made private by prepare()
-// also when it exists; local() of the URL StandardPaths gives for a command in
-// a folder named with "#", "%" and a space, and url() of an image in that
-// folder, which an Image loads; the XDG folders. StateFile: a file parse() refuses stays as it is,
-// flush() writes a pending save at once, a new path is read afresh.
+// lib/ (Format, Markup, Log) over cases.js against expected.js, except the outputs `changes` lists; then
+// Log.warnOnce (test.sh checks the log); Paths: state folder from the StateDir pragma made private by
+// prepare(), local()/url() for a folder named with "#", "%" and a space, XDG folders; StateFile: a
+// refused parse() leaves the file, flush() writes a pending save at once, a new path is read afresh.
 ShellRoot {
     id: root
 
-    // [function, input, expected.js's output, lib/'s]: plain decodes &nbsp;,
-    // both HTML 4's names, firstLine numeric and any-case entities, chars
-    // escapes > (the same glyph in StyledText)
+    // [function, input, expected.js's output, lib/'s]: plain decodes &nbsp;, both HTML 4 names,
+    // firstLine numeric and any-case entities, chars escapes > (same glyph in StyledText)
     readonly property var changes: [["plain", "&hellip;", "&hellip;", "…"], ["firstLine", "&hellip;", "&hellip;", "…"], ["plain", "&nbsp;", "&nbsp;", ""], ["plain", "a&nbsp;&nbsp;b", "a&nbsp;&nbsp;b", "a b"], ["plain", "&NBSP;x", "&NBSP;x", "x"], ["plain", "&nbsp;\nnext", "&nbsp; next", "next"], ["firstLine", "&LT;x&GT;", "&LT;x&GT;", "<x>"], ["firstLine", "&Amp; &aMp;", "&Amp; &aMp;", "& &"], ["firstLine", "&#x27;", "&#x27;", "'"], ["firstLine", "&#X41;", "&#X41;", "A"], ["firstLine", "&#65;", "&#65;", "A"], ["firstLine", "&#1114111;", "&#1114111;", "􏿿"], ["firstLine", "&#X1f600;", "&#X1f600;", "😀"], ["firstLine", "&#128512;", "&#128512;", "😀"], ["firstLine", "&NBSP;x", "&NBSP;x", "x"], ["firstLine", "&#160;", "&#160;", ""], ["firstLine", "日本 &#x1F600; 😀", "日本 &#x1F600; 😀", "日本 😀 😀"], ["firstLine", "&#10;next", "&#10;next", "next"], ["firstLine", "first&#10;second", "first&#10;second", "first"], ["firstLine", "&#9;tab", "&#9;tab", "tab"], ["chars", ">", ">", "&gt;"]]
 
     property int used: 0
@@ -67,9 +63,8 @@ ShellRoot {
         id: emptyStore
     }
 
-    // Read at once by readNow(). blockAllReads: blockLoading blocks only the
-    // first read; a later reload() reads in the background and text() still
-    // gives the old text
+    // Read at once by readNow(). blockAllReads: blockLoading blocks only the first read; a later
+    // reload() reads in the background and text() still gives the old text
     FileView {
         id: brokenReader
 

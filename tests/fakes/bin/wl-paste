@@ -1,8 +1,6 @@
 #!/bin/sh
-# wl-paste for the tests: --list-types prints $FAKE_TYPES; --type prints the
-# file $FAKE_DATA, or without it the clipboard the fake wl-copy kept in
-# $CLIPSTATE when its type matches (else fails like wl-paste); every call is
-# logged to $WLLOG
+# wl-paste for the tests: --list-types prints $FAKE_TYPES; --type prints $FAKE_DATA, or else the fake
+# wl-copy's $CLIPSTATE selection when its type matches (else fails like wl-paste); calls logged to $WLLOG
 echo "wl-paste $*" >>"${WLLOG:-/dev/null}"
 case "$*" in
 --list-types)

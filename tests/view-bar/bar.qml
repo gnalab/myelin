@@ -2,10 +2,8 @@ import qs.controls
 import qs.patterns
 import qs.widgets
 
-    // tests/view-bar: the bar, the dock, the peeks and the tray (cut into
-    // the gallery shell by test.sh; `root`, `body`, `screen` and `pointer`
-    // are the gallery's). Tray is the gallery's fake: its `calls` list what
-    // the items and their menu entries were asked.
+    // tests/view-bar, cut into the gallery shell (`root`, `body`, `screen`, `pointer` are the gallery's).
+    // Tray is the gallery's fake: `calls` lists what items and entries were asked.
     GalleryRunner {
         id: t
 
@@ -39,7 +37,6 @@ import qs.widgets
             return find(bar(), it => it instanceof Text && it.text === Clock.bar && it.visible);
         }
 
-        // The left, centre and right zones by where they sit
         function sides(): var {
             const z = zones().slice().sort((a, b) => span(a)[0] - span(b)[0]);
             const centre = z.find(x => x.names.includes("clock"));
@@ -72,7 +69,6 @@ import qs.widgets
             return Tray.calls.filter(c => c.fn === fn).map(c => c.args);
         }
 
-        // A notification peek's view and its buttons, left to right
         function peek(): var {
             return body.item.header;
         }
@@ -120,15 +116,13 @@ import qs.widgets
         ]
 
         steps: [
-            // The zones keep their gap at the bar's limit: the tray folds
-            // first (bar/everything-max: the clock fits once it has)
+            // At the bar's limit the tray folds first (bar/everything-max: then the clock fits)
             () => scene("bar/everything-max"),
             () => {
                 gapsOk("everything-max");
                 ok("everything-max: the clock whole", clockLabel()?.truncated === false, clockLabel()?.truncated);
             },
-            // A little narrower: the tray gives up an icon, the clock stays
-            // whole (the tray's room counts the centre's whole width)
+            // Narrower: the tray gives up an icon, the clock stays whole
             () => scene("bar/everything-max", {
                     world: Object.assign({}, root.scenarios.find(x => x.name === "bar/everything-max").world, {
                         screen: {
@@ -140,8 +134,6 @@ import qs.widgets
             () => {
                 gapsOk("1300");
                 ok("1300: the tray folds before the clock elides", clockLabel()?.truncated === false, [clockLabel()?.width, clockLabel()?.implicitWidth, IslandState.barFoldCount]);
-                // The side zones' room leaves the centre its whole width and
-                // both gaps
                 const centre = sides().centre;
                 const need = 2 * (bar().sideBudget + Theme.barPadding) + centre.implicitWidth + 2 * Theme.barGroupGap;
                 ok("1300: the tray's room leaves the centre whole", need <= Theme.barMaxWidth + 0.5, [need, Theme.barMaxWidth]);
@@ -160,9 +152,7 @@ import qs.widgets
                 ok("tray in the centre: it folds before the clock elides", clockLabel()?.truncated === false, [clockLabel()?.width, clockLabel()?.implicitWidth, IslandState.barFoldCount]);
                 ok("tray in the centre: it folds", IslandState.barFoldCount < Tray.items.length, [IslandState.barFoldCount]);
             },
-            // Narrower with the tray in the centre and a clock twice as
-            // long: the tray folds all the way, then the clock elides and
-            // takes only its elided width, the tray beside it within the gap
+            // Tray in the centre, a clock twice as long: the tray folds all the way, then the clock elides
             () => scene("bar/everything-max", {
                     settings: Fixture.merge(root.scenarios.find(x => x.name === "bar/everything-max").settings ?? {}, {
                         bar: {
@@ -184,14 +174,11 @@ import qs.widgets
                 gapsOk("tray in the centre, narrow");
                 ok("tray in the centre, narrow: the clock elides", clockLabel()?.truncated === true, [clockLabel()?.width, clockLabel()?.implicitWidth]);
                 check("tray in the centre, narrow: the tray folded first", IslandState.barFoldCount, 0);
-                // The centre as drawn, centred in its room
                 const centre = sides().centre;
                 const c = drawn(centre);
                 const mid = bar().width / 2;
                 ok("tray in the centre, narrow: the centre within its room", c[0] >= mid - centre.room / 2 - 0.5 && c[1] <= mid + centre.room / 2 + 0.5, [c, mid, centre.room]);
             },
-            // Narrower: the tray folded as far as it goes, the clock elides
-            // and the gap stays
             () => scene("bar/everything-max", {
                     world: Object.assign({}, root.scenarios.find(x => x.name === "bar/everything-max").world, {
                         screen: {
@@ -205,7 +192,6 @@ import qs.widgets
                 ok("narrow: the clock elides", clockLabel()?.truncated === true, clockLabel()?.truncated);
                 check("narrow: the tray folded first", IslandState.barFoldCount, 0);
             },
-            // A caption's value is whole; its name gives way
             () => scene("bar/caption-workspace-named"),
             () => {
                 const cap = find(bar(), it => it.iconRoom !== undefined && it.room !== undefined);
@@ -218,7 +204,6 @@ import qs.widgets
                 ok("caption: the name gives way", name?.truncated === true, [name?.text, name?.width, name?.implicitWidth]);
                 check("caption: the name holds the workspace's own name", name?.text, "Workspace 2 · research-and-reading-notes");
             },
-            // The dock's pressed shade, while held
             () => scene("bar/dock-hover"),
             () => {
                 const it = dockItem("sound");
@@ -231,7 +216,6 @@ import qs.widgets
                 pointer.mouseRelease(it, -40, -40);
                 check("pressed: gone once let go", shade()?.visible, false);
             },
-            // Do not disturb: the moon in the bell's place, the count kept
             () => scene("bar/dock-dnd"),
             () => {
                 const it = dockItem("notifications");
@@ -243,8 +227,7 @@ import qs.widgets
                 const it = dockItem("notifications");
                 ok("dnd off: the bell", it?.icon !== "moon", it?.icon);
             },
-            // A notification's long actions: a line of their own at the
-            // text column, the primary first; the peek grows by that line
+            // Long actions: their own line at the text column, primary first; the peek grows by it
             () => scene("peek/notification-hover-long-actions"),
             () => {
                 const p = peek();
@@ -259,7 +242,7 @@ import qs.widgets
                 ok("long actions: the title whole again", title.truncated === false, title.text);
                 check("long actions: the peek one line taller", p.implicitHeight, Theme.notificationPeekHeight + b[0].height + Theme.gap);
             },
-            // Short ones beside the lines, the primary last, at the edge
+            // Short ones beside the lines, primary last
             () => scene("peek/notification-hover"),
             () => {
                 const p = peek();
@@ -297,8 +280,7 @@ import qs.widgets
             () => {
                 check("default listed last: still the primary, last", buttons().map(x => [x.text, x.kind]), [["Reply", "secondary"], ["Open", "primary"]]);
             },
-            // The wheel on a peek: a notch up ends it (a touchpad's small steps add up), a notch down
-            // does nothing; with natural scrolling the fingers moving up end it too
+            // A notch up ends a peek (touchpad steps add up, natural scrolling too), a notch down doesn't
             () => scene("peek/notification"),
             () => {
                 const p = peek();
@@ -326,7 +308,6 @@ import qs.widgets
                 });
                 ok("wheel: natural scrolling: up ends it", IslandState.mode !== "peek", IslandState.mode);
             },
-            // Status peeks: the label drops first
             () => scene("peek/layout-long"),
             () => {
                 const lr = piece(peek(), LevelRow);
@@ -352,8 +333,7 @@ import qs.widgets
                 const lr = piece(peek(), LevelRow);
                 check("output: both fit, nothing drops", lr.labelDrops, false);
             },
-            // Over a fullscreen window a normal notification waits, a
-            // critical one peeks (peek.fullscreen "quiet")
+            // Over a fullscreen window a normal notification waits, a critical one peeks
             () => scene("peek/over-fullscreen-critical", {
                     steps: [],
                     world: Object.assign({}, root.scenarios.find(x => x.name === "peek/over-fullscreen-critical").world, {
@@ -429,7 +409,6 @@ import qs.widgets
                 IslandState.userHidden = false;
                 check("user hidden: shown again", IslandState.hidden, false);
             },
-            // The tray's menu: the app's entries as the island's Menu rows
             () => scene("tray/menu", {
                     world: {
                         tray: [
@@ -464,13 +443,11 @@ import qs.widgets
                 check("menu: a MenuRow each", rows.length, m.items.length);
                 check("menu: rows as separators", rows.map(r => r.separator), [false, true, false, false, false, false, false]);
                 check("menu: rows usable", rows.map(r => r.usable), [true, false, false, true, true, true, true]);
-                // The check and the chevron icons drawn in the rows
                 const drawnIcon = (r, name) => findAll(r, it => it instanceof Icon && it.name === name && it.visible).length > 0;
                 check("menu: a check drawn on Notify only", rows.map(r => drawnIcon(r, "check")), [false, false, false, true, false, false, false]);
                 check("menu: › on Devices", rows.map(r => drawnIcon(r, "chevron-right")), [false, false, false, false, false, false, true]);
                 check("menu: nothing asked yet", trayCalls("triggered"), []);
                 ok("menu: the island's menu has the keyboard", m.activeFocus, m.activeFocus);
-                // The submenu beside
                 m.pick(6);
                 return waitFor(() => m.submenu !== null && m.submenu.shown, 3000, "the submenu");
             },
@@ -502,7 +479,6 @@ import qs.widgets
                 IslandState.open("tray", false);
                 return waitFor(() => trayView()?.visible === true, 3000, "the tray list again");
             },
-            // A disabled entry and a separator take no pick
             () => {
                 Tray.calls = [];
                 trayView().openMenu("udiskie");
@@ -518,8 +494,7 @@ import qs.widgets
             () => {
                 check("esc: nothing triggered", trayCalls("triggered"), []);
                 check("esc: the list stays", IslandState.mode, "tray");
-                // A menu whose entries come late: another menu opens
-                // meanwhile, the entries then don't take its place
+                // Entries that come late, after another menu opened, don't take its place
                 Tray.menusPending = true;
                 trayView().openMenu("udiskie");
                 return hold(200);
@@ -551,9 +526,8 @@ import qs.widgets
                 check("late: the late entries show nothing after", IslandState.menuShown, false);
                 check("late: nothing triggered", trayCalls("triggered"), []);
             },
-            // The bar opened by the pointer (not pinned): a tray icon's menu
-            // takes the keyboard while it shows (Focus brings it over
-            // from the output that had it), and gives it back on close
+            // A tray menu over a pointer-opened bar takes the keyboard (Focus brings it over from the
+            // output that had it) and gives it back on close
             () => scene("bar/default", {
                     world: {
                         tray: [
@@ -627,7 +601,6 @@ import qs.widgets
                     tooltipDescription: ""
                 }), "");
             },
-            // tray.hide leaves items out by id or title, any case
             () => scene("tray/default", {
                     settings: {
                         tray: {

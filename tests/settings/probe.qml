@@ -1,9 +1,7 @@
 //@ pragma StateDir $BASE/myelin
-// The settings engine with modules beside the real ones (probe/: keys of
-// every rule kind, a module singleton that reads Settings, and modules that
-// break the key rules, each refused with one problem): the schema, the
-// defaults, the rules, holdsIn and id lists. test.sh greps the log for the
-// warnings too.
+// The settings engine with probe modules beside the real ones (every rule kind, a module singleton
+// reading Settings, rule breakers each refused with one problem): schema, defaults, rules, holdsIn, id
+// lists. test.sh greps the log for the warnings too.
 import QtQuick
 import Quickshell
 
@@ -32,11 +30,10 @@ ShellRoot {
                 t.ok("own enable kept", d.probe_off.enable === false, d.probe_off);
                 t.ok("derived enable beside other prefixes", d.probe_core.enable === true, d.probe_core);
                 t.ok("module defaults merged", d.probe.interval === 30 && d.probe.mode === "fast" && same(d.probe.views, ["launcher"]) && d.bar.probe.dots === 3, d);
-                // The modules' bar parts join their zone's default (probe's and
-                // probe_core's caption: right, before the core's by order)
+                // Module bar parts join their zone's default (probe's and probe_core's caption: right,
+                // before the core's by order)
                 t.ok("core bar untouched", same(d.bar.left, ["workspaces"]) && same(d.bar.center, ["clock"]) && same(d.bar.right, ["probe", "caption", "layout", "tray", "battery"]) && d.tray.max === 6, d.bar);
-                // Every module's own roots (its prefixes, bar.<its part>) taken
-                // out, the rest is the core's alone; the real modules are here too
+                // With every module's own roots (prefixes, bar.<part>) taken out, the rest is the core's
                 const core = S.build(CoreSettings.keys, []).defaults;
                 const stripped = JSON.parse(JSON.stringify(d));
                 for (const m of Array.from(Modules.all)) {

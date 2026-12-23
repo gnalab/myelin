@@ -2,9 +2,7 @@ import qs.controls
 import qs.patterns
 import qs.widgets
 
-// tests/view-find: the launcher and the clipboard (cut into the gallery
-// shell by test.sh; `root`, `body`, `screen` and `pointer` are the
-// gallery's)
+// tests/view-find, cut into the gallery shell (`root`, `body`, `screen`, `pointer` are the gallery's)
 GalleryRunner {
     id: t
 
@@ -24,12 +22,10 @@ GalleryRunner {
         return cell ? piece(cell, ItemRow) : null;
     }
 
-    // The visible ones of `items`
     function shownOf(items: var): var {
         return items.filter(x => x.visible);
     }
 
-    // The Label in `row` showing its title
     function titleOf(row: var): var {
         return pieces(row, Label).find(l => l.visible && l.text === row.title) ?? null;
     }
@@ -43,8 +39,7 @@ GalleryRunner {
     }
 
     steps: [
-        // The launcher: a pointer moving onto an app with actions
-        // selects it, its › with it
+        // A pointer moving onto an app with actions selects it, its › with it
         () => scene("launcher/empty"), () => {
             const p = panel("launcher");
             const l = p.listBox;
@@ -68,9 +63,7 @@ GalleryRunner {
             check("pointer: a move selects the row", p.selected, t.target);
             ok("pointer: its › shows", l.itemAtIndex(t.target).showActions);
             ok("pointer: the first row's › went", l.itemAtIndex(0).hasActions && !l.itemAtIndex(0).showActions, [l.itemAtIndex(0).hasActions, l.itemAtIndex(0).showActions]);
-        },
-        // The clipboard: the same, its Pin and × with the selection
-        () => scene("clipboard/default"), () => {
+        }, () => scene("clipboard/default"), () => {
             const p = panel("clipboard");
             check("pointer: the clipboard's first entry selected at first", p.selected, 0);
             ok("pointer: the selected entry's buttons show without the pointer", clipRow(p, 0).showActions);
@@ -88,8 +81,7 @@ GalleryRunner {
             ok("pointer: its Pin and × show", clipRow(p, 3).showActions);
             ok("pointer: the first entry's went", !clipRow(p, 0).showActions);
         },
-        // A pointer pick neither opens the row nor scrolls the list (a row cut at the list's
-        // lower edge stays cut); a key opens it
+        // A pointer pick neither opens the row nor scrolls the list; a key opens it
         () => scene("clipboard/many"), () => {
             const p = panel("clipboard");
             const l = p.listBox;
@@ -131,16 +123,12 @@ GalleryRunner {
         }, () => {
             const p = panel("clipboard");
             ok("open: Up back: the row the pointer picked opens", clipRow(p, t.target).expanded);
-        },
-        // A click opens the row it picks
-        () => scene("clipboard/default"), () => {
+        }, () => scene("clipboard/default"), () => {
             const p = panel("clipboard");
             const r = clipRow(p, 3);
             pointer.mouseClick(r, r.width / 3, r.height / 2);
             check("open: a click selects and opens its row", [p.selected, p.pointed, clipRow(p, 3).expanded], [3, false, true]);
-        },
-        // No apps at all: "No apps found" and why
-        () => scene("launcher/no-apps"), () => {
+        }, () => scene("launcher/no-apps"), () => {
             const p = panel("launcher");
             const e = shownOf(pieces(p, EmptyState));
             check("empty: no apps: one EmptyState", e.length, 1);
@@ -156,8 +144,7 @@ GalleryRunner {
             const e = shownOf(pieces(panel("clipboard"), EmptyState));
             check("empty: history off, and why", e.length ? [e[0].text, e[0].reason] : null, ["Clipboard history is off", "Copied text isn't kept"]);
         },
-        // Esc, island.escape "clear" (the default): the text, then the
-        // island
+        // island.escape "clear" (the default): Esc clears the text, then closes
         () => scene("launcher/query"), () => {
             const p = panel("launcher");
             check("escape: launcher open", IslandState.mode, "launcher");
@@ -196,8 +183,7 @@ GalleryRunner {
             key(Qt.Key_Escape);
             check("escape: clear: the clipboard's field empties", [p.field.text, IslandState.mode], ["", "clipboard"]);
         },
-        // launcher.hide leaves an app out by its desktop id, any case;
-        // the setting changed alone lists it again
+        // launcher.hide by desktop id, any case; the setting changed alone lists it again
         () => scene("launcher/query", {
                 settings: {
                     launcher: {
@@ -212,8 +198,7 @@ GalleryRunner {
             root.appliedSettings = "";
             return waitFor(() => panel("launcher").apps.some(i => i.id === "firefox"), 3000, "hide: Firefox listed again once launcher.hide is empty");
         },
-        // An app's actions: Esc goes back first (also under "close");
-        // the back button; the rows without a lead
+        // An app's actions: Esc goes back first (also under "close"); the back button; no lead on rows
         () => scene("launcher/actions", {
                 settings: {
                     island: {
@@ -237,17 +222,14 @@ GalleryRunner {
             const p = panel("launcher");
             shownOf(pieces(p.field, IconButton))[0].clicked();
             check("back: the back button goes back", p.actionsOf, null);
-        },
-        // The launcher's calculation over its apps: a Divider between
-        () => scene("launcher/calc-auto-apps"), () => {
+        }, () => scene("launcher/calc-auto-apps"), () => {
             const p = panel("launcher");
             const d = shownOf(pieces(p.bodyScroll, Divider));
             const s = shownOf(pieces(p.bodyScroll, Section));
             check("divider: one between the calculation and Apps", d.length, 1);
             ok("divider: under the calculation, over Apps", d.length === 1 && s.length === 1 && d[0].mapToItem(p, 0, 0).y < s[0].mapToItem(p, 0, 0).y, [d.length, s.length]);
         },
-        // The clipboard's Pinned and History: a Divider between, over
-        // the first history entry's label
+        // A Divider between Pinned and History, over the first history entry's label
         () => scene("clipboard/default"), () => {
             const p = panel("clipboard");
             const firstHistory = p.results.findIndex(e => e.db === "history");
@@ -262,8 +244,7 @@ GalleryRunner {
             ok("lead: rows to compare", xs.length >= 4, xs.length);
             check("lead: every entry's text at one edge", new Set(xs).size, 1);
             check("lead: at the text column", xs[0], Theme.rowPadding + Theme.rowIconSize + Theme.rowPadding);
-            // ... each with something drawn there: a plain text the
-            // text glyph
+            // ... each with something drawn there (plain text: the text glyph)
             const led = p.results.map((e, i) => clipRow(p, i)).filter(r => r !== null && r.visible).map(r => [Icon, Swatch, Picture].some(k => shownOf(pieces(r, k)).some(x => xIn(x, r) < Theme.rowPadding + Theme.rowIconSize)));
             check("lead: every entry has a lead drawn", led.filter(x => !x).length, 0);
             const text = p.results.findIndex(e => e.kind === "text");
@@ -273,9 +254,7 @@ GalleryRunner {
             check("divider: none while searching", shownOf(pieces(panel("clipboard").listBox, Divider)).length, 0);
         }, () => scene("clipboard/history-only"), () => {
             check("divider: none without pinned entries", shownOf(pieces(panel("clipboard").listBox, Divider)).length, 0);
-        },
-        // The open image keeps its first line
-        () => scene("clipboard/selected-image"), () => {
+        }, () => scene("clipboard/selected-image"), () => {
             const p = panel("clipboard");
             const r = clipRow(p, 1);
             const entry = p.results[1];

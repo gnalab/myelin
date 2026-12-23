@@ -200,9 +200,8 @@ ShellRoot {
         onGaveUp: root.ev(`p-glue gaveUp lastError=${root.q(lastError)}`)
     }
 
-    // restart() from a handler: the new run owns what follows; the end that called it emits
-    // nothing more and starts nothing (else: a spurious failedStart, a second running=true that
-    // restarts the next crash at once, a gaveUp while running)
+    // restart() from a handler: the new run owns what follows; the end that called it emits and starts
+    // nothing more (else a spurious failedStart, a double running=true, a gaveUp while running)
     Supervised {
         id: pReEnded
         property bool done: false

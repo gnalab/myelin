@@ -1,24 +1,13 @@
 #!/bin/sh
-# The theme suite: Theme's colours in an offscreen copy of the installed shell
-# with theme.qml as shell.qml (THEME_PHASE picks its steps):
-#   gnome     theme.source "gnome": every colour Theme has, for theme.mode
-#             auto, dark and light, GNOME's color-scheme unset, "default",
-#             "prefer-dark" and "prefer-light" and every accent (unset and an
-#             unknown name too), the same as gnome.txt; a second pass with
-#             theme.accent, theme.scheme and theme.contrast changed gives the
-#             same colours
-#   material  theme.source "custom" and "wallpaper" over the fake matugen
-#             (fakes/bin/fake as matugen, its plans from this file): no run
-#             and no state file while the source is "gnome"; a run's
-#             arguments (own --config, --source-color-index 0 for an image,
-#             --type, --contrast=, never --mode); Theme's roles from the
-#             scheme for the style; a style change starts no run; changes in
-#             one moment start one run; the scheme kept in
-#             <state>/theme/scheme.json (folder 700); exit 1, a panic (101)
-#             and output that isn't a scheme: GNOME's roles and one warning
-#             each, its line without colour codes; no wallpaper: no run
-#   cache     theme.source "custom" with <state>/theme/scheme.json there: its
-#             roles at once, before the run that follows ends
+# The theme suite: Theme's colours in an offscreen installed-shell copy, theme.qml as shell.qml
+# (THEME_PHASE picks its steps):
+#   gnome     theme.source "gnome": every colour for each mode, color-scheme and accent matches gnome.txt;
+#             theme.accent/scheme/contrast change nothing there
+#   material  "custom" and "wallpaper" over the fake matugen: no run while "gnome"; run args (own --config,
+#             --source-color-index 0 for an image, --type, --contrast=, never --mode); one run per burst;
+#             scheme kept in <state>/theme/scheme.json (folder 700); exit 1, panic 101 or bad output:
+#             GNOME's roles and one warning each, without colour codes; no wallpaper: no run
+#   cache     a kept scheme.json gives its roles at once, before the next run ends
 T=$(cd "$(dirname "$0")/.." && pwd)
 export SUITE=theme
 . "$T/lib/suite.sh"
@@ -30,8 +19,7 @@ cp "$S/theme.qml" "$CFG/shell.qml"
 chmod u+w "$CFG/shell.qml"
 testlib "$CFG"
 
-# One shell of the phase over the fake matugen alone (no dconf: GnomeTheme's
-# keys are the test's), its plans and the schemes in $wd/fake
+# One shell of the phase over the fake matugen alone (no dconf), plans and schemes in $wd/fake
 phase() {
   ph=$1 wd=$W/$1
   rm -rf "$wd"
@@ -54,8 +42,7 @@ theme: matugen failed for #3584e4 (no colour scheme in its output); using GNOME'
   expect "material: the state folder 700" "$(stat -c %a "$H/state/myelin/theme")" 700
 }
 
-# The fake's runs in order: each writes its arguments to matugen.args.<run>,
-# then answers
+# The fake's runs in order: each writes its arguments to matugen.args.<run>, then answers
 plans_material() {
   args='printf "%s\n" "$@" > "$FAKEDIR/matugen.args.$c"'
   cat > "$1/matugen.plan" << EOF
@@ -69,8 +56,8 @@ $args; cat "\$FAKEDIR/scheme-a.json"
 EOF
 }
 
-# The cache: scheme-b's roles for the inputs of the settings; each run writes
-# its arguments, then answers scheme-a, slowly
+# The cache: scheme-b's roles for the settings' inputs; each run writes its arguments, then answers
+# scheme-a, slowly
 plans_cache() {
   printf '%s\n' 'printf "%s\n" "$@" > "$FAKEDIR/matugen.args.$c"; sleep 2; cat "$FAKEDIR/scheme-a.json"' > "$1/matugen.plan"
   mkdir -p "$2/state/myelin/theme"

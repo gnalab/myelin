@@ -2,10 +2,8 @@ import qs.controls
 import qs.patterns
 import qs.widgets
 
-// tests/view-system: the notifications and settings panels (cut into
-// the gallery shell by test.sh; `root`, `body`, `screen` and `pointer`
-// are the gallery's). Notifications is the gallery's fixture; Settings
-// the real one, a scenario's settings and overrides loaded into it.
+// tests/view-system, cut into the gallery shell (`root`, `body`, `screen`, `pointer` are the gallery's).
+// Notifications is the gallery's fixture; Settings the real one with a scenario's settings loaded.
 GalleryRunner {
     id: t
 
@@ -31,7 +29,6 @@ GalleryRunner {
         return null;
     }
 
-    // `item`'s right edge in `p`
     function right(item: var, p: var): real {
         return item.mapToItem(p, item.width, 0).x;
     }
@@ -43,14 +40,12 @@ GalleryRunner {
         return [fill?.shown ?? null, chevron?.name ?? null];
     }
 
-    // A notification group's box of `app`
     function groupBox(p: var, app: string): var {
         return pieces(p, GroupBox).find(b => b.visible && b.group.appName === app) ?? null;
     }
 
     steps: [
-        // DND: the steps that don't fit fold into +n (thirteen of them
-        // and a morning), the minus kept, ∞ beside them inside the panel
+        // DND: thirteen steps and a morning fold into +n, the minus kept, ∞ beside them inside the panel
         () => scene("notifications/dnd-steps-many", {
                 settings: {
                     notifications: {
@@ -79,9 +74,7 @@ GalleryRunner {
             ok("dnd: +n opens the island's menu", IslandState.menuSpec?.anchorItem === more);
             ok("dnd: its own menu stays shut", !row.menu.shown);
             IslandState.closeMenu();
-        },
-        // Clear all in the footer with the count
-        () => scene("notifications/default"), () => {
+        }, () => scene("notifications/default"), () => {
             const p = panel("notifications");
             const f = p.footer;
             ok("footer: a PanelFooter", f instanceof PanelFooter, String(f));
@@ -91,12 +84,10 @@ GalleryRunner {
             const clear = pieces(f, Button).find(b => b.text === "Clear all") ?? null;
             ok("footer: Clear all in it", clear !== null && clear.visible);
             ok("footer: no Clear all in the body", !pieces(p.bodyScroll, Button).some(b => b.text === "Clear all"));
-            // Every entry's actions fold into the island's menu
             const acts = pieces(p, FoldRow, "actions");
             ok("actions: each entry's +n opens the island's menu", acts.length > 0 && acts.every(r => r.menuHost === IslandState), acts.length);
         },
-        // A selected entry's actions: the default one first and
-        // primary, else the app's first one primary (as on the peek)
+        // A selected entry's actions: the default one first and primary, else the app's first (as on the peek)
         () => scene("notifications/default", {
                 world: {
                     notifications: {
@@ -152,9 +143,7 @@ GalleryRunner {
             const p = panel("notifications");
             ok("footer: none while empty", !p.footer.visible);
             check("footer: no room taken", p.footerRoom, 0);
-        },
-        // An unknown muted app's key in the code role
-        () => scene("notifications/muted-open-many"), () => {
+        }, () => scene("notifications/muted-open-many"), () => {
             const p = panel("notifications");
             const labels = pieces(p, Label);
             const key = labels.find(l => l.text === "com.example.UnknownTool") ?? null;
@@ -162,9 +151,7 @@ GalleryRunner {
             check("muted: in the mono font", key?.font.family, Theme.monoFont);
             const known = labels.find(l => l.text === "Thunderbird" && l.visible && l.font.family === Theme.font) ?? null;
             ok("muted: a named app in the body font", known !== null);
-        },
-        // settings.overrides false: Mute and Unmute greyed out
-        () => scene("notifications/muted-declared"), () => {
+        }, () => scene("notifications/muted-declared"), () => {
             const p = panel("notifications");
             const mute = pieces(p, IconButton).find(b => b.name.startsWith("Mute Signal")) ?? null;
             ok("declared: Mute is there", mute !== null);
@@ -176,8 +163,7 @@ GalleryRunner {
             const section = piece(p, Section);
             check("declared: the section's status", section?.status, "Declared in settings.json");
         },
-        // The selection in view: its card's padding under it; a move (moveBy) with
-        // Theme.scrollAhead tall rows past it; the first entry: the list at its top
+        // The selection in view with its card's padding; a move keeps Theme.scrollAhead rows past it
         () => scene("notifications/many"), () => {
             const p = panel("notifications");
             const f = p.bodyScroll.flick;
@@ -207,9 +193,7 @@ GalleryRunner {
         }, () => {
             const f = panel("notifications").bodyScroll.flick;
             check("reveal: the first entry: the list at its top", f.contentY, 0);
-        },
-        // A folding Section (the muted apps): the pointer lights its header, a click opens it
-        () => scene("notifications/muted"), () => {
+        }, () => scene("notifications/muted"), () => {
             const s = pieces(panel("notifications"), Section).find(x => x.visible && x.folds) ?? null;
             ok("fold: the muted section folds", s !== null);
             check("fold: closed, its chevron right", [s.folded, foldState(s.header)], [true, [false, "chevron-right"]]);
@@ -227,8 +211,7 @@ GalleryRunner {
             check("fold: a click opens it, its chevron down", [p.mutedOpen, s.folded, foldState(s.header)[1]], [true, false, "chevron-down"]);
             pointer.mouseMove(screen, -40, -40);
         },
-        // A notification group's header: the pointer lights it and shows Mute and Clear; a
-        // click opens a group of more than one entry, and only such a group
+        // A group header lights and shows Mute and Clear; a click opens only a group of more than one
         () => scene("notifications/default"), () => {
             const p = panel("notifications");
             const many = p.groups.find(g => g.entries.length > 1) ?? null;
@@ -265,9 +248,7 @@ GalleryRunner {
             check("declared: with overrides Mute works", mute?.enabled, true);
             check("declared: and says nothing more", mute?.name, "Mute Signal");
             ok("declared: Unmute works", pieces(p, Button).filter(b => b.text === "Unmute" && b.visible).every(b => b.enabled));
-        },
-        // The settings root: the changed count before the count
-        () => scene("settings/changed-root"), () => {
+        }, () => scene("settings/changed-root"), () => {
             const p = panel("settings");
             const row = rowOf(p, m => m.id === "module:sound");
             ok("changed: the Sound group shown", row !== null);
@@ -280,14 +261,10 @@ GalleryRunner {
             ok("changed: before it", count !== null && changed.mapToItem(row, 0, 0).x < count.mapToItem(row, 0, 0).x);
             const other = rowOf(p, m => m.id === "core:Island");
             ok("changed: none on an unchanged group", !find(other, "changedCount").visible);
-        },
-        // settings.overrides false: the notice says it is declared
-        () => scene("settings/overrides-off"), () => {
+        }, () => scene("settings/overrides-off"), () => {
             const n = find(panel("settings"), "notice");
             check("overrides off: the notice", [n?.visible, n?.title, n?.subtitle], [true, "Declared in settings.json", "read-only"]);
-        },
-        // Read-only: Copy puts the selected row on the clipboard
-        () => scene("settings/declared"), () => {
+        }, () => scene("settings/declared"), () => {
             const p = panel("settings");
             ok("copy: read-only", p.readOnly);
             ok("copy: the notice row", find(p, "notice")?.visible === true);
@@ -309,9 +286,7 @@ GalleryRunner {
                 }
             }));
         },
-        // Choices too wide for half the row (clipboard.pasteKeys): a
-        // Chip, Enter opens its Menu, a pick sets the key; two short
-        // ones (clipboard.onPick) a Segmented
+        // Choices too wide for half the row (clipboard.pasteKeys) are a Chip; two short ones a Segmented
         () => scene("settings/groups"), () => {
             const p = panel("settings");
             t.choiceKey = "clipboard.pasteKeys";
@@ -418,7 +393,6 @@ GalleryRunner {
                 }
             ]);
             check("sections: <name>.enable labelled by the first titled section", built.entries.find(x => x.key === "zed.enable")?.label, "Zed first");
-            // Power's header: below battery.low its status line red
             return scene("power/low");
         }, () => {
             const h = piece(panel("power"), PanelHeader);

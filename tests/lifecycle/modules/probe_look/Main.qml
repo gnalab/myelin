@@ -10,11 +10,9 @@ Scope {
     IpcHandler {
         target: "lookprobe"
 
-        // Its shown sections and Dividers, top to bottom, "|" for a
-        // Divider: a section's objectName, "*" when it is the lead, "^" when
-        // it sits in the header area; "none" without the panel. Read from
-        // the panel's header and body, not by visibility (a closed panel is
-        // invisible as a whole).
+        // Shown sections and Dividers top to bottom ("|" a Divider; objectName, "*" the lead, "^" in the
+        // header area); "none" without the panel. Read from header and body, not visibility (a closed
+        // panel is invisible as a whole).
         function layout(): string {
             const view = IslandState.body?.panels["look"] ?? null;
             if (view === null)
@@ -37,10 +35,8 @@ Scope {
             return found.map(f => f.c instanceof Divider ? "|" : f.c.objectName + (f.c.lead ? "*" : "") + (f.c.parent === view.headArea ? "^" : "")).join(" ");
         }
 
-        // The body scrolled to its end and back: "atMax=<b> scrolls=<b>
-        // lead=<stays|moves> last=<stays|moves>", the lead's and the last
-        // section's place in the panel before and at the end; "none"
-        // without the panel
+        // Body scrolled to its end and back: "atMax=<b> scrolls=<b> lead=<stays|moves> last=<stays|moves>";
+        // "none" without the panel
         function scroll(): string {
             const view = IslandState.body?.panels["look"] ?? null;
             if (view === null || view.shown.length === 0)
@@ -57,8 +53,7 @@ Scope {
             return `atMax=${view.atMax} scrolls=${view.bodyScroll.scrolls} lead=${word(before[0], after[0])} last=${word(before[1], after[1])}`;
         }
 
-        // Each section (present or not): "<name>:active=<b>,opened=<n>,closed=<n>",
-        // by name
+        // Each section by name, present or not: "<name>:active=<b>,opened=<n>,closed=<n>"
         function sections(): string {
             const view = IslandState.body?.panels["look"] ?? null;
             if (view === null)

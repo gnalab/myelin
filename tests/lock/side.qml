@@ -1,13 +1,9 @@
 //@ pragma UseQApplication
 //@ pragma StateDir $BASE/myelin
-// The side strip (island/SideStrip.qml) on output "X" and the stepping
-// through workspaces (Compositor.stepWorkspace) over FakeCompositorIpc as
-// the copy's Niri (NIRI_SOCKET set: the niri backend), whose workspaces are
-// set here and whose focus requests it records: a step goes to the next or
-// previous dot of that output only, nothing past either end; the wheel on
-// the strip steps once per notch with a gap between (a second notch at once
-// is dropped); a click focuses the dot under it; a fullscreen window on X
-// hides the strip, one on another output doesn't.
+// SideStrip on output "X" and Compositor.stepWorkspace over FakeCompositorIpc as Niri (records focus
+// requests): a step goes to the next or previous dot of that output only, nothing past either end; the
+// wheel steps once per notch (a second notch at once is dropped); a click focuses the dot under it; a
+// fullscreen window on X hides the strip, one on another output doesn't.
 import QtQuick
 import QtTest
 import Quickshell

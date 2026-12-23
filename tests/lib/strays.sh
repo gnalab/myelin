@@ -1,10 +1,7 @@
 # shellcheck shell=sh
-# tests/lib/strays.sh: sourced (report.sh, run.sh). What a run leaves running.
-# strays <dir>: the pids of the processes still running from a run in <dir>:
-# an argument starting with <dir>/ (or with it after = or :), as a shell
-# has; or H or HOME in <dir>, as everything a shell started has (a tool
-# keeps the home it was given, whatever it execs). Not this script, not a
-# zombie (gone, its parent still to reap it).
+# tests/lib/strays.sh, sourced (report.sh, run.sh): what a run leaves running.
+# strays <dir>: pids still running from a run in <dir>: an argument starting with <dir>/ (or after = or
+# :), or H or HOME in <dir> (a tool keeps the home it was given). Not this script, not a zombie.
 strays() {
   re=$(printf '%s' "$1" | sed 's/[].[^$*\\]/\\&/g')
   {

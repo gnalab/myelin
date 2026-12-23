@@ -1,39 +1,27 @@
 #!/bin/sh
 # sh tests/run.sh [options] [suite...]  (or: nix run .#tests -- ...)
-# Runs the suites, then prints a summary; exits non-zero when a suite fails or
-# a process the run started still runs at the end (lib/strays.sh).
-#
-# A suite is tests/<suite>/test.sh: it runs the package's shell offscreen in
-# fresh homes with tests/fakes first on PATH and writes a PASS or FAIL line per
-# assert to $OUT/result.txt (lib/suite.sh, env.sh, shell.sh, report.sh,
-# Runner.qml, GalleryRunner.qml).
-# It runs on its own too: sh tests/<suite>/test.sh, PHASES="<phase>..." for
-# some of the phases its header lists. "# needs: gallery" in it builds the
-# gallery's offscreen config ($G) first; "# needs: alone" runs it after the
-# others, by itself (its timings hold only then).
+# Runs the suites, prints a summary; exits non-zero when a suite fails or a process the run started
+# still runs at the end (lib/strays.sh). A suite (tests/<suite>/test.sh) also runs on its own, PHASES=
+# "<phase>..." for some phases; "# needs: gallery" builds the gallery config ($G) first, "# needs: alone"
+# runs it after the others, by itself (its timings hold only then).
 #   suite...     only these (default: every tests/<suite>/test.sh)
-#   --mutations  then each suite's mutations (tests/<suite>/mutations.json,
-#                lib/mut.py): each must make its suite fail ("caught"); an
-#                alone suite's two at a time beside an unmutated control
-#   --changed    --mutations, only those of the files changed since BASE (a
-#                revision; default: the merge base with main), untracked too
+#   --mutations  then each suite's mutations (tests/<suite>/mutations.json, lib/mut.py): each must make
+#                its suite fail ("caught"); an alone suite's two at a time beside an unmutated control
+#   --changed    --mutations, only those of the files changed since BASE (a revision; default: the
+#                merge base with main), untracked too
 #   --update     suites rewrite their golden files instead of comparing
 #   -j N         mutations at once (default 6)
 #   MAX_SHELLS   suites at once (default: the number of cores)
-#   W            the work folder (default: new under ${TMPDIR:-/tmp}, printed at
-#                the end); a suite's logs go to $W/<suite>/out. A suite run on
-#                its own takes W and OUT (default $W/out); neither in the repo.
-#   P G DBUS NSSW GLIB TINI   store paths, built once (the package, the
-#                gallery config, dbus, nss_wrapper, glib.bin, tini); used as
-#                given when set (the flake's tests-* checks)
+#   W            the work folder (default: new under ${TMPDIR:-/tmp}, printed at the end); a suite's logs
+#                go to $W/<suite>/out. A suite run on its own takes W and OUT; neither in the repo.
+#   P G DBUS NSSW GLIB TINI   store paths, built once (the package, the gallery config, dbus,
+#                nss_wrapper, glib.bin, tini); used as given when set (the flake's tests-* checks)
 T=$(cd "$(dirname "$0")" && pwd)
 R=$(cd "$T/.." && pwd)
 . "$T/lib/strays.sh"
 
-# The run and each mutant under a subreaper (tini -s), which reaps orphans
-# (a fake's child, a shell's tool). Without one they go to PID 1, which in a
-# container may never reap: zombies pile up across runs and make the suites'
-# /proc scans slow enough to time out.
+# Run under a subreaper (tini -s) that reaps orphans: in a container PID 1 may never reap, and piled-up
+# zombies slow the suites' /proc scans until they time out.
 if [ "${MYELIN_REAPER:-}" != "$PPID" ]; then
   TINI=${TINI:-$(nix build --inputs-from "path:$R" "nixpkgs#tini" --no-link --print-out-paths)} || exit 1
   # tini keeps this pid: the run.sh it starts sees it as $PPID
@@ -42,9 +30,8 @@ if [ "${MYELIN_REAPER:-}" != "$PPID" ]; then
   exec "$TINI/bin/tini" -s -- sh "$0" "$@"
 fi
 
-# --mutant <suite> <name>: one mutation, prints "<suite> <name>: caught (n
-# fail) | MISSED | NOT APPLIED (...) | load error" (a config didn't load: its
-# fails say nothing of the tests)
+# --mutant <suite> <name>: one mutation, prints "<suite> <name>: caught (n fail) | MISSED | NOT APPLIED
+# (...) | load error" (a config didn't load: its fails say nothing of the tests)
 if [ "${1:-}" = --mutant ]; then
   s=$2 m=$3 MW=$RUNW/mut/$s-$m
   rm -rf "$MW"; mkdir -p "$MW"
@@ -69,8 +56,7 @@ if [ "${1:-}" = --mutant ]; then
   exit 0
 fi
 
-# --suite <suite>: its output in $RUNW/<suite>.txt, "<exit status> <seconds>"
-# in $RUNW/<suite>.rc
+# --suite <suite>: output in $RUNW/<suite>.txt, "<exit status> <seconds>" in $RUNW/<suite>.rc
 if [ "${1:-}" = --suite ]; then
   s=$2 a=$(date +%s)
   W=$RUNW/$s OUT=$RUNW/$s/out timeout -k 10 900 sh "$T/$s/test.sh" > "$RUNW/$s.txt" 2>&1
@@ -163,8 +149,7 @@ if [ -n "$MUTATIONS" ]; then
     python3 -B "$T/lib/mut.py" list "$T/$s/mutations.json" $CH | sed "s/^/$s /"
   done > "$RUNW/mutants.txt"
   n=$(wc -l < "$RUNW/mutants.txt")
-  # A batch whose control fails under the load has its catches counted as
-  # suspect (they may be the load's)
+  # A batch whose control fails under the load counts its catches as suspect
   while read -r s m; do alone "$s" || echo "$s $m"; done < "$RUNW/mutants.txt" |
     xargs -r -P "$J" -L 1 sh "$0" --mutant > "$RUNW/mutations.txt"
   for s in $SUITES; do

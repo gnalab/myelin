@@ -4,8 +4,8 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 
-// The services suite's driver: runs the timeline $TIMELINE (JSON [[ms, action], ...])
-// against the real Spectrum or GnomeTheme ($SVC) and logs "EV <text>".
+// Services suite driver: runs $TIMELINE ([[ms, action], ...]) against the real Spectrum or GnomeTheme
+// ($SVC), logs "EV <text>".
 ShellRoot {
     id: root
 

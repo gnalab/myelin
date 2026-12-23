@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""noevent.py <file> <text> <old> <new>: a change of <file> that only a
-second read finds. Writes <text> over the file's text (the same length, one
-write: one change a watcher sees), waits until another process has read the
-file (inotify: closed without writing; up to 10 s), then puts <new> for <old>
-(the same length) through mmap, which no watcher sees. Exits 1 when nothing
-read the file."""
+"""noevent.py <file> <text> <old> <new>: a change of <file> only a second read finds. Writes
+<text> (same length, one write: one watcher event), waits up to 10 s until another process read
+the file (inotify close-nowrite), then puts <new> for <old> (same length) through mmap, which no
+watcher sees. Exits 1 when nothing read the file."""
 
 import ctypes
 import mmap

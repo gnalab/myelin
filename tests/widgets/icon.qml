@@ -1,7 +1,6 @@
 //@ pragma StateDir $BASE/myelin
-// Icon on its own (tests/widgets/test.sh): a known name draws its file, a
-// missing name draws nothing and warns once (test.sh counts the warning),
-// a transparent colour or an empty name draws nothing.
+// Icon on its own: a known name draws its file; a missing one draws nothing and warns once (test.sh counts
+// it); a transparent colour or an empty name draws nothing.
 import QtQuick
 import Quickshell
 

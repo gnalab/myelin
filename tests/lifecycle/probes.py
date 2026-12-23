@@ -1,22 +1,12 @@
-# probes.py <shell copy> <variant>: log lines in a copy of the installed
-# shell (an offscreen copy, lib/shell.sh's shellcopy) for what the lifecycle
-# suite counts; files found by name, each edit exactly once.
-#   "PROBE created <Name>" when a module singleton is created (Audio, Media,
-#   Network, Bluez, Wallpapers, Brightness, Power, Apps, Calculator,
-#   Clipboard, Tray, Notifications); Clipboard also "PROBE watch on|off" each
-#   time its watcher turns wanted or not and "PROBE list" each time it reads a
-#   list;
-#   Notifications "PROBE server up|down" with its NotificationServer.
-#   services/ProbeLog.qml (touched from shell.qml, so it exists in every
-#   variant: the probe modules count their life events there).
-# Variants: none (no probe module), probe (probe + probe_noen laid in), dup
-# (probe only), look (probe_look, probe_look_a and probe_look_b: two sections
-# of the shared panel look and an IPC that reads it; the display and
-# wallpaper modules, look's own sections, left out), bare (none without the
-# display and wallpaper modules: no section for look). The copy's
-# modulelist/ is edited as by hand for each module added or left out.
-# dup-target: the probe's target turned into the core one "settings" (the
-# run-time backstop must warn).
+# probes.py <shell copy> <variant>: log lines in an offscreen copy of the installed shell for what the
+# lifecycle suite counts; files found by name, each edit exactly once.
+#   "PROBE created <Name>" per module singleton; Clipboard also "PROBE watch on|off" and "PROBE list";
+#   Notifications "PROBE server up|down". services/ProbeLog.qml (touched from shell.qml) collects the
+#   probe modules' life events.
+# Variants: none (no probe module), probe (probe + probe_noen), dup (probe only), look (probe_look,
+# probe_look_a, probe_look_b as the shared panel's only sections, plus an IPC that reads it), bare (none
+# without display and wallpaper: no section for look). modulelist/ is edited as by hand.
+# dup-target: the probe's target renamed to the core "settings" (the run-time backstop must warn).
 import os
 import re
 import shutil
@@ -162,10 +152,8 @@ def drop_blocks(name, head, marker, alias=None):
     open(p, "w").write(s)
 
 
-# add(<module>, main, view, sections): the module's lines in the lists;
-# sections: the panel's section Repeaters it takes over, (old module, old
-# type, old section index, its type, its section index) each, so the gates
-# keep their text
+# add(<module>, main, view, sections): the module's lines in the lists; sections: the panel section
+# Repeaters it takes over, (old module, old type, old index, its type, its index) each
 def add(m, main=False, view=None, sections=()):
     imp = "import qs.modules.%s as M_%s\n" % (m, m)
     list_edit("Modules.qml", "import qs.registry\n", "import qs.registry\n" + imp)
@@ -209,9 +197,8 @@ mods = {
 }[variant]
 for m in mods:
     shutil.copytree(os.path.join(here, "modules", m), os.path.join(out, "modules", m))
-# The modules with sections of look (display, wallpaper) left out: the look
-# probes alone in the panel (in display's two section Repeaters); bare, no
-# section for look at all
+# look: display and wallpaper left out, the look probes alone in display's two section Repeaters;
+# bare: no section for look at all
 if variant == "look":
     add("probe_look_b", sections=[("display", "KeyboardSection", 0, "ProbeLookB", 0)])
     add("probe_look_a", sections=[("display", "DisplaySection", 1, "ProbeLookA", 0)])

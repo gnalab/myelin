@@ -1,22 +1,15 @@
 #!/bin/sh
-# The test lib itself (tests/lib): what every suite relies on.
-#   stop     a launched shell's pid is quickshell's own; after stop it is gone,
-#            and so is the tool it started, and nothing runs with the config
-#            in its arguments
-#   strays   a process that left the run (its parent gone, nothing of the
-#            work folder in its arguments) is found by its H and ended
-#   runner   lib/Runner.qml's asserts, waitFor, hold, find, piece, run and DONE
-#            (runner.qml); a test that never ends is stopped at runqml's
-#            timeout and reported as no DONE
-#   jobs     a background job that exits non-zero is a FAIL (job, track,
-#            bgwait)
+# Selftest: the test lib (tests/lib) every suite relies on.
+#   stop     a launched shell's pid is quickshell's; after stop it, its tools and anything with the
+#            config in its arguments are gone
+#   strays   a process that left the run (parent gone, no work folder in its argv) is found by H and ended
+#   runner   Runner.qml's asserts, waitFor, hold, find, piece, run, DONE; a test that never ends is
+#            stopped at runqml's timeout and reported as no DONE
+#   jobs     a background job that exits non-zero is a FAIL (job, track, bgwait)
 #   secrets  secret_check: a trace, no trace, a missing path
-#   fakes    the launcher copy has the fakes first; the python fakes start
-#            this run's python3
-#   pam      PAM as the test user (fakes/nss.sh, pam.sh): a service that lets
-#            in, one that refuses (pam.qml)
-#   bus      a private D-Bus (fakes/dbus.sh): a NotificationServer owns its
-#            name there (bus.qml)
+#   fakes    the launcher copy has the fakes first; python fakes start this run's python3
+#   pam      PAM as the test user (fakes/nss.sh, pam.sh): a service that lets in, one that refuses
+#   bus      a private D-Bus (fakes/dbus.sh): a NotificationServer owns its name there
 # pam and bus need NSSW and DBUS.
 T=$(cd "$(dirname "$0")/.." && pwd)
 export SUITE=selftest
@@ -26,8 +19,7 @@ export SUITE=selftest
 . "$T/fakes/pam.sh"
 . "$T/fakes/dbus.sh"
 
-# sub <name> <command...>: the command's results in a result file of its
-# own ($W/sub-<name>/result.txt), not the suite's
+# sub <name> <command...>: the command's results in $W/sub-<name>/result.txt, not the suite's
 sub() {
   n=$1
   shift
@@ -39,8 +31,8 @@ has() { # <name> <sub> <extended regex>: the sub's results have a line
   if grep -qE -- "$3" "$W/sub-$2/result.txt"; then pass "$1"; else fail "$1" "no line /$3/ in $W/sub-$2/result.txt"; fi
 }
 
-# mkcfg <dir> [qml]: a config of the qml (default runner.qml) (one per
-# phase: the phases run at once and look for their own shells by it)
+# mkcfg <dir> [qml]: a config of the qml (default runner.qml); one per phase, since parallel phases find
+# their own shells by it
 mkcfg() {
   rm -rf "$1"
   mkdir -p "$1"
@@ -93,8 +85,7 @@ runner() {
   expect "runner: a hanging test is stopped" "$(pgrep -f -- "-p $CFG" | tr '\n' ' ')" ""
   sub hang qmllog hang "$OUT/hang.log"
   has "runner: a hanging test is no DONE (timed out)" hang '^FAIL hang: no DONE :: .*\(timed out\)'
-  # Another test's log (a config that ran the wrong shell.qml): no assert
-  # of this one's
+  # Another test's log (a config that ran the wrong shell.qml): no assert of this one's
   sub other qmllog other "$OUT/runner.log"
   has "runner: a log without the test's own asserts fails" other '^FAIL other: no assert of its own'
 }
