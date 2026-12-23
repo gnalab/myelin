@@ -588,13 +588,15 @@ ShellRoot {
                                 label: "A",
                                 doc: "a.",
                                 needs: needs
-                            }, extra ?? {}), {
-                            key: "zz.b",
-                            value: 0,
-                            integer: true,
-                            label: "B",
-                            doc: "b."
-                        }], []);
+                            }, extra ?? {}),
+                            {
+                                key: "zz.b",
+                                value: 0,
+                                integer: true,
+                                label: "B",
+                                doc: "b."
+                            }
+                        ], []);
                     const ghost = one({
                         key: "zz.ghost",
                         not: 0
@@ -605,10 +607,12 @@ ShellRoot {
                         key: "zz.b",
                         not: 0
                     });
-                    eq("needs: a key declared later is fine", [later.problems, later.entries[0].needs], [[], {
-                                key: "zz.b",
-                                not: 0
-                            }]);
+                    eq("needs: a key declared later is fine", [later.problems, later.entries[0].needs], [[],
+                        {
+                            key: "zz.b",
+                            not: 0
+                        }
+                    ]);
                     eq("needs: two ways a problem", one({
                         key: "zz.b",
                         not: 0,
@@ -623,49 +627,55 @@ ShellRoot {
                             step: 1
                         }
                     }).problems, ["core: key zz.a: shownAs needs a unit, a factor and a step above 0"]);
-                    const mod = Settings.build([], [{
-                                name: "zm",
-                                prefixes: ["zm"],
-                                barParts: [],
-                                settings: [{
-                                        key: "zm.x",
-                                        value: true,
-                                        label: "X",
-                                        doc: "x.",
-                                        needs: {
-                                            key: "zm.ghost",
-                                            value: true
-                                        }
-                                    }],
-                                enableKey: "zm.enable",
-                                panels: [{
-                                        title: "Zm"
-                                    }],
-                                sections: []
-                            }]);
+                    const mod = Settings.build([], [
+                        {
+                            name: "zm",
+                            prefixes: ["zm"],
+                            barParts: [],
+                            settings: [
+                                {
+                                    key: "zm.x",
+                                    value: true,
+                                    label: "X",
+                                    doc: "x.",
+                                    needs: {
+                                        key: "zm.ghost",
+                                        value: true
+                                    }
+                                }
+                            ],
+                            enableKey: "zm.enable",
+                            panels: [
+                                {
+                                    title: "Zm"
+                                }
+                            ],
+                            sections: []
+                        }
+                    ]);
                     eq("needs: a module's unknown key", mod.problems, ["module zm: key zm.x needs zm.ghost, which is no key"]);
                     // needsMet: by the value in effect (idle.lock 900, bar.left a list)
                     eq("needsMet: not", [Settings.needsMet({
-                                key: "idle.lock",
-                                not: 0
-                            }), Settings.needsMet({
-                                key: "idle.lock",
-                                not: 900
-                            })], [true, false]);
+                            key: "idle.lock",
+                            not: 0
+                        }), Settings.needsMet({
+                            key: "idle.lock",
+                            not: 900
+                        })], [true, false]);
                     eq("needsMet: value", [Settings.needsMet({
-                                key: "idle.lock",
-                                value: 900
-                            }), Settings.needsMet({
-                                key: "idle.lock",
-                                value: 0
-                            })], [true, false]);
+                            key: "idle.lock",
+                            value: 900
+                        }), Settings.needsMet({
+                            key: "idle.lock",
+                            value: 0
+                        })], [true, false]);
                     eq("needsMet: has", [Settings.needsMet({
-                                key: "bar.left",
-                                has: Settings.valueAt("bar.left")[0]
-                            }), Settings.needsMet({
-                                key: "bar.left",
-                                has: "ghost"
-                            })], [true, false]);
+                            key: "bar.left",
+                            has: Settings.valueAt("bar.left")[0]
+                        }), Settings.needsMet({
+                            key: "bar.left",
+                            has: "ghost"
+                        })], [true, false]);
                     eq("needsMet: none", Settings.needsMet(null), true);
                     eq("needsText: the label", Settings.needsText(Settings.entryOf["idle.dim"].needs), "Needs Lock after");
                     eq("needsText: its own", Settings.needsText(Settings.entryOf["wallpaper.interval"].needs), "Needs timed rotation");

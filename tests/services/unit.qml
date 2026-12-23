@@ -22,50 +22,19 @@ ShellRoot {
         return JSON.stringify(s);
     }
 
-    readonly property var timeline: [
-        [100, () => jMissing.run()],
-        [100, () => jNormal.run()],
-        [200, () => {
+    readonly property var timeline: [[100, () => jMissing.run()], [100, () => jNormal.run()], [200, () => {
                 jCoalesce.run();
                 jCoalesce.run();
                 jCoalesce.run();
-            }],
-        [300, () => {
+            }], [300, () => {
                 jHandler.run();
                 jHandler.run();
-            }],
-        [100, () => pClip.wanted = true],
-        [4000, () => pClip.wanted = false],
-        [500, () => pCreate.wanted = false],
-        [500, () => root.createWanted = false],
-        [200, () => dynamic.active = true],
-        [1500, () => dynamic.active = false],
-        [100, () => pNoStart.wanted = true],
-        [100, () => pNoStartRetry.wanted = true],
-        [100, () => pRestart.wanted = true],
-        [600, () => pRestart.restart()],
-        [1500, () => pRestart.wanted = false],
-        [100, () => pGiveUp.wanted = true],
-        [1000, () => pGiveUp.wanted = false],
-        [1100, () => pGiveUp.wanted = true],
-        [100, () => pGlue.wanted = true],
-        [100, () => pWait.wanted = true],
-        [300, () => pWait.wanted = false],
-        [800, () => pWait.wanted = true],
-        [1500, () => pWait.wanted = false],
-        [100, () => pReEnded.wanted = true],
-        [100, () => pReStop.wanted = true],
-        [400, () => pReStop.restart()],
-        [100, () => pReCrashed.wanted = true],
-        [100, () => pReFailed.wanted = true],
-        [1500, () => {
+            }], [100, () => pClip.wanted = true], [4000, () => pClip.wanted = false], [500, () => pCreate.wanted = false], [500, () => root.createWanted = false], [200, () => dynamic.active = true], [1500, () => dynamic.active = false], [100, () => pNoStart.wanted = true], [100, () => pNoStartRetry.wanted = true], [100, () => pRestart.wanted = true], [600, () => pRestart.restart()], [1500, () => pRestart.wanted = false], [100, () => pGiveUp.wanted = true], [1000, () => pGiveUp.wanted = false], [1100, () => pGiveUp.wanted = true], [100, () => pGlue.wanted = true], [100, () => pWait.wanted = true], [300, () => pWait.wanted = false], [800, () => pWait.wanted = true], [1500, () => pWait.wanted = false], [100, () => pReEnded.wanted = true], [100, () => pReStop.wanted = true], [400, () => pReStop.restart()], [100, () => pReCrashed.wanted = true], [100, () => pReFailed.wanted = true], [1500, () => {
                 pReEnded.wanted = false;
                 pReStop.wanted = false;
                 pReCrashed.wanted = false;
                 pReFailed.wanted = false;
-            }],
-        [5000, () => Qt.quit()]
-    ]
+            }], [5000, () => Qt.quit()]]
 
     Component.onCompleted: {
         t0 = Date.now();

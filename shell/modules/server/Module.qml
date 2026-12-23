@@ -13,12 +13,15 @@ ModuleSpec {
             key: "server.enable"
             value: false
             label: "Server"
-            doc: "the Server panel and its dock icon, red while a server is down or can't be read. Off by "
-                + "default."
+            doc: "the Server panel and its dock icon, red while a server is down or can't be read. Off by default."
         },
         Key {
             key: "server.sources"
-            value: [{ kind: "local" }]
+            value: [
+                {
+                    kind: "local"
+                }
+            ]
             each: s => {
                 const http = ["url", "user", "passwordFile", "tokenFile"];
                 const fields = {
@@ -79,32 +82,7 @@ ModuleSpec {
                 return "";
             }
             label: "Sources"
-            doc: "where the panel reads its servers from, a list of objects with `kind` and optionally `name` "
-                + "(the server it belongs to; sources with the same name add up to one server: the numbers "
-                + "from the first that has them, the services of all) and `interval` (seconds between reads "
-                + "while the panel shows). `{ \"kind\": \"local\" }`: this machine (named by its host name, "
-                + "every 5 s): CPU, memory, uptime and load from /proc, the disk of `mount` (default `/`, "
-                + "through `df`), and `units`, systemd units whose state shows as services (`user`: true for "
-                + "the user's own). `{ \"kind\": \"prometheus\", \"url\": … }`: instant queries for "
-                + "a node_exporter target (every 15 s): `selector` (default `job=\"node\"`) goes where "
-                + "a query says SEL, `queries` replaces any of up, cpu, mem, disk, uptime, load (the "
-                + "defaults: node_exporter's metrics), `services` lists `{ \"name\", \"query\" }` "
-                + "(1 or more: running, 0: stopped). `{ \"kind\": \"node\", \"url\": … }`: a "
-                + "node_exporter's /metrics itself (every 10 s; CPU from the second read on; `mount`, "
-                + "default `/`). `{ \"kind\": \"glances\", \"url\": … }`: a Glances web server's "
-                + "API, version 4 or 5 (every 5 s; `mount`). `{ \"kind\": \"kuma\", \"url\": …, "
-                + "\"slug\": … }`: an Uptime Kuma status page's monitors as services (every 60 s). Glances "
-                + "and Uptime Kuma are not tested against a live server. All four take `user` + "
-                + "`passwordFile` (Basic) or `tokenFile` (Bearer): "
-                + "files holding the secret, read at each request, never the secret itself; with them the "
-                + "url must be https (or loopback), and an answer from another host (a redirect) stops "
-                + "that source until its settings change. `{ \"kind\": \"command\", \"command\": [...] }`: a program of the user's "
-                + "(argv, every 30 s, named \"server\") whose last line of output is a JSON object `{ "
-                + "\"reachable\", \"uptime\" (seconds), \"cpu\", \"mem\", \"disk\" (%), \"load\", "
-                + "\"services\": [{ \"name\", \"running\" }] }` (any field may be left out; a service may "
-                + "give `state`: up, down, pending, maintenance or unknown instead of `running`); what it "
-                + "prints is never logged, and a command reads its own secrets (its arguments show in the "
-                + "process list). A bad item makes the whole list fall back to the default, with a warning."
+            doc: "where the panel reads its servers from, a list of objects with `kind` and optionally `name` (the server it belongs to; sources with the same name add up to one server: the numbers from the first that has them, the services of all) and `interval` (seconds between reads while the panel shows). `{ \"kind\": \"local\" }`: this machine (named by its host name, every 5 s): CPU, memory, uptime and load from /proc, the disk of `mount` (default `/`, through `df`), and `units`, systemd units whose state shows as services (`user`: true for the user's own). `{ \"kind\": \"prometheus\", \"url\": … }`: instant queries for a node_exporter target (every 15 s): `selector` (default `job=\"node\"`) goes where a query says SEL, `queries` replaces any of up, cpu, mem, disk, uptime, load (the defaults: node_exporter's metrics), `services` lists `{ \"name\", \"query\" }` (1 or more: running, 0: stopped). `{ \"kind\": \"node\", \"url\": … }`: a node_exporter's /metrics itself (every 10 s; CPU from the second read on; `mount`, default `/`). `{ \"kind\": \"glances\", \"url\": … }`: a Glances web server's API, version 4 or 5 (every 5 s; `mount`). `{ \"kind\": \"kuma\", \"url\": …, \"slug\": … }`: an Uptime Kuma status page's monitors as services (every 60 s). Glances and Uptime Kuma are not tested against a live server. All four take `user` + `passwordFile` (Basic) or `tokenFile` (Bearer): files holding the secret, read at each request, never the secret itself; with them the url must be https (or loopback), and an answer from another host (a redirect) stops that source until its settings change. `{ \"kind\": \"command\", \"command\": [...] }`: a program of the user's (argv, every 30 s, named \"server\") whose last line of output is a JSON object `{ \"reachable\", \"uptime\" (seconds), \"cpu\", \"mem\", \"disk\" (%), \"load\", \"services\": [{ \"name\", \"running\" }] }` (any field may be left out; a service may give `state`: up, down, pending, maintenance or unknown instead of `running`); what it prints is never logged, and a command reads its own secrets (its arguments show in the process list). A bad item makes the whole list fall back to the default, with a warning."
         },
         Key {
             key: "server.metrics"
@@ -113,9 +91,7 @@ ModuleSpec {
             each: m => ["uptime", "cpu", "mem", "disk", "load"].includes(m) ? "" : `unknown metric "${m}" (one of "uptime", "cpu", "mem", "disk", "load")`
             whole: list => list.some((m, i) => list.indexOf(m) !== i) ? "names a metric twice" : ""
             label: "Numbers"
-            doc: "the numbers in the line under a server's name, in this order: `\"uptime\"`, `\"cpu\"`, "
-                + "`\"mem\"`, `\"disk\"` (%), `\"load\"` (the 1-minute load). One a source doesn't give is "
-                + "left out."
+            doc: "the numbers in the line under a server's name, in this order: `\"uptime\"`, `\"cpu\"`, `\"mem\"`, `\"disk\"` (%), `\"load\"` (the 1-minute load). One a source doesn't give is left out."
         },
         Key {
             key: "server.background"
@@ -125,9 +101,7 @@ ModuleSpec {
             unit: "s"
             step: 10
             label: "Read while closed"
-            doc: "seconds between reads while the panel is closed (never more often than a source's "
-                + "`interval`), so the dock icon turns red when a server goes down. `0`: read only while "
-                + "the panel shows."
+            doc: "seconds between reads while the panel is closed (never more often than a source's `interval`), so the dock icon turns red when a server goes down. `0`: read only while the panel shows."
             advanced: true
         }
     ]

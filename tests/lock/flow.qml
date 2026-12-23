@@ -87,19 +87,16 @@ ShellRoot {
         id: t
 
         prefix: "flow: "
-        steps: [
-            () => {
+        steps: [() => {
                 root.service("ok");
                 FakeCtl.secureDelay = 0;
                 Lock.lock();
                 return t.waitFor(() => Lock.active && Lock.secure, 5000, "the lock, secure");
-            },
-            () => {
+            }, () => {
                 t.ok("no curtain while locked", !lockScreen.leaving, root.st());
                 root.typeAndSubmit();
                 return t.waitFor(() => !Lock.active, 10000, "the unlock");
-            },
-            () => {
+            }, () => {
                 t.ok("checking: the curtains came up under the lock", root.leavingAtCheck, root.st());
                 t.ok("the curtains there when the lock ended", root.leavingAtUnlock, root.st());
                 return t.waitFor(() => !lockScreen.leaving, 5000, "the curtains' end");
@@ -109,12 +106,10 @@ ShellRoot {
                 root.service("no");
                 Lock.lock();
                 return t.waitFor(() => Lock.active && Lock.secure, 5000, "the lock, secure");
-            },
-            () => {
+            }, () => {
                 root.typeAndSubmit();
                 return t.waitFor(() => Lock.state === "wrong", 10000, "the rejection");
-            },
-            () => {
+            }, () => {
                 t.ok("wrong: the curtains came up for the check", root.leavingAtCheck, root.st());
                 t.ok("wrong: locked, the curtains down", Lock.active && Lock.wanted && !lockScreen.leaving, root.st());
                 root.service("ok");
@@ -124,45 +119,36 @@ ShellRoot {
             () => {
                 Lock.wanted = false;
                 return t.waitFor(() => !Lock.active, 5000, "the test's unlock");
-            },
-            () => {
+            }, () => {
                 FakeCtl.secureDelay = -1;
                 Lock.lock();
                 return t.waitFor(() => Lock.active, 5000, "the lock");
-            },
-            () => {
+            }, () => {
                 root.typeAndSubmit();
                 return t.waitFor(() => Lock.unlockPending, 10000, "the pending unlock");
-            },
-            () => {
+            }, () => {
                 t.ok("pending: the curtains up", lockScreen.leaving, root.st());
                 Lock.clear();
                 FakeCtl.secureNow();
                 return t.hold(300);
-            },
-            () => t.ok("Escape while pending: locked, the curtains down", Lock.active && Lock.wanted && !Lock.unlockPending && !lockScreen.leaving, root.st()),
+            }, () => t.ok("Escape while pending: locked, the curtains down", Lock.active && Lock.wanted && !Lock.unlockPending && !lockScreen.leaving, root.st()),
             // Accepted before secure: the unlock waits, the curtains are up
             () => {
                 Lock.wanted = false;
                 return t.waitFor(() => !Lock.active, 5000, "the test's unlock");
-            },
-            () => {
+            }, () => {
                 FakeCtl.secureDelay = -1;
                 Lock.lock();
                 return t.waitFor(() => Lock.active, 5000, "the lock");
-            },
-            () => {
+            }, () => {
                 t.ok("not secure yet: locked", Lock.active && !Lock.secure, root.st());
                 root.typeAndSubmit();
                 return t.waitFor(() => Lock.unlockPending, 10000, "the pending unlock");
-            },
-            () => t.hold(300),
-            () => {
+            }, () => t.hold(300), () => {
                 t.ok("accepted before secure: pending, still locked, the curtains up", Lock.active && Lock.unlockPending && Lock.state === "verifying" && lockScreen.leaving, root.st());
                 FakeCtl.secureNow();
                 return t.waitFor(() => !Lock.active, 5000, "the unlock");
-            },
-            () => {
+            }, () => {
                 t.ok("secure: the pending unlock went", !Lock.active && !Lock.wanted, root.st());
                 t.ok("secure: the curtains there when the lock ended", root.leavingAtUnlock, root.st());
                 return t.waitFor(() => !lockScreen.leaving, 5000, "the curtains' end");
@@ -173,26 +159,21 @@ ShellRoot {
                 FakeCtl.secureDelay = -1;
                 Lock.lock();
                 return t.waitFor(() => Lock.active, 5000, "the lock");
-            },
-            () => {
+            }, () => {
                 root.typeAndSubmit();
                 return t.waitFor(() => Lock.unlockPending, 10000, "the pending unlock");
-            },
-            () => {
+            }, () => {
                 t.ok("pending, to be lost: the curtains up", lockScreen.leaving, root.st());
                 FakeCtl.end();
                 return t.waitFor(() => !Lock.active, 5000, "the end");
-            },
-            () => {
+            }, () => {
                 t.ok("lost while pending: the curtains gone with the lock", !root.leavingAtUnlock && !lockScreen.leaving, root.st());
                 t.ok("lost while pending: cancelled, the retry to come", !Lock.unlockPending && !Lock.wanted, root.st());
                 return t.waitFor(() => Lock.active && Lock.wanted, 5000, "the retry");
-            },
-            () => {
+            }, () => {
                 FakeCtl.secureNow();
                 return t.waitFor(() => Lock.secure, 5000, "secure");
-            },
-            () => {
+            }, () => {
                 t.ok("lost while pending: locked again, nothing unlocked it", Lock.active && Lock.wanted && !lockScreen.leaving, root.st());
                 Lock.wanted = false;
                 return t.waitFor(() => !Lock.active, 5000, "the test's unlock");
@@ -203,23 +184,18 @@ ShellRoot {
                 FakeCtl.secureDelay = 0;
                 Lock.lock();
                 return t.waitFor(() => Lock.active && Lock.secure, 5000, "the lock, secure");
-            },
-            () => {
+            }, () => {
                 FakeCtl.end();
                 return t.waitFor(() => !Lock.active, 5000, "the end");
-            },
-            () => {
+            }, () => {
                 t.ok("ended: the wish follows", !Lock.wanted, root.st());
                 return t.waitFor(() => Lock.active && Lock.wanted, 5000, "the retry");
-            },
-            () => {
+            }, () => {
                 t.ok("ended: retried, locked", Lock.active && Lock.wanted, root.st());
                 return t.waitFor(() => Lock.secure, 5000, "secure");
-            },
-            () => {
+            }, () => {
                 Lock.wanted = false;
                 return t.waitFor(() => !Lock.active, 5000, "the test's unlock");
-            }
-        ]
+            }]
     }
 }

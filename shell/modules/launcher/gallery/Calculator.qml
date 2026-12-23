@@ -44,7 +44,8 @@ Singleton {
     readonly property string error: result !== "" || pending ? "" : !qalcUsable ? Exit.notFound("qalc", "").text : forQalc ? "no result" : "not a calculation"
 
     // Copies nothing (the gallery's clipboard is the world's)
-    function copy(text: string): void {}
+    function copy(text: string): void {
+    }
 
     function looksLikeMath(text: string): bool {
         return CalcRules.looksLikeMath(text);

@@ -44,11 +44,11 @@ PanelSection {
     title: many ? "Displays" : "Display"
     focusTarget: levelKeys
     keys: displays.length === 0 ? [] : (many ? [
-                {
-                    keys: "↑ ↓",
-                    text: "The previous or next level"
-                }
-            ] : []).concat([
+            {
+                keys: "↑ ↓",
+                text: "The previous or next level"
+            }
+        ] : []).concat([
         {
             keys: "← → · wheel",
             text: "Step the focused level"

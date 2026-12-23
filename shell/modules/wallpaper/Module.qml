@@ -13,8 +13,7 @@ ModuleSpec {
             key: "wallpaper.enable"
             value: true
             label: "Wallpaper"
-            doc: "the shell draws the wallpaper, with its picker and the `wallpaper` IPC target; `false` "
-                + "for another wallpaper tool (swww, hyprpaper or similar)."
+            doc: "the shell draws the wallpaper, with its picker and the `wallpaper` IPC target; `false` for another wallpaper tool (swww, hyprpaper or similar)."
         },
         Key {
             key: "wallpaper.folder"
@@ -28,24 +27,21 @@ ModuleSpec {
             key: "wallpaper.default"
             value: ""
             label: "Default image"
-            doc: "the image shown while nothing has been picked (and when the pick can't be loaded at "
-                + "start); `\"\"`: only the colour."
+            doc: "the image shown while nothing has been picked (and when the pick can't be loaded at start); `\"\"`: only the colour."
         },
         Key {
             key: "wallpaper.fill"
             value: "cover"
             oneOf: ["cover", "contain", "center"]
             label: "Fill"
-            doc: "for images of another shape than the monitor: `\"cover\"` (covers it, cropping), "
-                + "`\"contain\"` (the whole image, bars in the colour) or `\"center\"` (native size)."
+            doc: "for images of another shape than the monitor: `\"cover\"` (covers it, cropping), `\"contain\"` (the whole image, bars in the colour) or `\"center\"` (native size)."
         },
         Key {
             key: "wallpaper.color"
             value: "#000000"
             color: true
             label: "Colour"
-            doc: "behind the image, and alone while there is none: anything Qt reads as a colour "
-                + "(`#rrggbb`, `#aarrggbb`, names like `red`)."
+            doc: "behind the image, and alone while there is none: anything Qt reads as a colour (`#rrggbb`, `#aarrggbb`, names like `red`)."
         },
         Key {
             key: "wallpaper.transition"
@@ -62,26 +58,26 @@ ModuleSpec {
             value: "move"
             oneOf: ["move", "preview", "enter"]
             label: "Set on"
-            doc: "what a move in the picker does: `\"move\"` sets the image after a short pause (on All "
-                + "screens every monitor's), Enter and Esc close; `\"preview\"` shows it on the desktop, Enter "
-                + "keeps it and Esc puts back the one before; `\"enter\"` only selects, Enter sets it."
+            doc: "what a move in the picker does: `\"move\"` sets the image after a short pause (on All screens every monitor's), Enter and Esc close; `\"preview\"` shows it on the desktop, Enter keeps it and Esc puts back the one before; `\"enter\"` only selects, Enter sets it."
         },
         Key {
             key: "wallpaper.openOn"
             value: "all"
             oneOf: ["all", "island"]
             label: "Opens on"
-            doc: "where the picker's screen control starts (more than one monitor, `wallpaper.perScreen`): "
-                + "`\"all\"` (All screens) or `\"island\"` (the island's monitor)."
-            needs: ({ key: "wallpaper.perScreen", value: true, text: "Needs one wallpaper per screen" })
+            doc: "where the picker's screen control starts (more than one monitor, `wallpaper.perScreen`): `\"all\"` (All screens) or `\"island\"` (the island's monitor)."
+            needs: ({
+                    key: "wallpaper.perScreen",
+                    value: true,
+                    text: "Needs one wallpaper per screen"
+                })
         },
         Key {
             key: "wallpaper.rotate"
             value: "off"
             oneOf: ["off", "timed", "login"]
             label: "Change"
-            doc: "`\"off\"`, `\"timed\"` (every `interval` minutes) or `\"login\"` (once per boot, at the shell's "
-                + "first start)."
+            doc: "`\"off\"`, `\"timed\"` (every `interval` minutes) or `\"login\"` (once per boot, at the shell's first start)."
         },
         // A Timer's interval is an int of ms (max ~35791 min)
         Key {
@@ -93,14 +89,17 @@ ModuleSpec {
             unit: "minutes"
             label: "Every"
             doc: "minutes between timed changes (1 to 10080, a week)."
-            needs: ({ key: "wallpaper.rotate", value: "timed", text: "Needs timed rotation" })
+            needs: ({
+                    key: "wallpaper.rotate",
+                    value: "timed",
+                    text: "Needs timed rotation"
+                })
         },
         Key {
             key: "wallpaper.perScreen"
             value: true
             label: "Per screen"
-            doc: "each monitor its own image, the picker with a screen control for more than one; "
-                + "`false` sets every monitor at once."
+            doc: "each monitor its own image, the picker with a screen control for more than one; `false` sets every monitor at once."
         }
     ]
     sections: [

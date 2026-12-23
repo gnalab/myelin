@@ -114,8 +114,7 @@ ShellRoot {
         }
 
         prefix: "view-connect service: "
-        steps: [
-            () => {
+        steps: [() => {
                 ok("nmcli is there", Network.nmcliAvailable);
                 Vpn.viewing = true;
                 return plan("fail");
@@ -124,8 +123,7 @@ ShellRoot {
             () => {
                 ok("a join starts", root.join("First"));
                 return waitFor(() => !Network.joinBusy && Network.joinError !== "", 10000, "the first join's failure");
-            },
-            () => {
+            }, () => {
                 ok("the first join's error shows", Network.joinError !== "", Network.joinError);
                 return plan("hang");
             },
@@ -138,8 +136,7 @@ ShellRoot {
                 check("the second join is the one", Network.joinName, "Second");
                 ok("a join while one runs waits", !root.join("Third") && Network.joinName === "Second", Network.joinName);
                 return waitFor(() => Network.joinStage === "up", 10000, "the second join's up");
-            },
-            () => hold(300),
+            }, () => hold(300),
             // Cancel: `connection down` of the join's profile
             () => {
                 t.before = Network.joinUuid;
@@ -149,10 +146,7 @@ ShellRoot {
                 ok("newUuid: a new one each call", uuid.test(a) && uuid.test(b) && a !== b && a !== t.before, `${a} ${b}`);
                 Network.cancelJoin();
                 return waitFor(() => !Network.joinBusy, 10000, "the cancelled join's end");
-            },
-            () => hold(500),
-            () => readCalls(),
-            () => {
+            }, () => hold(500), () => readCalls(), () => {
                 const l = lines();
                 ok("cancel: connection down of the join's profile", l.some(c => c === `connection down uuid ${t.before}`), l.join(" | "));
                 check("cancel: no error after it", Network.joinError, "");
@@ -167,9 +161,7 @@ ShellRoot {
                     state: 0
                 });
                 return hold(500);
-            },
-            () => readCalls(),
-            () => {
+            }, () => readCalls(), () => {
                 const l = lines();
                 ok("cancel: connection down of a network's profile", l.some(c => c === "connection down uuid u-cafe"), l.join(" | "));
                 // An attempt whose down is refused (polkit): Cancel ends it
@@ -181,9 +173,7 @@ ShellRoot {
                 ok("attempt: not busy after the cancel", !Network.busyWith(refused));
                 check("attempt: no failure after the cancel", Network.failedName, "");
                 return hold(500);
-            },
-            () => readCalls(),
-            () => {
+            }, () => readCalls(), () => {
                 const l = lines();
                 ok("attempt: the refused down ran", l.some(c => c === "connection down uuid u-refused"), l.join(" | "));
                 ok("attempt: still ended after the refusal", Network.attempt === null);
@@ -199,9 +189,7 @@ ShellRoot {
                 Network.begin(netA, true);
                 ok("retry: the attempt goes on", Network.attempt === netA);
                 return hold(500);
-            },
-            () => readCalls(),
-            () => {
+            }, () => readCalls(), () => {
                 const l = lines();
                 ok("retry: no down of its own profile", !l.some(c => c === "connection down uuid u-alpha"), l.join(" | "));
                 check("retry: no failure", Network.failedName, "");
@@ -211,9 +199,7 @@ ShellRoot {
                 ok("a then b: b is the attempt", Network.attempt === netB);
                 check("a then b: no failure of a", Network.failedName, "");
                 return hold(500);
-            },
-            () => readCalls(),
-            () => {
+            }, () => readCalls(), () => {
                 const l = lines();
                 ok("a then b: a's profile goes down", l.some(c => c === "connection down uuid u-alpha"), l.join(" | "));
                 ok("a then b: b's does not", !l.some(c => c === "connection down uuid u-beta"), l.join(" | "));
@@ -224,19 +210,14 @@ ShellRoot {
                 return plan("hang");
             },
             // A VPN profile that connects: Cancel, and no failure after it
-            () => waitFor(() => (Vpn.source("nm")?.rows ?? []).length > 0, 10000, "the VPN profiles"),
-            () => {
+            () => waitFor(() => (Vpn.source("nm")?.rows ?? []).length > 0, 10000, "the VPN profiles"), () => {
                 Vpn.pick("nm", "u-office");
                 return waitFor(() => Vpn.row("nm", "u-office")?.connecting ?? false, 10000, "the profile connecting");
-            },
-            () => {
+            }, () => {
                 ok("vpn: the source can cancel", Vpn.source("nm").canCancel);
                 Vpn.cancel("nm", "u-office");
                 return waitFor(() => !(Vpn.row("nm", "u-office")?.connecting ?? true), 15000, "the profile's up to end");
-            },
-            () => hold(500),
-            () => readCalls(),
-            () => {
+            }, () => hold(500), () => readCalls(), () => {
                 const l = lines();
                 ok("vpn: connection down of the profile", l.some(c => c === "--wait 30 connection down uuid u-office"), l.join(" | "));
                 const r = Vpn.row("nm", "u-office");
@@ -251,7 +232,6 @@ ShellRoot {
                 });
                 // No secret on argv
                 ok("the secret is on no argv", !l.some(c => c.includes(root.secret)));
-            }
-        ]
+            }]
     }
 }

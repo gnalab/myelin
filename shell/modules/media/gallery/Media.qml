@@ -26,26 +26,26 @@ Singleton {
     readonly property var data: Fixture.world.media ?? {}
 
     readonly property var players: Players.shown((data.players ?? []).map(p => ({
-                    identity: p.identity ?? "",
-                    desktopEntry: p.desktopEntry ?? "",
-                    dbusName: p.dbusName ?? "",
-                    trackTitle: p.title ?? "",
-                    trackArtist: p.artist ?? "",
-                    trackAlbum: p.album ?? "",
-                    trackArtUrl: p.art ? Paths.url(p.art) : "",
-                    isPlaying: p.playing ?? false,
-                    playbackState: p.playbackState ?? "paused",
-                    length: p.length ?? 0,
-                    position: p.position ?? 0,
-                    positionSupported: true,
-                    lengthSupported: true,
-                    canTogglePlaying: p.canTogglePlaying ?? true,
-                    canSeek: p.canSeek ?? true,
-                    canGoNext: p.canGoNext ?? true,
-                    canGoPrevious: p.canGoPrevious ?? true,
-                    canRaise: p.canRaise ?? true,
-                    stamp: p.stamp ?? 0
-                })), Settings.values.media.hide)
+                identity: p.identity ?? "",
+                desktopEntry: p.desktopEntry ?? "",
+                dbusName: p.dbusName ?? "",
+                trackTitle: p.title ?? "",
+                trackArtist: p.artist ?? "",
+                trackAlbum: p.album ?? "",
+                trackArtUrl: p.art ? Paths.url(p.art) : "",
+                isPlaying: p.playing ?? false,
+                playbackState: p.playbackState ?? "paused",
+                length: p.length ?? 0,
+                position: p.position ?? 0,
+                positionSupported: true,
+                lengthSupported: true,
+                canTogglePlaying: p.canTogglePlaying ?? true,
+                canSeek: p.canSeek ?? true,
+                canGoNext: p.canGoNext ?? true,
+                canGoPrevious: p.canGoPrevious ?? true,
+                canRaise: p.canRaise ?? true,
+                stamp: p.stamp ?? 0
+            })), Settings.values.media.hide)
     readonly property var player: Players.current(players, p => p.stamp)
     readonly property var playingPlayer: Players.playing(players)
     readonly property bool available: player !== null

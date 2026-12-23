@@ -15,17 +15,14 @@ ModuleSpec {
             key: "launcher.enable"
             value: true
             label: "Launcher"
-            doc: "the Launcher panel and its dock icon: apps, the calculator and the command mode. `false` "
-                + "turns it off: the usage and command-history files are neither read nor written. Links in "
-                + "notifications still start, each in its own scope."
+            doc: "the Launcher panel and its dock icon: apps, the calculator and the command mode. `false` turns it off: the usage and command-history files are neither read nor written. Links in notifications still start, each in its own scope."
         },
         Key {
             key: "launcher.hide"
             value: []
             element: "string"
             label: "Hidden apps"
-            doc: "apps the launcher never lists, by desktop entry id: its file name without `.desktop` "
-                + "(`org.gnome.Settings`), in any case."
+            doc: "apps the launcher never lists, by desktop entry id: its file name without `.desktop` (`org.gnome.Settings`), in any case."
         },
         // The pattern refuses an unclosed '...' or "..." (a backslash pair
         // inside), a trailing backslash and a value of spaces and tabs only
@@ -35,34 +32,27 @@ ModuleSpec {
             pattern: /^(?=[\s\S]*[^ \t])(?:[^'"\\]|\\[\s\S]|'[^']*'|"(?:[^"\\]|\\[\s\S])*")*$/
             hint: "a command, its quotes closed (e.g. foot -e)"
             label: "Terminal"
-            doc: "the command an app with `Terminal=true` and a command run with Shift+Enter run in; the "
-                + "command follows as its arguments, as they are. A shell command line, read by `sh`: quotes, "
-                + "`$VARIABLES`, `~` and globs expand. E.g. `\"foot -e\"`, `\"kitty --\"`, "
-                + "`\"alacritty -e\"`."
+            doc: "the command an app with `Terminal=true` and a command run with Shift+Enter run in; the command follows as its arguments, as they are. A shell command line, read by `sh`: quotes, `$VARIABLES`, `~` and globs expand. E.g. `\"foot -e\"`, `\"kitty --\"`, `\"alacritty -e\"`."
         },
         Key {
             key: "launcher.calculator"
             value: "prefix"
             oneOf: ["prefix", "auto", "off"]
             label: "Calculator"
-            doc: "`\"prefix\"` (`=` typed first switches to the calculator), `\"auto\"` (also typed "
-                + "text of digits, operators and parentheses only, its result above the apps) or "
-                + "`\"off\"` (`=` is plain text)."
+            doc: "`\"prefix\"` (`=` typed first switches to the calculator), `\"auto\"` (also typed text of digits, operators and parentheses only, its result above the apps) or `\"off\"` (`=` is plain text)."
         },
         Key {
             key: "launcher.run"
             value: true
             label: "Command mode"
-            doc: "the command mode (`$` typed first); off, `$` is plain text (and `launcher.shiftEnter: "
-                + "\"run\"` runs nothing)."
+            doc: "the command mode (`$` typed first); off, `$` is plain text (and `launcher.shiftEnter: \"run\"` runs nothing)."
         },
         Key {
             key: "launcher.tab"
             value: "mode"
             oneOf: ["mode", "next"]
             label: "Tab"
-            doc: "`\"mode\"` (Tab switches between apps, calculator and command, Shift+Tab back) or "
-                + "`\"next\"` (Tab and Shift+Tab move the selection like Down and Up)."
+            doc: "`\"mode\"` (Tab switches between apps, calculator and command, Shift+Tab back) or `\"next\"` (Tab and Shift+Tab move the selection like Down and Up)."
         },
         Key {
             key: "launcher.frecency"
@@ -80,8 +70,7 @@ ModuleSpec {
             min: 0
             integer: true
             label: "Recent commands"
-            doc: "commands kept for the command mode's Recent list (a whole number, at least 0); 0 keeps "
-                + "none and empties the file, a lower number shortens it at once."
+            doc: "commands kept for the command mode's Recent list (a whole number, at least 0); 0 keeps none and empties the file, a lower number shortens it at once."
             advanced: true
         },
         Key {
@@ -89,8 +78,7 @@ ModuleSpec {
             value: "workspace"
             oneOf: ["workspace", "run"]
             label: "Shift+Enter"
-            doc: "Shift+Enter in the app search: `\"workspace\"` (the selected app on a new empty "
-                + "workspace) or `\"run\"` (the typed text as a command)."
+            doc: "Shift+Enter in the app search: `\"workspace\"` (the selected app on a new empty workspace) or `\"run\"` (the typed text as a command)."
         }
     ]
     panels: [

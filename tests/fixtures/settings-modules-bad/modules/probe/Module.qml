@@ -77,7 +77,10 @@ ModuleSpec {
         Key {
             key: "probe.waits"
             value: 1
-            needs: ({ key: "probe.ghost", value: true })
+            needs: ({
+                    key: "probe.ghost",
+                    value: true
+                })
         }
     ]
     barParts: BarPartSpec {

@@ -104,7 +104,13 @@ Singleton {
     }
 
     function switchLayout(step: int): void {
-        send({ Action: { SwitchLayout: { layout: step > 0 ? "Next" : "Prev" } } });
+        send({
+            Action: {
+                SwitchLayout: {
+                    layout: step > 0 ? "Next" : "Prev"
+                }
+            }
+        });
     }
 
     function recount(): void {
@@ -121,25 +127,53 @@ Singleton {
     }
 
     function focusWorkspace(id: int): void {
-        send({ Action: { FocusWorkspace: { reference: { Id: id } } } });
+        send({
+            Action: {
+                FocusWorkspace: {
+                    reference: {
+                        Id: id
+                    }
+                }
+            }
+        });
     }
 
     function focusOutput(name: string): void {
-        send({ Action: { FocusMonitor: { output: name } } });
+        send({
+            Action: {
+                FocusMonitor: {
+                    output: name
+                }
+            }
+        });
     }
 
     // Also allowed while the session is locked
     function powerOffMonitors(): void {
-        send({ Action: { PowerOffMonitors: {} } });
+        send({
+            Action: {
+                PowerOffMonitors: {}
+            }
+        });
     }
 
     function powerOnMonitors(): void {
-        send({ Action: { PowerOnMonitors: {} } });
+        send({
+            Action: {
+                PowerOnMonitors: {}
+            }
+        });
     }
 
     // skip_confirmation: else niri asks again after the power view's click
     function quit(): void {
-        send({ Action: { Quit: { skip_confirmation: true } } });
+        send({
+            Action: {
+                Quit: {
+                    skip_confirmation: true
+                }
+            }
+        });
     }
 
     function send(request: var): void {
@@ -156,27 +190,40 @@ Singleton {
             raw = event.WorkspacesChanged.workspaces;
             markSwitched(before, raw);
         } else if (event.WorkspaceActivated) {
-            const { id, focused } = event.WorkspaceActivated;
+            const {
+                id,
+                focused
+            } = event.WorkspaceActivated;
             const target = raw.find(ws => ws.id === id);
             if (!target)
                 return;
             // Also sent when only the focused output changes: markSwitched ignores that
             const before = raw;
             raw = raw.map(ws => Object.assign({}, ws, {
-                is_active: ws.output === target.output ? ws.id === id : ws.is_active,
-                is_focused: focused ? ws.id === id : ws.is_focused
-            }));
+                    is_active: ws.output === target.output ? ws.id === id : ws.is_active,
+                    is_focused: focused ? ws.id === id : ws.is_focused
+                }));
             markSwitched(before, raw);
         } else if (event.WorkspaceUrgencyChanged) {
-            const { id, urgent } = event.WorkspaceUrgencyChanged;
-            raw = raw.map(ws => ws.id === id ? Object.assign({}, ws, { is_urgent: urgent }) : ws);
+            const {
+                id,
+                urgent
+            } = event.WorkspaceUrgencyChanged;
+            raw = raw.map(ws => ws.id === id ? Object.assign({}, ws, {
+                    is_urgent: urgent
+                }) : ws);
         } else if (event.WorkspaceActiveWindowChanged) {
             // Only whether a workspace has an active window matters
-            const { workspace_id, active_window_id } = event.WorkspaceActiveWindowChanged;
+            const {
+                workspace_id,
+                active_window_id
+            } = event.WorkspaceActiveWindowChanged;
             const none = active_window_id === null || active_window_id === undefined;
             const target = raw.find(ws => ws.id === workspace_id);
             if (target && (target.active_window_id === null || target.active_window_id === undefined) !== none)
-                raw = raw.map(ws => ws.id === workspace_id ? Object.assign({}, ws, { active_window_id }) : ws);
+                raw = raw.map(ws => ws.id === workspace_id ? Object.assign({}, ws, {
+                        active_window_id
+                    }) : ws);
         } else if (event.WindowsChanged) {
             const spaces = {};
             for (const w of event.WindowsChanged.windows)
@@ -197,7 +244,10 @@ Singleton {
             delete windowSpaces[id];
             recount();
         } else if (event.KeyboardLayoutsChanged) {
-            const { names, current_idx } = event.KeyboardLayoutsChanged.keyboard_layouts;
+            const {
+                names,
+                current_idx
+            } = event.KeyboardLayoutsChanged.keyboard_layouts;
             layoutNames = names;
             layoutIndex = current_idx;
         } else if (event.KeyboardLayoutSwitched) {
@@ -280,7 +330,8 @@ Singleton {
         }
 
         path: root.socketPath
-        onConnectedChanged: if (connected) flushQueue()
+        onConnectedChanged: if (connected)
+            flushQueue()
 
         parser: SplitParser {
             onRead: line => {

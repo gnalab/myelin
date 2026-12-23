@@ -88,8 +88,7 @@ ShellRoot {
         id: t
 
         prefix: "side: "
-        steps: [
-            () => {
+        steps: [() => {
                 Niri.workspaces = root.wsX;
                 Compositor.stepWorkspace("X", 1);
                 Compositor.stepWorkspace("X", -1);
@@ -103,35 +102,29 @@ ShellRoot {
                 t.check("stepWorkspace: X next, X previous, Y next (none), X past the end (none), X previous from the end", root.focused(), [13, 11, 13]);
                 Niri.calls = [];
                 return t.waitFor(() => strip.visible, 3000, "the strip");
-            },
-            () => {
+            }, () => {
                 const s = strip.contentItem;
                 input.mouseWheel(s, s.width / 2, s.height / 2, 0, -120);
                 input.mouseWheel(s, s.width / 2, s.height / 2, 0, -120);
                 return t.hold(400);
-            },
-            () => {
+            }, () => {
                 const s = strip.contentItem;
                 input.mouseWheel(s, s.width / 2, s.height / 2, 0, 120);
                 return t.waitFor(() => root.focused().length >= 2, 2000, "the wheel's steps");
-            },
-            () => t.hold(200),
-            () => {
+            }, () => t.hold(200), () => {
                 t.check("wheel: down (the next), down at once (dropped), up later (the previous)", root.focused(), [13, 11]);
                 Niri.calls = [];
                 const d = root.dot(13);
                 t.ok("dot 13 found", d !== null, null);
                 input.mouseClick(d, d.width / 2, d.height / 2);
                 return t.waitFor(() => root.focused().length > 0, 2000, "the click's focus");
-            },
-            () => {
+            }, () => {
                 t.check("click on dot 13: focuses it", root.focused(), [13]);
                 Niri.fullscreenOutputs = ["X"];
                 t.ok("fullscreen on X: hidden", strip.visible === false, strip.visible);
                 Niri.fullscreenOutputs = ["Y"];
                 t.ok("fullscreen on Y: shown", strip.visible === true, strip.visible);
                 Niri.fullscreenOutputs = [];
-            }
-        ]
+            }]
     }
 }

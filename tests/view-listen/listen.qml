@@ -2,336 +2,310 @@ import qs.controls
 import qs.patterns
 import qs.widgets
 
-    // tests/view-listen: the sound and media panels (cut into the gallery
-    // shell by test.sh; `root`, `body`, `screen` and `pointer` are the
-    // gallery's). Audio and Media are the gallery's fakes: their `calls`
-    // list what the views asked for.
-    GalleryRunner {
-        id: t
+// tests/view-listen: the sound and media panels (cut into the gallery
+// shell by test.sh; `root`, `body`, `screen` and `pointer` are the
+// gallery's). Audio and Media are the gallery's fakes: their `calls`
+// list what the views asked for.
+GalleryRunner {
+    id: t
 
-        prefix: "listen: "
-        gallery: root
-        body: body
-        pointer: pointer
+    prefix: "listen: "
+    gallery: root
+    body: body
+    pointer: pointer
 
-        // The fake's last call: [fn, ...args]
-        function last(fake: var): var {
-            const c = fake.calls[fake.calls.length - 1];
-            return c ? [c.fn].concat(c.args) : null;
-        }
-
-        // An app's row (its ListBox delegate) in the sound panel
-        function appRow(app: string): var {
-            const l = piece(panel("sound"), ListBox, "apps");
-            for (let i = 0; i < l.count; i++) {
-                const row = l.itemAtIndex(i);
-                if (row?.modelData === app)
-                    return row;
-            }
-            return null;
-        }
-
-        // `a` and `b` (items) overlap across, in the window
-        function overlapX(a: var, b: var): bool {
-            const pa = a.mapToItem(null, 0, 0).x, pb = b.mapToItem(null, 0, 0).x;
-            return pa < pb + b.width && pb < pa + a.width;
-        }
-
-        steps: [
-            // The apps' list takes the room under the volume and the chip,
-            // cut through a row's middle; the keys reach its last app: in
-            // the list's view (and the body's while that scrolls too)
-            () => scene("sound/apps-many", {
-                    settings: {
-                        island: {
-                            scale: 1.5
-                        }
-                    }
-                }),
-            () => {
-                const p = panel("sound");
-                const l = piece(p, ListBox, "apps");
-                check("apps: the list's room is the panel's level", l.room, p.listRoom);
-                ok("apps: the list in it, scrolling", l.scrolls && l.height === l.heightIn(p.listRoom), [l.scrolls, l.height, p.listRoom]);
-                p.focusAt(p.rows().length - 1);
-                return waitFor(() => {
-                    const last = l.itemAtIndex(l.count - 1);
-                    return last !== null && inView(l, last) && inView(p.bodyScroll.flick, last);
-                }, 3000, "apps: the last app in view");
-            },
-            () => {
-                const l = piece(panel("sound"), ListBox, "apps");
-                ok("apps: the last app's slider has the keyboard", l.itemAtIndex(l.count - 1).row.control.activeFocus);
-                ok("apps: the list scrolled to it", l.contentY > l.originY, l.contentY);
-            },
-            // Typing a level: 35 sets the volume to 0.35; past the top it
-            // is the top; an app's too
-            () => scene("sound/default"),
-            () => {
-                const p = panel("sound");
-                const volume = pieces(p, LevelRow)[0];
-                const field = piece(volume, NumberField);
-                ok("typing: the volume's value is a field", field !== null && field.visible, field?.visible);
-                check("typing: in percent", [field?.value, field?.unit], [62, "%"]);
-                Audio.calls = [];
-                p.editVolume();
-                check("typing: selected for typing", field.editing, true);
-                field.type("35");
-                field.accept();
-                check("typing: 35 sets 0.35", last(Audio), ["setVolume", 0.35]);
-                check("typing: done", field.editing, false);
-                field.type("999");
-                field.accept();
-                check("typing: past the top, the top", last(Audio), ["setVolume", Audio.max]);
-                const app = appRow("Firefox").row;
-                app.field.type("20");
-                app.field.accept();
-                check("typing: an app's level", last(Audio), ["setAppVolume", "Firefox", 0.2]);
-            },
-            // sound.hide leaves outputs out of the Menu, by node name or by
-            // the name they show in any case; the one in use stays
-            () => scene("sound/bluetooth", {
-                    settings: {
-                        sound: {
-                            hide: ["alsa_output.pci-0000_01_00.1.hdmi-stereo", "SCARLETT 2i2 usb", "WH-1000XM4"]
-                        }
-                    }
-                }),
-            () => {
-                piece(panel("sound"), Chip, "outputs").click();
-                return waitFor(() => menu().shown, 3000, "hide: the outputs' Menu");
-            },
-            () => {
-                check("hide: the hidden outputs left out, the one in use kept", texts(menu().items), ["Built-in Audio Analog Stereo", "WH-1000XM4"]);
-                IslandState.closeMenu();
-                return waitFor(() => !IslandState.menuShown, 3000, "hide: the Menu closed");
-            },
-            // The output chip opens the outputs as the island's Menu under
-            // it (manySinks: four outputs, the headset in use)
-            () => scene("sound/bluetooth"),
-            () => {
-                const chip = piece(panel("sound"), Chip, "outputs");
-                ok("outputs: the chip has a chevron", chip?.chevron === true, chip?.chevron);
-                check("outputs: no menu yet", IslandState.menuShown, false);
-                chip.click();
-                return waitFor(() => menu().shown, 3000, "the outputs' Menu");
-            },
-            () => {
-                const chip = piece(panel("sound"), Chip, "outputs");
-                const m = menu();
-                check("outputs: the Menu's anchor is the chip", IslandState.menuSpec?.anchorItem === chip, true);
-                check("outputs: one entry per output", texts(m.items), Audio.sinks.map(n => n.description));
-                check("outputs: the one in use checked", checked(m.items), ["WH-1000XM4"]);
-                check("outputs: its battery as detail", m.items[1].detail, "80%");
-                check("outputs: the chip lit while it shows", chip.menuOpen, true);
-                const below = m.mapToItem(null, 0, 0).y >= chip.mapToItem(null, 0, chip.height).y;
-                ok("outputs: the Menu under the chip", below, [m.mapToItem(null, 0, 0).y, chip.mapToItem(null, 0, chip.height).y]);
-                // A pick: the Scarlett becomes the default
-                Audio.calls = [];
-                m.pick(2);
-                return waitFor(() => !IslandState.menuShown, 3000, "the Menu closed by the pick");
-            },
-            () => {
-                const chip = piece(panel("sound"), Chip, "outputs");
-                check("outputs: a pick sets the default output", last(Audio)?.map(a => a?.name ?? a), ["setDefaultSink", Audio.sinks[2].name]);
-                check("outputs: once", Audio.calls.length, 1);
-                check("outputs: the chip not lit once it closed", chip.menuOpen, false);
-                // Play on: a right click on Firefox's row, 60 px in
-                const row = appRow("Firefox");
-                ok("playon: Firefox has a row", row !== null);
-                Audio.calls = [];
-                pointer.mouseClick(row, 60, row.height / 2, Qt.RightButton);
-                return waitFor(() => menu().shown, 3000, "Play on's Menu");
-            },
-            () => {
-                const m = menu();
-                const row = appRow("Firefox");
-                const anchor = IslandState.menuSpec?.anchorItem;
-                ok("playon: the Menu at the app's row", anchor !== null && anchor.parent === row, anchor?.parent);
-                check("playon: where the click was", Math.round(anchor.mapToItem(row, 0, 0).x), 60);
-                check("playon: \"Play on\" its first line", m.items[0].text, "Play on");
-                check("playon: that line takes no pick", m.usable(0), false);
-                check("playon: that line is the Menu's title", m.items[0].isTitle, true);
-                check("playon: then the outputs", texts(m.items).slice(1), Audio.sinks.map(n => n.description));
-                check("playon: the app's output checked", checked(m.items), [Audio.appOutput("Firefox").description]);
-                check("playon: the menu opens on it", m.current, 2);
-                check("playon: the output chip not lit by another menu", piece(panel("sound"), Chip, "outputs").menuOpen, false);
-                check("playon: nothing asked yet", Audio.calls, []);
-                m.pick(3);
-                return waitFor(() => !IslandState.menuShown, 3000, "the Menu closed by the pick");
-            },
-            () => {
-                check("playon: a pick moves the app's stream", last(Audio)?.map(a => a?.name ?? a), ["playOn", "Firefox", Audio.sinks[2].name]);
-                check("playon: the default output stays", Audio.calls.some(c => c.fn === "setDefaultSink"), false);
-                // The pointer on an app's name: its row doesn't light
-                const row = appRow("Firefox");
-                pointer.mouseMove(row, 60, row.height / 2);
-                return hold(2 * Theme.hoverIn + 100);
-            },
-            () => {
-                const row = appRow("Firefox");
-                const lit = pieces(row, HoverFill).filter(h => h.visible && h.shown && h.opacity > 0);
-                check("rows: an app's row never lights", lit.length, 0);
-                check("rows: no row fill of its own", findAll(row, x => x instanceof ItemRow || x instanceof SelectionFill).length, 0);
-                // On its toggle, only the toggle lights
-                const toggle = piece(row, IconButton);
-                pointer.mouseMove(toggle, toggle.width / 2, toggle.height / 2);
-                return waitFor(() => toggle.hovered, 3000, "the pointer on the toggle");
-            },
-            () => {
-                const row = appRow("Firefox");
-                const toggle = piece(row, IconButton);
-                const lit = pieces(row, HoverFill).filter(h => h.visible && h.shown);
-                ok("rows: the toggle lights, nothing else", lit.length === 1 && toggle.background.children.includes(lit[0]), lit.length);
-                pointer.mouseMove(screen, -40, -40);
-                // A menu goes when the island switches to another panel
-                piece(panel("sound"), Chip, "outputs").click();
-                return waitFor(() => IslandState.menuShown, 3000, "the outputs' Menu");
-            },
-            () => {
-                IslandState.open("media", false);
-                return waitFor(() => IslandState.mode === "media", 3000, "the media panel");
-            },
-            () => {
-                check("switch: the menu closed with the panel", IslandState.menuShown, false);
-                check("switch: no menu shows", menu().shown, false);
-            },
-            // Long player names: the last chips fold into +2 by width, clear
-            // of the transport
-            () => scene("media/chips-long"),
-            () => {
-                const p = panel("media");
-                const row = piece(p, FoldRow, "players");
-                check("chips: chips-long folds the last two", row.folded.map(e => e.text), ["Chromium (Profile 2)", "Celluloid Video Player"]);
-                const chips = pieces(row, Chip).filter(c => c.visible);
-                check("chips: two chips and +2", chips.map(c => c.text), ["Spotify", "Firefox Developer Edition", "+2"]);
-                const previous = pieces(p, IconButton).find(b => b.name === "Previous");
-                ok("chips: clear of the transport", chips.every(c => !overlapX(c, previous)) && row.mapToItem(null, row.width, 0).x <= previous.mapToItem(null, 0, 0).x, row.width);
-                check("chips: the current one lit", chips.filter(c => c.active).map(c => c.text), ["Spotify"]);
-            },
-            // Past media.players: three chips and the rest in "+5"; its Menu
-            // under it, each player's state as detail
-            () => scene("media/more"),
-            () => {
-                const p = panel("media");
-                const row = piece(p, FoldRow, "players");
-                const chips = pieces(row, Chip).filter(c => c.visible);
-                check("chips: media.players chips and +5", chips.map(c => c.text), ["Spotify", "Firefox", "mpv", "+5"]);
-                Media.calls = [];
-                chips[3].click();
-                return waitFor(() => menu().shown, 3000, "the players' Menu");
-            },
-            () => {
-                const p = panel("media");
-                const row = piece(p, FoldRow, "players");
-                const m = menu();
-                const more = pieces(row, Chip).find(c => c.visible && c.text === "+5");
-                check("chips: the Menu under +5", IslandState.menuSpec?.anchorItem === more, true);
-                check("chips: the row's own Menu stays shut", row.menu.shown, false);
-                check("chips: the folded players in it", texts(m.items), row.folded.map(e => e.text));
-                check("chips: each with its state", Array.from(m.items).map(e => e.detail), row.folded.map(e => e.player.isPlaying ? "playing" : Media.stopped(e.player) ? "stopped" : "paused"));
-                ok("chips: a playing one says so", Array.from(m.items).some(e => e.detail === "playing"));
-                const signal = Array.from(m.items).findIndex(e => e.text === "Signal");
-                m.pick(signal);
-                return waitFor(() => !IslandState.menuShown, 3000, "the Menu closed by the pick");
-            },
-            () => {
-                const c = Media.calls[Media.calls.length - 1];
-                check("chips: a pick selects that player", c ? [c.fn, c.args[0].identity] : null, ["select", "Signal"]);
-            },
-            // The time under the pointer in the elapsed time's place
-            () => scene("media/playing"),
-            () => {
-                const p = panel("media");
-                const bar = piece(p, SeekBar);
-                pointer.mouseMove(bar, bar.width * 0.2, bar.height / 2);
-                return waitFor(() => bar.pointerValue >= 0, 3000, "the pointer on the seek bar");
-            },
-            () => {
-                const p = panel("media");
-                const bar = piece(p, SeekBar);
-                const length = Media.player.length;
-                const want = p.clock(bar.pointerValue * length);
-                const elapsed = pieces(p, Label).find(l => l.text === want && l.tone === "accent") ?? null;
-                ok("seek: the pointer's time in the elapsed slot, in the accent", elapsed !== null, want);
-                ok("seek: left of the total", elapsed !== null && elapsed.mapToItem(null, 0, 0).x < bar.mapToItem(null, bar.width / 2, 0).x);
-                check("seek: nothing floats over the bar", pieces(bar, Label).length, 0);
-                pointer.mouseMove(screen, -40, -40);
-                return waitFor(() => bar.pointerValue < 0, 3000, "the pointer gone");
-            },
-            () => {
-                const p = panel("media");
-                ok("seek: the elapsed time back in the plain ink", pieces(p, Label).some(l => l.text === p.clock(p.elapsed) && l.tone === ""));
-            },
-            // Play or pause, a button: the pointer lights it, a click toggles, the keyboard stays
-            // with the panel
-            () => scene("media/playing"),
-            () => {
-                const disc = find(panel("media"), x => x.name === "Pause" && x.icon?.name === "pause");
-                ok("disc: the play button shows Pause", disc !== null);
-                pointer.mouseMove(disc, disc.width / 2, disc.height / 2);
-                return waitFor(() => disc.hovered, 2000, "the pointer on the disc");
-            },
-            () => {
-                const p = panel("media");
-                const disc = find(p, x => x.name === "Pause" && x.icon?.name === "pause");
-                ok("disc: the pointer lights it", pieces(disc, HoverFill).some(h => h.shown));
-                Media.calls = [];
-                pointer.mouseClick(disc, disc.width / 2, disc.height / 2);
-                check("disc: a click toggles playing", last(Media), ["togglePlaying"]);
-                check("disc: the keyboard stays with the panel", [disc.activeFocus, p.activeFocus], [false, true]);
-                pointer.mouseMove(screen, -40, -40);
-            },
-            // An app's level and mute come from its streams, the real Audio's rules (Sinks.js): the
-            // loudest stream's level; muted only when all are
-            () => scene("sound/default", {
-                    world: {
-                        audio: {
-                            streams: [
-                                {
-                                    app: "Firefox",
-                                    volume: 0.3
-                                },
-                                {
-                                    app: "Firefox",
-                                    volume: 0.8,
-                                    muted: true
-                                },
-                                {
-                                    app: "Firefox",
-                                    volume: 0.5
-                                },
-                                {
-                                    app: "Signal",
-                                    volume: 0.4,
-                                    muted: true
-                                },
-                                {
-                                    app: "Signal",
-                                    volume: 0.2,
-                                    muted: true
-                                }
-                            ]
-                        }
-                    }
-                }),
-            () => {
-                check("streams: an app's level is its loudest stream's", Audio.appVolume("Firefox"), 0.8);
-                check("streams: one muted stream of several leaves it unmuted", Audio.appMuted("Firefox"), false);
-                check("streams: all muted: muted", Audio.appMuted("Signal"), true);
-            },
-            // With the key help open a key only closes it: m mutes nothing
-            () => scene("sound/default"),
-            () => {
-                const p = panel("sound");
-                key(Qt.Key_F1);
-                check("help: F1 shows the sound panel's keys", p.helpShown, true);
-                Audio.calls = [];
-                key(Qt.Key_M);
-                check("help: m closes it", p.helpShown, false);
-                check("help: m with the help open mutes nothing", Audio.calls, []);
-                key(Qt.Key_M);
-                check("help: m afterwards mutes", last(Audio), ["toggleMute"]);
-            }
-        ]
+    // The fake's last call: [fn, ...args]
+    function last(fake: var): var {
+        const c = fake.calls[fake.calls.length - 1];
+        return c ? [c.fn].concat(c.args) : null;
     }
+
+    // An app's row (its ListBox delegate) in the sound panel
+    function appRow(app: string): var {
+        const l = piece(panel("sound"), ListBox, "apps");
+        for (let i = 0; i < l.count; i++) {
+            const row = l.itemAtIndex(i);
+            if (row?.modelData === app)
+                return row;
+        }
+        return null;
+    }
+
+    // `a` and `b` (items) overlap across, in the window
+    function overlapX(a: var, b: var): bool {
+        const pa = a.mapToItem(null, 0, 0).x, pb = b.mapToItem(null, 0, 0).x;
+        return pa < pb + b.width && pb < pa + a.width;
+    }
+
+    steps: [
+        // The apps' list takes the room under the volume and the chip,
+        // cut through a row's middle; the keys reach its last app: in
+        // the list's view (and the body's while that scrolls too)
+        () => scene("sound/apps-many", {
+                settings: {
+                    island: {
+                        scale: 1.5
+                    }
+                }
+            }), () => {
+            const p = panel("sound");
+            const l = piece(p, ListBox, "apps");
+            check("apps: the list's room is the panel's level", l.room, p.listRoom);
+            ok("apps: the list in it, scrolling", l.scrolls && l.height === l.heightIn(p.listRoom), [l.scrolls, l.height, p.listRoom]);
+            p.focusAt(p.rows().length - 1);
+            return waitFor(() => {
+                const last = l.itemAtIndex(l.count - 1);
+                return last !== null && inView(l, last) && inView(p.bodyScroll.flick, last);
+            }, 3000, "apps: the last app in view");
+        }, () => {
+            const l = piece(panel("sound"), ListBox, "apps");
+            ok("apps: the last app's slider has the keyboard", l.itemAtIndex(l.count - 1).row.control.activeFocus);
+            ok("apps: the list scrolled to it", l.contentY > l.originY, l.contentY);
+        },
+        // Typing a level: 35 sets the volume to 0.35; past the top it
+        // is the top; an app's too
+        () => scene("sound/default"), () => {
+            const p = panel("sound");
+            const volume = pieces(p, LevelRow)[0];
+            const field = piece(volume, NumberField);
+            ok("typing: the volume's value is a field", field !== null && field.visible, field?.visible);
+            check("typing: in percent", [field?.value, field?.unit], [62, "%"]);
+            Audio.calls = [];
+            p.editVolume();
+            check("typing: selected for typing", field.editing, true);
+            field.type("35");
+            field.accept();
+            check("typing: 35 sets 0.35", last(Audio), ["setVolume", 0.35]);
+            check("typing: done", field.editing, false);
+            field.type("999");
+            field.accept();
+            check("typing: past the top, the top", last(Audio), ["setVolume", Audio.max]);
+            const app = appRow("Firefox").row;
+            app.field.type("20");
+            app.field.accept();
+            check("typing: an app's level", last(Audio), ["setAppVolume", "Firefox", 0.2]);
+        },
+        // sound.hide leaves outputs out of the Menu, by node name or by
+        // the name they show in any case; the one in use stays
+        () => scene("sound/bluetooth", {
+                settings: {
+                    sound: {
+                        hide: ["alsa_output.pci-0000_01_00.1.hdmi-stereo", "SCARLETT 2i2 usb", "WH-1000XM4"]
+                    }
+                }
+            }), () => {
+            piece(panel("sound"), Chip, "outputs").click();
+            return waitFor(() => menu().shown, 3000, "hide: the outputs' Menu");
+        }, () => {
+            check("hide: the hidden outputs left out, the one in use kept", texts(menu().items), ["Built-in Audio Analog Stereo", "WH-1000XM4"]);
+            IslandState.closeMenu();
+            return waitFor(() => !IslandState.menuShown, 3000, "hide: the Menu closed");
+        },
+        // The output chip opens the outputs as the island's Menu under
+        // it (manySinks: four outputs, the headset in use)
+        () => scene("sound/bluetooth"), () => {
+            const chip = piece(panel("sound"), Chip, "outputs");
+            ok("outputs: the chip has a chevron", chip?.chevron === true, chip?.chevron);
+            check("outputs: no menu yet", IslandState.menuShown, false);
+            chip.click();
+            return waitFor(() => menu().shown, 3000, "the outputs' Menu");
+        }, () => {
+            const chip = piece(panel("sound"), Chip, "outputs");
+            const m = menu();
+            check("outputs: the Menu's anchor is the chip", IslandState.menuSpec?.anchorItem === chip, true);
+            check("outputs: one entry per output", texts(m.items), Audio.sinks.map(n => n.description));
+            check("outputs: the one in use checked", checked(m.items), ["WH-1000XM4"]);
+            check("outputs: its battery as detail", m.items[1].detail, "80%");
+            check("outputs: the chip lit while it shows", chip.menuOpen, true);
+            const below = m.mapToItem(null, 0, 0).y >= chip.mapToItem(null, 0, chip.height).y;
+            ok("outputs: the Menu under the chip", below, [m.mapToItem(null, 0, 0).y, chip.mapToItem(null, 0, chip.height).y]);
+            // A pick: the Scarlett becomes the default
+            Audio.calls = [];
+            m.pick(2);
+            return waitFor(() => !IslandState.menuShown, 3000, "the Menu closed by the pick");
+        }, () => {
+            const chip = piece(panel("sound"), Chip, "outputs");
+            check("outputs: a pick sets the default output", last(Audio)?.map(a => a?.name ?? a), ["setDefaultSink", Audio.sinks[2].name]);
+            check("outputs: once", Audio.calls.length, 1);
+            check("outputs: the chip not lit once it closed", chip.menuOpen, false);
+            // Play on: a right click on Firefox's row, 60 px in
+            const row = appRow("Firefox");
+            ok("playon: Firefox has a row", row !== null);
+            Audio.calls = [];
+            pointer.mouseClick(row, 60, row.height / 2, Qt.RightButton);
+            return waitFor(() => menu().shown, 3000, "Play on's Menu");
+        }, () => {
+            const m = menu();
+            const row = appRow("Firefox");
+            const anchor = IslandState.menuSpec?.anchorItem;
+            ok("playon: the Menu at the app's row", anchor !== null && anchor.parent === row, anchor?.parent);
+            check("playon: where the click was", Math.round(anchor.mapToItem(row, 0, 0).x), 60);
+            check("playon: \"Play on\" its first line", m.items[0].text, "Play on");
+            check("playon: that line takes no pick", m.usable(0), false);
+            check("playon: that line is the Menu's title", m.items[0].isTitle, true);
+            check("playon: then the outputs", texts(m.items).slice(1), Audio.sinks.map(n => n.description));
+            check("playon: the app's output checked", checked(m.items), [Audio.appOutput("Firefox").description]);
+            check("playon: the menu opens on it", m.current, 2);
+            check("playon: the output chip not lit by another menu", piece(panel("sound"), Chip, "outputs").menuOpen, false);
+            check("playon: nothing asked yet", Audio.calls, []);
+            m.pick(3);
+            return waitFor(() => !IslandState.menuShown, 3000, "the Menu closed by the pick");
+        }, () => {
+            check("playon: a pick moves the app's stream", last(Audio)?.map(a => a?.name ?? a), ["playOn", "Firefox", Audio.sinks[2].name]);
+            check("playon: the default output stays", Audio.calls.some(c => c.fn === "setDefaultSink"), false);
+            // The pointer on an app's name: its row doesn't light
+            const row = appRow("Firefox");
+            pointer.mouseMove(row, 60, row.height / 2);
+            return hold(2 * Theme.hoverIn + 100);
+        }, () => {
+            const row = appRow("Firefox");
+            const lit = pieces(row, HoverFill).filter(h => h.visible && h.shown && h.opacity > 0);
+            check("rows: an app's row never lights", lit.length, 0);
+            check("rows: no row fill of its own", findAll(row, x => x instanceof ItemRow || x instanceof SelectionFill).length, 0);
+            // On its toggle, only the toggle lights
+            const toggle = piece(row, IconButton);
+            pointer.mouseMove(toggle, toggle.width / 2, toggle.height / 2);
+            return waitFor(() => toggle.hovered, 3000, "the pointer on the toggle");
+        }, () => {
+            const row = appRow("Firefox");
+            const toggle = piece(row, IconButton);
+            const lit = pieces(row, HoverFill).filter(h => h.visible && h.shown);
+            ok("rows: the toggle lights, nothing else", lit.length === 1 && toggle.background.children.includes(lit[0]), lit.length);
+            pointer.mouseMove(screen, -40, -40);
+            // A menu goes when the island switches to another panel
+            piece(panel("sound"), Chip, "outputs").click();
+            return waitFor(() => IslandState.menuShown, 3000, "the outputs' Menu");
+        }, () => {
+            IslandState.open("media", false);
+            return waitFor(() => IslandState.mode === "media", 3000, "the media panel");
+        }, () => {
+            check("switch: the menu closed with the panel", IslandState.menuShown, false);
+            check("switch: no menu shows", menu().shown, false);
+        },
+        // Long player names: the last chips fold into +2 by width, clear
+        // of the transport
+        () => scene("media/chips-long"), () => {
+            const p = panel("media");
+            const row = piece(p, FoldRow, "players");
+            check("chips: chips-long folds the last two", row.folded.map(e => e.text), ["Chromium (Profile 2)", "Celluloid Video Player"]);
+            const chips = pieces(row, Chip).filter(c => c.visible);
+            check("chips: two chips and +2", chips.map(c => c.text), ["Spotify", "Firefox Developer Edition", "+2"]);
+            const previous = pieces(p, IconButton).find(b => b.name === "Previous");
+            ok("chips: clear of the transport", chips.every(c => !overlapX(c, previous)) && row.mapToItem(null, row.width, 0).x <= previous.mapToItem(null, 0, 0).x, row.width);
+            check("chips: the current one lit", chips.filter(c => c.active).map(c => c.text), ["Spotify"]);
+        },
+        // Past media.players: three chips and the rest in "+5"; its Menu
+        // under it, each player's state as detail
+        () => scene("media/more"), () => {
+            const p = panel("media");
+            const row = piece(p, FoldRow, "players");
+            const chips = pieces(row, Chip).filter(c => c.visible);
+            check("chips: media.players chips and +5", chips.map(c => c.text), ["Spotify", "Firefox", "mpv", "+5"]);
+            Media.calls = [];
+            chips[3].click();
+            return waitFor(() => menu().shown, 3000, "the players' Menu");
+        }, () => {
+            const p = panel("media");
+            const row = piece(p, FoldRow, "players");
+            const m = menu();
+            const more = pieces(row, Chip).find(c => c.visible && c.text === "+5");
+            check("chips: the Menu under +5", IslandState.menuSpec?.anchorItem === more, true);
+            check("chips: the row's own Menu stays shut", row.menu.shown, false);
+            check("chips: the folded players in it", texts(m.items), row.folded.map(e => e.text));
+            check("chips: each with its state", Array.from(m.items).map(e => e.detail), row.folded.map(e => e.player.isPlaying ? "playing" : Media.stopped(e.player) ? "stopped" : "paused"));
+            ok("chips: a playing one says so", Array.from(m.items).some(e => e.detail === "playing"));
+            const signal = Array.from(m.items).findIndex(e => e.text === "Signal");
+            m.pick(signal);
+            return waitFor(() => !IslandState.menuShown, 3000, "the Menu closed by the pick");
+        }, () => {
+            const c = Media.calls[Media.calls.length - 1];
+            check("chips: a pick selects that player", c ? [c.fn, c.args[0].identity] : null, ["select", "Signal"]);
+        },
+        // The time under the pointer in the elapsed time's place
+        () => scene("media/playing"), () => {
+            const p = panel("media");
+            const bar = piece(p, SeekBar);
+            pointer.mouseMove(bar, bar.width * 0.2, bar.height / 2);
+            return waitFor(() => bar.pointerValue >= 0, 3000, "the pointer on the seek bar");
+        }, () => {
+            const p = panel("media");
+            const bar = piece(p, SeekBar);
+            const length = Media.player.length;
+            const want = p.clock(bar.pointerValue * length);
+            const elapsed = pieces(p, Label).find(l => l.text === want && l.tone === "accent") ?? null;
+            ok("seek: the pointer's time in the elapsed slot, in the accent", elapsed !== null, want);
+            ok("seek: left of the total", elapsed !== null && elapsed.mapToItem(null, 0, 0).x < bar.mapToItem(null, bar.width / 2, 0).x);
+            check("seek: nothing floats over the bar", pieces(bar, Label).length, 0);
+            pointer.mouseMove(screen, -40, -40);
+            return waitFor(() => bar.pointerValue < 0, 3000, "the pointer gone");
+        }, () => {
+            const p = panel("media");
+            ok("seek: the elapsed time back in the plain ink", pieces(p, Label).some(l => l.text === p.clock(p.elapsed) && l.tone === ""));
+        },
+        // Play or pause, a button: the pointer lights it, a click toggles, the keyboard stays
+        // with the panel
+        () => scene("media/playing"), () => {
+            const disc = find(panel("media"), x => x.name === "Pause" && x.icon?.name === "pause");
+            ok("disc: the play button shows Pause", disc !== null);
+            pointer.mouseMove(disc, disc.width / 2, disc.height / 2);
+            return waitFor(() => disc.hovered, 2000, "the pointer on the disc");
+        }, () => {
+            const p = panel("media");
+            const disc = find(p, x => x.name === "Pause" && x.icon?.name === "pause");
+            ok("disc: the pointer lights it", pieces(disc, HoverFill).some(h => h.shown));
+            Media.calls = [];
+            pointer.mouseClick(disc, disc.width / 2, disc.height / 2);
+            check("disc: a click toggles playing", last(Media), ["togglePlaying"]);
+            check("disc: the keyboard stays with the panel", [disc.activeFocus, p.activeFocus], [false, true]);
+            pointer.mouseMove(screen, -40, -40);
+        },
+        // An app's level and mute come from its streams, the real Audio's rules (Sinks.js): the
+        // loudest stream's level; muted only when all are
+        () => scene("sound/default", {
+                world: {
+                    audio: {
+                        streams: [
+                            {
+                                app: "Firefox",
+                                volume: 0.3
+                            },
+                            {
+                                app: "Firefox",
+                                volume: 0.8,
+                                muted: true
+                            },
+                            {
+                                app: "Firefox",
+                                volume: 0.5
+                            },
+                            {
+                                app: "Signal",
+                                volume: 0.4,
+                                muted: true
+                            },
+                            {
+                                app: "Signal",
+                                volume: 0.2,
+                                muted: true
+                            }
+                        ]
+                    }
+                }
+            }), () => {
+            check("streams: an app's level is its loudest stream's", Audio.appVolume("Firefox"), 0.8);
+            check("streams: one muted stream of several leaves it unmuted", Audio.appMuted("Firefox"), false);
+            check("streams: all muted: muted", Audio.appMuted("Signal"), true);
+        },
+        // With the key help open a key only closes it: m mutes nothing
+        () => scene("sound/default"), () => {
+            const p = panel("sound");
+            key(Qt.Key_F1);
+            check("help: F1 shows the sound panel's keys", p.helpShown, true);
+            Audio.calls = [];
+            key(Qt.Key_M);
+            check("help: m closes it", p.helpShown, false);
+            check("help: m with the help open mutes nothing", Audio.calls, []);
+            key(Qt.Key_M);
+            check("help: m afterwards mutes", last(Audio), ["toggleMute"]);
+        }]
+}

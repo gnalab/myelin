@@ -630,28 +630,28 @@
  "keys-advanced-dropped": [
   [
    "registry/CoreSettings.qml",
-   "                + \"half as fast.\"\n            advanced: true\n",
-   "                + \"half as fast.\"\n"
+   " half as fast.\"\n            advanced: true\n",
+   " half as fast.\"\n"
   ]
  ],
  "keys-needs-dropped": [
   [
    "registry/CoreSettings.qml",
-   "            needs: ({ key: \"idle.lock\", not: 0 })\n",
+   "            needs: ({\n                    key: \"idle.lock\",\n                    not: 0\n                })\n",
    ""
   ]
  ],
  "keys-minutes-dropped": [
   [
    "registry/CoreSettings.qml",
-   "            label: \"Lock after\"\n            doc: \"seconds without input until the screen locks (a whole number; 0: off).\"\n            shownAs: ({ unit: \"min\", factor: 1 / 60, step: 1 })\n",
-   "            label: \"Lock after\"\n            doc: \"seconds without input until the screen locks (a whole number; 0: off).\"\n"
+   "            doc: \"seconds without input until the screen locks (a whole number; 0: off).\"\n            shownAs: ({\n                    unit: \"min\",\n                    factor: 1 / 60,\n                    step: 1\n                })\n",
+   "            doc: \"seconds without input until the screen locks (a whole number; 0: off).\"\n"
   ]
  ],
  "keys-percent-dropped": [
   [
    "registry/CoreSettings.qml",
-   "            shownAs: ({ unit: \"%\", factor: 100, step: 5 })\n        },\n        Key {\n            key: \"island.motion\"",
+   "            shownAs: ({\n                    unit: \"%\",\n                    factor: 100,\n                    step: 5\n                })\n        },\n        Key {\n            key: \"island.motion\"",
    "        },\n        Key {\n            key: \"island.motion\""
   ]
  ],

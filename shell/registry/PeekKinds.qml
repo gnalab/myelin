@@ -21,11 +21,11 @@ Singleton {
             opens: ""
             fullscreen: "status"
             present: d => ({
-                    icon: "languages",
-                    text: "Keyboard layout",
-                    textFit: "label",
-                    value: d.name ?? ""
-                })
+                        icon: "languages",
+                        text: "Keyboard layout",
+                        textFit: "label",
+                        value: d.name ?? ""
+                    })
         },
         // The idle dim is up: { seconds } to the lock stage
         PeekSpec {
@@ -35,10 +35,10 @@ Singleton {
             opens: ""
             fullscreen: "status"
             present: d => ({
-                    icon: "lock",
-                    text: `Locking in ${d.seconds ?? 0} s`,
-                    value: ""
-                })
+                        icon: "lock",
+                        text: `Locking in ${d.seconds ?? 0} s`,
+                        value: ""
+                    })
         }
     ]
 

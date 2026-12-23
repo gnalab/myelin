@@ -14,19 +14,14 @@ ModuleSpec {
             key: "notifications.enable"
             value: true
             label: "Notifications"
-            doc: "the shell is the notification server (org.freedesktop.Notifications): the notifications' "
-                + "peeks, the Notifications panel with the dock's bell, the history, Do not disturb, the "
-                + "`notifications` IPC target and the shell's own notifications (a launch or a Wi-Fi join "
-                + "that failed, a low battery). `false` leaves notifications to another daemon (mako, dunst); the NixOS "
-                + "module then installs no D-Bus activation for the name."
+            doc: "the shell is the notification server (org.freedesktop.Notifications): the notifications' peeks, the Notifications panel with the dock's bell, the history, Do not disturb, the `notifications` IPC target and the shell's own notifications (a launch or a Wi-Fi join that failed, a low battery). `false` leaves notifications to another daemon (mako, dunst); the NixOS module then installs no D-Bus activation for the name."
         },
         Key {
             key: "notifications.popups"
             value: "queue"
             oneOf: ["queue", "replace"]
             label: "Peeks"
-            doc: "`\"queue\"` (one peek at a time, the others wait) or `\"replace\"` (a new one replaces "
-                + "the one showing; a non-critical one never replaces a critical one)."
+            doc: "`\"queue\"` (one peek at a time, the others wait) or `\"replace\"` (a new one replaces the one showing; a non-critical one never replaces a critical one)."
         },
         Key {
             key: "notifications.peek"
@@ -40,26 +35,21 @@ ModuleSpec {
             min: 0
             integer: true
             label: "Collapse after"
-            doc: "more non-critical notifications waiting than this collapse into one summary peek (\"4 "
-                + "new · Signal, Thunderbird\"); `0`: never."
+            doc: "more non-critical notifications waiting than this collapse into one summary peek (\"4 new · Signal, Thunderbird\"); `0`: never."
         },
         Key {
             key: "notifications.peekClick"
             value: "action"
             oneOf: ["action", "panel"]
             label: "Click"
-            doc: "a click on a notification peek: `\"action\"` runs its default action (else its first; "
-                + "without actions it opens what `notifications.clickOpens` names), `\"panel\"` opens that "
-                + "state (the notifications view unless a rule names another)."
+            doc: "a click on a notification peek: `\"action\"` runs its default action (else its first; without actions it opens what `notifications.clickOpens` names), `\"panel\"` opens that state (the notifications view unless a rule names another)."
         },
         Key {
             key: "notifications.whileOpen"
             value: "history"
             oneOf: ["history", "after"]
             label: "While open"
-            doc: "a notification that comes while the bar or a panel is open: `\"history\"` (it goes to "
-                + "the history; critical ones still peek after) or `\"after\"` (it peeks once the island is "
-                + "back at rest)."
+            doc: "a notification that comes while the bar or a panel is open: `\"history\"` (it goes to the history; critical ones still peek after) or `\"after\"` (it peeks once the island is back at rest)."
         },
         Key {
             key: "notifications.respectAppTimeout"
@@ -75,8 +65,7 @@ ModuleSpec {
             min: 0
             unit: "ms"
             label: "Low"
-            doc: "ms the peek of a low-urgency notification shows (2.5 s); 0: until clicked or dismissed "
-                + "(only with `stickyNormal: \"stay\"`)."
+            doc: "ms the peek of a low-urgency notification shows (2.5 s); 0: until clicked or dismissed (only with `stickyNormal: \"stay\"`)."
         },
         Key {
             key: "notifications.timeout.normal"
@@ -85,17 +74,14 @@ ModuleSpec {
             min: 0
             unit: "ms"
             label: "Normal"
-            doc: "ms the peek of a normal notification shows (5 s); 0: until clicked or dismissed (only "
-                + "with `stickyNormal: \"stay\"`)."
+            doc: "ms the peek of a normal notification shows (5 s); 0: until clicked or dismissed (only with `stickyNormal: \"stay\"`)."
         },
         Key {
             key: "notifications.stickyNormal"
             value: "cap"
             oneOf: ["cap", "stay"]
             label: "Without a timeout"
-            doc: "a non-critical notification without a timeout (the app's 0, or `timeout` 0): `\"cap\"` "
-                + "shows it for the normal timeout (5000 if that is 0), then it waits in the history; "
-                + "`\"stay\"` keeps it on the peek."
+            doc: "a non-critical notification without a timeout (the app's 0, or `timeout` 0): `\"cap\"` shows it for the normal timeout (5000 if that is 0), then it waits in the history; `\"stay\"` keeps it on the peek."
             advanced: true
         },
         Key {
@@ -103,9 +89,7 @@ ModuleSpec {
             value: "summary"
             oneOf: ["summary", "always", "never"]
             label: "Peek again on update"
-            doc: "an app updates a notification that already peeked: peek it again when its summary "
-                + "changed (`\"summary\"`), on any change (`\"always\"`) or `\"never\"`. A change of the "
-                + "progress alone never peeks again."
+            doc: "an app updates a notification that already peeked: peek it again when its summary changed (`\"summary\"`), on any change (`\"always\"`) or `\"never\"`. A change of the progress alone never peeks again."
             advanced: true
         },
         Key {
@@ -116,13 +100,18 @@ ModuleSpec {
             unit: "s"
             step: 30
             label: "Wait after fullscreen"
-            doc: "s; a notification held back by a fullscreen window peeks once the window is gone only if "
-                + "it came within this long, else it stays in the history only. `0`: none peeks afterwards."
+            doc: "s; a notification held back by a fullscreen window peeks once the window is gone only if it came within this long, else it stays in the history only. `0`: none peeks afterwards."
             advanced: true
         },
         Key {
             key: "notifications.clickOpens"
-            value: [{ app: "niri", summary: "Screenshot captured", open: "clipboard" }]
+            value: [
+                {
+                    app: "niri",
+                    summary: "Screenshot captured",
+                    open: "clipboard"
+                }
+            ]
             each: r => {
                 for (const k of Object.keys(r)) {
                     if (!["app", "summary", "open"].includes(k))
@@ -139,17 +128,7 @@ ModuleSpec {
                 return "";
             }
             label: "Click opens"
-            doc: "what a click on the peek of a notification without actions opens, as rules `{ \"app\": "
-                + "…, \"summary\": …, \"open\": … }`. `app` is the app name the notification carries "
-                + "(niri's own: `\"niri\"`), `summary` its title; each is compared as the whole text, any "
-                + "case, and one left out matches anything (a rule needs at least one of them). The first "
-                + "rule that matches opens its `open` state (a name as for `island open`); without a match "
-                + "the notifications view opens, and so it does with a name that isn't a state or a state "
-                + "that is off (a warning in the log). A list you set replaces the default list, so copy the default rule to keep "
-                + "it; an invalid rule (an unknown key, an empty or non-text `app`/`summary`, no `open`) "
-                + "makes the whole list fall back to the default, with a warning. `[]`: no rules. In the "
-                + "notifications view, Enter on an entry without a default action (or a click on it once "
-                + "selected) opens what its rule names, else nothing."
+            doc: "what a click on the peek of a notification without actions opens, as rules `{ \"app\": …, \"summary\": …, \"open\": … }`. `app` is the app name the notification carries (niri's own: `\"niri\"`), `summary` its title; each is compared as the whole text, any case, and one left out matches anything (a rule needs at least one of them). The first rule that matches opens its `open` state (a name as for `island open`); without a match the notifications view opens, and so it does with a name that isn't a state or a state that is off (a warning in the log). A list you set replaces the default list, so copy the default rule to keep it; an invalid rule (an unknown key, an empty or non-text `app`/`summary`, no `open`) makes the whole list fall back to the default, with a warning. `[]`: no rules. In the notifications view, Enter on an entry without a default action (or a click on it once selected) opens what its rule names, else nothing."
             advanced: true
         },
         Key {
@@ -157,7 +136,11 @@ ModuleSpec {
             value: true
             label: "Critical during Do not disturb"
             doc: "critical ones still peek during Do not disturb."
-            needs: ({ key: "notifications.peek", value: true, text: "Nothing peeks anyway" })
+            needs: ({
+                    key: "notifications.peek",
+                    value: true,
+                    text: "Nothing peeks anyway"
+                })
         },
         Key {
             key: "notifications.dnd.duration"
@@ -166,21 +149,24 @@ ModuleSpec {
             integer: true
             unit: "minutes"
             label: "Quiet for"
-            doc: "minutes Do not disturb stays on after the switch in the notifications view (or IPC `dnd`) "
-                + "turned it on, then it turns itself off; 0: until turned off."
-            needs: ({ key: "notifications.peek", value: true, text: "Nothing peeks anyway" })
+            doc: "minutes Do not disturb stays on after the switch in the notifications view (or IPC `dnd`) turned it on, then it turns itself off; 0: until turned off."
+            needs: ({
+                    key: "notifications.peek",
+                    value: true,
+                    text: "Nothing peeks anyway"
+                })
         },
         Key {
             key: "notifications.dnd.steps"
             value: [60, 180]
             each: m => Number.isInteger(m) && m >= 1 ? "" : "should be a whole number of minutes, at least 1"
             label: "Time buttons"
-            doc: "minutes of the buttons under Do not disturb in the notifications view (\"+1h\", \"+3h\"): "
-                + "each adds its minutes to the end (from now while it is off or on until turned off); "
-                + "\"−1h\" before them takes the first one's minutes off the end (only while it is on with an "
-                + "end; an end at or before now turns it off); the ∞ button after them keeps it on until "
-                + "turned off. `[]`: only ∞."
-            needs: ({ key: "notifications.peek", value: true, text: "Nothing peeks anyway" })
+            doc: "minutes of the buttons under Do not disturb in the notifications view (\"+1h\", \"+3h\"): each adds its minutes to the end (from now while it is off or on until turned off); \"−1h\" before them takes the first one's minutes off the end (only while it is on with an end; an end at or before now turns it off); the ∞ button after them keeps it on until turned off. `[]`: only ∞."
+            needs: ({
+                    key: "notifications.peek",
+                    value: true,
+                    text: "Nothing peeks anyway"
+                })
         },
         Key {
             key: "notifications.dnd.morning"
@@ -188,25 +174,25 @@ ModuleSpec {
             pattern: /^(([01][0-9]|2[0-3]):[0-5][0-9])?$/
             hint: "HH:MM or empty"
             label: "Morning"
-            doc: "`HH:MM`: an \"Until HH:MM\" button after the time buttons under Do not disturb in the "
-                + "notifications view, on until the next such time; `\"\"`: no such button."
-            needs: ({ key: "notifications.peek", value: true, text: "Nothing peeks anyway" })
+            doc: "`HH:MM`: an \"Until HH:MM\" button after the time buttons under Do not disturb in the notifications view, on until the next such time; `\"\"`: no such button."
+            needs: ({
+                    key: "notifications.peek",
+                    value: true,
+                    text: "Nothing peeks anyway"
+                })
         },
         Key {
             key: "notifications.history.keep"
             value: "dismissed"
             oneOf: ["dismissed", "timeout"]
             label: "Keep"
-            doc: "`\"dismissed\"` (an entry stays until dismissed or cleared) or `\"timeout\"` (it goes "
-                + "when its peek times out, like mako; critical ones, ones without a timeout and ones that "
-                + "never peeked stay)."
+            doc: "`\"dismissed\"` (an entry stays until dismissed or cleared) or `\"timeout\"` (it goes when its peek times out, like mako; critical ones, ones without a timeout and ones that never peeked stay)."
         },
         Key {
             key: "notifications.history.persist"
             value: true
             label: "Keep across restarts"
-            doc: "keep the history (message texts and images) across restarts, under $XDG_STATE_HOME/myelin "
-                + "and $XDG_CACHE_HOME/myelin; `false` deletes the saved history."
+            doc: "keep the history (message texts and images) across restarts, under $XDG_STATE_HOME/myelin and $XDG_CACHE_HOME/myelin; `false` deletes the saved history."
         },
         Key {
             key: "notifications.history.max"
@@ -235,27 +221,21 @@ ModuleSpec {
             key: "notifications.history.criticalFirst"
             value: false
             label: "Critical ones first"
-            doc: "critical entries (and, grouped, the apps holding one) first in the notifications view; "
-                + "`false`: newest first, critical ones too."
+            doc: "critical entries (and, grouped, the apps holding one) first in the notifications view; `false`: newest first, critical ones too."
         },
         Key {
             key: "notifications.history.click"
             value: "select"
             oneOf: ["select", "action"]
             label: "Click on an entry"
-            doc: "a click on an entry in the notifications view: `\"select\"` selects it (four lines of the body, its "
-                + "actions), a click on the selected one runs its default action; `\"action\"` runs it at once "
-                + "(and selects it)."
+            doc: "a click on an entry in the notifications view: `\"select\"` selects it (four lines of the body, its actions), a click on the selected one runs its default action; `\"action\"` runs it at once (and selects it)."
         },
         Key {
             key: "notifications.muted"
             value: []
             element: "string"
             label: "Muted apps"
-            doc: "apps whose notifications go to the history without a peek (critical ones too), by desktop "
-                + "entry, else app name, as the notifications view keys them. The view's Mute adds an app "
-                + "and Unmute takes it out, in overrides.json; while `settings.overrides` is false both "
-                + "are greyed out (the list is declared in settings.json)."
+            doc: "apps whose notifications go to the history without a peek (critical ones too), by desktop entry, else app name, as the notifications view keys them. The view's Mute adds an app and Unmute takes it out, in overrides.json; while `settings.overrides` is false both are greyed out (the list is declared in settings.json)."
         }
     ]
     panels: [

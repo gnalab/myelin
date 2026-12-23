@@ -74,11 +74,11 @@ PanelView {
             text: "Move the selection"
         }
     ].concat(grouped ? [
-            {
-                keys: "→ ←",
-                text: "Open or close its group"
-            }
-        ] : []).concat([
+        {
+            keys: "→ ←",
+            text: "Open or close its group"
+        }
+    ] : []).concat([
         {
             keys: "Enter",
             text: "Run its default action"

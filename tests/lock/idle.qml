@@ -81,14 +81,12 @@ ShellRoot {
         id: t
 
         prefix: "idle: "
-        steps: [
-            () => {
+        steps: [() => {
                 t.ok("no window at the start", root.wins().length === 0, root.wins().length);
                 Idle.testIdle = true;
                 t.ok("dimmed: a window per screen at once", root.wins().length === Quickshell.screens.length && root.wins().length > 0, root.wins().length);
                 return t.waitFor(() => root.shade() > 0.05 && root.shade() < root.peak - 0.05, 3000, "the shade on its way");
-            },
-            () => t.waitFor(() => Math.abs(root.shade() - root.peak) < 0.01, 5000, "the shade at idle.dimOpacity"),
+            }, () => t.waitFor(() => Math.abs(root.shade() - root.peak) < 0.01, 5000, "the shade at idle.dimOpacity"),
             // The lift: the window stays for it, then goes, well before
             // the dim's own duration would have passed
             () => {
@@ -98,9 +96,7 @@ ShellRoot {
                 Idle.testIdle = false;
                 t.ok("lift: the window kept", root.wins().length > 0, root.wins().length);
                 return t.waitFor(() => root.wins().length === 0, 5000, "the windows' end");
-            },
-            () => t.waitFor(() => root.goneAt > 0, 1000, "the sampler"),
-            () => {
+            }, () => t.waitFor(() => root.goneAt > 0, 1000, "the sampler"), () => {
                 const took = root.goneAt - root.liftAt;
                 t.ok("lift: gone after the lift's time, before the dim's", took >= Theme.idleLiftDuration - 20 && took < (Theme.idleLiftDuration + Theme.idleDimDuration) / 2, [took, Theme.idleLiftDuration, Theme.idleDimDuration]);
                 t.ok("lift: the shade (nearly) out when the window went", root.lastShade >= 0 && root.lastShade < root.peak * 0.3, root.lastShade);
@@ -113,17 +109,12 @@ ShellRoot {
             () => {
                 Idle.testIdle = false;
                 return t.waitFor(() => root.shade() >= 0 && root.shade() < root.peak - 0.1, 3000, "the lift under way");
-            },
-            () => {
+            }, () => {
                 Idle.testIdle = true;
                 root.mid = root.shade();
                 t.ok("dimmed during the lift: the window kept", root.wins().length > 0, root.wins().length);
                 return t.waitFor(() => root.shade() > root.mid + 0.02, 3000, "the shade going back up");
-            },
-            () => t.hold(Theme.idleLiftDuration + 300),
-            () => t.ok("dimmed during the lift: the window still there after the lift's time", root.wins().length > 0, root.wins().length),
-            () => t.waitFor(() => Math.abs(root.shade() - root.peak) < 0.01, 5000, "the shade at idle.dimOpacity"),
-            () => {
+            }, () => t.hold(Theme.idleLiftDuration + 300), () => t.ok("dimmed during the lift: the window still there after the lift's time", root.wins().length > 0, root.wins().length), () => t.waitFor(() => Math.abs(root.shade() - root.peak) < 0.01, 5000, "the shade at idle.dimOpacity"), () => {
                 Idle.testIdle = false;
                 return t.waitFor(() => root.wins().length === 0, 5000, "the windows' end");
             },
@@ -145,8 +136,7 @@ ShellRoot {
                 t.ok("no peek, no hole before the dim", IslandState.mode !== "peek" && countdown.hole.width === 0, root.peek());
                 Idle.testIdle = true;
                 return t.waitFor(() => IslandState.mode === "peek" && IslandState.peekKind === "idle", 3000, "the countdown peek");
-            },
-            () => {
+            }, () => {
                 root.slot0 = IslandState.peekSlot;
                 root.seconds0 = IslandState.peekData.seconds ?? -1;
                 t.ok("countdown: Locking in 20 s", root.seconds0 === 20 && PeekKinds.look("idle", IslandState.peekData).text === "Locking in 20 s", root.peek());
@@ -154,15 +144,10 @@ ShellRoot {
                 const w = root.wins()[0];
                 t.ok("countdown: the main screen's window leaves the hole out", w && w.hole.x === 20 && w.hole.width === 50, w ? [w.hole.x, w.hole.width] : null);
                 return t.hold(700);
-            },
-            () => t.ok("countdown: still up after peek.hold.status", IslandState.mode === "peek" && IslandState.peekKind === "idle", root.peek()),
-            () => t.waitFor(() => (IslandState.peekData.seconds ?? -1) === root.seconds0 - 1, 3000, "the next second"),
-            () => {
+            }, () => t.ok("countdown: still up after peek.hold.status", IslandState.mode === "peek" && IslandState.peekKind === "idle", root.peek()), () => t.waitFor(() => (IslandState.peekData.seconds ?? -1) === root.seconds0 - 1, 3000, "the next second"), () => {
                 t.ok("countdown: a second later, in place (no swap)", IslandState.mode === "peek" && IslandState.peekKind === "idle" && IslandState.peekSlot === root.slot0, root.peek());
                 Idle.testIdle = false;
                 return t.waitFor(() => IslandState.mode !== "peek", 3000, "the peek's end");
-            },
-            () => t.ok("lift: the countdown peek ends, no hole", countdown.hole.width === 0, root.peek())
-        ]
+            }, () => t.ok("lift: the countdown peek ends, no hole", countdown.hole.width === 0, root.peek())]
     }
 }

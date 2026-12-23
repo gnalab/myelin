@@ -34,18 +34,22 @@ Singleton {
     }
 
     function set(p: string, output: string): string {
-        calls = calls.concat([{
+        calls = calls.concat([
+            {
                 fn: "set",
                 args: [p, output]
-            }]);
+            }
+        ]);
         return "ok";
     }
 
     function setAll(p: string): string {
-        calls = calls.concat([{
+        calls = calls.concat([
+            {
                 fn: "setAll",
                 args: [p]
-            }]);
+            }
+        ]);
         return "ok";
     }
 
@@ -56,17 +60,21 @@ Singleton {
     }
 
     function preview(p: string, output: string): void {
-        calls = calls.concat([{
+        calls = calls.concat([
+            {
                 fn: "preview",
                 args: [p, output]
-            }]);
+            }
+        ]);
     }
 
     function stopPreview(): void {
-        calls = calls.concat([{
+        calls = calls.concat([
+            {
                 fn: "stopPreview",
                 args: []
-            }]);
+            }
+        ]);
     }
 
     WallpaperProvider {}

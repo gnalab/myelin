@@ -35,14 +35,14 @@ Singleton {
     property bool scanWanted: false
 
     readonly property var networks: sortNetworks((data.networks ?? []).map(n => ({
-                    name: n.name,
-                    signalStrength: n.signal ?? 0.5,
-                    security: n.security ?? "wpa2",
-                    known: n.known ?? false,
-                    connected: n.connected ?? false,
-                    state: n.state ?? "",
-                    stateChanging: (n.state ?? "") !== ""
-                })))
+                name: n.name,
+                signalStrength: n.signal ?? 0.5,
+                security: n.security ?? "wpa2",
+                known: n.known ?? false,
+                connected: n.connected ?? false,
+                state: n.state ?? "",
+                stateChanging: (n.state ?? "") !== ""
+            })))
     readonly property var activeWifi: networks.find(n => n.connected) ?? null
     readonly property string activeName: activeWifi ? activeWifi.name : ""
 

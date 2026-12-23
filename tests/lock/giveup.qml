@@ -80,8 +80,7 @@ ShellRoot {
         id: t
 
         prefix: "giveup: "
-        steps: [
-            () => {
+        steps: [() => {
                 root.service("hang");
                 t.check("lock.checkTimeout: 15 by default", Lock.checkTimeout, 15);
                 root.service("hang", 1);
@@ -89,51 +88,43 @@ ShellRoot {
                 root.typeAndSubmit();
                 t.ok("hang: verifying", Lock.state === "verifying" && root.locked(), root.st());
                 return t.waitFor(() => Lock.message === root.gaveUp, 10000, "the check given up");
-            },
-            () => {
+            }, () => {
                 t.ok("given up after lock.checkTimeout (1 s)", root.tookMs >= 950, root.tookMs);
                 t.ok("given up: still locked, the prompt up, an error, nothing checking", root.locked() && Lock.prompt && Lock.messageIsError && Lock.state === "idle" && Lock.checking === 0, root.st());
                 return t.hold(1500);
-            },
-            () => {
+            }, () => {
                 t.ok("given up: still locked later, nothing else happened", root.locked() && Lock.message === root.gaveUp && root.seen.join(",") === "typing,verifying,idle", [root.seen, root.st()]);
                 // The next Enter: a new check (the same service: it hangs
                 // again and is given up again)
                 root.typeAndSubmit();
                 t.ok("again: a new check, the message gone", Lock.state === "verifying" && Lock.message === "", root.st());
                 return t.waitFor(() => Lock.message === root.gaveUp, 10000, "the check given up");
-            },
-            () => {
+            }, () => {
                 t.ok("again: given up, still locked", root.locked() && root.tookMs >= 950, [root.tookMs, root.st()]);
                 // A working service: the next Enter unlocks
                 root.service("ok", 1);
                 root.typeAndSubmit();
                 return t.waitFor(() => !Lock.wanted, 10000, "the unlock");
-            },
-            () => t.ok("ok after a give-up: unlocked", !Lock.active && Lock.message === "", root.st()),
+            }, () => t.ok("ok after a give-up: unlocked", !Lock.active && Lock.message === "", root.st()),
             // 0: no give-up
             () => {
                 root.service("hang", 0);
                 Lock.lock();
                 root.typeAndSubmit();
                 return t.hold(2500);
-            },
-            () => {
+            }, () => {
                 t.ok("0: still checking after 2.5 s, no message, locked", Lock.state === "verifying" && Lock.message === "" && root.locked(), root.st());
                 Lock.clear();
                 t.ok("0: Escape ends the check, still locked", Lock.state === "cleared" && root.locked(), root.st());
                 // (the hang script ends within a second of its PAM process)
                 return t.hold(1500);
-            },
-            () => {
+            }, () => {
                 t.ok("0: still locked", root.locked(), root.st());
                 // Given up, though it would have accepted a second later
                 root.service("slow", 1);
                 root.typeAndSubmit();
                 return t.waitFor(() => Lock.message === root.gaveUp, 10000, "the check given up");
-            },
-            () => t.hold(1500),
-            () => {
+            }, () => t.hold(1500), () => {
                 t.ok("slow given up: no unlock when it would have accepted", root.locked() && Lock.message === root.gaveUp, [root.seen, root.st()]);
                 // The lock lost while a check hangs: the retry's prompt
                 // starts a new check
@@ -142,15 +133,13 @@ ShellRoot {
                 t.ok("lost: verifying", Lock.state === "verifying", root.st());
                 Lock.report(false, false);
                 return t.waitFor(() => root.locked(), 5000, "the retry");
-            },
-            () => {
+            }, () => {
                 t.ok("lost: retried, at rest, nothing checking", Lock.state === "idle" && Lock.checking === 0, root.st());
                 root.service("ok", 0);
                 root.typeAndSubmit();
                 t.ok("lost: the next Enter checks anew", Lock.state === "verifying", root.st());
                 return t.waitFor(() => !Lock.wanted, 10000, "the unlock");
-            },
-            () => {
+            }, () => {
                 t.ok("lost: the new check unlocked", !Lock.active, root.st());
                 // The system sleeps while a check runs that would accept:
                 // it ends, nothing unlocks after the wake-up
@@ -161,8 +150,6 @@ ShellRoot {
                 t.ok("sleep: the check ended, locked", Lock.state !== "verifying" && root.locked(), root.st());
                 Lock.sleeping(false);
                 return t.hold(3000);
-            },
-            () => t.ok("sleep: still locked after the check's time", root.locked(), [root.seen, root.st()])
-        ]
+            }, () => t.ok("sleep: still locked after the check's time", root.locked(), [root.seen, root.st()])]
     }
 }

@@ -63,10 +63,13 @@ ShellRoot {
         id: t
 
         prefix: "runner: "
-        steps: root.mode === "hang" ? [() => t.waitFor(() => false, 600000, "nothing")] : [
-            () => {
+        steps: root.mode === "hang" ? [() => t.waitFor(() => false, 600000, "nothing")] : [() => {
                 t.ok("ok", true);
-                t.check("check", {a: [1, 2]}, {a: [1, 2]});
+                t.check("check", {
+                    a: [1, 2]
+                }, {
+                    a: [1, 2]
+                });
                 t.check("find by objectName", t.find(tree, "leaf")?.depth, 2);
                 t.check("find by test", t.findAll(tree, x => x.depth === 2).length, 1);
                 t.check("pieces by type", t.pieces(tree, Rectangle).map(x => x.objectName), ["a", "b"]);
@@ -74,20 +77,16 @@ ShellRoot {
                 t.ok("a type's piece by name", t.piece(tree, Text, "b")?.parent === tree, "not the Text");
                 t.check("no piece of a missing name", t.piece(tree, Rectangle, "c"), null);
                 return t.waitFor(() => root.ticks >= 3, 5000, "three ticks");
-            },
-            () => {
+            }, () => {
                 t.ok("waitFor waited", root.ticks >= 3, root.ticks);
                 root.ticks = 0;
                 return t.hold(200);
-            },
-            () => {
+            }, () => {
                 t.ok("hold held", root.ticks >= 5, root.ticks);
                 root.last = t.run("printf 'out'; printf 'err' >&2; exit 3");
                 return t.waitFor(() => root.last.done, 5000, "the command");
-            },
-            () => {
+            }, () => {
                 t.check("run", [root.last.code, root.last.out, root.last.err], [3, "out", "err"]);
-            }
-        ]
+            }]
     }
 }

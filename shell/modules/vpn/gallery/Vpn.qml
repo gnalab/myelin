@@ -14,38 +14,38 @@ Singleton {
     property bool viewing: false
 
     readonly property var sources: (data.sources ?? []).map(s => Object.assign({
-                kind: "command",
-                title: "VPN",
-                status: "ready",
-                note: "",
-                noteBad: false,
-                hint: "",
-                missing: null,
-                connected: false,
-                connecting: false,
-                busy: false,
-                canToggle: true,
-                canPick: true,
-                canCancel: false,
-                rowButtons: false,
-                subtitle: "",
-                listTitle: "Servers",
-                emptyText: "",
-                killSwitch: null,
-                canLogin: false,
-                loginText: ""
-            }, s, {
-                rows: (s.rows ?? []).map(r => Object.assign({
-                            id: r.name,
-                            detail: "",
-                            current: false,
-                            connecting: false,
-                            offline: false,
-                            error: false,
-                            asks: [],
-                            wrong: false
-                        }, r))
-            }))
+            kind: "command",
+            title: "VPN",
+            status: "ready",
+            note: "",
+            noteBad: false,
+            hint: "",
+            missing: null,
+            connected: false,
+            connecting: false,
+            busy: false,
+            canToggle: true,
+            canPick: true,
+            canCancel: false,
+            rowButtons: false,
+            subtitle: "",
+            listTitle: "Servers",
+            emptyText: "",
+            killSwitch: null,
+            canLogin: false,
+            loginText: ""
+        }, s, {
+            rows: (s.rows ?? []).map(r => Object.assign({
+                    id: r.name,
+                    detail: "",
+                    current: false,
+                    connecting: false,
+                    offline: false,
+                    error: false,
+                    asks: [],
+                    wrong: false
+                }, r))
+        }))
     readonly property bool connected: VpnModel.connected(sources)
     readonly property bool connecting: VpnModel.connecting(sources)
     readonly property string title: VpnModel.title(sources)

@@ -48,8 +48,8 @@ Scope {
 
     readonly property var source: {
         const rows = TailscaleStatus.exitNodes(status, mode).map(r => busy && action === "pick" && actionId === r.id ? Object.assign(r, {
-                    connecting: true
-                }) : r);
+                connecting: true
+            }) : r);
         const notes = {
             missing: missingNote,
             daemon: "tailscaled isn't running",

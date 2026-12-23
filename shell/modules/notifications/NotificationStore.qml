@@ -93,11 +93,13 @@ Scope {
     function saveImage(source: string, name: string, done: var): void {
         if (!persist || source === "")
             return;
-        jobs = [...jobs, {
+        jobs = [...jobs,
+            {
                 source: source,
                 path: `${imageDir}/${name}.png`,
                 done: done
-            }];
+            }
+        ];
         Qt.callLater(nextJob);
     }
 
@@ -245,9 +247,9 @@ Scope {
 
         parse: text => root.parseHistory(text)
         serialize: () => JSON.stringify({
-            version: 1,
-            entries: root.historyData
-        })
+                version: 1,
+                entries: root.historyData
+            })
         loaded: value => root.historyLoaded(value)
     }
 

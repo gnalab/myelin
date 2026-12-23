@@ -39,9 +39,9 @@ ListPanel {
     readonly property var apps: current !== "apps" || actionsOf ? [] : Apps.search(query)
     readonly property bool recentShown: runMode && runText === ""
     readonly property var recentRows: recentShown ? Apps.commands.map(c => ({
-                    kind: "recent",
-                    command: c
-                })) : []
+                kind: "recent",
+                command: c
+            })) : []
     readonly property bool autoCalc: current === "apps" && !actionsOf && config.calculator === "auto" && Calculator.looksLikeMath(query)
 
     // The row above the list: "calc", "auto" (a calculation in the app search), "run" or ""

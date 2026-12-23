@@ -18,7 +18,8 @@ Singleton {
     property string layoutName: ""
     property var calls: []
     signal layoutSwitched
-    function switchLayout(step: int): void {}
+    function switchLayout(step: int): void {
+    }
     function focusWorkspace(id: var): void {
         calls = calls.concat([["focusWorkspace", id]]);
     }
@@ -28,7 +29,10 @@ Singleton {
     function focusEmptyWorkspace(output: string): void {
         calls = calls.concat([["focusEmptyWorkspace", output]]);
     }
-    function powerOffMonitors(): void {}
-    function powerOnMonitors(): void {}
-    function quit(): void {}
+    function powerOffMonitors(): void {
+    }
+    function powerOnMonitors(): void {
+    }
+    function quit(): void {
+    }
 }

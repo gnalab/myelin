@@ -53,8 +53,8 @@ Item {
 
     function wrap(list: var): var {
         const made = Array.from(list).map(e => entry.createObject(root, {
-                    source: e
-                }));
+                source: e
+            }));
         own.made = own.made.concat(made);
         return made;
     }

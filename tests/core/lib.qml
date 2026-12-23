@@ -23,29 +23,7 @@ ShellRoot {
     // [function, input, expected.js's output, lib/'s]: plain decodes &nbsp;,
     // both HTML 4's names, firstLine numeric and any-case entities, chars
     // escapes > (the same glyph in StyledText)
-    readonly property var changes: [
-        ["plain", "&hellip;", "&hellip;", "…"],
-        ["firstLine", "&hellip;", "&hellip;", "…"],
-        ["plain", "&nbsp;", "&nbsp;", ""],
-        ["plain", "a&nbsp;&nbsp;b", "a&nbsp;&nbsp;b", "a b"],
-        ["plain", "&NBSP;x", "&NBSP;x", "x"],
-        ["plain", "&nbsp;\nnext", "&nbsp; next", "next"],
-        ["firstLine", "&LT;x&GT;", "&LT;x&GT;", "<x>"],
-        ["firstLine", "&Amp; &aMp;", "&Amp; &aMp;", "& &"],
-        ["firstLine", "&#x27;", "&#x27;", "'"],
-        ["firstLine", "&#X41;", "&#X41;", "A"],
-        ["firstLine", "&#65;", "&#65;", "A"],
-        ["firstLine", "&#1114111;", "&#1114111;", "􏿿"],
-        ["firstLine", "&#X1f600;", "&#X1f600;", "😀"],
-        ["firstLine", "&#128512;", "&#128512;", "😀"],
-        ["firstLine", "&NBSP;x", "&NBSP;x", "x"],
-        ["firstLine", "&#160;", "&#160;", ""],
-        ["firstLine", "日本 &#x1F600; 😀", "日本 &#x1F600; 😀", "日本 😀 😀"],
-        ["firstLine", "&#10;next", "&#10;next", "next"],
-        ["firstLine", "first&#10;second", "first&#10;second", "first"],
-        ["firstLine", "&#9;tab", "&#9;tab", "tab"],
-        ["chars", ">", ">", "&gt;"]
-    ]
+    readonly property var changes: [["plain", "&hellip;", "&hellip;", "…"], ["firstLine", "&hellip;", "&hellip;", "…"], ["plain", "&nbsp;", "&nbsp;", ""], ["plain", "a&nbsp;&nbsp;b", "a&nbsp;&nbsp;b", "a b"], ["plain", "&NBSP;x", "&NBSP;x", "x"], ["plain", "&nbsp;\nnext", "&nbsp; next", "next"], ["firstLine", "&LT;x&GT;", "&LT;x&GT;", "<x>"], ["firstLine", "&Amp; &aMp;", "&Amp; &aMp;", "& &"], ["firstLine", "&#x27;", "&#x27;", "'"], ["firstLine", "&#X41;", "&#X41;", "A"], ["firstLine", "&#65;", "&#65;", "A"], ["firstLine", "&#1114111;", "&#1114111;", "􏿿"], ["firstLine", "&#X1f600;", "&#X1f600;", "😀"], ["firstLine", "&#128512;", "&#128512;", "😀"], ["firstLine", "&NBSP;x", "&NBSP;x", "x"], ["firstLine", "&#160;", "&#160;", ""], ["firstLine", "日本 &#x1F600; 😀", "日本 &#x1F600; 😀", "日本 😀 😀"], ["firstLine", "&#10;next", "&#10;next", "next"], ["firstLine", "first&#10;second", "first&#10;second", "first"], ["firstLine", "&#9;tab", "&#9;tab", "tab"], ["chars", ">", ">", "&gt;"]]
 
     property int used: 0
     // Paths.prepare's exit code (-1: not yet) and the modes read after it
