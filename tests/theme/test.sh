@@ -23,8 +23,6 @@ T=$(cd "$(dirname "$0")/.." && pwd)
 export SUITE=theme
 . "$T/lib/suite.sh"
 PHASES=${PHASES:-gnome material cache}
-# The warnings the material phase provokes
-ALLOW=' theme: matugen '
 
 CFG=$W/cfg
 shellcopy "$CFG"
