@@ -233,6 +233,9 @@ GalleryRunner {
         }, () => scene("media/playing"), () => {
             const p = panel("media");
             const bar = piece(p, SeekBar);
+            // The transport is the panel's footer, the body's gap above it
+            ok("footer: the transport is the footer", p.footer !== null && pieces(p.footer, IconButton).some(b => b.name === "Next"), String(p.footer));
+            check("footer: the body's gap above it", Math.round(p.footer.mapToItem(p, 0, 0).y - p.bodyScroll.mapToItem(p, 0, 0).y - p.bodyScroll.height), Theme.bodyGap);
             pointer.mouseMove(bar, bar.width * 0.2, bar.height / 2);
             return waitFor(() => bar.pointerValue >= 0, 3000, "the pointer on the seek bar");
         }, () => {

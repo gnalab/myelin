@@ -271,5 +271,12 @@
    "        lane: root.padding\n        visible: !help.open\n",
    "        lane: root.padding\n        spacing: Theme.panelGap\n        visible: !help.open\n"
   ]
+ ],
+ "listen-media-footer-in-body": [
+  [
+   "modules/media/MediaView.qml",
+   "    footer: RowLayout {",
+   "    RowLayout {"
+  ]
  ]
 }

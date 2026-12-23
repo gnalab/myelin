@@ -306,7 +306,8 @@ PanelView {
         }
     }
 
-    RowLayout {
+    // The player's name or chips, then the transport: the panel's last line
+    footer: RowLayout {
         id: footerRow
 
         Layout.fillWidth: true
