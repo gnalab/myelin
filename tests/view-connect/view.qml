@@ -124,6 +124,8 @@ GalleryRunner {
             ok("form: a head, lines and an action line", lines.length >= 3 && lines[lines.length - 1] instanceof FormActions, lines.length);
             check("form: each line a row", lines.slice(1).map(l => l.height).filter(h => h !== Theme.rowHeight), []);
             check("form: labels at the row inset", pieces(box, FormRow).filter(l => l.visible).map(l => Math.round(pieces(l, Label)[0].mapToItem(l, 0, 0).x)).filter(x => x !== Theme.rowPadding), []);
+            // Every line's first item starts in the field column, also one that doesn't fill (the Security choice)
+            check("form: items start in the field column", pieces(box, FormRow).filter(l => l.visible).map(l => Math.round(pieces(l, Label)[0].parent.children[1].mapToItem(l, 0, 0).x)).filter(x => x !== Theme.rowPadding + Theme.formLabelWidth + Theme.rowPadding), []);
             check("form: rowGap apart", lines.slice(1).map((l, i) => y(l) - y(lines[i]) - Math.round(lines[i].height)).filter(g => g !== Theme.rowGap), []);
             const last = lines[lines.length - 1];
             check("form: the box's padding under the action line", Math.round(box.height) - y(last) - Math.round(last.height), Theme.groupPadding);

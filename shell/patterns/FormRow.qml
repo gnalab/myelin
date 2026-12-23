@@ -22,16 +22,21 @@ T.Control {
     implicitHeight: Math.max(Theme.rowHeight, implicitContentHeight + topPadding + bottomPadding)
     horizontalPadding: Theme.rowPadding
 
-    contentItem: RowLayout {
-        id: line
+    // The line sits in a column so it ends at its items when none fills (a Control's contentItem
+    // takes its full width, which spreads a bare RowLayout's items apart)
+    contentItem: ColumnLayout {
+        RowLayout {
+            id: line
 
-        spacing: Theme.rowPadding
+            Layout.fillWidth: true
+            spacing: Theme.rowPadding
 
-        Label {
-            Layout.preferredWidth: Theme.formLabelWidth
-            text: root.label
-            color: root.labelColor
-            font.pixelSize: Theme.smallFontSize
+            Label {
+                Layout.preferredWidth: Theme.formLabelWidth
+                text: root.label
+                color: root.labelColor
+                font.pixelSize: Theme.smallFontSize
+            }
         }
     }
 }
