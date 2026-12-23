@@ -462,5 +462,12 @@ GalleryRunner {
             const l = pieces(panel("vpn"), ListBox).find(x => x.visible);
             const f = askField();
             ok("vpn box: the focused field in the list's view", f !== null && inView(l, f), f ? [f.mapToItem(l, 0, 0).y, f.height, l.height] : null);
+        },
+        // Opened while a profile already asks: its field keeps the focus (the view takes it only
+        // without a form)
+        () => scene("vpn/nm", {
+                world: vpnWorld([nmSource(3, 2)])
+            }), () => hold(300), () => {
+            ok("vpn box: opened while asking, the field has the focus", askField() !== null);
         }]
 }

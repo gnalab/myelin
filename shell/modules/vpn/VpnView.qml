@@ -52,7 +52,9 @@ PanelView {
     onActiveChanged: {
         if (active) {
             hideHelp();
-            forceActiveFocus();
+            // A password form's field keeps the focus it took (keys it doesn't use reach the view)
+            if (!wantsKeyboard)
+                forceActiveFocus();
         } else {
             Vpn.cancelAsks();
         }

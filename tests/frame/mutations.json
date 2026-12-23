@@ -376,8 +376,8 @@
  "frame-help-vpn-no-focus": [
   [
    "modules/vpn/VpnView.qml",
-   "            hideHelp();\n            forceActiveFocus();\n",
-   "            hideHelp();\n"
+   "            if (!wantsKeyboard)\n                forceActiveFocus();\n",
+   ""
   ]
  ],
  "frame-help-server-question": [
