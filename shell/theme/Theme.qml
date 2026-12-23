@@ -412,8 +412,9 @@ Singleton {
     readonly property int panelMaxHeight: Math.round(0.55 * screenHeight)
     readonly property int panelMinHeight: Math.min(px(Settings.values.island.minHeight), panelMaxHeight)
 
-    // Lock screen, in L = screen height / 60 (18 at 1080, 24 at 1440): neither island.scale nor fonts.size
-    // reaches it; LockContent turns L into px. lockRaise lifts the column above the screen's middle.
+    // Lock screen, in L = screen height / 84 x lock.scale (at 1: about 12.9 at 1080, 17.1 at 1440): neither
+    // island.scale nor fonts.size reaches it; LockContent turns L into px. lockRaise lifts the column above the
+    // screen's middle.
     readonly property real lockClockSize: 8
     readonly property real lockPromptClockSize: 5
     readonly property real lockDateSize: 1.2

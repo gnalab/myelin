@@ -11,7 +11,7 @@ import qs.widgets
 // monitor the face (GDM's layout: clock and date at rest; a key or click brings up the prompt). Every
 // monitor's field feeds Lock.buffer, so typing works wherever niri gives the keyboard (the surface under the
 // cursor). The line under the field keeps its room when empty, so nothing moves as a message comes or goes.
-// Sized in L (screen height / 60). The field is a real TextInput, so dead keys and compose work; it shows
+// Sized in L (screen height / 84 x lock.scale). The field is a real TextInput, so dead keys and compose work; it shows
 // nothing (NoEcho, transparent) and marks the text sensitive. Painted at once (no loaders, no async work on
 // the default path): niri waits at most a second for every lock surface.
 Item {
@@ -26,7 +26,7 @@ Item {
     // Takes keys and clicks (not in LeaveCurtain)
     property bool interactive: true
 
-    readonly property real unit: height / 60
+    readonly property real unit: height / 84 * Settings.values.lock.scale
     readonly property bool clock: Settings.values.lock.clock
     readonly property bool prompted: source.prompt || !clock
 

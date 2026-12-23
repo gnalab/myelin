@@ -46,7 +46,7 @@ GalleryRunner {
         // each group opening
         () => scene("settings/lock"), () => {
             const p = page();
-            const lock = ["lock.logindUnlock", "lock.checkTimeout", "lock.pam.directory", "lock.pam.service"];
+            const lock = ["lock.scale", "lock.logindUnlock", "lock.checkTimeout", "lock.pam.directory", "lock.pam.service"];
             const f = fold();
             ok("advanced: an Advanced row", f !== null);
             check("advanced: at the group's end", p.results.indexOf(f), p.results.length - 1);
@@ -55,14 +55,14 @@ GalleryRunner {
             const g = p.groups.find(x => x.id === t.lockGroup);
             check("advanced: the group's count leaves them out", g.rows.length, 9);
             const row = rowOf(m => m.kind === "advanced");
-            check("advanced: the row", [row?.title, find(row, "rowCount")?.text, find(row, "chevron")?.name === "chevron-right"], ["Advanced", "4", true]);
+            check("advanced: the row", [row?.title, find(row, "rowCount")?.text, find(row, "chevron")?.name === "chevron-right"], ["Advanced", "5", true]);
             ok("advanced: no key path under it", row.subtitle === "");
             check("advanced: as tall as a key's row", row.height, keyRow("lock.clock")?.height);
             p.activate(f);
             return waitFor(() => keysShown().includes("lock.pam.service"), 3000, "the advanced keys");
         }, () => {
             const p = page();
-            check("advanced: open, its keys after it", keysShown().slice(-4), ["lock.logindUnlock", "lock.checkTimeout", "lock.pam.directory", "lock.pam.service"]);
+            check("advanced: open, its keys after it", keysShown().slice(-5), ["lock.scale", "lock.logindUnlock", "lock.checkTimeout", "lock.pam.directory", "lock.pam.service"]);
             check("advanced: the chevron down", find(rowOf(m => m.kind === "advanced"), "chevron")?.name, "chevron-down");
             p.activate(fold());
             return waitFor(() => !keysShown().includes("lock.pam.service"), 3000, "Enter closing it");

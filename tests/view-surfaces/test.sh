@@ -1,8 +1,8 @@
 #!/bin/sh
 # The view-surfaces suite: the lock screen and the idle dim in the gallery's offscreen config, surfaces.qml
 # cut into the gallery shell (GALLERY_HOLD: no walk):
-#   sizes    L (lock unit) = screen height / 60: field 2.5 L x 22 L at 1080 and 1440, island.scale doesn't
-#            reach it; the column's middle 3 L above the screen's
+#   sizes    L (lock unit) = screen height / 84 x lock.scale: field 2.5 L x 22 L at 1080 and 1440 and at
+#            lock.scale 1.4, island.scale doesn't reach it; the column's middle 3 L above the screen's
 #   line     the line under the field keeps its room empty, with a message, checking; long ones wrap down
 #   caps     Caps Lock: the field's glyph, the line empty
 #   ring     no ring item, no lock.input key

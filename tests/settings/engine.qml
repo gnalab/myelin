@@ -548,7 +548,7 @@ ShellRoot {
                     eq("no group word without keys", words.filter(w => !core.includes(w)), []);
                     eq("one modules slot", CoreSettings.groups.filter(g => g.modules).length, 1);
                     // advanced, needs, shownAs (Key) carried into the entries
-                    eq("advanced: 32 keys", Settings.entries.filter(e => e.advanced).length, 32);
+                    eq("advanced: 33 keys", Settings.entries.filter(e => e.advanced).length, 33);
                     eq("needs carried", Settings.entryOf["idle.dim"].needs, {
                         key: "idle.lock",
                         not: 0
@@ -664,7 +664,7 @@ ShellRoot {
                     eq("toShown: anything but a number as it is", [Settings.toShown("idle.lock", undefined) === undefined, Settings.toShown("idle.lock", "x")], [true, "x"]);
                     eq("fromShown: seconds", [Settings.fromShown("idle.lock", 15), Settings.fromShown("idle.lock", 16), Settings.fromShown("idle.lock", 1440)], [900, 960, 86400]);
                     eq("fromShown: a whole number of seconds", Settings.fromShown("idle.lock", 0.123), 7);
-                    eq("toShown: percent", [Settings.toShown("island.scale", 1.15), Settings.toShown("island.opacity", 0.97), Settings.toShown("idle.dimOpacity", 0.6)], [115, 97, 60]);
+                    eq("toShown: percent", [Settings.toShown("island.scale", 1.15), Settings.toShown("island.opacity", 0.97), Settings.toShown("idle.dimOpacity", 0.6), Settings.toShown("lock.scale", 1.4)], [115, 97, 60, 140]);
                     eq("fromShown: fraction", [Settings.fromShown("island.scale", 115), Settings.fromShown("island.opacity", 97), Settings.fromShown("island.radius", 110)], [1.15, 0.97, 1.1]);
                     eq("round trip", [0.8, 0.85, 1.05, 1.15, 1.35, 1.5].map(v => Settings.fromShown("island.scale", Settings.toShown("island.scale", v))), [0.8, 0.85, 1.05, 1.15, 1.35, 1.5]);
                     eq("no shownAs: as it is", [Settings.toShown("sound.max", 120), Settings.fromShown("sound.max", 120)], [120, 120]);

@@ -2,15 +2,22 @@
  "surfaces-unit-scale": [
   [
    "lock/LockContent.qml",
-   "    readonly property real unit: height / 60\n",
-   "    readonly property real unit: height / 60 * Settings.values.island.scale\n"
+   "    readonly property real unit: height / 84 * Settings.values.lock.scale\n",
+   "    readonly property real unit: height / 84 * Settings.values.island.scale\n"
   ]
  ],
  "surfaces-unit-fixed": [
   [
    "lock/LockContent.qml",
-   "    readonly property real unit: height / 60\n",
-   "    readonly property real unit: 18\n"
+   "    readonly property real unit: height / 84 * Settings.values.lock.scale\n",
+   "    readonly property real unit: 1080 / 84 * Settings.values.lock.scale\n"
+  ]
+ ],
+ "surfaces-unit-no-lock-scale": [
+  [
+   "lock/LockContent.qml",
+   "    readonly property real unit: height / 84 * Settings.values.lock.scale\n",
+   "    readonly property real unit: height / 84\n"
   ]
  ],
  "surfaces-field-island-px": [

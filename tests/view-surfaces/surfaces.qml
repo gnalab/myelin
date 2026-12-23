@@ -24,12 +24,13 @@
         function yIn(item: var, top: var): real {
             return Math.round(item.mapToItem(top, 0, 0).y);
         }
-        // What every lock scene checks: the sizes in L
-        function sizes(name: string, lc: var, height: int): void {
+        // What every lock scene checks: the sizes in L (lock.scale `scale`, 1 if left out)
+        function sizes(name: string, lc: var, height: int, scale: var): void {
             const f = field(lc);
-            check(`${name}: L is the screen's height / 60`, lc ? lc.unit : null, height / 60);
-            check(`${name}: the field 2.5 L tall`, f ? f.height : null, Math.round(2.5 * height / 60));
-            check(`${name}: the field 22 L wide`, f ? f.width : null, Math.round(22 * height / 60));
+            const unit = height / 84 * (scale ?? 1);
+            check(`${name}: L is the screen's height / 84 x lock.scale`, lc ? lc.unit : null, unit);
+            check(`${name}: the field 2.5 L tall`, f ? f.height : null, Math.round(2.5 * unit));
+            check(`${name}: the field 22 L wide`, f ? f.width : null, Math.round(22 * unit));
         }
 
         steps: [
@@ -80,6 +81,12 @@
             },
             () => scene("lock/scale-min"),
             () => sizes("island.scale 0.8", lock(), 1080),
+            // lock.scale: L times it, the field with it
+            () => scene("lock/scale-large"),
+            () => {
+                check("lock.scale 1.4: the scale is set", Settings.values.lock.scale, 1.4);
+                sizes("lock.scale 1.4", lock(), 1080, 1.4);
+            },
             // The line: a message takes its room, nothing above moves
             () => scene("lock/message"),
             () => {

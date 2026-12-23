@@ -675,5 +675,19 @@
    "Paths.prepare(stateDir, [], code => {",
    "Paths.prepare(stateDir + \"/x\", [], code => {"
   ]
+ ],
+ "lock-scale-no-max": [
+  [
+   "registry/CoreSettings.qml",
+   "            min: 0.5\n            max: 2\n            label: \"Size\"\n",
+   "            min: 0.5\n            label: \"Size\"\n"
+  ]
+ ],
+ "lock-scale-shown-plain": [
+  [
+   "registry/CoreSettings.qml",
+   "(about 12.9 px at 1080). `island.scale` and `fonts.size` don't reach the lock.\"\n            shownAs: ({\n                    unit: \"%\",\n                    factor: 100,\n                    step: 5\n                })\n",
+   "(about 12.9 px at 1080). `island.scale` and `fonts.size` don't reach the lock.\"\n"
+  ]
  ]
 }

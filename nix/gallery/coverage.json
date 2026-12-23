@@ -266,6 +266,7 @@
     { "view": "lock", "branch": "Caps Lock, said by the field's glyph (alone, with a wrong password), two layouts (alone, with Caps Lock)", "scenarios": ["lock/caps", "lock/caps-wrong", "lock/layout", "lock/layout-caps"] },
     { "view": "lock", "branch": "PAM message, error, long message (the line's room kept); lock.clock off; picture; long name", "scenarios": ["lock/message", "lock/error", "lock/long-message", "lock/no-clock", "lock/picture", "lock/long-name"] },
     { "view": "lock", "branch": "light style (rest, prompt, Caps Lock), wallpaper background (dark, light), island.scale 0.8 and 1.5 (not reaching the lock: L is the screen's)", "scenarios": ["lock/rest-light", "lock/light", "lock/caps-light", "lock/wallpaper", "lock/wallpaper-light", "lock/scale-min", "lock/scale-max", "lock/rest-scale-max"] },
+    { "view": "lock", "branch": "lock.scale 1.4: every lock size times it", "scenarios": ["lock/scale-large"] },
     { "view": "lock", "branch": "the field shaking, the prompt coming up, the leave fade (motion)", "unreachable": "motion: the gallery shows end states" },
     { "view": "lock", "branch": "another monitor (colour, wallpaper)", "scenarios": ["lock/second-monitor", "lock/second-monitor-wallpaper"] },
     { "view": "lock", "branch": "a 12-hour clock with a long date", "scenarios": ["lock/clock-12h"] },

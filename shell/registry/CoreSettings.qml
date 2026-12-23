@@ -301,7 +301,7 @@ Singleton {
             min: 0.8
             max: 1.5
             label: "Scale"
-            doc: "multiplies every size of the island, 0.8 to 1.5, on top of the output's own scale: heights, widths, gaps, icons, radii, the shadow and the font size (`fonts.size` 12 at 1.15 is 14 px text). The limits that are parts of the output (the bar's 60 % of its width, a panel's 55 % of its height, a peek's 40 %) stay as they are, and so do the side monitors' notch and the rest notch, and the lock screen (its own unit, a sixtieth of its screen's height)."
+            doc: "multiplies every size of the island, 0.8 to 1.5, on top of the output's own scale: heights, widths, gaps, icons, radii, the shadow and the font size (`fonts.size` 12 at 1.15 is 14 px text). The limits that are parts of the output (the bar's 60 % of its width, a panel's 55 % of its height, a peek's 40 %) stay as they are, and so do the side monitors' notch and the rest notch, and the lock screen (its own unit, from its screen's height and `lock.scale`)."
             shownAs: ({
                     unit: "%",
                     factor: 100,
@@ -511,6 +511,21 @@ Singleton {
             value: true
             label: "Clock"
             doc: "the clock and date, at rest and above the field; `false` goes straight to the prompt."
+        },
+        Key {
+            key: "lock.scale"
+            value: 1
+            step: 0.05
+            min: 0.5
+            max: 2
+            label: "Size"
+            doc: "multiplies every size of the lock screen, 0.5 to 2: its unit is the screen's height / 84 times this (about 12.9 px at 1080). `island.scale` and `fonts.size` don't reach the lock."
+            shownAs: ({
+                    unit: "%",
+                    factor: 100,
+                    step: 5
+                })
+            advanced: true
         },
         Key {
             key: "lock.beforeSleep"
