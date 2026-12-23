@@ -173,5 +173,68 @@
    "\"--skip-ddc-checks\", \"--noverify\", \"setvcp\"",
    "\"--noverify\", \"setvcp\""
   ]
+ ],
+ "real-bright-raw-no-floor": [
+  [
+   "modules/display/Brightness.qml",
+   "return lo + Math.round(Math.pow(Math.max(0, Math.min(1, level)), exponentOf(d)) * (d.max - lo));",
+   "return Math.round(Math.pow(Math.max(0, Math.min(1, level)), exponentOf(d)) * d.max);"
+  ]
+ ],
+ "real-bright-level-no-floor": [
+  [
+   "modules/display/Brightness.qml",
+   "return Math.pow((Math.max(lo, Math.min(raw, d.max)) - lo) / span, 1 / exponentOf(d));",
+   "return Math.pow(Math.max(0, Math.min(raw, d.max)) / d.max, 1 / exponentOf(d));"
+  ]
+ ],
+ "real-bright-level-unclamped": [
+  [
+   "modules/display/Brightness.qml",
+   "(Math.max(lo, Math.min(raw, d.max)) - lo) / span",
+   "(Math.min(raw, d.max) - lo) / span"
+  ]
+ ],
+ "real-bright-span-zero": [
+  [
+   "modules/display/Brightness.qml",
+   "        if (span <= 0)\n            return 1;\n",
+   ""
+  ]
+ ],
+ "real-bright-no-flatten": [
+  [
+   "modules/display/Brightness.qml",
+   "return Math.min(Settings.values.display.exponent, Math.max(1, flat));",
+   "return Settings.values.display.exponent;"
+  ]
+ ],
+ "real-bright-flatten-uncapped": [
+  [
+   "modules/display/Brightness.qml",
+   "return Math.min(Settings.values.display.exponent, Math.max(1, flat));",
+   "return Math.max(1, flat);"
+  ]
+ ],
+ "real-bright-flatten-below-one": [
+  [
+   "modules/display/Brightness.qml",
+   "return Math.min(Settings.values.display.exponent, Math.max(1, flat));",
+   "return Math.min(Settings.values.display.exponent, flat);"
+  ]
+ ],
+ "real-bright-lowest-linear": [
+  [
+   "modules/display/Brightness.qml",
+   "Math.pow(Settings.values.display.min / 100, Settings.values.display.exponent) * d.max",
+   "Settings.values.display.min / 100 * d.max"
+  ]
+ ],
+ "real-bright-step-one-percent": [
+  [
+   "modules/display/Brightness.qml",
+   "levelOf(d, cur) + dir * Settings.values.display.step / 100",
+   "levelOf(d, cur) + dir / 100"
+  ]
  ]
 }

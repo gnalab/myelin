@@ -34,7 +34,7 @@ ModuleSpec {
             integer: true
             unit: "%"
             label: "Lowest level"
-            doc: "the lowest level of the laptop's panel, in percent (0 to 100, through `display.exponent`); never below one raw step, so the panel never goes black."
+            doc: "the lowest level of the laptop's panel, in percent of its raw range (0 to 100, through `display.exponent`); never below one raw step, so the panel never goes black. The level bar and the keys' 0 % is this level."
         },
         Key {
             key: "display.ddc"
@@ -56,7 +56,7 @@ ModuleSpec {
             min: 1
             max: 10
             label: "Exponent"
-            doc: "the laptop panel's curve: level = (raw / max) ^ (1 / exponent), like `brightnessctl -e` (1 to 10; 1: linear; brightnessctl's is 4). External monitors and the keyboard light are always linear."
+            doc: "the most the laptop panel's curve bends: level = ((raw - lowest) / (max - lowest)) ^ (1 / exponent), like `brightnessctl -e` from the lowest level up (1 to 10; 1: linear; brightnessctl's is 4). A panel with few raw steps gets a flatter curve, so one raw step up from the lowest is at most one `display.step` (max 100, step 5: about 1.5). External monitors and the keyboard light are always linear."
             advanced: true
         }
     ]

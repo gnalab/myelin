@@ -13,7 +13,8 @@ import "Outputs.js" as Outputs
 
 // Brightness of the backlight and keyboard light (sysfs, written with brightnessctl, which falls back
 // to logind) and external monitors (DDC/CI VCP 10 through ddcutil; needs /dev/i2c-* access). Levels
-// are 0..1; the backlight follows display.exponent like `brightnessctl -e`. Only while `live`.
+// are 0..1; a backlight's run from its lowest raw value (display.min) to max on a curve like `brightnessctl -e`.
+// Only while `live`.
 Singleton {
     id: root
 
@@ -111,46 +112,58 @@ Singleton {
         Device {}
     }
 
+    // A backlight's curve over lowest..max: display.exponent, flattened to ln(span) / ln(100 / display.step)
+    // (at least 1) so one raw step up from the floor is at most one key step; 1 for the rest
     function exponentOf(d: var): real {
-        return d.kind === "backlight" ? Settings.values.display.exponent : 1;
+        if (d.kind !== "backlight")
+            return 1;
+        const span = d.max - lowest(d);
+        const flat = span > 1 ? Math.log(span) / Math.log(100 / Settings.values.display.step) : 1;
+        return Math.min(Settings.values.display.exponent, Math.max(1, flat));
     }
 
-    // The lowest raw value a write may set: the backlight's display.min, at least 1 (never black)
+    // The lowest raw value a write may set: the backlight's display.min of max through display.exponent, at
+    // least 1 (never black); level 0
     function lowest(d: var): int {
         if (d.kind !== "backlight")
             return 0;
-        return Math.min(Math.max(1, curveRaw(d, Settings.values.display.min / 100)), d.max);
+        const raw = Math.round(Math.pow(Settings.values.display.min / 100, Settings.values.display.exponent) * d.max);
+        return Math.min(Math.max(1, raw), d.max);
     }
 
     function clampRaw(d: var, v: int): int {
         return Math.max(lowest(d), Math.min(d.max, v));
     }
 
-    // Raw -> level 0..1 (brightnessctl's val_to_percent / 100)
+    // Raw -> level 0..1 over lowest..max (brightnessctl's val_to_percent / 100); a raw value below the floor
+    // reads 0, a device with nothing above its floor 1
     function levelOf(d: var, raw: int): real {
         if (!d || d.max <= 0)
             return 0;
-        return Math.pow(Math.max(0, Math.min(raw, d.max)) / d.max, 1 / exponentOf(d));
+        const lo = lowest(d);
+        const span = d.max - lo;
+        if (span <= 0)
+            return 1;
+        return Math.pow((Math.max(lo, Math.min(raw, d.max)) - lo) / span, 1 / exponentOf(d));
     }
 
-    // Level 0..1 -> raw (brightnessctl's percent_to_val)
+    // Level 0..1 -> raw over lowest..max (brightnessctl's percent_to_val)
     function curveRaw(d: var, level: real): int {
-        return Math.round(Math.pow(Math.max(0, Math.min(1, level)), exponentOf(d)) * d.max);
+        const lo = lowest(d);
+        return lo + Math.round(Math.pow(Math.max(0, Math.min(1, level)), exponentOf(d)) * (d.max - lo));
     }
 
     function rawOf(d: var, level: real): int {
         return clampRaw(d, curveRaw(d, level));
     }
 
-    // One step (dir 1 or -1), like brightnessctl's relative step: through the curve, at least one
+    // One step (dir 1 or -1), like brightnessctl's relative step: display.step on the level, at least one
     // raw unit; a few-step keyboard light moves one
     function stepRaw(d: var, dir: int): int {
         const cur = d.target;
         let mod = dir;
         if (!(d.kind === "leds" && d.max <= 10)) {
-            const e = exponentOf(d);
-            const percent = Math.pow(cur / d.max, 1 / e) * 100;
-            mod = Math.round(Math.pow(Math.max(0, percent + dir * Settings.values.display.step) / 100, e) * d.max) - cur;
+            mod = curveRaw(d, levelOf(d, cur) + dir * Settings.values.display.step / 100) - cur;
             if (mod === 0)
                 mod = dir;
         }
@@ -232,7 +245,7 @@ Singleton {
         return change(output, d => stepRaw(d, dir));
     }
 
-    // Through the curve, like `brightnessctl -e set 50%`
+    // Through the curve, like `brightnessctl -e set 50%`; a backlight's 0 is its floor
     function setPercent(percent: int, output: string): var {
         const level = Math.max(0, Math.min(100, percent)) / 100;
         return change(output, d => rawOf(d, level));

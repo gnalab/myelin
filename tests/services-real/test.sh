@@ -5,7 +5,9 @@
 #               when equal to settings.json's, nothing written with settings.overrides false
 #   brightness  Brightness over a fake sysfs backlight, fake brightnessctl and ddcutil (DDC monitor on DP-1):
 #               lead() moves an unlinked display alone, a linked one moves every linked one; a key's change()
-#               on the monitor's output leads with it and its peek names that output
+#               on the monitor's output leads with it and its peek names that output; the backlight's levels
+#               span its floor..max, its curve flattened (max 100, e 4: one step up from raw 1 is raw 2, 5 %);
+#               percent 0 and a drag to the start set the floor
 #   account     Account as the test user via nss_wrapper: full name from getent, picture from ~/.face
 #   calc        launcher Calculator over the package's qalc: answers, echo as no result, text never sent
 #               to qalc, the "auto" gate
