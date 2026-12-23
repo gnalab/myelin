@@ -20,9 +20,14 @@ T.Control {
     rightPadding: Theme.rowPadding
     spacing: Theme.gap
 
-    contentItem: RowLayout {
-        id: line
+    // The line sits in a column so a line without a filling item keeps its items together at the start (a Control's
+    // contentItem takes its full width, which spreads a bare RowLayout's items apart)
+    contentItem: ColumnLayout {
+        RowLayout {
+            id: line
 
-        spacing: root.spacing
+            Layout.fillWidth: true
+            spacing: root.spacing
+        }
     }
 }

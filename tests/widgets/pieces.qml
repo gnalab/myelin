@@ -143,6 +143,35 @@ ShellRoot {
                 width: 500
                 spacing: 0
 
+                // Lines with no filling item: ButtonLine keeps its items at the start, FormActions at the end
+                ButtonLine {
+                    id: bareButtons
+
+                    Rectangle {
+                        implicitWidth: 20
+                        implicitHeight: 10
+                    }
+
+                    Rectangle {
+                        implicitWidth: 20
+                        implicitHeight: 10
+                    }
+                }
+
+                FormActions {
+                    id: bareActions
+
+                    Rectangle {
+                        implicitWidth: 20
+                        implicitHeight: 10
+                    }
+
+                    Rectangle {
+                        implicitWidth: 20
+                        implicitHeight: 10
+                    }
+                }
+
                 Section {
                     id: bareSection
 
@@ -355,6 +384,10 @@ ShellRoot {
                 t.ok("label: the name beside it gave way", nameLabel.width < nameLabel.implicitWidth, `${nameLabel.width} of ${nameLabel.implicitWidth}`);
                 eq("label: a name elides at its end", nameLabel.elide, Text.ElideRight);
 
+                const kids = l => [...l.contentItem.children, ...(l.contentItem.children[0]?.children ?? [])].filter(c => c instanceof Rectangle);
+                const xs = l => kids(l).map(c => Math.round(c.mapToItem(l, 0, 0).x));
+                eq("button line: items together at the start", xs(bareButtons), [bareButtons.leftPadding, bareButtons.leftPadding + 20 + bareButtons.spacing]);
+                eq("form actions: buttons together at the end", xs(bareActions), [Math.round(bareActions.width) - Theme.rowPadding - 40 - Theme.gap, Math.round(bareActions.width) - Theme.rowPadding - 20]);
                 eq("section: header height", bareSection.header.height, Theme.headerHeight);
                 eq("section: no gap above", root.top(bareSection.header, bareSection), 0);
                 eq("section: alone, header and gap below", bareSection.implicitHeight, Theme.headerHeight + Theme.sectionGapBelow);

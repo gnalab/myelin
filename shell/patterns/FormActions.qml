@@ -18,9 +18,15 @@ T.Control {
     implicitHeight: Math.max(Theme.rowHeight, implicitContentHeight + topPadding + bottomPadding)
     horizontalPadding: Theme.rowPadding
 
-    contentItem: RowLayout {
-        id: line
+    // The line sits in a column so a line without a filling item keeps its buttons together at the end (a Control's
+    // contentItem takes its full width, which spreads a bare RowLayout's items apart)
+    contentItem: ColumnLayout {
+        RowLayout {
+            id: line
 
-        spacing: Theme.gap
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+            spacing: Theme.gap
+        }
     }
 }
