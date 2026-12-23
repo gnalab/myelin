@@ -236,5 +236,19 @@
    "Math.max(v, n.audio.volume)",
    "n.audio.volume"
   ]
+ ],
+ "listen-live-idle": [
+  [
+   "modules/media/MediaView.qml",
+   "root.player !== null && root.player.isPlaying && root.player.trackTitle",
+   "root.player !== null && root.player.trackTitle"
+  ]
+ ],
+ "listen-live-untitled": [
+  [
+   "modules/media/MediaView.qml",
+   "root.player.isPlaying && root.player.trackTitle !== \"\" && !root.timed",
+   "root.player.isPlaying && !root.timed"
+  ]
  ]
 }

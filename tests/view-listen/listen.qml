@@ -28,6 +28,11 @@ GalleryRunner {
         return null;
     }
 
+    // The media panel shows its LIVE tag
+    function live(): bool {
+        return pieces(panel("media"), Pill).some(x => x.visible && x.text === "LIVE");
+    }
+
     // `a` and `b` (items) overlap across, in the window
     function overlapX(a: var, b: var): bool {
         const pa = a.mapToItem(null, 0, 0).x, pb = b.mapToItem(null, 0, 0).x;
@@ -244,6 +249,41 @@ GalleryRunner {
             check("disc: a click toggles playing", last(Media), ["togglePlaying"]);
             check("disc: the keyboard stays with the panel", [disc.activeFocus, p.activeFocus], [false, true]);
             pointer.mouseMove(screen, -40, -40);
+        },
+        // LIVE only while a track without a length plays: not for an idle player, a paused stream, no title
+        () => scene("media/live"), () => {
+            check("live: a playing stream without a length shows LIVE", t.live(), true);
+        }, () => scene("media/idle-player"), () => {
+            check("live: an idle player shows no LIVE", t.live(), false);
+        }, () => scene("media/live", {
+                world: {
+                    media: {
+                        players: [
+                            {
+                                identity: "Firefox",
+                                title: "Lo-fi radio",
+                                playing: false,
+                                length: 0
+                            }
+                        ]
+                    }
+                }
+            }), () => {
+            check("live: a paused stream shows no LIVE", t.live(), false);
+        }, () => scene("media/live", {
+                world: {
+                    media: {
+                        players: [
+                            {
+                                identity: "mpv",
+                                playing: true,
+                                length: 0
+                            }
+                        ]
+                    }
+                }
+            }), () => {
+            check("live: playing without a title shows no LIVE", t.live(), false);
         },
         // An app's level is its loudest stream's; muted only when all are (Sinks.js)
         () => scene("sound/default", {

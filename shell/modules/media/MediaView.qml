@@ -296,9 +296,10 @@ PanelView {
                 }
             }
 
+            // Only while a track plays: an idle player (nothing loaded) has no title and no length either
             Pill {
                 Layout.topMargin: Theme.gap
-                visible: root.player !== null && !root.timed
+                visible: root.player !== null && root.player.isPlaying && root.player.trackTitle !== "" && !root.timed
                 kind: "live"
                 text: "LIVE"
             }
