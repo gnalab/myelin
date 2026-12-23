@@ -219,11 +219,18 @@ import qs.patterns
                 const l = made.list, s = made.tall;
                 check("box: a short list grows to its rows", l.height, l.contentHeight);
                 check("box: the rooms stay while the box shows", [made.listRoom, s.height], [before.room, before.s]);
+                // Measured again while it shows: the box as nothing, its gap taken away too
+                made.remeasureAll();
+                return hold(500);
+            },
+            () => {
+                before.open = made.listRoom;
                 made.boxHeight = 0;
                 return hold(500);
             },
             () => {
                 const l = made.list, s = made.tall;
+                check("box: rooms measured while it showed as at rest", made.listRoom, before.open);
                 ok("box: closed, the level again", Math.abs(made.listRoom - (freeOf(made) - l.contentHeight)) < 0.5, [made.listRoom, freeOf(made), l.contentHeight]);
                 ok("box: the long list in it", s.height === s.heightIn(made.listRoom) && s.height < before.s, [s.height, before.s]);
             },
@@ -532,7 +539,6 @@ import qs.patterns
 
                 kind: "open"
                 temporary: true
-                restRoom: -mp.spacing
                 visible: mp.boxHeight > 0
 
                 Item {

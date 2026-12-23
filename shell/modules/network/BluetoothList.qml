@@ -277,7 +277,7 @@ ColumnLayout {
 
         kind: "open"
         temporary: true
-        restRoom: pairRow.implicitHeight
+        standsFor: pairRow
         visible: root.boxOpen
 
         ItemRow {

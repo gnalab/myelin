@@ -193,7 +193,8 @@ GalleryRunner {
             before = {
                 list: list.height,
                 top: list.mapToItem(p, 0, 0).y,
-                head: head.mapToItem(p, 0, 0).y
+                head: head.mapToItem(p, 0, 0).y,
+                room: p.listRoom
             };
             const net = Fixture.world.network;
             Fixture.apply(Object.assign({}, Fixture.world, {
@@ -213,6 +214,10 @@ GalleryRunner {
             check("scan: the list keeps its height", list.height, before.list);
             check("scan: the list stays where it was", list.mapToItem(p, 0, 0).y, before.top);
             check("scan: the box's head stays", row(w, "Other network").mapToItem(p, 0, 0).y, before.head);
+            // Rooms measured again while the box shows: the box counts as the row it opened from
+            p.remeasureAll();
+        }, () => hold(400), () => {
+            check("remeasure: the list's room as at rest", panel("network").listRoom, before.room);
         },
         // A row cut at the list's end opens its box with its head shown
         () => scene("network/many"), () => {
@@ -442,6 +447,19 @@ GalleryRunner {
             const box = pieces(panel("network"), Box).find(b => b.visible && b.kind === "open") ?? null;
             const actions = box ? pieces(box, FormActions).find(a => a.visible) ?? null : null;
             check("pair: the answers a row, the box's padding under them", actions ? [actions.height, Math.round(box.height - actions.mapToItem(box, 0, 0).y - actions.height)] : null, [Theme.rowHeight, Theme.groupPadding]);
+            // Rooms measured while the box shows: the box and its gap as nothing
+            before = {
+                room: panel("network").listRoom
+            };
+            const bt = Fixture.world.bluetooth;
+            Fixture.apply(Object.assign({}, Fixture.world, {
+                bluetooth: Object.assign({}, bt, {
+                    request: null
+                })
+            }));
+            return waitFor(() => !panel("network").pairAtEnd, 3000, "the request gone");
+        }, () => hold(400), () => {
+            check("pair: the rooms as at rest", panel("network").listRoom, before.room);
         },
         // A source's note and its command at the row inset
         () => scene("vpn/tailscale-denied"), () => {

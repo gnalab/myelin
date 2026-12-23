@@ -483,7 +483,7 @@ ColumnLayout {
 
         kind: "open"
         temporary: true
-        restRoom: otherRow.implicitHeight
+        standsFor: otherRow
         visible: root.otherOpen
         onImplicitHeightChanged: root.showOpen(false)
 

@@ -9,7 +9,7 @@
  "connect-other-box-not-temporary": [
   [
    "modules/network/WifiList.qml",
-   "        kind: \"open\"\n        temporary: true\n        restRoom: otherRow.implicitHeight\n",
+   "        kind: \"open\"\n        temporary: true\n        standsFor: otherRow\n",
    "        kind: \"open\"\n"
   ]
  ],
@@ -30,7 +30,7 @@
  "connect-pair-box-not-temporary": [
   [
    "modules/network/BluetoothList.qml",
-   "        kind: \"open\"\n        temporary: true\n        restRoom: pairRow.implicitHeight\n",
+   "        kind: \"open\"\n        temporary: true\n        standsFor: pairRow\n",
    "        kind: \"open\"\n"
   ]
  ],
@@ -257,6 +257,20 @@
    "patterns/FormRow.qml",
    "horizontalPadding: Theme.rowPadding",
    "horizontalPadding: 0"
+  ]
+ ],
+ "connect-box-stands-for-nothing": [
+  [
+   "patterns/Box.qml",
+   "readonly property real restRoom: standsFor !== null ? standsFor.implicitHeight : -((parent as ColumnLayout)?.spacing ?? 0)",
+   "readonly property real restRoom: standsFor !== null ? 0 : -((parent as ColumnLayout)?.spacing ?? 0)"
+  ]
+ ],
+ "connect-box-gap-kept": [
+  [
+   "patterns/Box.qml",
+   "readonly property real restRoom: standsFor !== null ? standsFor.implicitHeight : -((parent as ColumnLayout)?.spacing ?? 0)",
+   "readonly property real restRoom: standsFor !== null ? standsFor.implicitHeight : 0"
   ]
  ]
 }

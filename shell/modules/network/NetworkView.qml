@@ -249,7 +249,6 @@ PanelView {
 
             kind: "open"
             temporary: true
-            restRoom: -Theme.rowGap
             visible: root.pairAtEnd
 
             PairBox {
