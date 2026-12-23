@@ -4,10 +4,8 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Gallery fixture for services/Compositor.qml: the world's workspaces (on
-// every output, each with its window count `windows` and optional `name`), keyboard layouts
-// (`layouts`, names, and `layoutIndex`) and fullscreen flag; actions do
-// nothing.
+// Gallery fixture for services/Compositor.qml: the world's workspaces (on every output; `windows`, optional
+// `name`), `layouts`, `layoutIndex` and fullscreen flag; actions do nothing
 Singleton {
     id: root
 
@@ -24,7 +22,6 @@ Singleton {
         return fullscreen;
     }
 
-    // workspaces.empty as in the real one
     function workspacesOn(output: string): var {
         const all = Settings.values.workspaces.empty;
         return workspaces.filter(ws => all || (ws.active ?? false) || (ws.windows ?? 0) > 0).map(ws => ({

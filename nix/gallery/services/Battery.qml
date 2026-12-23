@@ -4,16 +4,13 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Gallery fixture for services/Battery.qml: the world's battery
-// (world.power.battery).
+// Gallery fixture for services/Battery.qml: world.power.battery
 Singleton {
     id: root
 
     readonly property var battery: Fixture.world.power?.battery ?? null
 
-    // Same rules as the real one (present: the panel's line; hasBattery:
-    // the bar's, bar.battery); `laptop: false` in the world is another power
-    // source (a UPS)
+    // Same rules as the real one; `laptop: false` in the world is another power source (a UPS)
     readonly property bool present: battery !== null && ((battery.laptop ?? true) || Settings.values.bar.battery === "always")
     readonly property bool hasBattery: present && Settings.values.bar.battery !== "off"
     readonly property real batteryLevel: present ? battery.level : 0

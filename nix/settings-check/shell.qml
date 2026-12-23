@@ -1,11 +1,7 @@
 //@ pragma StateDir $BASE/myelin
-// The shell.qml of the Nix settings check (nix/settings-check.nix), over the
-// light config of config.sh: no other service starts (no D-Bus, Wayland or
-// tools). Reads the file MYELIN_SETTINGS_CHECK names and writes to
-// MYELIN_SETTINGS_RESULT the line "checked", then one line each:
-// "module: " + Settings.schema.problems (key rule breaks), "problem: " +
-// Settings.problems() of the file, "warning: " + Settings.warnings() (names
-// left out of id lists); then quits.
+// The settings check's shell.qml over config.sh's light config (no other service starts). Reads
+// MYELIN_SETTINGS_CHECK, writes to MYELIN_SETTINGS_RESULT "checked", then one line each: "module: "
+// (key rule breaks), "problem: " (Settings.problems()), "warning: " (Settings.warnings()); then quits.
 
 import QtQuick
 import Quickshell

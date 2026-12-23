@@ -1,26 +1,19 @@
-# The flake's checks (`nix flake check`): qmllint of the shell and its test
-# configs, format, shellcheck, ruff, the gallery's scenarios, the icons, boot
-# checks of the core alone and with a probe module, the tools list, the
-# packaging files, the settings check, and suites of tests/ in the build
-# sandbox.
+# The flake's checks: lint, format, the gallery's scenarios, icons, boot and settings checks, packaging
+# files and suites of tests/ in the build sandbox.
 {
   self,
   pkgs,
-  # The formatter (nix/treefmt.nix) of this system
   treefmt,
-  # The import dir of the native QML modules (plugin/) of this system
+  # The import dir of the native QML modules (plugin/)
   pluginQml,
 }:
 let
-  # The flake's packages of this system, the package among them
   packages = self.packages.${pkgs.stdenv.hostPlatform.system};
   myelin = packages.default;
-  # programs.myelin.settings checked as the modules check it (nix/settings-check.nix)
+  # programs.myelin.settings checked as the modules check it
   checkSettings = checkSettingsOf myelin;
-  # ... by another build of the package
   checkSettingsOf = myelin: settings: import ./settings-check.nix { inherit pkgs myelin settings; };
-  # A build of the package (base) with a tests/fixtures/ folder
-  # (modules/<name>/, modulelist/) laid over shell/
+  # A build of the package (base) with a tests/fixtures/ folder laid over shell/
   withModules =
     base: dir:
     base.overrideAttrs (old: {
@@ -30,21 +23,17 @@ let
         chmod -R u+w shell
       '';
     });
-  # The core alone: no module folders, an empty module list
-  # (tests/fixtures/core-only); the base of the checks that must not
-  # depend on any module
+  # The core alone: no module folders, an empty module list (tests/fixtures/core-only)
   coreOnly = withModules (myelin.overrideAttrs (old: {
     postPatch = (old.postPatch or "") + ''
       rm -rf shell/modules shell/modulelist
     '';
   })) ../tests/fixtures/core-only;
   # An offscreen boot of a build, its IPC answers and log checked
-  # (nix/boot-check.nix)
   bootCheck =
     name: myelin: expect:
     import ./boot-check.nix ({ inherit pkgs name myelin; } // expect);
-  # What coreOnly answers to `island list` (tabs as "|"; the shared look
-  # panel has no section without modules) and its IPC targets
+  # coreOnly's `island list` (tabs as "|"; the look panel has no section without modules) and IPC targets
   coreViews = "settings|Settings|system|on";
   coreTargets = [
     "idle"
@@ -52,8 +41,7 @@ let
     "lock"
     "settings"
   ];
-  # The files the lint and format checks read: the repo without .claude/
-  # and design/
+  # The files the lint and format checks read: the repo without .claude/ and design/
   lintSrc = pkgs.lib.fileset.toSource {
     root = ../.;
     fileset = pkgs.lib.fileset.unions [
@@ -78,7 +66,7 @@ in
           ${pluginQml}
         touch $out
       '';
-  # The lock-only shell.qml of `nix run .#locktest`, in its config
+  # The lock-only shell.qml of `nix run .#locktest`
   qmllint-locktest =
     pkgs.runCommand "myelin-qmllint-locktest"
       { nativeBuildInputs = [ pkgs.kdePackages.qtdeclarative ]; }
@@ -89,8 +77,7 @@ in
           ${pluginQml}
         touch $out
       '';
-  # The gallery's config: the package's shell with the fixture services;
-  # a fixture missing a member the views use fails here
+  # The gallery's config; a fixture missing a member the views use fails here
   qmllint-gallery =
     pkgs.runCommand "myelin-qmllint-gallery" { nativeBuildInputs = [ pkgs.kdePackages.qtdeclarative ]; }
       ''
@@ -100,10 +87,8 @@ in
           ${pluginQml}
         touch $out
       '';
-  # Nix, Python, QML and plugin/ are as `nix fmt` formats them (nix/treefmt.nix)
   format = treefmt.check lintSrc;
-  # Every shell script (*.sh, or a #!/bin/sh-style first line) passes
-  # shellcheck at warning level; the PKGBUILDs have aur-shellcheck
+  # Every shell script (*.sh or a sh first line) passes shellcheck at warning level; PKGBUILDs: aur-shellcheck
   shellcheck = pkgs.runCommand "myelin-shellcheck" { nativeBuildInputs = [ pkgs.shellcheck ]; } ''
     cd ${lintSrc}
     files=$(find . -path ./packaging/aur -prune -o -type f -print | sort | while IFS= read -r f; do
@@ -116,8 +101,7 @@ in
     shellcheck -S warning $files
     touch $out
   '';
-  # Every Python file (*.py, or a python first line) passes ruff check
-  # with ruff.toml
+  # Every Python file (*.py or a python first line) passes ruff check
   ruff = pkgs.runCommand "myelin-ruff" { nativeBuildInputs = [ pkgs.ruff ]; } ''
     cd ${lintSrc}
     files=$(find . -type f | sort | while IFS= read -r f; do
@@ -130,7 +114,6 @@ in
     ruff check --no-cache $files
     touch $out
   '';
-  # The gallery's scenarios and coverage.json: see nix/gallery/expand.py
   gallery-scenarios =
     pkgs.runCommand "myelin-gallery-scenarios" { nativeBuildInputs = [ pkgs.python3 ]; }
       ''
@@ -138,9 +121,8 @@ in
           ${./gallery/coverage.json}
         touch $out
       '';
-  # Every shell/icons/*.svg and LUCIDE-LICENSE is the pinned Lucide
-  # version's file (nix/icons.nix), and every icon is named as a quoted
-  # string somewhere in shell/
+  # shell/icons/*.svg and LUCIDE-LICENSE are the pinned Lucide version's (nix/icons.nix), and every icon is
+  # named as a quoted string somewhere in shell/
   icons-current =
     let
       lucide = packages.update-icons;
@@ -167,7 +149,7 @@ in
       fi
       touch $out
     '';
-  # The core alone boots clean, with the core's views and IPC targets
+  # The core alone boots clean, with its views and IPC targets
   modules-none = bootCheck "myelin-modules-none" coreOnly {
     calls = [
       {
@@ -180,11 +162,8 @@ in
     ];
     targets = coreTargets;
   };
-  # ... and with one module added (tests/fixtures/modules-probe: a
-  # panel, a bar part, a key, Main.qml with an IPC target): its panel
-  # joins the views in its group's order, on with its module; its bar
-  # part joins its zone's default by its order; its target answers its
-  # key's default
+  # ... and with one module (tests/fixtures/modules-probe): its panel joins the views in its group's order,
+  # its bar part joins its zone's default by order, its target answers its key's default
   modules-probe =
     bootCheck "myelin-modules-probe" (withModules coreOnly ../tests/fixtures/modules-probe)
       {
@@ -213,9 +192,7 @@ in
         ];
         targets = coreTargets ++ [ "probe" ];
       };
-  # Every tool services/Tools.qml checks at start is one nix/package.nix
-  # names (tools, sessionTools or systemTools), so a Nix user sees no
-  # tool warning
+  # Every tool services/Tools.qml checks is one nix/package.nix names, so a Nix user sees no tool warning
   tools-listed =
     let
       p = myelin;
@@ -237,8 +214,7 @@ in
       [ "$missing" = 0 ]
       touch $out
     '';
-  # The committed .SRCINFO files are what makepkg --printsrcinfo makes
-  # of their PKGBUILDs
+  # The committed .SRCINFO files are what makepkg --printsrcinfo makes of their PKGBUILDs
   aur-srcinfo-current =
     pkgs.runCommand "myelin-aur-srcinfo-current" { nativeBuildInputs = [ pkgs.pacman ]; }
       ''
@@ -256,16 +232,14 @@ in
         [ "$stale" = 0 ]
         touch $out
       '';
-  # The PKGBUILDs as bash; SC2034/SC2154 off: makepkg reads and sets
-  # those variables
+  # The PKGBUILDs as bash; SC2034/SC2154 off: makepkg reads and sets those variables
   aur-shellcheck =
     pkgs.runCommand "myelin-aur-shellcheck" { nativeBuildInputs = [ pkgs.shellcheck ]; }
       ''
         shellcheck -s bash -e SC2034,SC2154 ${../packaging/aur}/*/PKGBUILD
         touch $out
       '';
-  # VERSION matches aur/myelin's pkgver (myelin-git's comes from its
-  # pkgver())
+  # VERSION matches aur/myelin's pkgver (myelin-git's comes from pkgver())
   release-versions = pkgs.runCommand "myelin-release-versions" { } ''
     v=${pkgs.lib.fileContents ../VERSION}
     bad=0
@@ -363,9 +337,7 @@ in
     battery.low = 20;
     wallpaper.folder = "~/Walls";
   };
-  # A file naming views and bar parts this myelin doesn't have (e.g. of a
-  # removed module) passes: the names are only printed, and the shell
-  # keeps the rest of each list
+  # A file naming views and bar parts this myelin doesn't have passes: the names are only printed
   settings-ids = checkSettings {
     bar.right = [
       "layout"
@@ -387,9 +359,7 @@ in
       }
     ];
   };
-  # A module's keys join the check (tests/fixtures/settings-modules:
-  # the derived probe.enable, its rules, a key of its bar part); its
-  # other files (a singleton Qt can't build) stay out of the check
+  # A module's keys join the check (tests/fixtures/settings-modules); its other files stay out
   settings-modules = checkSettingsOf (withModules coreOnly ../tests/fixtures/settings-modules) {
     probe = {
       enable = false;
@@ -402,9 +372,7 @@ in
     };
     bar.probe.dots = 5;
   };
-  # ... and modules whose keys break the rules fail it, naming each
-  # (tests/fixtures/settings-modules-bad), as do the file's problems
-  # with them
+  # ... and modules whose keys break the rules fail it, naming each (tests/fixtures/settings-modules-bad)
   settings-modules-bad = pkgs.testers.testBuildFailure' {
     drv = checkSettingsOf (withModules coreOnly ../tests/fixtures/settings-modules-bad) {
       probe = {
@@ -434,9 +402,7 @@ in
       "unknown key probe.count"
     ];
   };
-  # A removed module (the probe, against the core alone): its panel in
-  # an id list only warns (the list keeps its other names), but its own
-  # keys are unknown keys, a problem like a typo
+  # A removed module: its panel in an id list only warns, its own keys are unknown keys (a problem)
   settings-removed-module = pkgs.testers.testBuildFailure' {
     drv = checkSettingsOf coreOnly {
       probe.enable = true;
@@ -516,8 +482,7 @@ in
       "launcher.terminal should look like a command, its quotes closed (e.g. foot -e), not \"foot -e 'sh\""
     ];
   };
-  # The settings suite and the test lib's own (tests/selftest) in the
-  # build sandbox, over the package
+  # The settings suite and tests/selftest in the build sandbox, over the package
   tests-settings =
     let
       src = pkgs.lib.fileset.toSource {
@@ -540,11 +505,9 @@ in
           sh ${src}/tests/run.sh selftest settings
         touch $out
       '';
-  # The lock suite's fail-closed phases in the build sandbox, over the
-  # package: nothing but the password unlocks, no lock() or sleep during
-  # the leave delay lets it through, a lost lock is taken again, a check
-  # PAM never answers is given up without unlocking, no unlock over IPC,
-  # the password in no log, file or process's arguments
+  # The lock suite's fail-closed phases in the build sandbox: nothing but the password unlocks, no lock()
+  # or sleep in the leave delay lets it through, a lost lock is retaken, a PAM check that never answers
+  # is given up without unlocking, no unlock over IPC, the password in no log, file or argv
   tests-lock =
     let
       src = pkgs.lib.fileset.toSource {
@@ -588,10 +551,8 @@ in
           sh ${src}/tests/run.sh controls patterns widgets
         touch $out
       '';
-  # The views' suites in the build sandbox, over the package and the
-  # gallery's offscreen config (the views over fixture services), and
-  # services-real (the real services behind those fixtures, over fake
-  # tools)
+  # The views' suites in the build sandbox, over the gallery's offscreen config, and services-real (the
+  # real services behind those fixtures, over fake tools)
   tests-views =
     let
       src = pkgs.lib.fileset.toSource {

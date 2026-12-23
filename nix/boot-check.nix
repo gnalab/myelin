@@ -1,25 +1,16 @@
-# A boot of a build of the package, as the flake checks modules-* run it:
-# the package's quickshell (its launcher, with the tools on PATH and the
-# native QML modules) starts the installed shell offscreen with the software
-# renderer, its PanelWindows made FloatingWindows
-# (tests/lib/offscreen.py), the user's settings file only when one is
-# given, no D-Bus and no Wayland. Once the config is loaded and the IPC
-# answers, each IPC call must give its fixed answer; then the shell is
-# stopped. Fails on a log line matching SHELL_FAILS (tests/lib/shellenv.sh:
-# QML errors, "island: ", "settings: ", "will not be used"). Runs in the build
-# sandbox.
+# A boot of a build of the package (the modules-* checks): its launcher starts the installed shell offscreen
+# (software renderer, FloatingWindows via tests/lib/offscreen.py), no D-Bus, no Wayland, the settings file
+# only when given. Each IPC call must give its fixed answer; fails on a log line matching SHELL_FAILS
+# (tests/lib/shellenv.sh). Runs in the build sandbox.
 {
   pkgs,
-  # The check's name
   name,
-  # The build of the package to boot
   myelin,
   # The IPC targets `ipc show` must list (any order)
   targets,
-  # Calls and their answers: { call = [ "<target>" "<function>" args... ]; answer = "..."; }
-  # (an answer's tabs written as "|")
+  # { call = [ "<target>" "<function>" args... ]; answer = "..."; } (an answer's tabs as "|")
   calls,
-  # The user's settings file as a Nix attribute set, or null for none
+  # The user's settings file as an attribute set, or null for none
   settings ? null,
 }:
 
@@ -34,7 +25,6 @@ let
 in
 pkgs.runCommand name { nativeBuildInputs = [ pkgs.python3 ]; } ''
   # Every folder quickshell or the shell touches lives in the build's TMPDIR
-  # (tests/lib/shellenv.sh, as the tests have it)
   . ${../tests/lib/shellenv.sh}
   shell_env "$TMPDIR" "$TMPDIR/r"
   mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$XDG_CONFIG_DIRS" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" \
@@ -58,7 +48,7 @@ pkgs.runCommand name { nativeBuildInputs = [ pkgs.python3 ]; } ''
     kill "$pid" 2> /dev/null || true
     exit 1
   }
-  # Waits up to 60 s (every 0.25 s) for a command to succeed
+  # Up to 60 s, every 0.25 s
   waitFor() {
     i=0
     until "$@"; do

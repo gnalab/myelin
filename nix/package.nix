@@ -29,8 +29,7 @@
 }:
 
 let
-  # The tools the shell runs itself, on the launcher's PATH, by the name
-  # services/Tools.qml checks them under at start
+  # The tools the shell runs, on the launcher's PATH, by the name services/Tools.qml checks
   tools = {
     inherit
       cava
@@ -48,42 +47,34 @@ let
     qalc = libqalculate;
     grep = gnugrep;
   };
-  # The tools of the session and the programs the shell starts (launched
-  # programs get the user's PATH): the NixOS module installs them
-  # system-wide. notify-send is for scripts and the user; Tools.qml doesn't
-  # check it.
+  # Session tools and what launched programs need (they get the user's PATH): the NixOS module installs
+  # them. Tools.qml doesn't check notify-send (for scripts and the user).
   sessionTools = {
     inherit libnotify xdg-terminal-exec xdg-utils;
     pw-metadata = pipewire;
   };
-  # Checked at start too, but the running system's own (they must match it:
-  # NetworkManager, systemd), so neither here nor in the NixOS module
+  # Checked at start, but must be the running system's own (NetworkManager, systemd): not installed here
   systemTools = [
     "findutils"
     "networkmanager"
     "systemd"
   ];
-  # The wallpaper's image formats beyond Qt's own (webp, tiff; avif, jxl,
-  # heif), built against the same qtbase as quickshell; kimageformats' readers
-  # first where both read a format (tga)
+  # Image formats beyond Qt's own (webp, tiff, avif, jxl, heif), against quickshell's qtbase;
+  # kimageformats first where both read one (tga)
   qtPlugins = [
     kdePackages.kimageformats
     kdePackages.qtimageformats
   ];
 in
 
-# The install every distro gets (the top-level CMakeLists.txt), with the
-# native QML modules built apart (nix/plugin.nix, also the flake's `plugin`)
-# and the rest taken from nixpkgs in place: the launcher (packaging/myelin.in)
-# runs nixpkgs' quickshell (its Qt brings the QML modules the shell imports);
-# the tools on the launcher's PATH, the Qt plugins on QT_PLUGIN_PATH, the
-# Adwaita fonts' folder in share/myelin/fonts.conf.
+# The install every distro gets (top-level CMakeLists.txt), the native QML modules built apart
+# (nix/plugin.nix) and the rest from nixpkgs: the launcher runs nixpkgs' quickshell with the tools on its
+# PATH, the Qt plugins on QT_PLUGIN_PATH, the Adwaita fonts in share/myelin/fonts.conf.
 stdenvNoCC.mkDerivation {
   pname = "myelin";
   version = lib.fileContents ../VERSION;
 
-  # What the build reads, so an edit elsewhere (README, tests) rebuilds
-  # nothing
+  # Only what the build reads, so an edit elsewhere (README, tests) rebuilds nothing
   src = lib.fileset.toSource {
     root = ../.;
     fileset = lib.fileset.unions [
@@ -119,7 +110,6 @@ stdenvNoCC.mkDerivation {
     (lib.cmakeFeature "XKB_RULES_DIR" "${xkeyboard-config}/share/X11/xkb/rules")
   ];
 
-  # For the devShell, the NixOS module and the flake check tools-listed
   passthru = {
     inherit
       tools
@@ -132,8 +122,7 @@ stdenvNoCC.mkDerivation {
   meta = {
     description = "Dynamic-Island-style desktop shell for niri and Hyprland";
     homepage = "https://github.com/gnalab/myelin";
-    # The shell's code; the Lucide icons in shell/icons/ (ISC, the ones
-    # from Feather MIT: shell/icons/LUCIDE-LICENSE)
+    # The shell's code; the Lucide icons (ISC, Feather's MIT: shell/icons/LUCIDE-LICENSE)
     license = with lib.licenses; [
       gpl3Only
       isc

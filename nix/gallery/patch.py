@@ -1,16 +1,9 @@
-# Builds the gallery's shell config (nix/gallery.nix) from the package's
-# shell: the gallery shell.qml in place of the real one, the fixture services
-# (nix/gallery/services/, and each module's in its gallery/ folder) in place
-# of the backend-facing ones, and the few edits the fixtures need in shipped
-# files. Every edit is counted: a source change that moves its anchor fails
-# the build instead of rendering stale code.
+# Builds the gallery's shell config from the package's shell: the gallery shell.qml, the fixture services
+# (nix/gallery/services/, modules/<name>/gallery/) in place of the backend-facing ones, and counted edits
+# of shipped files (a moved anchor fails the build instead of rendering stale code).
 #
 # Usage: patch.py [--offscreen] <package shell dir> <out> <nix/gallery dir> <images dir>
-#
-# --offscreen: also the edits for the sandbox's smoke run (no Wayland, the
-# software renderer): ClippingRectangle (a shader the software renderer
-# doesn't draw) as a clipped Rectangle. The windows become FloatingWindows
-# after it (nix/gallery.nix: tests/lib/offscreen.py).
+# --offscreen: also ClippingRectangle as a clipped Rectangle (the software renderer doesn't draw its shader).
 import os
 import re
 import shutil
@@ -64,9 +57,8 @@ for f in fixtures:
     shutil.copy(os.path.join(gallery, "services", f), target)
     os.chmod(target, 0o644)
 
-# ... and a module's fixtures (modules/<name>/gallery/X.qml) its files of the
-# same name; then its gallery/ folder goes (the gallery's data gets its own
-# folder, gallery/ at the top, below)
+# ... and a module's fixtures (modules/<name>/gallery/X.qml) its files of the same name; then its gallery/
+# folder goes
 modules = os.path.join(out, "modules")
 for m in sorted(os.listdir(modules)) if os.path.isdir(modules) else []:
     folder = os.path.join(modules, m, "gallery")
@@ -109,9 +101,7 @@ if entry:
         "    property var fixtureActions: []\n    readonly property var actions: notif ? notif.actions : fixtureActions",
     )
 
-# The real Apps (search and ranking) over the fixture's desktop entries;
-# Quickshell's scans of the real ones (at start, on a folder change) don't
-# rebuild it
+# The real Apps over the fixture's desktop entries; Quickshell's scans of the real ones don't rebuild it
 apps = find("Apps.qml", "launcher")
 if apps:
     edit(
@@ -121,8 +111,7 @@ if apps:
     )
     edit(apps, "        target: DesktopEntries\n", "        target: null\n")
 
-# The gallery's own shell.qml and data; scenarios.json with its looks
-# expanded (expand.py), which --list and finish.py read too
+# scenarios.json with its looks expanded, which --list and finish.py read too
 shutil.copy(os.path.join(gallery, "shell.qml"), os.path.join(out, "shell.qml"))
 os.makedirs(os.path.join(out, "gallery"))
 for f in ["world.json", "launcher-usage.json", "launcher-history.json"]:
@@ -147,8 +136,7 @@ for root, dirs, files in os.walk(out):
         os.chmod(os.path.join(root, f), 0o644)
 
 if offscreen:
-    # Every ClippingRectangle, wherever it is: a Rectangle that clips (its
-    # children then go to the Rectangle itself, not to a contentItem)
+    # A Rectangle that clips; its children go to the Rectangle itself, not to a contentItem
     clipping = re.compile(r"^( *)(.*)\bClippingRectangle \{\n", re.M)
     swapped = 0
     for root, dirs, files in os.walk(out):

@@ -1,9 +1,6 @@
-# NixOS module: installs myelin and runs it as a systemd user service in the
-# graphical session, with the lock screen's PAM service. programs.myelin.settings
-# becomes the system-wide settings file /etc/xdg/myelin/settings.json, checked
-# at build time (nix/settings-check.nix); each user's own file
-# (~/.config/myelin/settings.json, by hand or home-manager's
-# programs.myelin.settings, nix/hm-module.nix) wins over it.
+# NixOS module: myelin as a systemd user service in the graphical session, with the lock screen's PAM
+# service. programs.myelin.settings becomes /etc/xdg/myelin/settings.json, checked at build time; each
+# user's ~/.config/myelin/settings.json wins over it.
 self:
 {
   config,
@@ -58,34 +55,23 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # With the session's tools (the package's sessionTools, nix/package.nix).
-    # Launched programs get the user's PATH (not the package's), so tools
-    # they run are installed here.
+    # Launched programs get the user's PATH, not the package's: the tools they run are installed here
     environment.systemPackages = [ cfg.package ] ++ lib.attrValues cfg.package.sessionTools;
 
-    # External monitors' brightness (ddcutil, DDC/CI) needs read/write access
-    # to /dev/i2c-*: this loads i2c-dev and gives the seat's user access
-    # (udev uaccess). Without it, no DDC sliders. Set it to false to opt out.
+    # DDC/CI brightness (ddcutil) needs /dev/i2c-*: loads i2c-dev, seat user access (uaccess); off: no DDC sliders
     hardware.i2c.enable = lib.mkDefault true;
 
-    # The lock screen checks the password through PAM service "myelin"
-    # (/etc/pam.d/myelin): pam_unix, plus fprintd first when the system turns
-    # on fingerprint PAM, which the lock screen leaves out by default
-    # (password only; it shows no fingerprint prompt).
+    # PAM service "myelin": pam_unix; fprintd stays out (password only, no fingerprint prompt)
     security.pam.services.myelin.fprintAuth = lib.mkDefault false;
 
-    # A copy, not a store link: activation writes it next to the old one and
-    # renames it over, which the shell's file watch sees like an editor's save
+    # A copy, not a store link: activation renames it over the old one, which the file watch sees as a save
     environment.etc."xdg/myelin/settings.json" = lib.mkIf (cfg.settings != { }) {
       source = settingsFile;
       mode = "0444";
     };
 
-    # The notification name is activated through myelin's unit, so a
-    # notification sent before the session's target is up still lands here
-    # (and no other daemon's activation file takes the name). Not with the
-    # notifications module off in these settings (notifications.enable
-    # false): the name is another daemon's then.
+    # The notification name is activated through myelin's unit, so a notification sent before the session
+    # target is up still lands here. Not with notifications.enable false: the name is another daemon's then.
     services.dbus.packages = lib.mkIf (cfg.settings.notifications.enable or true) [
       (pkgs.writeTextDir "share/dbus-1/services/org.myelin.Notifications.service" ''
         [D-BUS Service]
@@ -95,21 +81,14 @@ in
       '')
     ];
 
-    # The package's unit (lib/systemd/user/myelin.service, from
-    # packaging/myelin.service.in: start, reload, restart, the session
-    # condition); the module adds a drop-in with what differs on NixOS
+    # The package's unit (packaging/myelin.service.in) plus a drop-in with what differs on NixOS
     systemd.packages = [ cfg.package ];
     systemd.user.services.myelin = {
       # NixOS doesn't read [Install]: the start with the session comes from here
       wantedBy = [ "graphical-session.target" ];
-      # The shell calls the system's own tools (the package's systemTools,
-      # nix/package.nix): they must match the running
-      # NetworkManager and systemd, so the unit keeps the system's PATH
-      # instead of NixOS's minimal unit PATH.
+      # systemTools must match the running NetworkManager and systemd: the system's PATH, not the minimal one
       environment.PATH = lib.mkForce "/run/wrappers/bin:/etc/profiles/per-user/%u/bin:/run/current-system/sw/bin";
-      # A switch that changes only the settings reloads the unit (the running
-      # shell re-reads every settings file) instead of restarting it. A switch
-      # that also changes the package restarts it anyway (a new unit file).
+      # A switch that changes only the settings reloads (the shell re-reads them) instead of restarting
       reloadTriggers = lib.mkIf (cfg.settings != { }) [ settingsFile ];
     };
   };

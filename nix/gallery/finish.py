@@ -1,13 +1,8 @@
-# Turns a gallery run (raw grabs, run.json, tokens.json from the gallery
-# shell) into the gallery folder: cropped PNGs in <state>/<scenario>.png,
-# index.html (the contact sheet), tokens.md, coverage.md, README.md, and
-# with --zip the zip of it all.
+# Turns a gallery run (raw grabs, run.json, tokens.json) into the gallery folder: cropped
+# <state>/<scenario>.png, index.html, tokens.md, coverage.md, README.md, with --zip a zip of it all.
 #
-# Usage: finish.py --run DIR --out DIR --scenarios FILE --coverage FILE
-#                  [--draft] [--partial] [--zip FILE]
-#
-# --draft: the offscreen smoke run (stamped, never zipped); --partial: a run
-# of some scenarios only (no check that all ran, no zip).
+# Usage: finish.py --run DIR --out DIR --scenarios FILE --coverage FILE [--draft] [--partial] [--zip FILE]
+# --draft: the offscreen smoke run (stamped, never zipped); --partial: some scenarios (no all-ran check, no zip).
 import argparse
 import html
 import json
@@ -35,7 +30,6 @@ scale = tokens["screen"]["scale"] or 1
 names = {s["name"] for s in scenarios}
 problems = []
 
-# coverage.json's rows are checked by the flake check (expand.py --check)
 
 os.makedirs(a.out, exist_ok=True)
 

@@ -11,12 +11,10 @@
         "aarch64-linux"
       ];
       forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
-      # The package
       myelinOf = pkgs: self.packages.${pkgs.stdenv.hostPlatform.system}.default;
       # The native QML modules (plugin/) and their import dir
       plugin = pkgs: pkgs.callPackage ./nix/plugin.nix { };
       pluginQml = pkgs: "${plugin pkgs}/lib/qt-6/qml";
-      # The formatter (nix/treefmt.nix)
       treefmt = pkgs: import ./nix/treefmt.nix { inherit pkgs; };
     in
     {
@@ -31,11 +29,10 @@
         gallery = pkgs.callPackage ./nix/gallery.nix {
           myelin = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
         };
-        # `nix run .#update-icons [-- <name>...]` in the repo: copies Lucide's
-        # SVGs of every icon in shell/icons/ and the names given (nix/icons.nix)
+        # `nix run .#update-icons [-- <name>...]` in the repo (nix/icons.nix)
         update-icons = pkgs.callPackage ./nix/icons.nix { };
-        # `nix run .#tests -- [options] [suite...]` in the repo: tests/run.sh
-        # with the suites' tools; it builds the package from the working tree
+        # `nix run .#tests -- [options] [suite...]` in the repo: tests/run.sh with the suites' tools; builds the
+        # package from the working tree
         tests = pkgs.writeShellApplication {
           name = "myelin-tests";
           runtimeInputs = [
@@ -72,19 +69,16 @@
           ++ pkgs.lib.attrValues (myelinOf pkgs).tools;
           # nix/qmllint.sh shell $QML_DIRS
           QML_DIRS = "${pkgs.quickshell}/lib/qt-6/qml ${pkgs.kdePackages.qtdeclarative}/lib/qt-6/qml ${pluginQml pkgs}";
-          # `quickshell -p shell` finds the Myelin.* QML modules, as the
-          # launcher sets it
+          # `quickshell -p shell` finds the Myelin.* QML modules, as the launcher sets it
           QML_IMPORT_PATH = pluginQml pkgs;
-          # The wallpaper's image formats (webp, tiff, avif, jxl, heif), as the
-          # launcher sets them; quickshell's wrapper prefixes its own dirs
+          # The wallpaper's image formats, as the launcher sets them; quickshell's wrapper prefixes its own dirs
           QT_PLUGIN_PATH =
             pkgs.lib.concatMapStringsSep ":" (p: "${p}/lib/qt-6/plugins")
               (myelinOf pkgs).qtPlugins;
         };
       });
 
-      # `nix flake check`: lint, format, boot, settings and test checks
-      # (nix/checks.nix)
+      # `nix flake check` (nix/checks.nix)
       checks = forAllSystems (
         pkgs:
         import ./nix/checks.nix {
@@ -94,13 +88,10 @@
         }
       );
 
-      # programs.myelin.enable: the package plus a systemd user service;
-      # programs.myelin.settings: the system-wide settings file
+      # programs.myelin.enable: the package plus a systemd user service; .settings: the system-wide file
       nixosModules.default = import ./nix/nixos-module.nix self;
 
-      # programs.myelin.settings: the user's settings file (no service; the
-      # NixOS module runs the shell). homeManagerModules: the same module
-      # under Home Manager's older output name.
+      # programs.myelin.settings: the user's settings file (no service). homeManagerModules: the older name.
       homeModules.default = import ./nix/hm-module.nix self;
       homeManagerModules.default = self.homeModules.default;
 

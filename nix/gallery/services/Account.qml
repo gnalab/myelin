@@ -4,8 +4,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Gallery fixture for services/Account.qml: the world's user (`user`: name,
-// login, picture; "@/images/..." for the generated ones).
+// Gallery fixture for services/Account.qml: the world's `user` (name, login, picture)
 Singleton {
     readonly property var data: Fixture.world.user ?? {}
 

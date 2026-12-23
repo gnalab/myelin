@@ -1,7 +1,5 @@
-# The formatter `nix fmt` runs and the flake's format check: treefmt with
-# nixfmt for Nix, ruff for Python (ruff.toml; the fakes in tests/fakes/bin
-# that are Python scripts without .py), clang-format for plugin/
-# (plugin/.clang-format) and qmlformat (Qt's defaults) for QML
+# The formatter of `nix fmt` and the format check: nixfmt, ruff (incl. the Python fakes without .py),
+# clang-format for plugin/ and qmlformat (Qt's defaults)
 { pkgs }:
 pkgs.treefmt.withConfig {
   runtimeInputs = [
@@ -38,8 +36,7 @@ pkgs.treefmt.withConfig {
         command = "qmlformat";
         options = [ "-i" ];
         includes = [ "*.qml" ];
-        # Test bodies with more than one top-level object (their suite cuts
-        # them into another file): not a QML document on their own
+        # Test bodies with more than one top-level object (cut into another file by their suite)
         excludes = [
           "tests/frame/frame.qml"
           "tests/menu/menu.qml"

@@ -1,9 +1,6 @@
-# home-manager module: programs.myelin.settings becomes the user's settings
-# file ~/.config/myelin/settings.json, checked at build time
-# (nix/settings-check.nix). It wins key by key over the system-wide file of
-# the NixOS module (/etc/xdg/myelin/settings.json). This module neither
-# installs nor runs myelin: the NixOS module does (programs.myelin.enable
-# there); without it, this module only writes the file.
+# home-manager module: programs.myelin.settings becomes ~/.config/myelin/settings.json, checked at build
+# time; it wins key by key over the NixOS module's /etc/xdg file. Neither installs nor runs myelin (the
+# NixOS module does); without it this only writes the file.
 self:
 {
   config,
@@ -66,11 +63,8 @@ in
   config = lib.mkIf cfg.enable {
     xdg.configFile."myelin/settings.json" = lib.mkIf (cfg.settings != { }) {
       source = settingsFile;
-      # The new file is a new store link, which the shell's file watch
-      # doesn't see: tell the running shell to re-read it. The activation may
-      # run outside the session (home-manager's NixOS unit: no display), and
-      # quickshell only answers callers on its own display unless
-      # --any-display; no running shell is fine.
+      # A new store link isn't seen by the file watch: tell the running shell to re-read. Activation may run
+      # without a display, and quickshell answers other displays only with --any-display; no shell is fine.
       onChange = ''
         ${lib.getExe cfg.package} ipc --any-display call settings reload || true
       '';

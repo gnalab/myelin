@@ -1,18 +1,11 @@
-# The settings file the Nix modules write (programs.myelin.settings), checked
-# at build time by myelin's own Settings.qml: the package's quickshell runs
-# offscreen with only that singleton, its registry (laid out by
-# settings-check/config.sh) and settings-check/shell.qml, which writes
-# Settings.problems() and Settings.warnings() of the file. An unknown key, a
-# bad value or a module key that breaks the key rules fails the build with
-# the problems listed; a name in an id list that no view or bar part has is
-# only printed (the shell leaves it out). The output is the checked JSON file.
-# Runs in the build sandbox: no display, no D-Bus, no network.
+# The settings file the Nix modules write, checked at build time by myelin's own Settings.qml: quickshell
+# runs offscreen with only that singleton, its registry (settings-check/config.sh) and
+# settings-check/shell.qml. An unknown key, a bad value or a module key breaking the key rules fails the
+# build; a name in an id list nothing has is only printed. Output: the checked JSON. Build sandbox.
 {
   pkgs,
-  # The package whose services/Settings.qml (with its registry) and
-  # quickshell check the file
+  # The package whose Settings.qml, registry and quickshell check the file
   myelin,
-  # The settings as a Nix attribute set (the keys of settings.json)
   settings,
 }:
 
@@ -20,8 +13,7 @@ let
   json = (pkgs.formats.json { }).generate "myelin-settings-unchecked.json" settings;
 in
 pkgs.runCommand "myelin-settings.json" { } ''
-  # Every folder quickshell or the shell touches lives in the build's TMPDIR;
-  # XDG_CONFIG_DIRS is an empty folder, so no system file joins in
+  # All folders in TMPDIR; XDG_CONFIG_DIRS is an empty folder, so no system file joins in
   export HOME=$TMPDIR/home XDG_CONFIG_HOME=$TMPDIR/config XDG_CONFIG_DIRS=$TMPDIR/xdg \
     XDG_STATE_HOME=$TMPDIR/state XDG_CACHE_HOME=$TMPDIR/cache XDG_DATA_HOME=$TMPDIR/data \
     XDG_RUNTIME_DIR=$TMPDIR/run QT_QPA_PLATFORM=offscreen LC_ALL=C.UTF-8 \
@@ -39,7 +31,6 @@ pkgs.runCommand "myelin-settings.json" { } ''
     cat check.log >&2
     exit 1
   fi
-  # The lines of one kind, indented
   lines() { sed -n "s/^$1: /  /p" "$MYELIN_SETTINGS_RESULT"; }
   if grep -q '^warning: ' "$MYELIN_SETTINGS_RESULT"; then
     echo "myelin: warning: programs.myelin.settings names what this myelin doesn't have (left out):" >&2

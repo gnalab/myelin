@@ -7,13 +7,10 @@
   myelin,
 }:
 
-# `nix run .#locktest`: the lock screen alone (nix/locktest/shell.qml) in a
-# nested niri, a window inside the running session, so a broken lock can't
-# lock the user out. Lock, type, hot-reload and kill the test shell from the
-# menu in the terminal. The test shell gets no system bus: logind's
-# LockedHint, Lock signals and sleep delay of the real session stay untouched.
+# `nix run .#locktest`: the lock screen alone in a nested niri, so a broken lock can't lock the user out;
+# lock, type, hot-reload and kill it from the terminal menu. No system bus: the real session's logind
+# LockedHint, Lock signals and sleep delay stay untouched.
 let
-  # The package's shell with the lock-only shell.qml
   config = runCommand "myelin-locktest-config" { } ''
     mkdir -p $out
     cp -r ${myelin}/share/myelin/. $out/
@@ -23,11 +20,9 @@ let
 in
 writeShellApplication {
   name = "myelin-locktest";
-  # Linted by the flake check like shell/
   passthru = { inherit config; };
   runtimeInputs = [ coreutils ];
-  # The session's own niri when there is one (the version under test), else
-  # nixpkgs'
+  # The session's own niri when there is one (the version under test), else nixpkgs'
   text = ''
     niri_bin=$(command -v niri || echo ${lib.getExe niri})
     if [ -z "''${WAYLAND_DISPLAY:-}" ]; then
@@ -38,8 +33,7 @@ writeShellApplication {
     cfg=${config}
     myelin=${lib.getExe myelin}
 
-    # Runs in the nested niri (its WAYLAND_DISPLAY and NIRI_SOCKET), with no
-    # system bus; remembers that environment for a restart from the menu
+    # Runs in the nested niri, no system bus; keeps that environment for a restart from the menu
     cat > "$dir/shell" <<EOF
     #!/bin/sh
     [ -f "$dir/env" ] || printf 'export WAYLAND_DISPLAY=%s NIRI_SOCKET=%s\n' "\$WAYLAND_DISPLAY" "\$NIRI_SOCKET" > "$dir/env"
@@ -48,8 +42,7 @@ writeShellApplication {
     EOF
     chmod +x "$dir/shell"
 
-    # MYELIN_LOCKTEST_XKB: the keyboard layout (e.g. "de"), when niri's
-    # default (localectl's) isn't yours; needed for a dead-key test; two
+    # MYELIN_LOCKTEST_XKB: the layout (e.g. "de") when niri's default isn't yours (dead-key test); two
     # ("us,de") for the layout in the field
     layout=""
     if [ -n "''${MYELIN_LOCKTEST_XKB:-}" ]; then layout="layout \"$MYELIN_LOCKTEST_XKB\""; fi
@@ -67,8 +60,7 @@ writeShellApplication {
     spawn-at-startup "$dir/shell"
     EOF
 
-    # --any-display: the test shell runs on the nested niri's display, this
-    # script on the session's, and quickshell matches instances by display
+    # --any-display: the test shell is on the nested niri's display, this script on the session's
     ipc() { "$myelin" ipc -p "$cfg" --any-display call locktest "$@"; }
     state() { ipc state 2>/dev/null || echo "(test shell not answering)"; }
     wait_up() {

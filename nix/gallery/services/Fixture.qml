@@ -5,11 +5,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Gallery only (nix/gallery.nix): the data the fixture services show. The
-// default world is gallery/world.json; a scenario's `world` is merged over
-// it (objects merge key by key, anything else replaces), and the services
-// bind to `world`, so a new scenario is one assignment. Strings starting
-// with "@/" are paths in the gallery folder (the generated images).
+// The data the gallery's fixture services show: gallery/world.json with a scenario's `world` merged over it
+// (objects by key, anything else replaced). Strings starting with "@/" are paths in the gallery folder.
 Singleton {
     id: root
 
@@ -17,8 +14,7 @@ Singleton {
     readonly property var base: parse(worldFile.text())
     property var world: resolve(base)
 
-    // Desktop entries for the real Apps (its `applications`), shaped like
-    // Quickshell's DesktopEntry
+    // Desktop entries for the real Apps, shaped like Quickshell's DesktopEntry
     readonly property var apps: (world.apps ?? []).map(a => ({
                 id: a.id,
                 name: a.name,
@@ -44,7 +40,6 @@ Singleton {
         }
     }
 
-    // A scenario's overrides over the default world
     function apply(overrides: var): void {
         world = resolve(merge(base, overrides ?? {}));
     }
@@ -76,15 +71,11 @@ Singleton {
         return v;
     }
 
-    // What a module's fixture makes of the data of a ["peek", kind, data]
-    // step (the gallery's shell.qml), by kind: a function from the step's
-    // data to the peek's, registered by that fixture (the notifications'
-    // turns { entry: <index in the history> } into the entry). A kind
-    // without one peeks with the step's data as it is.
+    // By peek kind, a module fixture's function from a ["peek", kind, data] step's data to the peek's data
+    // (notifications: { entry: <history index> } to the entry); without one the data goes as it is
     property var peekData: ({})
 
-    // A fixture's record of what was called on it, for tests: `calls` (a
-    // list, oldest first) with { fn (its name), args (an array) } added
+    // A fixture's call record for tests: `calls` (oldest first) plus { fn, args }
     function called(calls: var, fn: string, args: var): var {
         return calls.concat([
             {

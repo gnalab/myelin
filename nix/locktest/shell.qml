@@ -10,13 +10,9 @@ import Quickshell.Io
 import qs.lock
 import qs.services
 
-// The lock screen alone, for `nix run .#locktest` (nix/locktest.nix), which
-// runs it in a nested niri with no system bus (Lock's logind part stays off:
-// no LockedHint, no sleep delay, nothing from the real session). The rest of
-// the shell (island, idle, notifications, clipboard, the modules) is not
-// started, so lock.background "wallpaper" shows the ground colour here:
-// nothing gives Bus a wallpaper.
-// LockScreen is the first child, as in the real shell.qml (see LockScreen).
+// The lock screen alone, for `nix run .#locktest`: nested niri, no system bus (Lock's logind part off).
+// Nothing else starts, so lock.background "wallpaper" shows the ground colour. LockScreen is the first
+// child, as in the real shell.qml.
 ShellRoot {
     LockScreen {
         mainOutput: ""
@@ -37,8 +33,7 @@ ShellRoot {
                 state: Lock.state
             });
         }
-        // What a saved file does to a running shell: a hot reload, which has
-        // to keep the lock
+        // What a saved file does: a hot reload, which must keep the lock
         function reload(): void {
             Quickshell.reload(false);
         }

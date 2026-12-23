@@ -1,26 +1,12 @@
-# Expands the looks of nix/gallery/scenarios.json: a scenario's
-# `"looks": ["light", ...]` becomes one more scenario per look,
-# `<name>@<look>`, right after it (index.html shows them side by side). A look
-# (the `looks` table at the top of scenarios.json) is a desc line and the
-# settings and world it merges over the scenario's, last, the way the gallery
-# shell merges (Fixture.merge: objects by key, anything else replaced).
-#
-# A scenario that sets a key its look sets fails (the look would silently
-# replace what the scenario shows), as do a look that doesn't exist, a name
-# with "@" in scenarios.json and a name used twice.
+# Expands the looks of nix/gallery/scenarios.json: a scenario's `"looks": ["light", ...]` becomes one more
+# scenario per look, `<name>@<look>`, right after it, with the look's settings and world merged over the
+# scenario's (Fixture.merge). Fails on a key both the scenario and its look set, an unknown look, "@" in a
+# name and a name used twice.
 #
 # Usage:
-#   expand.py <scenarios.json> <out.json>      the expanded file (patch.py,
-#                                              for the gallery shell, --list
-#                                              and finish.py)
-#   expand.py --check <scenarios.json> <coverage.json>
-#                                              the flake check: also every
-#                                              `use` names a set, every
-#                                              coverage name exists, every
-#                                              scenario of scenarios.json is
-#                                              in coverage.json, every row of
-#                                              it names scenarios or says why
-#                                              not (unreachable), `press` only
+#   expand.py <scenarios.json> <out.json>
+#   expand.py --check <scenarios.json> <coverage.json>   also: every `use` names a set, coverage.json and
+#                                                        scenarios.json match, `press` only in `late`
 #                                              in `late`
 import json
 import sys

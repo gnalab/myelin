@@ -17,77 +17,38 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// The gallery's shell (`nix run .#gallery`, nix/gallery.nix): renders every
-// scenario of gallery/scenarios.json to a PNG and quits. The services are
-// fixtures (gallery/world.json, a scenario's `world` merged over it); the
-// island, its views, the side strip and the lock screen are the shell's own
-// files. One window holds a "screen" (Fixture-sized, by default 1920x1080):
-// the island's surface across its top (its size is the island's output size
-// in Theme), and for some scenarios the wallpaper and a window behind it,
-// the idle dim or the lock screen.
+// The gallery's shell (`nix run .#gallery`): renders each scenario of gallery/scenarios.json to a PNG and
+// quits. Services are fixtures (gallery/world.json, a scenario's `world` merged over it); the island, views,
+// side strip and lock screen are the shell's own, in one Fixture-sized "screen" window. Not the real
+// Island.qml: no layer surface, hover, auto-close or click catcher; peeks are held. DPR: QT_SCALE_FACTOR (2x).
 //
-// Not the real Island.qml: no layer surface, hover, auto-close or click
-// catcher, so nothing changes the state while it renders; peeks are held
-// (duration 0). The device pixel ratio comes from QT_SCALE_FACTOR (2x).
-//
-// A scenario: { name ("<state>/<scenario>"), desc, use (names of `sets`,
-// world fragments merged in order), world, settings (merged over the
-// settings file), overrides (overrides.json's object, in memory; none:
-// empty), warns (texts of warnings it logs on purpose: a log line holding one
-// doesn't fail the run; gallery.nix reads expected-warnings.txt), target
-// ("island", "screen" or "side"), context (wallpaper and window behind),
-// fullscreenWindow (that window covers the screen), dim (the idle dim over
-// it), lock ("main" or "side": the lock screen of the island's monitor or of
-// another one), steps, late, looks }. Steps run in order once the island is
-// back at rest:
+// A scenario: { name ("<state>/<scenario>"), desc, use (`sets` names, merged in order), world, settings
+// (merged over the settings file), overrides (overrides.json's object), warns (log texts that don't fail the
+// run), target ("island", "screen" or "side"), context (wallpaper and a window behind), fullscreenWindow,
+// dim, lock ("main" or "side" monitor), steps, late, looks }. Steps run in order once the island is at rest:
 //   ["open", mode]                   IslandState.open
-//   ["peek", kind, data]             a held peek; for "notification" data is
-//                                    { entry: <index in the history> }
-//                                    (Fixture.peekData)
-//   ["call", view, fn, args...]      a function of a view (IslandBody.panels
-//                                    name, "header", or a shared panel's
-//                                    section as "<panel>.<section>")
-//   ["callWith", view, fn, prop, i]  view.fn(view.prop[i]) (a row object)
-//   ["set", view, prop, value]       a property of a view
-//   ["type", text]                   text into the focused field
-//   ["hover", spec]                  the pointer onto the item `spec` names:
-//                                    { text } (a Text with that text) or
-//                                    { prop, value } (prop may be a path like
-//                                    "item.id"); with target "side" in the
-//                                    side strip; the first visible one, depth
-//                                    first, the pointer can reach (not 0 wide
-//                                    or high, no ancestor at opacity 0).
-//                                    Optional: nth (from 0, top to bottom
-//                                    then left to right; one inside another
-//                                    counts once), in (a spec: search only
-//                                    under it), at ([fx, fy] fractions on the
-//                                    item; [0.5, 0.5]), moves (2: a second
-//                                    move 1 px on, which a HoverSelect list
-//                                    takes as moving onto a row: it selects)
-//   ["press", spec]                  in `late` only: the button down on that
-//                                    item until the next scenario (a pressed
-//                                    look); hover it in `steps` first. Not on
-//                                    a power tile (held, it runs its hold)
-//   ["key", name, mods]              a key pressed and released on the
-//                                    focused item: name as in Qt.Key_<name>
-//                                    ("Down", "F1", "A") or one character
-//                                    ("?"); mods a list of "shift", "ctrl",
-//                                    "alt", "meta". Not Escape: it closes
-//                                    the island
+//   ["peek", kind, data]             a held peek; "notification" data is { entry: <history index> }
+//   ["call", view, fn, args...]      a view's function (IslandBody.panels name, "header", "<panel>.<section>")
+//   ["callWith", view, fn, prop, i]  view.fn(view.prop[i])
+//   ["set", view, prop, value]
+//   ["type", text]                   into the focused field
+//   ["hover", spec]                  pointer onto the first reachable item, depth first: { text } or
+//                                    { prop, value } (prop may be a path, "item.id"). Optional: nth (from 0,
+//                                    top to bottom then left to right), in (a spec to search under), at
+//                                    ([fx, fy] on the item; [0.5, 0.5]), moves (2: a second move 1 px on,
+//                                    which selects a HoverSelect row)
+//   ["press", spec]                  `late` only: the button held down until the next scenario; hover it
+//                                    first. Not on a power tile (held, it runs its hold)
+//   ["key", name, mods]              Qt.Key_<name> ("Down", "F1", "A") or one character; mods "shift",
+//                                    "ctrl", "alt", "meta". Not Escape: it closes the island
 //   ["scroll", view, y | "end"]      the view's first scrollable list
 //   ["settle"]                       waits for animations and images
 //   ["wait", ms]
-// `late` steps run after the last settle, right before the grab (things
-// with their own timers).
+// `late` steps run after the last settle, right before the grab. `looks` are expanded by expand.py into one
+// more scenario per look, `<name>@<look>`.
 //
-// `looks` (names from the `looks` table at the top of scenarios.json) are
-// expanded before this shell reads the file (nix/gallery/expand.py): one more
-// scenario per look, `<name>@<look>`, with the look's settings and world
-// merged over the scenario's.
-//
-// Environment: GALLERY_OUT (run dir: raw/<name with / as __>.png, run.json,
-// tokens.json), GALLERY_ONLY (comma list of scenario names and prefixes
-// ending in /; empty: all), GALLERY_HOLD=1 (no walk; IPC `gallery show`).
+// Env: GALLERY_OUT (run dir: raw/<name, / as __>.png, run.json, tokens.json), GALLERY_ONLY (comma list of
+// names and prefixes ending in /; empty: all), GALLERY_HOLD=1 (no walk; IPC `gallery show`).
 ShellRoot {
     id: root
 
@@ -98,8 +59,7 @@ ShellRoot {
 
     readonly property var file: Fixture.parse(scenarioFile.text())
     readonly property var scenarios: file.scenarios ?? []
-    // Named world fragments that scenarios `use` (merged in order, then
-    // the scenario's own `world`)
+    // Named world fragments that scenarios `use`
     readonly property var sets: file.sets ?? {}
     // The settings file as the shell read it at start; scenarios merge theirs over it
     property var baseSettings: ({})
@@ -204,8 +164,7 @@ ShellRoot {
         screen.y = 0;
         pointer.mouseMove(screen, -40, -40);
 
-        // Both layers in place before one merge: the overrides merged over
-        // the last scenario's settings could warn about what this one's fix
+        // Both layers set before one merge: overrides merged over the last scenario's settings could warn
         const settings = JSON.stringify(Fixture.merge(baseSettings, s.settings ?? {}));
         const overrides = JSON.stringify(s.overrides ?? {});
         if (overrides !== appliedOverrides) {
@@ -245,7 +204,7 @@ ShellRoot {
         stepTimer.restart();
     }
 
-    // Runs the next step; each one says how long to wait before the one after it
+    // Runs the next step; each returns how long to wait before the next
     function step(): void {
         if (pending.length === 0) {
             const done = onSettled;
@@ -371,8 +330,7 @@ ShellRoot {
             pointer.keyClick(key, mods);
             return 30;
         }
-        // Internal, last before a lock screen's grab: the field's blinking
-        // caret on
+        // Last before a lock screen's grab: the field's caret on
         if (op === "caret") {
             const field = find(screen, it => typeof it.restartBlink === "function");
             if (field)
@@ -395,8 +353,7 @@ ShellRoot {
         throw new Error("unknown step");
     }
 
-    // Set by a hover step; the move happens a frame later, once the screen
-    // has moved
+    // Set by a hover step; the move happens a frame later, once the screen moved
     property var hoverTarget: null
     property var hoverAt: [0.5, 0.5]
     property int hoverMoves: 1
@@ -445,8 +402,7 @@ ShellRoot {
         return sideStrip && sideLoader.item ? sideLoader.item.contentItem : screen;
     }
 
-    // The item a hover or press spec names (see the step list at the top);
-    // without `in`, the window's popups (the island's menu) are searched too
+    // The item a hover or press spec names; without `in`, the window's popups (the menu) too
     function match(spec: var): var {
         const top = spec.in ? match(spec.in) : searchTop();
         if (!top)
@@ -464,9 +420,7 @@ ShellRoot {
         return hits[spec.nth]?.item ?? null;
     }
 
-    // An item the pointer can reach: some size, and nothing up to the
-    // screen faded out (a row's actions fold to no width and opacity 0, the
-    // buttons inside keep theirs)
+    // Reachable: some size, nothing up to the screen at opacity 0 (folded row actions)
     function reachable(it: var): bool {
         if (it.width <= 0 || it.height <= 0)
             return false;
@@ -477,8 +431,7 @@ ShellRoot {
         return true;
     }
 
-    // Every match, depth first, visible items only; none inside a match (a
-    // delegate and the row inside it often both carry the row's modelData)
+    // Every match, depth first, visible only; none inside a match (delegate and row share modelData)
     function findAll(top: var, pred: var): var {
         if (!top || !top.visible)
             return [];
@@ -490,7 +443,6 @@ ShellRoot {
         return hits;
     }
 
-    // Depth first, visible items only
     function find(top: var, pred: var): var {
         if (!top || !top.visible)
             return null;
@@ -590,7 +542,6 @@ ShellRoot {
             settings: Settings.values,
             defaults: Settings.defaults,
             dockSections: Views.dockSections(Settings.values.dock.sections),
-            // Each module's <name>.enable
             moduleEnables: Array.from(Modules.all).map(m => m.enableKey),
             screen: {
                 width: screen.width,
@@ -606,9 +557,7 @@ ShellRoot {
         onTriggered: root.step()
     }
 
-    // Twice the longest of the island's motions (island.motion and
-    // island.speed applied: the open morph, content coming in, a list
-    // settling), then until no image loads (at most 3 s more)
+    // Twice the longest island motion, then until no image loads (at most 3 s more)
     readonly property int settleTime: 2 * Math.max(Theme.morphOpen, Theme.contentDelay + Math.max(Theme.fadeInDuration, Theme.contentMove), Theme.resizeDuration, Theme.dockFadeOut, Theme.quickDuration) + 40
 
     Timer {
@@ -659,16 +608,14 @@ ShellRoot {
             font.family: Theme.font
         }
 
-        // The screen of the scenarios; moves only to bring a hover target
-        // into the window
+        // The scenarios' screen; moves only to bring a hover target into the window
         Item {
             id: screen
 
             width: Fixture.world.screen?.width ?? 1920
             height: Fixture.world.screen?.height ?? 1080
 
-            // The island's sizes that follow its output (Island.qml binds the
-            // same from its screen)
+            // The island's output sizes (Island.qml binds them from its screen)
             Binding {
                 target: Theme
                 property: "outputWidth"
@@ -699,9 +646,7 @@ ShellRoot {
                     asynchronous: true
                 }
 
-                // A terminal-like window in niri's gaps, wide enough to
-                // reach under the island's left half (its text shows
-                // through the island's alpha), or fullscreen
+                // A terminal-like window under the island's left half (its text shows through), or fullscreen
                 Rectangle {
                     x: root.fullscreenWindow ? 0 : 16
                     y: root.fullscreenWindow ? 0 : 16
@@ -751,11 +696,8 @@ ShellRoot {
                     }
                 }
 
-                // The island's menu is a popup in the window's overlay, not
-                // under the stage, so a grab of the stage misses it (and a
-                // grab of the overlay or a ShaderEffectSource copy of it
-                // comes out empty): for the grab the popups' items move in
-                // here, where the overlay is, and back after it
+                // The menu popup sits in the window's overlay, which a grab of the stage misses (and an overlay
+                // or ShaderEffectSource grab comes out empty): its items move in here for the grab, then back
                 Item {
                     id: overlayShot
 
@@ -790,9 +732,7 @@ ShellRoot {
                 value: body.item ? Qt.rect(Math.floor((islandStage.width - body.item.hitWidth) / 2), 0, body.item.hitWidth, body.item.hitHeight) : Qt.rect(0, 0, 0, 0)
             }
 
-            // The idle dim at its end (lock/DimWindow.qml fades to it),
-            // leaving out the island's hit area while the countdown peeks
-            // (as IdleCountdown does)
+            // The idle dim at its end, leaving out the island's hit area while the countdown peeks
             DimShade {
                 anchors.fill: parent
                 visible: root.dim
@@ -824,8 +764,7 @@ ShellRoot {
         }
     }
 
-    // For a look at one scenario with GALLERY_HOLD=1:
-    // myelin ipc -p <gallery config> --any-display call gallery show sound/apps-many
+    // GALLERY_HOLD=1: myelin ipc -p <gallery config> --any-display call gallery show sound/apps-many
     IpcHandler {
         target: "gallery"
 

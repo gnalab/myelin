@@ -1,10 +1,7 @@
 #!/bin/sh
-# config.sh <shell dir> <out dir>: the light config the settings checks run
-# (nix/settings-check.nix, tests/lib/shell.sh): of <shell dir> (shell/ or a package's
-# share/myelin) only services/Settings.qml, lib/, registry/,
-# modulelist/Modules.qml and each modules/*/Module.qml. Qt compiles every
-# singleton of a folder it imports, so the other services, the modules' views,
-# bar parts and Main.qml stay out. The caller puts its own shell.qml in <out dir>.
+# config.sh <shell dir> <out dir>: the light config of the settings checks: only services/Settings.qml,
+# lib/, registry/, modulelist/Modules.qml and modules/*/Module.qml. Qt compiles every singleton of an
+# imported folder, so the rest stays out. The caller puts its own shell.qml in <out dir>.
 set -eu
 src=$1
 out=$2

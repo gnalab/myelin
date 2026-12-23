@@ -10,21 +10,11 @@
   myelin,
 }:
 
-# `nix run .#gallery`: every view and state of the island, the side strip and
-# the lock screen rendered to PNGs, with an index.html contact sheet,
-# tokens.md (Theme, fonts, layout settings), coverage.md (which scenario
-# shows which branch of a view) and a zip.
-#
-# The gallery shell (gallery/shell.qml) runs the package's views over fixture
-# services (gallery/services/, a module's in its gallery/ folder: same
-# interface, data from gallery/world.json plus a scenario's overrides), walks
-# gallery/scenarios.json (looks expanded at build time by gallery/expand.py),
-# grabs each scenario at 2x (QT_SCALE_FACTOR) and quits. It runs in a nested
-# niri (a window in the running session, real Wayland and GPU rendering) with
-# its own XDG folders, its own session bus and no system bus, so nothing of
-# the real session is read or changed.
-# --offscreen renders without Wayland and with the software renderer, for a
-# smoke test where there is no session (output stamped "draft", not zipped).
+# `nix run .#gallery`: every view and state of the island, the side strip and the lock screen rendered to
+# PNGs, with index.html, tokens.md, coverage.md and a zip. The gallery shell (gallery/shell.qml) runs the
+# package's views over fixture services in a nested niri with its own XDG folders, its own session bus and
+# no system bus, so nothing of the real session is read or changed.
+# --offscreen renders without Wayland, with the software renderer (output stamped "draft", not zipped).
 let
   py = python3.withPackages (p: [ p.pillow ]);
 
@@ -38,10 +28,8 @@ let
       python3 ${./gallery/patch.py} ${flags} ${myelin}/share/myelin $out ${./gallery} ${images}
     '';
 
-  # Linted by the flake check like shell/
   config = mkConfig "myelin-gallery-config" "";
-  # ... and for the sandbox's smoke run: its PanelWindows as FloatingWindows
-  # (tests/lib/offscreen.py, as in the tests' offscreen copies)
+  # ... for the sandbox's smoke run: PanelWindows as FloatingWindows (tests/lib/offscreen.py)
   configOffscreen =
     runCommand "myelin-gallery-config-offscreen" { nativeBuildInputs = [ python3 ]; }
       ''
@@ -117,9 +105,8 @@ writeShellApplication {
     cp "$cfg/gallery/launcher-history.json" "$run/state/myelin/launcher-history.json"
     chmod -R u+w "$run"
 
-    # The gallery shell: own XDG folders, own session bus, no system bus, 2x.
-    # The values go in as environment (the script is written unexpanded), so
-    # nothing passed on the command line becomes shell code
+    # Values go in as environment (the script is written unexpanded): nothing from the command line
+    # becomes shell code
     export GALLERY_RUN="$run" GALLERY_CFG="$cfg" GALLERY_MYELIN="$myelin"
     export GALLERY_ONLY="$only" GALLERY_HOLD="$hold"
     cat > "$run/shell" <<'EOF'
@@ -173,9 +160,8 @@ writeShellApplication {
       echo "The gallery shell never started; niri's log: $run/niri.log" >&2
       exit 1
     fi
-    # Also a scenario that opened nothing (a state off) or set a key that
-    # doesn't exist (settings warnings: only without --settings, where your
-    # own file's warnings aren't the gallery's problem)
+    # Also a scenario that opened nothing or set an unknown key (settings warnings only without
+    # --settings: your own file's warnings aren't the gallery's problem)
     bad='TypeError|ReferenceError|Unable to assign|undefined|island: |gallery: .*(failed|refused|nothing|no scenario|no set)'
     if [ -z "$settings" ]; then bad="$bad|settings: "; fi
     grep -E "$bad" "$run/shell.log" > "$run/bad.log" || true

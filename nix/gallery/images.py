@@ -1,8 +1,4 @@
-# The gallery's fixture images, drawn at build time (no network, no files
-# from the system): wallpapers, app and tray icons, clipboard images, a
-# notification avatar and photo, media cover art. Plain gradients and
-# shapes, deterministic.
-#
+# The gallery's fixture images, drawn at build time: deterministic gradients and shapes.
 # Usage: images.py <out dir>
 import math
 import os
@@ -13,7 +9,6 @@ from PIL import Image, ImageDraw, ImageFilter
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
 
-# Colours in the spirit of the default palette, plus a few warmer ones
 HUES = [
     (138, 162, 255),
     (149, 211, 175),

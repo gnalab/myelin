@@ -4,8 +4,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Gallery fixture for services/Clock.qml: the same texts from the world's
-// fixed time (Fixture.now) instead of the system clock.
+// Gallery fixture for services/Clock.qml: the same texts from the world's fixed time (Fixture.now)
 Singleton {
     id: root
 

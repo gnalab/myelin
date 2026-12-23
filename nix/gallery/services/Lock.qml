@@ -4,10 +4,8 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Gallery fixture for services/Lock.qml: the world's lock state (idle,
-// typing, verifying, wrong, cleared; the prompt, how many
-// characters are typed or being checked, Caps Lock, a message), nothing
-// locks; the gallery draws LockContent itself.
+// Gallery fixture for services/Lock.qml: the world's lock state; nothing locks (the gallery draws
+// LockContent itself)
 Singleton {
     id: root
 
@@ -37,7 +35,7 @@ Singleton {
     function wake(): void {
     }
 
-    // Caps Lock is the world's
+    // Caps Lock comes from the world
     function readCapsLock(): void {
     }
 

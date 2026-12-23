@@ -6,9 +6,8 @@
   qt6,
 }:
 
-# The shell's native QML modules (plugin/): Myelin.Bluez, the BlueZ pairing
-# agent, and Myelin.Logind, the logind session's lock requests and sleep.
-# Built against the same Qt as nixpkgs' quickshell, which loads them.
+# The native QML modules (plugin/): Myelin.Bluez (pairing agent) and Myelin.Logind (lock requests, sleep),
+# built against nixpkgs' quickshell's Qt
 stdenv.mkDerivation {
   pname = "myelin-plugin";
   version = lib.fileContents ../VERSION;
