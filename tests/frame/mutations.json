@@ -84,8 +84,8 @@
  "frame-empty-extra-dropped": [
   [
    "patterns/EmptyState.qml",
-   "implicitHeight: Math.max(Theme.emptyHeight, lines.implicitHeight) + extra",
-   "implicitHeight: Math.max(Theme.emptyHeight, lines.implicitHeight)"
+   "implicitHeight: Math.max(twoRows, lines.implicitHeight) + extra",
+   "implicitHeight: Math.max(twoRows, lines.implicitHeight)"
   ]
  ],
  "frame-header-room-visible": [

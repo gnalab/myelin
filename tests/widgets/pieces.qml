@@ -178,6 +178,31 @@ ShellRoot {
                 }
             }
 
+            // An empty list's EmptyState: two of the list's rows and their gap; with no list after it two
+            // one-line rows
+            ColumnLayout {
+                width: 400
+                spacing: 0
+
+                EmptyState {
+                    id: emptyOfList
+
+                    text: "No rows"
+                }
+
+                ListBox {
+                    visible: false
+                    rowHeight: 50
+                    spacing: 6
+                }
+
+                EmptyState {
+                    id: emptyAlone
+
+                    text: "No rows"
+                }
+            }
+
             ListView {
                 id: hsList
 
@@ -224,6 +249,8 @@ ShellRoot {
                 eq("section: content under the gap", root.top(sectionContent, fullSection), Theme.headerHeight + Theme.sectionGapBelow);
 
                 eq("empty: fills the parent's height", empty.height, emptyBox.height);
+                eq("empty: two of its list's rows tall", emptyOfList.implicitHeight, 2 * 50 + 6);
+                eq("empty: no list after it: two one-line rows tall", emptyAlone.implicitHeight, Theme.emptyHeight);
                 const lines = t.findAll(empty, x => x instanceof Label && x.visible);
                 eq("empty: two lines", lines.length, 2);
                 const a = lines[0].mapToItem(emptyBox, 0, 0).y;

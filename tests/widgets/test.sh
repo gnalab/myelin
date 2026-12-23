@@ -4,7 +4,7 @@
 #   Label      a fit "value" never elides, even short of room
 #   ItemRow    hover fill only with a click or actions; an open row keeps its first line; muted dims actions
 #   Section    header Theme.headerHeight at the top, Theme.sectionGapBelow to the content
-#   EmptyState fills a taller parent, its lines in the middle
+#   EmptyState fills a taller parent, its lines in the middle; two of its list's rows tall
 #   Icon       (icon.qml) a missing name draws nothing and warns once; transparent or empty draws nothing
 T=$(cd "$(dirname "$0")/.." && pwd)
 export SUITE=widgets

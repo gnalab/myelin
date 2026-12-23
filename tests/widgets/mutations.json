@@ -129,5 +129,19 @@
    "Log.warnOnce(\"island\", `icon ${root.name}`, ",
    "Log.warnOnce(\"island\", `icon ${root.name} ${Math.random()}`, "
   ]
+ ],
+ "empty-no-listbox": [
+  [
+   "patterns/EmptyState.qml",
+   "const row = box?.rowHeight ?? scroll?.rowHeight ?? 0;",
+   "const row = scroll?.rowHeight ?? 0;"
+  ]
+ ],
+ "empty-no-gap": [
+  [
+   "patterns/EmptyState.qml",
+   "2 * row + (box?.spacing ?? scroll.spacing)",
+   "2 * row"
+  ]
  ]
 }

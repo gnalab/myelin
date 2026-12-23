@@ -226,6 +226,20 @@ GalleryRunner {
             ok("lanes: the list's bar inside its right edge", lx >= 0 && lx + lb.width <= list.width + 0.5, [lx, list.width]);
             ok("lanes: the body's bar right of the list", bb && bb.mapToItem(p, 0, 0).x >= list.mapToItem(p, 0, 0).x + list.width - 0.5, bb?.mapToItem(p, 0, 0).x);
         },
+        // An empty list as tall as two of its rows: No devices as tall as two Wi-Fi networks or two devices
+        () => scene("network/few"), () => hold(300), () => {
+            before = {
+                few: panel("network").naturalHeight
+            };
+            return scene("network/bluetooth-few");
+        }, () => hold(300), () => {
+            before.devices = panel("network").naturalHeight;
+            return scene("network/bluetooth-none");
+        }, () => hold(300), () => {
+            const h = panel("network").naturalHeight;
+            check("empty: No devices as tall as two networks", h, before.few);
+            check("empty: No devices as tall as two devices", h, before.devices);
+        },
         // Nothing paired: "No devices" and its room stay, the box opens where the row was
         () => scene("network/bluetooth-none", {
                 settings: {
