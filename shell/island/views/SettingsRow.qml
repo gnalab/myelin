@@ -74,8 +74,6 @@ ItemRow {
         row.view.openChoices(chip, row.key, entries);
     }
 
-    // As tall as the key rows (two lines): the list cuts its half row by one row
-    height: isFold ? Theme.rowHeightTall : implicitHeight
     title: titleText
     titleMatches: view.words.length > 0 ? Match.wordRanges(Match.foldMap(titleText), view.words) : []
     muted: waiting

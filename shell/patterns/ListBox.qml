@@ -17,8 +17,11 @@ ListView {
     id: root
 
     property var values: []
-    // One row's height, the step of the cut; a view of taller rows sets its own
-    property real rowHeight: Theme.rowHeight
+    // Its rows' kind: 1 one-line rows, 2 two-line rows (an ItemRow in it is two lines high even with one)
+    property int lines: 1
+    // One row's height: the step of the cut and of the room a move key keeps past the selection
+    readonly property real rowHeight: lines > 1 ? Theme.rowHeightTall : Theme.rowHeight
+    readonly property real ahead: Theme.scrollAhead * (rowHeight + Theme.rowGap)
     property real lane: Theme.panelPadding
     property real room: Infinity
     property ScrollBox scroller: null
@@ -30,7 +33,7 @@ ListView {
     readonly property bool nested: scroller !== null && scroller.scrolls
 
     function heightIn(space: real): real {
-        return ListHeight.of(contentHeight, space, rowHeight, spacing, Theme.rowHeightTall);
+        return ListHeight.of(contentHeight, space, rowHeight, spacing);
     }
 
     Layout.fillWidth: true
@@ -56,7 +59,7 @@ ListView {
 
     // Row `index` in view; `ahead` (a move key): Theme.scrollAhead rows past it too
     function reveal(index: int, ahead: bool): void {
-        revealedAhead = ahead ? Theme.scrollAheadOneLine : 0;
+        revealedAhead = ahead ? root.ahead : 0;
         revealedIndex = index;
         showRevealed();
         revealedRow = itemAtIndex(index);

@@ -233,7 +233,7 @@
  "system-notif-reveal-no-ahead": [
   [
    "modules/notifications/NotificationsView.qml",
-   "revealAhead ? Theme.scrollAhead * Theme.rowHeightTall : 0, boxInset",
+   "revealAhead ? bodyScroll.ahead : 0, boxInset",
    "0, boxInset"
   ]
  ],

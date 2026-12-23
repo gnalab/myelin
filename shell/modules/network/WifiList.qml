@@ -338,8 +338,6 @@ ColumnLayout {
         property bool iconsShown: true
         readonly property bool busy: Network.busyWith(modelData)
 
-        // Two lines high even with one: every row of the lists is one height
-        implicitHeight: Theme.rowHeightTall
         enabled: Network.supported(modelData)
         selected: !head && modelData.connected && root.openFor === ""
         title: modelData.name
@@ -417,9 +415,8 @@ ColumnLayout {
         id: list
 
         grows: true
-        rowHeight: Theme.rowHeightTall
+        lines: 2
         visible: root.listShown
-        spacing: Theme.rowGap
         onHeightChanged: root.showOpen(false)
 
         // On the rows' column, so the rows' own hover still works

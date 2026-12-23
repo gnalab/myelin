@@ -53,8 +53,21 @@ Rectangle {
     readonly property color ink: muted ? Theme.inkMuted : Theme.accentInk
     property bool flashing: false
 
-    // Closed height: one or two lines, or the lead with Theme.rowInset above and below
-    readonly property real closedHeight: Math.max(subtitle !== "" ? Theme.rowHeightTall : Theme.rowHeight, leadBox.implicitHeight + 2 * Theme.rowInset)
+    // The rows' kind of the list it is in (the nearest ListBox or ScrollBox; only a growable ScrollBox is a list)
+    readonly property int listLines: {
+        for (let p = parent; p !== null; p = p.parent) {
+            const box = p as ListBox;
+            if (box !== null)
+                return box.lines;
+            const scroll = p as ScrollBox;
+            if (scroll !== null)
+                return scroll.grows ? scroll.lines : 1;
+        }
+        return 1;
+    }
+    // Closed height: one or two lines (two in a list of two-line rows), or the lead with Theme.rowInset above
+    // and below
+    readonly property real closedHeight: Math.max(subtitle !== "" || listLines > 1 ? Theme.rowHeightTall : Theme.rowHeight, leadBox.implicitHeight + 2 * Theme.rowInset)
     readonly property real closedTextsHeight: Math.max(title !== "" ? oneLine.implicitHeight : 0, tagRow.implicitHeight, mark ? Theme.markSize : 0) + (subtitle !== "" ? texts.spacing + subtitleLabel.implicitHeight : 0)
 
     // Text width while the title fits, else down to Theme.rowDetailShare; implicit widths only (no loop)

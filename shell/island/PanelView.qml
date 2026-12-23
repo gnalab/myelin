@@ -25,6 +25,8 @@ IslandView {
     default property alias content: body.content
     property int padding: Theme.panelPadding
     property alias spacing: body.spacing
+    // The body's rows' kind (ScrollBox.lines): the step a move key's reveal keeps past the selection
+    property alias lines: body.lines
     property real headerGap: Theme.bodyGap
     // KeyHelp's rows: { keys, text } or { title }
     property var keys: []

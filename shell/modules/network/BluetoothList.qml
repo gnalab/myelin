@@ -130,8 +130,6 @@ ColumnLayout {
         readonly property bool busy: Bluez.busy(d)
         readonly property var type: root.deviceTypes[d.icon] ?? ["bluetooth", ""]
 
-        // Two lines high even with one: as high as a Wi-Fi row
-        implicitHeight: Theme.rowHeightTall
         selected: d.connected
         actionsOnSelect: false
         title: d.name
@@ -251,9 +249,8 @@ ColumnLayout {
         id: paired
 
         grows: true
-        rowHeight: Theme.rowHeightTall
+        lines: 2
         visible: root.listOpen && root.pairedDevices.length > 0
-        spacing: Theme.rowGap
 
         Repeater {
             model: ScriptModel {
@@ -327,9 +324,8 @@ ColumnLayout {
             id: nearby
 
             grows: true
-            rowHeight: Theme.rowHeightTall
+            lines: 2
             visible: root.nearbyDevices.length > 0
-            spacing: Theme.rowGap
             ground: Theme.selection
 
             Repeater {

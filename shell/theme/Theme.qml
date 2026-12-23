@@ -323,9 +323,8 @@ Singleton {
     readonly property int scrollBarWidth: px(3)
     readonly property color scrollThumb: Qt.alpha(ink, 0.35)
     readonly property color scrollThumbHover: Qt.alpha(ink, 0.5)
-    // Rows kept in view past the selected one when keys move it; in one-line rows
+    // Rows kept in view past the selected one when keys move it
     readonly property real scrollAhead: 1.5
-    readonly property real scrollAheadOneLine: scrollAhead * (rowHeight + rowGap)
     // A notifications app card: corners, padding, gap, inner corners, header height
     readonly property int groupRadius: boxRadius
     readonly property int groupPadding: gapSmall

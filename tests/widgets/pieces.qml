@@ -192,7 +192,7 @@ ShellRoot {
 
                 ListBox {
                     visible: false
-                    rowHeight: 50
+                    lines: 2
                     spacing: 6
                 }
 
@@ -200,6 +200,47 @@ ShellRoot {
                     id: emptyAlone
 
                     text: "No rows"
+                }
+            }
+
+            // A row takes its list's kind: two lines in a ListBox or a growable ScrollBox of two-line rows, one
+            // in a ScrollBox that isn't a list
+            RowLayout {
+                width: 500
+
+                ListBox {
+                    id: tallList
+
+                    lines: 2
+                    values: ["a"]
+
+                    delegate: ItemRow {
+                        required property string modelData
+
+                        width: ListView.view.width
+                        title: modelData
+                    }
+                }
+
+                ScrollBox {
+                    grows: true
+                    lines: 2
+
+                    ItemRow {
+                        id: tallScrollRow
+
+                        title: "b"
+                    }
+                }
+
+                ScrollBox {
+                    lines: 2
+
+                    ItemRow {
+                        id: bodyRow
+
+                        title: "c"
+                    }
                 }
             }
 
@@ -249,8 +290,9 @@ ShellRoot {
                 eq("section: content under the gap", root.top(sectionContent, fullSection), Theme.headerHeight + Theme.sectionGapBelow);
 
                 eq("empty: fills the parent's height", empty.height, emptyBox.height);
-                eq("empty: two of its list's rows tall", emptyOfList.implicitHeight, 2 * 50 + 6);
+                eq("empty: two of its list's rows tall", emptyOfList.implicitHeight, 2 * Theme.rowHeightTall + 6);
                 eq("empty: no list after it: two one-line rows tall", emptyAlone.implicitHeight, Theme.emptyHeight);
+                eq("rows: two lines high in a ListBox and a growable ScrollBox of two-line rows, one elsewhere", [tallList.itemAtIndex(0)?.height, tallScrollRow.height, bodyRow.height], [Theme.rowHeightTall, Theme.rowHeightTall, Theme.rowHeight]);
                 const lines = t.findAll(empty, x => x instanceof Label && x.visible);
                 eq("empty: two lines", lines.length, 2);
                 const a = lines[0].mapToItem(emptyBox, 0, 0).y;

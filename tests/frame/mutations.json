@@ -119,8 +119,8 @@
  "frame-floor-from-row-height": [
   [
    "patterns/ScrollBox.qml",
-   "ListHeight.of(column.implicitHeight, space, rowHeight, spacing, Theme.rowHeightTall)",
-   "ListHeight.of(column.implicitHeight, space, Theme.rowHeight, spacing, Theme.rowHeightTall)"
+   "ListHeight.of(column.implicitHeight, space, rowHeight, spacing)",
+   "ListHeight.of(column.implicitHeight, space, Theme.rowHeight, spacing)"
   ]
  ],
  "frame-list-unfolds": [
@@ -203,13 +203,6 @@
    "patterns/ScrollBox.qml",
    "lane: root.nested ? 0 : root.lane",
    "lane: root.lane"
-  ]
- ],
- "frame-settings-short-rows": [
-  [
-   "island/views/SettingsView.qml",
-   "rowHeight: root.results.every(r => r.kind === \"group\") ? Theme.rowHeight : Theme.rowHeightTall",
-   "rowHeight: Theme.rowHeight"
   ]
  ],
  "frame-hidden-not-measured": [

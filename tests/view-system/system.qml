@@ -187,7 +187,7 @@ GalleryRunner {
             const bottom = r.mapToItem(f.contentItem, 0, 0).y + r.height;
             const max = f.contentHeight - f.height;
             ok("reveal: a move: the list not at its end", f.contentY < max - 0.5, [f.contentY, max]);
-            check("reveal: a move: the padding and scrollAhead tall rows under it", Math.round(f.contentY + f.height - bottom), Math.round(p.boxInset + Theme.scrollAhead * Theme.rowHeightTall));
+            check("reveal: a move: the padding and scrollAhead tall rows under it", Math.round(f.contentY + f.height - bottom), Math.round(p.boxInset + Theme.scrollAhead * (Theme.rowHeightTall + Theme.rowGap)));
             p.selectAt(0);
             return hold(300);
         }, () => {

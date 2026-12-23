@@ -191,15 +191,15 @@
  "scroll-no-ahead": [
   [
    "patterns/ScrollBox.qml",
-   "ahead ? Theme.scrollAheadOneLine : 0",
-   "0"
+   "revealBy(target, ahead ? root.ahead : 0, 0);",
+   "revealBy(target, 0, 0);"
   ]
  ],
  "scroll-no-room": [
   [
    "patterns/ScrollBox.qml",
-   "Theme.rowHeightTall) : Math.min(column.implicitHeight, space);",
-   "Theme.rowHeightTall) : column.implicitHeight;"
+   "rowHeight, spacing) : Math.min(column.implicitHeight, space);",
+   "rowHeight, spacing) : column.implicitHeight;"
   ]
  ],
  "scroll-bar-inside": [

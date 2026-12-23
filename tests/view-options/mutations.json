@@ -64,9 +64,9 @@
  ],
  "options-advanced-row-short": [
   [
-   "island/views/SettingsRow.qml",
-   "    height: isFold ? Theme.rowHeightTall : implicitHeight\n",
-   ""
+   "patterns/ItemRow.qml",
+   "subtitle !== \"\" || listLines > 1 ? Theme.rowHeightTall",
+   "subtitle !== \"\" ? Theme.rowHeightTall"
   ]
  ],
  "options-off-module-shown": [
@@ -186,6 +186,13 @@
    "island/views/SettingsView.qml",
    "Format.withUnit(Settings.toShown(row.key, v), row.unit)",
    "Format.withUnit(v, row.unit)"
+  ]
+ ],
+ "options-settings-short-rows": [
+  [
+   "island/views/SettingsView.qml",
+   "lines: root.results.every(r => r.kind === \"group\") ? 1 : 2",
+   "lines: 1"
   ]
  ]
 }

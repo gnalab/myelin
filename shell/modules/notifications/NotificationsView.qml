@@ -203,7 +203,7 @@ PanelView {
         if (selectedIndex <= 0)
             bodyScroll.flick.contentY = 0;
         else
-            bodyScroll.revealBy(r, revealAhead ? Theme.scrollAhead * Theme.rowHeightTall : 0, boxInset);
+            bodyScroll.revealBy(r, revealAhead ? bodyScroll.ahead : 0, boxInset);
     }
 
     function rowSelected(r: Item): void {
@@ -327,6 +327,8 @@ PanelView {
 
     // The groups and the flat list have their own gaps
     spacing: 0
+    // Entries are two-line rows
+    lines: 2
 
     EmptyState {
         visible: Notifications.history.length === 0

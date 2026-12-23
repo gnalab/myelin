@@ -478,8 +478,8 @@ SettingsPanel {
 
         values: root.results
         visible: root.results.length > 0
-        // A key's row has two lines: the list cuts through the middle of one
-        rowHeight: root.results.every(r => r.kind === "group") ? Theme.rowHeight : Theme.rowHeightTall
+        // A key's row has two lines; groups alone are one-line rows
+        lines: root.results.every(r => r.kind === "group") ? 1 : 2
 
         HoverSelect {
             listView: list

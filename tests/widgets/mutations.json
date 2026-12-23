@@ -143,5 +143,26 @@
    "2 * row + (box?.spacing ?? scroll.spacing)",
    "2 * row"
   ]
+ ],
+ "widgets-row-list-lines": [
+  [
+   "patterns/ItemRow.qml",
+   "                return box.lines;",
+   "                return 1;"
+  ]
+ ],
+ "widgets-scroll-rows-one-line": [
+  [
+   "patterns/ItemRow.qml",
+   "return scroll.grows ? scroll.lines : 1;",
+   "return 1;"
+  ]
+ ],
+ "widgets-body-rows-tall": [
+  [
+   "patterns/ItemRow.qml",
+   "return scroll.grows ? scroll.lines : 1;",
+   "return scroll.lines;"
+  ]
  ]
 }

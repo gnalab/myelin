@@ -211,7 +211,7 @@ SettingsPanel {
         id: list
 
         values: root.rows
-        rowHeight: Theme.rowHeightTall
+        lines: 2
 
         HoverSelect {
             listView: list

@@ -545,8 +545,7 @@ import qs.patterns
                 id: tallBox
 
                 grows: true
-                rowHeight: Theme.rowHeightTall
-                spacing: Theme.rowGap
+                lines: 2
                 visible: mp.tallRows.length > 0
 
                 Repeater {

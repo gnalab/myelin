@@ -90,6 +90,10 @@ GalleryRunner {
             const list = pieces(w, ScrollBox).find(s => s.visible);
             const other = row(w, "Other network");
             ok("action: Other network is an action row", other !== null && other.action, other?.action);
+            // A list of two-line rows: each two lines high; the row after it one line
+            const rows = pieces(list, ItemRow).filter(r => r.visible);
+            check("rows: every Wi-Fi row two lines high", rows.map(r => r.height).filter(h => h !== Theme.rowHeightTall), []);
+            check("rows: Other network one line high", other.height, Theme.rowHeight);
             before = {
                 room: list.height,
                 top: list.mapToItem(w, 0, 0).y

@@ -586,7 +586,7 @@ ShellRoot {
                 eq("scroll: reveal of a y", scroll.contentY, 0);
                 const row3 = blocks.itemAt(3);
                 scroll.reveal(row3, true);
-                eq("scroll: a move key reveals room past it", scroll.contentY, Math.min(row3.y + row3.height + Math.min(Theme.scrollAheadOneLine, (100 - 40) / 2) - 100, scroll.contentHeight - 100));
+                eq("scroll: a move key reveals room past it", scroll.contentY, Math.min(row3.y + row3.height + Math.min(scroll.ahead, (100 - 40) / 2) - 100, scroll.contentHeight - 100));
                 const bar = t.piece(scroll, ScrollLane);
                 eq("scroll: the bar in its lane", bar ? [bar.visible, Math.round(bar.x)] : null, [true, Math.round(scroll.width + Math.round((scroll.lane - bar.width) / 2))]);
                 const flick = bar?.flick;
