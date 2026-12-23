@@ -35,7 +35,9 @@ var all = [
     {
         id: "hyprland",
         file: "hyprland.lua",
-        line: p => `require(${JSON.stringify(p)})`,
+        // pcall: a missing file is no config error; Hyprland watches the file only from the reload that
+        // found it
+        line: p => `pcall(require, ${JSON.stringify(p)})`,
         hook: ""
     },
     {

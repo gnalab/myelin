@@ -334,7 +334,7 @@ GalleryRunner {
             check("export: the header after the keys, then the targets", p.rows.map(r => r.head ? "head" : r.key), keys.slice(0, 4).concat(["head"], targets.map(i => "theme.export." + i)));
             check("export: the header", [findAll(p.listBox.itemAtIndex(4), i => i.title === "Export").length, p.listBox.itemAtIndex(4).row], [1, null]);
             check("export: titled by the keys' labels", targets.map(i => row("theme.export." + i)?.title), targets.map(i => Settings.entryOf["theme.export." + i].label));
-            check("export: each app's line under it", targets.map(i => [row("theme.export." + i)?.subtitle, row("theme.export." + i)?.subtitleMono]), [`@import url("file://${d}/gtk4.css");`, `@import url("file://${d}/gtk3.css");`, `color_scheme_path=${d}/qt6ct-colors.conf`, `include optional=true "${d}/niri.kdl"`, `require("${d}/hyprland.lua")`, `include ${d}/kitty.conf`, `include=${d}/foot.ini`, `import = ["${d}/alacritty.toml"]`, `config-file = ?${d}/ghostty.conf`].map(l => [l, true]));
+            check("export: each app's line under it", targets.map(i => [row("theme.export." + i)?.subtitle, row("theme.export." + i)?.subtitleMono]), [`@import url("file://${d}/gtk4.css");`, `@import url("file://${d}/gtk3.css");`, `color_scheme_path=${d}/qt6ct-colors.conf`, `include optional=true "${d}/niri.kdl"`, `pcall(require, "${d}/hyprland.lua")`, `include ${d}/kitty.conf`, `include=${d}/foot.ini`, `import = ["${d}/alacritty.toml"]`, `config-file = ?${d}/ghostty.conf`].map(l => [l, true]));
             check("export: the switches show the keys", targets.map(i => exportSwitch(i).checked), targets.map(i => i === "niri" || i === "kitty"));
             // Down from the last key skips the header; Up back
             p.selected = 3;

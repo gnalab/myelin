@@ -207,7 +207,7 @@ never edits an app's own config: add the line once (the panel shows it with the 
 | GTK 3 | `~/.config/gtk-3.0/gtk.css`: `@import url("file:///…/theme/gtk3.css");` (themes that read the colours, like adw-gtk3) | at app start |
 | Qt (qt6ct) | `qt6ct.conf`, `[Appearance]`: `custom_palette=true`, `color_scheme_path=/…/theme/qt6ct-colors.conf` | at app start |
 | niri | end of `config.kdl`: `include optional=true "/…/theme/niri.kdl"` | at once |
-| Hyprland | end of `hyprland.lua`: `require("/…/theme/hyprland.lua")` | at once |
+| Hyprland | end of `hyprland.lua`: `pcall(require, "/…/theme/hyprland.lua")` | at once (the first file: after a Hyprland reload) |
 | kitty | `kitty.conf`: `include /…/theme/kitty.conf` | at once (SIGUSR1) |
 | foot | `foot.ini`, before the first section: `include=/…/theme/foot.ini` | new windows |
 | Alacritty | `alacritty.toml`, `[general]`: `import = ["/…/theme/alacritty.toml"]` | at once |
