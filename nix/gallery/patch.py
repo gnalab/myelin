@@ -8,8 +8,9 @@
 # Usage: patch.py [--offscreen] <package shell dir> <out> <nix/gallery dir> <images dir>
 #
 # --offscreen: also the edits for the sandbox's smoke run (no Wayland, the
-# software renderer): the side strip as a FloatingWindow, ClippingRectangle
-# (a shader the software renderer doesn't draw) as a clipped Rectangle.
+# software renderer): ClippingRectangle (a shader the software renderer
+# doesn't draw) as a clipped Rectangle. The windows become FloatingWindows
+# after it (nix/gallery.nix: tests/lib/offscreen.py).
 import os
 import re
 import shutil
@@ -146,20 +147,6 @@ for root, dirs, files in os.walk(out):
         os.chmod(os.path.join(root, f), 0o644)
 
 if offscreen:
-    p = os.path.join(out, "island/SideStrip.qml")
-    s = open(p).read()
-    for old, new in [
-        ("PanelWindow {", "FloatingWindow {"),
-        ("    anchors.top: true\n", ""),
-        ("    exclusionMode: ExclusionMode.Ignore\n", ""),
-        ("    WlrLayershell.layer: WlrLayer.Overlay\n", ""),
-        ('    WlrLayershell.namespace: "myelin-side"\n', ""),
-        ("    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None\n", ""),
-        ("    mask: Region {\n        item: strip\n    }\n", ""),
-    ]:
-        assert s.count(old) == 1, f"island/SideStrip.qml: {old!r}"
-        s = s.replace(old, new)
-    open(p, "w").write(s)
     # Every ClippingRectangle, wherever it is: a Rectangle that clips (its
     # children then go to the Rectangle itself, not to a contentItem)
     clipping = re.compile(r"^( *)(.*)\bClippingRectangle \{\n", re.M)

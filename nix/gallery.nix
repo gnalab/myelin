@@ -40,7 +40,13 @@ let
 
   # Linted by the flake check like shell/
   config = mkConfig "myelin-gallery-config" "";
-  configOffscreen = mkConfig "myelin-gallery-config-offscreen" "--offscreen";
+  # ... and for the sandbox's smoke run: its PanelWindows as FloatingWindows
+  # (tests/lib/offscreen.py, as in the tests' offscreen copies)
+  configOffscreen =
+    runCommand "myelin-gallery-config-offscreen" { nativeBuildInputs = [ python3 ]; }
+      ''
+        python3 ${../tests/lib/offscreen.py} ${mkConfig "myelin-gallery-config-patched" "--offscreen"} $out
+      '';
 in
 writeShellApplication {
   name = "myelin-gallery";
