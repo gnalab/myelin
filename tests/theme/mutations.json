@@ -1,0 +1,163 @@
+{
+ "theme-gnome-accent-ink": [
+  [
+   "theme/Theme.qml",
+   "        accentInk: standalone(gnomeAccent, !light),\n",
+   "        accentInk: gnomeAccent,\n"
+  ]
+ ],
+ "theme-gnome-ink-alpha": [
+  [
+   "theme/Theme.qml",
+   "        ink: Qt.alpha(adwaita.text, adwaita.ink),\n",
+   "        ink: adwaita.text,\n"
+  ]
+ ],
+ "theme-source-ignored": [
+  [
+   "theme/Theme.qml",
+   "Settings.values.theme.source !== \"gnome\" && Matugen.scheme ?",
+   "Matugen.scheme ?"
+  ]
+ ],
+ "theme-style-swapped": [
+  [
+   "theme/Theme.qml",
+   "Matugen.scheme[light ? \"light\" : \"dark\"]",
+   "Matugen.scheme[light ? \"dark\" : \"light\"]"
+  ]
+ ],
+ "theme-surface-dark": [
+  [
+   "theme/Theme.qml",
+   "surface: light ? material.surface_container_lowest : material.surface_container,",
+   "surface: light ? material.surface_container_lowest : material.surface,"
+  ]
+ ],
+ "theme-ground-light": [
+  [
+   "theme/Theme.qml",
+   "ground: light ? material.surface_container : material.surface,",
+   "ground: material.surface,"
+  ]
+ ],
+ "theme-ink-muted": [
+  [
+   "theme/Theme.qml",
+   "inkMuted: Qt.alpha(material.on_surface_variant, 0.85),",
+   "inkMuted: material.on_surface_variant,"
+  ]
+ ],
+ "theme-on-accent": [
+  [
+   "theme/Theme.qml",
+   "inkOnAccent: material.on_primary,",
+   "inkOnAccent: \"#ffffff\","
+  ]
+ ],
+ "theme-on-error": [
+  [
+   "theme/Theme.qml",
+   "inkOnBad: material.on_error\n",
+   "inkOnBad: \"#ffffff\"\n"
+  ]
+ ],
+ "theme-selection-container": [
+  [
+   "theme/Theme.qml",
+   "readonly property color selection: Qt.alpha(roles.text, alphaMedium)",
+   "readonly property color selection: material ? material.primary : Qt.alpha(roles.text, alphaMedium)"
+  ]
+ ],
+ "switch-knob-white": [
+  [
+   "controls/Switch.qml",
+   "color: root.checked ? Theme.inkOnAccent : Theme.knob",
+   "color: Theme.knob"
+  ]
+ ],
+ "matugen-no-color-index": [
+  [
+   "services/Matugen.qml",
+   ", \"--source-color-index\", \"0\"]",
+   "]"
+  ]
+ ],
+ "matugen-no-config": [
+  [
+   "services/Matugen.qml",
+   "\"--config\", Quickshell.shellPath(\"theme/matugen.toml\"), ",
+   ""
+  ]
+ ],
+ "matugen-style-reruns": [
+  [
+   "services/Matugen.qml",
+   "} else if (!job.busy && !same(inputs, asked)) {",
+   "} else if (!job.busy) {"
+  ]
+ ],
+ "matugen-no-settle": [
+  [
+   "services/Matugen.qml",
+   "    onInputsChanged: if (cache.ready)\n        settle.restart()",
+   "    onInputsChanged: if (cache.ready)\n        root.apply()"
+  ]
+ ],
+ "matugen-failure-keeps": [
+  [
+   "services/Matugen.qml",
+   "        if (s === null) {\n            scheme = null;",
+   "        if (s === null) {\n            scheme = scheme;"
+  ]
+ ],
+ "matugen-colour-codes": [
+  [
+   "services/Matugen.qml",
+   "err.replace(/\\x1b\\[[0-9;]*m/g, \"\")",
+   "err"
+  ]
+ ],
+ "matugen-error-header": [
+  [
+   "services/Matugen.qml",
+   ".find(l => l !== \"\" && l !== \"Error:\")",
+   ".find(l => l !== \"\")"
+  ]
+ ],
+ "matugen-cache-unread": [
+  [
+   "services/Matugen.qml",
+   "                root.scheme = value;\n",
+   "                root.scheme = null;\n"
+  ]
+ ],
+ "matugen-opens-on-gnome": [
+  [
+   "services/Matugen.qml",
+   "if (!wanted || cache.path !== \"\" || opening)",
+   "if (cache.path !== \"\" || opening)"
+  ]
+ ],
+ "matugen-light-from-dark": [
+  [
+   "services/Matugen.qml",
+   "const light = rolesOf(d?.colors, c => c?.light?.color);",
+   "const light = rolesOf(d?.colors, c => c?.dark?.color);"
+  ]
+ ],
+ "matugen-runs-without-image": [
+  [
+   "services/Matugen.qml",
+   "theme.source === \"custom\" || image !== \"\" ?",
+   "theme.source !== \"gnome\" ?"
+  ]
+ ],
+ "matugen-no-scheme-gone": [
+  [
+   "services/Matugen.qml",
+   "        if (inputs === null) {\n            scheme = null;",
+   "        if (inputs === null) {\n            scheme = scheme;"
+  ]
+ ]
+}

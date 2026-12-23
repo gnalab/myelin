@@ -68,5 +68,19 @@
    "            root.detected(code, out, err);",
    "            root.detected(code, \"\", err);"
   ]
+ ],
+ "real-matugen-no-color-index": [
+  [
+   "services/Matugen.qml",
+   ", \"--source-color-index\", \"0\"]",
+   "]"
+  ]
+ ],
+ "real-matugen-hex-shape": [
+  [
+   "services/Matugen.qml",
+   "const dark = rolesOf(d?.colors, c => c?.dark?.color);",
+   "const dark = rolesOf(d?.colors, c => c?.dark);"
+  ]
  ]
 }
