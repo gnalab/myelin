@@ -67,6 +67,24 @@ GalleryRunner {
     }
 
     steps: [
+        // Six displays: a list sharing the panel's room; a key brings the focused level into its view
+        () => scene("display/displays-six", {
+                settings: {
+                    island: {
+                        scale: 1.5
+                    }
+                }
+            }), () => {
+            const sec = section("look.display");
+            const l = piece(sec, ListBox);
+            ok("six: the displays a list with the panel's room, cut", l !== null && isFinite(l.room) && l.height === l.heightIn(l.room) && l.scrolls, l ? [l.room, l.height, l.contentHeight] : null);
+            for (let i = 0; i < 6; i++)
+                sec.focusTarget.moveFocus(1);
+            return waitFor(() => {
+                const last = l.itemAtIndex(l.count - 1);
+                return last !== null && last.row.control.activeFocus && inView(l, last);
+            }, 3000, "six: the last display focused and in view");
+        },
         // An empty or missing folder in the strip's place, as tall
         () => scene("wallpaper/empty-folder"), () => {
             const w = section("look.wallpaper");

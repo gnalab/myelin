@@ -22,18 +22,22 @@ ListView {
     // One row's height: the step of the cut and of the room a move key keeps past the selection
     readonly property real rowHeight: lines > 1 ? Theme.rowHeightTall : Theme.rowHeight
     readonly property real ahead: Theme.scrollAhead * (rowHeight + Theme.rowGap)
+    // Rows fade in and out and slide to their places, a row fading out still counted in the height. Off by
+    // default: a list whose values change on every keystroke rebuilds at once.
+    property bool animated: false
+    readonly property real rowsHeight: animated ? Math.max(contentHeight, contentItem.childrenRect.height) : contentHeight
     property real lane: Theme.panelPadding
     property real room: Infinity
     property ScrollBox scroller: null
     property Item laneHost: null
 
     readonly property real taken: heightIn(room)
-    readonly property bool scrolls: contentHeight > height + 0.5
+    readonly property bool scrolls: rowsHeight > height + 0.5
     // The body scrolls too: the lane goes inside the list's right edge
     readonly property bool nested: scroller !== null && scroller.scrolls
 
     function heightIn(space: real): real {
-        return ListHeight.of(contentHeight, space, rowHeight, spacing);
+        return ListHeight.of(rowsHeight, space, rowHeight, spacing);
     }
 
     Layout.fillWidth: true
@@ -49,6 +53,35 @@ ListView {
     model: ScriptModel {
         values: root.values
         comparisonMode: ObjectComparison.Identity
+    }
+
+    add: Transition {
+        enabled: root.animated
+
+        NumberAnimation {
+            property: "opacity"
+            from: 0
+            to: 1
+            duration: Theme.quickDuration
+        }
+    }
+    remove: Transition {
+        enabled: root.animated
+
+        NumberAnimation {
+            property: "opacity"
+            to: 0
+            duration: Theme.quickDuration
+        }
+    }
+    displaced: Transition {
+        enabled: root.animated
+
+        NumberAnimation {
+            property: "y"
+            duration: Theme.rowMove
+            easing.type: Theme.morphEasing
+        }
     }
 
     // The row reveal() showed, shown again when it grows (a row that opens on select has its height only

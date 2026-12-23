@@ -108,49 +108,17 @@ PanelSection {
             width: parent.width
             spacing: 0
 
-            ListView {
+            ListBox {
                 id: list
 
-                // Delegates, one still fading out included
-                property int rows: 0
-
-                Layout.fillWidth: true
-                // A fading row counts too (contentHeight drops at once)
-                Layout.preferredHeight: Math.max(contentHeight, contentItem.childrenRect.height)
-                visible: count > 0 || rows > 0
-                interactive: false
-                spacing: Theme.rowGap
-                model: ScriptModel {
-                    values: root.ordered
-                }
-
-                add: Transition {
-                    NumberAnimation {
-                        property: "opacity"
-                        from: 0
-                        to: 1
-                        duration: Theme.quickDuration
-                    }
-                }
-                remove: Transition {
-                    NumberAnimation {
-                        property: "opacity"
-                        to: 0
-                        duration: Theme.quickDuration
-                    }
-                }
-                displaced: Transition {
-                    NumberAnimation {
-                        property: "y"
-                        duration: Theme.rowMove
-                        easing.type: Theme.morphEasing
-                    }
-                }
+                values: root.ordered
+                animated: true
 
                 delegate: Item {
                     id: entry
 
                     required property var modelData
+                    required property int index
                     readonly property LevelRow row: level
                     // A display that went away keeps it while its row fades out
                     property var shown: ({
@@ -162,13 +130,17 @@ PanelSection {
 
                     width: ListView.view ? ListView.view.width : implicitWidth
                     implicitHeight: level.implicitHeight
-                    Component.onCompleted: {
-                        list.rows++;
-                        link = root.buttonIn(level);
+                    Component.onCompleted: link = root.buttonIn(level)
+
+                    // The focused level in the list's view (a key moved to it)
+                    Connections {
+                        target: level.control
+
+                        function onActiveFocusChanged(): void {
+                            if (level.control?.activeFocus)
+                                list.reveal(entry.index, true);
+                        }
                     }
-                    // (the view itself may go first, with the module)
-                    Component.onDestruction: if (list)
-                        list.rows--
 
                     Binding {
                         target: entry
@@ -211,6 +183,7 @@ PanelSection {
             }
 
             EmptyState {
+                standsFor: list
                 visible: root.none
                 text: "No adjustable displays"
                 reason: "Needs a backlight or a DDC/CI monitor"

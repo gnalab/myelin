@@ -226,8 +226,8 @@
  ],
  "look-display-rows-touch": [
   [
-   "modules/display/DisplaySection.qml",
-   "                spacing: Theme.rowGap\n",
+   "patterns/ListBox.qml",
+   "    spacing: Theme.rowGap\n",
    ""
   ]
  ],
@@ -243,6 +243,13 @@
    "modules/wallpaper/WallpaperSection.qml",
    "            Missing {\n                standsFor: strip\n",
    "            Missing {\n"
+  ]
+ ],
+ "look-display-no-reveal": [
+  [
+   "modules/display/DisplaySection.qml",
+   "                                list.reveal(entry.index, true);",
+   "                                {}"
   ]
  ]
 }
