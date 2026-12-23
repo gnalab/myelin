@@ -234,7 +234,7 @@ ModuleSpec {
             value: []
             element: "string"
             label: "Muted apps"
-            doc: "apps whose notifications go to the history without a peek (critical ones too), by desktop entry, else app name, as the notifications view keys them. The view's Mute adds an app and Unmute takes it out, in overrides.json; while `settings.overrides` is false both are greyed out (the list is declared in settings.json)."
+            doc: "apps whose notifications go to the history without a peek (critical ones too), by desktop entry, else app name, as the notifications view keys them. The view's Mute adds an app and Unmute takes it out, in overrides.json; greyed out while `settings.overrides` is false."
         }
     ]
     panels: [

@@ -19,7 +19,7 @@ ModuleSpec {
             key: "power.actions"
             value: ["awake", "lock", "sleep", "restart", "shutdown", "logout"]
             label: "Actions"
-            doc: "the panel's action tiles by name, in their order: `awake`, `lock`, `sleep`, `restart`, `shutdown`, `logout` (the default names all six; leave a name out to drop its tile). An unknown name is left out with a warning; `[]` leaves the panel without tiles. A name given twice keeps its first place, with a warning."
+            doc: "the panel's action tiles by name, in their order: `awake`, `lock`, `sleep`, `restart`, `shutdown`, `logout` (the default: all six). An unknown name is left out with a warning; `[]` leaves the panel without tiles. A name given twice keeps its first place, with a warning."
         },
         Key {
             key: "power.confirm"

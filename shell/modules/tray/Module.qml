@@ -27,7 +27,7 @@ ModuleSpec {
             value: "accent"
             oneOf: ["accent", "mono", "color"]
             label: "Tray icons"
-            doc: "`\"accent\"` draws the tray icons and the mic glyph (`sound.mic`) in the accent colour, `\"mono\"` in the dim text colour (the icons: their own colours under the pointer and while an item asks for attention; drawn by a shader, so the software renderer shows them in colour); `\"color\"` the icons always in their own colours, the glyph in the text colour."
+            doc: "`\"accent\"` draws the tray icons and the mic glyph (`sound.mic`) in the accent colour, `\"mono\"` in the dim text colour (the icons: their own colours under the pointer and while an item asks for attention; the software renderer shows them in colour); `\"color\"` the icons always in their own colours, the glyph in the text colour."
         },
         Key {
             key: "tray.max"

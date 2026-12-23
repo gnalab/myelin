@@ -40,16 +40,13 @@ in
         }
       '';
       description = ''
-        System-wide settings for every user, the keys of myelin's
-        settings.json, written to /etc/xdg/myelin/settings.json. The
-        shell's settings page lists the keys; each key's description is in
-        shell/registry/CoreSettings.qml or shell/modules/<name>/Module.qml
-        (README, Configuration). A user's own
-        ~/.config/myelin/settings.json (by hand, or home-manager's
-        programs.myelin.settings) wins key by key. The build checks them
-        with myelin's own settings check: an unknown key or a bad value fails
-        it with the problems listed. A switch reloads them in the running
-        shell.
+        System-wide settings for every user (the keys of myelin's
+        settings.json), written to /etc/xdg/myelin/settings.json. The keys:
+        the shell's settings page; their descriptions:
+        shell/registry/CoreSettings.qml and shell/modules/<name>/Module.qml.
+        A user's own ~/.config/myelin/settings.json (by hand or home-manager's
+        programs.myelin.settings) wins key by key. An unknown key or a bad
+        value fails the build. A switch reloads them in the running shell.
       '';
     };
   };

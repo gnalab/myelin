@@ -227,7 +227,7 @@ Singleton {
             integer: true
             unit: "px"
             label: "Smallest panel"
-            doc: "the height a panel never goes under, in px (whole) before `island.scale`. The default leaves the smallest panel (power with its tiles alone) a small gap under its tiles; raise it for roomier small panels (the content stays at the top). Never past a panel's 55 % of the output's height."
+            doc: "the height a panel never goes under, in px (whole) before `island.scale`. Raise it for roomier small panels (the content stays at the top). Never past a panel's 55 % of the output's height."
         },
         Key {
             key: "island.scale"
@@ -236,7 +236,7 @@ Singleton {
             min: 0.8
             max: 1.5
             label: "Scale"
-            doc: "multiplies every size of the island, 0.8 to 1.5, on top of the output's own scale: heights, widths, gaps, icons, radii, the shadow and the font size (`fonts.size` 12 at 1.15 is 14 px text). The limits that are parts of the output (the bar's 60 % of its width, a panel's 55 % of its height, a peek's 40 %) stay as they are, and so do the side monitors' notch and the rest notch (apart from its edge fillets, which peeks share), and the lock screen (its own unit, a sixtieth of its screen's height)."
+            doc: "multiplies every size of the island, 0.8 to 1.5, on top of the output's own scale: heights, widths, gaps, icons, radii, the shadow and the font size (`fonts.size` 12 at 1.15 is 14 px text). The limits that are parts of the output (the bar's 60 % of its width, a panel's 55 % of its height, a peek's 40 %) stay as they are, and so do the side monitors' notch and the rest notch, and the lock screen (its own unit, a sixtieth of its screen's height)."
             shownAs: ({
                     unit: "%",
                     factor: 100,
@@ -415,7 +415,7 @@ Singleton {
                 return "";
             }
             label: "Sections"
-            doc: "the dock's icons in sections, in order, with a divider between two sections: a list of `{ \"name\": \"...\", \"items\": [...] }`. A name is a label only (never shown); items are view names (`island list` lists them, the core's views and the modules' panels), each in one section at most. A state that is off has no icon whatever this says, and a section left without icons drops with its divider. Empty (the default): the registry's groups, each view in its group at its `order`: find (`launcher`, `clipboard`), connect (`network`, `vpn`, `server`), listen (`sound`, `media`), look (`look`: the wallpaper's and the display's sections), system (`notifications`, `settings`, `power`). An unknown name is left out; an unknown key or a name listed twice drops the list to the layers below. A list, so the order survives the settings layers and Nix.\n```json\n\"dock\": { \"sections\": [\n  { \"name\": \"find\", \"items\": [\"launcher\", \"clipboard\"] },\n  { \"name\": \"listen\", \"items\": [\"sound\", \"media\"] },\n  { \"name\": \"system\", \"items\": [\"power\"] }\n] }\n```"
+            doc: "the dock's icons in sections, in order, with a divider between two sections: a list of `{ \"name\": \"...\", \"items\": [...] }`. A name is a label only (never shown); items are view names (`island list` lists them, the core's views and the modules' panels), each in one section at most. A state that is off has no icon whatever this says, and a section left without icons drops with its divider. Empty (the default): the registry's groups, each view in its group at its `order`: find (`launcher`, `clipboard`), connect (`network`, `vpn`, `server`), listen (`sound`, `media`), look (`look`: the wallpaper's and the display's sections), system (`notifications`, `settings`, `power`). An unknown name is left out; an unknown key or a name listed twice drops the list to the layers below.\n```json\n\"dock\": { \"sections\": [\n  { \"name\": \"find\", \"items\": [\"launcher\", \"clipboard\"] },\n  { \"name\": \"listen\", \"items\": [\"sound\", \"media\"] },\n  { \"name\": \"system\", \"items\": [\"power\"] }\n] }\n```"
         },
         Key {
             key: "dock.badges"
