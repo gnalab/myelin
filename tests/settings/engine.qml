@@ -548,7 +548,7 @@ ShellRoot {
                     eq("no group word without keys", words.filter(w => !core.includes(w)), []);
                     eq("one modules slot", CoreSettings.groups.filter(g => g.modules).length, 1);
                     // advanced, needs, shownAs (Key) carried into the entries
-                    eq("advanced: 23 keys", Settings.entries.filter(e => e.advanced).length, 23);
+                    eq("advanced: 32 keys", Settings.entries.filter(e => e.advanced).length, 32);
                     eq("needs carried", Settings.entryOf["idle.dim"].needs, {
                         key: "idle.lock",
                         not: 0
