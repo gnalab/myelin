@@ -264,42 +264,17 @@ in
         shellcheck -s bash -e SC2034,SC2154 ${../packaging/aur}/*/PKGBUILD
         touch $out
       '';
-  # VERSION matches aur/myelin's pkgver and the Debian changelog's and
-  # .dsc's upstream version (myelin-git's comes from its pkgver()); the
-  # Adwaita fonts the OBS package bundles match nixpkgs' adwaita-fonts
+  # VERSION matches aur/myelin's pkgver (myelin-git's comes from its
+  # pkgver())
   release-versions = pkgs.runCommand "myelin-release-versions" { } ''
     v=${pkgs.lib.fileContents ../VERSION}
-    fonts=${pkgs.adwaita-fonts.version}
     bad=0
     say() { echo "$1" >&2; bad=1; }
     got=$(sed -n 's/^pkgver=//p' ${../packaging/aur/myelin/PKGBUILD})
     [ "$got" = "$v" ] || say "aur/myelin/PKGBUILD: pkgver $got, VERSION $v"
-    got=$(sed -n '1s/^myelin (\([^-)]*\).*/\1/p' ${../packaging/obs/debian/changelog})
-    [ "$got" = "$v" ] || say "debian/changelog: $got, VERSION $v"
-    got=$(sed -n 's/^Version: \([^-]*\).*/\1/p' ${../packaging/obs/myelin.dsc})
-    [ "$got" = "$v" ] || say "myelin.dsc: $got, VERSION $v"
-    for got in $(grep -rhoE 'adwaita-fonts-[0-9][0-9.]*[0-9]' ${../packaging/obs} | sort -u); do
-      [ "$got" = "adwaita-fonts-$fonts" ] || say "packaging bundles $got, nixpkgs has adwaita-fonts $fonts"
-    done
     [ "$bad" = 0 ]
     touch $out
   '';
-  # The Debian files parse, dpkg-source builds a source package with the
-  # fields of packaging/obs/myelin.dsc, and debian/rules finds the fonts
-  # tarball where the build service puts it (nix/debian-lint.py)
-  debian-lint =
-    pkgs.runCommand "myelin-debian-lint"
-      {
-        nativeBuildInputs = [
-          pkgs.dpkg
-          pkgs.gnumake
-          (pkgs.python3.withPackages (p: [ p.python-debian ]))
-        ];
-      }
-      ''
-        python3 ${./debian-lint.py} ${../packaging/obs}
-        touch $out
-      '';
   # The settings check passes a good file through
   settings-good = checkSettings {
     wallpaper.color = "#ff8800";

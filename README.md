@@ -51,8 +51,8 @@ Every module can be turned off with `<module>.enable: false`.
 ## Install
 
 Needs niri or Hyprland (with [uwsm](https://github.com/Vladimir-csp/uwsm) or another systemd
-session) and Quickshell 0.3.2 or later. Arch and Debian forky and sid ship it; Debian 13, Ubuntu,
-Linux Mint, Fedora and openSUSE don't yet.
+session) and Quickshell 0.3.2 or later. Packages exist for NixOS and Arch; elsewhere, build from
+source.
 
 **NixOS.** Add the flake as an input (`inputs.myelin.inputs.nixpkgs.follows = "nixpkgs"`). The
 module installs myelin, runs it as a systemd user service, turns on `hardware.i2c.enable` and
@@ -76,9 +76,6 @@ Without NixOS, install `packages.default` and start `myelin` from the compositor
 paru -S myelin
 ```
 
-**Debian and Ubuntu.** Built on the Open Build Service from `packaging/obs/`; the repositories
-are not published yet.
-
 **From source.** Set the prefix when configuring; it is written into the launcher and the unit.
 
 ```sh
@@ -92,7 +89,7 @@ release; without it the system's Adwaita fonts are used. `cmake -LH build` lists
 <details>
 <summary>Dependencies</summary>
 
-The Nix package brings everything but the system's own tools. The AUR and Debian packages depend
+The Nix package brings everything but the system's own tools. The AUR packages depend
 on what is required and recommend the rest. At start the log names each missing tool and what
 goes without it.
 
@@ -100,12 +97,10 @@ Required:
 
 - Quickshell 0.3.2 or later, with Qt's `QtQuick.Layouts`, `QtQuick.Shapes`, `QtQuick.Effects`,
   `QtQuick.Controls`, `QtQuick.Templates` and `Qt.labs.folderlistmodel`
-- Adwaita Sans and Mono (`adwaita-fonts`; the Debian package bundles them)
+- Adwaita Sans and Mono (`adwaita-fonts`)
 - coreutils, grep, findutils, getent (glibc), systemd
 - brightnessctl. Built with systemd (as nixpkgs' is), it sets the display and the keyboard light
-  through logind, no group needed. Debian's is built without systemd: install `brightness-udev`
-  and add your user to the `video` group for the display; the keyboard light then needs a
-  brightnessctl built with systemd.
+  through logind, no group needed.
 
 Optional, one feature each:
 
