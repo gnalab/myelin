@@ -191,15 +191,36 @@
  "theme-export-runs-unchanged": [
   [
    "services/ThemeExport.qml",
-   "            } else if (changed) {\n",
-   "            } else {\n"
+   "            } else if (stamp.text() !== s && failed !== s) {\n",
+   "            } else if (failed !== s) {\n"
   ]
  ],
- "theme-export-write-not-marked": [
+ "theme-export-failed-repeats": [
   [
    "services/ThemeExport.qml",
-   "            writing = true;\n            changed = true;\n",
-   "            writing = true;\n"
+   "            } else if (stamp.text() !== s && failed !== s) {\n",
+   "            } else if (stamp.text() !== s) {\n"
+  ]
+ ],
+ "theme-export-stamp-on-failure": [
+  [
+   "services/ThemeExport.qml",
+   "            if (code === 0)\n                write(stamp, ran);\n            else\n                failed = ran;\n",
+   "            write(stamp, ran);\n"
+  ]
+ ],
+ "theme-export-stamp-unwritten": [
+  [
+   "services/ThemeExport.qml",
+   "            if (code === 0)\n                write(stamp, ran);\n            else\n                failed = ran;\n",
+   "            if (code !== 0)\n                failed = ran;\n"
+  ]
+ ],
+ "theme-export-stamp-no-templates": [
+  [
+   "services/ThemeExport.qml",
+   "Qt.md5(Array.from(templates.instances, v => (v as FileView).text()).join(\"\") + configText",
+   "Qt.md5(configText"
   ]
  ],
  "theme-export-user-shell": [

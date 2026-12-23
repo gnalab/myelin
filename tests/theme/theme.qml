@@ -318,6 +318,7 @@ ShellRoot {
 
         function exportSteps(): var {
             const files = [`${root.stateDir}/colors.json`, `${root.stateDir}/matugen.toml`];
+            const stamp = `${root.stateDir}/export.stamp`;
             const exportArgs = ["json", files[0], "--config", files[1], "--quiet"];
             const hex = c => "#" + [c.r, c.g, c.b].map(v => Math.round(v * 255).toString(16).padStart(2, "0")).join("");
             return [() => waitFor(() => Settings.valueAt("theme.source") === "gnome", 5000, "the settings"), () => hold(1200), () => {
@@ -336,10 +337,10 @@ ShellRoot {
                     check("on: MD3 names as roles", [e.colors?.colors.primary.default.color, e.colors?.colors.on_surface.default.color, e.colors?.colors.surface_container.default.color], [hex(Theme.accent), hex(Theme.ink), hex(Theme.surfaceSolid)]);
                     check("on: only kitty's template", enabled(e.toml), ["kitty"]);
                     check("on: kitty's template, output and reload", ["input_path", "output_path", "post_hook"].map(k => e.toml.split("\n[templates.kitty]\n")[1]?.split("\n").find(l => l.startsWith(k + " = "))), [`input_path = "${Quickshell.shellPath("theme/export/kitty.template")}"`, `output_path = "${root.stateDir}/kitty.conf"`, `post_hook = "pkill -USR1 -x 'kitty|\\\\.kitty-wrapped'"`]);
-                    stateSeen = run(`stat -c %a "${root.stateDir}" ${files.map(f => `"${f}"`).join(" ")}`);
+                    stateSeen = run(`stat -c %a "${root.stateDir}" ${files.concat([stamp]).map(f => `"${f}"`).join(" ")}`);
                     return waitFor(() => stateSeen.done, 5000, "the modes");
                 }, () => {
-                    check("on: the folder 700, its files 600", stateSeen.out.trim().split("\n"), ["700", "600", "600"]);
+                    check("on: the folder 700, its files 600", stateSeen.out.trim().split("\n"), ["700", "600", "600", "600"]);
                     return set("theme.accent", "#ff0000");
                 }, () => hold(1200), () => {
                     check("unchanged colours: no run", runs(), 1);
@@ -357,19 +358,32 @@ ShellRoot {
                     return set("theme.export.kitty", false);
                 }, () => waitFor(() => ran(5), 5000, "the failing run"), () => hold(600), () => {
                     check("a target off: out of the toml", enabled(exported().toml), ["niri", "foot"]);
+                    check("a failed run: not again for the same inputs", runs(), 5);
                     Settings.setOverride("theme.export.niri", false);
                     return set("theme.export.foot", false);
                 }, () => hold(600), () => set("theme.mode", "light"), () => hold(1200), () => {
                     check("all off: no run, the files kept", [runs(), enabled(exported().toml), exported().colors?.mode], [5, ["niri", "foot"], "dark"]);
                     Settings.setOverride("theme.mode", "dark");
+                    Settings.setOverride("theme.export.niri", true);
                     return set("theme.export.foot", true);
-                }, () => waitFor(() => ran(6), 5000, "the run on again"), () => {
+                }, () => waitFor(() => ran(6), 5000, "the run after the failed one"), () => hold(600), () => {
+                    check("on again over files that match, no good run of them: one run", [runs(), enabled(exported().toml), readNow(stamp).length], [6, ["niri", "foot"], 33]);
+                    Settings.setOverride("theme.export.niri", false);
+                    return set("theme.export.foot", false);
+                }, () => hold(600), () => set("theme.export.foot", true), () => waitFor(() => ran(7), 5000, "the run on again"), () => {
                     check("on again: the toml's change alone, run", enabled(exported().toml), ["foot"]);
                     return set("theme.export.foot", false);
                 }, () => hold(600), () => set("theme.export.foot", true), () => hold(1200), () => {
-                    check("on again over files that match: no run", runs(), 6);
+                    check("on again over files that match a good run: no run", runs(), 7);
+                    return set("theme.export.foot", false);
+                }, () => hold(600), () => {
+                    // In place, as a package update does
+                    stateSeen = run(`f="${Quickshell.shellPath("theme/export/foot.template")}"; chmod u+w "$f" && echo "# edited" >> "$f"`);
+                    return waitFor(() => stateSeen.done, 5000, "the template edited");
+                }, () => set("theme.export.foot", true), () => waitFor(() => ran(8), 5000, "the run for the edited template"), () => hold(600), () => {
+                    check("on again over files that match, a template changed: one run", runs(), 8);
                     return set("theme.export.niri", true);
-                }, () => waitFor(() => ran(7), 5000, "niri's run"), () => hold(600), () => check("niri on: one run", [runs(), enabled(exported().toml)], [7, ["niri", "foot"]])];
+                }, () => waitFor(() => ran(9), 5000, "niri's run"), () => hold(600), () => check("niri on: one run", [runs(), enabled(exported().toml)], [9, ["niri", "foot"]])];
         }
 
         steps: root.phase === "gnome" ? gnomeSteps() : root.phase === "material" ? materialSteps() : root.phase === "cache" ? cacheSteps() : root.phase === "export" ? exportSteps() : [() => ok("THEME_PHASE known", false, root.phase)]

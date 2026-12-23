@@ -10,8 +10,10 @@
 #   cache     a kept scheme.json gives its roles at once, before the next run ends
 #   export    theme.export.* over the fake matugen: nothing while all are off; on: colors.json (opaque roles,
 #             MD3 names, the style) and matugen.toml (only the on targets enabled, hooks) in the 700 state
-#             folder, then one `matugen json` with SHELL=sh; no run for unchanged colours or files that match;
-#             a target or style change runs again, a burst once; a failed run warns once, without colour codes
+#             folder, then one `matugen json` with SHELL=sh; no run for unchanged colours or files that match
+#             a good run's stamp; a target or style change runs again, a burst once; a failed run warns once,
+#             without colour codes, and runs again only on again (files that match, no stamp of theirs); a
+#             template edited in place runs again
 T=$(cd "$(dirname "$0")/.." && pwd)
 export SUITE=theme
 . "$T/lib/suite.sh"

@@ -11,9 +11,11 @@ import "../theme/export/Targets.js" as Targets
 // The island's colours for the apps theme.export.* turns on; the writer exists only while one is on. It
 // writes <state>/theme/colors.json (the current style's colours in matugen's json shape: the island's roles
 // under `myelin`, some MD3 names under `colors`) and matugen.toml (a template of theme/export/ per target,
-// the off ones disabled), then runs `matugen json` when either text differs from its file, so also when
-// the files a run before left are out of date. matugen renders each target into <state>/theme/ and runs its
-// post_hook (a reload signal) with SHELL=sh. A change runs it 500 ms later, once for a burst.
+// the off ones disabled), then runs `matugen json` unless export.stamp holds the md5 of the templates and
+// both texts: only a run that exits 0 writes it, so one that failed or was cut short runs again when the
+// writer starts again (a failed one not again before its inputs change). matugen renders each target into
+// <state>/theme/ and runs its post_hook (a reload signal) with SHELL=sh. A change runs it 500 ms later, once
+// for a burst.
 Scope {
     id: root
 
@@ -28,6 +30,18 @@ Scope {
         }
     }
 
+    // A file of the writer's: read once (blocking: the text is there when `ready` is set), then written only
+    // by it
+    component Store: FileView {
+        required property var owner
+
+        watchChanges: false
+        printErrors: false
+        blockLoading: true
+        onSaved: owner.saved()
+        onSaveFailed: error => owner.saveFailed(path, error)
+    }
+
     component Writer: Scope {
         id: writer
 
@@ -36,6 +50,7 @@ Scope {
         readonly property var on: Settings.values.theme.export
         readonly property string colorsPath: Paths.theme + "/colors.json"
         readonly property string configPath: Paths.theme + "/matugen.toml"
+        readonly property string stampPath: Paths.theme + "/export.stamp"
 
         // Each role as "#rrggbb", opaque: one with alpha over the ground, as on a panel
         readonly property var roles: {
@@ -105,18 +120,19 @@ Scope {
         readonly property string configText: {
             const lines = ["# The theme export's matugen config (theme.export.*), written anew on every change", "[config]"];
             for (const t of Targets.all) {
-                lines.push("", `[templates.${t.id}]`, `input_path = ${tomlString(Quickshell.shellPath(`theme/export/${t.id}.template`))}`, `output_path = ${tomlString(Paths.theme + "/" + t.file)}`, `enabled = ${on[t.id] === true}`);
+                lines.push("", `[templates.${t.id}]`, `input_path = ${tomlString(templateOf(t.id))}`, `output_path = ${tomlString(Paths.theme + "/" + t.file)}`, `enabled = ${on[t.id] === true}`);
                 if (t.hook !== "")
                     lines.push(`post_hook = ${tomlString(t.hook)}`);
             }
             return lines.join("\n") + "\n";
         }
 
-        // Both files read
+        // The three files read
         property bool ready: false
         property bool writing: false
-        // A file was written since the last run
-        property bool changed: false
+        // The stamp of the run going on (or the last one), and of the last one that failed
+        property string ran: ""
+        property string failed: ""
 
         // "#rrggbb" of `c` over the opaque `under`
         function hex(c: color, under: color): string {
@@ -129,25 +145,40 @@ Scope {
             return JSON.stringify(s).replace(/\x7f/g, "\\u007f");
         }
 
-        // One write at a time, the config first; a run once both match; a write's or the run's end calls it
-        // again
+        // The template of target `id`
+        function templateOf(id: string): string {
+            return Quickshell.shellPath(`theme/export/${id}.template`);
+        }
+
+        // The md5 of what a run renders from: the templates and both texts
+        function stampOf(): string {
+            return Qt.md5(Array.from(templates.instances, v => (v as FileView).text()).join("") + configText + colorsText) + "\n";
+        }
+
+        // One write at a time, the config first; a run once both match and the stamp is another's, unless
+        // these inputs failed; a write's or the run's end calls it again
         function sync(): void {
             if (!ready || writing || job.busy)
                 return;
+            const s = stampOf();
             if (config.text() !== configText) {
                 write(config, configText);
             } else if (colors.text() !== colorsText) {
                 write(colors, colorsText);
-            } else if (changed) {
-                changed = false;
+            } else if (stamp.text() !== s && failed !== s) {
+                ran = s;
                 job.run();
             }
         }
 
         function write(view: FileView, text: string): void {
             writing = true;
-            changed = true;
             view.setText(text);
+        }
+
+        function saved(): void {
+            writing = false;
+            sync();
         }
 
         function saveFailed(path: string, error: int): void {
@@ -155,8 +186,12 @@ Scope {
             Log.warnOnce("theme export", path, `could not write ${path} (${FileViewError.toString(error)})`);
         }
 
-        // -1: matugen could not start (Tools warned at start)
+        // Exit 0 writes the run's stamp. -1: matugen could not start (Tools warned at start).
         function finished(code: int, err: string): void {
+            if (code === 0)
+                write(stamp, ran);
+            else
+                failed = ran;
             if (code > 0) {
                 const line = err.replace(/\x1b\[[0-9;]*m/g, "").split("\n").map(l => l.replace(/^\s*(Error:)?\s*/, "").trim()).find(l => l !== "") ?? "";
                 Log.warnOnce("theme export", `${code} ${line}`, `matugen failed (exit code ${code}${line !== "" ? ": " + line : ""})`);
@@ -167,13 +202,14 @@ Scope {
         onColorsTextChanged: settle.restart()
         onConfigTextChanged: settle.restart()
         // Settings may not be there yet while it is created
-        Component.onCompleted: Qt.callLater(() => Paths.prepare(Paths.theme, [colorsPath, configPath], code => {
+        Component.onCompleted: Qt.callLater(() => Paths.prepare(Paths.theme, [colorsPath, configPath, stampPath], code => {
                 if (code !== 0) {
                     console.warn("theme export: could not create", Paths.theme);
                     return;
                 }
                 colors.path = colorsPath;
                 config.path = configPath;
+                stamp.path = stampPath;
                 ready = true;
                 settle.restart();
             }))
@@ -185,31 +221,37 @@ Scope {
             onTriggered: writer.sync()
         }
 
-        // Read once (blocking: the text is there when `ready` is set), then written only here
-        FileView {
+        Store {
             id: colors
 
-            watchChanges: false
-            printErrors: false
-            blockLoading: true
-            onSaved: {
-                writer.writing = false;
-                writer.sync();
-            }
-            onSaveFailed: error => writer.saveFailed(path, error)
+            owner: writer
         }
 
-        FileView {
+        Store {
             id: config
 
-            watchChanges: false
-            printErrors: false
-            blockLoading: true
-            onSaved: {
-                writer.writing = false;
-                writer.sync();
+            owner: writer
+        }
+
+        Store {
+            id: stamp
+
+            owner: writer
+        }
+
+        // Each target's template, read once
+        Variants {
+            id: templates
+
+            model: Targets.all.map(t => t.id)
+
+            FileView {
+                required property string modelData
+
+                path: writer.templateOf(modelData)
+                printErrors: false
+                blockLoading: true
             }
-            onSaveFailed: error => writer.saveFailed(path, error)
         }
 
         // SHELL: matugen runs a post_hook with $SHELL -c (the user's may not be a POSIX shell)
