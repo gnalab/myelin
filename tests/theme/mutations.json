@@ -159,5 +159,12 @@
    "        if (inputs === null) {\n            scheme = null;",
    "        if (inputs === null) {\n            scheme = scheme;"
   ]
+ ],
+ "matugen-stale-result-kept": [
+  [
+   "services/Matugen.qml",
+   "        if (!same(ran, inputs)) {\n",
+   "        if (false) {\n"
+  ]
  ]
 }

@@ -285,9 +285,12 @@ ShellRoot {
         function cacheSteps(): var {
             return [() => waitFor(() => Matugen.scheme !== null, 3000, "the kept scheme"), () => {
                     check("the kept scheme at once, before the run ends", [shows("scheme-b", "dark"), Matugen.scheme.inputs.seed], [true, "#3584e4"]);
+                    return waitFor(() => runs() === 1, 3000, "the first run");
+                }, () => set("theme.accent", "#9141ac"), () => waitFor(() => runs() === 2, 8000, "the run for the new accent"), () => {
+                    check("an accent changed during a run: its result dropped", shows("scheme-b", "dark"), true);
                     return waitFor(() => shows("scheme-a", "dark"), 8000, "the run's scheme");
                 }, () => {
-                    check("then the run's: one run", runs(), 1);
+                    check("then the run's: two runs, the second for the new accent", [runs(), args(2)[2]], [2, "#9141ac"]);
                     return waitFor(() => (JSON.parse(readNow(`${root.stateDir}/scheme.json`) || "{}").dark?.primary ?? "") === fixture("scheme-a", "dark").primary, 3000, "the run's scheme kept");
                 }, () => ok("then the run's: kept", true)];
         }

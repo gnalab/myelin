@@ -69,10 +69,10 @@ $args; cat "\$FAKEDIR/scheme-a.json"
 EOF
 }
 
-# The cache: scheme-b's roles for the inputs of the settings; the run after
-# it answers scheme-a, slowly
+# The cache: scheme-b's roles for the inputs of the settings; each run writes
+# its arguments, then answers scheme-a, slowly
 plans_cache() {
-  printf '%s\n' 'sleep 2; cat "$FAKEDIR/scheme-a.json"' > "$1/matugen.plan"
+  printf '%s\n' 'printf "%s\n" "$@" > "$FAKEDIR/matugen.args.$c"; sleep 2; cat "$FAKEDIR/scheme-a.json"' > "$1/matugen.plan"
   mkdir -p "$2/state/myelin/theme"
   "$PY" -B - "$S/scheme-b.json" "$2/state/myelin/theme/scheme.json" << 'EOF'
 import json, sys

@@ -81,7 +81,7 @@ Singleton {
             value: "gnome"
             oneOf: ["gnome", "wallpaper", "custom"]
             label: "Colours"
-            doc: "where the island's colours come from: `\"gnome\"`, libadwaita's colours with GNOME's accent (`accent-color`); `\"wallpaper\"`, Material You's colours (matugen) from the wallpaper of the island's monitor, while the wallpaper module shows an image (else GNOME's); `\"custom\"`, Material You's colours from `theme.accent`. Until matugen answered, and when it is missing or fails (the log says why), GNOME's colours."
+            doc: "where the island's colours come from: `\"gnome\"`, libadwaita's colours with GNOME's accent (`accent-color`); `\"wallpaper\"`, Material You's colours (matugen) from the wallpaper of the island's monitor, while the wallpaper module shows an image (else GNOME's); `\"custom\"`, Material You's colours from `theme.accent`. Until matugen first answers, the last kept scheme, else GNOME's colours; when matugen is missing or fails (the log says why), GNOME's colours."
         },
         Key {
             key: "theme.accent"
