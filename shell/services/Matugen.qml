@@ -28,10 +28,8 @@ Singleton {
 
     readonly property var theme: Settings.values.theme
     readonly property bool wanted: theme.source !== "gnome"
-    // The island output's wallpaper as a local path; "" without one
-    readonly property string wallpaper: Paths.local(Bus.wallpaperFor(outputName))
-    // The wallpaper while it is the source
-    readonly property string image: theme.source === "wallpaper" ? wallpaper : ""
+    // The island output's wallpaper while it is the source; "" without one
+    readonly property string image: theme.source === "wallpaper" ? Bus.wallpaperPathFor(outputName) : ""
     // { source, seed, scheme, contrast }; null with nothing to run
     readonly property var inputs: theme.source === "custom" || image !== "" ? {
         source: theme.source,
@@ -45,8 +43,7 @@ Singleton {
     property var ran: null
     property bool opening: false
 
-    readonly property string dir: Paths.state + "/theme"
-    readonly property string file: dir + "/scheme.json"
+    readonly property string file: Paths.theme + "/scheme.json"
 
     onWantedChanged: open()
     // Settings may not be there yet while this singleton is created
@@ -59,7 +56,7 @@ Singleton {
         if (!wanted || cache.path !== "" || opening)
             return;
         opening = true;
-        Paths.prepare(dir, [file], code => {
+        Paths.prepare(Paths.theme, [file], code => {
             if (code !== 0)
                 console.warn("theme: could not create", file);
             opening = false;

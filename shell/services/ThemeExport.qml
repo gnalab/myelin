@@ -34,9 +34,8 @@ Scope {
         required property var theme
 
         readonly property var on: Settings.values.theme.export
-        readonly property string dir: Paths.state + "/theme"
-        readonly property string colorsPath: dir + "/colors.json"
-        readonly property string configPath: dir + "/matugen.toml"
+        readonly property string colorsPath: Paths.theme + "/colors.json"
+        readonly property string configPath: Paths.theme + "/matugen.toml"
 
         // Each role as "#rrggbb", opaque: one with alpha over the ground, as on a panel
         readonly property var roles: {
@@ -106,7 +105,7 @@ Scope {
         readonly property string configText: {
             const lines = ["# The theme export's matugen config (theme.export.*), written anew on every change", "[config]"];
             for (const t of Targets.all) {
-                lines.push("", `[templates.${t.id}]`, `input_path = ${tomlString(Quickshell.shellPath(`theme/export/${t.id}.template`))}`, `output_path = ${tomlString(dir + "/" + t.file)}`, `enabled = ${on[t.id] === true}`);
+                lines.push("", `[templates.${t.id}]`, `input_path = ${tomlString(Quickshell.shellPath(`theme/export/${t.id}.template`))}`, `output_path = ${tomlString(Paths.theme + "/" + t.file)}`, `enabled = ${on[t.id] === true}`);
                 if (t.hook !== "")
                     lines.push(`post_hook = ${tomlString(t.hook)}`);
             }
@@ -168,9 +167,9 @@ Scope {
         onColorsTextChanged: settle.restart()
         onConfigTextChanged: settle.restart()
         // Settings may not be there yet while it is created
-        Component.onCompleted: Qt.callLater(() => Paths.prepare(dir, [colorsPath, configPath], code => {
+        Component.onCompleted: Qt.callLater(() => Paths.prepare(Paths.theme, [colorsPath, configPath], code => {
                 if (code !== 0) {
-                    console.warn("theme export: could not create", dir);
+                    console.warn("theme export: could not create", Paths.theme);
                     return;
                 }
                 colors.path = colorsPath;

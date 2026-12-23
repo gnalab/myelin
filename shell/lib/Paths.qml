@@ -16,6 +16,8 @@ Singleton {
     // The state folder: $XDG_STATE_HOME/myelin, else ~/.local/state/myelin (the root file's `//@ pragma
     // StateDir`). Quickshell makes it on first read with the umask's mode; prepare() makes it private.
     readonly property string state: Quickshell.stateDir
+    // The theme's files in the state folder: Matugen's last scheme, the theme export
+    readonly property string theme: state + "/theme"
 
     readonly property string runtime: Quickshell.env("XDG_RUNTIME_DIR") ?? ""
     // The runtime folder: $XDG_RUNTIME_DIR/myelin, else the state folder's run/

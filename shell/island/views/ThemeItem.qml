@@ -60,6 +60,8 @@ Item {
         ExportRow {
             target: themeItem.modelData.target
             view: themeItem.view
+            key: themeItem.modelData.key
+            on: themeItem.view.exportOn(themeItem.modelData.target)
             hoverSelects: true
             selected: themeItem.index === themeItem.view.selected
         }

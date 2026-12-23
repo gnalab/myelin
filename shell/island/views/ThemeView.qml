@@ -50,10 +50,10 @@ SettingsPanel {
     // Every item of the list: the keys' rows, the Export header, the targets
     readonly property var rows: keyRows.concat([exportHead], exports)
     // Where the export writes
-    readonly property string exportDir: Paths.state + "/theme"
+    readonly property string exportDir: Paths.theme
     // Tools.missing's { cmd, text, reason } while matugen is missing (tests set it)
     property var missing: Tools.missing("matugen", "")
-    readonly property bool hasWallpaper: Matugen.wallpaper !== ""
+    readonly property bool hasWallpaper: Bus.wallpaperPathFor(Matugen.outputName) !== ""
     // Why a source is greyed, or ""
     readonly property string sourceNote: missing !== null ? missing.text : !hasWallpaper ? "Wallpaper needs an image" : ""
     // The Export header's status line
@@ -103,6 +103,11 @@ SettingsPanel {
         return item !== null && !item.waiting ? item : null;
     }
 
+    // Whether target `t` is exported
+    function exportOn(t: var): bool {
+        return theme.export[t.id] === true;
+    }
+
     // The line target `t`'s app takes
     function lineOf(t: var): string {
         return t.line(exportDir + "/" + t.file);
@@ -138,7 +143,7 @@ SettingsPanel {
         const target = rows[index]?.target;
         if (target) {
             if (missing === null)
-                change(rows[index].key, theme.export[target.id] !== true);
+                change(rows[index].key, !exportOn(target));
             return;
         }
         const item = rowAt(index);

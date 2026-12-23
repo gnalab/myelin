@@ -114,7 +114,7 @@ if apps:
 # The Theme panel's export lines under a fixed home, not the run's temporary state folder
 edit(
     find("ThemeView.qml"),
-    '    readonly property string exportDir: Paths.state + "/theme"',
+    "    readonly property string exportDir: Paths.theme",
     '    readonly property string exportDir: "/home/you/.local/state/myelin/theme"',
 )
 

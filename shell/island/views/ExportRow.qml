@@ -14,9 +14,10 @@ ItemRow {
 
     required property var target
     required property var view
+    // theme.export.<id> and its value, from the view
+    required property string key
+    required property bool on
 
-    readonly property string key: "theme.export." + target.id
-    readonly property bool on: view.theme.export[target.id] === true
     readonly property string line: view.lineOf(target)
     readonly property string refusal: view.refused?.key === key ? view.refused.text : ""
 

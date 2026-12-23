@@ -269,7 +269,7 @@
  "theme-export-enter-only-on": [
   [
    "island/views/ThemeView.qml",
-   "change(rows[index].key, theme.export[target.id] !== true);",
+   "change(rows[index].key, !exportOn(target));",
    "change(rows[index].key, true);"
   ]
  ],
