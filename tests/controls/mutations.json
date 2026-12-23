@@ -124,7 +124,7 @@
   ["controls/Segmented.qml", "Keys.onRightPressed: root.stepBy(1)", "Keys.onRightPressed: {}"]
  ],
  "segmented-ends": [
-  ["controls/Segmented.qml", "const i = Math.max(0, Math.min(model.length - 1, current + steps));", "const i = current + steps;"]
+  ["controls/Segmented.qml", "if (j < 0 || j >= n || j === i)", "if (j === i)"]
  ],
  "segmented-ring": [
   ["controls/Segmented.qml", "onPressed: ring.pointerUsed()", "onPressed: {}"]

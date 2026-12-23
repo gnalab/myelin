@@ -8,8 +8,8 @@ import qs.theme
 import qs.widgets
 
 // One of two to four values or views: a track with the chosen segment raised. `model`: labels, or
-// { label, icon }. A click emits `picked(index)`; the view sets `current`. Left and Right pick the neighbour
-// while focused. `stretch`: segments equal over the width. `tabs`: a panel's views across its header.
+// { label, icon, enabled } (enabled false: greyed, takes no click and no step). A click emits
+// `picked(index)`; the view sets `current`. Left and Right pick the neighbour while focused. `stretch`: segments equal over the width. `tabs`: a panel's views across its header.
 // `fits`: false with more than four values or wider than the width given.
 // TODO: draw a Chip with a Menu in place of the track when !fits; the track shows (and may be cut) until then.
 T.Control {
@@ -25,8 +25,24 @@ T.Control {
 
     signal picked(index: int)
 
-    function stepBy(steps: int): void {
-        const i = Math.max(0, Math.min(model.length - 1, current + steps));
+    function usable(index: int): bool {
+        const m = model[index];
+        return typeof m === "string" || m.enabled !== false;
+    }
+
+    // Over greyed segments; `wraps`: past an end to the other
+    function stepBy(steps: int, wraps = false): void {
+        const n = model.length;
+        let i = current;
+        for (let k = 0; k < Math.abs(steps); k++) {
+            let j = i;
+            do {
+                j = wraps ? (j + Math.sign(steps) + n) % n : j + Math.sign(steps);
+            } while (j >= 0 && j < n && j !== i && !usable(j))
+            if (j < 0 || j >= n || j === i)
+                break;
+            i = j;
+        }
         if (i !== current)
             picked(i);
     }
@@ -87,6 +103,7 @@ T.Control {
         T.ButtonGroup.group: group
         checkable: false
         checked: index === root.current
+        enabled: root.usable(index)
         focusPolicy: Qt.NoFocus
         hoverEnabled: true
         padding: 0
@@ -114,6 +131,8 @@ T.Control {
         }
 
         contentItem: Item {
+            opacity: segment.enabled ? 1 : Theme.disabledOpacity
+
             Row {
                 id: content
 
