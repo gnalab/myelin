@@ -325,8 +325,6 @@ PanelView {
         }
     }
 
-    // The groups and the flat list have their own gaps
-    spacing: 0
     // Entries are two-line rows
     lines: 2
 

@@ -166,8 +166,6 @@ PanelView {
         }
     }
     headerGap: 0
-    // One item, the sections' stack
-    spacing: 0
 
     Item {
         Layout.fillWidth: true

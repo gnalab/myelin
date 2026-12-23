@@ -107,22 +107,22 @@
  "find-launcher-no-divider": [
   [
    "modules/launcher/LauncherView.qml",
-   "visible: listLabel.visible && root.topKind !== \"\"",
-   "visible: false"
+   "divided: root.topKind !== \"\"",
+   "divided: false"
   ]
  ],
  "find-clipboard-no-divider": [
   [
    "modules/clipboard/ClipboardView.qml",
-   "visible: cell.section === \"History\"",
-   "visible: false"
+   "divided: cell.section === \"History\"",
+   "divided: false"
   ]
  ],
  "find-clipboard-divider-any-label": [
   [
    "modules/clipboard/ClipboardView.qml",
-   "visible: cell.section === \"History\"",
-   "visible: cell.section !== \"\""
+   "divided: cell.section === \"History\"",
+   "divided: cell.section !== \"\""
   ]
  ],
  "find-clipboard-no-text-glyph": [

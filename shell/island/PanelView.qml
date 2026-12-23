@@ -6,7 +6,8 @@ import QtQuick.Layouts
 import qs.patterns
 import qs.theme
 
-// Base for panel states: optional `header`, the body (children), optional `footer`, between
+// Base for panel states: optional `header`, the body (children, no gap between them: a Divider or a Section
+// parts groups, a Section's rows are rowGap apart), optional `footer`, between
 // Theme.panelMinHeight and panelMaxHeight. The body's lists (ListBox, growable ScrollBox) share the room left
 // at rest: each gets `listRoom`, where short ones take their rows and the rest share evenly. While a
 // temporary Box shows the rooms stay: the panel grows, then the body scrolls. Every key goes to helpKey()
@@ -243,7 +244,6 @@ IslandView {
         width: root.width - 2 * root.padding
         room: root.bodyRoom
         lane: root.padding
-        spacing: Theme.panelGap
         visible: !help.open
 
         onContentHeightChanged: root.remeasure()

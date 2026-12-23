@@ -88,7 +88,8 @@ PanelView {
         SourceBlock {}
     }
 
-    component SourceBlock: ColumnLayout {
+    // Several sources: a divided section each, the first too (the Divider parts it from the header)
+    component SourceBlock: Section {
         id: block
 
         required property string modelData
@@ -97,26 +98,16 @@ PanelView {
         readonly property bool hasRows: src !== null && src.rows.length > 0
         readonly property var missing: src?.missing ?? null
 
-        Layout.fillWidth: true
-        spacing: Theme.rowGap
+        divided: !root.single
+        title: root.single ? "" : block.src?.title ?? ""
+        status: block.src !== null && block.src.connected ? block.src.subtitle : ""
 
-        // Several sources: before each section, the first too (it parts it from the header)
-        Divider {
-            visible: !root.single
-        }
-
-        Section {
-            visible: !root.single
-            title: block.src?.title ?? ""
-            status: block.src !== null && block.src.connected ? block.src.subtitle : ""
-
-            trailing: Switch {
-                visible: block.src !== null && block.src.canToggle
-                enabled: block.src !== null && !block.src.busy
-                name: block.src?.title ?? ""
-                checked: block.src !== null && block.src.connected
-                onClicked: Vpn.toggle(block.modelData, !checked)
-            }
+        trailing: Switch {
+            visible: block.src !== null && block.src.canToggle
+            enabled: block.src !== null && !block.src.busy
+            name: block.src?.title ?? ""
+            checked: block.src !== null && block.src.connected
+            onClicked: Vpn.toggle(block.modelData, !checked)
         }
 
         Missing {
@@ -172,21 +163,18 @@ PanelView {
             role: "secondary"
         }
 
-        Divider {
-            visible: root.single && block.hasRows
-        }
-
+        // One source: its list a divided section of its own
         Section {
-            visible: root.single && block.hasRows
-            title: block.src?.listTitle ?? ""
-        }
-
-        ListBox {
             visible: block.hasRows
-            values: block.src !== null ? block.src.rows.map(r => r.id) : []
+            divided: root.single
+            title: root.single ? block.src?.listTitle ?? "" : ""
 
-            delegate: VpnRow {
-                kind: block.modelData
+            ListBox {
+                values: block.src !== null ? block.src.rows.map(r => r.id) : []
+
+                delegate: VpnRow {
+                    kind: block.modelData
+                }
             }
         }
     }
@@ -238,7 +226,6 @@ PanelView {
         }
 
         width: ListView.view ? ListView.view.width : implicitWidth
-        spacing: 0
 
         onAskingChanged: if (asking)
             Qt.callLater(() => vrow.fields[0]?.forceActiveFocus())

@@ -441,51 +441,51 @@ SettingsPanel {
         onBack: root.back()
     }
 
-    ItemRow {
-        id: noticeRow
+    // The notice and the list, rowGap apart
+    Section {
+        ItemRow {
+            id: noticeRow
 
-        objectName: "notice"
-        visible: root.readOnly
-        clickable: false
-        title: root.notice.title
-        subtitle: root.notice.detail
-        glyph: "lock"
-    }
-
-    Label {
-        id: saveLine
-
-        Layout.fillWidth: true
-        visible: Settings.saveError !== ""
-        text: `Couldn't save: ${Settings.saveError}; the change holds until the shell restarts`
-        role: "secondary"
-        tone: "warn"
-        elide: Text.ElideMiddle
-    }
-
-    EmptyState {
-        visible: root.results.length === 0
-        text: "No settings match"
-    }
-
-    ListBox {
-        id: list
-
-        values: root.results
-        visible: root.results.length > 0
-        // A key's row has two lines; groups alone are one-line rows
-        lines: root.results.every(r => r.kind === "group") ? 1 : 2
-
-        HoverSelect {
-            listView: list
-            onPicked: index => root.selected = index + root.topCount
+            objectName: "notice"
+            visible: root.readOnly
+            clickable: false
+            title: root.notice.title
+            subtitle: root.notice.detail
+            glyph: "lock"
         }
 
-        delegate: SettingsRow {
-            width: list.width
-            hoverSelects: true
-            view: root
-            selected: index + root.topCount === root.selected
+        Note {
+            id: saveLine
+
+            visible: Settings.saveError !== ""
+            text: `Couldn't save: ${Settings.saveError}; the change holds until the shell restarts`
+            tone: "warn"
+        }
+
+        EmptyState {
+            visible: root.results.length === 0
+            text: "No settings match"
+        }
+
+        ListBox {
+            id: list
+
+            values: root.results
+            visible: root.results.length > 0
+            // A key's row has two lines; groups alone are one-line rows
+            lines: root.results.every(r => r.kind === "group") ? 1 : 2
+
+            HoverSelect {
+                listView: list
+                onPicked: index => root.selected = index + root.topCount
+            }
+
+            delegate: SettingsRow {
+                width: list.width
+                hoverSelects: true
+                view: root
+                selected: index + root.topCount === root.selected
+            }
         }
     }
 }

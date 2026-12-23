@@ -92,6 +92,14 @@ GalleryRunner {
             app.field.accept();
             check("typing: an app's level", last(Audio), ["setAppVolume", "Firefox", 0.2]);
         },
+        // Groups part by their Divider alone: no gap above or between the body's sections
+        () => scene("sound/everything-mic"), () => {
+            const p = panel("sound");
+            const top = x => Math.round(x.mapToItem(p.bodyScroll.flick.contentItem, 0, 0).y);
+            const groups = pieces(p, Section).filter(s => s.visible && s.divided).sort((a, b) => top(a) - top(b));
+            check("groups: microphone and apps", groups.map(s => s.title), ["Microphone", "Apps"]);
+            check("groups: no gap above or between", groups.map((s, i) => top(s) - (i === 0 ? 0 : top(groups[i - 1]) + Math.round(groups[i - 1].height))), [0, 0]);
+        },
         // sound.hide by node or shown name, any case; the one in use stays
         () => scene("sound/bluetooth", {
                 settings: {

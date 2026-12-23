@@ -58,8 +58,8 @@
  "listen-rows-light": [
   [
    "modules/sound/SoundView.qml",
-   "            Item {\n                id: playOnAnchor\n",
-   "            HoverHandler {\n                id: rowHover\n            }\n\n            HoverFill {\n                shown: rowHover.hovered\n            }\n\n            Item {\n                id: playOnAnchor\n"
+   "                Item {\n                    id: playOnAnchor\n",
+   "                HoverHandler {\n                    id: rowHover\n                }\n\n                HoverFill {\n                    shown: rowHover.hovered\n                }\n\n                Item {\n                    id: playOnAnchor\n"
   ]
  ],
  "listen-switch-keeps-menu": [
@@ -263,6 +263,13 @@
    "modules/sound/SoundView.qml",
    "implicitHeight: appRow.implicitHeight",
    "implicitHeight: Theme.sliderHeight"
+  ]
+ ],
+ "listen-body-gap": [
+  [
+   "island/PanelView.qml",
+   "        lane: root.padding\n        visible: !help.open\n",
+   "        lane: root.padding\n        spacing: Theme.panelGap\n        visible: !help.open\n"
   ]
  ]
 }

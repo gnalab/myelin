@@ -185,5 +185,19 @@
    "implicitWidth: Theme.statusDotSmall",
    "implicitWidth: Theme.statusDot"
   ]
+ ],
+ "widgets-section-no-divider": [
+  [
+   "patterns/Section.qml",
+   "        visible: root.divided",
+   "        visible: false"
+  ]
+ ],
+ "widgets-section-empty-header": [
+  [
+   "patterns/Section.qml",
+   "        visible: root.title !== \"\"",
+   "        visible: true"
+  ]
  ]
 }

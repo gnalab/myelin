@@ -299,8 +299,6 @@ ListPanel {
     field: search
     listBox: list
     count: rows.length
-    // Groups are parted by the Divider alone
-    spacing: 0
     topCount: topKind !== "" ? 1 : 0
     beforeCancel: () => {
         if (!root.actionsOf)
@@ -379,14 +377,11 @@ ListPanel {
         }
     }
 
-    Divider {
-        visible: listLabel.visible && root.topKind !== ""
-    }
-
     Section {
         id: listLabel
 
         visible: root.listRows.length > 0 && (root.topKind === "auto" || root.recentShown)
+        divided: root.topKind !== ""
         title: root.recentShown ? "Recent" : "Apps"
     }
 

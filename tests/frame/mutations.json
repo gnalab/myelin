@@ -243,8 +243,8 @@
  "frame-help-body-shown": [
   [
    "island/PanelView.qml",
-   "        spacing: Theme.panelGap\n        visible: !help.open\n",
-   "        spacing: Theme.panelGap\n"
+   "        lane: root.padding\n        visible: !help.open\n",
+   "        lane: root.padding\n"
   ]
  ],
  "frame-help-height-body": [

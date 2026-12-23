@@ -254,20 +254,13 @@ ListPanel {
             Component.onCompleted: if (modelData.kind === "image")
                 Clipboard.requestThumbnail(modelData)
 
-            ColumnLayout {
+            // Its label over it, the Divider above History
+            Section {
                 id: column
 
                 width: parent.width
-                spacing: 0
-
-                Divider {
-                    visible: cell.section === "History"
-                }
-
-                Section {
-                    visible: cell.section !== ""
-                    title: cell.section
-                }
+                divided: cell.section === "History"
+                title: cell.section
 
                 ItemRow {
                     hoverSelects: true

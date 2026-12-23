@@ -53,7 +53,6 @@ PanelView {
     ]
     helpQuestion: true
     helpClosesOnly: true
-    spacing: 0
 
     // Outputs and app streams are bound only while this view is open
     Binding {
@@ -234,14 +233,11 @@ PanelView {
         }
     }
 
-    Divider {
-        visible: root.showMic || root.showApps
-    }
-
     Section {
         id: micSection
 
         visible: root.showMic
+        divided: true
         title: "Microphone"
 
         LevelRow {
@@ -260,86 +256,82 @@ PanelView {
         }
     }
 
-    Divider {
-        visible: root.showMic && root.showApps
-    }
-
     Section {
         visible: root.showApps
+        divided: true
         title: "Apps"
-    }
 
-    ListBox {
-        id: appList
+        ListBox {
+            id: appList
 
-        objectName: "apps"
-        visible: root.showApps
-        values: Audio.apps
+            objectName: "apps"
+            values: Audio.apps
 
-        delegate: Item {
-            id: app
+            delegate: Item {
+                id: app
 
-            required property string modelData
-            readonly property LevelRow row: appRow
-            readonly property Item anchor: playOnAnchor
-            // Row middle within the list's and the body's view; icons hide past it (the software
-            // renderer draws them past a clip)
-            readonly property bool middleIn: {
-                const b = root.bodyScroll.flick;
-                // Dependencies: mapToItem() alone tracks no changes
-                void [y, appList.contentY, appList.y, b.contentY, b.contentHeight];
-                return middleWithin(appList) && middleWithin(b);
-            }
+                required property string modelData
+                readonly property LevelRow row: appRow
+                readonly property Item anchor: playOnAnchor
+                // Row middle within the list's and the body's view; icons hide past it (the software
+                // renderer draws them past a clip)
+                readonly property bool middleIn: {
+                    const b = root.bodyScroll.flick;
+                    // Dependencies: mapToItem() alone tracks no changes
+                    void [y, appList.contentY, appList.y, b.contentY, b.contentHeight];
+                    return middleWithin(appList) && middleWithin(b);
+                }
 
-            function middleWithin(f: Flickable): bool {
-                const middle = mapToItem(f.contentItem, 0, height / 2).y;
-                return middle >= f.contentY && middle <= f.contentY + f.height;
-            }
+                function middleWithin(f: Flickable): bool {
+                    const middle = mapToItem(f.contentItem, 0, height / 2).y;
+                    return middle >= f.contentY && middle <= f.contentY + f.height;
+                }
 
-            width: ListView.view ? ListView.view.width : implicitWidth
-            implicitHeight: appRow.implicitHeight
+                width: ListView.view ? ListView.view.width : implicitWidth
+                implicitHeight: appRow.implicitHeight
 
-            // Takes back the focus from a removed row's slider, closes its Play on
-            ListView.onRemove: {
-                if (appRow.control.activeFocus)
-                    root.forceActiveFocus();
-                if (IslandState.menuAt(playOnAnchor))
-                    IslandState.closeMenu();
-            }
+                // Takes back the focus from a removed row's slider, closes its Play on
+                ListView.onRemove: {
+                    if (appRow.control.activeFocus)
+                        root.forceActiveFocus();
+                    if (IslandState.menuAt(playOnAnchor))
+                        IslandState.closeMenu();
+                }
 
-            Item {
-                id: playOnAnchor
+                Item {
+                    id: playOnAnchor
 
-                height: parent.height
-            }
+                    height: parent.height
+                }
 
-            TapHandler {
-                acceptedButtons: Qt.RightButton
-                enabled: Audio.canMove
-                onTapped: eventPoint => root.openPlayOn(app.modelData, eventPoint.position.x)
-            }
+                TapHandler {
+                    acceptedButtons: Qt.RightButton
+                    enabled: Audio.canMove
+                    onTapped: eventPoint => root.openPlayOn(app.modelData, eventPoint.position.x)
+                }
 
-            LevelRow {
-                id: appRow
+                LevelRow {
+                    id: appRow
 
-                width: parent.width
-                form: "list"
-                title: app.modelData
-                picture: Audio.appIcon(app.modelData)
-                glyph: "music"
-                icon: muted ? "volume-x" : "volume-2"
-                toggles: true
-                toggleName: muted ? "Unmute" : "Mute"
-                iconsShown: app.middleIn
-                value: Audio.appVolume(app.modelData)
-                to: Audio.max
-                tick: true
-                step: Audio.step
-                muted: Audio.appMuted(app.modelData)
-                typing: true
-                onMoved: value => Audio.setAppVolume(app.modelData, value)
-                onTyped: value => Audio.setAppVolume(app.modelData, value)
-                onToggled: Audio.setAppMuted(app.modelData, !appRow.muted)
+                    width: parent.width
+                    form: "list"
+                    title: app.modelData
+                    picture: Audio.appIcon(app.modelData)
+                    glyph: "music"
+                    icon: muted ? "volume-x" : "volume-2"
+                    toggles: true
+                    toggleName: muted ? "Unmute" : "Mute"
+                    iconsShown: app.middleIn
+                    value: Audio.appVolume(app.modelData)
+                    to: Audio.max
+                    tick: true
+                    step: Audio.step
+                    muted: Audio.appMuted(app.modelData)
+                    typing: true
+                    onMoved: value => Audio.setAppVolume(app.modelData, value)
+                    onTyped: value => Audio.setAppVolume(app.modelData, value)
+                    onToggled: Audio.setAppMuted(app.modelData, !appRow.muted)
+                }
             }
         }
     }

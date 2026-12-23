@@ -122,7 +122,6 @@ PanelView {
         }
     ]
     helpQuestion: true
-    spacing: Theme.rowGap
     wantsKeyboard: wifi.formOpen || codeOpen
     lendsKeyboard: caPicker.running
     // Opening with a pairing request open shows the request's tab
@@ -225,34 +224,37 @@ PanelView {
         }
     }
 
-    WifiList {
-        id: wifi
+    // The tab's list, then a request's box at the end, rowGap apart
+    Section {
+        WifiList {
+            id: wifi
 
-        objectName: "wifi"
-        panel: root
-        picker: caPicker
-        shown: root.tab === "wifi"
-    }
+            objectName: "wifi"
+            panel: root
+            picker: caPicker
+            shown: root.tab === "wifi"
+        }
 
-    BluetoothList {
-        id: bluetooth
+        BluetoothList {
+            id: bluetooth
 
-        objectName: "bluetooth"
-        panel: root
-        shown: root.tab === "bluetooth"
-    }
+            objectName: "bluetooth"
+            panel: root
+            shown: root.tab === "bluetooth"
+        }
 
-    // Nothing in its place at rest, its gap too
-    Box {
-        id: pairBox
+        // Nothing in its place at rest, its gap too
+        Box {
+            id: pairBox
 
-        kind: "open"
-        temporary: true
-        restRoom: -root.spacing
-        visible: root.pairAtEnd
+            kind: "open"
+            temporary: true
+            restRoom: -Theme.rowGap
+            visible: root.pairAtEnd
 
-        PairBox {
-            id: endPair
+            PairBox {
+                id: endPair
+            }
         }
     }
 }

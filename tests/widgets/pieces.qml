@@ -161,6 +161,34 @@ ShellRoot {
                         implicitHeight: 10
                         color: "gray"
                     }
+
+                    Rectangle {
+                        id: sectionContent2
+
+                        Layout.fillWidth: true
+                        implicitHeight: 10
+                        color: "gray"
+                    }
+                }
+
+                // A Divider above its header; no title, no header
+                Section {
+                    id: dividedSection
+
+                    divided: true
+                    title: "Divided"
+                }
+
+                Section {
+                    id: plainSection
+
+                    Rectangle {
+                        id: plainContent
+
+                        Layout.fillWidth: true
+                        implicitHeight: 10
+                        color: "gray"
+                    }
                 }
             }
 
@@ -315,6 +343,11 @@ ShellRoot {
                 eq("section: no gap above", root.top(bareSection.header, bareSection), 0);
                 eq("section: alone, header and gap below", bareSection.implicitHeight, Theme.headerHeight + Theme.sectionGapBelow);
                 eq("section: content under the gap", root.top(sectionContent, fullSection), Theme.headerHeight + Theme.sectionGapBelow);
+                eq("section: its rows rowGap apart", root.top(sectionContent2, fullSection) - root.top(sectionContent, fullSection) - sectionContent.height, Theme.rowGap);
+                const div = t.piece(dividedSection, Divider);
+                eq("section: divided, the Divider over the header", [div?.visible, root.top(dividedSection.header, dividedSection)], [true, div?.height]);
+                eq("section: not divided, no Divider", t.piece(fullSection, Divider)?.visible, false);
+                eq("section: no title, no header", [plainSection.header.visible, root.top(plainContent, plainSection)], [false, 0]);
 
                 eq("empty: fills the parent's height", empty.height, emptyBox.height);
                 eq("empty: two of its list's rows tall", emptyOfList.implicitHeight, 2 * Theme.rowHeightTall + 6);

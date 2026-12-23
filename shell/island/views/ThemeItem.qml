@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 
 import qs.patterns
 
@@ -41,16 +40,11 @@ Item {
     Component {
         id: headView
 
-        ColumnLayout {
-            spacing: 0
-
-            Divider {}
-
-            Section {
-                title: "Export"
-                status: themeItem.view.exportNote
-                statusTone: "warn"
-            }
+        Section {
+            divided: true
+            title: "Export"
+            status: themeItem.view.exportNote
+            statusTone: "warn"
         }
     }
 

@@ -30,8 +30,8 @@
  "system-muted-not-mono": [
   [
    "modules/notifications/MutedSection.qml",
-   "                mono: !app.named\n",
-   "                mono: false\n"
+   "            mono: !app.named\n",
+   "            mono: false\n"
   ]
  ],
  "system-muted-named-always": [
@@ -65,15 +65,15 @@
  "system-unmute-not-greyed": [
   [
    "modules/notifications/MutedSection.qml",
-   "                    enabled: Notifications.muteBlocked === \"\"\n                    text: \"Unmute\"\n",
-   "                    enabled: true\n                    text: \"Unmute\"\n"
+   "                enabled: Notifications.muteBlocked === \"\"\n                text: \"Unmute\"\n",
+   "                enabled: true\n                text: \"Unmute\"\n"
   ]
  ],
  "system-muted-no-status": [
   [
    "modules/notifications/MutedSection.qml",
-   "        status: Notifications.muteBlocked\n",
-   "        status: \"\"\n"
+   "    status: Notifications.muteBlocked\n",
+   "    status: \"\"\n"
   ]
  ],
  "system-changed-count-text": [

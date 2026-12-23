@@ -6,8 +6,9 @@ import QtQuick.Layouts
 import qs.theme
 import qs.widgets
 
-// A section: a header line (`title` per theme.labels, `status` in `statusTone`, `trailing`) and the content
-// under it; no gap above. `folds`: a header click opens and closes the content (`folded`, `toggled`).
+// A section: a header line (`title` per theme.labels, `status` in `statusTone`, `trailing`; none without a
+// title) and the content under it, its rows rowGap apart; no gap above. `divided`: a Divider above, the one
+// separator between groups. `folds`: a header click opens and closes the content (`folded`, `toggled`).
 ColumnLayout {
     id: root
 
@@ -16,6 +17,7 @@ ColumnLayout {
     property string statusTone: ""
     property bool folds: false
     property bool folded: false
+    property bool divided: false
     property alias trailing: trailingRow.data
     default property alias content: body.data
     readonly property Item header: headerLine
@@ -25,10 +27,15 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: 0
 
+    Divider {
+        visible: root.divided
+    }
+
     FoldHeader {
         id: headerLine
 
         Layout.fillWidth: true
+        visible: root.title !== ""
         Layout.bottomMargin: Theme.sectionGapBelow
         implicitHeight: Math.max(Theme.headerHeight, line.implicitHeight)
         folds: root.folds

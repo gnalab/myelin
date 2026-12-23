@@ -130,7 +130,7 @@ PanelView {
         }
     }
 
-    component ServerBlock: ColumnLayout {
+    component ServerBlock: Section {
         id: block
 
         required property string modelData
@@ -144,20 +144,13 @@ PanelView {
         }
 
         width: ListView.view ? ListView.view.width : implicitWidth
-        spacing: Theme.rowGap
+        divided: block.index > 0
+        title: block.s.name
+        status: root.line(block.s)
+        statusTone: root.lineTone(block.s)
 
-        Divider {
-            visible: block.index > 0
-        }
-
-        Section {
-            title: block.s.name
-            status: root.line(block.s)
-            statusTone: root.lineTone(block.s)
-
-            trailing: StateWord {
-                serverState: block.s.state
-            }
+        trailing: StateWord {
+            serverState: block.s.state
         }
 
         Repeater {

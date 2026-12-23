@@ -227,7 +227,7 @@ GalleryRunner {
             const d = shownOf(pieces(p.bodyScroll, Divider));
             const s = shownOf(pieces(p.bodyScroll, Section));
             check("divider: one between the calculation and Apps", d.length, 1);
-            ok("divider: under the calculation, over Apps", d.length === 1 && s.length === 1 && d[0].mapToItem(p, 0, 0).y < s[0].mapToItem(p, 0, 0).y, [d.length, s.length]);
+            ok("divider: under the calculation, over Apps", d.length === 1 && s.length === 1 && d[0].mapToItem(p, 0, 0).y < s[0].header.mapToItem(p, 0, 0).y, [d.length, s.length]);
         },
         // A Divider between Pinned and History, over the first history entry's label
         () => scene("clipboard/default"), () => {
@@ -238,7 +238,7 @@ GalleryRunner {
             check("divider: one in the list", d.length, 1);
             const cell = p.listBox.itemAtIndex(firstHistory);
             const label = cell ? shownOf(pieces(cell, Section))[0] : null;
-            ok("divider: over History", d.length === 1 && label?.title === "History" && d[0].mapToItem(p, 0, 0).y < label.mapToItem(p, 0, 0).y, [label?.title]);
+            ok("divider: over History", d.length === 1 && label?.title === "History" && d[0].mapToItem(p, 0, 0).y < label.header.mapToItem(p, 0, 0).y, [label?.title]);
             // Every entry led in the lead column: the titles at one edge
             const xs = p.results.map((e, i) => clipRow(p, i)).filter(r => r !== null && r.visible).map(r => xIn(titleOf(r), r));
             ok("lead: rows to compare", xs.length >= 4, xs.length);
