@@ -815,6 +815,11 @@ Singleton {
         return p === undefined ? "" : `${key} ${p.text}`;
     }
 
+    // As a row shows it: without the key in front or the ", not <kind>" end
+    function refusalShown(key: string, why: string): string {
+        return (why.startsWith(key + " ") ? why.slice(key.length + 1) : why).replace(/, not [^,]*$/, "");
+    }
+
     function brokenText(): string {
         return `${overridesPath} ${overridesProblem}: fix or delete it`;
     }

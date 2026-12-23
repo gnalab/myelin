@@ -244,7 +244,7 @@ ListPanel {
         const why = Settings.setOverride(key, value);
         refused = why === "" ? null : {
             key: key,
-            text: (why.startsWith(key + " ") ? why.slice(key.length + 1) : why).replace(/, not [^,]*$/, "")
+            text: Settings.refusalShown(key, why)
         };
         return why;
     }
