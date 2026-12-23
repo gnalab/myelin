@@ -146,5 +146,8 @@
    "return data !== null && typeof data === \"object\" && !Array.isArray(data) ? data : null;",
    "return data;"
   ]
+ ],
+ "notif-broken-history-sweeps": [
+  ["modules/notifications/Notifications.qml", "        if (list !== null)\n            store.sweepImages(", "        store.sweepImages("]
  ]
 }

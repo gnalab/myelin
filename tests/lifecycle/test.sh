@@ -248,8 +248,21 @@ notify() {
   check "a state file that isn't one: kept after dnd changes" "$(cat "$sf")" "[1]"
   check "a state file that isn't one: one warning" "$(grep -c 'notifications-state.json is not a notification state file' "$LOG")" 1
   stop
-  dbus_stop
   (ALLOW="$ALLOW|notifications-state.json is not a notification state file" && problems notify "$LOG")
+  # A history file that isn't one: left as it is, the images it names kept
+  img=$H/cache/myelin/notification-images/kept.png
+  mkdir -p "${img%/*}"
+  printf 'png' > "$img"
+  printf '[1]\n' > "$hf"
+  # shellcheck disable=SC2086
+  launch "$CFG" "$OUT/notify-broken.log" $NSS_ENV DBUS_SESSION_BUS_ADDRESS="$BUS"
+  poll 5 log_has 'notifications.json is not a notification history'
+  sleep 0.5
+  check "a history file that isn't one: kept" "$(cat "$hf")" "[1]"
+  check "a history file that isn't one: its images kept" "$([ -e "$img" ] && echo yes)" yes
+  stop
+  dbus_stop
+  (ALLOW="$ALLOW|notifications-state.json is not a notification state file|notifications.json is not a notification history" && problems notify-broken "$LOG")
 }
 
 look() {

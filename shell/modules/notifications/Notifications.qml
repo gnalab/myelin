@@ -224,7 +224,7 @@ Singleton {
         return showing ?? (history.length > 0 ? history[0] : null);
     }
 
-    // View switch and IPC `dnd`: on for notifications.dnd.duration minutes, or off
+    // View switch and IPC `notifications toggle`: on for notifications.dnd.duration minutes, or off
     function toggleDnd(): void {
         setDnd(!dnd, config.dnd.duration);
     }
@@ -614,11 +614,12 @@ Singleton {
         }) as NotificationEntry;
     }
 
-    // Merges the saved history, sorted by time, skipping ids already present
+    // Merges the saved history, sorted by time, skipping ids already present; null (a file that
+    // isn't a history) restores nothing and keeps the images its entries name
     function restore(list: var): void {
         const have = new Set(entries.map(e => e.entryId));
         const restored = [];
-        for (const d of list) {
+        for (const d of list ?? []) {
             if (typeof d !== "object" || d === null || typeof d.id !== "string" || have.has(d.id))
                 continue;
             restored.push(made(d));
@@ -626,7 +627,8 @@ Singleton {
         entries = [...entries, ...restored].sort((a, b) => b.time - a.time);
         loaded = true;
         prune();
-        store.sweepImages(entries.map(e => e.imageFile).filter(f => f !== ""));
+        if (list !== null)
+            store.sweepImages(entries.map(e => e.imageFile).filter(f => f !== ""));
         saveHistory();
     }
 

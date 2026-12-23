@@ -22,7 +22,8 @@ Scope {
     id: root
 
     property bool persist: true
-    // Called once a file was read: with the history's entries ([entry fields], [] for none) and the
+    // Called once a file was read: with the history's entries ([entry fields], [] for none, null when
+    // the file isn't a history: nothing restored, its images kept) and the
     // state ({ dnd, dndUntil }, {} for none). Callbacks, not signals: a signal's var argument arrives
     // as a QVariant copy.
     property var restoreHistory: entries => {}
@@ -225,7 +226,7 @@ Scope {
     function historyLoaded(entries: var): void {
         if (entries === null)
             console.warn("notifications:", historyPath, "is not a notification history; the history isn't saved until the file is fixed or removed");
-        restoreHistory(entries ?? []);
+        restoreHistory(entries);
     }
 
     // The state file's object: {} for an empty file, null when it isn't one
