@@ -20,6 +20,7 @@
   brightnessctl,
   ddcutil,
   dconf,
+  matugen,
   zenity,
   libnotify,
   xdg-terminal-exec,
@@ -41,6 +42,7 @@ let
       brightnessctl
       ddcutil
       dconf
+      matugen
       zenity
       ;
     qalc = libqalculate;

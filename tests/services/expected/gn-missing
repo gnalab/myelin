@@ -1,5 +1,6 @@
 -1	warn tools: cliphist not found on PATH (optional, cliphist): the clipboard history keeps nothing
 -1	warn tools: getent not found on PATH (optional, getent): the lock screen shows the login name, not the full name
+-1	warn tools: matugen not found on PATH (optional, matugen): the wallpaper and custom themes use GNOME's colours
 -1	warn tools: qalc not found on PATH (optional, qalc): the launcher calculates nothing
 -1	warn tools: wl-copy, wl-paste not found on PATH (optional, wl-clipboard): the clipboard history keeps nothing and copies nothing
 -1	warn tools: wtype not found on PATH (optional, wtype): a clipboard pick is copied, not pasted

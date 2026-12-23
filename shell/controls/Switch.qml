@@ -45,7 +45,7 @@ T.Switch {
             radius: width / 2
             anchors.verticalCenter: parent.verticalCenter
             x: root.checked ? parent.width - width - inset : inset
-            color: Theme.knob
+            color: root.checked ? Theme.inkOnAccent : Theme.knob
 
             Behavior on x {
                 NumberAnimation {

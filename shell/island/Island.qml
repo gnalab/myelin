@@ -38,6 +38,14 @@ PanelWindow {
         value: root.screen ? root.screen.height : 0
         // qmllint enable missing-property
     }
+    // Its name: the wallpaper source's image is this output's wallpaper
+    Binding {
+        target: Matugen
+        property: "outputName"
+        // qmllint disable missing-property
+        value: root.screen ? root.screen.name : ""
+        // qmllint enable missing-property
+    }
 
     // Reserves nothing and always sits at the screen edge; everything hovers over windows
     exclusionMode: ExclusionMode.Ignore

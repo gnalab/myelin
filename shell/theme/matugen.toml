@@ -1,0 +1,6 @@
+# matugen's config for the shell's runs (services/Matugen.qml, --config): no
+# templates and no wallpaper to set, so a run only prints its scheme, and
+# ~/.config/matugen is never read
+[config]
+
+[templates]

@@ -77,11 +77,61 @@ Singleton {
             doc: "the island's font size in px (whole, 8 to 24) before `island.scale`, also its unit: everything that holds text grows with it (the bar's and rows' heights, dock items, panel widths, peeks); secondary text is 1 px smaller, small labels and key hints 2 px (then both scaled). The side notches and the lock screen keep their own sizes."
         },
         Key {
+            key: "theme.source"
+            value: "gnome"
+            oneOf: ["gnome", "wallpaper", "custom"]
+            label: "Colours"
+            doc: "where the island's colours come from: `\"gnome\"`, libadwaita's colours with GNOME's accent (`accent-color`); `\"wallpaper\"`, Material You's colours (matugen) from the wallpaper of the island's monitor, while the wallpaper module shows an image (else GNOME's); `\"custom\"`, Material You's colours from `theme.accent`. Until matugen answered, and when it is missing or fails (the log says why), GNOME's colours."
+        },
+        Key {
+            key: "theme.accent"
+            value: "#3584e4"
+            pattern: /^#[0-9a-fA-F]{6}$/
+            hint: "#rrggbb"
+            color: true
+            label: "Accent colour"
+            doc: "the colour `theme.source` `\"custom\"` makes its Material You colours of, as `#rrggbb`; the accent comes out near it, the grounds and text tinted by it."
+            needs: ({
+                    key: "theme.source",
+                    value: "custom"
+                })
+        },
+        Key {
+            key: "theme.scheme"
+            value: "scheme-tonal-spot"
+            oneOf: ["scheme-tonal-spot", "scheme-content", "scheme-expressive", "scheme-fidelity", "scheme-fruit-salad", "scheme-monochrome", "scheme-neutral", "scheme-rainbow", "scheme-vibrant"]
+            label: "Scheme"
+            advanced: true
+            doc: "the Material You scheme of `\"wallpaper\"` and `\"custom\"` (matugen's `--type`): `\"scheme-tonal-spot\"` (matugen's default: the colour's hue, softened), `\"scheme-content\"` and `\"scheme-fidelity\"` (the colour itself), `\"scheme-rainbow\"` (its hue, a little stronger), `\"scheme-vibrant\"` (its hue at full colour), `\"scheme-expressive\"` and `\"scheme-fruit-salad\"` (other hues), `\"scheme-neutral\"` (nearly grey) or `\"scheme-monochrome\"` (grey). Nothing with `\"gnome\"`."
+            needs: ({
+                    key: "theme.source",
+                    not: "gnome"
+                })
+        },
+        Key {
+            key: "theme.contrast"
+            value: 0
+            step: 0.05
+            min: 0
+            max: 1
+            label: "Contrast"
+            doc: "the contrast of `\"wallpaper\"` and `\"custom\"`, 0 to 1 (matugen's `--contrast`): 0 is Material You's standard, 1 the most (secondary text then as strong as the main text). The status colours (charging, warnings) stay as they are. Nothing with `\"gnome\"`."
+            shownAs: ({
+                    unit: "%",
+                    factor: 100,
+                    step: 5
+                })
+            needs: ({
+                    key: "theme.source",
+                    not: "gnome"
+                })
+        },
+        Key {
             key: "theme.mode"
             value: "auto"
             oneOf: ["auto", "dark", "light"]
             label: "Style"
-            doc: "`\"auto\"` (GNOME's `color-scheme`), `\"dark\"` or `\"light\"`: GNOME's light or dark style whatever GNOME says."
+            doc: "`\"auto\"` (GNOME's `color-scheme`), `\"dark\"` or `\"light\"`: the light or dark style whatever GNOME says, for every `theme.source`."
         },
         Key {
             key: "theme.labels"

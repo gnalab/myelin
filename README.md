@@ -43,7 +43,8 @@ own lock screen and idle handling. Built with [Quickshell](https://quickshell.or
 - Wallpaper picker, per-monitor images, timed rotation
 - Battery, power profiles, lock, sleep, restart, shut down, log out
 - Lock screen and idle: dim, lock, monitors off, suspend
-- libadwaita colours; GNOME's accent and light or dark style followed live
+- libadwaita colours with GNOME's accent, or Material You's from the wallpaper or a colour; GNOME's
+  light or dark style followed live
 - VPN and Server panels, off by default
 
 Every module can be turned off with `<module>.enable: false`.
@@ -109,6 +110,7 @@ Optional, one feature each:
 - cliphist, wl-clipboard, wtype: clipboard history and pasting
 - ddcutil: external monitors' brightness (needs access to `/dev/i2c-*`)
 - dconf: following GNOME's colours
+- matugen: Material You colours (`theme.source` `"wallpaper"` or `"custom"`)
 - NetworkManager's `nmcli`: Wi-Fi details, enterprise and hidden networks, VPN profiles
 - tailscale: Tailscale in the VPN panel
 - zenity: picking an 802.1X CA certificate
@@ -214,6 +216,7 @@ runs lint, evaluation and the tests; `sh tests/run.sh` runs the suites (options 
 
 [Quickshell](https://quickshell.org); [Lucide](https://lucide.dev) icons;
 [Adwaita fonts](https://gitlab.gnome.org/GNOME/adwaita-fonts); libadwaita's and GNOME's colours;
+[matugen](https://github.com/InioX/matugen) for Material You's;
 Apple's Dynamic Island as the inspiration.
 
 ## License

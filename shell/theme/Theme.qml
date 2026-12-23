@@ -9,17 +9,19 @@ import qs.services
 import "Oklab.js" as Oklab
 
 // Look and motion: every colour, size and duration the views and controls use, never a literal.
-// Colours follow GNOME's style and accent (GnomeTheme) and theme.mode; fonts and variants follow Settings.
+// Colours follow theme.source: GNOME's style and accent (GnomeTheme), or Material You's scheme of the
+// wallpaper or a colour (Matugen); the style follows theme.mode; fonts and variants follow Settings.
 // Sizes come in three kinds: font units (multiples of `unit`, for everything that holds text), logical px
 // (radii, gaps, borders, insets; radii times island.radius) and fractions of the output (limits only).
 // island.scale multiplies the first two through px(); 1 px lines stay 1 px at any scale.
 Singleton {
-    // Colour roles, libadwaita's colours in GNOME's light or dark style. No role name starts with "on":
-    // QML reads a property on<Name> beside a property <name> as a signal handler and it stays black.
+    // Colour roles, libadwaita's colours in GNOME's light or dark style, or Material You's. No role name
+    // starts with "on": QML reads a property on<Name> beside a property <name> as a signal handler and
+    // it stays black.
     // GNOME's color-scheme "default" and "prefer-light" are light; "prefer-dark" and unset are dark.
     readonly property bool gnomeLight: GnomeTheme.colorScheme === "default" || GnomeTheme.colorScheme === "prefer-light"
     readonly property bool light: Settings.values.theme.mode === "auto" ? gnomeLight : Settings.values.theme.mode === "light"
-    // GNOME's accent colours (accent_bg_color, libadwaita 1.10); unset or unknown is blue
+    // GNOME's accent colours (accent_bg_color, libadwaita 1.10)
     readonly property var gnomeAccents: ({
             "blue": "#3584e4",
             "teal": "#2190a4",
@@ -31,6 +33,8 @@ Singleton {
             "purple": "#9141ac",
             "slate": "#6f8396"
         })
+    // GNOME's accent; unset or unknown is blue
+    readonly property string gnomeAccent: gnomeAccents[GnomeTheme.accentColor] ?? gnomeAccents.blue
     // libadwaita 1.10 per style: header bar (surface), secondary sidebar (ground), text colour and the
     // alphas of ink, inkDim and inkMuted (light: the least that keep 7:1 and 4.5:1 on both grounds), and
     // the status fills good, warn and bad are made from.
@@ -56,6 +60,40 @@ Singleton {
         error: "#c01c28"
     }
 
+    // Material You's scheme for the style (each role's "#rrggbb" by name) while theme.source is
+    // "wallpaper" or "custom" and matugen gave one; null: GNOME's colours
+    readonly property var material: Settings.values.theme.source !== "gnome" && Matugen.scheme ? Matugen.scheme[light ? "light" : "dark"] : null
+    // The colours the roles below are made of: libadwaita's (GNOME's accent, white on the accent and on
+    // the error fill) or Material You's (the grounds a step apart: container and surface on dark,
+    // lowest container and container on light)
+    readonly property var roles: material ? {
+        surface: light ? material.surface_container_lowest : material.surface_container,
+        ground: light ? material.surface_container : material.surface,
+        text: material.on_surface,
+        ink: material.on_surface,
+        inkDim: material.on_surface_variant,
+        inkMuted: Qt.alpha(material.on_surface_variant, 0.85),
+        accent: material.primary,
+        accentInk: material.primary,
+        inkOnAccent: material.on_primary,
+        bad: material.error,
+        badFill: material.error,
+        inkOnBad: material.on_error
+    } : {
+        surface: adwaita.surface,
+        ground: adwaita.ground,
+        text: adwaita.text,
+        ink: Qt.alpha(adwaita.text, adwaita.ink),
+        inkDim: Qt.alpha(adwaita.text, adwaita.inkDim),
+        inkMuted: Qt.alpha(adwaita.text, adwaita.inkMuted),
+        accent: gnomeAccent,
+        accentInk: standalone(gnomeAccent, !light),
+        inkOnAccent: "#ffffff",
+        bad: standalone(adwaita.error, !light),
+        badFill: adwaita.error,
+        inkOnBad: "#ffffff"
+    }
+
     // A colour as libadwaita makes it stand alone on its style's background (accent_color, success_color):
     // OKLab lightness at least 0.85 on dark, at most 0.5 on light
     function standalone(c: color, dark: bool): color {
@@ -65,8 +103,8 @@ Singleton {
 
     // Grounds: surface for the bar, peeks and dock; sunken for panels and the rest notch; the solid ones
     // for the lock screen
-    readonly property color surfaceSolid: adwaita.surface
-    readonly property color ground: adwaita.ground
+    readonly property color surfaceSolid: roles.surface
+    readonly property color ground: roles.ground
     readonly property color surface: Qt.alpha(surfaceSolid, Settings.values.island.opacity)
     readonly property color sunken: Qt.alpha(ground, Settings.values.island.opacity - 0.01)
     // The four ink strengths every fill and line takes
@@ -75,32 +113,33 @@ Singleton {
     readonly property real alphaMedium: 0.12
     readonly property real alphaStrong: 0.15
     // A selected row or raised segment; a hovered row or dock icon
-    readonly property color selection: Qt.alpha(adwaita.text, alphaMedium)
-    readonly property color hover: Qt.alpha(adwaita.text, alphaFaint)
+    readonly property color selection: Qt.alpha(roles.text, alphaMedium)
+    readonly property color hover: Qt.alpha(roles.text, alphaFaint)
     // An open row's card
-    readonly property color openRow: Qt.alpha(adwaita.text, alphaMedium)
-    readonly property color border: Qt.alpha(adwaita.text, alphaSoft)
+    readonly property color openRow: Qt.alpha(roles.text, alphaMedium)
+    readonly property color border: Qt.alpha(roles.text, alphaSoft)
     // Text and icons: what matters; secondary values and icons; hints and labels
-    readonly property color ink: Qt.alpha(adwaita.text, adwaita.ink)
-    readonly property color inkDim: Qt.alpha(adwaita.text, adwaita.inkDim)
-    readonly property color inkMuted: Qt.alpha(adwaita.text, adwaita.inkMuted)
+    readonly property color ink: roles.ink
+    readonly property color inkDim: roles.inkDim
+    readonly property color inkMuted: roles.inkMuted
     // The accent as a fill (a switch that is on, a filled track, a primary button, a badge)
-    readonly property color accent: gnomeAccents[GnomeTheme.accentColor] ?? gnomeAccents.blue
+    readonly property color accent: roles.accent
     // The accent as text, glyphs, lines and dots on a surface
-    readonly property color accentInk: standalone(accent, !light)
-    readonly property color inkOnAccent: "#ffffff"
-    // A switch's knob: white on both styles, as libadwaita's
+    readonly property color accentInk: roles.accentInk
+    readonly property color inkOnAccent: roles.inkOnAccent
+    // A switch's knob when off: white on both styles, as libadwaita's (on: inkOnAccent)
     readonly property color knob: "#ffffff"
     // A lit icon button or chip; a lit tile (under accentInk)
     readonly property color accentSoft: Qt.alpha(accent, 0.16)
     readonly property color accentLit: Qt.alpha(accent, 0.28)
-    // Status: charging or connected; a warning; something down or failed
+    // Status: charging or connected; a warning; something down or failed. good and warn are libadwaita's
+    // on every source: Material You has no such roles.
     readonly property color good: standalone(adwaita.success, !light)
     readonly property color warn: standalone(adwaita.warning, !light)
-    readonly property color bad: standalone(adwaita.error, !light)
-    // libadwaita's error fill under white text (a LIVE tag), and that text
-    readonly property color badFill: adwaita.error
-    readonly property color inkOnBad: "#ffffff"
+    readonly property color bad: roles.bad
+    // The error fill under text (a LIVE tag), and that text
+    readonly property color badFill: roles.badFill
+    readonly property color inkOnBad: roles.inkOnBad
     // Overlays: ink at a fixed alpha, so they follow the style by themselves
     readonly property color fill: Qt.alpha(ink, alphaSoft)
     readonly property color fillStrong: Qt.alpha(ink, alphaStrong)

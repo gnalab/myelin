@@ -568,12 +568,12 @@ ShellRoot {
                     eq("no group word without keys", words.filter(w => !core.includes(w)), []);
                     eq("one modules slot", CoreSettings.groups.filter(g => g.modules).length, 1);
                     // advanced, needs, shownAs (Key) carried into the entries
-                    eq("advanced: 23 keys", Settings.entries.filter(e => e.advanced).length, 23);
+                    eq("advanced: 24 keys", Settings.entries.filter(e => e.advanced).length, 24);
                     eq("needs carried", Settings.entryOf["idle.dim"].needs, {
                         key: "idle.lock",
                         not: 0
                     });
-                    eq("needs: 8 greyed, 6 hidden", [Settings.entries.filter(e => e.needs && !e.needs.hide).length, Settings.entries.filter(e => e.needs?.hide).length], [8, 6]);
+                    eq("needs: 11 greyed, 6 hidden", [Settings.entries.filter(e => e.needs && !e.needs.hide).length, Settings.entries.filter(e => e.needs?.hide).length], [11, 6]);
                     eq("shownAs carried", Settings.entryOf["island.scale"].shownAs, {
                         unit: "%",
                         factor: 100,

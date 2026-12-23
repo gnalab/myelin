@@ -294,6 +294,10 @@ in
     theme = {
       mode = "auto";
       labels = "caps";
+      source = "custom";
+      accent = "#9141ac";
+      scheme = "scheme-vibrant";
+      contrast = 0.5;
     };
     bar = {
       right = [
@@ -465,6 +469,9 @@ in
       island.scale = 2;
       wallpaper.color = "not a colour";
       theme.source = "palette";
+      theme.accent = "red";
+      theme.scheme = "smart";
+      theme.contrast = -1;
       theme.mode = "dim";
       theme.labels = "small";
       peek.fullscreen = "loud";
@@ -490,7 +497,10 @@ in
       "island.opacity should be at least 0.8, not 0.5"
       "island.scale should be at most 1.5, not 2"
       "wallpaper.color is not a colour: not a colour"
-      "unknown key theme.source"
+      ''theme.source should be one of "gnome", "wallpaper", "custom", not "palette"''
+      ''theme.accent should look like #rrggbb, not "red"''
+      ''theme.scheme should be one of "scheme-tonal-spot", "scheme-content", "scheme-expressive", "scheme-fidelity", "scheme-fruit-salad", "scheme-monochrome", "scheme-neutral", "scheme-rainbow", "scheme-vibrant", not "smart"''
+      "theme.contrast should be at least 0, not -1"
       ''theme.mode should be one of "auto", "dark", "light", not "dim"''
       ''theme.labels should be one of "heading", "caps", not "small"''
       ''peek.fullscreen should be one of "quiet", "all", "none", not "loud"''

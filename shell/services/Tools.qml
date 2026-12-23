@@ -108,6 +108,11 @@ Singleton {
             without: "the island stays dark with the blue accent"
         },
         {
+            id: "matugen",
+            cmds: ["matugen"],
+            without: "the wallpaper and custom themes use GNOME's colours"
+        },
+        {
             id: "xdg-terminal-exec",
             cmds: ["xdg-terminal-exec"],
             without: "the launcher can't start apps that need a terminal"
