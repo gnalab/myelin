@@ -89,7 +89,7 @@ PanelView {
     // Tab and Shift+Tab without Ctrl: the next or previous stop; the rest
     // (Ctrl+Tab, Esc) goes on to the island
     function press(event: var): bool {
-        if (helpKey(event, false))
+        if (helpKey(event))
             return true;
         const tab = event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab;
         if (!tab || event.modifiers & Qt.ControlModifier || stops.length === 0)
@@ -144,10 +144,8 @@ PanelView {
     onShownChanged: Qt.callLater(arrange)
     onLeadPinnedChanged: Qt.callLater(arrange)
     onActiveChanged: {
-        if (active) {
-            hideHelp();
+        if (active)
             forceActiveFocus();
-        }
         for (const s of all) {
             if (active)
                 s.opened();

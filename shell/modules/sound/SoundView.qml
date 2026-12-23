@@ -69,14 +69,12 @@ PanelView {
     }
 
     onActiveChanged: {
-        if (active) {
-            hideHelp();
+        if (active)
             forceActiveFocus();
-        }
     }
 
     Keys.onPressed: event => {
-        if (helpKey(event, true)) {
+        if (helpKey(event)) {
             event.accepted = true;
             return;
         }

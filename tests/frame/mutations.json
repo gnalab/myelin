@@ -268,6 +268,13 @@
    "return false;"
   ]
  ],
+ "frame-help-stays-open": [
+  [
+   "island/PanelView.qml",
+   "            hideHelp();\n            remeasureAll();\n",
+   "            remeasureAll();\n"
+  ]
+ ],
  "frame-shared-titles-never": [
   [
    "island/views/SharedPanelView.qml",
@@ -320,57 +327,57 @@
  "frame-shared-no-help": [
   [
    "island/views/SharedPanelView.qml",
-   "        if (helpKey(event, false))\n            return true;\n",
+   "        if (helpKey(event))\n            return true;\n",
    ""
   ]
  ],
  "frame-shared-question": [
   [
    "island/views/SharedPanelView.qml",
-   "if (helpKey(event, false))",
+   "if (helpKey(event))",
    "if (helpKey(event, true))"
   ]
  ],
  "frame-help-sound-none": [
   [
    "modules/sound/SoundView.qml",
-   "if (helpKey(event, true)) {",
+   "if (helpKey(event)) {",
    "if (false) {"
   ]
  ],
  "frame-help-media-none": [
   [
    "modules/media/MediaView.qml",
-   "if (helpKey(event, true)) {",
+   "if (helpKey(event)) {",
    "if (false) {"
   ]
  ],
  "frame-help-vpn-none": [
   [
    "modules/vpn/VpnView.qml",
-   "event.accepted = root.helpKey(event, true);",
+   "event.accepted = root.helpKey(event);",
    "event.accepted = false;"
   ]
  ],
  "frame-help-tray-none": [
   [
    "modules/tray/TrayView.qml",
-   "event.accepted = root.helpKey(event, true);",
+   "event.accepted = root.helpKey(event);",
    "event.accepted = false;"
   ]
  ],
  "frame-help-server-none": [
   [
    "modules/server/ServerView.qml",
-   "event.accepted = root.helpKey(event, true);",
+   "event.accepted = root.helpKey(event);",
    "event.accepted = false;"
   ]
  ],
  "frame-help-tray-no-focus": [
   [
    "modules/tray/TrayView.qml",
-   "            hideHelp();\n            forceActiveFocus();\n",
-   "            hideHelp();\n"
+   "        if (active)\n            forceActiveFocus();\n",
+   ""
   ]
  ],
  "frame-help-vpn-no-focus": [
@@ -383,8 +390,8 @@
  "frame-help-server-question": [
   [
    "modules/server/ServerView.qml",
-   "event.accepted = root.helpKey(event, true);",
-   "event.accepted = root.helpKey(event, false);"
+   "    helpQuestion: true\n",
+   "    helpQuestion: false\n"
   ]
  ]
 }

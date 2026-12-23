@@ -315,7 +315,6 @@ ListPanel {
             actionsOf = null;
             actionItems = [];
             saved = null;
-            hideHelp();
             mode = "apps";
             search.reset();
         }

@@ -56,13 +56,11 @@ PanelView {
     helpQuestion: true
     helpClosesOnly: true
     onActiveChanged: {
-        if (active) {
-            hideHelp();
+        if (active)
             forceActiveFocus();
-        }
     }
     Keys.onPressed: event => {
-        event.accepted = root.helpKey(event, true);
+        event.accepted = root.helpKey(event);
     }
 
     header: PanelHeader {

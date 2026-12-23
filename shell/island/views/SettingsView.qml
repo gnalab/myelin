@@ -417,7 +417,6 @@ ListPanel {
     wantsKeyboard: true
     onActiveChanged: {
         if (active) {
-            hideHelp();
             refused = null;
             groupId = "";
             advancedOpen = "";

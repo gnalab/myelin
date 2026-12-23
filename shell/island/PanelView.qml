@@ -84,8 +84,9 @@ IslandView {
         help.open = false;
     }
 
-    // True when the key help took the key
-    function helpKey(event: var, question: bool): bool {
+    // True when the key help took the key; `question`: whether `?` opens it
+    // too (helpQuestion unless the view passes its own condition)
+    function helpKey(event: var, question = helpQuestion): bool {
         return help.keys(event, question);
     }
 
@@ -213,8 +214,10 @@ IslandView {
     Component.onCompleted: remeasure()
     onBodyRoomChanged: remeasure()
     onActiveChanged: {
-        if (active)
+        if (active) {
+            hideHelp();
             remeasureAll();
+        }
     }
     onHelpShownChanged: {
         helpBox.contentY = 0;

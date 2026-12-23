@@ -126,7 +126,6 @@ PanelView {
     }
 
     function opened(): void {
-        hideHelp();
         mutedOpen = false;
         fillShown = false;
         selectAt(0);
@@ -264,7 +263,7 @@ PanelView {
 
     // Handled keys show the fill and reveal the selection. Unhandled keys go on to the island.
     function press(event: var): bool {
-        if (helpKey(event, true))
+        if (helpKey(event))
             return true;
         revealAhead = false;
         const handled = handleKey(event);

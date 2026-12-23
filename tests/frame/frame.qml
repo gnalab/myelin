@@ -385,6 +385,29 @@ import qs.patterns
             () => {
                 key(Qt.Key_Escape);
                 check("help: server: Esc closes the help, not the panel", [panel("server").helpShown, IslandState.mode], [false, "server"]);
+                IslandState.open("tray", false);
+                return hold(300);
+            },
+            // The help stays while the panel closes and is closed when it opens again
+            () => {
+                const p = panel("tray");
+                key(Qt.Key_F1);
+                check("help: tray: F1 before closing", [p.active, p.helpShown], [true, true]);
+                before = {
+                    tray: p
+                };
+                IslandState.close();
+                return hold(300);
+            },
+            () => {
+                check("help: tray: kept while the panel closes", [before.tray.active, before.tray.helpShown], [false, true]);
+                IslandState.open("tray", false);
+                return hold(300);
+            },
+            () => {
+                const p = panel("tray");
+                check("help: tray: the same view again", p === before.tray, true);
+                check("help: tray: closed on opening again", [p.active, p.helpShown], [true, false]);
             },
             // A shared panel: its sections' keys, Tab and Shift+Tab
             () => {

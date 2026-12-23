@@ -51,7 +51,6 @@ PanelView {
     wantsKeyboard: sources.some(s => s.rows.some(r => (r.asks ?? []).length > 0))
     onActiveChanged: {
         if (active) {
-            hideHelp();
             // A password form's field keeps the focus it took (keys it doesn't use reach the view)
             if (!wantsKeyboard)
                 forceActiveFocus();
@@ -60,7 +59,7 @@ PanelView {
         }
     }
     Keys.onPressed: event => {
-        event.accepted = root.helpKey(event, true);
+        event.accepted = root.helpKey(event);
     }
 
     header: PanelHeader {

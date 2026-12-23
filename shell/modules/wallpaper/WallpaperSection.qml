@@ -235,7 +235,7 @@ PanelSection {
 
     // Unhandled keys (Escape, Ctrl+Tab) go on to the panel and the island
     function press(event: var): bool {
-        if (panel()?.helpKey(event, false))
+        if (panel()?.helpKey(event))
             return true;
         if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
             if (event.modifiers & Qt.ControlModifier)

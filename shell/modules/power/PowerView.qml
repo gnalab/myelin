@@ -120,7 +120,6 @@ PanelView {
     }
 
     function opened(): void {
-        hideHelp();
         lastTile = 0;
         dropFocus();
     }
@@ -211,7 +210,7 @@ PanelView {
 
     // Unhandled keys go on to the island
     function press(event: var): bool {
-        if (helpKey(event, true)) {
+        if (helpKey(event)) {
             if (helpShown) {
                 reset();
                 dropFocus();

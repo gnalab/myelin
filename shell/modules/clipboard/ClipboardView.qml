@@ -140,7 +140,6 @@ ListPanel {
     onActiveChanged: {
         if (active) {
             trash.armed = false;
-            hideHelp();
             pointed = false;
             selected = 0;
             selectedKey = "";

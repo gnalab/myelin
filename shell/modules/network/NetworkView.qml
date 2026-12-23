@@ -132,7 +132,6 @@ PanelView {
             caPicker.stop();
             forget();
         } else {
-            hideHelp();
             forceActiveFocus();
             wifi.opened();
             showRequest();
@@ -150,7 +149,7 @@ PanelView {
     Component.onCompleted: showRequest()
 
     Keys.onPressed: event => {
-        event.accepted = root.helpKey(event, true);
+        event.accepted = root.helpKey(event);
     }
 
     header: ColumnLayout {
