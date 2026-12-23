@@ -9,16 +9,10 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// Side monitors: a small notch showing that monitor's workspaces. Reserves
-// no space and takes no keyboard. The pointer on a dot grows it (no
-// caption: there is no bar to put it in), a click focuses its workspace,
-// the wheel steps through them. Unmapped while a fullscreen window covers
-// its monitor (island.fullscreen.hide).
-//
-// `output` is the monitor's name, set by shell.qml from its screen. It is
-// read in place of `screen`: setting `visible` creates the window, which
-// emits screenChanged on the spot, so a `visible` that read `screen` would
-// be a binding loop.
+// Side monitors: a small notch with that monitor's workspaces; reserves no space, takes no keyboard. A dot
+// under the pointer grows (no caption: no bar), a click focuses its workspace, the wheel steps. Unmapped
+// under a fullscreen window (island.fullscreen.hide). `output` is read in place of `screen`: setting
+// `visible` creates the window, which emits screenChanged on the spot (a binding loop).
 // qmllint disable uncreatable-type
 PanelWindow {
     // qmllint enable uncreatable-type
@@ -38,7 +32,7 @@ PanelWindow {
     WlrLayershell.namespace: "myelin-side"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
-    // Only the notch takes the pointer (the window is no bigger)
+    // Only the notch takes the pointer
     mask: Region {
         item: strip
     }
@@ -60,7 +54,6 @@ PanelWindow {
             spacing: Theme.sideDotSpacing
             activeColor: Theme.sideDotActive
             hoverScale: Theme.sideDotHoverScale
-            // The dot nearest the pointer, anywhere on the notch
             hovered: hover.hovered ? dots.indexAt(hover.point.position.x - dots.x) : -1
         }
 
@@ -68,7 +61,7 @@ PanelWindow {
             id: hover
         }
 
-        // The dot nearest the click: the dots are smaller than a pointer's aim
+        // The nearest dot: the dots are smaller than a pointer's aim
         TapHandler {
             onTapped: eventPoint => {
                 const i = dots.indexAt(eventPoint.position.x - dots.x);
@@ -77,7 +70,7 @@ PanelWindow {
             }
         }
 
-        // Up: the previous workspace, down: the next. The vertical wheel only.
+        // Up: previous, down: next; the vertical wheel only
         WheelHandler {
             target: null
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad

@@ -1,11 +1,9 @@
-// What the tray shows of its items, for Tray.qml and its gallery fixture. `firstLine` is
-// Markup.firstLine: tooltips are markup.
+// What the tray shows of its items, for Tray.qml and its gallery fixture. Tooltips are markup.
 .pragma library
 .import "../../lib/Hide.js" as Hide
 
-// The items whose id or title (any case) is not in `hide`. `all` is any list (the typed list has no
-// JS array methods). Nothing hidden: titles aren't read (a title change would rebuild every icon and
-// close an open tray menu).
+// Items whose id or title (any case) is not in `hide`; `all` is any list (the typed list has no JS array
+// methods). Nothing hidden: titles aren't read (a title change would rebuild every icon and close a menu).
 function visible(all, hide) {
     if (hide.length === 0)
         return Array.from(all);

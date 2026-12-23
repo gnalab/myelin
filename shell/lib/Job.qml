@@ -4,23 +4,19 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// A one-shot command: run() starts it, finished() brings its exit code and output. A run() while it
-// runs starts it once more after it ended (calls meanwhile collapse into one).
-// `input` goes to stdin exactly once: the next start takes it out of the property, writes it and closes
-// stdin; a failed start or the end of the last run drops it. Secrets go this way, never on argv.
+// A one-shot command: run() starts it, finished() brings its exit code and output. A run() while it runs
+// starts it once more after it ended (calls meanwhile collapse into one). `input` goes to stdin exactly
+// once: the next start takes it out of the property, writes it and closes stdin; a failed start or the end
+// of the last run drops it. Secrets go this way, never on argv.
 Scope {
     id: root
 
     property list<string> command
-    // Variables added to the command's environment
     property var environment: ({})
-    // Text for the next start's stdin (taken out at that start)
     property string input: ""
-    // From run() until the last run ended
     property bool busy: false
 
-    // `code` -1: the command could not be started (not on PATH, not
-    // executable); `out` and `err` are then empty
+    // `code` -1: the command could not be started (not on PATH, not executable); `out` and `err` empty
     signal finished(code: int, out: string, err: string)
 
     function run(): void {
@@ -59,12 +55,10 @@ Scope {
     Process {
         id: proc
 
-        // This run started (false: the command could not be started)
+        // false: the command could not be started
         property bool began: false
         property int code: 0
-        // run() was called while running
         property bool again: false
-        // This start's stdin, until written
         property string pending: ""
 
         command: root.command

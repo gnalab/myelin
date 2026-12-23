@@ -5,19 +5,14 @@ import QtQuick
 import Quickshell
 import qs.lib
 
-// GNOME's style and accent colour, the island's colours (Theme): the keys
-// color-scheme and accent-color of org.gnome.desktop.interface, read with
-// dconf once at start, then on every change `dconf watch` reports. No GNOME
-// session, schema or GIO module is needed: `dconf read` reads the user's
-// database itself, and changes (GNOME Settings, `gsettings set`, `dconf
-// write`) reach `dconf watch` over the session bus. Without dconf or with a
+// GNOME's color-scheme and accent-color (org.gnome.desktop.interface), read with dconf at start and on
+// every change `dconf watch` reports. Needs no GNOME session, schema or GIO module: `dconf read` reads the
+// user's database itself, and changes reach `dconf watch` over the session bus. Without dconf or with a
 // key unset: dark, blue.
 Singleton {
     id: root
 
-    // The keys' values as dconf has them ("prefer-dark", "purple"); "" when
-    // unset or not read. What they mean (style, accent, fallbacks) is
-    // Theme's.
+    // As dconf has them ("prefer-dark", "purple"); "" when unset or not read. Theme gives them meaning.
     property string colorScheme: ""
     property string accentColor: ""
 
@@ -32,8 +27,7 @@ Singleton {
         accentRead.run();
     }
 
-    // A GVariant string as dconf prints it ('prefer-dark'); "" for anything
-    // else (no output: the key is unset)
+    // A GVariant string as dconf prints it ('prefer-dark'); "" for anything else (no output: unset)
     function parse(text: string): string {
         const m = text.trim().match(/^'([^']*)'$/);
         return m ? m[1] : "";
@@ -46,9 +40,7 @@ Singleton {
             accentColor = value;
     }
 
-    // A read's result. -1: dconf could not be run (the watch warns about
-    // that); another code: dconf ran but failed (an unreadable database),
-    // the key counts as unset.
+    // -1: dconf could not be run (the watch warns); another code (an unreadable database): unset
     function readDone(key: string, code: int, out: string): void {
         if (code === -1)
             return;
@@ -71,10 +63,8 @@ Singleton {
         onFinished: (code, out) => root.readDone("accent-color", code, out)
     }
 
-    // `dconf watch` prints each changed key's path, then its new value
-    // indented by two spaces ("unset" after a reset), then an empty line. A
-    // path ending in "/" is a whole folder that changed (`dconf reset -f`,
-    // a database replaced): both keys are read again.
+    // `dconf watch` prints a changed key's path, its new value indented by two spaces ("unset" after a
+    // reset), then an empty line. A path ending in "/" is a whole folder (`dconf reset -f`): both keys again.
     function watchLine(line: string): void {
         if (line === "")
             return;
@@ -90,10 +80,8 @@ Singleton {
         }
     }
 
-    // When it exits (its session bus gone): the keys are read again and the
-    // watch starts again 10 s later, for as long as it takes. Without dconf
-    // on PATH (Tools) nothing runs; a dconf that can't start isn't retried:
-    // dark and blue.
+    // On exit (its session bus gone) the keys are read again and the watch restarts 10 s later, for as long
+    // as it takes. Without dconf on PATH nothing runs; a dconf that can't start isn't retried.
     Supervised {
         id: watch
 

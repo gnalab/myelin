@@ -6,11 +6,10 @@ import QtQuick.Templates as T
 import qs.lib
 import qs.theme
 
-// A number (a NumberField: click or Enter types it) between quiet − and + buttons, from `min` to `max`
-// by `step`. A click steps once; held, it repeats at Qt's autoRepeat rate until released or at the end.
-// Each step or typed number emits `moved(value)`, rounded (Steps.stepped) and clamped. − is disabled at
-// `min`, + at `max`. Left and Right step with the keyboard focus; nothing steps while typing. The buttons
-// take their press, so a row under the stepper doesn't see it.
+// A number (a NumberField) between quiet − and + buttons, from `min` to `max` by `step`. A click steps once;
+// held, it repeats at Qt's autoRepeat rate until released or at the end. Each step or typed number emits
+// `moved(value)`, rounded and clamped. Left and Right step with the keyboard focus; nothing steps while
+// typing. The buttons take their press, so a row under the stepper doesn't see it.
 T.Control {
     id: root
 
@@ -26,7 +25,6 @@ T.Control {
 
     signal moved(value: real)
 
-    // `value` moved by `steps` steps, rounded and kept within min..max
     function stepped(steps: int): real {
         return Steps.stepped(value, steps, step, min, max);
     }
@@ -62,7 +60,6 @@ T.Control {
         }
     }
 
-    // − or +: steps by `steps` on a click, again while held
     component StepButton: IconButton {
         required property int steps
 
@@ -86,7 +83,6 @@ T.Control {
             steps: -1
         }
 
-        // The value and its unit, centred in Theme.stepperValueWidth at least
         NumberField {
             id: valueField
 

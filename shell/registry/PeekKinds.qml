@@ -6,9 +6,8 @@ import Quickshell
 
 import qs.modulelist
 
-// Every PeekSpec: the core's (`core`) and each module's (ModuleSpec.peeks).
-// Imports only QtQuick, Quickshell and the module list: Settings imports this folder, also in the Nix
-// build's settings check.
+// Every PeekSpec: the core's (`core`) and each module's (ModuleSpec.peeks). Imports only QtQuick, Quickshell
+// and the module list: Settings imports this folder, also in the Nix settings check.
 Singleton {
     id: root
 
@@ -42,7 +41,6 @@ Singleton {
         }
     ]
 
-    // The core's kinds, then the modules' in folder order
     readonly property var all: Array.from(Modules.all).reduce((specs, m) => specs.concat(Array.from(m.peeks)), Array.from(core))
 
     // The spec of a kind, or null (the first one declared wins)

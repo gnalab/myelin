@@ -21,9 +21,8 @@ import qs.modules.tray as M_tray
 import qs.modules.vpn as M_vpn
 import qs.modules.wallpaper as M_wallpaper
 
-// Every module's manifest, in folder order (the order means nothing: the
-// dock, the bar and the peeks have their own). The only files that import
-// modules are the ones of this folder (nix/qmllint.sh checks it).
+// In folder order (meaningless: dock, bar and peeks have their own). Only this folder's files import
+// modules (nix/qmllint.sh checks it).
 Singleton {
     readonly property list<ModuleSpec> all: [
         M_clipboard.Module {},
@@ -40,8 +39,7 @@ Singleton {
         M_wallpaper.Module {}
     ]
 
-    // The `order` of the module `name`'s section number `index` (its
-    // SectionSpec), for that section's view in Panels.qml
+    // For that section's view in Panels.qml
     function sectionOrder(name: string, index: int): int {
         return all.find(m => m.name === name).sections[index].order;
     }

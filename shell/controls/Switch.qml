@@ -6,9 +6,8 @@ import QtQuick.Templates as T
 import qs.theme
 
 // Turns a real thing on or off (a radio, the kill switch); never for navigation. A click or a knob drag
-// released on it emits `clicked`; it never flips itself: the view sets `checked` from the thing, so a
-// refused change (rfkill) shows as it is. A press takes no keyboard focus; the switch takes the press,
-// so a row under it doesn't see the click.
+// released on it emits `clicked`; it never flips itself: the view sets `checked`, so a refused change
+// (rfkill) shows as it is. A press takes no keyboard focus; the switch takes the press from a row under it.
 T.Switch {
     id: root
 

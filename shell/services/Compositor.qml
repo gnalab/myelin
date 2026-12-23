@@ -4,17 +4,14 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// The one place that knows which compositor runs; the backends (Niri,
-// HyprlandIpc) are used only here. Workspace: { id (what focusWorkspace
-// takes), index (order on its output), name, output (ShellScreen.name),
-// active, focused, urgent, empty }.
+// The one place that knows which compositor runs (backends Niri, HyprlandIpc). Workspace: { id (what
+// focusWorkspace takes), index (order on its output), name, output, active, focused, urgent, empty }.
 Singleton {
     id: root
 
     readonly property string backend: (Quickshell.env("NIRI_SOCKET") ?? "") !== "" ? "niri" : (Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ?? "") !== "" ? "hyprland" : ""
 
-    // Singletons are created on first access, so the conditional keeps the unused
-    // backend (and its IPC connection) from starting at all
+    // Singletons are created on first access: the conditional keeps the unused backend (and its IPC) off
     readonly property var workspaces: backend === "niri" ? Niri.workspaces : backend === "hyprland" ? HyprlandIpc.workspaces : []
 
     readonly property string focusedOutput: backend === "niri" ? Niri.focusedOutput : backend === "hyprland" ? HyprlandIpc.focusedOutput : ""
@@ -26,15 +23,12 @@ Singleton {
         return fullscreenOutputs.includes(output);
     }
 
-    // Whether the output had a window focused before the island took the keyboard
-    // (where a paste goes). niri: the remembered window is still there;
-    // Hyprland: always true.
+    // Had a window focused before the island took the keyboard (where a paste goes). Hyprland: always true.
     function hasWindow(output: string): bool {
         return backend === "niri" ? Niri.hasWindow(output) : true;
     }
 
-    // The workspaces the dots show, in order; each keeps `place`, its 1-based
-    // position among all of the output's workspaces
+    // Each keeps `place`, its 1-based position among the output's workspaces
     function workspacesOn(output: string): var {
         const all = Settings.values.workspaces.empty;
         return workspaces.filter(ws => ws.output === output).sort((a, b) => a.index - b.index).map((ws, i) => Object.assign({}, ws, {
@@ -42,7 +36,7 @@ Singleton {
             })).filter(ws => all || ws.active || !ws.empty);
     }
 
-    // Workspace id -> window count; reassigned only when a count changes
+    // Reassigned only when a count changes
     property var windowCounts: ({})
     readonly property var backendCounts: backend === "niri" ? Niri.windowCounts : backend === "hyprland" ? HyprlandIpc.windowCounts : ({})
 
@@ -98,7 +92,7 @@ Singleton {
             HyprlandIpc.focusWorkspace(id);
     }
 
-    // The workspace before (-1) or after (1) the active one among the dots
+    // -1 or 1 from the active one among the dots
     function stepWorkspace(output: string, step: int): void {
         const all = workspacesOn(output);
         const i = all.findIndex(ws => ws.active);
@@ -107,9 +101,8 @@ Singleton {
             focusWorkspace(all[j].id);
     }
 
-    // Focuses an empty workspace for the window about to open, on the output
-    // the focus is going back to, else the focused one. Sent before the launch:
-    // niri fixes a new window's output and workspace at its first configure.
+    // On the output the focus is going back to, else the focused one. Sent before the launch: niri fixes a new
+    // window's output and workspace at its first configure.
     function focusEmptyWorkspace(): void {
         const output = restoreTarget !== "" ? restoreTarget : focusedOutput;
         if (backend === "niri") {
@@ -132,21 +125,18 @@ Singleton {
             HyprlandIpc.focusOutput(name);
     }
 
-    // The output restoreFocus is moving the focus back to, until it has it; a
-    // paste waits for it
+    // Until it has the focus; a paste waits for it
     property string restoreTarget: ""
 
-    // Sent at once, while the island still holds the keyboard: niri moves the
-    // focus when the request arrives and the island lets go only at its next
-    // commit, so its own output never gets the focus in between.
+    // Sent while the island still holds the keyboard: niri moves the focus when the request arrives and the
+    // island lets go only at its next commit, so its own output never gets the focus in between
     function restoreFocus(name: string): void {
         restoreTarget = name;
         focusOutput(name);
         restoreTimeout.restart();
     }
 
-    // Drops a restore under way; true when a move had been sent (the caller
-    // takes the focus back)
+    // True when a move had been sent (the caller takes the focus back)
     function cancelRestore(): bool {
         const sent = restoreTarget !== "";
         restoreTimeout.stop();

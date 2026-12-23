@@ -1,5 +1,5 @@
-// Tray: status icons as a bar part folding into `+n` (with the mic glyph), the overflow list
-// (TrayView) and the `tray` IPC target.
+// Tray: status icons as a bar part folding into `+n` (with the mic glyph), the overflow list, the `tray` IPC
+// target
 pragma ComponentBehavior: Bound
 
 import QtQuick

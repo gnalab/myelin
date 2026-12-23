@@ -9,12 +9,11 @@ import qs.services
 import "TailscaleStatus.js" as TailscaleStatus
 import "VpnModel.js" as VpnModel
 
-// VPN source "tailscale": `tailscale status --json`, exit nodes as rows (vpn.exitNodes), a bare
-// `tailscale up`/`down` switch (any flag makes `up` demand all the user's non-default flags). While
-// shown, `tailscale debug watch-ipn` triggers a reread 1 s after its last line, plus a poll every
-// 60 s (once the watcher gave up: 5 s while viewing, else 30 s). Log in opens the status's login
-// link (https only, never logged nor put in the launch description). All but the watcher run under
-// `timeout`; tailscale's output is never logged, only failure kind and exit code.
+// VPN source "tailscale": `tailscale status --json`, exit nodes as rows (vpn.exitNodes), a bare `up`/`down`
+// switch (any flag makes `up` demand all the user's non-default flags). While shown, `tailscale debug
+// watch-ipn` triggers a reread 1 s after its last line, plus a poll every 60 s (once the watcher gave up:
+// 5 s while viewing, else 30 s). Log in opens the login link (https only, never logged nor put in the launch
+// description). All but the watcher run under `timeout`; output is never logged, only failure kind and code.
 Scope {
     id: root
 
@@ -123,8 +122,7 @@ Scope {
         act("pick", id, ["timeout", "30", "tailscale", "set", `--exit-node=${id === TailscaleStatus.noExitNode ? "" : id}`]);
     }
 
-    // Opens the status's login link, else runs a bare `up` (waits up to 120 s; the link appears in
-    // the status meanwhile)
+    // Opens the login link, else runs a bare `up` (up to 120 s; the link appears in the status meanwhile)
     function login(): void {
         if (!shown)
             return;

@@ -12,16 +12,12 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// Power panel: with a battery a PanelHeader (level, UPower estimate, red below battery.low), the
-// profile switcher (with power-profiles-daemon), and a tile per power.actions entry. Awake toggles
-// Idle.keepAwake and keeps the panel open; other tiles close the island and run. Actions with
-// `asks` follow power.confirm: "hold" runs after Theme.holdTime held (pointer or Enter; releasing
-// or leaving cancels), "twice" arms for Theme.confirmTimeout and runs on the second use, "off" runs
-// at once. A second simultaneous hold, an arrow key, the key help, closing, or a change of
-// power.confirm or power.actions ends a hold or an Again. Key repeats count for nothing.
-//
-// Keys (see `keys`): Left/Right move between tiles, Up to the switcher, Down back; Enter uses the
-// focused tile; L locks; 1 2 3 pick a profile. Nothing is focused on opening.
+// Power panel: battery header (with a battery), profile switcher (with power-profiles-daemon), a tile per
+// power.actions entry. Awake keeps the panel open; other tiles close the island and run. `asks` actions
+// follow power.confirm: "hold" runs after Theme.holdTime held (pointer or Enter; releasing or leaving
+// cancels), "twice" arms for Theme.confirmTimeout and runs on the second use, "off" at once. A second hold,
+// an arrow key, the key help, closing, or a power.confirm/actions change ends a hold or an Again. Key
+// repeats count for nothing. Keys: Left/Right tiles, Up switcher, Down back, Enter, L locks, 1 2 3 profiles.
 PanelView {
     id: root
 
@@ -54,7 +50,6 @@ PanelView {
     // "plug in the charger" appended when low
     readonly property string batteryDetail: Battery.charging ? (Battery.timeToFull > 0 ? "charging · full in about " + Format.duration(Battery.timeToFull) : "on AC") : [Battery.timeToEmpty > 0 ? "about " + Format.duration(Battery.timeToEmpty) + " left" : "", Battery.batteryLow ? "plug in the charger" : ""].filter(t => t !== "").join(" · ")
 
-    // "hold", "twice" or "off"
     readonly property string confirm: Settings.values.power.confirm
     // Held tile id or "", held by "pointer" or "key", progress 0 to 1
     property string holdId: ""
@@ -64,7 +59,6 @@ PanelView {
     property string armedId: ""
     // Tile Down returns to from the switcher
     property int lastTile: 0
-    // For the key help; press() and release() implement them
     keys: {
         const tiles = Power.actions.length > 0;
         const asking = Power.actions.filter(a => a.asks).map(a => a.label).join(", ");
@@ -143,7 +137,6 @@ PanelView {
         return out.filter(t => t !== null);
     }
 
-    // Focus the tile `delta` from the focused one (from none: the first)
     function moveFocus(delta: int): void {
         const list = tileItems();
         if (list.length === 0)
@@ -299,7 +292,6 @@ PanelView {
         onTriggered: root.armedId = ""
     }
 
-    // Also receives the keys the tiles and the switcher pass up
     Keys.onPressed: event => {
         event.accepted = root.press(event);
     }

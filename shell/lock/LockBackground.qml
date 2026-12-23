@@ -5,14 +5,11 @@ import QtQuick
 import qs.services
 import qs.theme
 
-// A lock surface's background (lock.background): the theme's ground, or with
-// "wallpaper" (and something giving one, Bus.wallpaper) the monitor's
-// wallpaper under lockDim. The wallpaper loads asynchronously over the
-// colour, so the first frame doesn't wait for it.
+// lock.background: the theme's ground, or with "wallpaper" (and a Bus.wallpaper) the monitor's wallpaper
+// under lockDim, loaded asynchronously over the colour so the first frame doesn't wait for it
 Item {
     id: root
 
-    // The monitor's output name, for its wallpaper
     property string output: ""
 
     readonly property bool wallpaper: Settings.values.lock.background === "wallpaper" && Bus.wallpaper !== null

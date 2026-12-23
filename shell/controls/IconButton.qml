@@ -6,17 +6,15 @@ import QtQuick.Templates as T
 import qs.theme
 import qs.widgets
 
-// A small round icon button for repeated actions where a word would crowd (remove, mute, pin). Quiet:
-// only its glyph at rest; the disc shows under the pointer, while pressed and while lit. `name` is its
-// Accessible.name. `kind`: "plain", "active" (lit: accent disc and glyph) or "danger" (glyph in bad);
+// A small round icon button for repeated actions (remove, mute, pin): only its glyph at rest, the disc under
+// the pointer, pressed or lit. `name` is its Accessible.name. `kind`: "plain", "active" or "danger";
 // `active` lights any kind. `confirm`: a click only arms it, and while `armed` a confirm Button takes the
-// disc's place, whose click emits `confirmed`; it disarms after Theme.confirmTimeout or when hidden.
-// A press takes no keyboard focus; the button takes the press, so a row under it doesn't see the click.
+// disc's place (its click emits `confirmed`); disarms after Theme.confirmTimeout or when hidden. A press
+// takes no keyboard focus; the button takes the press, so a row under it doesn't see the click.
 T.Button {
     id: root
 
     property string name: ""
-    // Any kind but "active" and "danger" draws as "plain"
     property string kind: "plain"
     property bool active: false
     property bool confirm: false
@@ -26,7 +24,6 @@ T.Button {
     readonly property bool lit: active || kind === "active"
     readonly property Button confirmButton: confirmLoader.item as Button
 
-    // A confirm button's click while armed (on the Button in its place)
     signal confirmed
 
     focusPolicy: Qt.NoFocus

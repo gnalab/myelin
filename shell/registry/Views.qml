@@ -6,16 +6,15 @@ import Quickshell
 
 import qs.modulelist
 
-// The views the island can open, in one list: modes for IslandState, icons for the dock, names for IPC
-// and dock.sections. The core's are `core`; modules' panels join them, on with their module. A shared
-// panel (`shared: true`) has no core view: modules bring its sections, and it is on while any of them is.
-// Imports only QtQuick, Quickshell and the module list: Settings imports this folder, also in the Nix
-// build's settings check.
+// The views the island can open: modes for IslandState, icons for the dock, names for IPC and
+// dock.sections. Modules' panels join the core's, on with their module; a shared panel has no core view and
+// is on while any of its sections is. Imports only QtQuick, Quickshell and the module list: Settings imports
+// this folder, also in the Nix settings check.
 Singleton {
     id: root
 
-    // The core's views, fields as PanelSpec's; `enable` the key that turns it on ("": always), or
-    // `shared` in its place. Plain JS arrays, not list<string>: Settings' `among` check wants arrays.
+    // The core's views, fields as PanelSpec's; `enable` the key that turns it on ("": always), or `shared`.
+    // Plain JS arrays, not list<string>: Settings' `among` check wants arrays.
     readonly property var core: [
         {
             id: "settings",
@@ -45,8 +44,8 @@ Singleton {
     readonly property var built: build(Modules.all)
 
     // { all, problems }. Left out: a panel with a taken id, an unknown group or no title or icon; a shared
-    // panel no module fills; a section for a panel that isn't shared. A shared panel gets enableAny and
-    // its `sections` ({ module, enable, order, title, icon }) by order.
+    // panel no module fills; a section for a panel that isn't shared. A shared panel gets enableAny and its
+    // `sections` ({ module, enable, order, title, icon }) by order.
     function build(modules: var): var {
         const problems = [];
         const entries = [];
@@ -129,7 +128,6 @@ Singleton {
             console.warn(`island: ${p}`);
     })
 
-    // The default dock.sections
     readonly property var sections: groups.map(g => ({
                 name: g,
                 items: all.filter(v => v.group === g).map(v => v.id)
@@ -143,7 +141,6 @@ Singleton {
     // Modes that are always on and are no panel: the rest notch, a peek, the bar
     readonly property var fixed: ["rest", "peek", "bar"]
     readonly property var ids: all.map(v => v.id)
-    // Every mode IslandState knows
     readonly property var modes: fixed.concat(ids)
 
     function byId(id: string): var {

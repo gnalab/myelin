@@ -10,25 +10,16 @@ import Myelin.Logind
 
 import qs.lib
 
-// The lock screen's logic; shell/lock/ draws it. Locks on lock() (IPC, power
-// view, idle), logind's Lock, before sleep, and at start when logind's
-// LockedHint says the session was locked. Unlocks only when PAM accepts or
-// logind sends Unlock (lock.logindUnlock), and only once the compositor
-// confirmed the lock (earlier is a protocol error that kills the connection).
-// Fails closed: nothing here unlocks on an error.
-//
-// The wish (`wanted`) and the real lock (`active`, `secure`, from
-// LockScreen) are kept apart. A lock lost while wanted is taken again after
-// 1 s, then every 5 s, never given up; the second loss in a row also posts a
-// critical notification. A retry never unlocks and never skips the password.
-//
-// The password lives only in `buffer` (mirrored by each surface's hidden
-// TextInput) and, between Enter and PAM's prompt, in `answer`; it is never
-// logged. Only its length leaves this file.
-//
-// A check PAM leaves silent for lock.checkTimeout s is given up, never
-// unlocking: PAM's child is a fork of Quickshell, and a log line in it can
-// wait forever on a lock the fork took along (pam_unix on a wrong password).
+// The lock screen's logic; shell/lock/ draws it. Locks on lock() (IPC, power view, idle), logind's Lock,
+// before sleep, and at start when logind's LockedHint says the session was locked. Unlocks only when PAM
+// accepts or logind sends Unlock (lock.logindUnlock), and only once the compositor confirmed the lock
+// (earlier is a protocol error that kills the connection). Fails closed: nothing here unlocks on an error.
+// The wish (`wanted`) and the real lock (`active`, `secure`) are kept apart: a lock lost while wanted is
+// taken again after 1 s, then every 5 s, never given up (a second loss in a row posts a critical
+// notification); a retry never unlocks and never skips the password.
+// The password lives only in `buffer` and, between Enter and PAM's prompt, `answer`; never logged, only its
+// length leaves this file. A check PAM leaves silent for lock.checkTimeout s is given up, never unlocking:
+// PAM's child is a fork of Quickshell, and a log line in it can wait forever on a lock the fork took along.
 Singleton {
     id: root
 
@@ -55,7 +46,7 @@ Singleton {
     property bool answered: false
     // PAM accepted before the lock was secure: unlocks once it is
     property bool unlockPending: false
-    // Losses in a row; a secure lock or unlock() ends the streak
+    // In a row; a secure lock or unlock() ends the streak
     property int losses: 0
     property bool releaseOnSecure: false
     property var missingPam: ({})
@@ -68,8 +59,7 @@ Singleton {
         acquire();
     }
 
-    // Drops an unlock that waits for the compositor: back to the prompt. Every
-    // lock, a lost lock and sleep run it first.
+    // Back to the prompt from an unlock that waits for the compositor. Every lock, a lost lock and sleep run it first.
     function cancelUnlock(): void {
         const waiting = unlockPending;
         unlockPending = false;
@@ -123,8 +113,8 @@ Singleton {
         secure = isActive && isSecure;
     }
 
-    // Only for PAM's success and logind's Unlock, never on a failure. While the
-    // lock is lost it unlocks nothing, it only ends the retries.
+    // Only for PAM's success and logind's Unlock, never on a failure. While the lock is lost it only ends
+    // the retries.
     function unlock(): void {
         if (!active) {
             retry.stop();
@@ -169,8 +159,7 @@ Singleton {
             unlock();
     }
 
-    // Clears the input and aborts a running check (it could accept later, with
-    // nothing on screen)
+    // Also aborts a running check (it could accept later, with nothing on screen)
     function resetInput(): void {
         if (pam.active)
             pam.abort();
@@ -210,8 +199,7 @@ Singleton {
         stateTimer.stop();
     }
 
-    // Escape; while PAM checks it also gives up the check (a hung PAM module
-    // would leave no way to try again)
+    // Escape; also gives up a running check (a hung PAM module would leave no way to try again)
     function clear(): void {
         buffer = "";
         if (state === "verifying") {
@@ -255,7 +243,6 @@ Singleton {
         }
     }
 
-    // PAM has checkTimeout seconds for its next word
     function awaitPam(): void {
         if (checkTimeout > 0)
             checkTimer.restart();
@@ -278,9 +265,8 @@ Singleton {
         wake();
     }
 
-    // lock.pam's service, else /etc/pam.d's, else the package's pam/myelin.
-    // PamContext checks the file first, so a missing one never falls through to
-    // PAM's "other".
+    // lock.pam's service, else /etc/pam.d's, else the package's pam/myelin. PamContext checks the file
+    // first, so a missing one never falls through to PAM's "other".
     function pamServices(): var {
         const c = Settings.values.lock.pam;
         const list = [];
@@ -353,8 +339,8 @@ Singleton {
         stateTimer.restart();
     }
 
-    // Before sleep: lock, then release the sleep delay once secure (logind waits
-    // at most InhibitDelayMaxSec). After the wake-up the delay is taken again.
+    // Before sleep: lock, then release the sleep delay once secure (logind waits at most InhibitDelayMaxSec).
+    // The delay is taken again after the wake-up.
     function sleeping(start: bool): void {
         if (!beforeSleep)
             return;

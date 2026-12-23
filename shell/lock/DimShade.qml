@@ -5,28 +5,21 @@ import QtQuick.Shapes
 
 import qs.island
 
-// The idle dim's shade: black over the whole item but `hole` (the island's
-// hit area while the countdown peeks, so the peek stays readable; empty:
-// none). The hole is the island's own outline (IslandOutline, from
-// IslandState.body's header: a peek has no lip), so the dim reaches into
-// the corners of a rounded peek and around its fillets at the top edge;
-// without an island body, the hit area's rectangle. One shape with the
-// outline cut out, so the item's opacity is the shade's. A surface mask
-// only stops input; the hole has to be painted.
+// The idle dim's shade: black over the item but `hole` (the island while the countdown peeks; empty: none).
+// The hole is the island's own outline (IslandOutline), so the dim reaches into a rounded peek's corners;
+// without an island body, the hit rectangle. One shape with the hole cut out, so the item's opacity is the
+// shade's. A surface mask only stops input: the hole has to be painted.
 Item {
     id: root
 
     property rect hole: Qt.rect(0, 0, 0, 0)
 
     readonly property bool cut: hole.width > 0 && hole.height > 0
-    // The island's header (IslandBody), for its outline
     readonly property var body: IslandState.body
-    // The island's fillets (IslandBody.filletR)
     readonly property real filletR: body ? body.filletR : 0
-    // Where the outline's coordinates start (an IslandShape item's top
-    // left: the fillets and a pad beside the hole, the pad above the edge)
+    // An IslandShape item's top left: the fillets and a pad beside the hole, the pad above the edge
     readonly property point origin: Qt.point(hole.x - filletR - outline.pad, -outline.pad)
-    // The hole, in those coordinates
+    // In those coordinates
     readonly property string holePath: {
         if (!cut)
             return "";
@@ -42,15 +35,14 @@ Item {
         id: outline
     }
 
-    // An overlay that darkens the screen, not a theme colour: black in
-    // either style
+    // Black in either style, not a theme colour
     Rectangle {
         anchors.fill: parent
         visible: !root.cut
         color: "black"
     }
 
-    // The whole item, then the hole: the even-odd fill leaves the hole out
+    // The even-odd fill leaves the hole out
     Shape {
         objectName: "dimHole"
         x: root.origin.x

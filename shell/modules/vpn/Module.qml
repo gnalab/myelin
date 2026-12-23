@@ -1,5 +1,5 @@
-// VPN: connection state, switches, kill switch and server lists as a panel with a dock icon, off
-// by default. Sources: NetworkManager VPN/WireGuard profiles, Tailscale, vpn.command.* commands.
+// VPN: connection state, switches, kill switch and server lists as a panel with a dock icon, off by
+// default. Sources: NetworkManager VPN/WireGuard profiles, Tailscale, vpn.command.* commands.
 pragma ComponentBehavior: Bound
 
 import QtQuick

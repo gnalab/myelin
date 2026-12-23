@@ -7,31 +7,24 @@ import Quickshell
 import qs.services
 import qs.theme
 
-// The caption slot: the island's only tooltip. A hovered item names itself (and its one fact) in the bar's
-// centre zone, in place of the clock; BarCaption draws it. Items call show()
-// and hide() through a CaptionSource, which also hides on destruction.
-//
-// Timing: a caption shows after Theme.captionDelay of hover, so passing over
-// does nothing; while one shows (also while it waits to go), another item's
-// show() swaps it at once; the clock returns Theme.captionReturn after the
-// last hide(). hide() from anyone but the item showing or waiting does
-// nothing. Everything resets when the island leaves the bar and its panels,
-// and with bar.caption off nothing shows.
+// The caption slot, the island's only tooltip: a hovered item names itself in the bar's centre in place of
+// the clock (BarCaption draws it), through a CaptionSource (which also hides on destruction). It shows
+// after captionDelay of hover; while one shows (or waits to go), another show() swaps at once; the clock
+// returns captionReturn after the last hide(). hide() from anyone but the owner does nothing. Resets when
+// the island leaves the bar and its panels; nothing with bar.caption off.
 Singleton {
     id: root
 
-    // A caption shows (BarView cross-fades the clock out)
     property bool active: false
-    // What it shows: icon (a Lucide name, an image URL, or ""), name (ink)
-    // and detail (dim, after a " · "). Kept after a reset, so the caption
-    // fades out as it was.
+    // icon (a Lucide name, an image URL, or ""), name (ink), detail (dim, after " · "). Kept after a reset,
+    // so the caption fades out as it was.
     property string icon: ""
     property string name: ""
     property string detail: ""
-    // Its width as drawn after elision, icon included (BarCaption sets it)
+    // As drawn after elision, icon included (BarCaption sets it)
     property real contentWidth: 0
 
-    // Whose caption shows or waits for captionDelay; null for none
+    // Shows or waits for captionDelay; null for none
     property var owner: null
     property var pending: null
 
@@ -40,8 +33,7 @@ Singleton {
     onEnabledChanged: if (!enabled)
         reset()
 
-    // Shows `owner`'s caption, or updates it if it is the one showing or
-    // waiting
+    // Or updates it if it is the one showing or waiting
     function show(owner: var, icon: string, name: string, detail: string): void {
         if (!enabled || IslandState.rank(IslandState.mode) < 2)
             return;
@@ -64,8 +56,7 @@ Singleton {
             delay.restart();
     }
 
-    // The pointer left `owner`: its caption goes after captionReturn, or
-    // stops waiting
+    // Its caption goes after captionReturn, or stops waiting
     function hide(owner: var): void {
         if (active && root.owner === owner)
             back.restart();

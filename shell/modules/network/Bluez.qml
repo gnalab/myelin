@@ -12,9 +12,8 @@ import qs.services
 import "BtState.js" as BtState
 import "PairKinds.js" as PairKinds
 
-// BlueZ through Quickshell.Bluetooth, and the shell's own pairing agent
-// (Myelin.Bluez; the only user of the plugin) while agentWanted. Named Bluez
-// because Bluetooth is Quickshell's singleton.
+// BlueZ through Quickshell.Bluetooth, and the shell's own pairing agent (Myelin.Bluez, the plugin's only
+// user) while agentWanted. Named Bluez because Bluetooth is Quickshell's singleton.
 Singleton {
     id: root
 
@@ -88,8 +87,8 @@ Singleton {
             setVisible(false);
     }
 
-    // Visible for visibleTimer. BlueZ's DiscoverableTimeout is left alone (it is
-    // saved across restarts); the shell turns visibility off itself.
+    // Visible for visibleTimer. BlueZ's DiscoverableTimeout is left alone (it persists across
+    // restarts); the shell turns visibility off itself.
     function setVisible(on: bool): void {
         visibleForSearch = false;
         if (!adapter)
@@ -102,8 +101,8 @@ Singleton {
             adapter.discoverable = on;
     }
 
-    // Quickshell's `pairing` ends when Pair() times out (25 s), while BlueZ waits
-    // up to a minute for the agent. A service request (already paired) doesn't count.
+    // Quickshell's `pairing` ends when Pair() times out (25 s), while BlueZ waits up to a minute for the
+    // agent. A service request (already paired) doesn't count.
     function isPairing(d: var): bool {
         return d.pairing || agent.kind !== "" && agent.kind !== "service" && agent.devicePath === d.dbusPath;
     }

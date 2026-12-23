@@ -9,16 +9,13 @@ import qs.lib
 
 import "../lib/Exit.js" as Exit
 
-// The commands the shell's features run (`tools`): each is looked up on
-// PATH (the PATH the commands start with) when Tools is created. A tool with
-// a command missing gets one warning saying what goes without it; a
-// required one says so. Features ask available(cmd), path(cmd) (found: its
-// path, else "") or missing(cmd, what) (what a Missing shows, else null). A
-// tool added here goes into the packages too (nix/package.nix, packaging/).
+// The commands the features run (`tools`), looked up on PATH when Tools is created. A missing one gets one
+// warning saying what goes without it. A tool added here goes into the packages too (nix/package.nix,
+// packaging/).
 Singleton {
     id: root
 
-    // Each command found, by name: its absolute path
+    // By name: its absolute path
     readonly property var found: {
         const found = {};
         for (const c of commands) {
@@ -29,26 +26,21 @@ Singleton {
         return found;
     }
 
-    // A command of the table is on PATH; false for a command the table
-    // doesn't list
+    // False for a command the table doesn't list
     function available(cmd: string): bool {
         return cmd in found;
     }
 
-    // A command's absolute path, or ""
     function path(cmd: string): string {
         return found[cmd] ?? "";
     }
 
-    // A missing command in the words every feature uses (patterns/Missing,
-    // Exit.notFound): { cmd, text: "<cmd> not found", reason: `what`, what it
-    // costs } while available(cmd) is false, else null
+    // { cmd, text: "<cmd> not found", reason: `what` } while available(cmd) is false, else null
     function missing(cmd: string, what: string): var {
         return available(cmd) ? null : Exit.notFound(cmd, what);
     }
 
-    // Each tool (its id as nix/package.nix names it), its commands, whether
-    // the shell needs it, what goes without it
+    // Id as nix/package.nix names it, its commands, whether the shell needs it, what goes without it
     readonly property var tools: [
         {
             id: "cava",

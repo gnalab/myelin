@@ -12,11 +12,10 @@ import qs.widgets
 
 import "History.js" as History
 
-// One notification in the NotificationsView: picture or app icon, summary (`showApp`: app name
-// first), body (one line, four while selected; links open via Notifications.openLink), progress
-// bar, age (× under the pointer). While selected, its actions on a FoldRow, default first. Lead and
-// age stay centred on the first two lines. A click (not on a link or button) goes to view.clicked();
-// the selected row reports itself through view.rowSelected whenever it moves or grows.
+// One notification in NotificationsView: picture or app icon, summary (`showApp`: app name first),
+// body (one line, four while selected; links via Notifications.openLink), progress, age (× under the
+// pointer). While selected, its actions on a FoldRow, default first. A click (not on a link or button)
+// goes to view.clicked(); the selected row reports itself through view.rowSelected as it moves or grows.
 Item {
     id: row
 
@@ -28,9 +27,8 @@ Item {
     readonly property bool hovered: hover.hovered
     readonly property var app: Notifications.appInfo(entry.appKey)
     readonly property var actions: History.actionOrder(entry.actions)
-    // Height of the summary and the first body line: lead and age centre on it
+    // Summary and first body line: lead and age centre on it
     readonly property real firstLines: summary.implicitHeight + (body.visible ? Theme.bodyLineHeight : 0)
-    // Puts those two lines in the middle of a tall row
     readonly property real textTop: Math.max(Theme.rowInset, Math.round((Theme.rowHeightTall - firstLines) / 2))
 
     Layout.fillWidth: true

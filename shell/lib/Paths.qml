@@ -8,9 +8,8 @@ import Quickshell.Io
 
 import "Url.js" as Url
 
-// Where myelin keeps its files and reads sysfs, the private folder and files made before a first read,
-// and paths as file URLs and back.
-// Imports only QtQuick, QtQml, QtCore and Quickshell: every layer may use it.
+// Where myelin keeps its files and reads sysfs, the private folder and files made before a first read, and
+// paths as file URLs and back. Imports only QtQuick, QtQml, QtCore and Quickshell: every layer may use it.
 Singleton {
     id: root
 
@@ -18,7 +17,6 @@ Singleton {
     // StateDir`). Quickshell makes it on first read with the umask's mode; prepare() makes it private.
     readonly property string state: Quickshell.stateDir
 
-    // $XDG_RUNTIME_DIR, "" when it is not set
     readonly property string runtime: Quickshell.env("XDG_RUNTIME_DIR") ?? ""
     // The runtime folder: $XDG_RUNTIME_DIR/myelin, else the state folder's run/
     readonly property string run: runtime !== "" ? runtime + "/myelin" : state + "/run"
@@ -28,8 +26,8 @@ Singleton {
 
     // The user's settings folder: $XDG_CONFIG_HOME/myelin, else ~/.config/myelin (relative values ignored)
     readonly property string config: local(StandardPaths.writableLocation(StandardPaths.GenericConfigLocation)) + "/myelin"
-    // Every settings folder, the most important first: the user's, then each of $XDG_CONFIG_DIRS (else
-    // /etc/xdg; relative ones skipped, no folder twice), each with /myelin
+    // Every settings folder, most important first: the user's, then each of $XDG_CONFIG_DIRS (else /etc/xdg;
+    // relative ones skipped, no folder twice), each with /myelin
     readonly property list<string> configs: Array.from(StandardPaths.standardLocations(StandardPaths.GenericConfigLocation)).map(u => local(u) + "/myelin")
 
     // The sysfs root: $MYELIN_SYSFS (a fake tree in the offscreen tests), else /sys
@@ -41,8 +39,7 @@ Singleton {
         return s.startsWith("file://") ? decodeURIComponent(s.substring(7)) : "";
     }
 
-    // An absolute path as a file URL, percent-encoded ("#", "?", "%" and spaces stay part of the path);
-    // "" for ""
+    // An absolute path as a file URL, percent-encoded ("#", "?", "%" and spaces stay part of the path); "" for ""
     function url(path: string): string {
         return Url.fromPath(path);
     }
@@ -53,10 +50,9 @@ Singleton {
         return p === "~" ? home : p.startsWith("~/") ? home + p.substring(1) : p;
     }
 
-    // Makes the folder `dir` 0700 (also an existing one) and each of `files` (empty, 600) where missing,
-    // then calls done(code), 0 when all are there. FileView would create a missing file only on its first
-    // write, with the umask's modes. Each call runs its own process, so calls in one turn don't cut each
-    // other short.
+    // Makes the folder `dir` 0700 (also an existing one) and each of `files` (empty, 600) where missing, then
+    // calls done(code), 0 when all are there. FileView would create a missing file only on its first write,
+    // with the umask's modes. Each call runs its own process, so calls in one turn don't cut each other short.
     function prepare(dir: string, files: var, done: var): void {
         const job = preparer.createObject(root, {
             done: done

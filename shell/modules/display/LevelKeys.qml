@@ -6,35 +6,28 @@ import QtQuick.Layouts
 import qs.lib
 import qs.services
 
-// The keys of a section's levels, as its focusTarget: Up/Down move between the
-// levels, Left/Right step the focused one (none: the first), Enter types its
-// value. take() holds the keys with no level focused, its row acting as the first.
+// A section's level keys, as its focusTarget: Up/Down move between levels, Left/Right step the focused
+// one (none: the first), Enter types its value. take() holds the keys with no level focused.
 FocusScope {
     id: root
 
-    // The rows (LevelRows) top to bottom, as a function: a list's rows are
-    // made as it lays them out
+    // Top to bottom, a function: a list's rows are made as it lays them out
     property var rows: () => []
-    // A level's step for the keys and the wheel (display.step, a level)
     readonly property real step: Settings.values.display.step / 100
-    // take() gave it the keys: the scope's focus is no Tab coming in until
-    // the keys go elsewhere in the window (a window refocus gives the scope
-    // its focus again)
+    // take() gave it the keys: the scope's focus is no Tab coming in until the keys go elsewhere in the
+    // window (a window refocus gives the scope its focus again)
     property bool quiet: false
-    // The row take() named: the keys above act on it in the first's place
+    // take()'s row: the keys act on it in the first's place
     property Item home: null
 
     Layout.fillWidth: true
 
-    // The rows' controls the keys move between, top to bottom
     function stops(): var {
         return rows().filter(r => r !== null && r.visible && r.control !== null && r.control.visible);
     }
 
-    // The keys, no level focused; `row` (one of the rows, or null: the
-    // first) the one they act on first. Every row's control lets go, hidden
-    // ones too: the panel is still hidden when it opens, and a control that
-    // kept its focus from the last time would take it back with the scope.
+    // `row` (null: the first) is the one the keys act on first. Every row's control lets go, hidden ones
+    // too: the panel is still hidden when it opens, and a control that kept its focus would take it back.
     function take(row: Item): void {
         for (const r of rows()) {
             if (r !== null && r.control !== null)
@@ -45,13 +38,12 @@ FocusScope {
         forceActiveFocus();
     }
 
-    // The stop the keys act on while no level has the focus: take()'s row,
-    // else the first
+    // While no level has the focus: take()'s row, else the first
     function first(list: var): int {
         return Math.max(0, list.indexOf(home));
     }
 
-    // Up and Down: the focus `delta` levels on (to the first when none has it)
+    // To the first when none has it
     function moveFocus(delta: int): void {
         const list = stops();
         const at = RowFocus.focused(list.map(r => r.control));
@@ -60,8 +52,7 @@ FocusScope {
         list[at < 0 ? first(list) : RowFocus.next(at, delta, list.length)].control.forceActiveFocus(Qt.TabFocusReason);
     }
 
-    // Left and Right that no focused control took: with none focused, the
-    // first level takes the focus and the step
+    // Left/Right no focused control took: with none focused, the first level takes focus and step
     function stepFirst(dir: int): void {
         const list = stops();
         if (list.length === 0 || RowFocus.focused(list.map(r => r.control)) >= 0)
@@ -71,7 +62,6 @@ FocusScope {
         c.stepBy(dir);
     }
 
-    // Enter: the focused level's value (else the first's) for typing
     function edit(): void {
         const list = stops();
         const at = RowFocus.focused(list.map(r => r.control));
@@ -79,9 +69,8 @@ FocusScope {
             list[at < 0 ? first(list) : at].edit();
     }
 
-    // Tab coming in lands on the scope itself: the first level takes the
-    // focus. Focus going to an item inside (a value field opened for
-    // typing, a clicked control) stays there
+    // Tab coming in lands on the scope: the first level takes the focus. Focus on an item inside (a value
+    // field, a clicked control) stays there.
     onActiveFocusChanged: {
         if (!activeFocus && Window.activeFocusItem !== null) {
             quiet = false;

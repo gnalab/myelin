@@ -1,5 +1,5 @@
-// Server panel model shared by Server.qml and its gallery fixture: sources from the settings, the
-// servers they merge into, and the text under a server's name.
+// Server panel model for Server.qml and its gallery fixture: sources, the servers they merge into, the line
+// under a server's name
 .pragma library
 .import "../../lib/Json.js" as Json
 
@@ -19,8 +19,7 @@ function hostOf(url) {
     return m ? m[1].toLowerCase() : "";
 }
 
-// Name of a source without one: the URL's host, else "server" for a command, else "" (local
-// fills in the host name)
+// Name of a source without one: the URL's host, else "server" for a command, else "" (local fills the host)
 function defaultName(s) {
     const host = typeof s.url === "string" ? hostOf(s.url) : "";
     return host !== "" ? host : s.kind === "command" ? "server" : "";
@@ -37,10 +36,9 @@ function normalize(list) {
 
 var bad = ["down", "unreachable", "auth", "error", "missing"];
 
-// Source results ({ name, kind, state, note, uptime, cpu, mem, disk, load, services, stale }) ->
-// servers by name, in first-seen order. Each number comes from the first source that has it,
-// services are concatenated (unknown from a failed source), the state is the first source's, and
-// each later failed or loading source adds a note ("Command: error").
+// Source results -> servers by name, first-seen order. Each number from the first source that has it,
+// services concatenated (unknown from a failed source), state from the first source; each later failed or
+// loading source adds a note ("Command: error").
 function merge(results) {
     const out = [];
     for (const r of results) {
@@ -113,8 +111,8 @@ function serviceText(state) {
     }[state] ?? state;
 }
 
-// A status command's last line -> { reachable, uptime, cpu, mem, disk, load, services } (numbers
-// -1 when missing), or null unless it is a JSON object
+// A status command's last line -> { reachable, uptime, cpu, mem, disk, load, services } (-1 when missing),
+// or null unless a JSON object
 function commandJson(line) {
     const o = Json.parse(line);
     if (o === null || typeof o !== "object" || Array.isArray(o))

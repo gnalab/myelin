@@ -13,9 +13,8 @@ import qs.theme
 
 import "Outputs.js" as Outputs
 
-// The displays' brightness in the Look panel: one display as the main form,
-// several as list rows with a link button (lit while linked), ordered by `ordered`.
-// Absent without a display, unless the panel has nothing else.
+// Brightness in the Look panel: one display as the main form, several as rows with a link button,
+// ordered by `ordered`. Absent without a display, unless the panel has nothing else.
 PanelSection {
     id: root
 
@@ -23,8 +22,7 @@ PanelSection {
     readonly property bool many: displays.length > 1
     // Nothing to adjust and nothing else in the panel
     readonly property bool none: displays.length === 0 && Brightness.keyboard === null && !Settings.moduleOn("wallpaper")
-    // The island's display first, then the rest in the order of the
-    // outputs; displays on no known output after them, in Brightness' order
+    // The island's display first, then output order; displays on no known output last, in Brightness' order
     readonly property var ordered: {
         const names = root.outputNames(Quickshell.screens);
         const rank = d => {
@@ -59,15 +57,13 @@ PanelSection {
         }
     ])
 
-    // The panel opened on this section: the keys, no level focused; a
-    // brightness peek's display's row (`from.output`) first, else the first
+    // Opened on this section: keys, no level focused; a brightness peek's display (`from.output`) first
     function takeKeys(from: var): void {
         const at = from === null ? -1 : root.ordered.findIndex(d => Outputs.onOutput(d, from.output ?? ""));
         levelKeys.take(at < 0 ? null : list.itemAtIndex(at)?.row ?? null);
     }
 
-    // Enter on the levels: the focused level's value (else the first's)
-    // for typing
+    // Enter: the focused level's value (else the first's) for typing
     function editLevel(): void {
         levelKeys.edit();
     }
@@ -82,13 +78,12 @@ PanelSection {
         return Array.from(screens).map(s => s.name);
     }
 
-    // A display's name: the island's screen its label; another its label
-    // and, when known and other, its output
+    // The island's screen: its label; another: its label and, when known and other, its output
     function nameOf(d: var): string {
         return Outputs.onOutput(d, IslandState.output) ? d.label : Outputs.nameOf(d, " · ", "");
     }
 
-    // The IconButton under `item` (its children, depth first), else null
+    // Depth first, else null
     function buttonIn(item: Item): IconButton {
         for (const c of item.children) {
             const found = (c as IconButton) ?? buttonIn(c);
@@ -122,12 +117,11 @@ PanelSection {
             ListView {
                 id: list
 
-                // Its rows (delegates), one still fading out included
+                // Delegates, one still fading out included
                 property int rows: 0
 
                 Layout.fillWidth: true
-                // As tall as its rows, a fading one too (contentHeight
-                // drops at once)
+                // A fading row counts too (contentHeight drops at once)
                 Layout.preferredHeight: Math.max(contentHeight, contentItem.childrenRect.height)
                 visible: count > 0 || rows > 0
                 interactive: false
@@ -163,15 +157,13 @@ PanelSection {
 
                     required property var modelData
                     readonly property LevelRow row: level
-                    // What the row shows; a display that went away keeps it
-                    // while its row fades out
+                    // A display that went away keeps it while its row fades out
                     property var shown: ({
                             name: "",
                             level: 0,
                             waiting: false,
                             linked: false
                         })
-                    // The link button (LevelRow's toggle)
                     property IconButton link: null
 
                     width: list.width
@@ -197,8 +189,7 @@ PanelSection {
                         restoreMode: Binding.RestoreNone
                     }
 
-                    // Lit while the screen is linked (LevelRow's toggle has
-                    // no state of its own)
+                    // LevelRow's toggle has no state of its own
                     Binding {
                         target: entry.link
                         property: "active"

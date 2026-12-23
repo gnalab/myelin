@@ -14,7 +14,6 @@ Item {
     // file:// or Quickshell's image-data URL
     property string image: ""
     property string icon: ""
-    // Picks the glyph
     property string app: ""
     property bool fallback: true
     property int size: Theme.notificationPictureSize

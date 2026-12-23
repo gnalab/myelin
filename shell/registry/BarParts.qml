@@ -6,10 +6,9 @@ import Quickshell
 
 import qs.modulelist
 
-// The bar's parts: the core's (`core`, drawn by BarView) and each module's (ModuleSpec.barParts, drawn by
-// modulelist/PartViews.qml while the module is on). They give bar.* their names and defaults.
-// Imports only QtQuick, Quickshell and the module list: Settings imports this folder, also in the Nix
-// build's settings check.
+// The bar's parts: the core's (drawn by BarView) and each module's (ModuleSpec.barParts, drawn by
+// modulelist/PartViews.qml while the module is on); they give bar.* their names and defaults. Imports only
+// QtQuick, Quickshell and the module list: Settings imports this folder, also in the Nix settings check.
 Singleton {
     id: root
 
@@ -37,7 +36,6 @@ Singleton {
         }
     ]
 
-    // The core's parts, then the modules' in folder order
     readonly property var all: Array.from(Modules.all).reduce((specs, m) => specs.concat(Array.from(m.barParts)), Array.from(core))
     readonly property var names: all.map(p => p.name)
     readonly property var coreNames: Array.from(core).map(p => p.name)
@@ -66,8 +64,8 @@ Singleton {
         return all.some(p => p.name === name && p.status);
     }
 
-    // A zone key's default: the zone's part names by `order`, then as listed. A plain JS array, as
-    // Settings' type check wants.
+    // A zone key's default: the zone's part names by `order`, then as listed; a plain JS array, as Settings'
+    // type check wants
     function zoneDefault(zone: string): var {
         // Array.prototype.sort isn't stable here: list position breaks ties
         const keyed = all.map((p, i) => ({

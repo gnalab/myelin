@@ -6,18 +6,15 @@ import Quickshell
 import qs.services
 import qs.theme
 
-// The idle dim (idle.dim): a DimWindow on every monitor while Idle.dimmed,
-// and for the lift after it: the first input fades the shade out over
-// idleLiftDuration before the windows go. Dimmed again during the lift, the
-// shade turns back from where it is. On `mainOutput` the shade leaves out
-// `hole` (the island while the countdown peeks).
+// A DimWindow on every monitor while Idle.dimmed and during the lift (the first input fades it out over
+// idleLiftDuration; dimmed again, it turns back from where it is). On `mainOutput` it leaves `hole` out.
 Scope {
     id: root
 
     property string mainOutput: ""
     property rect hole: Qt.rect(0, 0, 0, 0)
 
-    // The windows exist: while dimmed and until the lift has run
+    // While dimmed and until the lift has run
     property bool shown: Idle.dimmed
 
     Connections {

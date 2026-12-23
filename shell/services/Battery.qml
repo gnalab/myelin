@@ -8,48 +8,38 @@ import Quickshell.Services.UPower
 
 import qs.lib
 
-// The battery from UPower, read by the bar's battery part and the power
-// panel's battery line, and the low-battery notice. shell.qml reads it at
-// start, so the notice runs without either.
+// UPower's battery for the bar part and the power panel, and the low-battery notice (created at start by
+// shell.qml, so the notice runs without either).
 Singleton {
     id: root
 
-    // UPower's display device sums up all batteries; on a desktop it is no
-    // laptop battery, or a UPS when one is attached. It may be handed out
-    // before its first query (ready).
+    // Sums up all batteries; on a desktop no laptop battery, or a UPS. May be handed out before its first
+    // query (ready).
     readonly property UPowerDevice battery: UPower.displayDevice
-    // A battery to show (the power panel's line): a laptop battery, or with
-    // bar.battery "always" whatever the display device is while one is
-    // present (never a 0 % for none); "off" hides only the bar's
+    // A laptop battery, or with bar.battery "always" any present device (never a 0 % for none); "off" hides
+    // only the bar's
     readonly property bool present: battery.ready && battery.isPresent && (battery.isLaptopBattery || Settings.values.bar.battery === "always")
-    // The bar shows it (bar.battery): "auto" a laptop battery only, "always"
-    // any present one, "off" none
+    // "auto": a laptop battery only, "always": any present one, "off": none
     readonly property bool hasBattery: present && Settings.values.bar.battery !== "off"
     // 0..1
     readonly property real batteryLevel: present ? battery.percentage : 0
-    // On AC rather than "Charging": a charge threshold holds the battery in
-    // PendingCharge while plugged in
+    // On AC rather than "Charging": a charge threshold holds the battery in PendingCharge while plugged in
     readonly property bool charging: present && !UPower.onBattery
-    // UPower's estimates in seconds, 0 when it has none: until empty while
-    // on battery, until full while charging
+    // Seconds, 0 without an estimate
     readonly property real timeToEmpty: present ? battery.timeToEmpty : 0
     readonly property real timeToFull: present ? battery.timeToFull : 0
-    // Red in the bar and the panel's line below battery.low (percent)
+    // Below battery.low (percent)
     readonly property bool batteryLow: present && UPower.onBattery && batteryLevel * 100 < Settings.values.battery.low
 
-    // The low-battery notice is still to come in this discharge: spent when
-    // posted, armed again when the charger is plugged in or out. A hot
-    // reload of the shell's source makes a new Battery, so a reload while low
-    // posts once more (an installed shell's files never change)
+    // Spent when posted, armed again when the charger is plugged in or out. A hot reload makes a new
+    // Battery, so a reload while low posts once more.
     property bool noticeDue: true
 
-    // A turn later: UPower's other values of the same update (the estimate)
-    // have landed by then
+    // A turn later: UPower's other values of the same update (the estimate) have landed
     onBatteryLowChanged: Qt.callLater(notice)
     onChargingChanged: noticeDue = true
 
-    // The notice waits for a notifications provider: one coming while the
-    // battery is low (the notifications module turned on) posts it then
+    // A notifications provider coming while the battery is low posts the waiting notice
     Connections {
         target: Bus
 
@@ -58,11 +48,8 @@ Singleton {
         }
     }
 
-    // The low-battery notice: a critical notification from "Battery" once
-    // per discharge, when a laptop battery falls below battery.low on battery
-    // or the shell starts so (never another power source: a UPS on battery is
-    // a power cut, no charger to plug in); posted only with a provider
-    // (Bus.notifications: the notifications module)
+    // A critical notification once per discharge, when a laptop battery falls below battery.low on battery
+    // or the shell starts so; never for a UPS (a power cut, no charger to plug in); only with a provider
     function notice(): void {
         if (!batteryLow || !battery.isLaptopBattery || !noticeDue || Bus.notifications === null)
             return;

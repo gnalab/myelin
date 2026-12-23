@@ -7,13 +7,11 @@ import qs.lib
 import qs.theme
 import qs.widgets
 
-// A number that takes typing: `value` with its dimmer `unit` (Format.unitText), from `min` to `max`, by
-// `step`. With `typing`, a click or Enter with the keyboard focus (or edit()) selects the number in a box;
-// `editing` is true then, and the control around it leaves its keys and wheel alone. Enter or the focus
-// leaving takes the number, clamped (out of range shows the limit, never an error) and rounded to a
-// multiple of `step`, as `typed(v)`; the view sets `value`. Esc, or a text that is no number ("", "-"),
-// keeps the value. Afterwards the focus goes back where it was. type(text) types at once (tests);
-// accept() and cancel() are Enter and Esc.
+// A number that takes typing: `value` with its dimmer `unit`, from `min` to `max` by `step`. With `typing`, a
+// click or Enter (or edit()) selects the number in a box; `editing` is true then, and the control around it
+// leaves its keys and wheel alone. Enter or the focus leaving takes the number, clamped (out of range shows
+// the limit, never an error) and rounded to `step`, as `typed(v)`; the view sets `value`. Esc, or a text
+// that is no number, keeps the value. Afterwards the focus goes back where it was. type(text): tests.
 Item {
     id: root
 
@@ -29,14 +27,12 @@ Item {
 
     signal typed(value: real)
 
-    // `v` within min..max, on a multiple of `step`, rounded to the step's decimals
     function snapped(v: real): real {
         if (!(step > 0))
             return Math.max(min, Math.min(max, v));
         return Steps.stepped(Math.round(v / step) * step, 0, step, min, max);
     }
 
-    // The number selected for typing (no-op without `typing`)
     function edit(): void {
         if (!typing || editState.on)
             return;
@@ -70,7 +66,6 @@ Item {
             finish();
     }
 
-    // Typing ends: the text back to the value, the focus back where it was
     function finish(): void {
         editState.on = false;
         input.text = Qt.binding(() => root.valueText);
@@ -87,8 +82,7 @@ Item {
     Accessible.role: Accessible.EditableText
     Accessible.name: valueText + Format.unitText(unit)
 
-    // Enter types; Left and Right while typing stay in the text (at its ends
-    // too: the control around doesn't step then)
+    // Enter types; Left and Right while typing stay in the text (at its ends too)
     Keys.onPressed: event => {
         if (root.editing && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
             event.accepted = true;
@@ -104,12 +98,10 @@ Item {
         id: editState
 
         property bool on: false
-        // What had the focus before the typing, and why it had it
         property Item back: null
         property int backReason: Qt.OtherFocusReason
     }
 
-    // The box while typing: the number selected, the unit beside it
     Rectangle {
         anchors.fill: parent
         visible: root.editing
@@ -183,8 +175,8 @@ Item {
         }
     }
 
-    // A click starts typing (the field itself takes no focus from a press, so the focus before typing is
-    // kept to go back to); while typing, presses go to the field
+    // A click starts typing (the field takes no focus from a press, so the focus before is kept to go back
+    // to); while typing, presses go to the field
     Item {
         anchors.fill: parent
 

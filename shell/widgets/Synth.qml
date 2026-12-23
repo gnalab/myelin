@@ -5,16 +5,14 @@ import QtQuick
 import qs.services
 import qs.theme
 
-// The bar's synth: dot columns rising from the bar's bottom, following Spectrum (cava). The left channel
-// left of the centre, the right right of it, low ends at the centre. A soft mask fades the dots before
-// every zone and the centre; BarView sets its edges from the zones' live widths. Drawn only while audio
-// plays, fading in at the first frame with sound and out at the first silent one; one repaint per frame.
+// The bar's synth: dot columns rising from the bar's bottom, following Spectrum (cava): left channel left of
+// the centre, right right of it, low ends at the centre. A soft mask fades the dots before every zone and the
+// centre. Drawn only while audio plays, fading in at the first frame with sound and out at the first silent.
 Canvas {
     id: root
 
     // Spectrum (cava) runs only while this is true; false hides at once, no fade
     property bool running: false
-    // The mask's edges in this item's x
     property real leftEnd: 0
     property real rightStart: width
     property real centreHalf: 0
@@ -132,7 +130,6 @@ Canvas {
         easing.type: Easing.InOutCubic
     }
 
-    // `bands` (low to high) stretched over t 0..1
     function level(bands: var, t: real): real {
         if (bands.length === 0)
             return 0;

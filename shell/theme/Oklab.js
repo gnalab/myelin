@@ -1,11 +1,7 @@
 .pragma library
 
-// sRGB <-> OKLab (Björn Ottosson's matrices, as libadwaita's
-// adw-color-utils.c has them). Channels are 0..1; the sRGB transfer curve
-// is applied and removed here, so callers pass and get ordinary sRGB.
-//
-// toOklab(r, g, b) -> [L, a, b]; toSrgb(L, a, b) -> [r, g, b], not clamped
-// (a colour outside sRGB comes back below 0 or above 1).
+// sRGB <-> OKLab (libadwaita's adw-color-utils.c matrices). Channels 0..1, ordinary sRGB in and out.
+// toSrgb is not clamped: a colour outside sRGB comes back below 0 or above 1.
 
 function toLinear(v) {
     return v >= 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92;
@@ -36,11 +32,8 @@ function clamp01(v) {
     return Math.min(1, Math.max(0, v));
 }
 
-// libadwaita's standalone colour (adw_rgba_to_standalone): a colour made to
-// stand alone on the window's background as text, an icon or a line. Its
-// OKLab lightness is raised to at least 0.85 on a dark style, lowered to at
-// most 0.5 on a light one; hue and chroma stay; then each channel is clamped
-// to 0..1. Returns [r, g, b].
+// libadwaita's adw_rgba_to_standalone: OKLab lightness raised to at least 0.85 (dark) or lowered to at most
+// 0.5 (light), hue and chroma kept, channels clamped to 0..1. Returns [r, g, b].
 function standalone(r, g, b, dark) {
     const lab = toOklab(r, g, b);
     const L = dark ? Math.max(lab[0], 0.85) : Math.min(lab[0], 0.5);

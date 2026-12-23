@@ -10,13 +10,11 @@ import "../../lib/Exit.js" as Exit
 import "ProcStats.js" as ProcStats
 
 // Server source "local": /proc (CPU between two reads, memory, uptime, load, host name), disk from
-// `df -P -B1 <mount>`, `units` from `systemctl [--user] is-active`, each command under
-// `timeout 5`. MYELIN_PROC replaces /proc (tests). poll() emits `read` with { name, state, note,
-// uptime, cpu, mem, disk, load, services }.
+// `df -P -B1 <mount>`, `units` from `systemctl [--user] is-active`, each under `timeout 5`. MYELIN_PROC
+// replaces /proc (tests).
 Scope {
     id: root
 
-    // From ServerModel.normalize: mount, units, user
     required property var src
     readonly property string proc: Quickshell.env("MYELIN_PROC") || "/proc"
     readonly property var units: src.units ?? []

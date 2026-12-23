@@ -3,21 +3,17 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 
-// One server.sources entry, read every `interval` s while the panel shows, else every
-// server.background s (0: never). `result` = { name, kind, state, note, uptime, cpu, mem, disk,
-// load (-1: unknown), services, stale }; a failed read keeps the last good numbers, marked `stale`.
-// Only the kind's reader is created; nothing runs while `live` is false, and turning it false drops
-// requests under way.
+// One server.sources entry, read every `interval` s while the panel shows, else every server.background s
+// (0: never). A failed read keeps the last good numbers, marked `stale`. Only the kind's reader is created;
+// nothing runs while `live` is false, and turning it false drops requests under way.
 Scope {
     id: root
 
-    // From ServerModel.normalize
     required property var src
     property bool live: false
     property bool viewing: false
     property int background: 0
 
-    // ServerLocal, ServerCommand or ServerRemote
     readonly property var reader: local.item ?? command.item ?? remote.item
     property real lastGood: 0
     property var result: ({

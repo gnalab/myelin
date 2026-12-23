@@ -9,9 +9,8 @@ import qs.island
 import qs.services
 import qs.theme
 
-// Tray icon: left click activates, middle click secondary-activates, right click opens TrayMenu,
-// the wheel scrolls the item. Hover shows a caption. Under tray.tint it is drawn in `tint`, except
-// under the pointer and while it needs attention (then also an accent dot).
+// Tray icon: left click activates, middle click secondary-activates, right click opens TrayMenu, the wheel
+// scrolls. Under tray.tint drawn in `tint`, except under the pointer and while it needs attention.
 Item {
     id: root
 
@@ -19,8 +18,7 @@ Item {
     required property color tint
 
     readonly property bool attention: Tray.needsAttention(item)
-    // Never under the software renderer (gallery offscreen): it draws no shaders and the effect
-    // would leave the icon blank
+    // Never under the software renderer: it draws no shaders and the effect would leave the icon blank
     readonly property bool tinted: Settings.values.tray.tint !== "color" && !hover.hovered && !attention && GraphicsInfo.api !== GraphicsInfo.Software
 
     implicitWidth: Theme.trayIconSize
@@ -36,8 +34,8 @@ Item {
         visible: !root.tinted
     }
 
-    // Colorization alone: MultiEffect applies saturation after it, so saturation -1 would turn
-    // every tint grey. A sibling of the hidden icon, not a layer.effect.
+    // Colorization alone: MultiEffect applies saturation after it, so saturation -1 would turn every tint
+    // grey. A sibling of the hidden icon, not a layer.effect.
     MultiEffect {
         anchors.fill: icon
         source: icon

@@ -5,25 +5,22 @@ import QtQuick
 import qs.registry
 import qs.theme
 
-// One part of a zone, after its divider when it has one. The zone's part
-// that folds (its foldAt) gets the zone's room for it.
+// One part of a zone, after its divider when it has one
 Row {
     id: slot
 
     required property string modelData
     required property int index
-    // The zone it is in
     required property Zone owner
 
-    // The part loaded (null for a name no part has or whose module is off)
+    // null for a name no part has or whose module is off
     readonly property BarPart part: loader.item as BarPart
     readonly property bool shown: part !== null && part.shown
     readonly property bool status: BarParts.isStatus(modelData)
     readonly property bool divided: shown && owner.dividedAt(index)
-    // Its width with room enough (its divider and its part's naturalWidth)
+    // Its divider and its part's naturalWidth
     readonly property real naturalWidth: shown ? (divided ? 1 + spacing : 0) + part.naturalWidth : 0
-    // Also checks the name: while the settings change, foldAt may point
-    // at a slot that is about to go
+    // Also checks the name: while the settings change, foldAt may point at a slot about to go
     readonly property bool folds: owner.foldAt === index && modelData === BarParts.folding
 
     anchors.verticalCenter: parent ? parent.verticalCenter : undefined
@@ -45,8 +42,7 @@ Row {
         sourceComponent: slot.owner.parts[slot.modelData]
     }
 
-    // Only the part that folds gets `room`, never below 0 (-1 means it
-    // doesn't fold): no target elsewhere
+    // Only the folding part gets `room`, never below 0 (-1: it doesn't fold)
     Binding {
         target: slot.folds ? slot.part : null
         property: "room"

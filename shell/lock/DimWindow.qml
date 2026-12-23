@@ -7,18 +7,16 @@ import Quickshell.Wayland
 import qs.services
 import qs.theme
 
-// The idle dim of one monitor (idle.dim): an overlay layer surface (namespace
-// "myelin-dim") that fades to idle.dimOpacity black while `dimmed` and back
-// out when it drops (the first input), each from where the shade is; `hole`
-// stays bright. It takes no input and no keyboard; IdleDim creates one per
-// monitor and removes it once the lift has run.
+// One monitor's idle dim: an overlay layer surface ("myelin-dim") that fades to idle.dimOpacity black while
+// `dimmed` and back on the first input, each from where it is; `hole` stays bright. Takes no input; IdleDim
+// creates one per monitor and removes it once the lift has run.
 // qmllint disable uncreatable-type
 PanelWindow {
     // qmllint enable uncreatable-type
     id: root
 
     property bool dimmed: false
-    // Left out of the shade (DimShade): the island while the countdown peeks
+    // The island while the countdown peeks
     property rect hole: Qt.rect(0, 0, 0, 0)
 
     anchors.top: true
@@ -43,8 +41,7 @@ PanelWindow {
         opacity: 0
     }
 
-    // Explicit animations, started on each change: a Behavior would read
-    // the duration of the state it leaves
+    // Explicit animations: a Behavior would read the duration of the state it leaves
     NumberAnimation {
         id: darken
 

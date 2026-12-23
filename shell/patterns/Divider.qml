@@ -6,7 +6,7 @@ import QtQuick.Layouts
 import qs.theme
 import qs.widgets
 
-// The one separator between groups of a panel or menu: a gap, a full-width hairline, the same gap.
+// The separator between groups of a panel or menu: a gap, a full-width hairline, the same gap
 Item {
     id: root
 

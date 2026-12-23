@@ -1,7 +1,5 @@
-// Media: the media players (MPRIS) as a panel with a dock icon (the card
-// for now playing with its seek bar, chips that pick the current player),
-// the `media` IPC target, and whether a player plays (Bus.mediaPlaying, for
-// idle.inhibitWhenPlaying).
+// Media: MPRIS players as a panel with a dock icon (now playing card, seek bar, player chips), the `media`
+// IPC target, and Bus.mediaPlaying for idle.inhibitWhenPlaying.
 pragma ComponentBehavior: Bound
 
 import QtQuick

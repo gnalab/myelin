@@ -10,9 +10,8 @@ import qs.services
 
 import "TrayItems.js" as TrayItems
 
-// Status notifier items. Views ask this file about items (needsAttention, nameOf, detailOf) so
-// they need no SystemTray import (the gallery fixture replaces it). Only module files read it:
-// reading SystemTray registers the shell as tray host until the shell restarts.
+// Status notifier items. Views ask this file (needsAttention, nameOf, detailOf), so they need no SystemTray
+// import. Only module files read it: reading SystemTray registers the shell as tray host until restart.
 Singleton {
     id: root
 
@@ -20,7 +19,6 @@ Singleton {
     readonly property list<SystemTrayItem> items: SystemTray.items.values
     // qmllint enable missing-property
 
-    // Those tray.hide doesn't name (TrayItems.visible)
     readonly property var shown: TrayItems.visible(items, Settings.values.tray.hide)
 
     function needsAttention(item: var): bool {

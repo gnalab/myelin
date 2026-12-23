@@ -1,6 +1,5 @@
-// Notifications: the shell as notification server (org.freedesktop.Notifications) with peeks, a
-// queue, a history, the Notifications panel with the dock's bell, Do not disturb, muted apps, the
-// `notifications` IPC target and the shell's own notifications.
+// Notifications: the shell as notification server with peeks, queue, history, the panel with the
+// dock's bell, Do not disturb, muted apps, the `notifications` IPC target and the shell's own ones.
 pragma ComponentBehavior: Bound
 
 import QtQuick

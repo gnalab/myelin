@@ -6,18 +6,15 @@ import Quickshell
 
 import "Entities.js" as Entities
 
-// Markup (the little HTML of notification bodies and tray tooltips) as plain text, and plain text made
-// safe for a StyledText label.
-// Imports only QtQuick, QtQml and Quickshell: every layer may use it.
+// Markup (notification bodies, tray tooltips) as plain text, and plain text made safe for a StyledText
+// label. Imports only QtQuick, QtQml and Quickshell: every layer may use it.
 Singleton {
     id: root
 
-    // The entities decode() knows by name (HTML 4's and &apos;); &nbsp; becomes a plain space
     readonly property var named: Entities.named
 
-    // `text` with named (&eacute;, &copy;) and numeric (&#39;, &#x27;) entities decoded; a name not in
-    // the table as written counts in lower case (&AMP;, &NBSP;); others and code points out of Unicode's
-    // range stay as written
+    // `text` with named (&eacute;) and numeric (&#39;, &#x27;) entities decoded; an unknown name counts in
+    // lower case (&AMP;); others and code points out of Unicode's range stay as written
     function decode(text: string): string {
         return text.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z][a-z0-9]*);/gi, (m, c) => {
             if (c[0] !== "#") {

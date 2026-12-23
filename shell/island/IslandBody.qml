@@ -7,19 +7,16 @@ import qs.registry
 import qs.theme
 import qs.island.views
 
-// The morphing island: the header (rest notch, peek or bar) and, under the
-// bar, the dock as a lip whose sunken frame holds the open panel; IslandShape
-// draws it as one outline from the animated numbers here. Every number has a
-// Behavior whose duration comes from IslandState.motion, which go() sets
-// before the mode: a Behavior reads its duration when its target moves, so
-// never bind a duration to the mode, the header or the panel. The root is
-// the island's focus scope (Escape no field took closes the island).
+// The morphing island: header (rest notch, peek or bar) and the dock as a lip whose sunken frame holds the
+// open panel; IslandShape draws it from the animated numbers here. Every Behavior's duration comes from
+// IslandState.motion, set before the mode: a Behavior reads its duration when its target moves, so never
+// bind a duration to the mode, header or panel. The root is the focus scope (Escape no field took closes).
 FocusScope {
     id: root
 
     required property string output
 
-    // The panel views by registry id; the first of an id wins (the core's)
+    // By registry id; the first of an id wins (the core's)
     readonly property var panels: {
         const map = {};
         for (const list of [panelViews.children, modulePanels.children]) {
@@ -36,8 +33,7 @@ FocusScope {
     readonly property bool wantsKeyboard: panel ? panel.wantsKeyboard : false
     readonly property bool lendsKeyboard: panel ? panel.lendsKeyboard : false
 
-    // The lip a panel opens in: Theme.panelWidth plus the frame's inset, never so
-    // wide the bar's corners lose their curve; kept while a panel is open
+    // Theme.panelWidth plus the frame's inset, never so wide the bar's corners lose their curve; kept while open
     property real panelWidth: 0
 
     Binding {
@@ -51,12 +47,11 @@ FocusScope {
     property real cornerRadius: header.radius
     property real lipWidth: panel ? panelWidth : dock.implicitWidth
     property real lipBand: header === bar ? Theme.dockHeight + 2 * Theme.dockMargin : 0
-    // A filtering list retargets the running animation on every key; no
-    // debounce (it makes the frame bounce)
+    // A filtering list retargets the running animation on every key; no debounce (it makes the frame bounce)
     property real frameHeight: panels[IslandState.mode]?.implicitHeight ?? 0
 
     readonly property real lipDepth: lipBand + frameHeight + Math.min(Theme.frameInset, frameHeight)
-    // The fillets at the top edge: full while hanging, shrinking as it floats
+    // Full while hanging, shrinking as it floats
     readonly property real filletR: Theme.edgeFillet * Math.max(0, 1 - y / Theme.floatGap)
 
     readonly property real extent: height + lipDepth
@@ -72,8 +67,7 @@ FocusScope {
         event.accepted = true;
     }
 
-    // A registry entry without a view opens only the bar; a module's panel has
-    // no view while its module is off
+    // A registry entry without a view opens only the bar; a module's panel has none while the module is off
     Component.onCompleted: {
         for (const id of Views.ids) {
             if (IslandState.enabled(id) && !(id in panels))
@@ -94,22 +88,20 @@ FocusScope {
         }
     }
 
-    // On a whole px so the glyphs stay sharp (the tab is placed from it)
+    // On a whole px so the glyphs stay sharp
     readonly property real dockX: Math.round((width - dock.width) / 2)
 
     readonly property real drawerWidth: outline.lipWidth
 
-    // The hit area: the header or the lip, whichever is wider, from the top of
-    // the parent (a floating island's gap included)
+    // The header or the lip, whichever is wider, from the parent's top (a floating island's gap included)
     readonly property real hitWidth: Math.max(width, drawerWidth)
     readonly property real hitHeight: y + extent
 
-    // The menu with its submenus, in hit-area coordinates; empty while none
+    // In hit-area coordinates; empty while none
     readonly property MenuLayer menuLayer: menus
     readonly property rect menuBox: menus.box
 
-    // The bar never grows when a panel opens; while a panel stays open over a
-    // narrowing bar it keeps the room the latched lip needs
+    // The bar never grows when a panel opens; over a narrowing bar it keeps the room the latched lip needs
     width: header === bar && panel ? Math.max(header.implicitWidth, lipWidth + Theme.lipClearance) : header.implicitWidth
     height: header.implicitHeight
     y: header.attached ? 0 : Theme.floatGap
@@ -151,13 +143,11 @@ FocusScope {
         headerY: root.y
         cornerR: root.cornerRadius
         filletR: root.filletR
-        // Never wider than the header leaves room for, so the header's bottom
-        // corners keep their curve
+        // Narrower than the header, so its bottom corners keep their curve
         lipW: Math.max(0, Math.min(root.lipWidth, root.width - Theme.lipClearance))
         lipDepth: root.lipDepth
         frameH: root.frameHeight
-        // Centred on the open icon (the last while closing), placed from the glyph
-        // as drawn; it slides only on a panel switch
+        // Centred on the open icon (the last while closing); slides only on a panel switch
         tabX: root.dockX + dock.openCentre - root.width / 2
 
         Behavior on tabX {
@@ -234,8 +224,7 @@ FocusScope {
             id: rest
             anchors.centerIn: parent
             output: root.output
-            // Gone while hidden, so the dots don't flash under a peek over a fullscreen
-            // window
+            // Gone while hidden, so the dots don't flash under a peek over a fullscreen window
             active: root.header === rest && !IslandState.hidden
         }
 
@@ -261,8 +250,7 @@ FocusScope {
         }
     }
 
-    // The hit area's place. While the island lends the keyboard the menu would
-    // still show (it is a popup in the window's overlay), so it closes.
+    // While the island lends the keyboard the menu would still show (a popup in the overlay), so it closes
     MenuLayer {
         id: menus
 

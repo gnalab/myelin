@@ -9,10 +9,9 @@ import qs.theme
 
 import "ListHeight.js" as ListHeight
 
-// A panel's list of rows, compared by identity (a row that stays the same object keeps its delegate).
-// As tall as its rows within the `room` its PanelView gives it (ListHeight.of: past it the last row is cut
-// through the middle so it never looks like it ends); then it scrolls with a fade and a ScrollLane in the
-// `lane`, or inside its right edge while the panel's body (`scroller`) scrolls too.
+// A panel's list of rows, compared by identity (a row that stays the same object keeps its delegate). As tall
+// as its rows within its PanelView's `room` (ListHeight.of: the cut runs through a row's middle), then it
+// scrolls with a fade and a ScrollLane in the `lane`, or inside its right edge while the body scrolls too.
 // It never has a current item: a ListView's current item could outlive its row and stay drawn.
 ListView {
     id: root
@@ -21,7 +20,6 @@ ListView {
     // One row's height, the step of the cut; a view of taller rows sets its own
     property real rowHeight: Theme.rowHeight
     property real lane: Theme.panelPadding
-    // Set by its PanelView
     property real room: Infinity
     property ScrollBox scroller: null
     property Item laneHost: null
@@ -31,7 +29,6 @@ ListView {
     // The body scrolls too: the lane goes inside the list's right edge
     readonly property bool nested: scroller !== null && scroller.scrolls
 
-    // The height in `space`
     function heightIn(space: real): real {
         return ListHeight.of(contentHeight, space, rowHeight, spacing, Theme.rowHeightTall);
     }
@@ -52,7 +49,7 @@ ListView {
     }
 
     // The row reveal() showed, shown again when it grows (a row that opens on select has its height only
-    // after layout); the user scrolling or a new list drops it
+    // after layout); scrolling or a new list drops it
     property Item revealedRow: null
     property int revealedIndex: -1
     property real revealedAhead: 0
@@ -73,8 +70,7 @@ ListView {
             scroller.reveal(row, revealedAhead > 0);
     }
 
-    // `item`, a part of a row (a form's line), in view: in the list's own view, then in the body's while
-    // that scrolls too
+    // `item`, a part of a row (a form's line), in view: the list's own view, then the body's while it scrolls
     function revealItem(item: Item): void {
         const top = item.mapToItem(contentItem, 0, 0).y;
         contentY = Reveal.span(contentY, height, contentHeight, originY, top, top + item.height, 0);
@@ -97,9 +93,8 @@ ListView {
         flick: root
     }
 
-    // Drawn in the panel's lane, since the list clips its children; its place is summed up the ancestors
-    // so each is a dependency. Inside the list's right edge (the list's own child, clipped with it) while
-    // the body scrolls, so the two bars never meet.
+    // Drawn in the panel's lane, since the list clips its children; its place is summed up the ancestors so
+    // each is a dependency. Inside the list's right edge while the body scrolls, so the two bars never meet.
     ScrollLane {
         readonly property bool inLane: root.laneHost !== null && !root.nested
         readonly property point at: {

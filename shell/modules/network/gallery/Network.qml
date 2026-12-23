@@ -8,18 +8,14 @@ import qs.services
 
 import "JoinRules.js" as JoinRules
 
-// Gallery fixture for modules/network/Network.qml: the world's Wi-Fi, wired
-// and join state (Fixture, in qs.services) as plain objects; the logic the
-// view reads (state texts, password and join rules) is the real one's, with
-// the security as a word. Nothing connects.
-//
-// world.network: { wifi (a Wi-Fi device), enabled, hardware, wired: null |
-// { link, connected, speed (Mb/s) }, online, limited, nmcli, zenity (the
-// CA file's Browse…), failed (name of the last failed network), joinBusy,
-// joinName, joinError, details (the connected network's: { address,
-// frequency, channel, rate }, none without nmcli), networks: [{ name, signal
-// (0..1), security ("open", "owe", "wpa", "wpa2", "sae", "eap", "wep"),
-// known, connected, state ("", "connecting", "disconnecting") }] }
+// Gallery fixture for Network.qml: the world's Wi-Fi, wired and join state (Fixture) as plain objects;
+// the logic the view reads (state texts, password and join rules) is the real one's, with the security
+// as a word. Nothing connects.
+// world.network: { wifi (a Wi-Fi device), enabled, hardware, wired: null | { link, connected, speed
+// (Mb/s) }, online, limited, nmcli, zenity (the CA file's Browse…), failed (last failed network),
+// joinBusy, joinName, joinError, details (connected network's { address, frequency, channel, rate },
+// none without nmcli), networks: [{ name, signal (0..1), security ("open", "owe", "wpa", "wpa2", "sae",
+// "eap", "wep"), known, connected, state ("", "connecting", "disconnecting") }] }
 Singleton {
     id: root
 

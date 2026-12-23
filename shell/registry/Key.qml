@@ -2,8 +2,8 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-// One settings key: its default, the rule its values follow (Settings.vet) and its docs. A default is a
-// value or a list (a tree of keys is several Keys) and passes its own rule.
+// One settings key: its default (a value or a list; a tree of keys is several Keys, and the default passes
+// its own rule), its rule (Settings.vet) and its docs.
 QtObject {
     required property string key
     // The default (`default` is a QML keyword)
@@ -36,15 +36,12 @@ QtObject {
     property string doc
     // Under its group's closed Advanced row on the settings page (search still finds it)
     property bool advanced
-    // The page shows the value times `factor` in `unit`, stepped by `step`:
-    // ({ unit: "%", factor: 100, step: 5 }) shows a fraction as a percent
+    // The page shows the value times `factor` in `unit`, stepped by `step` ({ unit: "%", factor: 100, step: 5 })
     property var shownAs
     // { key, value | not | has, hide, text }: what another key must hold for this one to matter. The page
-    // greys the row meanwhile with `text` (else "Needs <label>"), or hides it with `hide`; files still
-    // take the key.
+    // greys the row meanwhile with `text` (else "Needs <label>"), or hides it with `hide`; files still take it.
     property var needs
-    // Settings files only: the page and overrides.json can't change it (a key that would lock the page
-    // out)
+    // Settings files only: the page and overrides.json can't change it (a key that would lock the page out)
     property bool fileOnly
     // No key holds a secret. One that ever does needs a `secret` field first: masked on the settings page,
     // never copied, refused by `settings set`.

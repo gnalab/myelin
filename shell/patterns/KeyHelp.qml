@@ -6,8 +6,8 @@ import QtQuick.Layouts
 import qs.theme
 import qs.widgets
 
-// A panel's key help: `rows` of { keys, text } or { title }, from PanelView.helpRows, shown while `open`
-// (the panel hides its body meanwhile). The panel passes its keys through keys() first.
+// A panel's key help: `rows` of { keys, text } or { title } from PanelView.helpRows, shown while `open` (the
+// panel hides its body meanwhile). The panel passes its keys through keys() first.
 Section {
     id: root
 
@@ -17,9 +17,9 @@ Section {
     property bool closesOnly: false
     readonly property list<int> modifierKeys: [Qt.Key_Shift, Qt.Key_Control, Qt.Key_Alt, Qt.Key_AltGr, Qt.Key_Meta, Qt.Key_Super_L, Qt.Key_Super_R]
 
-    // True when the key was the help's: F1 (or `?` with `questionOpens`) opens it; while open any key
-    // closes it, and a printable character without Ctrl or Alt also goes on into the field (not with
-    // `closesOnly`: the help takes every key while open). A modifier alone leaves it as it is.
+    // True when the key was the help's: F1 (or `?` with `questionOpens`) opens it; while open any key closes
+    // it, and a printable character without Ctrl/Alt also goes on into the field (not with `closesOnly`). A
+    // modifier alone leaves it as it is.
     function keys(event: var, questionOpens: bool): bool {
         if (modifierKeys.includes(event.key))
             return open && closesOnly;

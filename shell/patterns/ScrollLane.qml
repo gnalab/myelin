@@ -5,9 +5,8 @@ import QtQuick.Templates as T
 
 import qs.theme
 
-// The scroll bar of `flick`, not attached since it stands outside the view's clip: a thin track with the
-// thumb (Theme.scrollThumb, Theme.scrollThumbHover), shown while the content is taller than the view. It
-// stands centred in the `lane` px right of `edge` (just inside `edge` with no lane).
+// The scroll bar of `flick`, outside the view's clip (so not attached): a thin track and thumb, shown while
+// the content is taller than the view, centred in the `lane` px right of `edge` (inside `edge` with no lane).
 T.ScrollBar {
     id: root
 
@@ -30,7 +29,6 @@ T.ScrollBar {
     width: Theme.scrollBarWidth
     visible: scrolls
 
-    // A drag or a press moves the view
     onPositionChanged: if (pressed)
         flick.contentY = flick.originY + span * Math.max(0, Math.min(1, position / Math.max(0.0001, 1 - size)))
 

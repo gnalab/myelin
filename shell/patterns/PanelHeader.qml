@@ -6,9 +6,8 @@ import QtQuick.Layouts
 import qs.theme
 import qs.widgets
 
-// A panel's first line: an optional `glyph` on the lead column, the bold `title` with its `status`
-// under it, or `tabs` in their place; `trailing` at the end (one switch or state word). At least a row
-// high. A panel starts with this or with its main control, never both.
+// A panel's first line: optional `glyph`, bold `title` with its `status` under it, or `tabs` in their place;
+// `trailing` at the end. At least a row high. A panel starts with this or its main control, never both.
 Item {
     id: root
 

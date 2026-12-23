@@ -4,31 +4,24 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-// While a state is pinned (or the island's menu shows), a transparent
-// surface over one whole monitor: a press on it closes the island (the
-// menu, when one shows), and that press does not reach the window
-// below (the next one does). Neither niri nor Hyprland tells a layer surface
-// about clicks elsewhere, hence this. The main monitor's catcher leaves a
-// hole where the island is and one where its menu is; the other monitors'
-// catchers have none. Unmapped at rest, so it costs nothing then, and while
-// the open panel lends the keyboard to a window it opened
-// (IslandBody.lendsKeyboard: a file chooser), which would get no click with
-// a catcher over it.
+// While a state is pinned (or the menu shows), a transparent surface over a whole monitor: a press on it
+// closes the island (or only the menu), and doesn't reach the window below. Neither niri nor Hyprland tells
+// a layer surface about clicks elsewhere. The main monitor's catcher has holes for the island and its
+// menu. Unmapped at rest and while a window the panel opened has the keyboard (it would get no click).
 // qmllint disable uncreatable-type
 PanelWindow {
     // qmllint enable uncreatable-type
     id: root
 
-    // The island's hit area in this surface's coordinates; 0 size: no hole
+    // In this surface's coordinates; 0 size: no hole
     property int holeX: 0
     property int holeY: 0
     property int holeWidth: 0
     property int holeHeight: 0
-    // The island's menu (IslandState.menuRect), a second hole; empty: none
+    // IslandState.menuRect; empty: none
     property rect menuHole: Qt.rect(0, 0, 0, 0)
 
-    // A press is about to close the island: emitted right before close(), so
-    // a handler runs before what reacts to the close (Focus's way back)
+    // Right before close(), so a handler runs before what reacts to the close (Focus's way back)
     signal closing
 
     anchors.top: true
@@ -70,7 +63,7 @@ PanelWindow {
 
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons
-        // With the island's menu open, the press only closes the menu
+        // With the menu open, the press only closes the menu
         onPressed: {
             if (IslandState.menuShown) {
                 IslandState.closeMenu();

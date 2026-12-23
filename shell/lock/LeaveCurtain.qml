@@ -7,12 +7,9 @@ import Quickshell.Wayland
 import qs.services
 import qs.theme
 
-// One monitor's lock screen as it was while PAM checked (a still copy of
-// Lock), kept after the unlock so it fades out over lockLeaveFade rather
-// than vanish: an overlay layer surface (namespace "myelin-unlock") under
-// the session lock, made when a check starts so it is on screen by the time
-// PAM accepts. LockScreen makes and removes it. It takes no input and no
-// keyboard.
+// One monitor's lock screen as it was while PAM checked (a still copy of Lock), kept after the unlock so it
+// fades out: an overlay layer surface ("myelin-unlock") under the session lock, made when a check starts so
+// it is on screen when PAM accepts. LockScreen makes and removes it. Takes no input.
 // qmllint disable uncreatable-type
 PanelWindow {
     // qmllint enable uncreatable-type
@@ -34,8 +31,7 @@ PanelWindow {
     // Clicks and the pointer reach the windows below
     mask: Region {}
 
-    // Lock as it was while PAM checked; nothing typed, nothing to say but
-    // the check
+    // Nothing typed, nothing to say but the check
     QtObject {
         id: still
 

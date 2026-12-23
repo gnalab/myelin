@@ -12,10 +12,8 @@ import qs.theme
 import qs.widgets
 import "../../services/Match.js" as Match
 
-// One row of the settings page (SettingsView's list delegate): a group, a
-// group's Advanced row, or a key with its label, key path (or warn line,
-// summary, needs), Reset while overridden, and a control for its kind (or
-// its value as text with a copy button when read-only).
+// One settings-page row: a group, a group's Advanced row, or a key (label, path or warn line, Reset while
+// overridden, a control for its kind, or its value as text with a copy button when read-only)
 ItemRow {
     id: row
 
@@ -51,7 +49,7 @@ ItemRow {
         return null;
     }
 
-    // Focuses a text row's field or a number row's value (Enter, the gallery)
+    // A text row's field or a number row's value (Enter, the gallery)
     function edit(): void {
         if (editor && !waiting)
             editor.edit();
@@ -236,7 +234,7 @@ ItemRow {
         }
     }
 
-    // island.output: a Menu of the monitors by name ("" the largest)
+    // island.output: the monitors by name ("" the largest)
     Component {
         id: outputView
 

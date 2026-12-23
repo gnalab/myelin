@@ -2,11 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-// The microphone's provider for Bus (Bus.mic): an instance binds `shown` and
-// `apps` and registers itself (how: Bus).
+// The microphone's provider for Bus: binds `shown` and `apps`, registers itself
 QtObject {
-    // An app records from the microphone and the shell shows it
+    // An app records and the shell shows it
     property bool shown: false
-    // The names of the apps recording
     property list<string> apps: []
 }

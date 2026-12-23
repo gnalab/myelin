@@ -13,9 +13,8 @@ import qs.widgets
 
 import "Players.js" as Players
 
-// The media panel: a card for the current player (cover, title, artist · album,
-// seek bar or LIVE), the player chips, and the transport. Keys: Space, Left/Right
-// seek by seekStep, Shift+Left/Right change track, Tab the next player.
+// Media panel: the current player's card (cover, title, artist · album, seek bar or LIVE), player chips,
+// transport. Keys: Space, Left/Right seek by seekStep, Shift+Left/Right change track, Tab the next player.
 PanelView {
     id: root
 
@@ -23,16 +22,15 @@ PanelView {
 
     readonly property var player: Media.player
     readonly property bool reports: Players.timed(player)
-    // Metadata can drop out (a browser on a stream every few seconds): no length,
-    // position 0. The last length holds while trackKey stays, and lengthHold ms more.
+    // Metadata can drop out (a browser stream every few seconds): no length, position 0. The last length
+    // holds while trackKey stays, and lengthHold ms more.
     readonly property int lengthHold: 3000
     property real heldLength: 0
     property real heldElapsed: 0
     property string heldKey: ""
     readonly property bool holding: !reports && heldLength > 0 && (heldKey === trackKey || holdTimer.running)
-    // A stream reporting its running time as its length (browser radio) plays at
-    // its end: after lengthHold there it is LIVE until track, player or position
-    // changes. Tracks of 10 s or less never count (a looping clip).
+    // A stream reporting its running time as its length (browser radio) plays at its end: after lengthHold
+    // there it is LIVE until track, player or position changes. Tracks of 10 s or less never count (loops).
     readonly property bool atEnd: reports && player.isPlaying && player.length > 10 && player.position >= player.length - 2
     readonly property bool inside: reports && player.position < player.length - 2
     readonly property string trackKey: player ? player.dbusName + "\n" + player.trackTitle : ""
@@ -109,7 +107,6 @@ PanelView {
         value: root.active
     }
 
-    // For the key help; the Keys handler below implements them
     keys: [
         {
             keys: "Space",
@@ -166,8 +163,7 @@ PanelView {
         players.openMore();
     }
 
-    // Play or pause: a disc in the accent, `icon.name` its glyph and `name` its Accessible.name. A press
-    // takes no keyboard focus.
+    // Play or pause disc; a press takes no keyboard focus
     component PlayDisc: T.Button {
         id: disc
 

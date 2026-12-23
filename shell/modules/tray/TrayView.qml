@@ -8,15 +8,13 @@ import qs.island
 import qs.patterns
 import qs.theme
 
-// Tray panel: the items the bar has no room for (all without a tray on the bar), no dock item.
-// Click activates (onlyMenu items open their menu), middle click secondary-activates, right click
-// or the menu button opens TrayMenu at the row's end.
+// Tray panel: the items the bar has no room for (all without a tray on the bar). Click activates (onlyMenu
+// items open their menu), middle click secondary-activates, right click or the menu button opens TrayMenu.
 PanelView {
     id: root
 
     readonly property var items: Tray.shown.slice(IslandState.barFoldCount)
 
-    // No keys of its own: the key help lists the shared ones
     helpQuestion: true
     helpClosesOnly: true
     onActiveChanged: {

@@ -5,10 +5,9 @@ import Quickshell.Widgets
 
 import qs.theme
 
-// A picture in a frame with a 1 px hairline inside it: `source` cropped to fill, decoded asynchronously at
-// twice the frame's size. `size` picks the corners: "small", "large" (default) or "person" (round, with
-// `initial` on the accent disc while there is no picture). The frame's fill shows until the picture
-// fades in (`loaded`). A view's `radius` wins over the size's.
+// A picture in a frame with a 1 px hairline inside: `source` cropped to fill, decoded asynchronously at twice
+// the frame's size. `size`: "small", "large" (default) or "person" (round, `initial` on the accent disc while
+// there is no picture). The frame's fill shows until the picture fades in. A view's `radius` wins.
 ClippingRectangle {
     id: root
 

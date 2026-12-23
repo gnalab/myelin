@@ -6,14 +6,11 @@ import QtQuick.Layouts
 import qs.controls
 import qs.theme
 
-// A line of chips that doesn't fit folds its last ones into a "+n" chip opening a Menu with the rest;
-// `keep` ones (∞, the current one) never fold, and no more than `max` show. `items` are Menu entries;
-// `delegate` draws one inline (an item with a plain `property var modelData`), by default a Chip lit
-// while checked. A click or a Menu pick emits `picked`. The "+n" chip stands where the first folded one
-// would, with a dot while a folded entry has one. The Menu is the island's through `menuHost`
-// (IslandState from the view: patterns don't import the island), else its own `menu` (no island, as in a
-// test). It closes when nothing folds, when the row hides and when it goes, so the island's never stays
-// open over a row that is gone.
+// A line of chips that doesn't fit folds its last ones into a "+n" chip opening a Menu with the rest; `keep`
+// ones never fold, and no more than `max` show. `items` are Menu entries; `delegate` draws one inline (a
+// plain `property var modelData`), by default a Chip lit while checked. A click or pick emits `picked`. The
+// Menu is the island's through `menuHost` (patterns don't import the island), else its own `menu` (tests).
+// It closes when nothing folds, when the row hides and when it goes, so it never stays open over a gone row.
 Item {
     id: root
 
@@ -30,11 +27,9 @@ Item {
         active: modelData?.checkState === Qt.Checked
         onClicked: root.picked(modelData)
     }
-    // The drawn items' Loaders by index, kept from the Repeater's signals: a binding on itemAt() misses
-    // items made later
+    // Drawn items' Loaders by index, kept from the Repeater's signals: a binding on itemAt() misses later ones
     property var slots: []
     readonly property var list: Array.from(items ?? [])
-    // Which items fold and where each one and the "+n" chip stand
     readonly property var plan: fold(width, slots.map(s => s?.implicitWidth ?? 0), measure.implicitWidth)
     readonly property var folded: plan.folded.map(i => list[i])
     readonly property alias menu: menu
@@ -43,8 +38,8 @@ Item {
 
     signal picked(var entry)
 
-    // { folded: [indices], xs: [x per item], more: x of "+n" }: the last foldable items fold one by one
-    // until no more than `max` show and the rest and the chip fit `room`
+    // { folded: [indices], xs: [x per item], more: x of "+n" }: the last foldable items fold one by one until
+    // no more than `max` show and the rest and the chip fit `room`
     function fold(room: real, widths: var, moreWidth: real): var {
         const n = widths.length;
         const out = new Set();
@@ -101,7 +96,6 @@ Item {
         menuHost.openMenu(own.spec);
     }
 
-    // "+n" pressed: its Menu opens, or closes when open
     function toggleMore(): void {
         if (!moreOpen)
             openMore();
@@ -168,7 +162,6 @@ Item {
         property var spec: null
     }
 
-    // As wide as the "+n" chip with the most digits it can need
     Chip {
         id: measure
 

@@ -9,12 +9,10 @@ import qs.services
 
 import "Sinks.js" as Sinks
 
-// Gallery fixture for Audio.qml: the world's outputs, streams and mic as plain objects. Setters
-// only record into `calls`. Gives Bus the mic itself while the module is on (no Main.qml here).
-//
-// world.audio: { volume, muted, ready, sink (index), sinks: [{ name, description, properties,
-// battery }], streams: [{ app, icon (path), volume, muted, sink (index) }], mic: { volume, muted,
-// apps }, canMove (default true) }
+// Gallery fixture for Audio.qml: the world's outputs, streams and mic as plain objects; setters only record
+// into `calls`. Gives Bus the mic itself (no Main.qml here).
+// world.audio: { volume, muted, ready, sink (index), sinks: [{ name, description, properties, battery }],
+// streams: [{ app, icon (path), volume, muted, sink (index) }], mic: { volume, muted, apps }, canMove }
 Singleton {
     id: root
 
@@ -109,7 +107,6 @@ Singleton {
         return s ? Paths.url(s.icon) : "";
     }
 
-    // The real one's rules (Sinks.js)
     function appVolume(app: string): real {
         return Sinks.appVolume(appStreams(app));
     }

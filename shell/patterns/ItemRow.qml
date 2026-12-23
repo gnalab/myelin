@@ -8,13 +8,11 @@ import qs.lib
 import qs.theme
 import qs.widgets
 
-// A row in a panel list: `lead` in the lead column, `title`, `subtitle` (two lines), `tag` after the
-// title, muted `detail`, `trailing` values and `actions` (shown in the trailing place while hovered or
-// `selected`). Short of room the detail shrinks to Theme.rowDetailShare, then the title elides. *Matches:
-// [start, end) ranges lit in accentInk. `expanded`: the first line stays, the title wraps and `media`
-// shows under it with the subtitle as caption. Hover lights it only when `clickable` or with actions;
-// controls in the row keep their own press. `action`: a list's closing "+ ..." row.
-// Named ItemRow, not Row: a view importing qs.patterns would get it in place of QtQuick's Row.
+// A row in a panel list: `lead`, `title`, `subtitle` (two lines), `tag`, muted `detail`, `trailing` values and
+// `actions` (in the trailing place while hovered or `selected`). Short of room the detail shrinks to
+// Theme.rowDetailShare, then the title elides. *Matches: [start, end) ranges lit in accentInk. `expanded`: the
+// title wraps and `media` shows under it. Hover lights it only when `clickable` or with actions. `action`: a
+// list's closing "+ ..." row. Named ItemRow: a `Row` in qs.patterns would shadow QtQuick's.
 Rectangle {
     id: root
 
@@ -36,35 +34,30 @@ Rectangle {
     property bool subtitleMono: false
     property bool mark: false
     property alias lead: leadItems.data
-    // Made only while expanded
     property Component media: null
     property alias tag: tagRow.data
     property alias trailing: trailingRow.data
     property alias actions: actionsRow.data
 
     readonly property bool hovered: hover.hovered
-    // Some action is there to show (RowLayout skips hidden items)
+    // Some action shows (RowLayout skips hidden items)
     readonly property bool hasActions: actionsRow.implicitWidth > 0
     readonly property bool showActions: hasActions && (hover.hovered || actionsOnSelect && selected)
-    // In a list whose selection follows the pointer (HoverSelect): the selection is the only highlight
+    // Selection follows the pointer (HoverSelect): the selection is the only highlight
     property bool hoverSelects: false
-    // The hover fill shows: the pointer is on it, it does something, and the selection doesn't follow it
     readonly property bool hoverShown: hover.hovered && !hoverSelects && (clickable || hasActions)
-    // Expanded and wider than a line; by widths, since lineCount depends on the line height it sets
+    // By widths: lineCount depends on the line height it sets
     readonly property bool titleWraps: expanded && Math.ceil(titleLabel.implicitWidth) > titleLabel.width
     // The row grows under its first line; one that still fits a line keeps its height
     readonly property bool tall: titleWraps || mediaBox.active
-    // A lead glyph's colour: the accent, muted with the title
     readonly property color ink: muted ? Theme.inkMuted : Theme.accentInk
     property bool flashing: false
 
     // Closed height: one or two lines, or the lead with Theme.rowInset above and below
     readonly property real closedHeight: Math.max(subtitle !== "" ? Theme.rowHeightTall : Theme.rowHeight, leadBox.implicitHeight + 2 * Theme.rowInset)
-    // The text column's closed height: the title on one line, the subtitle
     readonly property real closedTextsHeight: Math.max(title !== "" ? oneLine.implicitHeight : 0, tagRow.implicitHeight, mark ? Theme.markSize : 0) + (subtitle !== "" ? texts.spacing + subtitleLabel.implicitHeight : 0)
 
-    // Its text's width while the title fits, else shrunk down to Theme.rowDetailShare of the row. From
-    // implicit widths only, so it never depends on itself.
+    // Text width while the title fits, else down to Theme.rowDetailShare; implicit widths only (no loop)
     readonly property int detailWidth: {
         if (detail === "")
             return 0;
@@ -100,8 +93,7 @@ Rectangle {
         return out + Markup.escaped(text.substring(at));
     }
 
-    // In a tall row each part of the line keeps its closed place, this far from the top; rounded as the
-    // closed layout snaps to whole pixels
+    // In a tall row each part of the line keeps its closed place; rounded as the closed layout snaps to pixels
     function closedTop(height: real): real {
         return Math.round((closedHeight - height) / 2);
     }
@@ -180,7 +172,6 @@ Rectangle {
             implicitWidth: Math.max(Theme.rowIconSize, leadItems.width)
             implicitHeight: Math.max(Theme.rowIconSize, leadItems.height)
 
-            // The view's lead, centred in the box
             Item {
                 id: leadItems
 
@@ -215,7 +206,6 @@ Rectangle {
                 spacing: Theme.gap
 
                 Rectangle {
-                    // On the first line of a wrapped title
                     Layout.alignment: root.titleWraps ? Qt.AlignTop : 0
                     Layout.topMargin: root.titleWraps ? (oneLine.implicitHeight - height) / 2 : 0
                     visible: root.mark
@@ -228,8 +218,8 @@ Rectangle {
                 Label {
                     id: titleLabel
 
-                    // As wide as the text, so the tag sits right after it. Whole pixels: the layout rounds
-                    // a fractional width down and the text would elide.
+                    // As wide as the text, so the tag follows it. Whole pixels: the layout rounds a fractional
+                    // width down and the text would elide.
                     Layout.fillWidth: true
                     Layout.maximumWidth: Math.ceil(implicitWidth)
                     visible: root.title !== ""
@@ -302,7 +292,6 @@ Rectangle {
             font.pixelSize: Theme.smallFontSize
         }
 
-        // The right end: the trailing items, or the actions in their place
         RowLayout {
             id: ends
 

@@ -5,9 +5,9 @@ import QtQuick.Templates as T
 
 import qs.theme
 
-// An accent ring Theme.focusRingGap outside its parent while `control` has visualFocus: focus came by a
-// key (our key moves pass Qt.TabFocusReason) and the pointer hasn't been used since (pointerUsed() sets
-// Qt.MouseFocusReason). `cornerRadius`: the parent's; the ring's corners follow it around the gap.
+// An accent ring Theme.focusRingGap outside its parent while `control` has visualFocus: focus came by a key
+// (our key moves pass Qt.TabFocusReason) and the pointer hasn't been used since (pointerUsed()).
+// `cornerRadius`: the parent's; the ring's corners follow it around the gap.
 Rectangle {
     id: root
 

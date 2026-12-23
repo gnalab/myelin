@@ -7,13 +7,10 @@ import Quickshell.Wayland
 import qs.lib
 import qs.services
 
-// One output's wallpaper: a background layer surface ("myelin-wallpaper"), no input, in
-// wallpaper.color with the image Wallpapers names on top. A new image loads into the hidden one of
-// two Images and crossfades in (wallpaper.transition ms, none for the first); the old one is then
-// emptied, so an output holds one full-size image. "cover" and "contain" decode at the window's
-// device-pixel size; "center" needs the native size. A failed load (gone, broken, over Qt's 256 MB
-// limit) warns once per path and keeps the shown image; with none yet it tries wallpaper.default,
-// then shows only the colour.
+// One output's wallpaper: a background layer surface, no input, wallpaper.color under the image. A new image
+// loads into the hidden one of two Images and crossfades in; the old one is then emptied (one full-size image
+// per output). A failed load (gone, broken, over Qt's 256 MB limit) warns once per path and keeps the shown
+// image; with none yet it tries wallpaper.default, then shows only the colour.
 // qmllint disable uncreatable-type
 PanelWindow {
     // qmllint enable uncreatable-type
@@ -34,7 +31,6 @@ PanelWindow {
     property string shown: ""
     property string loading: ""
     readonly property Image back: front === one ? two : one
-    // Fading out during a crossfade
     property Image leaving: null
 
     readonly property bool scaled: config.fill !== "center"

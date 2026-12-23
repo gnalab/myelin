@@ -1,5 +1,3 @@
-# The lock screen's fallback PAM service, used when /etc/pam.d has no
-# `myelin` (the NixOS module creates that one) and lock.pam names none that
-# exists. Password only, through pam_unix from the PAM library Quickshell is
-# built with (its unix_chkpwd helper checks the password for a normal user).
+# The lock's fallback PAM service, when /etc/pam.d has no `myelin` and lock.pam names none that exists.
+# Password only, through pam_unix of Quickshell's PAM library (unix_chkpwd checks a normal user's password).
 auth required pam_unix.so

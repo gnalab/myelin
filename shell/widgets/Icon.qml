@@ -6,10 +6,9 @@ import QtQuick.Controls.impl
 import qs.lib
 import qs.theme
 
-// A Lucide icon (shell/icons/<name>.svg, 24 grid, stroke 2) at the item's size, tinted in `color`; the
-// stroke scales with it. ColorImage renders the SVG at the screen's pixel ratio, then fills it with the
-// colour, so a translucent colour blends once where strokes overlap. A name with no file draws nothing
-// and warns once.
+// A Lucide icon (shell/icons/<name>.svg, 24 grid, stroke 2) at the item's size, tinted in `color`.
+// ColorImage renders the SVG at the screen's pixel ratio, then fills it, so a translucent colour blends once
+// where strokes overlap. A name with no file draws nothing and warns once.
 Item {
     id: root
 

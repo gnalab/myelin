@@ -13,11 +13,10 @@ import "../../lib/Exit.js" as Exit
 import "../../lib/Hide.js" as Hide
 import "Clip.js" as Clip
 
-// Clipboard history in cliphist databases, filled by the shell's own watcher
-// (`wl-paste --watch` running clipboard.sh: umask 077, the user's cliphist settings
-// ignored; password manager copies never stored). Session history lives in RAM
-// ($XDG_RUNTIME_DIR), pinned entries in $XDG_STATE_HOME. Ids change on a re-copy:
-// an entry is good until the next refresh.
+// Clipboard history in cliphist databases, filled by the shell's own `wl-paste --watch` (clipboard.sh:
+// umask 077, the user's cliphist settings ignored, password manager copies never stored). Session
+// history in RAM ($XDG_RUNTIME_DIR), pins in $XDG_STATE_HOME. Ids change on a re-copy: an entry is good
+// until the next refresh.
 Singleton {
     id: root
 
@@ -114,7 +113,7 @@ Singleton {
         });
     }
 
-    // Back on top of the history when it has gone from there
+    // Back on top of the history when it is gone there
     function unpin(entry: var): void {
         if (entry.db === "pinned")
             run(["unpin", historyDb, pinnedDb, entry.id, runDir, String(historyMax), String(config.maxImages)], () => refresh());
@@ -152,7 +151,7 @@ Singleton {
         return true;
     }
 
-    // In a process of its own (a hung network mount delays nothing); after existsTimeout what was found counts
+    // Own process (a hung network mount delays nothing); after existsTimeout what was found counts
     function checkFiles(): void {
         if (existsJob.busy) {
             existsJob.again = true;
@@ -265,9 +264,8 @@ Singleton {
         return Hide.named(config.terminals, [top ? top.appId : ""]) ? "ctrl-shift-v" : "ctrl-v";
     }
 
-    // No window had the focus before the island (empty workspace): copied only.
-    // Shift+Insert first puts the entry on PRIMARY; when that fails the autoKeys go
-    // instead (a terminal would paste an older PRIMARY).
+    // No window had the focus before the island (empty workspace): copied only. Shift+Insert first
+    // puts the entry on PRIMARY; if that fails the autoKeys go instead (a terminal would paste an old PRIMARY).
     function sendPaste(): void {
         const entry = pasteEntry;
         pasteEntry = null;
@@ -344,8 +342,8 @@ Singleton {
         });
     }
 
-    // Ended on its own: started again after 1 s, backing off to a minute; one that can't start waits for
-    // the next command. Logs one line per clipboard event (what happened, never the content).
+    // Restarted 1 s after ending, backing off to a minute; one that can't start waits for the next
+    // command. One log line per clipboard event (what happened, never the content).
     Supervised {
         id: watcher
 
@@ -488,9 +486,9 @@ Singleton {
     Job {
         id: existsJob
 
-        // This run's paths: the keys of the entries naming each
+        // This run's paths -> keys of the entries naming each
         property var keys: ({})
-        // checkFiles() was called during the run: it runs again after it
+        // checkFiles() called during the run: runs again after it
         property bool again: false
 
         onFinished: (code, out) => {
@@ -511,9 +509,8 @@ Singleton {
         }
     }
 
-    // Waits for the island to give the keyboard back and the focus to return to the
-    // window it came from (else keys and terminal check hit the window below);
-    // only the island's part counts towards the 1 s
+    // Waits for the island to give the keyboard back and the focus to return to its window (else keys
+    // and terminal check hit the window below); only the island's part counts towards the 1 s
     Timer {
         id: focusWait
 

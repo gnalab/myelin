@@ -5,15 +5,11 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Starts apps, commands and links. Each runs in its own systemd scope under
-// app.slice (app-myelin-<id>-<random>.scope), so restarting or crashing the
-// shell doesn't take it down; without systemd-run, a plain child with a
-// warning. It gets the environment the shell started with: the variables the
-// launcher (packaging/myelin.in) and quickshell's wrapper changed are put
-// back from MYELIN_ORIG_<name>, and QS_CONFIG_PATH is removed (a Quickshell
-// app would load myelin). A `watch` launch runs under an `sh` watcher that
-// reports a non-zero exit within 2 s (`failed`). Every launch is logged with
-// its command line unless `keep` is false.
+// Starts apps, commands and links, each in its own systemd scope under app.slice
+// (app-myelin-<id>-<random>.scope), so a shell restart or crash doesn't take it down; without systemd-run,
+// a plain child with a warning. It gets the environment the shell started with (MYELIN_ORIG_<name> put
+// back; QS_CONFIG_PATH removed, or a Quickshell app would load myelin). A `watch` launch reports a non-zero
+// exit within 2 s (`failed`). Every launch is logged with its command line unless `keep` is false.
 Singleton {
     id: root
 
@@ -32,12 +28,10 @@ Singleton {
 
     readonly property string home: Quickshell.env("HOME") ?? "/"
 
-    // `command`: program and arguments. `opts`: id (desktop id, for the scope),
-    // name, workingDirectory ($HOME), terminal (a command line to run it in),
-    // journal (output via systemd-cat), watch ("app"/"command") with icon, keep
-    // (false: the line stays out of the log, which names only `name` and `why`;
-    // the name goes to the journal as the scope's description, so it must not
-    // hold the line either)
+    // `command`: program and arguments. `opts`: id (desktop id), name, workingDirectory ($HOME), terminal
+    // (a command line to run it in), journal (output via systemd-cat), watch ("app"/"command") with icon,
+    // keep (false: the line stays out of the log, which names only `name` and `why`; `name` is the scope's
+    // description in the journal, so it must not hold the line either)
     function run(command: var, opts: var): void {
         const o = opts ?? {};
         const argv = buildCommand(Array.from(command), o);
@@ -64,8 +58,8 @@ Singleton {
         });
     }
 
-    // $1 env, $2 sleep, $3 polls of 100 ms, then the command line. A background
-    // job of a non-interactive sh ignores SIGINT and SIGQUIT; env restores them.
+    // $1 env, $2 sleep, $3 polls of 100 ms, then the command. A background job of a non-interactive sh
+    // ignores SIGINT and SIGQUIT; env restores them.
     readonly property string watchScript: 'e=$1; s=$2; n=$3; shift 3; "$e" --default-signal=INT,QUIT "$@" </dev/null >/dev/null 2>&1 & pid=$!; while [ "$n" -gt 0 ]; do "$s" 0.1; if ! kill -0 "$pid" 2>/dev/null; then wait "$pid"; exit $?; fi; n=$((n - 1)); done; exit 0'
 
     Component {
@@ -120,8 +114,7 @@ Singleton {
         return env;
     }
 
-    // systemd.unit(5) escaping: [A-Za-z0-9:_.] stay, "/" becomes "-", other bytes
-    // (and a leading ".") \xNN of their UTF-8
+    // systemd.unit(5): [A-Za-z0-9:_.] stay, "/" becomes "-", other bytes (and a leading ".") \xNN of UTF-8
     function escapeUnit(s: string): string {
         let out = "";
         for (const ch of s) {

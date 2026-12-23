@@ -4,8 +4,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Warnings in the shell's log.
-// Imports only QtQuick, QtQml and Quickshell: every layer may use it.
+// Warnings in the shell's log. Imports only QtQuick, QtQml and Quickshell: every layer may use it.
 Singleton {
     readonly property var warned: new Map()
 

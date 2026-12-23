@@ -1,7 +1,6 @@
-// Network: wired state, Wi-Fi (NetworkManager) and Bluetooth (BlueZ, while
-// bluetooth.enable) as a panel with a dock icon, and the shell as BlueZ's
-// pairing agent: a pairing request peeks with its answers, or opens the panel
-// on its Bluetooth part.
+// Network: wired, Wi-Fi (NetworkManager) and Bluetooth (BlueZ, while bluetooth.enable) as a panel with
+// a dock icon, and the shell as BlueZ's pairing agent: a request peeks with its answers, or opens the
+// panel on its Bluetooth part.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -39,10 +38,8 @@ ModuleSpec {
         }
     ]
     peeks: [
-        // A Bluetooth pairing request that can be answered with a click,
-        // until it is answered; over any notification and in Do not disturb;
-        // over a fullscreen window like a critical notification (it waits
-        // under peek.fullscreen "none")
+        // A pairing request answerable with a click, until answered; over any notification and in Do not
+        // disturb; over a fullscreen window like a critical notification (waits under peek.fullscreen "none")
         PeekSpec {
             kind: "pairing"
             shape: "wide"

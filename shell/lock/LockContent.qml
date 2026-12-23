@@ -7,48 +7,30 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// One monitor's lock screen: the background (lock.background), a hidden text
-// field that takes the keyboard, and on the main monitor the face. Every
-// monitor's field feeds the one Lock.buffer, so typing works on whichever
-// monitor has the keyboard (niri gives it to the lock surface under the
-// cursor).
-//
-// The face is GDM's layout: at rest the clock and the date; a key or a click
-// brings up the prompt (Lock.prompt): the clock shrinks and moves up, the
-// picture and the name fade in, then the field; without lock.clock the
-// prompt is always up. Under the field one line: PAM's message, else a wrong
-// password, else "Checking" (Caps Lock only by the field's glyph). The line
-// keeps its room when empty and the column is placed by one line's height,
-// so nothing moves as a message comes or goes (a long one grows downward).
-//
-// Sized in L, the lock's unit: the screen's height / 60; Theme's lock sizes
-// are multiples of it (island.scale and fonts.size don't reach the lock).
-//
-// The field is a real TextInput, so dead keys and compose work (they arrive
-// as input-method text, not key events). It shows nothing (NoEcho,
-// transparent) and tells the input method the text is sensitive. Tab
-// switches the layout (with more than one). Painted at once (no loaders, no
-// async work on the default path): niri waits at most a second for every
-// lock surface.
+// One monitor's lock screen: the background, a hidden field that takes the keyboard, and on the main
+// monitor the face (GDM's layout: clock and date at rest; a key or click brings up the prompt). Every
+// monitor's field feeds Lock.buffer, so typing works wherever niri gives the keyboard (the surface under the
+// cursor). The line under the field keeps its room when empty, so nothing moves as a message comes or goes.
+// Sized in L (screen height / 60). The field is a real TextInput, so dead keys and compose work; it shows
+// nothing (NoEcho, transparent) and marks the text sensitive. Painted at once (no loaders, no async work on
+// the default path): niri waits at most a second for every lock surface.
 Item {
     id: root
 
-    // The monitor's output name, for the wallpaper background
+    // For the wallpaper background
     property string output: ""
     // The face here
     property bool main: false
-    // What it shows: the Lock service, or LeaveCurtain's still copy of it
+    // The Lock service, or LeaveCurtain's still copy of it
     property var source: Lock
     // Takes keys and clicks (not in LeaveCurtain)
     property bool interactive: true
 
-    // L in px: the screen's height / 60
     readonly property real unit: height / 60
     readonly property bool clock: Settings.values.lock.clock
-    // The prompt is up
     readonly property bool prompted: source.prompt || !clock
 
-    // The line under the field: [text, colour]
+    // [text, colour]: PAM's message, else a wrong password, else "Checking"
     readonly property var line: {
         if (source.message !== "")
             return [source.message, source.messageIsError ? Theme.bad : Theme.inkDim];
@@ -85,8 +67,7 @@ Item {
 
         onTextChanged: Lock.input(text)
 
-        // Any key wakes the prompt; the key itself still types. The Caps
-        // Lock key, down or up, has the LEDs read again (its LED follows)
+        // Any key wakes the prompt and still types. Caps Lock, down or up, has the LEDs read again.
         Keys.onPressed: event => {
             Lock.wake();
             if (event.key === Qt.Key_CapsLock)
@@ -118,7 +99,7 @@ Item {
         }
     }
 
-    // What another monitor's field typed, and the clears on Enter and Escape
+    // Another monitor's field typed, or cleared on Enter and Escape
     Connections {
         target: root.interactive ? Lock : null
 
@@ -144,18 +125,13 @@ Item {
         anchors.fill: parent
         visible: root.main
 
-        // The column's middle: a little above the screen's
         readonly property real middle: height / 2 - root.l(Theme.lockRaise)
-        // The prompt's column: the clock (in its prompt size) and the date,
-        // the picture, the name, the field and the line's room (one line,
-        // however many it shows)
+        // Clock (prompt size), date, picture, name, field and the line's room (one line, however many it shows)
         readonly property real promptClockHeight: root.clock ? promptMetrics.height + date.implicitHeight + root.l(Theme.lockAvatarGap) : 0
         readonly property real promptHeight: promptClockHeight + who.implicitHeight + root.l(Theme.lockFieldGap) + field.height + root.l(Theme.lockLineGap) + root.l(Theme.lockLineHeight)
 
-        // 0 at rest, 1 with the prompt up; the clock's size and top follow
-        // it. Animated only on a change of root.prompted (set without a
-        // binding: a binding would jump to the end before the animation
-        // starts)
+        // 0 at rest, 1 prompted. Set (not bound) and animated on a change of root.prompted: a binding would
+        // jump to the end before the animation starts.
         property real progress: 0
         readonly property real restTop: middle - (restMetrics.height + date.implicitHeight) / 2
         readonly property real promptTop: middle - promptHeight / 2
@@ -193,7 +169,6 @@ Item {
             easing.type: Theme.lockPromptEasing
         }
 
-        // The picture and the name, then the field
         ParallelAnimation {
             id: arrive
 
@@ -290,21 +265,19 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: root.l(Theme.lockNameGap)
 
-                // The user's picture (AccountsService's or ~/.face) over
-                // their initial on the accent disc, in the round
+                // AccountsService's picture or ~/.face over the initial on the accent disc
                 Picture {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: root.l(Theme.lockAvatarSize)
                     height: root.l(Theme.lockAvatarSize)
                     size: "person"
                     source: Paths.url(Account.picture)
-                    // Its first character, a whole code point
+                    // A whole code point
                     initial: (Array.from(Account.name)[0] ?? "").toUpperCase()
                     initialSize: root.l(Theme.lockInitialSize)
                 }
 
-                // Elides at the field's width: the lock has no pointer to
-                // scroll it
+                // Elides: the lock has no pointer to scroll it
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: Math.min(implicitWidth, root.l(Theme.lockFieldWidth))

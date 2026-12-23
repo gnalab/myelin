@@ -10,9 +10,8 @@ import qs.patterns
 import qs.theme
 import qs.widgets
 
-// VPN panel: a PanelHeader with the state and a switch (one source's, or Vpn.toggleAll for
-// several), then per source: Missing, its note, a login, its kill switch row and its list (servers,
-// profiles, exit nodes). Several sources get a section each with their own switch.
+// VPN panel: a header with the state and a switch (one source's, or Vpn.toggleAll for several), then per
+// source: Missing, its note, a login, its kill switch row and its list. Several sources get a section each.
 PanelView {
     id: root
 
@@ -31,7 +30,7 @@ PanelView {
         value: root.active
     }
 
-    // For the key help (a password form's keys: FormField)
+    // Key help (a password form's keys: FormField)
     keys: [
         {
             keys: "Tab",
@@ -124,7 +123,6 @@ PanelView {
             tool: block.missing
         }
 
-        // Logged out
         EmptyState {
             visible: block.missing === null && block.src !== null && block.src.canLogin
             text: block.src?.note ?? ""
@@ -218,11 +216,9 @@ PanelView {
         }
     }
 
-    // A list row: a click picks it (server, exit node) or its hover buttons connect a profile.
-    // A row asking for secrets opens a temporary box (the panel keeps its lists' rooms) with a
-    // password line per entry and Cancel/Connect, read-only while connecting; the focused field's
-    // line scrolls into view. Typed text lives only in the fields, goes to Vpn.answer() once, and
-    // is destroyed with the form.
+    // A list row: a click picks it (server, exit node) or its hover buttons connect a profile. A row asking
+    // for secrets opens a box with a password line per entry and Cancel/Connect, read-only while connecting.
+    // Typed text lives only in the fields, goes to Vpn.answer() once, and is destroyed with the form.
     component VpnRow: ColumnLayout {
         id: vrow
 
@@ -252,8 +248,7 @@ PanelView {
         function cancel(): void {
             Vpn.cancelAsk(kind);
         }
-        // The box's head, then the focused field's line, in the list's view (and the body's while that
-        // scrolls too); after layout
+        // The box's head, then the focused field's line, in the list's view (and the body's); after layout
         function showForm(): void {
             const list = ListView.view as ListBox;
             const field = fields.find(f => f.activeFocus) ?? null;
@@ -272,13 +267,12 @@ PanelView {
 
         onAskingChanged: if (asking)
             Qt.callLater(() => vrow.fields[0]?.forceActiveFocus())
-        // Refused: select the text once the field turns editable (that change drops a selection
-        // made in the same update)
+        // Refused: select the text once the field turns editable (that change drops a selection made in
+        // the same update)
         readonly property bool wrong: r.wrong ?? false
         onWrongChanged: if (wrong)
             Qt.callLater(() => vrow.fields[0]?.selectAll())
 
-        // For its FormFields: read-only while connecting
         readonly property QtObject askForm: QtObject {
 
             readonly property bool busy: vrow.r.connecting

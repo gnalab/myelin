@@ -1,13 +1,11 @@
 .pragma library
 
-// Linked displays, for Brightness and its gallery fixture: a linked display
-// stands at linkLevel + the group's shift (linkLevel: its level when it
-// joined less the shift then; NaN or unset before it joins, as it can be
-// below 0), so moving one moves every linked display by as much.
+// Linked displays, for Brightness and its gallery fixture: a linked display stands at linkLevel + the
+// group's shift (linkLevel: its level on joining less the shift then; NaN before it joins, as it can
+// be below 0), so moving one moves every linked display by as much.
 
-// `d` to `level` through `svc` (Brightness, or the gallery's: its displays,
-// linkShift and setLevel): an unlinked display alone; a linked one moves
-// every linked display (move()), `low` being d's floor (a level)
+// Through `svc` (Brightness or the gallery's: displays, linkShift, setLevel): an unlinked display alone;
+// a linked one moves every linked display (move()); `low` is d's floor (a level)
 function lead(svc, d, level, low) {
     if (!svc.displays.includes(d) || !d.linked) {
         svc.setLevel(d, level);
@@ -19,12 +17,10 @@ function lead(svc, d, level, low) {
     linked.forEach((o, i) => svc.setLevel(o, moved.levels[i]));
 }
 
-// `d` (one of `linked`) moved to `level`, its own range low..1: the group's
-// new shift and the level of each display of `linked`, in its order. A
-// display not joined yet joins at its level. `d` held at an end starts from
-// where it is, its offset gone, so the others don't jump. Another display at
-// an end stops there (its own range clamps it) and gets its offset back on
-// the way back.
+// `d` (one of `linked`, range low..1) moved to `level`: the group's new shift and each linked display's
+// level, in order. A display not joined yet joins at its level. `d` held at an end starts from where it
+// is, its offset gone, so the others don't jump. Another display at an end stops there (clamped) and
+// gets its offset back on the way back.
 function move(linked, d, level, low, shift) {
     for (const o of linked) {
         if (!Number.isFinite(o.linkLevel))

@@ -1,7 +1,5 @@
-// Launcher: the app search (Apps over the system's desktop entries, ordered
-// by how well they match and by AppUsage's frecency), the calculator
-// (Calculator: qalc) and the command mode as one panel with a dock icon.
-// Apps and commands start through the core's Launch.
+// Launcher: app search (Apps over the desktop entries, by match and AppUsage frecency), calculator
+// (qalc) and command mode as one panel with a dock icon. Apps and commands start through Launch.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -24,8 +22,8 @@ ModuleSpec {
             label: "Hidden apps"
             doc: "apps the launcher never lists, by desktop entry id: its file name without `.desktop` (`org.gnome.Settings`), in any case."
         },
-        // The pattern refuses an unclosed '...' or "..." (a backslash pair
-        // inside), a trailing backslash and a value of spaces and tabs only
+        // The pattern refuses an unclosed '...' or "..." (a backslash pair inside), a trailing
+        // backslash and a value of only spaces and tabs
         Key {
             key: "launcher.terminal"
             value: "xdg-terminal-exec"

@@ -1,7 +1,5 @@
-// Wallpaper module runtime: a WallpaperWindow per output, the Bus provider and the `wallpaper` IPC
-// target
+// Wallpaper module runtime: a WallpaperWindow per output, the Bus provider and the `wallpaper` IPC target
 
-// Bound: the Variants delegate takes modelData as a required property
 pragma ComponentBehavior: Bound
 
 import Quickshell
@@ -22,9 +20,8 @@ Scope {
 
     WallpaperProvider {}
 
-    // myelin ipc call wallpaper set ~/Pictures/Wallpapers/a.jpg
-    // Under perScreen the island's output (setOutput names one), else all. set and setOutput
-    // answer "ok" or the path's problem; a file that fails to load only logs a warning.
+    // myelin ipc call wallpaper set <path>: under perScreen the island's output (setOutput names one), else
+    // all. Answers "ok" or the path's problem; a file that fails to load only warns.
     IpcHandler {
         target: "wallpaper"
 

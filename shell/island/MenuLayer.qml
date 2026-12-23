@@ -7,34 +7,23 @@ import qs.patterns
 import qs.services
 import qs.theme
 
-// The island's menu on T.Menu: the one Menu IslandState.openMenu() asks
-// for, a popup in the island window's overlay. Its coordinates are this
-// layer's (the hit area's): `box` is where the open menus are, for the
-// island's input (Island's mask, the click catcher's hole).
-//
-// Placement: the menu's start on its anchor's start (with the spec's
-// `align: "end"` its end on the anchor's end), under it, Theme.gapSmall
-// apart; with no room left under it in the island's surface it opens above
-// the anchor. Never past the surface's sides (Qt pushes it in: Menu's
-// margins, the window spans the surface); as tall as its rows up to
-// Theme.panelMaxHeight, then it scrolls; at most Theme.panelWidth wide.
-// Submenus: T.Menu's cascade (beside the row, flipped left, moved up inside
-// the window). The popup is modal (no dim): a press anywhere else on the
-// island closes it and does nothing else; keys stay with it.
+// The island's menu (T.Menu), a popup in the island window's overlay, in hit-area coordinates; `box` is
+// where the open menus are, for the mask and the click catcher's hole. It opens under its anchor (start on
+// start, or end on end with `align: "end"`), above it without room; Qt keeps it inside the surface; as tall
+// as its rows up to panelMaxHeight (then it scrolls), at most panelWidth wide. Submenus use T.Menu's
+// cascade. Modal (no dim): a press elsewhere on the island only closes it; keys stay with it.
 Item {
     id: root
 
-    // The open menu (its entries, keys and state)
     readonly property Menu menu: islandMenu
-    // The anchor's rect in this layer, taken when the menu opened
+    // Taken when the menu opened
     property rect anchorRect: Qt.rect(0, 0, 0, 0)
     readonly property bool turnedUp: anchorRect.y + anchorRect.height + Theme.gapSmall + menu.height > Theme.surfaceHeight
-    // The menu and its open submenus, as one rect in this layer; none while
-    // no menu shows
+    // The menu and its open submenus as one rect; none while no menu shows
     readonly property rect box: {
         let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
         for (let m = menu; m !== null && m.visible; m = m.submenu) {
-            // (the popup's place and size: the binding's triggers)
+            // The binding's triggers
             void [m.x, m.y, m.width, m.height, m.opened];
             const bg = m.background;
             if (bg === null)
@@ -76,7 +65,7 @@ Item {
         property var trigger: null
         property var onPick: null
         property bool alignEnd: false
-        // What had the focus when the menu opened, and why it had it
+        // What had the focus when the menu opened, and why
         property Item back: null
         property int backReason: Qt.OtherFocusReason
     }
@@ -113,8 +102,7 @@ Item {
                 pick(entry);
         }
         onClosed: {
-            // Qt gives the focus back with its popup reason; putting back the
-            // reason it had shows a focus ring only where one showed before
+            // Qt gives the focus back with its popup reason; the old reason shows a ring only where one showed
             const back = own.back as T.Control;
             own.back = null;
             if (back !== null && back.activeFocus)

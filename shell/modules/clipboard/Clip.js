@@ -2,15 +2,13 @@
 .import "../../services/Match.js" as Match
 .import "../../theme/Oklab.js" as Oklab
 
-// cliphist's list output parsed into entries, and the search over them (for
-// Clipboard.qml and its gallery fixture). Entry: { key ("<db>-<id>"), id, db,
-// preview, text, map (Match.foldMap), kind, path, more } and by kind: "image"
-// (fmt, w, h, size), "large" (the placeholder for an image over the cap; copies
-// nothing), "link", "colour" (swatch "#aarrggbb"), "text". path: the first file a
-// text names; kindOf() makes it "file" once it exists. A preview cut short is text.
+// cliphist's list output parsed into entries, and the search over them. Entry: { key ("<db>-<id>"), id,
+// db, preview, text, map (Match.foldMap), kind, path, more } and by kind: "image" (fmt, w, h, size),
+// "large" (placeholder for an image over the cap; copies nothing), "link", "colour" (swatch
+// "#aarrggbb"), "text". path: the first file a text names; kindOf() makes it "file" once it exists.
+// A preview cut short is text.
 
-// The text clipboard.sh stores in place of an image over its cap, followed by
-// the image's type ("\u0001myelin:too-large image/png")
+// Stored in place of an image over clipboard.sh's cap, followed by the image's type
 const PLACEHOLDER = "\u0001myelin:too-large ";
 
 // cliphist's preview of an image: [[ binary data 12 KiB png 800x600 ]]
@@ -19,9 +17,8 @@ const url = /^(?:(?:https?|file):\/\/\S+|mailto:\S+)$/i;
 const fileUrl = /^file:\/\/(?:localhost)?(\/\S*)$/i;
 const number = /^[+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(%?)$/;
 
-// The list output (one "<id>\t<preview>" line per entry, newest first) as
-// entries; an entry of `old` with the same key and preview is kept as it
-// was, so the panel keeps its row
+// "<id>\t<preview>" lines, newest first; an entry of `old` with the same key and preview is kept as
+// it was, so the panel keeps its row
 function parse(text, db, old) {
     const known = {};
     for (const e of old)
@@ -39,7 +36,7 @@ function parse(text, db, old) {
     return out;
 }
 
-// An entry's key: its list and its cliphist id ("pinned-12")
+// "pinned-12"
 function keyOf(db, id) {
     return db + "-" + id;
 }
@@ -90,14 +87,13 @@ function entry(key, id, db, preview) {
     return e;
 }
 
-// The kind the panel shows: a text or link entry naming a file that exists
-// (`files`: { <key>: true }, from Clipboard.files) is a "file"
+// A text or link entry naming a file that exists (`files`: { <key>: true }) is a "file"
 function kindOf(e, files) {
     return e.path !== "" && files[e.key] === true ? "file" : e.kind;
 }
 
-// The file paths a text names: itself when it is one path (`/…` or `~/…`),
-// the paths of its file:// URLs when it is nothing else, else none
+// Itself when it is one path (`/…` or `~/…`), the paths of its file:// URLs when it is nothing else,
+// else none
 function filePaths(text) {
     if (text.startsWith("/") || text.startsWith("~/"))
         return [text];
@@ -150,8 +146,8 @@ function colour(text) {
     return "";
 }
 
-// A colour function's arguments, comma ("1, 2, 3, 0.5") or space syntax
-// ("1 2 3 / 0.5"), as [{ value, percent }]; null when one isn't a number
+// Comma ("1, 2, 3, 0.5") or space syntax ("1 2 3 / 0.5") as [{ value, percent }]; null when one isn't
+// a number
 function args(inner) {
     let parts;
     if (inner.includes(",")) {
@@ -181,7 +177,7 @@ function alpha(x) {
     return x.percent ? x.value / 100 : x.value;
 }
 
-// sRGB channels and an alpha (0..1, clamped) as "#aarrggbb"
+// sRGB channels and alpha (0..1, clamped) as "#aarrggbb"
 function hex(rgb, a) {
     const byte = v => {
         const n = Math.round(Math.min(1, Math.max(0, v)) * 255);
@@ -190,14 +186,12 @@ function hex(rgb, a) {
     return "#" + byte(a) + rgb.map(byte).join("");
 }
 
-// The folded words of a query
 function words(query) {
     return Match.fold(query).split(/\s+/).filter(w => w !== "");
 }
 
-// Entries of both lists matching every word of `query` (any case, accents
-// ignored), pinned first. A history text entry that is also pinned (same
-// preview, not cut short) shows only once.
+// Entries of both lists matching every word (any case, accents ignored), pinned first. A history text
+// entry also pinned (same preview, not cut short) shows once.
 function search(entries, pinned, query) {
     const w = words(query);
     const match = e => w.every(x => e.map.text.includes(x));
@@ -205,8 +199,7 @@ function search(entries, pinned, query) {
     return pinned.filter(match).concat(entries.filter(e => match(e) && !(e.kind !== "image" && pinnedTexts.has(e.preview))));
 }
 
-// The letters of an entry's text to light for `query`: [start, end) ranges
-// of the text, each word's first match
+// [start, end) ranges of the entry's text to light, each word's first match
 function ranges(e, query) {
     return Match.wordRanges(e.map, words(query));
 }

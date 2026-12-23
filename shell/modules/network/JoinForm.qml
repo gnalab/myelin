@@ -13,10 +13,9 @@ import qs.widgets
 
 import "../../lib/Exit.js" as Exit
 
-// The form lines of an open Wi-Fi box, by `kind`: "" the connected network's
-// details, "password" a new network's key, "enterprise" a new 802.1X network,
-// "other" a hidden one (the last two through nmcli). What was typed goes only to
-// Network (the key on stdin), never into a log or a setting.
+// Form lines of an open Wi-Fi box by `kind`: "" connected network's details, "password" a new network's
+// key, "enterprise" a new 802.1X network, "other" a hidden one (the last two through nmcli). What was
+// typed goes only to Network (the key on stdin), never into a log or a setting.
 ColumnLayout {
     id: root
 

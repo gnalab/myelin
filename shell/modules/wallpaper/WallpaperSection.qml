@@ -12,22 +12,15 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// Wallpaper picker, the Look panel's first, pinned section: a strip over wallpaper.folder with the
-// selected image large in the middle and dimmed neighbours, a caption ("name", "n / total"), and
-// with perScreen and several outputs a screen Chip whose Menu picks "All screens" or an output.
-// Frames are 16:9 for the island's output and "All screens"; another output's frame takes its
-// aspect relative to that one, shrunk to fit the panel.
-//
-// Keys (see `keys`): arrows and the wheel move by one, PageUp/PageDown by 5, Home/End; Tab and
-// Shift+Tab between strip and Chip. By wallpaper.pick: "move" sets the selection after a pause
-// (Enter closes); "preview" shows it on the desktop after the pause and "enter" shows nothing,
-// both keep it only on Enter and restore the previous image on any other close. "All screens"
-// sets every output and drops their own picks. Thumbnails load only within `near` frames.
+// Wallpaper picker, the Look panel's first section: a strip over wallpaper.folder (selection large, neighbours
+// dimmed), a caption and, with perScreen and several outputs, a screen Chip ("All screens" or an output).
+// Keys: arrows/wheel by one, PageUp/PageDown by 5, Home/End, Tab between strip and Chip. wallpaper.pick:
+// "move" sets after a pause; "preview" and "enter" keep it only on Enter and restore on any other close.
+// "All screens" drops the outputs' own picks. Thumbnails load only within `near` frames.
 PanelSection {
     id: root
 
     readonly property var config: Settings.values.wallpaper
-    // "preview" or "enter": a move only selects, Enter keeps it
     readonly property bool confirms: config.pick !== "move"
     readonly property bool previews: config.pick === "preview"
     readonly property var items: Wallpapers.items
@@ -51,9 +44,7 @@ PanelSection {
     }
     readonly property real aspect: target === "" ? 16 / 9 : 16 / 9 * aspectOf(target) / aspectOf(IslandState.output)
 
-    // The panel's room inside its padding (none before it is in one) less the caption and the chip
     readonly property real frameRoom: Math.max(0, (panel()?.innerMaxHeight ?? 0) - caption.implicitHeight - column.spacing - 2 * Theme.gapSmall - (screenControl ? chip.implicitHeight + column.spacing : 0))
-    // Strip width (the column's, also while it hides) less a sliver of each neighbour
     readonly property real frameMaxWidth: Math.max(0, column.width - 6 * Theme.wallpaperGap)
     // Landscape: the standard height; portrait: as high as a landscape frame is wide
     readonly property real naturalWidth: aspect >= 1 ? Theme.wallpaperFrameWidth * 9 / 16 * aspect : Theme.wallpaperFrameWidth * aspect
@@ -71,7 +62,6 @@ PanelSection {
     pinned: true
     title: "Wallpaper"
     focusTarget: keyScope
-    // For the key help; press() implements them
     keys: (screenControl ? [
             {
                 keys: "Tab, then Enter",
@@ -174,7 +164,6 @@ PanelSection {
         return Wallpapers.pathFor(name);
     }
 
-    // Flushes a waiting set, ends the preview, selects what `name` shows
     function chooseScreen(name: string): void {
         pause.stop();
         flush();
@@ -265,7 +254,6 @@ PanelSection {
             move(step);
     }
 
-    // Centre offset of the frame `t` frames from the middle
     function offsetAt(t: real): real {
         const a = Math.abs(t);
         return Math.sign(t) * (a <= 1 ? a * firstStep : firstStep + (a - 1) * step);
@@ -281,7 +269,6 @@ PanelSection {
         jumpTo(Wallpapers.pathFor(target));
         chip.focus = false;
     }
-    // Any close flushes a waiting set and ends the preview
     onClosed: {
         pause.stop();
         flush();
@@ -363,7 +350,6 @@ PanelSection {
         }
     }
 
-    // The section's focusTarget; holds the Chip too
     FocusScope {
         id: keyScope
 
@@ -454,7 +440,6 @@ PanelSection {
                     reason: folderFit.elidedText
                 }
 
-                // EmptyState's secondary line, at its width
                 TextMetrics {
                     id: folderFit
 

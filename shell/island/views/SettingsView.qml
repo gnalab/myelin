@@ -14,14 +14,11 @@ import qs.theme
 import qs.widgets
 import "../../services/Match.js" as Match
 
-// The settings page: every key with its value in effect, in groups (the
-// core's and one per module, <module>.enable first; a module that is off
-// shows only that switch). Typing searches the open group, or at the root
-// every group (Match.fold). A change applies at once and goes to
-// overrides.json (Settings.setOverride). Read-only (settings.overrides
-// false, overrides.json broken, or settings.json not writable): values show
-// as text with a copy-as-JSON button; Reset stays for what overrides.json
-// holds unless it is broken (nothing writes over it).
+// The settings page: every key with its value in effect, in groups (the core's, one per module with
+// <module>.enable first; an off module shows only that). Typing searches the open group, or every group at
+// the root. A change applies at once and goes to overrides.json. Read-only (settings.overrides false,
+// overrides.json broken, settings.json not writable): values as text with a copy-as-JSON button; Reset
+// stays for what overrides.json holds unless it is broken.
 ListPanel {
     id: root
 
@@ -31,20 +28,18 @@ ListPanel {
     property bool probeFile: true
     property bool canOpen: fileState === "rw" && Tools.available("xdg-open")
     readonly property bool readOnly: !Settings.overridesOn || Settings.overridesBroken || fileState === "ro"
-    // The read-only notice row: { title, detail }
     readonly property var notice: ({
             title: Settings.overridesBlocked || "Declared in settings.json",
             detail: "read-only"
         })
     property string lastCopy: ""
-    // A refused change: { key, text }, or null
+    // { key, text }, or null
     property var refused: null
 
-    // The open group's id; "" at the root
+    // "" at the root
     property string groupId: ""
-    // The keys left off the page (a module's while it is off, a `hide` key whose
-    // needs aren't met). A text, so the groups are rebuilt only when it changes
-    // (a held stepper keeps its row).
+    // A module's keys while it is off, a `hide` key whose needs aren't met. A text, so the groups rebuild only
+    // when it changes (a held stepper keeps its row).
     readonly property string hiddenKeys: Settings.entries.filter(e => e.module !== "" && e.key !== `${e.module}.enable` && !Settings.isOn(`${e.module}.enable`) || e.needs?.hide && !Settings.needsMet(e.needs)).map(e => e.key).join(" ")
     readonly property var groups: buildGroups(Settings.entries, Views.all, hiddenKeys.split(" "))
     readonly property var current: groups.find(g => g.id === groupId) ?? null
@@ -114,9 +109,8 @@ ListPanel {
         return typeof d === "number" ? "number" : "text";
     }
 
-    // The groups and their rows (`hidden` left out): rows { kind, key, label,
-    // unit, step, advanced, needs, group, groupId, folded }, groups { kind
-    // "group", id, title, icon, rows, advanced, fold (its Advanced row), folded }
+    // Rows { kind, key, label, unit, step, advanced, needs, group, groupId, folded }, groups { kind "group",
+    // id, title, icon, rows, advanced, fold (its Advanced row), folded }
     function buildGroups(entries: var, views: var, hidden: var): var {
         const shown = entries.filter(e => !(hidden ?? []).includes(e.key));
         const word = e => e.key.split(".")[0];
@@ -165,8 +159,7 @@ ListPanel {
                 make(`core:${g.title}`, g.title, g.icon, shown.filter(e => e.module === "" && g.words.includes(word(e))));
                 continue;
             }
-            // One per module, by its first panel's place in the dock, else its first
-            // titled section's
+            // By its first panel's place in the dock, else its first titled section's
             const names = [...new Set(shown.filter(e => e.module !== "").map(e => e.module))];
             const info = n => {
                 const own = views.findIndex(v => v.module === n);
@@ -235,8 +228,7 @@ ListPanel {
         return text.length > 40 ? text.slice(0, 39) + "…" : text;
     }
 
-    // The warn line of a value a file got wrong, e.g. "300 in settings.json is
-    // above 150"
+    // E.g. "300 in settings.json is above 150"
     function issueText(key: string, issue: var): string {
         const file = fileName(issue.path);
         if (issue.names)
@@ -273,7 +265,7 @@ ListPanel {
         Quickshell.clipboardText = lastCopy;
     }
 
-    // Selects `key`'s row, opened, and focuses its field (the gallery and tests)
+    // Opened, its field focused (the gallery and tests)
     function editKey(key: string): void {
         const row = groups.reduce((all, g) => all.concat(g.rows, g.advanced), []).find(r => r.key === key);
         if (!row)
@@ -380,12 +372,12 @@ ListPanel {
         return true;
     }
 
-    // Its Key's step, else 1 (the settings suite wants one or the other)
+    // Else 1 (the settings suite wants one or the other)
     function stepOf(entry: var): real {
         return entry.step > 0 ? entry.step : 1;
     }
 
-    // The panel's own keys, before the search field's
+    // Before the search field's
     function ownKeys(event: var): bool {
         if (helpKey(event, query === ""))
             return true;

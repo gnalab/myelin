@@ -6,13 +6,11 @@ import QtQuick.Templates as T
 import qs.theme
 import qs.widgets
 
-// A value that opens a choice or names a mode (an output device, a screen): Qt's button as a pill with
-// an optional icon, the value as `text`, an optional dimmer `detail`, and with `chevron` a chevron (it
-// opens a Menu). `dot`: a Theme.good dot before it (a player busy in the background). `active` and
-// `menuOpen` light it in the accent (the view sets both). A click, Space or Enter (a held one once) emits
-// `clicked`, with `chevron` `opened` too. A press takes no keyboard focus; the chip takes the press, so
-// a row under it doesn't see the click. Too narrow for its text, the text elides and scrolls while
-// hovered; the rest keeps its size.
+// A value that opens a choice or names a mode (an output, a screen): a pill with an optional icon, `text`,
+// a dimmer `detail`, with `chevron` a chevron (it opens a Menu). `dot`: a Theme.good dot before it. `active`
+// and `menuOpen` light it in the accent. A click, Space or Enter (a held one once) emits `clicked`, with
+// `chevron` `opened` too. A press takes no keyboard focus; the chip takes the press, so a row under it
+// doesn't see the click. Too narrow, the text elides and scrolls while hovered.
 T.Button {
     id: root
 
@@ -27,7 +25,6 @@ T.Button {
 
     signal opened
 
-    // A click, from the pointer or a key
     function click(): void {
         clicked();
     }

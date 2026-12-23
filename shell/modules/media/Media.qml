@@ -10,10 +10,8 @@ import qs.services
 
 import "Players.js" as Players
 
-// The media players, over MPRIS, but those media.hide names, and the
-// current one: the player last used (an action from the media view or the
-// `media` IPC target, a pick) or that last started playing; before any of
-// that, the one playing, else the first (Players.current).
+// MPRIS players but those media.hide names, and the current one: the player last used (view action, IPC,
+// pick) or last started; before any, the one playing, else the first (Players.current).
 Singleton {
     id: root
 
@@ -21,17 +19,14 @@ Singleton {
     readonly property var players: Players.shown(Mpris.players.values, Settings.values.media.hide)
     // qmllint enable missing-property
     readonly property MprisPlayer player: Players.current(players, p => root.stamps[p.dbusName] ?? 0)
-    // One that plays, for Bus (idle.inhibitWhenPlaying)
     readonly property MprisPlayer playingPlayer: Players.playing(players)
     readonly property bool available: player !== null
-    // When each player (by bus name) was last used or started, as a count
-    // that goes up: { dbusName: n }; a player that goes away is forgotten
+    // { dbusName: n }: when each player was last used or started (a rising count); gone players are forgotten
     property var stamps: ({})
     property int stampCount: 0
     // Set while a view shows the position (the Timer below polls it)
     property bool watchPosition: false
 
-    // `p` is used or started now: it becomes the current one
     function stamp(p: var): void {
         if (!p)
             return;
@@ -73,7 +68,6 @@ Singleton {
         }
     }
 
-    // seconds: where to jump to in the current track
     function seek(seconds: real): void {
         if (Players.can(player).seek) {
             stamp(player);
@@ -81,20 +75,18 @@ Singleton {
         }
     }
 
-    // Jumps `seconds` on (back, below 0) from where it is
+    // Jumps `seconds` on (back, below 0)
     function seekBy(seconds: real): void {
         if (player)
             seek(player.position + seconds);
     }
 
-    // The open windows (Wayland toplevels), to find a player's own
     // qmllint disable missing-property
     readonly property var windows: ToplevelManager.toplevels.values
     // qmllint enable missing-property
 
-    // Brings the current player's window up: the player is asked, and its
-    // window (Players.windowOf) is focused, as a compositor such as niri
-    // lets no app focus itself (the ask only marks it urgent)
+    // Asks the player and focuses its window (Players.windowOf): niri lets no app focus itself (the ask only
+    // marks it urgent)
     function raise(): void {
         if (Players.can(player, windows).raise) {
             stamp(player);
@@ -104,19 +96,17 @@ Singleton {
         }
     }
 
-    // Makes a shown player the current one (a pick is a use)
+    // A pick is a use
     function select(p: var): void {
         if (players.includes(p))
             stamp(p);
     }
 
-    // Makes the next shown player the current one, round to the first
     function selectNext(): void {
         select(Players.step(players, player, 1));
     }
 
-    // Every player, ignored ones too: one that starts playing (or is
-    // playing when it appears) is stamped
+    // Every player, ignored ones too: one that starts playing (or plays when it appears) is stamped
     Instantiator {
         model: Mpris.players
 
@@ -143,8 +133,8 @@ Singleton {
         // qmllint enable missing-property
     }
 
-    // MprisPlayer signals a position change only when asked (or on a jump):
-    // ask once a second while the position is on screen, and when it opens
+    // MprisPlayer signals a position change only when asked (or on a jump): ask once a second while the
+    // position is on screen, and when it opens
     Timer {
         running: root.watchPosition && root.player !== null && root.player.isPlaying
         repeat: true

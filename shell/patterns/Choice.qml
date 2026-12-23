@@ -4,8 +4,8 @@ import QtQuick
 
 import qs.controls
 
-// One of a few values of a form: `options` of { value, label }; a pick emits `chosen(value)`, ignored
-// while `form` is busy.
+// One of a few values of a form: `options` of { value, label }; a pick emits `chosen(value)`, ignored while
+// `form` is busy
 Segmented {
     id: root
 

@@ -8,15 +8,10 @@ import qs.services
 
 import "Clip.js" as Clip
 
-// Gallery fixture for modules/clipboard/Clipboard.qml: the world's history and
-// pinned lists as cliphist lists them (one preview per line; an image is
-// "[[ binary data 12 KiB png 800x600 ]]"), parsed and searched by the real
-// rules (Clip.js), with generated thumbnails; nothing is copied or pasted.
-// The files that exist are the world's wallpapers (world.wallpapers: dir and
-// item names).
-//
-// world.clipboard: { history: [preview], pinned: [preview], thumbnails: {
-// <preview>: <image> } }
+// Gallery fixture for Clipboard.qml: the world's history and pinned lists as cliphist lists them (one
+// preview per line; an image is "[[ binary data 12 KiB png 800x600 ]]"), parsed and searched by Clip.js,
+// with generated thumbnails; nothing is copied or pasted. Existing files: the world's wallpapers.
+// world.clipboard: { history: [preview], pinned: [preview], thumbnails: { <preview>: <image> } }
 Singleton {
     id: root
 
@@ -64,8 +59,7 @@ Singleton {
         return Clip.kindOf(entry, files);
     }
 
-    // The previews as cliphist lists them, ids counted down from `firstId`
-    // (the newest, highest id, first), through the real parse
+    // Ids counted down from `firstId` (newest first), through the real parse
     function parse(previews: var, db: string, firstId: int): var {
         return Clip.parse(previews.map((preview, i) => `${firstId + previews.length - i}\t${preview}`).join("\n"), db, []);
     }

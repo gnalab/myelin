@@ -11,18 +11,17 @@ import qs.widgets
 
 import "History.js" as History
 
-// Notification peek content (kind "notification", data: { entry }): "App · Summary" and one body
-// line; the right slot shows progress and `+n` waiting, or under the pointer the first two actions
-// (primary nearest the edge; wrapped below when too long, PeekContent.slotWraps). A click runs the
-// action (notifications.peekClick "action") or opens the clickOpens target, else the notifications
-// view with this entry selected. A right-click dismisses it. Empty while fading out after the
-// notification is gone.
+// Notification peek (kind "notification", data: { entry }): "App · Summary" and one body line; the
+// right slot shows progress and `+n` waiting, or under the pointer the first two actions (primary
+// nearest the edge; wrapped below when too long). A click runs the action (peekClick "action") or opens
+// the clickOpens target, else the notifications view on this entry. Right-click dismisses. Empty while
+// fading out after the notification is gone.
 PeekContent {
     id: root
 
     // Null once the notification is gone
     readonly property NotificationEntry entry: info.entry ?? null
-    // Under the pointer: the first two actions, primary first
+    // Primary first
     readonly property var actions: hovered && entry ? History.actionOrder(Array.from(entry.actions).slice(0, 2)) : []
     readonly property bool progressShown: actions.length === 0 && (entry?.progress ?? -1) >= 0
     readonly property bool countShown: actions.length === 0 && Notifications.queue.length > 0

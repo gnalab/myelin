@@ -7,11 +7,9 @@ import Quickshell.Io
 
 import qs.lib
 
-// The user the lock screen shows: the login name ($USER), the full name (the
-// first GECOS field `getent passwd <login>` gives, so LDAP and systemd-homed
-// users have theirs too; else the login) and the picture (AccountsService's
-// for the login, else ~/.face; "" for none). Read once at start, so no lock
-// frame waits for it; a missing file is no error.
+// The user the lock screen shows: login ($USER), full name (the first GECOS field of `getent passwd`, so
+// LDAP and systemd-homed users have theirs; else the login) and picture (AccountsService's, else ~/.face;
+// "" for none). Read once at start, so no lock frame waits; a missing file is no error.
 Singleton {
     id: root
 
@@ -21,7 +19,7 @@ Singleton {
 
     property string fullName: ""
 
-    // getent's line: name:password:uid:gid:GECOS:home:shell
+    // name:password:uid:gid:GECOS:home:shell
     function parse(text: string): void {
         const fields = text.split("\n")[0].split(":");
         if (fields.length >= 5 && fields[0] === login)

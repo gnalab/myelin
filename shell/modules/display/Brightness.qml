@@ -11,10 +11,9 @@ import qs.services
 import "Links.js" as Links
 import "Outputs.js" as Outputs
 
-// Brightness of the built-in backlight, the keyboard light (sysfs, written with
-// brightnessctl, which falls back to logind) and external monitors (DDC/CI VCP 10
-// through ddcutil; needs /dev/i2c-* access). Levels are 0..1; the backlight
-// follows display.exponent like `brightnessctl -e`. Only while `live`.
+// Brightness of the backlight and keyboard light (sysfs, written with brightnessctl, which falls back
+// to logind) and external monitors (DDC/CI VCP 10 through ddcutil; needs /dev/i2c-* access). Levels
+// are 0..1; the backlight follows display.exponent like `brightnessctl -e`. Only while `live`.
 Singleton {
     id: root
 
@@ -29,7 +28,7 @@ Singleton {
     readonly property var displays: devices.filter(d => d.kind !== "leds" && d.max > 0)
     readonly property var keyboard: sysDevices.find(d => d.kind === "leds" && d.max > 0) ?? null
 
-    // Set by DisplaySection: DDC monitors (not polled) are read on opening
+    // DisplaySection sets it: DDC monitors (not polled) are read on opening
     property bool viewing: false
 
     readonly property int ddcSettle: 250
@@ -94,8 +93,8 @@ Singleton {
             onTriggered: root.kick(device)
         }
 
-        // Read on demand (readSysfs), so a read can't overlap a write's bookkeeping;
-        // the watch only signals, readSysfs() reloads
+        // Read on demand (readSysfs) so a read can't overlap a write's bookkeeping; the watch only
+        // signals, readSysfs() reloads
         property FileView view: FileView {
             path: device.dir === "" ? "" : device.dir + (device.kind === "leds" ? "/brightness" : "/actual_brightness")
             preload: false
@@ -143,8 +142,8 @@ Singleton {
         return clampRaw(d, curveRaw(d, level));
     }
 
-    // One step (dir 1 or -1) from `target`, like brightnessctl's relative step:
-    // through the curve, at least one raw unit; a few-step keyboard light moves one
+    // One step (dir 1 or -1), like brightnessctl's relative step: through the curve, at least one
+    // raw unit; a few-step keyboard light moves one
     function stepRaw(d: var, dir: int): int {
         const cur = d.target;
         let mod = dir;
@@ -162,8 +161,8 @@ Singleton {
         return d !== null && devices.includes(d);
     }
 
-    // Shown at once, written when the device is free (DDC: ddcSettle ms after the
-    // last change). False when the device has or gets it already.
+    // Shown at once, written when the device is free (DDC: ddcSettle ms after the last change).
+    // False when the device has or gets it already.
     function setRaw(d: var, v: int): bool {
         if (!alive(d) || d.max <= 0 || v === d.target)
             return false;
@@ -204,8 +203,8 @@ Singleton {
         return there.length > 0 ? there : displays;
     }
 
-    // Applies `f(display)` (a raw value) to the key targets; a linked one on
-    // `output` (else the first) leads the linked group. Returns the display to peek.
+    // `f(display)` gives a raw value for each key target; a linked one on `output` (else the first)
+    // leads the linked group. Returns the display to peek.
     function change(output: string, f: var): var {
         const targets = keyTargets(output);
         const leader = Outputs.onOutputOrFirst(targets.filter(d => d.linked), output);
@@ -261,8 +260,8 @@ Singleton {
         Log.warnOnce("brightness", key, text);
     }
 
-    // The waiting write, else (DDC) a due read; DDC jobs wait for a detect and for
-    // the changes to settle. One job per device; detect waits for every bus.
+    // The waiting write, else (DDC) a due read. DDC jobs wait for a detect and for the changes to
+    // settle; one job per device; detect waits for every bus.
     function kick(d: var): void {
         if (!alive(d) || d.job.running || d.settle.running)
             return;
@@ -330,8 +329,7 @@ Singleton {
             Qt.callLater(() => root.kick(d));
     }
 
-    // A tool that could not be started: Tools warned at start when it isn't on PATH, so only a tool found
-    // there is logged
+    // Tools warned at start for a tool not on PATH, so only a found tool that failed to start is logged
     function notStarted(tool: string, without: string): void {
         if (Tools.available(tool))
             warnOnce(tool + "-start", `${tool} could not be started; ${without}`);
@@ -466,9 +464,9 @@ Singleton {
             d.destroy();
     }
 
-    // `ddcutil detect`, terse or normal: [{ bus, output, model }] of the displays
-    // that answer. A block starts at "Display <n>"; any other unindented line (Invalid,
-    // Busy, Phantom, Removed display) ends it. Output: the DRM connector less "cardN-".
+    // `ddcutil detect`, terse or normal: [{ bus, output, model }] of the displays that answer. A block
+    // starts at "Display <n>"; any other unindented line (Invalid, Busy, Phantom, Removed) ends it.
+    // Output: the DRM connector less "cardN-".
     function parseDetect(text: string): var {
         const found = [];
         let cur = null;
@@ -554,8 +552,8 @@ Singleton {
         }
     }
 
-    // Re-reads after the open animation, DDC one monitor at a time: each ddcutil
-    // start forks this (big) process on the UI thread and would stutter the morph.
+    // Re-reads after the open animation, DDC one monitor at a time: each ddcutil start forks this (big)
+    // process on the UI thread and would stutter the morph.
     onViewingChanged: {
         ddcStep.stop();
         if (viewing && live)

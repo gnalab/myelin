@@ -1,5 +1,4 @@
-// Parsers for VpnNm: nmcli's profile list and failed `connection up`/`down` runs (nmcli runs with
-// LC_ALL=C, so its messages are fixed English).
+// Parsers for VpnNm: nmcli's profile list and failed runs (nmcli runs with LC_ALL=C: fixed English)
 .pragma library
 .import "../../lib/Exit.js" as Exit
 

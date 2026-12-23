@@ -9,12 +9,9 @@ import qs.services
 import "../../lib/Exit.js" as Exit
 import "CalcRules.js" as CalcRules
 
-// Gallery fixture for modules/launcher/Calculator.qml: qalc's answers come
-// from the world instead of a process.
-//
-// world.calculator: { qalc (found), pending (qalc still working: `waiting`
-// 150 ms after the text changed, like the real one), answers:
-// { <expression>: <qalc's answer> } (missing: qalc found no result) }
+// Gallery fixture for Calculator.qml: qalc's answers come from the world, not a process.
+// world.calculator: { qalc (found), pending (qalc still working: `waiting` 150 ms after the text
+// changed, like the real one), answers: { <expression>: <qalc's answer> } (missing: no result) }
 Singleton {
     id: root
 

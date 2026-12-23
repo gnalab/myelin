@@ -5,12 +5,10 @@ import Quickshell
 
 import qs.island
 
-// A tray item's menu as the island's Menu (IslandState.openMenu). A pick closes the island first,
-// then calls the entry's `triggered` (a window it raises gets the focus the island had).
-//
-// open() requests the entries (they arrive later) and shows the menu once there are some; it
-// follows the app's changes while shown. The wish ends when the menu closes, the island changes
-// state, another menu opens, or the item goes. Nothing of the menu is logged.
+// A tray item's menu as the island's Menu. A pick closes the island first, then calls the entry's
+// `triggered` (a window it raises gets the island's focus). open() requests the entries and shows once
+// there are some, following the app's changes. The wish ends when the menu closes, the island changes state,
+// another menu opens, or the item goes. Nothing of the menu is logged.
 Item {
     id: root
 
@@ -97,11 +95,9 @@ Item {
         id: own
 
         property bool wanted: false
-        // Created entries and submenu openers
         property var made: []
     }
 
-    // Called by the island's Menu
     QtObject {
         id: handlers
 

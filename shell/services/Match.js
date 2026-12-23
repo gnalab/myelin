@@ -1,16 +1,11 @@
 .pragma library
 
-// The launcher's matching (Apps): folding, how well a query matches an app's
-// search texts (its tier), the matched letters to light, and the name of the
-// program an entry runs; the clipboard's search (Clip.js) folds and lights
-// with it too. Pure functions over plain values.
-//
-// Texts are folded to lowercase without accents ("É" -> "e") one character at
-// a time, and every folded character remembers the characters of the original
-// it came from, so a match in the folded text maps back to the original even
-// where folding changes the length (decomposed accents, Hangul syllables).
+// The launcher's matching (Apps) and the clipboard search's folding and lighting (Clip.js). Pure functions.
+// Texts fold to lowercase without accents ("É" -> "e") one character at a time; each folded character
+// remembers its original range, so a match maps back where folding changes the length (decomposed accents,
+// Hangul syllables).
 
-// The tiers, best first; 0 is no match
+// Tiers, best first; 0 is no match
 const EXACT = 1;    // the name is the query
 const PREFIX = 2;   // the name starts with the query
 const WORD = 3;     // a word in the name starts with it
@@ -29,10 +24,8 @@ function foldChar(ch) {
     return ch.normalize("NFD").replace(marks, "").toLowerCase();
 }
 
-// { text, from, to }: the folded text, and for each of its characters the
-// range [from, to) of the original it came from. A character folding to
-// nothing (a separate accent) joins the range of the one before it, so a
-// lit "é" keeps its accent.
+// { text, from, to }: the folded text and each character's range [from, to) in the original. A character
+// folding to nothing (a separate accent) joins the one before it, so a lit "é" keeps its accent.
 function foldMap(s) {
     const src = String(s ?? "");
     let text = "";
@@ -57,13 +50,11 @@ function foldMap(s) {
     };
 }
 
-// Lowercase without accents ("É" -> "e")
 function fold(s) {
     return foldMap(s).text;
 }
 
-// The search texts of an app (Apps keeps them on each item): folded, the
-// name's and generic name's maps back to the original for lit letters
+// Folded; the name's and generic name's keep maps back to the original for lit letters
 function keys(name, generic, keywords, id, comment, categories, command) {
     const n = foldMap(name);
     const g = foldMap(generic);
@@ -82,9 +73,8 @@ function keys(name, generic, keywords, id, comment, categories, command) {
     };
 }
 
-// The folded file name of the program a desktop entry's command runs: past
-// `VAR=value` settings, `env` (with its options and settings) and
-// `flatpak run` (with its options); "" when there is none
+// The folded file name of the program a command runs: past `VAR=value`, `env` (options, settings) and
+// `flatpak run` (options); "" when there is none
 function execName(command) {
     const args = Array.from(command ?? []).map(a => String(a));
     let i = 0;
@@ -122,7 +112,7 @@ function textTier(text, q) {
     return wordStart(text, q) >= 0 ? 2 : text.indexOf(q) >= 0 ? 1 : 0;
 }
 
-// Where a word of text starts with q (past the first), else -1
+// Past the first word; -1: none
 function wordStart(text, q) {
     for (let i = text.indexOf(q, 1); i >= 0; i = text.indexOf(q, i + 1)) {
         if (separator.test(text[i - 1]))
@@ -131,8 +121,7 @@ function wordStart(text, q) {
     return -1;
 }
 
-// Where q sits in text: at its start (0), at a word's start, else anywhere
-// inside; -1 when it isn't there
+// At text's start (0), at a word's start, else anywhere inside; -1 when it isn't there
 function run(text, q) {
     if (text.startsWith(q))
         return 0;
@@ -140,8 +129,7 @@ function run(text, q) {
     return word >= 0 ? word : text.indexOf(q);
 }
 
-// The positions of q's letters (spaces left out) in text, in order and as
-// early as they come; null when they are not all there
+// q's letters (spaces left out) in order, as early as they come; null when not all there
 function letters(text, q) {
     const out = [];
     let from = 0;
@@ -155,8 +143,6 @@ function letters(text, q) {
     return out.length > 0 ? out : null;
 }
 
-// The best tier of the search texts `k` for the folded query `q`, 0 when
-// nothing matches
 function tier(k, q) {
     if (k.name === q)
         return EXACT;
@@ -179,11 +165,9 @@ function tier(k, q) {
     return 0;
 }
 
-// The letters to light for the folded query `q`: { name, generic }, each a
-// list of [start, end) ranges in the original text. The name's when it
-// matches (the run at its start or a word's start, else the run inside it,
-// else each letter in order), else the generic name's run; keywords and the
-// other texts never show.
+// { name, generic }, each a list of [start, end) ranges of the original. The name's when it matches (the
+// run at its start or a word's, else inside, else each letter), else the generic name's run; keywords
+// and the other texts never show.
 function ranges(k, q) {
     const none = {
         name: [],
@@ -212,10 +196,8 @@ function ranges(k, q) {
     return none;
 }
 
-// The letters to light for folded words that must each be in a text (the
-// clipboard's search): each word's first occurrence in the folded text of
-// `map` (a foldMap), as [start, end) ranges of the original text; a word not
-// in it lights nothing
+// The clipboard's search: each word's first occurrence in `map` (a foldMap), as [start, end) ranges of the
+// original; a missing word lights nothing
 function wordRanges(map, words) {
     const folded = [];
     for (const w of words) {
@@ -226,8 +208,7 @@ function wordRanges(map, words) {
     return original(map, folded);
 }
 
-// Folded ranges as ranges of the original text, in order, touching and
-// overlapping ones joined
+// Touching and overlapping ranges joined
 function original(map, folded) {
     const out = [];
     for (const r of folded.slice().sort((a, b) => a[0] - b[0])) {
@@ -242,9 +223,8 @@ function original(map, folded) {
     return out;
 }
 
-// The fewest edits (a letter added, dropped, changed or two swapped)
-// between q and the start of a word of text, when it is a small typo
-// (1 edit, 2 from 8 letters on; q of at least 4 letters); else 0
+// Edits (add, drop, change, swap two) between q and a word start of text when it is a small typo (1 edit,
+// 2 from 8 letters on; q of at least 4 letters); else 0
 function typo(text, q) {
     if (q.length < 4)
         return 0;
@@ -261,8 +241,7 @@ function typo(text, q) {
     return best <= limit ? best : 0;
 }
 
-// Optimal string alignment distance (Damerau-Levenshtein without
-// repeated edits of one place)
+// Optimal string alignment distance (Damerau-Levenshtein without repeated edits of one place)
 function distance(a, b) {
     const d = [];
     for (let i = 0; i <= a.length; i++) {

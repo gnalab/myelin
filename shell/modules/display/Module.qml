@@ -1,7 +1,6 @@
-// Display: the brightness of the laptop's panel, external monitors (DDC/CI)
-// and the keyboard light (Brightness.qml) as two sections of the shared Look
-// panel (Keyboard, then Display, under the wallpaper), set by the brightness
-// keys (`display` IPC) with a level peek.
+// Display: brightness of the laptop panel, external monitors (DDC/CI) and the keyboard light
+// (Brightness.qml) as two sections of the shared Look panel (Keyboard, then Display, under the
+// wallpaper), set by the brightness keys (`display` IPC) with a level peek.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -61,8 +60,7 @@ ModuleSpec {
             advanced: true
         }
     ]
-    // The settings page names and places the module's group by its first
-    // titled section (Display)
+    // The settings page names and places the group by its first titled section (Display)
     sections: [
         SectionSpec {
             panel: "look"
@@ -77,8 +75,7 @@ ModuleSpec {
     ]
     // A click on one opens the Look panel, the keyboard on its level
     peeks: [
-        // A brightness key: { level, output } (the display's output: its row
-        // takes the keys)
+        // A brightness key: { level, output } (the display's row takes the keys)
         PeekSpec {
             kind: "brightness"
             shape: "level"

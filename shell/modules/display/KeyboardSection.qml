@@ -7,18 +7,15 @@ import qs.island
 import qs.lib
 import qs.patterns
 
-// The keyboard light in the Look panel, under "Keyboard": the only level of
-// its kind, so the main form (its icon, the bar, the value). With at most 4
-// levels above off it is a level of steps: a tick at each step on the same
-// bar, the bar snapping to them, the value naming the step (stepNames);
-// keys and the wheel move a step. More levels: the plain bar with a
-// percent, which takes typing. Absent without a keyboard light.
+// Keyboard light in the Look panel, the only level of its kind: the main form. With at most 4 levels
+// above off it is a level of steps (ticks on the bar, snapping, the value naming the step; keys and
+// the wheel move a step). More levels: the plain bar with a percent, which takes typing. Absent without
+// a keyboard light.
 PanelSection {
     id: root
 
     readonly property var light: Brightness.keyboard
-    // The steps' names, from Off up (one per raw level), while its max is
-    // at most 4; else none: the plain bar
+    // One name per raw level from Off up, while its max is at most 4; else none (the plain bar)
     readonly property var stepNames: {
         const max = light?.max ?? 0;
         if (max < 1 || max > 4)
@@ -47,7 +44,7 @@ PanelSection {
         }
     ])
 
-    // The panel opened on this section: the keys, the level not focused
+    // Opened on this section: the keys, the level not focused
     function takeKeys(from: var): void {
         levelKeys.take(null);
     }

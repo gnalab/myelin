@@ -7,21 +7,17 @@ import QtQuick.Templates as T
 import qs.theme
 import qs.widgets
 
-// An action as an icon over its label, without a frame (the power panel's actions). A click or Space
-// emits `clicked`. Tiles in a row share its width evenly. `lit` (a toggle that is on): the accent fill,
-// the selection fill under the pointer. `holding` (the view times the hold): a ring around the glyph
-// fills to `progress` (0 to 1). `armed` (a second click runs it): glyph and label in bad. A press takes
-// no keyboard focus.
+// An action as an icon over its label, no frame (the power panel). A click or Space emits `clicked`; tiles
+// share a row's width evenly. `lit`: accent fill. `holding`: a ring around the glyph fills to `progress`
+// (0 to 1). `armed` (a second click runs it): glyph and label in bad. A press takes no keyboard focus.
 T.AbstractButton {
     id: root
 
-    // A toggle (lit while on)
     property bool toggles: false
     property bool lit: false
     property bool holding: false
     property real progress: 0
     property bool armed: false
-    // Its glyph's and label's colour
     readonly property color ink: armed ? Theme.bad : lit || holding ? Theme.accentInk : hovered ? Theme.ink : Theme.inkDim
 
     focusPolicy: Qt.NoFocus
@@ -83,8 +79,8 @@ T.AbstractButton {
                 name: root.icon.name
                 color: root.ink
 
-                // The hold ring: a track and the accent's arc clockwise from the top, outside the layout so
-                // the label stays put
+                // The hold ring: a track and the accent's arc clockwise from the top, outside the layout so the
+                // label stays put
                 Canvas {
                     id: holdRing
 

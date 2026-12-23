@@ -4,8 +4,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Values as the island writes them.
-// Imports only QtQuick, QtQml and Quickshell: every layer may use it.
+// Values as the island writes them. Imports only QtQuick, QtQml and Quickshell: every layer may use it.
 Singleton {
     // A fraction (0 to 1) as a whole percent: 0.425 -> "43%"
     function percent(fraction: real): string {
@@ -31,7 +30,6 @@ Singleton {
         return unit === "" || unit === "%" ? unit : " " + unit;
     }
 
-    // A value with its unit: "5%", "300 ms"
     function withUnit(value: var, unit: string): string {
         return String(value) + unitText(unit);
     }

@@ -1,9 +1,8 @@
-// The height of a panel's list (ListBox, a growable ScrollBox) in the room its PanelView gives it.
 .pragma library
 
-// All of `content` while it fits `room`, else whole rows (`rowHeight`, `gap` between them) and half of the
-// next, so the cut runs through a row's middle; never under the floor: two rows and a half (all of
-// `content` when shorter). `rowHeight` 0 (rows of no one height): no cut to rows, the floor 2.5 `tall`.
+// A panel list's height (ListBox, a growable ScrollBox) in `room`: all of `content` while it fits, else whole
+// rows (`rowHeight`, `gap`) and half the next, so the cut runs through a row's middle; never under two and a
+// half rows (all of `content` when shorter). `rowHeight` 0: no cut to rows, the floor 2.5 `tall`.
 function of(content, room, rowHeight, gap, tall) {
     if (rowHeight <= 0)
         return Math.max(Math.min(content, 2.5 * tall), Math.min(content, room));

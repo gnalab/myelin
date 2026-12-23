@@ -7,13 +7,9 @@ import qs.patterns
 import qs.services
 import qs.theme
 
-// A panel with a search field over one list of rows: the keys that move the
-// selection (the list scrolls ahead of it) and Esc on the field. The view
-// declares the field (`field`, a Field with `listKeys`), which is the
-// panel's header, and the list (`listBox`, a ListBox), the body's one list
-// (it takes the room the rest of the body leaves), says how many rows the
-// keys reach (`count`) and reads `selected`. `topCount` rows the view shows
-// over the list come first in `selected`; the list's rows follow them.
+// A panel with a search field (`field`, its header) over one list (`listBox`): the move keys (the list
+// scrolls ahead of the selection) and Esc on the field. The view sets `count` and reads `selected`;
+// `topCount` rows shown over the list come first in `selected`.
 PanelView {
     id: root
 
@@ -21,31 +17,24 @@ PanelView {
 
     property Field field: null
     property ListBox listBox: null
-    // The selected row: 0 to count - 1, the rows above the list first
+    // 0 to count - 1, the rows above the list first
     property int selected: 0
-    // The rows Enter and the move keys reach
     property int count: 0
-    // Rows shown above the list that the keys reach before it
     property int topCount: 0
-    // true: the view brings the selection into view itself (a row that
-    // grows when selected is measured only after it opened), not select()
+    // The view reveals the selection itself (a row that grows when selected is measured only after it opened)
     property bool revealLater: false
-    // Esc on the field (island.escape): "clear" empties it first, "close"
-    // closes at once
+    // island.escape: "clear" empties the field first, "close" closes at once
     readonly property string escRule: Settings.values.island.escape
-    // Called on Esc before the rule above; returns true when it took the key
-    // (null: never)
+    // Called on Esc first; true when it took the key (null: never)
     property var beforeCancel: null
 
     readonly property bool escClears: escRule === "clear"
-    // What Esc does, for the key help
+    // For the key help
     readonly property string escText: escClears ? "Clear the field; close when empty" : "Close"
 
-    // select() moved the selection (a key or a call, not a refresh)
+    // A key or a call, not a refresh
     signal selectedByKeys(int index)
 
-    // Esc on `field`: its text goes, or on an empty field (escRule "close":
-    // always) the island closes
     function clearOrClose(field: var): void {
         if (escClears && field.text !== "")
             field.setText("");
@@ -53,8 +42,7 @@ PanelView {
             IslandState.close();
     }
 
-    // A move key: Up/Down (`wraps`) go round from the last row to the first
-    // and back; the other keys stop at the ends (select clamps)
+    // `wraps` (Up/Down) goes round; the other keys stop at the ends
     function move(delta: int, wraps: bool): void {
         if (count > 0)
             select(wraps ? ((selected + delta) % count + count) % count : selected + delta);
@@ -64,7 +52,7 @@ PanelView {
         selectAt(index, true);
     }
 
-    // select() without the rows ahead: the selection put back, not moved
+    // Without the rows ahead: the selection put back, not moved
     function selectAt(index: int, ahead: bool): void {
         if (count === 0)
             return;
@@ -74,9 +62,8 @@ PanelView {
             reveal(ahead);
     }
 
-    // The selected list row in view (a row above the list always is);
-    // `ahead`: with the rows past it a move key shows (ListBox.reveal), so
-    // a row above the list brings the list's first row
+    // `ahead`: with the rows past it a move key shows (ListBox.reveal); a row above the list brings the
+    // list's first row
     function reveal(ahead: bool): void {
         if (count === 0)
             return;
@@ -86,7 +73,7 @@ PanelView {
             listBox.reveal(0, false);
     }
 
-    // Rows that fit the list's height, for PageUp/PageDown
+    // For PageUp/PageDown
     function pageRows(): int {
         const row = listBox.itemAtIndex(Math.max(0, selected - topCount));
         const h = row ? row.height + listBox.spacing : Theme.rowHeight;

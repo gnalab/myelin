@@ -5,8 +5,8 @@ import QtQuick
 import qs.controls
 import qs.theme
 
-// A row's ground: the selection fill while `selected`, else the hover fill while `hovered`. Declare it
-// before the row's content.
+// A row's ground: the selection fill while `selected`, else the hover fill while `hovered`. Declare it before
+// the row's content.
 Item {
     id: root
 

@@ -2,38 +2,28 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-// One zone of the bar: its parts in a row, in the order of the settings, as
-// tall as the bar. `budget`: the widest its parts may get before the bar
-// would pass barMaxWidth, read only by the zone holding the part that folds
-// (foldAt, its index there; -1 elsewhere). `room`: the widest the zone may
-// draw (the centre's: what the sides and the gaps between the zones leave);
-// each part gets what the others as drawn leave of it (BarPart.maxWidth),
-// which a part that gives way (the clock) elides to. The budget and the
-// bar's room count the parts' natural widths (naturalWidth), never what
-// they give way to.
+// One zone of the bar: its parts in a row in settings order. `budget`: the widest its parts may get before
+// the bar passes barMaxWidth, read only by the zone holding the folding part (foldAt; -1 elsewhere).
+// `room`: the widest the zone may draw; each part gets what the others leave (BarPart.maxWidth), which a
+// part that gives way (the clock) elides to. Budget and room count natural widths, never the given-way ones.
 Item {
     id: zone
 
-    // The part names it holds (bar.left, bar.center or bar.right)
     required property var names
-    // The parts by their names: a Component of a BarPart each, null for a
-    // module's part while its module is off (BarView)
+    // A Component of a BarPart each; null for a module's part while its module is off
     required property var parts
     property real spacing: 0
     property real budget: 0
     property int foldAt: -1
     property real room: Infinity
 
-    // The wheel over a zone holding the workspace dots (BarView steps to the
-    // previous or next workspace)
+    // The wheel over the workspace dots
     signal scrolled(event: WheelEvent)
 
-    // The slots in order, kept as the Repeater adds and removes them
-    // (bindings reading itemAt() miss slots that come later)
+    // Kept as the Repeater adds and removes them (bindings reading itemAt() miss slots that come later)
     property var slotList: []
 
-    // The zone with room enough: its shown slots' natural widths and the
-    // spacings between them
+    // Shown slots' natural widths and their spacings
     readonly property real naturalWidth: {
         let w = 0;
         let n = 0;
@@ -46,14 +36,11 @@ Item {
         }
         return n === 0 ? 0 : w + spacing * (n - 1);
     }
-    // The room the part that folds has: the budget less the other shown
-    // parts' natural widths, the spacings and its own divider. Never reads
-    // its own slot's width or the zone's (a binding loop).
+    // The budget less the other shown parts' natural widths, spacings and its own divider. Never reads its own
+    // slot's width or the zone's (a binding loop).
     readonly property real foldRoom: foldAt < 0 ? 0 : roomAt(foldAt, budget, true)
 
-    // What `total` leaves the part at `index`: less the other shown slots
-    // (their natural widths, or as drawn), the spacings between them and
-    // its own divider
+    // `total` less the other shown slots (natural or drawn widths), the spacings and its own divider
     function roomAt(index: int, total: real, natural: bool): real {
         let others = 0;
         let n = 1;
@@ -70,14 +57,13 @@ Item {
         const divider = own && own.divided ? 1 + spacing : 0;
         return total - others - spacing * (n - 1) - divider;
     }
-    // How many items the part that folds draws (0 without one here)
+    // 0 without the folding part here
     readonly property int foldCount: {
         const own = foldAt < 0 ? null : slotList[foldAt] as Slot;
         return own && own.part ? own.part.count : 0;
     }
 
-    // A divider goes before the shown slot at `index` when the shown
-    // slot before it is a status part and it isn't, or the other way
+    // Between a status part and a non-status one
     function dividedAt(index: int): bool {
         const here = slotList[index] as Slot;
         for (let i = index - 1; here && i >= 0; i--) {
@@ -123,8 +109,7 @@ Item {
         }
     }
 
-    // Anywhere over the zone holding the dots: the previous or next
-    // workspace. The vertical wheel only.
+    // The vertical wheel only
     WheelHandler {
         target: null
         enabled: zone.names.includes("workspaces")

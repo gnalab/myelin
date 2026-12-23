@@ -1,4 +1,4 @@
-// The rule every hide list (media.hide, tray.hide, sound.hide, launcher.hide) follows.
+// The rule every hide list (media.hide, tray.hide, sound.hide, launcher.hide) follows
 .pragma library
 
 // True when one of `names` (an id, a title, …) equals an entry of `hide`, in any case; "" never matches.

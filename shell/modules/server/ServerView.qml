@@ -10,13 +10,12 @@ import qs.widgets
 
 import "ServerModel.js" as ServerModel
 
-// Server panel, read-only: per server its name, a line (server.metrics numbers and note, dimmed
-// when stale; only the failure, in bad, after a failed read), a coloured state word, and its
-// services as non-clickable rows. One server fills the header; several get a section each.
+// Server panel, read-only: per server its name, a line (server.metrics and note, dimmed when stale; only the
+// failure after a failed read), a state word and its services. One server fills the header; several get a
+// section each.
 PanelView {
     id: root
 
-    // Red while a server is down or can't be read
     dockLive: ({
             color: Server.anyDown ? Theme.bad : Theme.inkDim
         })
@@ -25,7 +24,6 @@ PanelView {
     readonly property bool single: servers.length === 1
     readonly property var only: single ? servers[0] : null
 
-    // The line shows the failure instead of the numbers
     function failed(s: var): bool {
         return ["error", "unreachable", "auth"].includes(s.state) && (s.note ?? "") !== "";
     }
@@ -52,7 +50,6 @@ PanelView {
         value: root.active
     }
 
-    // No keys of its own: the key help lists the shared ones
     helpQuestion: true
     helpClosesOnly: true
     onActiveChanged: {
@@ -80,7 +77,6 @@ PanelView {
         reason: "server.sources is empty"
     }
 
-    // Single server: its services
     ListBox {
         visible: root.single && (root.only?.services ?? []).length > 0
         values: root.single ? root.only.services.map(v => v.name) : []
@@ -96,7 +92,6 @@ PanelView {
         }
     }
 
-    // Several servers: a section each
     ListBox {
         visible: root.servers.length > 1
         values: root.servers.length > 1 ? root.servers.map(s => s.name) : []

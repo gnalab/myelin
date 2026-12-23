@@ -2,9 +2,8 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-// Gallery fixture for TrayMenuOpener.qml: `menu` is a plain entry list (array, or a list after a
-// model), an entry's `children` its submenu. While Tray.menusPending, `entries` wait for
-// Tray.feedMenus().
+// Gallery fixture for TrayMenuOpener.qml: `menu` is a plain entry list, `children` a submenu. While
+// Tray.menusPending, `entries` wait for Tray.feedMenus().
 QtObject {
     id: root
 

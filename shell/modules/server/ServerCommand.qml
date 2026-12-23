@@ -8,14 +8,12 @@ import qs.lib
 import "../../lib/Exit.js" as Exit
 import "ServerModel.js" as ServerModel
 
-// Server source "command": runs the user's `command` (argv) under `timeout 20`; its last non-empty
-// stdout line is a JSON object { reachable, uptime (s), cpu, mem, disk (%), load, services: [{ name,
-// running | state }] }. Its output is never logged, only how it failed and the exit code. poll()
-// emits `read` with { name, state, note, uptime, cpu, mem, disk, load, services }.
+// Server source "command": runs `command` (argv) under `timeout 20`; its last non-empty stdout line is a
+// JSON object { reachable, uptime (s), cpu, mem, disk (%), load, services: [{ name, running | state }] }.
+// Its output is never logged, only how it failed and the exit code.
 Scope {
     id: root
 
-    // From ServerModel.normalize
     required property var src
     readonly property var argv: src.command ?? []
 

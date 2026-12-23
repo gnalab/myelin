@@ -6,32 +6,27 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// The lock screen's password field: a pill with a bullet per typed character
-// and a caret, "Password" while empty; at its end the Caps Lock glyph (warn)
-// while it is on, then the layout's short name with more than one layout.
-// Focused: an accent ring. Checking: dimmed, the submitted length's bullets,
-// no ring, no caret; it stays so once PAM accepted, until the unlock. Wrong:
-// a bad ring over a bad tint, two shakes. Sized in the lock's unit
-// (`unit`, LockContent's L). It shows what Lock holds; the keys go to
-// LockContent's hidden field.
+// The lock's password field: a bullet per typed character and a caret ("Password" while empty), the Caps
+// Lock glyph while on, the layout's short name with more than one layout. Checking: dimmed, the submitted
+// length's bullets, no ring or caret, kept until the unlock once PAM accepted. Wrong: a bad ring and tint,
+// two shakes. It shows what Lock holds; keys go to LockContent's hidden field.
 Item {
     id: root
 
-    // What it shows: the Lock service, or LeaveCurtain's still copy of it
+    // The Lock service, or LeaveCurtain's still copy of it
     property var source: Lock
-    // L in px
+    // LockContent's L in px
     property real unit: 18
 
     readonly property string mode: source.state
     readonly property bool checking: mode === "verifying"
     readonly property bool wrong: mode === "wrong"
-    // The submitted password's length while it is checked and after it
-    // was accepted (the buffer is empty then)
+    // The buffer is empty while checked and after it was accepted
     readonly property int bullets: checking ? source.checking : source.length
     readonly property bool layouts: Compositor.layoutCount > 1
     readonly property bool caps: source.capsLock
 
-    // On screen (the caret blinks only then)
+    // The caret blinks only then
     property bool shown: true
 
     // `n` L in whole px
@@ -39,7 +34,7 @@ Item {
         return Math.round(n * unit);
     }
 
-    // The caret shows from now (the gallery calls it before a grab)
+    // The gallery calls it before a grab
     function restartBlink(): void {
         caret.on = true;
         blink.restart();
@@ -88,7 +83,6 @@ Item {
         font.letterSpacing: root.bullets > 0 ? root.l(Theme.lockBulletSpacing) : 0
     }
 
-    // After the bullets, before the placeholder
     Rectangle {
         id: caret
 
@@ -105,7 +99,7 @@ Item {
     Timer {
         id: blink
 
-        // The platform's blink (a full on-off cycle); 0: no blinking
+        // A full on-off cycle; 0: no blinking
         // qmllint disable missing-property
         interval: Qt.styleHints.cursorFlashTime / 2
         // qmllint enable missing-property

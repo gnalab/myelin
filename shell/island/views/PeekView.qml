@@ -10,13 +10,10 @@ import qs.registry
 import qs.theme
 import qs.widgets
 
-// Peek: one row with only what changed, shown for a moment in place of the
-// bar. A level or status peek shows what its PeekSpec.present makes of the
-// event's data; a wide peek shows its content (PeekContent: lead, two lines,
-// right slot). The pointer holds the peek; a click goes to the content, else
-// opens what the PeekSpec opens; scroll up or middle click dismisses.
-// IslandBody has two of these (IslandState.peekSlot), so one fades out
-// while the other comes in.
+// Peek: one row with only what changed, shown for a moment in place of the bar. A level or status peek shows
+// its PeekSpec.present; a wide peek its content (PeekContent). The pointer holds it; a click goes to the
+// content, else opens what the PeekSpec opens; scroll up or middle click dismisses. IslandBody has two, so
+// one fades out while the other comes in.
 IslandView {
     id: root
 
@@ -48,13 +45,11 @@ IslandView {
     readonly property bool wide: IslandState.widePeeks.includes(kind)
     readonly property var look: isLevel || isStatus ? PeekKinds.look(kind, info) : ({})
     readonly property int padding: wide ? Theme.notificationPeekPadding : Theme.peekPadding
-    // The right slot goes under the two lines: beside them the first line would
-    // keep fewer than three words
+    // Beside the two lines the first line would keep fewer than three words
     readonly property bool slotBelow: wide && (content?.slotWraps ?? false) && content.present && content.slotShown && implicitWidth - 2 * padding - Theme.peekIconSize - 2 * wideRow.columnSpacing - Math.ceil(contentLoader.implicitWidth) < Math.ceil(threeWords.advanceWidth)
 
     readonly property PeekContent content: contentLoader.item as PeekContent
-    // Its controls take clicks once the peek has been fully in for the content's
-    // armDelay with the same armKey; until then they show disabled
+    // Until then the controls show disabled
     property bool armed: false
     readonly property string armedFor: (content?.takesClicks ?? false) && active && opacity === 1 ? content.armKey : ""
 
@@ -104,13 +99,12 @@ IslandView {
         IslandState.closeWith("dismissed");
     }
 
-    // Ends the peek; a notification stays in the history
+    // A notification stays in the history
     function dismissToHistory(): void {
         IslandState.closeWith("dismissed");
     }
 
-    // One notch up dismisses (WheelSteps: a touchpad's small steps add up, natural scrolling counts
-    // the way the fingers move)
+    // One notch up dismisses (a touchpad's small steps add up; natural scrolling counts the fingers' way)
     WheelSteps {
         id: wheelSteps
 
@@ -237,8 +231,7 @@ IslandView {
             }
         }
 
-        // Left out while it has nothing to show. Synchronous: the content is there
-        // as soon as the kind is.
+        // Left out while it has nothing to show. Synchronous: the content is there as soon as the kind is.
         Loader {
             id: contentLoader
 

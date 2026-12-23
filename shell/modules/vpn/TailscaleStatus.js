@@ -1,5 +1,5 @@
-// Parsers for VpnTailscale: `tailscale status --json` read defensively (the format isn't stable),
-// exit nodes as rows, failed runs.
+// Parsers for VpnTailscale: `tailscale status --json` read defensively (the format isn't stable), exit
+// node rows, failed runs
 .pragma library
 .import "../../lib/Exit.js" as Exit
 .import "../../lib/Json.js" as Json
@@ -12,8 +12,7 @@ function parse(text) {
     return s !== null && typeof s === "object" && !Array.isArray(s) ? s : null;
 }
 
-// "ready" (Running, Starting, Stopped), "login" (NeedsLogin), "approval" (NeedsMachineAuth), else
-// "unknown"
+// "ready" (Running, Starting, Stopped), "login" (NeedsLogin), "approval" (NeedsMachineAuth), else "unknown"
 function state(s) {
     switch (s?.BackendState) {
     case "Running":
@@ -104,8 +103,7 @@ function subtitle(s) {
     return str(s?.CurrentTailnet?.Name);
 }
 
-// { kind, text }; kind "missing", "daemon", "denied", "flags" (`up` needs the user's flags),
-// "timeout", "failed"
+// { kind, text }; kind "missing", "daemon", "denied", "flags" (`up` needs the user's flags), "timeout", "failed"
 function failure(code, err) {
     if (Exit.kind(code) === "missing")
         return { kind: "missing", text: Exit.failText(code, "tailscale", "tailscale") };

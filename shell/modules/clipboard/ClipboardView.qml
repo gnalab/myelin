@@ -11,12 +11,9 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// The clipboard panel: pinned entries, a Divider, then the history; typing
-// searches. The selected row shows Pin and Remove; it opens (its whole text,
-// an image's preview) when a key or a click selected it, not the pointer
-// passing over it, and only keys and clicks scroll the list to it. keyList
-// says what every key does; the trash clears the history after a second
-// click.
+// Clipboard panel: pinned entries, a Divider, the history; typing searches. The selected row shows Pin
+// and Remove and opens (whole text, image preview) when a key or click selected it, not the pointer
+// passing; only keys and clicks scroll to it. The trash clears the history on a second click.
 ListPanel {
     id: root
 
@@ -118,7 +115,7 @@ ListPanel {
         followKey = "";
     }
 
-    // A click on a row: selected and open, then picked
+    // Selected and open, then picked
     function clicked(index: int): void {
         point(index);
         pointed = false;

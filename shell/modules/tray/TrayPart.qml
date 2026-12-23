@@ -9,9 +9,9 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// Tray bar part. Where it folds (`room` >= 0, BarView.foldZone) it draws the mic glyph, as many
-// icons as fit (at most tray.max) and a +n chip opening TrayView; elsewhere all icons. One Repeater
-// over Tray.shown, hiding past `count`: a new model would rebuild the icons and close an open menu.
+// Tray bar part. Where it folds (`room` >= 0) it draws the mic glyph, the icons that fit (at most tray.max)
+// and a +n chip opening TrayView; elsewhere all icons. One Repeater over Tray.shown hiding past `count`: a
+// new model would rebuild the icons and close an open menu.
 BarPart {
     id: root
 
@@ -22,8 +22,7 @@ BarPart {
     // tray.tint colour; under "color" only the mic glyph uses it
     readonly property color tint: Settings.values.tray.tint === "accent" ? Theme.accentInk : Settings.values.tray.tint === "mono" ? Theme.inkDim : Theme.ink
 
-    // Icons of `total` that fit in `room` px, at most `max` (0: no limit), keeping room for the
-    // chip when not all fit
+    // Icons of `total` that fit in `room` px, at most `max` (0: no limit), keeping room for the chip
     function fitCount(total: int, room: real, max: int): int {
         if (total * step - Theme.traySpacing <= room && (max === 0 || total <= max))
             return total;
@@ -48,7 +47,6 @@ BarPart {
     Row {
         id: tray
 
-        // Only where the part folds
         readonly property bool mic: root.room >= 0 && Bus.micShown
 
         spacing: Theme.traySpacing
@@ -97,7 +95,6 @@ BarPart {
             }
         }
 
-        // Accent dot while a folded item needs attention
         Pill {
             id: chip
 

@@ -6,22 +6,17 @@ import QtQuick.Layouts
 import qs.patterns
 import qs.theme
 
-// Base for the states that open a panel under the bar: optional `header`,
-// the body (children) and optional `footer`, between Theme.panelMinHeight
-// and panelMaxHeight. The body's lists (each ListBox, each growable
-// ScrollBox) share the room its other parts leave at rest: every list gets
-// `listRoom`, the level where the short ones take their rows and the others
-// share the rest evenly (each sized in it by ListHeight.of). While a
-// temporary Box shows, the rooms stay: the panel grows, and past its maximum
-// the body scrolls too. The view hands every key to helpKey() first (F1, `?`:
-// the key help). measure() runs once the layout settles, also while hidden;
-// the height never depends on the frame.
+// Base for panel states: optional `header`, the body (children), optional `footer`, between
+// Theme.panelMinHeight and panelMaxHeight. The body's lists (ListBox, growable ScrollBox) share the room left
+// at rest: each gets `listRoom`, where short ones take their rows and the rest share evenly. While a
+// temporary Box shows the rooms stay: the panel grows, then the body scrolls. Every key goes to helpKey()
+// first (F1, `?`). measure() runs once the layout settles, also while hidden; the height never depends on
+// the frame.
 IslandView {
     id: root
 
     property string viewId: ""
-    // What its dock icon shows instead of the registry's: { icon, color, count,
-    // pulses }, each optional; null: the registry's icon
+    // The dock icon's { icon, color, count, pulses }, each optional; null: the registry's icon
     property var dockLive: null
     // false: no dock icon; the panel still opens by keybind or IPC
     property bool docked: true
@@ -35,7 +30,7 @@ IslandView {
     property var keys: []
     // `?` opens the key help too (where the view types nothing)
     property bool helpQuestion: false
-    // While the key help is open any key only closes it (KeyHelp.closesOnly)
+    // While the key help is open any key only closes it
     property bool helpClosesOnly: false
     readonly property var sharedKeys: [
         {
@@ -54,18 +49,17 @@ IslandView {
     readonly property var helpRows: keys.concat(sharedKeys.filter(s => !keys.some(k => k.keys === s.keys)))
     readonly property bool helpShown: help.open
 
-    // Header and footer room with their gaps; 0 while hidden by the view. Not
-    // item.visible: that reads false while the panel is hidden.
+    // 0 while hidden by the view. Not item.visible: that reads false while the panel is hidden.
     readonly property real headerRoom: headerSlot.implicitHeight > 0 ? headerSlot.implicitHeight + headerGap : 0
     readonly property real footerRoom: footerSlot.implicitHeight > 0 ? footerSlot.implicitHeight + Theme.bodyGap : 0
     readonly property real bodyRoom: Theme.panelMaxHeight - 2 * padding - headerRoom - footerRoom
-    // The room inside its padding at its maximum (a pinned lead section sizes itself in it)
+    // At the maximum (a pinned lead section sizes itself in it)
     readonly property real innerMaxHeight: Theme.panelMaxHeight - 2 * padding
     readonly property real naturalHeight: 2 * padding + headerRoom + (help.open ? helpBox.contentHeight : body.contentHeight + footerRoom)
     readonly property bool atMax: naturalHeight > Theme.panelMaxHeight + 0.5
     readonly property ScrollBox bodyScroll: body
 
-    // The room every list of the body gets (Infinity: not measured yet)
+    // Infinity: not measured yet
     property real listRoom: Infinity
     // measure() reads visibility; an item of a hidden view reads hidden
     property bool measuring: false
@@ -84,26 +78,21 @@ IslandView {
         help.open = false;
     }
 
-    // True when the key help took the key; `question`: whether `?` opens it
-    // too (helpQuestion unless the view passes its own condition)
+    // True when the key help took the key
     function helpKey(event: var, question = helpQuestion): bool {
         return help.keys(event, question);
     }
 
-    // A list: a ListBox or a growable ScrollBox
     function isList(item: Item): bool {
         return (item as ListBox) !== null || ((item as ScrollBox)?.grows ?? false);
     }
 
-    // A temporary Box that shows
     function isOpenBox(item: Item): bool {
         return ((item as Box)?.temporary ?? false) && item.visible;
     }
 
-    // The shown parts under `item` into `out`, depth first: its lists (`boxed`
-    // ones inside an open temporary Box), the open temporary Boxes, the
-    // EmptyStates; `out.open` when a temporary Box shows, one in a list's
-    // rows too. Nothing else inside a list or another ListView.
+    // Depth first into `out`: lists (`boxed` ones inside an open temporary Box), open temporary Boxes,
+    // EmptyStates; `out.open` when a temporary Box shows, also in a list's rows. Nothing else inside a list.
     function partsIn(item: Item, boxed: bool, out: var): var {
         for (const c of item.children) {
             const p = c as Item;
@@ -125,7 +114,6 @@ IslandView {
         return out;
     }
 
-    // An open temporary Box under `item`
     function boxIn(item: Item): bool {
         for (const c of item.children) {
             const p = c as Item;
@@ -135,9 +123,8 @@ IslandView {
         return false;
     }
 
-    // The level where lists of `contents` fill `free`: the lists under it
-    // take their content, the others share what is left evenly; with room to
-    // spare, the most the longest may grow to (no list: all of it)
+    // Where lists of `contents` fill `free`: lists under it take their content, the others share the rest;
+    // with room to spare, the most the longest may grow to (no list: all of it)
     function level(contents: var, free: real): real {
         const c = contents.slice().sort((a, b) => a - b);
         let left = Math.max(0, free);
@@ -168,12 +155,12 @@ IslandView {
             held += l.taken;
         for (const e of parts.empties)
             held += e.extra;
-        // The other parts, then the same at rest: each open box's room as the row it stands for
+        // Each open box's room as the row it stands for
         const rest = body.contentHeight - held;
         let atRest = rest;
         for (const b of parts.boxes)
             atRest -= b.implicitHeight - b.restRoom;
-        // At rest the rooms are set; while a temporary Box shows they are kept, the EmptyStates' room too
+        // While a temporary Box shows the rooms are kept, the EmptyStates' too
         const atRestNow = !parts.open || remeasureRooms || !isFinite(listRoom);
         if (atRestNow)
             listRoom = level(parts.lists.map(l => l.contentHeight), bodyRoom - atRest);
@@ -198,7 +185,7 @@ IslandView {
         measureLater.restart();
     }
 
-    // remeasure(), the rooms too while a temporary Box shows
+    // The rooms too while a temporary Box shows
     function remeasureAll(): void {
         remeasureRooms = true;
         remeasure();

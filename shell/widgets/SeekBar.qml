@@ -4,8 +4,8 @@ import QtQuick
 
 import qs.theme
 
-// Playback position, 0..1. A click jumps; a drag shows where it lands and seeks once on release, so the
-// player gets one request. While hovered or dragged, `pointerValue` is the value there and a line marks it.
+// Playback position, 0..1. A click jumps; a drag shows where it lands and seeks once on release (one request
+// to the player). While hovered or dragged, `pointerValue` is the value there and a line marks it.
 Item {
     id: root
 

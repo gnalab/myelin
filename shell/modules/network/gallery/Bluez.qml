@@ -9,16 +9,12 @@ import qs.services
 // In the gallery's config this file stands in modules/network/
 import "BtState.js" as BtState
 
-// Gallery fixture for modules/network/Bluez.qml: the world's adapter,
-// devices and pairing request (Fixture, in qs.services) as plain objects (no
-// BlueZ, no agent); nothing pairs.
-//
-// world.bluetooth: { available, enabled, blocked, searching, visible,
-// devices: [{ name, icon (BlueZ's, e.g. "input-mouse"; absent: none),
-// connected, paired, battery (0..1, absent: none), state ("", "connecting",
-// "disconnecting"), pairing }], request: { kind ("",
-// "confirm", "displayPasskey", "displayPin", "passkey", "pin", "authorize",
-// "service"), name, code, entered, uuid (a service's) } }
+// Gallery fixture for Bluez.qml: the world's adapter, devices and pairing request (Fixture) as plain
+// objects (no BlueZ, no agent); nothing pairs.
+// world.bluetooth: { available, enabled, blocked, searching, visible, devices: [{ name, icon (BlueZ's,
+// e.g. "input-mouse"; absent: none), connected, paired, battery (0..1, absent: none), state ("",
+// "connecting", "disconnecting"), pairing }], request: { kind ("", "confirm", "displayPasskey",
+// "displayPin", "passkey", "pin", "authorize", "service"), name, code, entered, uuid (a service's) } }
 Singleton {
     id: root
 
@@ -61,8 +57,7 @@ Singleton {
     function setVisible(on: bool): void {
     }
 
-    // The device named in the request is the one pairing (the real one
-    // matches its D-Bus path)
+    // The device named in the request is the one pairing (the real one matches its D-Bus path)
     function isPairing(d: var): bool {
         return d.pairing || requestKind !== "" && requestKind !== "service" && requestName === d.name;
     }

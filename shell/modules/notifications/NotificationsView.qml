@@ -11,20 +11,15 @@ import qs.theme
 
 import "History.js" as History
 
-// Notifications panel: DndHeader on top, the history (History.js order; grouped per app in
-// GroupBoxes under notifications.history.group, else one list of EntryRows), MutedSection, and a
-// Clear all footer. Opening it marks all as seen (NotificationSource).
-//
-// One entry is selected: the first on opening, or the one whose peek was clicked
-// (Notifications.focusId; its group opens). Hover selects nothing. The selection fill shows once a
-// key or a click on an entry came (`fillShown`). The selection stays on its entry while the list
-// changes (see follow()); only a key, a click or a peek click scrolls to it. Keys: see `keys` and
-// handleKey(); F1 or "?" shows them. Esc and other keys go on to the island.
+// Notifications panel: DndHeader, the history (History.js order; per-app GroupBoxes under
+// notifications.history.group, else EntryRows), MutedSection, Clear all. Opening marks all as seen.
+// One entry is selected: the first on opening, or the one whose peek was clicked (focusId; its group
+// opens). Hover selects nothing; the fill shows after a key or click (`fillShown`). The selection stays
+// on its entry while the list changes (follow()); only a key, a click or a peek click scrolls to it.
 PanelView {
     id: root
 
-    // Dock bell: unread count (dock.badges), a pulse per arrival while the bar or a panel is
-    // open, a moon during Do not disturb
+    // Unread count (dock.badges), a pulse per arrival while the bar or a panel is open, a moon under DnD
     dockLive: ({
             icon: Notifications.dnd ? "moon" : undefined,
             count: Settings.values.dock.badges ? Notifications.unread : 0,
@@ -49,17 +44,15 @@ PanelView {
     readonly property bool criticalFirst: Settings.values.notifications.history.criticalFirst
     // Padding under the last row of a box
     readonly property int boxInset: grouped ? Theme.groupPadding : 0
-    // [{ key, appName, appIcon, entries }]
     readonly property var groups: History.groups(Notifications.history, criticalFirst)
     // Shown entries, top to bottom: what Up and Down walk
     readonly property var shownEntries: History.visible(groups, openGroups, grouped, criticalFirst)
-    // The selection by id (stable across arrivals) and its index in shownEntries, kept in step
-    // by follow(); "" and -1 while none is shown
+    // By id (stable across arrivals), with its index in shownEntries (follow()); "" and -1 while none
     property string selectedId: ""
     property int selectedIndex: -1
     property Item selectedRow: null
-    // reveal() scrolls the selected row into view until a list change or a user scroll clears
-    // this, so rebuilt rows never scroll the list
+    // reveal() scrolls the selected row into view until a list change or a user scroll clears this,
+    // so rebuilt rows never scroll the list
     property bool revealPending: false
     // The reveal also shows Theme.scrollAhead entries past the row (moveBy)
     property bool revealAhead: false
@@ -67,7 +60,6 @@ PanelView {
     property string closedKey: ""
     property bool fillShown: false
 
-    // For the key help; press() implements them
     keys: [
         {
             keys: "↑ ↓",
@@ -134,7 +126,7 @@ PanelView {
         forceActiveFocus();
     }
 
-    // Selects the entry Notifications.focusId names, opening its group if needed, and clears it
+    // Selects the focusId entry, opening its group if needed, and clears focusId
     function takeFocusId(): void {
         const id = Notifications.focusId;
         Notifications.focusId = "";
@@ -145,7 +137,7 @@ PanelView {
         selectId(id);
     }
 
-    // Selects shownEntries[index] (clamped) and scrolls it into view
+    // Clamped; scrolls it into view
     function selectAt(index: int): void {
         place(index);
         revealSoon(false);
@@ -174,9 +166,9 @@ PanelView {
             selectAt(i);
     }
 
-    // Keeps the selection on its entry when shownEntries changes, without scrolling. Hidden in a
-    // group the user closed: the group's first. Hidden by an arrival in its closed group: the group
-    // opens. Gone: the entry now at its index (clamped).
+    // Keeps the selection on its entry without scrolling. Hidden in a group the user closed: the
+    // group's first. Hidden by an arrival in its closed group: the group opens. Gone: the entry now at
+    // its index (clamped).
     function follow(): void {
         revealPending = false;
         const closed = closedKey;
@@ -187,8 +179,7 @@ PanelView {
             return;
         }
         const g = groups.find(x => x.entries.some(e => e.entryId === selectedId));
-        // Deferred: follow() runs inside the shownEntries update, which reads openGroups; writing
-        // it here would be a binding loop
+        // Deferred: follow() runs inside the shownEntries update, which reads openGroups (binding loop)
         if (g && g.key !== closed)
             Qt.callLater(root.setGroup, g.key, true);
         else if (g)
@@ -203,9 +194,8 @@ PanelView {
         Qt.callLater(reveal);
     }
 
-    // While revealPending: scrolls the selected row into view (the first: to the top; grouped:
-    // with the box padding below; revealAhead: plus Theme.scrollAhead tall rows). Called again
-    // when the row moves or grows.
+    // While revealPending (the first row: to the top; grouped: with the box padding below; revealAhead:
+    // plus Theme.scrollAhead rows). Called again when the row moves or grows.
     function reveal(): void {
         const r = selectedRow;
         if (!revealPending || r === null || !active)
@@ -233,7 +223,7 @@ PanelView {
         openGroups = next;
     }
 
-    // Opens or closes the group of `e` when it has more than one entry
+    // Only for a group of more than one entry
     function openGroupOf(e: var, open: bool): void {
         if (!grouped || e === null)
             return;
@@ -251,8 +241,8 @@ PanelView {
             IslandState.open(target);
     }
 
-    // A click on an entry (not a link or button) selects it; it acts on the selected one with its
-    // fill shown, or at once with history.click "action"
+    // A click (not on a link or button) selects; it acts on the selected one with its fill shown, or
+    // at once under history.click "action"
     function clicked(e: var): void {
         const acts = (fillShown && e.entryId === selectedId) || Settings.values.notifications.history.click === "action";
         fillShown = true;
@@ -261,7 +251,7 @@ PanelView {
             activate(e);
     }
 
-    // Handled keys show the fill and reveal the selection. Unhandled keys go on to the island.
+    // Handled keys show the fill and reveal the selection; unhandled ones go on to the island
     function press(event: var): bool {
         if (helpKey(event))
             return true;

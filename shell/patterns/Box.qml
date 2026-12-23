@@ -5,12 +5,10 @@ import QtQuick.Layouts
 
 import qs.theme
 
-// Rows in a box: `kind` "group" (a notification app's entries, faint fill) or "open" (a row grown to
-// show its details, lit like a selection). Padding above and below only, so the fill reaches the panel's
-// edge and rows sit where rows do. An optional `header` line; `opened` false shows the header alone.
-// `temporary`: a box that opens on a press in a panel (a form, a search); while one shows, its PanelView
-// keeps the lists' rooms, and it measures the panel at rest with `restRoom` in its place (the row it
-// stands for; negative takes a gap away).
+// Rows in a box: `kind` "group" (faint fill) or "open" (a row grown to show its details, lit like a
+// selection). Padding above and below only, so the fill reaches the panel's edge. Optional `header`;
+// `opened` false shows it alone. `temporary`: a box opened by a press (a form, a search); while it shows its
+// PanelView keeps the lists' rooms and measures the panel at rest with `restRoom` in its place.
 Rectangle {
     id: root
 
@@ -40,7 +38,6 @@ Rectangle {
             Layout.preferredHeight: Theme.groupHeaderHeight - 2 * Theme.groupPadding
             Layout.leftMargin: Theme.rowPadding
             Layout.rightMargin: Theme.groupPadding
-            // The box's padding again between the header and the rows
             Layout.bottomMargin: body.visible ? Theme.groupPadding : 0
             visible: children.length > 0
             spacing: Theme.gap

@@ -6,9 +6,8 @@ import QtQuick.Layouts
 import qs.theme
 import qs.widgets
 
-// A line of a form: its `label` on the label column (Theme.formLabelWidth),
-// then the line's own items (a FormField, a Choice, a read-only value); the
-// label starts and the items end at the rows' inset (Theme.rowPadding)
+// A form line: `label` in the label column (Theme.formLabelWidth), then its items (FormField, Choice, a
+// value); label start and items end at Theme.rowPadding
 RowLayout {
     id: root
 

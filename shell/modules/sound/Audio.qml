@@ -11,9 +11,8 @@ import qs.services
 
 import "Sinks.js" as Sinks
 
-// PipeWire audio: default output volume, the outputs, apps playing (and moving them to another
-// output), apps recording with the default input's volume, and default-output switches. A
-// Bluetooth output's battery comes from BlueZ, an app's icon from its stream or desktop entry.
+// PipeWire audio: default output volume, the outputs, playing apps (movable to another output),
+// recording apps with the default input's volume, default-output switches.
 Singleton {
     id: root
 
@@ -22,17 +21,14 @@ Singleton {
     readonly property bool ready: sink !== null && sink.ready && sink.audio !== null
     // 0..1, above 1 when boosted (up to `max`, or further by another mixer); 0 without a sink
     readonly property real volume: ready ? sink.audio.volume : 0
-    // Highest volume set here
     readonly property real max: Sinks.highest(Settings.values.sound.max)
-    // Slider and volume key step
     readonly property real step: Sinks.step(Settings.values.sound.step)
     readonly property bool muted: ready ? sink.audio.muted : false
 
     // qmllint disable missing-property
     readonly property var nodes: Pipewire.nodes.values
     // qmllint enable missing-property
-    // Outputs (Audio/Sink or Audio/Duplex). Names need no binding, properties (Sinks.kind) do;
-    // see viewing.
+    // Outputs (Audio/Sink, Audio/Duplex); names are real unbound, properties (Sinks.kind) only while `viewing`
     readonly property var sinks: nodes.filter(n => n.isSink && !n.isStream && n.audio !== null)
     // Apps playing (Stream/Output/Audio); volume and properties are real only once bound
     readonly property var streams: nodes.filter(n => n.isSink && n.isStream && n.audio !== null)
@@ -50,12 +46,10 @@ Singleton {
     readonly property bool micReady: source !== null && source.ready && source.audio !== null
     readonly property real micVolume: micReady ? source.audio.volume : 0
     readonly property bool micMuted: micReady ? source.audio.muted : false
-    // Links from a microphone (Audio/Source) into a capture stream (Stream/Input/Audio), always
-    // bound (a link's state is real only then). Monitor readers like cava read a sink: not included.
+    // Mic (Audio/Source) -> capture stream links; always bound (a link's state is real only then)
     readonly property var micLinks: links.filter(l => l.source && l.target && isMic(l.source) && l.target.isStream)
     // Their streams carrying sound (Active: not paused, not an idle filter), always bound
     readonly property var capturing: [...new Set(micLinks.filter(l => l.state === PwLinkState.Active).map(l => l.target))]
-    // Capturing streams except level meters
     readonly property var recorders: capturing.filter(n => !isMeter(n))
     readonly property var recordingApps: [...new Set(recorders.filter(n => n.ready).map(n => appName(n)))]
     readonly property bool micShown: Sinks.micShown(Settings.values.sound.mic, recorders.length > 0)
@@ -71,14 +65,12 @@ Singleton {
     // sink's first value: at startup, after a default-sink switch or a PipeWire restart.
     signal adjusted(volume: real, muted: bool)
 
-    // { sink, volume, muted } last seen while ready; null while not, so the next first value
-    // emits nothing
+    // { sink, volume, muted } last seen while ready; null while not, so the next first value emits nothing
     property var last: null
 
-    // The default output changed to another device, after `settleTime` ms. Not sent at startup,
-    // after a PipeWire restart (Quickshell drops every node), when the previous output went away
-    // (headset off; a Bluetooth profile switch makes a new node and may pass another sink, which
-    // the settle time hides), or for setDefaultSink().
+    // The default output changed to another device, after `settleTime` ms. Not sent at startup, after a
+    // PipeWire restart, when the previous output went away (a Bluetooth profile switch makes a new node; the
+    // settle time hides it), or for setDefaultSink().
     signal switched(name: string, headphones: bool)
 
     // Default output after settling, or null
@@ -160,7 +152,6 @@ Singleton {
         setMuted(!muted);
     }
 
-    // An Audio/Source node: not an output, not a stream
     function isMic(node: var): bool {
         return !node.isSink && !node.isStream && node.audio !== null;
     }
@@ -182,8 +173,7 @@ Singleton {
             source.audio.muted = value;
     }
 
-    // Battery 0..1 of the BlueZ device with the sink's address; -1 for non-Bluetooth outputs or
-    // when unreported
+    // Battery 0..1 of the BlueZ device with the sink's address; -1 when not Bluetooth or unreported
     function sinkBattery(node: var): real {
         const address = (node?.properties?.["api.bluez5.address"] ?? "").toUpperCase();
         if (address === "")
@@ -203,7 +193,6 @@ Singleton {
         }
     }
 
-    // application.name, else the node's description or name
     function appName(node: var): string {
         const props = node.ready ? node.properties : {};
         return props["application.name"] || node.description || node.name;
@@ -213,8 +202,7 @@ Singleton {
         return readyStreams.filter(n => appName(n) === app);
     }
 
-    // Image source of the icon its stream names, else of its desktop entry (by app id, program or
-    // name), or ""
+    // Image source of the stream's icon, else its desktop entry's (by app id, program or name), or ""
     function appIcon(app: string): string {
         for (const n of appStreams(app)) {
             const p = n.properties;
@@ -271,10 +259,9 @@ Singleton {
         return null;
     }
 
-    // `pw-metadata <stream id> target.object <object.serial>`: WirePlumber moves the streams and
-    // remembers the target only for a serial (node.name, the fallback while unbound, moves without
-    // remembering). For the default output the key is deleted so they follow the default again.
-    // node.dont-move streams stay; a vanished target falls back to the default.
+    // `pw-metadata <stream id> target.object <object.serial>`: WirePlumber remembers the target only for a
+    // serial (node.name moves without remembering). The default output deletes the key so streams follow
+    // the default again. node.dont-move streams stay; a vanished target falls back to the default.
     function playOn(app: string, node: var): void {
         if (!canMove || !sinks.includes(node))
             return;

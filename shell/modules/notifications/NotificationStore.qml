@@ -9,23 +9,20 @@ import qs.lib
 import "../../lib/Json.js" as Json
 
 // Files of Notifications:
-// - $XDG_STATE_HOME/myelin/notifications.json (else ~/.local/state/myelin/): the history with
-//   message texts, only while notifications.history.persist is on (off deletes it and the images).
+// - $XDG_STATE_HOME/myelin/notifications.json: the history with message texts, only while
+//   notifications.history.persist is on (off deletes it and the images).
 // - $XDG_STATE_HOME/myelin/notifications-state.json: Do not disturb, always kept.
-// - $XDG_CACHE_HOME/myelin/notification-images/ (else ~/.cache/myelin/): a small copy of each
-//   entry's image (image-data dies with the notification, screenshot tools overwrite their file).
-//
-// Folders are made 0700 and files 600 before the first write (FileView would use the umask);
-// later writes keep the mode. A file that isn't in its format is left as it is and never written.
-// Nothing here logs a notification's text.
+// - $XDG_CACHE_HOME/myelin/notification-images/: a small copy of each entry's image (image-data dies
+//   with the notification, screenshot tools overwrite their file).
+// Folders 0700, files 600 before the first write (FileView would use the umask; later writes keep the
+// mode). A file not in its format is never written. Nothing here logs a notification's text.
 Scope {
     id: root
 
     property bool persist: true
-    // Called once a file was read: with the history's entries ([entry fields], [] for none, null when
-    // the file isn't a history: nothing restored, its images kept) and the
-    // state ({ dnd, dndUntil }, {} for none). Callbacks, not signals: a signal's var argument arrives
-    // as a QVariant copy.
+    // Called once a file was read: history entries ([] for none, null when the file isn't a history:
+    // nothing restored, its images kept) and state ({ dnd, dndUntil }, {} for none). Callbacks, not
+    // signals: a signal's var argument arrives as a QVariant copy.
     property var restoreHistory: entries => {}
     property var restoreState: state => {}
 
@@ -34,14 +31,12 @@ Scope {
     readonly property string historyPath: stateDir + "/notifications.json"
     readonly property string statePath: stateDir + "/notifications-state.json"
 
-    // Folders and files exist with their modes and the files were read; nothing is written
-    // before, so an early save can't wipe the history
+    // Files made and read; nothing is written before, so an early save can't wipe the history
     readonly property bool ready: prepared && stateFile.ready && (!persist || historyFile.ready)
     property bool prepared: false
 
-    // The latest data handed over; a save is written on the next event-loop turn, shared by that
-    // turn's changes (StateFile). Never wait longer: a reload or exit interrupts the engine before
-    // cleanup code could write, losing the change (a dismissed entry would come back).
+    // Latest data handed over; written on the next event-loop turn (StateFile). Never later: a reload or
+    // exit interrupts the engine before cleanup code could write (a dismissed entry would come back).
     property var historyData: null
     property var stateData: null
 
@@ -57,8 +52,7 @@ Scope {
         stateFile.save();
     }
 
-    // Writes pending saves, blocking. Best effort: on reload or exit the engine is usually
-    // interrupted before this runs.
+    // Blocking. Best effort: on reload or exit the engine is usually interrupted before this runs.
     function flush(): void {
         historyFile.flush();
         stateFile.flush();
@@ -83,14 +77,14 @@ Scope {
         remover.run();
     }
 
-    // Deletes image files not in `keep` (a crash or reload can leave some behind)
+    // Not in `keep` (a crash or reload can leave some behind)
     function sweepImages(keep: var): void {
         sweepKeep = keep;
         sweeper.run();
     }
     property var sweepKeep: []
 
-    // Saves a small copy of image URL `source`; `done` gets the path, or "" on failure
+    // `done` gets the path, or "" on failure
     function saveImage(source: string, name: string, done: var): void {
         if (!persist || source === "")
             return;
@@ -152,10 +146,9 @@ Scope {
         }
     }
 
-    // The state folder 0700 even when present (Quickshell makes it with the umask) and the image
-    // folder 0700, missing files empty 600; then the files load. Built here, not bound: a binding on
-    // `persist` may update after onPersistChanged ran, and the old list would create the history
-    // file again.
+    // State folder 0700 even when present (Quickshell makes it with the umask), image folder 0700,
+    // missing files empty 600; then the files load. Built here, not bound: a binding on `persist` may
+    // update after onPersistChanged ran, and the old list would create the history file again.
     function runPrepare(): void {
         const persisting = persist;
         let left = persisting ? 2 : 1;
@@ -215,7 +208,7 @@ Scope {
         Qt.callLater(nextJob);
     }
 
-    // The history file's entries: [] for an empty file, null when it isn't a history
+    // [] for an empty file, null when it isn't a history
     function parseHistory(text: string): var {
         if (text.trim() === "")
             return [];
@@ -229,7 +222,7 @@ Scope {
         restoreHistory(entries);
     }
 
-    // The state file's object: {} for an empty file, null when it isn't one
+    // {} for an empty file, null when it isn't one
     function parseState(text: string): var {
         if (text.trim() === "")
             return {};
@@ -270,9 +263,8 @@ Scope {
         onTriggered: root.finishJob("")
     }
 
-    // grabToImage renders only items in a window being drawn. This 1 px transparent layer surface
-    // takes no input and exists only while images wait (fresh each time, so a removed monitor
-    // can't leave a dead one); the image is drawn in it invisibly at the saved size.
+    // grabToImage renders only items in a window being drawn: a 1 px transparent layer surface without
+    // input, only while images wait (fresh each time, so a removed monitor can't leave a dead one)
     LazyLoader {
         active: root.job !== null || root.jobs.length > 0
 

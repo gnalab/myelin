@@ -7,14 +7,12 @@ import qs.island
 import qs.theme
 import qs.widgets
 
-// The caption slot (Caption): icon, name (ink) and " · detail" (dim) at
-// the bar's font size, centred in `room`. The detail is a value (a count, a
-// time, a state: Label fit "value"), whole; the name gives way to it and
-// elides to what is left. Shown while `shown`, cross-fading.
+// The caption slot: icon, name (ink) and " · detail" (dim), centred in `room`. The detail is a value, kept
+// whole; the name elides to what is left. Cross-fades while `shown`.
 Item {
     id: caption
 
-    // The room between the side zones (BarView)
+    // Between the side zones
     property real room: 0
     property bool shown: false
 
@@ -33,7 +31,7 @@ Item {
         }
     }
 
-    // The width it draws, for the synth's mask (one bar: one Binding)
+    // For the synth's mask (one bar: one Binding)
     Binding {
         target: Caption
         property: "contentWidth"
@@ -70,13 +68,12 @@ Item {
 
             anchors.verticalCenter: parent.verticalCenter
             width: Math.max(0, Math.min(Math.ceil(implicitWidth), caption.room - caption.iconRoom - captionValue.width))
-            // App titles, tooltips and workspace names come from outside:
-            // never render them as markup
+            // App titles, tooltips and workspace names come from outside: never markup
             textFormat: Text.PlainText
             text: Caption.name
         }
 
-        // Whole; only a detail wider than the whole room is cut to it
+        // Only a detail wider than the whole room is cut to it
         Label {
             id: captionValue
 

@@ -9,19 +9,14 @@ import qs.lib
 import qs.modulelist
 import qs.registry
 
-// Runtime settings, reloaded on change. Layers, later ones win: the keys'
-// defaults < the system files (myelin/settings.json in each $XDG_CONFIG_DIRS
-// folder, else /etc/xdg) < the user's file ($XDG_CONFIG_HOME/myelin/
-// settings.json) < the settings page's overrides.json in the state folder
-// (ignored while a settings file sets settings.overrides false). Objects merge
-// key by key, anything else replaces; a bad value or unknown key is warned
-// with its file and the layers below decide. The keys are the core's
-// (CoreSettings) and the modules' (ModuleSpec.settings, each under its own
-// prefixes), joined by `schema`; every module gets <name>.enable.
+// Runtime settings, reloaded on change. Later layers win: key defaults < system files (myelin/settings.json
+// in each $XDG_CONFIG_DIRS folder, else /etc/xdg) < the user's file < overrides.json in the state folder
+// (ignored while settings.overrides is false). Objects merge key by key, anything else replaces; a bad
+// value or unknown key warns with its file and the layers below decide.
 Singleton {
     id: root
 
-    // What the bar's zones can hold: every part, a module's also while it is off
+    // Every part, a module's also while it is off
     readonly property list<string> barParts: BarParts.names
     readonly property list<string> coreBarParts: BarParts.coreNames
 
@@ -34,8 +29,7 @@ Singleton {
     readonly property var schema: build(CoreSettings.keys, Modules.all)
     readonly property var defaults: schema.defaults
     readonly property var rules: schema.rules
-    // Every key in schema order, for the settings page: { key, module, label,
-    // doc, unit, step, integer, advanced, fileOnly, shownAs, needs }
+    // Every key in schema order: { key, module, label, doc, unit, step, integer, advanced, fileOnly, shownAs, needs }
     readonly property var entries: schema.entries
     readonly property var entryOf: {
         const out = {};
@@ -44,19 +38,17 @@ Singleton {
         return out;
     }
 
-    // The user's file as parsed (the settings page reads it)
     property var file: ({})
-    // Each system file as parsed, by path ({} while missing)
+    // By path ({} while missing)
     property var systemFiles: ({})
-    // The settings files merged over the defaults (`values` without overrides)
+    // `values` without the overrides
     property var below: merge(defaults, {}, "", [])
     property var values: merge(defaults, {}, "", [])
     // Set after every file's first read: the start merges and warns once
     property bool started: false
     property bool filesDue: false
-    // What the layers got wrong, by key path, for the settings page:
-    // { path, value, text } for a refused value, { path, names } for names left
-    // out of an id list. A higher layer with a good value clears it.
+    // By key path: { path, value, text } for a refused value, { path, names } for names left out of an id
+    // list. A higher layer with a good value clears it.
     property var issues: ({})
     property var fileIssues: ({})
 
@@ -66,37 +58,33 @@ Singleton {
     readonly property string overridesPath: stateDir + "/overrides.json"
     // Kept also while it is ignored
     property var overrides: ({})
-    // Why overrides.json can't be used, or "": while set, its last good parse
-    // is kept and nothing writes over it
+    // Why overrides.json can't be used, or "": while set, its last good parse is kept and nothing writes over it
     property string overridesProblem: ""
     readonly property bool overridesBroken: overridesProblem !== ""
     readonly property bool overridesOn: below.settings.overrides
-    // The settings page's read-only notice, or "" when changes are taken
+    // The page's read-only notice, or ""
     readonly property string overridesBlocked: !overridesOn ? "Declared in settings.json" : overridesBroken ? "overrides.json " + overridesProblem : ""
     // Why the last write failed, or "" (the change holds until a restart)
     property string saveError: ""
     property bool folderMade: false
-    // The texts of overrides.json this shell holds already (read or written):
-    // reading one of them is its own save or a stale one and merges nothing
+    // overrides.json texts this shell read or wrote: reading one again is its own or a stale save, merges nothing
     property var knownTexts: []
     property bool unsaved: false
-    // A write is under way: the next one waits (two at once can land out of order)
+    // The next write waits: two at once can land out of order
     property bool saving: false
     property bool watching: false
     signal overridesSaved
 
-    // Lowest priority first (Paths.configs lists the most important first);
-    // the user's own file never counts
+    // Lowest priority first; the user's own file never counts
     readonly property list<string> systemPaths: Paths.configs.map(d => d + "/settings.json").filter(p => p !== path).reverse()
 
     function kind(v: var): string {
         return v === null ? "null" : Array.isArray(v) ? "array" : typeof v;
     }
 
-    // Merges `over` into a copy of `def` (which has every key), so a bad value
-    // falls back to `def`'s. Problems go into `found` as { key, text },
-    // { key, unknown: true } or { key, name } (a name left out of an id list).
-    // Arrays are copied, so nothing can change the defaults through `values`.
+    // Merges `over` into a copy of `def` (every key), so a bad value falls back to `def`'s. Problems into
+    // `found`: { key, text }, { key, unknown: true } or { key, name }. Arrays are copied: `values` can't
+    // change the defaults.
     function merge(def: var, over: var, prefix: string, found: var): var {
         for (const k of Object.keys(over)) {
             if (!(k in def))
@@ -145,16 +133,14 @@ Singleton {
         return found;
     }
 
-    // One text per problem, [] when none; names left out are warnings(). The Nix
-    // build's settings check fails on any.
+    // One text per problem, [] when none; the Nix settings check fails on any
     function problems(obj: var): var {
         if (kind(obj) !== "object")
             return [`should hold an object, not ${kind(obj)}`];
         return review(obj).filter(p => p.name === undefined).map(p => p.unknown ? `unknown key ${p.key}` : `${p.key} ${p.text}`);
     }
 
-    // Names in the id lists that no view or part has (left out of the list);
-    // the Nix build's settings check prints them and passes.
+    // Names in the id lists no view or part has; the Nix settings check prints them and passes
     function warnings(obj: var): var {
         if (kind(obj) !== "object")
             return [];
@@ -186,8 +172,7 @@ Singleton {
         return valueIn(values, key);
     }
 
-    // Key.needs holds (true without one): the key's value is `value`, isn't
-    // `not`, or is a list holding `has`
+    // True without needs; else the key's value is `value`, isn't `not`, or is a list holding `has`
     function needsMet(needs: var): bool {
         if (!needs)
             return true;
@@ -202,8 +187,7 @@ Singleton {
         return needs.text || `Needs ${entryOf[needs.key]?.label ?? needs.key}`;
     }
 
-    // A number as the settings page shows it (Key.shownAs), clear of float noise
-    // (1.15 * 100 is 115, not 114.99999999999999); anything else as it is
+    // As the page shows it (Key.shownAs), clear of float noise (1.15 * 100 is 115, not 114.99999999999999)
     function toShown(key: string, v: var): var {
         const a = entryOf[key]?.shownAs;
         return a && typeof v === "number" ? Number((v * a.factor).toPrecision(12)) : v;
@@ -226,9 +210,8 @@ Singleton {
         return m !== undefined && isOn(m.enableKey);
     }
 
-    // `v` under `rule`: { value, dropped, problem }. Array items must be of the
-    // default's item kind (strings for `among` names); names outside the set are
-    // taken out (into `dropped`) before `each`, `whole` and `nonEmpty` look.
+    // { value, dropped, problem }. Array items must be of the default's item kind; names outside the set
+    // go into `dropped` before `each`, `whole` and `nonEmpty` look.
     function vet(rule: var, def: var, v: var): var {
         const out = {
             value: v,
@@ -299,7 +282,6 @@ Singleton {
         return rule;
     }
 
-    // The schema: the core's keys, then each module's, checked
     function build(core: var, modules: var): var {
         const defs = {};
         const rules = {};
@@ -310,7 +292,7 @@ Singleton {
         const sayOf = [];
         const owner = {};
         const word = /^[A-Za-z][A-Za-z0-9_]*$/;
-        // Adds a key once its default passes its rule and its path is free
+        // Once its default passes its rule and its path is free
         const add = (k, rule, say) => {
             const r = vet(rule, k.value, k.value);
             if (r.problem !== "" || r.dropped.length > 0) {
@@ -459,8 +441,7 @@ Singleton {
         }
     }
 
-    // A file's text as a settings object, or null with a warning. `quiet`: no
-    // warning for bad JSON while a change settles (the next read warns)
+    // A settings object, or null with a warning. `quiet`: no warning for bad JSON while a change settles
     function parse(text: string, name: string, quiet: bool): var {
         let parsed;
         try {
@@ -478,13 +459,13 @@ Singleton {
         return parsed;
     }
 
-    // The user's file from `text`, merged at once (the gallery)
+    // Merged at once (the gallery)
     function load(text: string): void {
         if (readUser(text))
             apply();
     }
 
-    // overrides.json from `text`, in memory only (the gallery and the tests)
+    // In memory only (the gallery and the tests)
     function loadOverrides(text: string): void {
         if (readOverrides(text))
             applyOverrides(true);
@@ -498,7 +479,7 @@ Singleton {
         return true;
     }
 
-    // `text` null: the file is missing
+    // `text` null: missing
     function readSystem(p: string, text: var, quiet: bool): bool {
         const parsed = text === null ? {} : parse(text, p, quiet);
         if (parsed === null)
@@ -526,8 +507,7 @@ Singleton {
         return true;
     }
 
-    // overrides.json as read: merges when it changed. A known text, or a read
-    // while a write is under way (the write lands after it and wins), merges
+    // A known text, or a read while a write is under way (the write lands after it and wins), merges
     // nothing. A text that isn't a settings object warns on every read.
     function takeOverrides(text: string, quiet: bool): void {
         if (saving || knownTexts.includes(text))
@@ -542,8 +522,8 @@ Singleton {
             scheduleOverrides();
     }
 
-    // Missing is an empty layer; any other error keeps the last good parse and
-    // marks it broken, so nothing writes over a file that wasn't read
+    // Missing is an empty layer; any other error keeps the last good parse and marks it broken, so nothing
+    // writes over a file that wasn't read
     function overridesFailed(error: int): void {
         if (error !== FileViewError.FileNotFound) {
             console.warn(`settings: ${overridesPath} can't be read (${FileViewError.toString(error)}); keeping its last good settings`);
@@ -558,7 +538,7 @@ Singleton {
         }
     }
 
-    // Merges once per event-loop turn, so a reload of every file warns once
+    // Once per event-loop turn, so a reload of every file warns once
     function schedule(): void {
         if (!started)
             return;
@@ -597,7 +577,7 @@ Singleton {
         applyOverrides(true);
     }
 
-    // `warn` false for a change from the page or IPC: it was checked already
+    // `warn` false for a change from the page or IPC: checked already
     function applyOverrides(warn: bool): void {
         if (!started)
             return;
@@ -614,8 +594,7 @@ Singleton {
         values = next;
     }
 
-    // The overrides can't set fileOnly keys (they can't turn off the page that
-    // writes them)
+    // Overrides can't set fileOnly keys (they could turn off the page that writes them)
     function withoutFileOnly(layer: var, warn: bool): var {
         let out = layer;
         for (const key of schema.fileOnly) {
@@ -633,8 +612,7 @@ Singleton {
         return out;
     }
 
-    // Merges `layer` (the file `name`) over `base`; its problems replace a lower
-    // layer's in `into`, a good value clears them
+    // `layer`'s problems replace a lower layer's in `into`; a good value clears them
     function mergeLayer(base: var, layer: var, name: string, below: string, warn: bool, into: var): var {
         const found = [];
         const out = merge(base, layer, "", found);
@@ -678,7 +656,6 @@ Singleton {
         return below.settings.overrides && !schema.fileOnly.includes(key) && holdsIn(overrides, key);
     }
 
-    // The most important system file that sets `key`, or ""
     function systemOf(key: string): string {
         const paths = Array.from(systemPaths);
         for (let i = paths.length - 1; i >= 0; i--) {
@@ -709,21 +686,19 @@ Singleton {
         return "the default";
     }
 
-    // `layer` sets `key` to a value it takes (a refused one counts as unset)
+    // A refused value counts as unset
     function holdsIn(layer: var, key: string): bool {
         const x = valueIn(layer, key);
         return x !== undefined && !review(nest(key, x)).some(p => p.key === key && p.text !== undefined);
     }
 
-    // A watched settings file, read again 300 ms after the last change:
-    // Quickshell 0.3.2's FileView drops a change that lands during a read, so an
-    // in-place save can leave a half-written read with no further event.
+    // Read again 300 ms after the last change: Quickshell 0.3.2's FileView drops a change that lands during
+    // a read, so an in-place save can leave a half-written read with no further event.
     component SettingsFile: FileView {
         id: settingsFile
 
         readonly property bool settling: recheck.running
         property bool rechecking: false
-        // Its text or error code
         property var taken: undefined
         property Timer recheck: Timer {
             interval: 300
@@ -824,7 +799,6 @@ Singleton {
         }
     }
 
-    // Why the page or IPC can't set `key` to `value`, or ""
     function refusal(key: string, value: var): string {
         if (!(key in rules))
             return `unknown key ${key}`;
@@ -851,8 +825,7 @@ Singleton {
                 }), value);
     }
 
-    // `tree` with `key` set, or taken out (undefined) with the objects it leaves
-    // empty
+    // Taken out (undefined) together with the objects it leaves empty
     function edited(tree: var, key: string, value: var): var {
         const out = JSON.parse(JSON.stringify(tree));
         const words = key.split(".");
@@ -877,8 +850,8 @@ Singleton {
         return out;
     }
 
-    // "" or why not. A value equal to the files' takes the key out, so the file
-    // holds only what differs. Applies at once, written soon (`flush`).
+    // "" or why not. A value equal to the files' takes the key out, so the file holds only what differs.
+    // Applies at once, written soon (`flush`).
     function setOverride(key: string, value: var): string {
         const why = refusal(key, value);
         if (why !== "")
@@ -911,13 +884,12 @@ Singleton {
         saveTimer.restart();
     }
 
-    // Writes overrides.json if it changed (the page calls it on close)
+    // The page calls it on close
     function flush(): void {
         saveTimer.stop();
         if (!unsaved || overridesBroken || saving)
             return;
-        // The state folder is made private (0700) before the first write;
-        // Quickshell and FileView would make it with the umask's mode
+        // The state folder is made 0700 before the first write; Quickshell and FileView would use the umask
         if (!folderMade) {
             Paths.prepare(stateDir, [], code => {
                 if (code !== 0) {
@@ -932,8 +904,7 @@ Singleton {
         }
         const text = JSON.stringify(overrides, null, 2) + "\n";
         unsaved = false;
-        // FileView signals nothing for the text it holds already: saving would
-        // never end
+        // FileView signals nothing for the text it holds already: saving would never end
         if (text === overridesView.text())
             return;
         saving = true;
@@ -941,8 +912,7 @@ Singleton {
         overridesView.setText(text);
     }
 
-    // The value as JSON, or as it is for a text key. A missing IPC argument
-    // arrives as "undefined" and is refused.
+    // As JSON, or as is for a text key. A missing IPC argument arrives as "undefined" and is refused.
     function setFromText(key: string, text: string): string {
         const why = refusal(key, defaultAt(key));
         if (why !== "")
@@ -992,12 +962,10 @@ Singleton {
         overridesView.reload();
     }
 
-    // myelin ipc call settings <fn>
     IpcHandler {
         target: "settings"
 
-        // Also for what the file watch misses (a replaced symlink, a new folder);
-        // the Nix modules call it after a switch
+        // For what the file watch misses (a replaced symlink, a new folder); the Nix modules call it after a switch
         function reload(): void {
             root.reloadAll();
         }
@@ -1006,7 +974,6 @@ Singleton {
                 return `unknown key ${key}`;
             return JSON.stringify(root.valueAt(key)) + "\t" + root.layerOf(key);
         }
-        // "" or why not, as the settings page
         function set(key: string, value: string): string {
             return root.setFromText(key, value);
         }
@@ -1016,7 +983,7 @@ Singleton {
         function resetAll(): string {
             return root.resetAll();
         }
-        // The overrides set here: one key, a tab and its JSON per line
+        // One key, a tab and its JSON per line
         function list(): string {
             return root.keysIn(root.overrides, "").map(k => k + "\t" + JSON.stringify(root.valueIn(root.overrides, k))).join("\n");
         }

@@ -1,8 +1,7 @@
 //@ pragma UseQApplication
 //@ pragma StateDir $BASE/myelin
 
-// Bound: the Variants delegates take modelData as a required property and
-// reach outer ids only qualified (root.x)
+// Bound: Variants delegates take modelData as a required property and reach outer ids only qualified
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -18,9 +17,8 @@ import qs.services
 ShellRoot {
     id: root
 
-    // The session lock. The first child, and it stays first: a hot reload
-    // matches the old and new children by position, and the lock is only
-    // kept when LockScreen meets its old self (see LockScreen).
+    // Stays the first child: a hot reload matches children by position, and the lock is kept only when
+    // LockScreen meets its old self.
     LockScreen {
         mainOutput: root.mainScreen ? root.mainScreen.name : ""
     }
@@ -48,17 +46,14 @@ ShellRoot {
         return others;
     }
 
-    // Looks up the tools the features run at start: a warning per missing
-    // one (services/Tools.qml)
+    // A warning per missing tool at start
     readonly property var toolsFound: Tools.found
 
-    // Creates Battery at start, so its low-battery notice runs without the
-    // bar's battery part or the power panel (services/Battery.qml)
+    // Created at start, so the low-battery notice runs without the battery part or the power panel
     readonly property bool batteryLow: Battery.batteryLow
 
-    // A window whose output goes away is closed by the compositor and never
-    // reopens, even if `screen` is rebound. Variants builds a fresh island for
-    // every new main screen object instead (a re-plugged output is a new one).
+    // A window whose output goes away is closed by the compositor and never reopens, even if `screen` is
+    // rebound: Variants builds a fresh island for every new main screen object.
     Variants {
         model: root.mainScreen ? [root.mainScreen] : []
 
@@ -78,18 +73,15 @@ ShellRoot {
         }
     }
 
-    // The idle dim (idle.dim) on every monitor, from the dim stage until the
-    // next input has lifted it; the island stays bright while the countdown
-    // peeks. It keeps its place among the children: a hot reload matches
+    // On every monitor from the dim stage until input lifts it. Keeps its place: a hot reload matches
     // children by position.
     IdleDim {
         mainOutput: root.mainScreen ? root.mainScreen.name : ""
         hole: countdown.hole
     }
 
-    // A click on another monitor closes a pinned state too (the main
-    // monitor's catcher is in Island). niri has already focused the clicked
-    // monitor by then, so the focus stays there: no way back.
+    // A click on another monitor closes a pinned state too. niri has already focused that monitor by then,
+    // so the focus stays there.
     Variants {
         model: root.sideScreens
 
@@ -100,39 +92,33 @@ ShellRoot {
         }
     }
 
-    // myelin ipc call island toggle
-    // Opened here, a state is pinned (see IslandState).
+    // myelin ipc call island toggle; a state opened here is pinned
     IpcHandler {
         target: "island"
 
         function toggle(): void {
             Focus.toggle();
         }
-        // Any mode but peek (a peek only comes from events) and states that
-        // are off (IslandState.enabled); rest closes
+        // Any mode but peek (only events peek) and states that are off; rest closes
         function open(mode: string): void {
             Focus.open(mode);
         }
         function close(): void {
             IslandState.close();
         }
-        // The mode it is in
         function get(): string {
             return IslandState.mode;
         }
-        // One line per view (shell/registry/Views.qml), "id<TAB>title<TAB>
-        // group<TAB>on|off": the names open takes, for keybinds
+        // One line per view, "id<TAB>title<TAB>group<TAB>on|off": the names open takes
         function list(): string {
             return Views.all.map(v => [v.id, v.title, v.group, IslandState.enabled(v.id) ? "on" : "off"].join("\t")).join("\n");
         }
-        // Ends the peek showing; a notification stays in the history (the
-        // next waiting one may peek)
+        // A notification stays in the history; the next waiting one may peek
         function dismissPeek(): void {
             if (IslandState.mode === "peek")
                 IslandState.closeWith("dismissed");
         }
-        // Hides the notch and the side strip at rest, so the whole screen
-        // shows; peeks and opened views still show
+        // The notch and the side strip at rest; peeks and opened views still show
         function hide(): void {
             IslandState.userHidden = true;
         }
@@ -144,16 +130,14 @@ ShellRoot {
         }
     }
 
-    // Tells IslandState which output it is on, for the fullscreen check and
-    // Focus
+    // For the fullscreen check and Focus
     Binding {
         target: IslandState
         property: "output"
         value: root.mainScreen ? root.mainScreen.name : ""
     }
 
-    // The keyboard layout switched (a key, not the compositor reconnecting):
-    // a status peek, with more than one layout
+    // A layout switch (a key, not the compositor reconnecting): a status peek, with more than one layout
     Connections {
         target: Compositor
 
@@ -165,9 +149,7 @@ ShellRoot {
         }
     }
 
-    // myelin ipc call lock lock
-    // Locks the session (as loginctl lock-session does); get answers whether
-    // it is locked. There is no unlock: only the password (or loginctl
+    // myelin ipc call lock lock (as loginctl lock-session). No unlock: only the password (or loginctl
     // unlock-session) unlocks.
     IpcHandler {
         target: "lock"
@@ -180,10 +162,8 @@ ShellRoot {
         }
     }
 
-    // myelin ipc call idle keepAwake
-    // keepAwake holds every idle stage off (lock, monitors off, dim,
-    // suspend) until allowSleep or a restart; toggle switches, get answers
-    // whether it is held. The power panel's Awake is the same switch.
+    // myelin ipc call idle keepAwake: holds every idle stage off (lock, monitors off, dim, suspend) until
+    // allowSleep or a restart. The power panel's Awake is the same switch.
     IpcHandler {
         target: "idle"
 
@@ -201,13 +181,11 @@ ShellRoot {
         }
     }
 
-    // Each module's runtime Scope (its Main.qml), while the module is on
-    // (modulelist/Mains.qml). New children go after it: a hot reload matches
-    // children by position (LockScreen stays first).
+    // Each module's Main.qml while the module is on. New children go after it: a hot reload matches
+    // children by position.
     Mains {}
 
-    // The island goes to rest when the lock comes up, so it is at rest
-    // after the unlock
+    // At rest after the unlock
     Connections {
         target: Lock
 

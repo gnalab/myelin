@@ -5,10 +5,8 @@ import QtQuick
 import qs.controls
 import qs.theme
 
-// A header line that can fold what is under it (Section's, a notification group's). With `folds` a click
-// emits `toggled`. While `hovers` (by default: where it folds) the pointer on it shows a hover fill with
-// `radius`, reaching fillLeft, fillTop, fillRight and fillBottom px past its edges. `chevron` is the glyph
-// for `open` (down) or folded (right). Its children lie over the fill.
+// A header line that can fold what is under it. With `folds` a click emits `toggled`. While `hovers` the
+// pointer shows a hover fill with `radius`, reaching fillLeft/Top/Right/Bottom px past its edges.
 Item {
     id: root
 

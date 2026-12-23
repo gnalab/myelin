@@ -6,35 +6,21 @@ import QtQuick.Layouts
 import qs.island
 import qs.patterns
 
-// A shared panel: one the core declares once (registry/Views.qml, `shared:
-// true`) and the modules fill with sections (ModuleSpec.sections, each a
-// SectionSpec and a file extending PanelSection). modulelist/Panels.qml
-// holds it with each section's Repeater inside, on while that section's
-// module is; this view orders them. It stacks the present sections by
-// `order`, a Divider between two, and makes the first the lead. A pinned lead is the panel's
-// header (PanelView.header), the Divider under it: at the panel's maximum
-// the other sections scroll under it, in the panel's body. It tells each
-// section whether the panel is the open one (panelActive) and when it
-// opens and closes.
-//
-// Its keys are its sections' (PanelSection.keys), each group under its
-// section's title when more than one section has keys; Tab and Shift+Tab
-// move the keyboard to the next or previous section's `focusTarget`
-// (round from the last to the first), F1 shows the key help. It takes the
-// keyboard when it opens, so its keys and its sections' reach it, then
-// hands it to one section (PanelSection.takeKeys): the one a peek's click
-// opened it on (IslandState.opening, PeekSpec.section) when that shows,
-// else the lead.
+// A shared panel (registry/Views.qml `shared: true`) the modules fill with sections (PanelSection files,
+// held by modulelist/Panels.qml's Repeaters). It stacks the present sections by `order` with a Divider
+// between two; the first is the lead, and a pinned lead is the header (the rest scroll under it). It tells
+// each section whether the panel is open (panelActive). Keys are the sections' (PanelSection.keys); Tab
+// and Shift+Tab move between sections' `focusTarget` (wrapping), F1 shows the key help. It takes the
+// keyboard on open, then hands it to the section a peek's click opened it on (IslandState.opening), else
+// the lead.
 PanelView {
     id: root
 
-    // Where the Repeaters of Panels.qml, and so their sections, go (the
-    // children declared below go to PanelView's own: the body)
+    // Panels.qml's Repeaters go here; children declared below go to PanelView's own body
     default property alias sections: body.data
 
-    // Every section, in the header or the body
     readonly property var all: Array.from(head.children).concat(Array.from(body.children)).filter(c => (c as PanelSection) !== null)
-    // The present sections by order (on a tie the one listed first)
+    // By order (on a tie the one listed first)
     readonly property var shown: {
         const keyed = all.filter(s => s.present).map((s, i) => ({
                     s: s,
@@ -45,18 +31,14 @@ PanelView {
     }
     readonly property PanelSection leadSection: shown.length > 0 ? shown[0] : null
     readonly property bool leadPinned: leadSection !== null && leadSection.pinned
-    // The pinned lead's place (in the header) and the other sections' (in
-    // the body; the Dividers over it)
     readonly property Item headArea: head
     readonly property Item bodyArea: body
-    // The shown sections the keyboard goes to (Tab), in order
+    // Tab stops, in order
     readonly property var stops: shown.filter(s => s.focusTarget !== null)
-    // A Divider's height, for the layout: never shown, in no layout (and
-    // so not in the body)
+    // A Divider's height, for the layout: never shown, in no layout (so not in the body)
     readonly property Divider rule: Divider {}
-    // Where each shown section starts (the pinned lead at the top of the
-    // header, the rest in the body, each after the Divider before it), and
-    // the body's height
+    // Each shown section's start (the pinned lead in the header, the rest in the body after their Divider)
+    // and the body's height
     readonly property var layout: {
         const tops = [];
         let y = 0;
@@ -76,7 +58,7 @@ PanelView {
         };
     }
 
-    // The stop holding the keyboard (-1: none)
+    // -1: none
     function stopAt(): int {
         for (let item = Window.activeFocusItem; item !== null; item = item.parent) {
             const at = stops.indexOf(item);
@@ -86,8 +68,7 @@ PanelView {
         return -1;
     }
 
-    // Tab and Shift+Tab without Ctrl: the next or previous stop; the rest
-    // (Ctrl+Tab, Esc) goes on to the island
+    // Tab and Shift+Tab without Ctrl; the rest (Ctrl+Tab, Esc) goes on to the island
     function press(event: var): bool {
         if (helpKey(event))
             return true;
@@ -122,8 +103,7 @@ PanelView {
         event.accepted = root.press(event);
     }
 
-    // Each section in its place: the pinned lead in the header, the others
-    // in the body; the lead marked, the absent ones hidden
+    // The lead marked, the absent ones hidden
     function arrange(): void {
         for (const s of all) {
             const at = shown.indexOf(s);
@@ -138,9 +118,8 @@ PanelView {
         }
     }
 
-    // A turn later: a section moved while `all` is evaluated would change
-    // it again (a binding loop), and one moved before its Repeater placed
-    // it makes the Repeater warn
+    // A turn later: a section moved while `all` is evaluated would change it again (a binding loop), and one
+    // moved before its Repeater placed it makes the Repeater warn
     onShownChanged: Qt.callLater(arrange)
     onLeadPinnedChanged: Qt.callLater(arrange)
     onActiveChanged: {
@@ -156,8 +135,7 @@ PanelView {
             giveKeys(IslandState.opening);
     }
 
-    // The keyboard to the section `from` (IslandState.opening) names when it
-    // shows, else to the lead
+    // To the section `from` names when it shows, else the lead
     function giveKeys(from: var): void {
         const asked = from !== null && from.section !== "" ? shown.find(s => s.objectName === from.section) ?? null : null;
         if (asked !== null)
@@ -166,8 +144,7 @@ PanelView {
             leadSection?.takeKeys(null);
     }
 
-    // The pinned lead and, when more sections follow, the Divider under it
-    // (in place of the header's gap); nothing without a pinned lead
+    // The pinned lead and, with more sections, the Divider under it; nothing without a pinned lead
     header: Item {
         Layout.fillWidth: true
         implicitHeight: root.leadPinned ? root.leadSection.implicitHeight + (root.shown.length > 1 ? root.rule.implicitHeight : 0) : 0
@@ -189,7 +166,7 @@ PanelView {
         }
     }
     headerGap: 0
-    // The body holds one item, the sections' stack
+    // One item, the sections' stack
     spacing: 0
 
     Item {
@@ -202,8 +179,7 @@ PanelView {
             anchors.fill: parent
         }
 
-        // Apart from the sections: a Divider made while `all` is evaluated
-        // would change it again
+        // Apart from the sections: a Divider made while `all` is evaluated would change it again
         Item {
             id: rules
 

@@ -10,9 +10,9 @@ import qs.widgets
 
 import "History.js" as History
 
-// One app's notifications in the NotificationsView: a Box whose header shows icon, name,
-// " · n" and a chevron (more than one entry: a click opens or closes the group), and Mute and
-// Clear under the pointer. Then its EntryRows: all while open, else the newest.
+// One app's notifications: a Box whose header shows icon, name, " · n" and a chevron (more than one
+// entry: a click opens or closes the group), Mute and Clear under the pointer; then its EntryRows (all
+// while open, else the newest).
 Box {
     id: box
 

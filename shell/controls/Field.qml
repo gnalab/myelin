@@ -7,22 +7,12 @@ import QtQuick.Templates as T
 import qs.theme
 import qs.widgets
 
-// A text field: an optional leading glyph, the text with a muted placeholder, an optional muted `note`
-// on the right, with `password` an eye button (hidden again when the field hides), and the `trailing`
-// items at the end. Two forms:
-// - `underline`: the search line over a list, on the rows' grid (glyph in the lead column, text on the
-//   text column, a hairline under it). `backTo`: a quiet back button in the glyph's place, then that
-//   name and a "/" before the text; the button goes `back`.
-// - `boxed`: a form's field, its border in the accent while it takes typing. `browse` adds a Browse
-//   button beside it that emits `browseClicked`.
-// Enter emits `accepted`, Esc `cancelled`. With `listKeys` (a search field over a list): Up/Down,
-// Ctrl+P/Ctrl+N, Ctrl+K/Ctrl+J and Shift+Tab/Tab emit `moved` (`wraps` only for Up/Down; Ctrl+K does not
-// delete to the end of the text, as TextInput's default does), PageUp/PageDown `paged`, Shift+Enter
-// `shiftAccepted`; at the end of the text (nothing selected) Right is `forward` and Delete `deleteItem`;
-// at the start Left is `back` with `backOnLeft`, Backspace on an empty field `back` with `backOnEmpty`.
-// `keyFilter` sees every key first. Without `listKeys` Tab moves the focus as usual. Ctrl+Tab and
-// Ctrl+Shift+Tab pass unhandled (the island steps between panels with them). forceActiveFocus() puts
-// the focus in the text.
+// A text field: optional leading glyph, muted placeholder and `note`, with `password` an eye button, then
+// `trailing` items. `underline`: the search line over a list (`backTo`: a back button and "<name> /" before
+// the text); `boxed`: a form's field (`browse` adds a Browse button). Enter emits `accepted`, Esc
+// `cancelled`. With `listKeys` the list keys emit `moved`/`paged`/`forward`/`deleteItem`/`back` (Ctrl+K
+// does not delete to the end as TextInput's default does). `keyFilter` sees every key first. Ctrl+Tab and
+// Ctrl+Shift+Tab pass unhandled (the island's panel steps).
 FocusScope {
     id: root
 
@@ -30,28 +20,22 @@ FocusScope {
     property alias readOnly: input.readOnly
     property alias maximumLength: input.maximumLength
     property string placeholder: ""
-    // A Lucide name, drawn before the text; "" for none
+    // A Lucide name; "" for none
     property string glyph: ""
     // The glyph in the accent (the launcher's calculator and command modes)
     property bool glyphLit: false
-    // Right of the text, in inkMuted; "" for none
     property string note: ""
-    // Items at the row's end (a control)
     property alias trailing: trailingSlot.data
-    // Where the list came from, shown with a back button in the glyph's place; "" for none
     property string backTo: ""
     property bool browse: false
     property bool password: false
     property bool underline: false
     property bool boxed: false
     property bool listKeys: false
-    // Left at the start of the text goes back (a sub-list is open)
     property bool backOnLeft: false
-    // Backspace on an empty field goes back (a sub-list or a mode is open)
     property bool backOnEmpty: false
     // function(event): true when the panel took the key; runs before the keys above
     property var keyFilter: null
-    // The password is shown in clear (the eye button)
     property bool revealed: false
 
     signal moved(delta: int, wraps: bool)
@@ -126,7 +110,6 @@ FocusScope {
     onVisibleChanged: if (!visible)
         revealed = false
 
-    // The box (boxed), Browse's room left beside it
     Rectangle {
         id: box
 
@@ -163,7 +146,6 @@ FocusScope {
         anchors.rightMargin: root.underline ? Theme.rowPadding : root.boxed ? Theme.gapTight : 0
         spacing: Theme.rowPadding
 
-        // The lead column: the glyph, or the way back
         Item {
             visible: root.glyph !== "" || root.backTo !== ""
             implicitWidth: Theme.rowIconSize
@@ -187,7 +169,6 @@ FocusScope {
             }
         }
 
-        // Where the list came from, then a "/" before the text
         Label {
             Layout.maximumWidth: Math.round(row.width / 2)
             visible: root.backTo !== ""

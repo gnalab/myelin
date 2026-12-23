@@ -11,30 +11,17 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// The bar: three zones of parts (bar.left, bar.center, bar.right; the
-// core's in registry/BarParts.qml and island/bar/, the modules' in
-// modulelist/PartViews.qml) over the synth; the dock hangs under it. The
-// centre is also the caption slot (Caption, BarCaption): a hovered item
-// names itself there in place of the centre zone.
-//
-// The bar stays within Theme.barMaxWidth by folding one part
-// (BarParts.folding: the tray's): the first zone holding it gives it the
-// room the zone has left (Zone.foldRoom); it draws what fits, the rest
-// behind a +n chip, and the count goes to IslandState.barFoldCount. Other
-// parts too wide still widen the bar. The tray folds first; then the centre
-// draws only what the sides leave it (centreRoom: the clock elides), so the
-// gap between the zones (barGroupGap) stays.
-//
-// Input: a dot focuses its workspace and the wheel over the dots' zone steps
-// through them; the layout part switches layouts; the battery opens Power;
-// a module's part takes its own input. The rest of the bar takes no clicks.
+// The bar: three zones of parts (bar.left, bar.center, bar.right) over the synth; the dock hangs under it.
+// The centre is also the caption slot: a hovered item names itself there. The bar stays within
+// Theme.barMaxWidth by folding one part (the tray): its zone gives it the room left (Zone.foldRoom), it
+// draws what fits and the rest behind a +n chip; then the centre draws only what the sides leave (the clock
+// elides). Other parts too wide still widen the bar. Only the parts take clicks.
 IslandView {
     id: root
 
     required property string output
 
-    // The parts by their names in the settings: the core's, else a
-    // module's (null while its module is off: its slot takes no room)
+    // The core's, else a module's (null while its module is off: its slot takes no room)
     readonly property var parts: Object.assign({}, moduleParts.parts, {
         workspaces: workspacesPart,
         clock: clockPart,
@@ -46,8 +33,7 @@ IslandView {
         id: moduleParts
     }
 
-    // The zone holding the part that folds: the first of the left, centre
-    // and right zones that names it ("" and -1 without one)
+    // The first zone naming the folding part ("" without one)
     readonly property string foldZone: BarParts.folding === "" ? "" : Settings.values.bar.left.includes(BarParts.folding) ? "left" : Settings.values.bar.center.includes(BarParts.folding) ? "center" : Settings.values.bar.right.includes(BarParts.folding) ? "right" : ""
     readonly property int foldIndex: foldZone === "" ? -1 : Settings.values.bar[foldZone].indexOf(BarParts.folding)
 
@@ -70,40 +56,29 @@ IslandView {
         interval: Theme.workspaceScrollGap
     }
 
-    // The wider side zone: both sides are as wide, so the centre stays
-    // centred
+    // Both sides are as wide, so the centre stays centred
     readonly property real sideWidth: Math.max(leftZone.implicitWidth, rightZone.implicitWidth)
-    // The most the centre zone may draw: the bar's limit less both sides,
-    // their padding and the gap on each side of the centre
+    // The bar's limit less both sides, their padding and the gaps around the centre
     readonly property real centreRoom: Theme.barMaxWidth - 2 * (sideWidth + Theme.barPadding + Theme.barGroupGap)
-    // The centre as drawn
     readonly property real centreWidth: Math.min(centerZone.implicitWidth, Math.max(0, centreRoom))
 
     implicitWidth: Math.max(Theme.barMinWidth, Math.max(Theme.clockWidth, centreWidth + 2 * Theme.barGroupGap) + 2 * (sideWidth + Theme.barPadding))
     implicitHeight: Theme.barHeight
     radius: Theme.barRadius
 
-    // A caption shows in the centre (bar.caption)
     readonly property bool captioned: Caption.active
 
-    // The bar's free space takes no clicks: only its parts do (see above)
     Synth {
-        // Over the whole bar, masked to the free space between the side
-        // zones and the centre: the caption while one shows, else the centre
-        // zone, at their drawn widths
+        // Masked to the free space between the side zones and the centre (or the caption) at drawn widths
         anchors.fill: parent
         leftEnd: leftZone.x + leftZone.width
         rightStart: rightZone.x
         centreHalf: (root.captioned ? Caption.contentWidth : root.centreWidth) / 2
-        // Off (bar.synth false, the bar closed, island.motion not "full",
-        // the media module off: it draws what plays): nothing drawn, and
-        // cava doesn't run
+        // Off (also with the bar closed, island.motion not "full", the media module off): cava doesn't run
         running: root.active && Settings.values.bar.synth && Theme.motion === "full" && Settings.moduleOn("media")
     }
 
-    // Centred on the bar, whatever sits left and right of it. Under a
-    // caption it fades out but keeps its width, so the bar never resizes on
-    // hover.
+    // Under a caption it fades out but keeps its width, so the bar never resizes on hover
     Zone {
         id: centerZone
 
@@ -151,12 +126,10 @@ IslandView {
         onScrolled: event => root.scrolled(event)
     }
 
-    // A side zone's room: both sides are as wide as the wider one, around
-    // the centre's whole width (its natural width: the clock not elided)
-    // and its gaps (at least clockWidth)
+    // Both sides as wide as the wider, around the centre's natural width (clock not elided) and its gaps,
+    // at least clockWidth
     readonly property real sideBudget: (Theme.barMaxWidth - Math.max(Theme.clockWidth, centerZone.naturalWidth + 2 * Theme.barGroupGap)) / 2 - Theme.barPadding
 
-    // Centred in the room between the side zones
     BarCaption {
         anchors.centerIn: parent
         height: parent.height

@@ -5,12 +5,10 @@ import Quickshell.Services.Notifications
 
 import qs.lib
 
-// One notification as the shell keeps it (history, queue, peek), created by Notifications for an
-// arrival or a restored history entry.
-//
-// `notif` links to the live notification: its in-place changes are copied in and its actions work.
-// Restored entries have none. Notifications.removeEntry nulls the link first and Quickshell deletes
-// the object after its closed() handlers, so everything here copes with a null `notif`.
+// One notification as the shell keeps it (history, queue, peek). `notif` links to the live one: its
+// in-place changes are copied in and its actions work; restored entries have none.
+// Notifications.removeEntry nulls the link first and Quickshell deletes the object after its closed()
+// handlers, so everything here copes with a null `notif`.
 QtObject {
     id: root
 
@@ -28,7 +26,7 @@ QtObject {
     property int urgency: 1
     // ms since the epoch of arrival, or of the last text update without progress
     property real time: 0
-    // Saved copy in the image cache, or ""
+    // Copy in the image cache, or ""
     property string imageFile
     // Image URL while live (qsimage for image-data, file:// for a path), or ""
     property string liveImage
@@ -40,7 +38,7 @@ QtObject {
     // x-canonical-private-synchronous or x-dunst-stack-tag, "" if none
     property string stackTag
     property bool seen: false
-    // False for a transient one: it only peeks
+    // False: transient, only peeks
     property bool inHistory: true
     // ms its peek had left when pushed aside; its next peek shows that long. -1: full time.
     property int remaining: -1
@@ -52,8 +50,7 @@ QtObject {
     readonly property var actions: notif ? notif.actions : []
     readonly property string image: imageFile !== "" ? Paths.url(imageFile) : liveImage
 
-    // The app replaced the notification (replaces_id): once after all property changes, with
-    // `changes` = { text, image, other, hints } (booleans)
+    // replaces_id: once after all property changes, `changes` = { text, image, other, hints } (booleans)
     signal updated(var changes)
     // The notification closed; `notif` is about to be deleted
     signal closed(int reason)

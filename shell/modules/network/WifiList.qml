@@ -12,11 +12,9 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// The Wi-Fi tab's body: the networks (a list in the panel's body, its room from
-// the panel), then "Other network". One box opens at a time where it was
-// pressed (a row's details or JoinForm inside the list, or the hidden network's
-// join under it). The box lives outside the rows, so a scan that re-sorts or
-// drops its network keeps what is typed.
+// Wi-Fi tab body: the networks, then "Other network". One box opens at a time where it was pressed
+// (a row's details or JoinForm inside the list, or the hidden network's join under it). The box
+// lives outside the rows, so a scan that re-sorts or drops its network keeps what is typed.
 ColumnLayout {
     id: root
 
@@ -25,13 +23,12 @@ ColumnLayout {
     property CaPicker picker: null
     property bool shown: false
 
-    // The open row's network name; "" for none
     property string openFor: ""
     // "" (details), "password", "enterprise" or "other" (the last two join through nmcli)
     property string form: ""
     // Keeps the open row while a scan has dropped its network
     property var openSnapshot: null
-    // Set by the gallery's steps
+    // For the gallery's steps
     property alias otherSecurity: otherForm.security
     property alias rowCa: rowForm.ca
     property alias rowMessage: rowForm.message
@@ -124,7 +121,7 @@ ColumnLayout {
         showOpen(true);
     }
 
-    // Its form's Cancel without closing
+    // The form's Cancel, without closing
     function endAttempt(): void {
         if (form !== "" && activeForm.busy) {
             if (needsNmcli)
@@ -201,9 +198,8 @@ ColumnLayout {
         Qt.callLater(scrollOpen);
     }
 
-    // The box's head, then the focused field's line: a row's box in the list's
-    // view (and the body's while that scrolls too), Other network's in the
-    // body's; the rows above stay put
+    // The box's head, then the focused field's line, into view (a row's box: the list's view, and the
+    // body's while that scrolls too; Other network's: the body's); the rows above stay put
     function scrollOpen(): void {
         const withBox = boxAsked;
         boxAsked = false;
@@ -290,8 +286,8 @@ ColumnLayout {
     Connections {
         target: Network
 
-        // An nmcli form closes on joinFinished instead: NetworkManager reports it
-        // connected before the join's last step, and closeRow() would cancel the join
+        // An nmcli form closes on joinFinished instead: NetworkManager reports connected before the
+        // join's last step, and closeRow() would cancel the join
         function onActiveNameChanged(): void {
             if (root.openFor === "" || root.form === "enterprise")
                 return;
@@ -309,8 +305,8 @@ ColumnLayout {
         }
     }
 
-    // Drawn only while in the list's view, icons only while its middle is: the
-    // software renderer draws Shapes past the list's clip. Keeps its height.
+    // Drawn only while in the list's view, icons only while its middle is: the software renderer
+    // draws Shapes past the list's clip. Keeps its height.
     component InView: Item {
         id: slot
 

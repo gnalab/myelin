@@ -12,10 +12,8 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// The Bluetooth tab's body: the paired devices (a list in the panel's body, its
-// room from the panel), then "Pair new device", whose box searches with a
-// Visible switch and lists the devices found (a list of the same room). A
-// pairing request for one of those opens at its row (PairBox).
+// Bluetooth tab body: the paired devices, then "Pair new device", whose box searches with a Visible
+// switch and lists the devices found. A pairing request for one of those opens at its row (PairBox).
 ColumnLayout {
     id: root
 
@@ -130,7 +128,6 @@ ColumnLayout {
         required property var d
         property bool iconShown: true
         readonly property bool busy: Bluez.busy(d)
-        // [icon, type line]
         readonly property var type: root.deviceTypes[d.icon] ?? ["bluetooth", ""]
 
         // Two lines high even with one: as high as a Wi-Fi row

@@ -9,21 +9,16 @@ import qs.services
 
 import "CalcRules.js" as CalcRules
 
-// The launcher's calculator: qalc (libqalculate's CLI) answers each text,
-// 150 ms after the last change, one process at a time, stopped on new input
-// and after 2 s. An answer that only repeats the text (qalc's "1 / 0" for
-// 1/0, "5" for 5) is no result. Which text counts as a calculation in the
-// app search and which may go to qalc: CalcRules.js.
+// The launcher's calculator: qalc answers each text 150 ms after the last change, one process at a
+// time, stopped on new input and after 2 s. An answer that only repeats the text (qalc's "1 / 0" for
+// 1/0, "5" for 5) is no result. What counts as a calculation and may go to qalc: CalcRules.js.
 Singleton {
     id: root
 
-    // What to calculate (the launcher sets it in its calculator mode and
-    // for a calculation in the app search)
+    // Set by the launcher in its calculator mode and for a calculation in the app search
     property string expression: ""
 
-    // qalc found by Tools' look-up
     readonly property bool qalcUsable: Tools.available("qalc")
-    // The text goes to qalc
     readonly property bool forQalc: qalcUsable && safeForQalc(expression)
 
     // qalc's last answer, for `qalcFor`
@@ -31,23 +26,20 @@ Singleton {
     property string qalcText: ""
     property bool qalcFailed: false
 
-    // The result to show and copy, "" while there is none
+    // "" while there is none
     readonly property string result: forQalc && qalcFor === expression && !qalcFailed ? qalcText : ""
-    // Still waiting for qalc
     readonly property bool pending: forQalc && qalcFor !== expression
-    // qalc is working on it (from 150 ms after the last change: the
-    // launcher shows "…" only then, so typing doesn't flicker)
+    // From 150 ms after the last change: the launcher shows "…" only then, so typing doesn't flicker
     readonly property bool waiting: pending && qalc.running
-    // Why there is no result ("" while there is one or one is pending)
+    // "" while there is a result or one is pending
     readonly property string error: result !== "" || pending ? "" : Tools.missing("qalc", "")?.text ?? (forQalc ? "no result" : "not a calculation")
 
     function looksLikeMath(text: string): bool {
         return CalcRules.looksLikeMath(text);
     }
 
-    // qalc's answer is none: it only repeats the text (spaces and its minus
-    // sign aside), or it still divides by zero (qalc answers 2*(1/0) with
-    // "2 / 0")
+    // The answer only repeats the text (spaces and its minus sign aside), or still divides by zero
+    // (qalc answers 2*(1/0) with "2 / 0")
     function echoes(answer: string, text: string): bool {
         const bare = t => t.replace(/\s+/g, "").replace(/\u2212/g, "-");
         return bare(answer) === bare(text) || /\/\s*0(?![\d.])/.test(answer);
@@ -57,10 +49,8 @@ Singleton {
         return CalcRules.safeForQalc(text);
     }
 
-    // Puts `text` (the result) on the clipboard. Quickshell owns the
-    // selection and keeps offering it while it runs. Called while the
-    // island still has the keyboard: a Wayland compositor takes a new
-    // selection only from a client with focus.
+    // Quickshell owns the selection and offers it while it runs. Called while the island still has the
+    // keyboard: a Wayland compositor takes a new selection only from a client with focus.
     function copy(text: string): void {
         Quickshell.clipboardText = text;
     }
@@ -90,7 +80,6 @@ Singleton {
     Process {
         id: qalc
 
-        // The text the running process calculates
         property string runningFor: ""
 
         stdout: StdioCollector {
@@ -105,8 +94,7 @@ Singleton {
                 deadline.stop();
             }
         }
-        // Stopped ones (new input, the deadline) end with a signal (exit
-        // status 1, QProcess::CrashExit): ignored
+        // Stopped ones (new input, the deadline) end with a signal (exit 1, CrashExit): ignored
         onExited: (code, status) => {
             if (status !== 0)
                 return;

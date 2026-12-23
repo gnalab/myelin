@@ -5,12 +5,10 @@ import QtQuick.Layouts
 
 import qs.theme
 
-// The island's text. `role` picks size and colour: "title", "body" (default), "secondary", "caption",
-// "code". `tone` recolours any role: "accent", "warn", "good", "bad", "muted" (stale numbers).
-// `fit` says how it gives way short of room: "name" (default), "title", "label" (a row drops it before
-// the value) elide at the end; "path" elides in the middle so the file name stays; "value" and "action"
-// never elide and a layout never gives them less than their width. ScrollingLabel reads it too.
-// `mono`: fonts.mono. `tabular`: digits all as wide (tnum), so a changing number doesn't jitter.
+// The island's text. `role`: "title", "body" (default), "secondary", "caption", "code". `tone` recolours
+// any role: "accent", "warn", "good", "bad", "muted". `fit`, short of room: "name" (default), "title",
+// "label" (a row drops it before the value) elide at the end; "path" in the middle; "value" and "action"
+// never elide and a layout never gives them less than their width. `tabular`: tnum digits (no jitter).
 Text {
 
     property string role: "body"

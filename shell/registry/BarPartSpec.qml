@@ -7,7 +7,6 @@ QtObject {
     required property string name
     // Default zone: "left", "center", "right" or "backdrop" (behind the zones; one part at most)
     property string zone
-    // Lowest first
     property int order
     // A divider sets it apart from the others
     property bool status

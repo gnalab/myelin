@@ -12,14 +12,10 @@ import qs.theme
 
 import "Sinks.js" as Sinks
 
-// Sound panel. Header: the default output's volume (LevelRow, icon toggles mute, slider up to
-// sound.max with a mark at 100 %) and the output chip, which opens the outputs Menu (a pick sets
-// the default). Body: the microphone while an app records (sound.mic) and the playing apps, each a
-// LevelRow in a ListBox; a right click on an app opens "Play on" (with pw-metadata and more than
-// one output). The app list takes the room the panel leaves it, then scrolls.
-//
-// Keys: Up/Down move focus between sliders, Left/Right change the focused one (none: the volume),
-// m mutes it, Enter types its value. Wheel and arrows step by sound.step.
+// Sound panel: default output volume (slider up to sound.max, mark at 100 %) and output chip (outputs
+// Menu); the mic while an app records (sound.mic) and the playing apps, right click: "Play on".
+// Keys: Up/Down move between sliders, Left/Right change the focused one (none: the volume), m mutes,
+// Enter types its value.
 PanelView {
     id: root
 
@@ -37,7 +33,6 @@ PanelView {
     readonly property real battery: Audio.ready ? Audio.sinkBattery(Audio.sink) : -1
     readonly property bool outputsOpen: IslandState.menuAt(chip)
 
-    // For the key help; the Keys handler below implements them
     keys: [
         {
             keys: "↑ ↓",
@@ -58,7 +53,6 @@ PanelView {
     ]
     helpQuestion: true
     helpClosesOnly: true
-    // Divider, Section and LevelRow have their own gaps
     spacing: 0
 
     // Outputs and app streams are bound only while this view is open
@@ -109,7 +103,6 @@ PanelView {
         volumeRow.edit();
     }
 
-    // Outputs as Menu entries (`node`: the output), `current` checked
     function outputEntries(current: var): var {
         return Sinks.shown(Audio.sinks, Settings.values.sound.hide, current).map(n => {
             const b = Audio.sinkBattery(n);
@@ -176,13 +169,11 @@ PanelView {
         return list;
     }
 
-    // Their sliders, for RowFocus
     function controls(): var {
         return rows().map(r => r ? r.control : null);
     }
 
-    // Focuses row i's slider, revealing an app row first (which creates it) with
-    // Theme.scrollAhead rows past it; false when there is no such row
+    // Focuses row i's slider, revealing (creating) an app row first; false when there is no such row
     function focusAt(i: int): bool {
         const appsFrom = fixedRows().length;
         if (i >= appsFrom)
@@ -214,7 +205,6 @@ PanelView {
             to: Audio.max
             tick: true
             step: Audio.step
-            // Grey without an output
             muted: Audio.muted || !Audio.ready
             typing: true
             onMoved: value => Audio.setVolume(value)
@@ -291,9 +281,8 @@ PanelView {
 
             required property string modelData
             readonly property LevelRow row: appRow
-            // Play on anchor (openPlayOn moves it to the click)
             readonly property Item anchor: playOnAnchor
-            // Row middle within the list's view and the body's; icons hide past that (the software
+            // Row middle within the list's and the body's view; icons hide past it (the software
             // renderer draws them past a clip)
             readonly property bool middleIn: {
                 const b = root.bodyScroll.flick;

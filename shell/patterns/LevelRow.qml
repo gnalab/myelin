@@ -9,20 +9,17 @@ import qs.lib
 import qs.theme
 import qs.widgets
 
-// A level: icon, slider and value. `form` "main" (icon on the lead column, optional title above) or
-// "list" (lead, title at Theme.levelTitleShare so a list's sliders line up, icon, slider, value).
-// `toggles`: the icon is a mute button. `iconsShown` false hides icons (the
-// software renderer draws them past a list's clip). `steps`: a Segmented of level names; a pick emits
+// A level: icon, slider and value. `form` "main" (icon on the lead column, optional title) or "list" (title
+// at Theme.levelTitleShare so sliders line up). `toggles`: the icon mutes. `iconsShown` false hides icons
+// (the software renderer draws them past a clip). `steps`: a Segmented of level names; a pick emits
 // index / (count - 1). `text`: a status line in the slider's place; `textFit`/`valueFit` pick which half
-// drops when both don't fit. `typing`: the percent takes typing (`field`, edit()), Enter emits `typed`.
-// `control`: the slider or steps, for views moving focus between rows.
+// drops when both don't fit. `typing`: the percent takes typing, Enter emits `typed`.
 ColumnLayout {
     id: root
 
     property string form: "main"
     property string title: ""
     property string subtitle: ""
-    // A Lucide name
     property string icon: ""
     property string picture: ""
     property string glyph: ""
@@ -60,7 +57,6 @@ ColumnLayout {
             valueField.edit();
     }
 
-    // Title, subtitle: small, dim, elided
     component Line: Label {
         Layout.fillWidth: true
         textFormat: Text.PlainText
@@ -92,7 +88,6 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: Theme.rowPadding
 
-        // The lead column, as wide as an ItemRow's
         Item {
             id: iconBox
 
@@ -120,8 +115,8 @@ ColumnLayout {
             }
         }
 
-        // Beside a slider its share of the room left, beside steps all of it. A hidden row isn't sized by
-        // its layout, so it takes none: a share of its own width would loop
+        // Beside a slider its share of the room left, beside steps all of it. A hidden row takes none: a share
+        // of its own width would loop
         Label {
             Layout.fillWidth: root.stepped
             Layout.preferredWidth: root.stepped || !root.visible ? -1 : Math.max(0, root.width - (iconBox.visible ? iconBox.implicitWidth + row.spacing : 0) - (button.visible ? button.implicitWidth + row.spacing : 0) - valueLabel.Layout.preferredWidth - 2 * row.spacing) * Theme.levelTitleShare
@@ -182,8 +177,8 @@ ColumnLayout {
             onPicked: index => root.moved(index / (root.steps.length - 1))
         }
 
-        // Its room comes from the widest value ("Muted"), so the slider holds still. With `text` it takes
-        // what the text leaves, at least half the row (all of it when the text dropped)
+        // Room from the widest value ("Muted"), so the slider holds still; with `text` what the text leaves,
+        // at least half the row (all of it when the text dropped)
         Label {
             id: valueLabel
 
@@ -207,7 +202,6 @@ ColumnLayout {
             }
         }
 
-        // The value while it takes typing, in the value's room
         NumberField {
             id: valueField
 

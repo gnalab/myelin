@@ -8,18 +8,15 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// With a battery (bar.battery, Battery.hasBattery): a green bolt on AC, a
-// red warning below battery.low on battery, else a battery with three,
-// two or one bars by its level. A click opens Power (while the power
-// module is on).
+// A green bolt on AC, a red warning below battery.low on battery, else a battery with three, two or one bars.
+// A click opens Power (while the power module is on).
 BarPart {
     id: root
 
     readonly property color tint: Battery.batteryLow ? Theme.bad : Battery.charging ? Theme.good : Theme.inkDim
     readonly property string glyph: Battery.charging ? "zap" : Battery.batteryLow ? "battery-warning" : Battery.batteryLevel > 2 / 3 ? "battery-full" : Battery.batteryLevel > 1 / 3 ? "battery-medium" : "battery-low"
 
-    // The battery's caption: the level and UPower's estimate; without one
-    // (UPower reports 0) only the level, "on AC" when plugged in
+    // The level and UPower's estimate; without one (UPower reports 0) only the level, "on AC" when plugged in
     function fact(level: real, charging: bool, toEmpty: real, toFull: real): string {
         const percent = Format.percent(level);
         if (charging)

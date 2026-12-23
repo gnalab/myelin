@@ -7,10 +7,8 @@ import QtQuick.Templates as T
 import qs.theme
 import qs.widgets
 
-// One Menu entry: a choice row, a separator (a Divider) or a title. Separators, titles and disabled
-// entries are disabled items without tab focus, so T.Menu's keys and hover skip them. A row shows its
-// icon (with `lead`), text, detail (a Theme.good dot before it with `dot`), a check and a › for a
-// submenu. `entry` is duck-typed (see Menu).
+// One Menu entry: a choice row, a separator (Divider) or a title. Separators, titles and disabled entries
+// are disabled items without tab focus, so T.Menu's keys and hover skip them. `entry` is duck-typed (Menu).
 T.MenuItem {
     id: root
 

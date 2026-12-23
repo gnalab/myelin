@@ -1,7 +1,6 @@
 // Server source "kuma": a public Uptime Kuma status page's monitors as services. Names from
 // /api/status-page/<slug> (every 10th read), states from the newest heartbeat in
-// /api/status-page/heartbeat/<slug> (0 down, 1 up, 2 pending, 3 maintenance). Not tested against a
-// live Uptime Kuma.
+// /api/status-page/heartbeat/<slug> (0 down, 1 up, 2 pending, 3 maintenance). Untested against a live Kuma.
 .pragma library
 .import "../../lib/Json.js" as Json
 

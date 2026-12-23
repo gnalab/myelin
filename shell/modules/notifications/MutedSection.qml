@@ -8,9 +8,9 @@ import qs.patterns
 import qs.theme
 import qs.widgets
 
-// Muted apps (notifications.muted) at the end of the NotificationsView: a Divider and a folding
-// Section (`view.mutedOpen`) with a row per app and Unmute. An app without a known name shows its
-// key in mono. The status line shows Notifications.muteBlocked. Hidden when none is muted.
+// Muted apps (notifications.muted) at the view's end: a Divider and a folding Section (`view.mutedOpen`)
+// with a row per app and Unmute; an unnamed app shows its key in mono. The status line shows
+// Notifications.muteBlocked. Hidden when none is muted.
 ColumnLayout {
     id: root
 

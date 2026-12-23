@@ -9,10 +9,9 @@ import qs.services
 
 import "TrayItems.js" as TrayItems
 
-// Gallery fixture for Tray.qml: the world's items as plain objects { id, title, icon, status
-// ("passive", "active", "attention"), tooltipTitle, tooltipDescription, hasMenu, onlyMenu, menu };
-// `menu` is a list of { text, icon, enabled, separator, check ("checkbox", "radio"), checked,
-// children }. Item and entry actions only record into `calls`.
+// Gallery fixture for Tray.qml: the world's items { id, title, icon, status, tooltipTitle,
+// tooltipDescription, hasMenu, onlyMenu, menu: [{ text, icon, enabled, separator, check, checked, children }]
+// }. Actions only record into `calls`.
 Singleton {
     id: root
 
@@ -63,7 +62,6 @@ Singleton {
                 scroll: (delta, horizontal) => root.called("scroll", [t.id, delta, horizontal])
             }))
 
-    // The real one's filter and names (TrayItems.js)
     readonly property var shown: TrayItems.visible(items, Settings.values.tray.hide)
 
     function needsAttention(item: var): bool {

@@ -13,10 +13,9 @@ import qs.widgets
 
 import "PairKinds.js" as PairKinds
 
-// The network panel: the wired row, Wi-Fi and Bluetooth tabs (each only with its
-// device), and the tab's WifiList or BluetoothList. A pairing request nobody
-// pressed for opens as a PairBox at the end of the panel, so nothing about to be
-// clicked moves. The CA file's chooser has the keyboard while open.
+// Network panel: the wired row, Wi-Fi and Bluetooth tabs (each only with its device), and the tab's
+// WifiList or BluetoothList. A pairing request nobody pressed for opens as a PairBox at the panel's end,
+// so nothing about to be clicked moves. The CA file chooser has the keyboard while open.
 PanelView {
     id: root
 
@@ -56,7 +55,7 @@ PanelView {
     readonly property bool pairAtEnd: pairOpen && !bluetooth.requestNested
     readonly property bool codeOpen: pairOpen && PairKinds.entry.includes(Bluez.requestKind)
 
-    // Set and called by the gallery's steps
+    // For the gallery's steps
     property alias joinSecurity: wifi.otherSecurity
     property alias joinCa: wifi.rowCa
     property alias joinMessage: wifi.rowMessage

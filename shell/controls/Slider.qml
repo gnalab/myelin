@@ -7,13 +7,11 @@ import qs.theme
 import qs.widgets
 
 // A level from 0 to `to` (above 1 for a boost limit): a thin track filled in the accent (inkMuted while
-// `muted`), with a mark at 1 when `tick` is set and `to` passes it. The view sets `level`. A drag or click
-// anywhere on its height, the wheel and Left/Right (with the keyboard focus) move Qt's `value` and emit
-// `moved`; the view reads `value` and sets `level`. A drag or click lands on a whole percent, a key moves
-// by `step`, a wheel notch by `step` (a touchpad by its share; up raises it, natural scrolling too). After the view answers, `value` is `level`
-// again, so a refused level stays shown as it is. A level above `to` fills the track. `animated`: a level
-// set from outside glides (Track). `steps` (2 or more): that many stops from 0 to `to`, a tick at each,
-// and every input lands on one. `length`: "main" or "list", the LevelRow form that lays the bar out.
+// `muted`), a mark at 1 with `tick`. A drag or click anywhere on its height, the wheel and Left/Right move
+// Qt's `value` and emit `moved`; the view sets `level`, and `value` returns to it, so a refused level stays
+// shown. Drag and click land on a whole percent, a key and a wheel notch move by `step` (a touchpad by its
+// share; natural scrolling too). `animated`: a level set from outside glides. `steps` (2 or more): that many
+// stops, a tick at each, every input lands on one. `length`: the LevelRow form that lays the bar out.
 T.Slider {
     id: root
 
@@ -29,7 +27,6 @@ T.Slider {
     // Wheel angle not yet turned into steps (stepped: whole steps only)
     property real wheelRest: 0
 
-    // `n` steps up (or down) by `step` (stepped: by a step), within the ends
     function stepBy(n: real): void {
         const was = value;
         value = Math.max(from, Math.min(to, value + n * (stepped ? stepSize : step)));
@@ -70,8 +67,8 @@ T.Slider {
     Keys.onLeftPressed: root.stepBy(-1)
     Keys.onRightPressed: root.stepBy(1)
 
-    // A wheel event: notches up raise it; with natural scrolling (`inverted`) the deltas come turned
-    // around, so they are turned back, as Qt's Slider does
+    // Notches up raise it; with natural scrolling (`inverted`) the deltas come turned around, so they are
+    // turned back, as Qt's Slider does
     function wheel(event: var): void {
         ring.pointerUsed();
         const notches = event.angleDelta.y / 120 * (event.inverted ? -1 : 1);
@@ -110,7 +107,6 @@ T.Slider {
             }
         }
 
-        // A tick at each step, the ends' inside the track
         Repeater {
             model: root.stepped ? root.steps : 0
 

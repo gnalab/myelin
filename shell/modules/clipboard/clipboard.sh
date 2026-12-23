@@ -1,25 +1,19 @@
 # shellcheck shell=sh
-# Clipboard helper for Clipboard.qml: every cliphist call of the shell runs here,
-# under umask 077 with fixed flags. Paths and limits come as arguments, never
-# inside a command string.
-#
+# Every cliphist call of Clipboard.qml, under umask 077 with fixed flags. Paths and limits come as
+# arguments, never inside a command string.
 #   watch <db> <state file> <max items> <max images> <images 1|0> <temp dir>
-#       one event from `wl-paste --watch`; prints `<action> state=… bytes=… type=…`,
-#       never the content
+#       one `wl-paste --watch` event; prints `<action> state=… bytes=… type=…`, never the content
 #   list <db> | copy <db> <id> <mime type> <temp dir> | delete <db> <id> | wipe <db>
-#   primary <mime type> <temp dir>   the clipboard onto PRIMARY too; exit 1 when
-#                                    nothing came, 3 when wl-copy --primary failed
+#   primary <mime type> <temp dir>   clipboard onto PRIMARY too; exit 1: nothing came, 3: wl-copy failed
 #   pin <history db> <pinned db> <id> <temp dir>   prints the pinned copy's id
-#   unpin <history db> <pinned db> <id> <temp dir> <max items> <max images>
-#                                    back on top of the history when it is gone there
+#   unpin <history db> <pinned db> <id> <temp dir> <max items> <max images>   back on top of the
+#       history when it is gone there
 #   thumb <db> <id> <file> | exists <path>... | init <dir>... | empty <dir> | remove <file>...
-#
-# Clear rule (watch): empty text or a single NUL byte removes the newest entry
-# only when the last event stored it (the state file); after a password manager
-# copy (`sensitive`) or a skipped copy it removes nothing. A gone selection
-# (`nil`) leaves the state file: Firefox/Zen clear as `nil` then empty text.
-# Stored: text/plain, else the first of png, jpeg, gif, bmp, tiff, else a
-# text/uri-list as text; at most $cap bytes (a bigger image: a placeholder).
+# Clear (watch): empty text or a single NUL removes the newest entry only when the last event stored
+# it (state file); after a `sensitive` or skipped copy it removes nothing. A gone selection (`nil`)
+# leaves the state file: Firefox/Zen clear as `nil` then empty text.
+# Stored: text/plain, else the first of png, jpeg, gif, bmp, tiff, else text/uri-list as text; at most
+# $cap bytes (a bigger image: a placeholder).
 
 set -u
 umask 077
@@ -35,8 +29,8 @@ cap=5000000
 budget=268435456
 # Pins are never trimmed; pinning an equal entry replaces it
 pins=1000000000
-# Seconds a copy may take to arrive, so a stalling source can't hold up the
-# watcher; reading also stops one byte past $cap. A copy cut off is not stored.
+# Seconds a copy may take (a stalling source can't hold up the watcher); reading stops one byte past
+# $cap. A copy cut off is not stored.
 wait=10
 pruned=
 
@@ -78,7 +72,6 @@ watch() {
         ;;
     *)
         mktmp "$dir"
-        # late: cut off by the time
         late=0
         timeout "$wait" head -c $((cap + 1)) >"$tmp" || late=1
         bytes=$(wc -c <"$tmp")
@@ -187,8 +180,7 @@ prune() {
     fi
 }
 
-# Fails, copying nothing, when the entry is gone or empty: an empty clipboard
-# would read as a clear
+# Fails, copying nothing, when the entry is gone or empty (an empty clipboard would read as a clear)
 copy() {
     db=$1 id=$2 type=$3
     mktmp "$4"
@@ -197,9 +189,8 @@ copy() {
     wl-copy --type "$type" <"$tmp"
 }
 
-# For Shift+Insert. Read from the clipboard, not by id (the watcher re-stores
-# the pick and dedupe deletes the old id). On failure the service sends other
-# keys, so a terminal never pastes an old PRIMARY.
+# For Shift+Insert. From the clipboard, not by id (the watcher re-stores the pick and dedupe deletes
+# the old id). On failure the service sends other keys, so a terminal never pastes an old PRIMARY.
 primary() {
     # A password manager's offer never goes to PRIMARY (it would outlive the manager's clearing)
     wl-paste --list-types 2>/dev/null | grep -qx x-kde-passwordManagerHint && exit 1

@@ -8,15 +8,11 @@ import qs.services
 
 import "Links.js" as Links
 
-// Gallery fixture for modules/display/Brightness.qml: the world's displays
-// and keyboard light (Fixture, in qs.services) as plain objects { kind,
-// label, output, level, target, max, waiting, linked }; nothing is
-// written: the setters only add to `calls`, a linked display's move with
-// the level each linked display would go to (Links.js, as the real one).
-//
-// world.brightness: { displays: [{ label, output, level, max, waiting,
-// linked }], keyboard: { level, max } | null } (output "", max 100,
-// waiting and linked false when left out; a keyboard light's max 2)
+// Gallery fixture for Brightness.qml: the world's displays and keyboard light (Fixture) as plain objects
+// { kind, label, output, level, target, max, waiting, linked }; nothing is written: the setters only add
+// to `calls`, a linked display's move with each linked display's level (Links.js, as the real one).
+// world.brightness: { displays: [{ label, output, level, max, waiting, linked }], keyboard: { level,
+// max } | null } (output "", max 100, waiting and linked false when left out; a keyboard light's max 2)
 Singleton {
     id: root
 
@@ -28,8 +24,7 @@ Singleton {
     property bool viewing: false
     property real linkShift: 0
 
-    // The setters called, oldest first: { fn (its name), args (an array; a
-    // display by its label) }
+    // Oldest first: { fn, args (an array; a display by its label) }
     property var calls: []
 
     function called(fn: string, args: var): void {

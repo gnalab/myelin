@@ -4,46 +4,40 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// A long-running command kept running while `wanted` is true (also at creation); SIGTERM when it turns
-// false, which is not a failure. A run that ends on its own is a crash: restarted after a `backoff` delay
-// while `retries` allow, else gaveUp(). A command that could not start is retried only with
-// `retryFailedStart`. Each time `wanted` turns true the failure count starts afresh. Callers write their
-// own warnings from the signals.
+// A long-running command kept running while `wanted` is true; SIGTERM when it turns false (not a failure).
+// A run that ends on its own is a crash: restarted after a `backoff` delay while `retries` allow, else
+// gaveUp(). A failed start is retried only with `retryFailedStart`. Each time `wanted` turns true the failure
+// count starts afresh. Callers write their own warnings.
 Scope {
     id: root
 
     property list<string> command
-    // Variables added to the command's environment
     property var environment: ({})
     property bool wanted: false
-    // The delay (ms) before the first restart, the second, ...; the last one repeats
+    // Delay (ms) before the first restart, the second, ...; the last one repeats
     property list<int> backoff: [1000]
     // Restarts after failures in a row; -1: no limit
     property int retries: -1
     // After a run longer than this (ms) the next failure counts as the first again; 0: never
     property int resetAfter: 0
-    // Retry a command that could not be started, like a crash
     property bool retryFailedStart: false
     // The current run's last non-empty stderr line
     property string lastError: ""
 
-    // One line of stdout, without the newline
     signal line(text: string)
-    // One line of stderr, without the newline
     signal errorLine(text: string)
     // A run ended: on its own, on request, or it could not be started
     signal ended
-    // A restart after a failure is about to start
     signal retrying
-    // The command could not be started (not on PATH, not executable)
+    // Not on PATH, not executable
     signal failedStart
     // A run ended on its own; `failures` in a row, this one included
     signal crashed(failures: int)
     // No restart left: stopped until `wanted` turns true again or restart()
     signal gaveUp
 
-    // Starts afresh: forgets failures and a pending restart; a running command is stopped and started
-    // again once it ended. Nothing while not wanted.
+    // Starts afresh: forgets failures and a pending restart; a running command restarts once it ended.
+    // Nothing while not wanted.
     function restart(): void {
         proc.failures = 0;
         retry.stop();
@@ -119,7 +113,7 @@ Scope {
     Process {
         id: proc
 
-        // This run started (false: the command could not be started)
+        // false: the command could not be started
         property bool began: false
         // A stop on request is on its way
         property bool stopping: false

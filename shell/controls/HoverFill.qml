@@ -5,9 +5,8 @@ import QtQuick
 import qs.theme
 
 // The hover fill of a control or row: covers its parent (give it the parent's radius), fades in over
-// Theme.hoverIn while `shown` and out over Theme.hoverOut; Theme.lift, or Theme.pressShade while
-// `pressed`; a fill of its own sets `color`. The animation is started by hand: a Behavior whose duration
-// is bound to the direction reads the duration from before the change.
+// Theme.hoverIn while `shown` and out over Theme.hoverOut. Started by hand: a Behavior whose duration is
+// bound to the direction reads the duration from before the change.
 Rectangle {
     id: root
 

@@ -6,13 +6,12 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 
-// Hyprland backend of Compositor (Quickshell.Hyprland, plus the request
-// socket for layouts). Untested on a live session, only linted. Workspaces
-// are keyed by name: since Hyprland 0.57 every named workspace's id is -1.
+// Hyprland backend of Compositor (Quickshell.Hyprland, plus the request socket for layouts). Untested on a
+// live session, only linted. Workspaces are keyed by name: since Hyprland 0.57 every named one's id is -1.
 Singleton {
     id: root
 
-    // Special workspaces are left out; the values are sorted by id
+    // Special workspaces left out; sorted by id
     readonly property var workspaces: Hyprland.workspaces.values.filter(ws => !ws.name.startsWith("special:")).map((ws, i) => ({
                 id: ws.name,
                 index: i,
@@ -34,14 +33,14 @@ Singleton {
         return counts;
     }
 
-    // The main keyboard's layouts (`j/devices`): codes ("us"), index, name
+    // From `j/devices`: codes ("us"), index, name
     property string keyboard: ""
     property var layoutCodes: []
     property int layoutIndex: 0
     property string layoutName: ""
     signal layoutSwitched
 
-    // HyprlandMonitor.name is the connector name, as ShellScreen.name
+    // The connector name, as ShellScreen.name
     readonly property string focusedOutput: Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""
 
     readonly property var fullscreenOutputs: Hyprland.monitors.values.filter(m => m.activeWorkspace?.hasFullscreen ?? false).map(m => m.name)
@@ -60,7 +59,7 @@ Singleton {
             Hyprland.dispatch("focusmonitor " + name);
     }
 
-    // Untested; the Lua form is a guess, unchecked against Hyprland's Lua API
+    // Untested; the Lua form is a guess
     function focusEmptyWorkspace(output: string): void {
         if (output !== "")
             focusOutput(output);
@@ -80,7 +79,7 @@ Singleton {
         Hyprland.dispatch(Hyprland.usingLua ? "hl.dsp.exit()" : "exit");
     }
 
-    // switchxkblayout is a request, not a dispatcher (the same with Lua)
+    // switchxkblayout is a request, not a dispatcher (also with Lua)
     function switchLayout(step: int): void {
         if (keyboard !== "")
             request(`switchxkblayout ${keyboard} ${step > 0 ? "next" : "prev"}`, false);
@@ -153,8 +152,7 @@ Singleton {
                     connected = true;
             }
         }
-        // Hyprland closes after each answer, which Quickshell logs as a harmless
-        // PeerClosedError; only an error with requests waiting is a failure
+        // Hyprland closes after each answer (a harmless PeerClosedError); only one with requests waiting fails
         onError: {
             if (!connected && queue.length > 0) {
                 console.warn("hyprland: request socket failed, dropped:", queue.map(q => q.text).join("; "));
@@ -169,8 +167,7 @@ Singleton {
         }
     }
 
-    // Only the main keyboard's layout is the bar's; the event's layout name
-    // may hold commas, so it is split into two fields only
+    // Only the main keyboard's layout counts; the event's layout name may hold commas: split in two only
     Connections {
         target: Hyprland
 

@@ -5,9 +5,9 @@ import QtQuick
 import qs.theme
 
 // A Label that scrolls while cut short: waits Theme.scrollPause, moves to its end at Theme.scrollSpeed,
-// waits, moves back, repeats; a change of text, font or width, or stopping, returns it to the start.
-// By `fit`: "title" scrolls on its own, "name" and "label" while hovered or `hot`, the rest never.
-// island.motion "reduced" makes on-its-own act as hover, "off" stops it. Only while visible.
+// waits, moves back, repeats; a change of text, font or width, or stopping, returns it to the start. By
+// `fit`: "title" scrolls on its own, "name" and "label" while hovered or `hot`, the rest never. island.motion
+// "reduced" makes on-its-own act as hover, "off" stops it. Only while visible.
 Item {
     id: root
 
@@ -24,7 +24,6 @@ Item {
     readonly property bool truncated: label.implicitWidth > width
     readonly property bool scrolling: truncated && visible && (scrolls === "auto" && Theme.textScroll || scrolls !== "off" && Theme.motion !== "off" && (hover.hovered || hot))
     readonly property real offset: label.x
-    // How far the end lies past the right edge
     readonly property real overflow: Math.max(0, label.implicitWidth - width)
 
     implicitWidth: label.implicitWidth

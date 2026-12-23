@@ -5,11 +5,8 @@ import Quickshell
 
 import qs.services
 
-// While the idle dim is up (Idle.dimmed), the seconds to the lock as a
-// status peek ("idle"), updated in place every second; it ends when the dim
-// lifts, not after peek.hold.status. `hole` is the island's hit area while
-// that peek shows, for the dim to leave out (IdleDim), so the peek stays
-// readable over it.
+// While the idle dim is up, the seconds to the lock as a status peek ("idle"), updated in place every second;
+// it ends when the dim lifts. `hole` is the peek's hit area, which the dim leaves out.
 Scope {
     id: root
 
@@ -29,8 +26,7 @@ Scope {
             const data = {
                 seconds: root.seconds()
             };
-            // Without a time of its own: with peek.hold.status under a
-            // second it would end between two ticks and peek anew each time
+            // No time of its own: with peek.hold.status under a second it would end between ticks and peek anew
             if (root.showing)
                 IslandState.updatePeek("idle", data);
             else

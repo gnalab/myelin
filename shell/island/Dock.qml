@@ -6,48 +6,35 @@ import qs.lib
 import qs.registry
 import qs.theme
 
-// Icons in the lip of the island under the bar, one per state, in the
-// sections of dock.sections (Views.dockSections) with a divider between
-// two sections. A panel opens below it, so the icons stay put whatever state
-// is open. A state that is off (a module's <module>.enable) has no icon, nor
-// one whose view says it isn't docked (PanelView.docked: media without a
-// player under media.dock "auto"); a section left without icons drops with
-// its divider. Each icon is its
-// view's registry icon (shell/registry/Views.qml) unless the view's dockLive
-// shows its state. With a panel open, scrolling over the dock steps to the
-// previous or next panel in the dock's order.
+// Icons in the lip under the bar, one per state, in the sections of dock.sections with a divider between
+// two. An off state has no icon, nor one whose view isn't docked (PanelView.docked); an empty section drops
+// with its divider. An icon is its registry icon unless the view's dockLive says otherwise. With a panel
+// open, the wheel over the dock steps to the previous or next panel.
 Item {
     id: root
 
-    // The panel views by registry id (IslandBody.panels): their dockLive
+    // By registry id (IslandBody.panels): their dockLive
     required property var panels
 
-    // Up: the previous panel, down: the next (WheelSteps). After a step the
-    // deltas of dockScrollGap are dropped.
+    // Up: previous, down: next. After a step the deltas of dockScrollGap are dropped.
     function scrolled(event: WheelEvent): void {
         const step = wheelSteps.step(event);
         if (step !== 0)
             IslandState.stepPanel(step, false);
     }
 
-    // The open icon's glyph centre, for the frame's tab (IslandShape); it
-    // keeps the last one while no icon is open, so a sinking tab stays in
-    // place
+    // For the frame's tab; kept while no icon is open, so a sinking tab stays in place
     property real openCentre: 0
 
-    // The ids of each section that has an icon, in order (IslandState keeps
-    // them: a panel switch slides the way its icons lie)
     readonly property var sections: IslandState.dockSections
 
-    // The open state has an icon here: a panel opened by keybind or IPC whose
-    // view isn't in dock.sections gets no tab (openCentre would be stale)
+    // A panel opened by keybind or IPC whose view isn't in dock.sections gets no tab (openCentre would be stale)
     readonly property bool openShown: sections.some(items => items.includes(IslandState.mode))
 
     implicitWidth: row.implicitWidth + 2 * Theme.dockPadding
     implicitHeight: Theme.dockHeight
 
-    // Only with a panel open; nothing to step from the bar. The vertical
-    // wheel only: a horizontal one does nothing.
+    // Only with a panel open; the vertical wheel only
     WheelHandler {
         target: null
         enabled: IslandState.rank(IslandState.mode) === 3
@@ -70,8 +57,6 @@ Item {
         Repeater {
             model: root.sections
 
-            // One section: a divider before it unless it is the first, then
-            // its icons
             Row {
                 id: section
 
@@ -111,10 +96,8 @@ Item {
                             color: shows.color ?? Theme.inkDim
                             count: shows.count ?? 0
                             pulses: shows.pulses ?? 0
-                            // The sections changing (a state turned on or
-                            // off, a player coming or going under media.dock
-                            // "auto") tear the delegates down, and this binding
-                            // runs once more with its section already gone
+                            // A sections change tears the delegates down, and this binding runs once more
+                            // with its section already gone
                             centreInDock: section && icons ? row.x + section.x + icons.x + x + glyphCentre : 0
 
                             Binding {

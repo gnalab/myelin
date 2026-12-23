@@ -4,17 +4,13 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// The CA certificate's file chooser: zenity's file selection, through the
-// desktop portal's chooser where there is one (GDK_DEBUG=portals for GTK 4,
-// GTK_USE_PORTAL=1 for GTK 3). pick(start) opens it in the folder of an
-// absolute `start`, else in the home folder; the file chosen comes back as
-// picked(path). Cancel (exit 1) and an empty answer bring nothing; another
-// exit code warns. stop() ends it, no failure. The Process kills zenity when
-// the view goes.
+// CA certificate file chooser: zenity's file selection, through the desktop portal where there is one
+// (GDK_DEBUG=portals for GTK 4, GTK_USE_PORTAL=1 for GTK 3). pick(start) opens in an absolute `start`'s
+// folder, else home; the choice comes back as picked(path). Cancel (exit 1) and an empty answer bring
+// nothing; another exit code warns. stop() ends it, no failure. The Process kills zenity with the view.
 Scope {
     id: root
 
-    // The chooser is open
     readonly property bool running: chooser.running
 
     signal picked(string path)
@@ -38,12 +34,10 @@ Scope {
     Process {
         id: chooser
 
-        // stop() ended this run
         property bool stopped: false
 
-        // The linter types a JS object as QVariantMap, the property is a
-        // QVariantHash; QML converts it at runtime. Merged into the shell's
-        // environment.
+        // The linter types a JS object as QVariantMap, the property is a QVariantHash (converted at
+        // runtime). Merged into the shell's environment.
         // qmllint disable incompatible-type
         environment: ({
                 GDK_DEBUG: "portals",

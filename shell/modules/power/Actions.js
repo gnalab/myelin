@@ -1,8 +1,7 @@
 .pragma library
 
-// The power panel's actions; power.actions picks them and their order (pick()). `asks`: undoable
-// only by the user, so power.confirm applies. A new action also goes into power.actions' default in
-// Module.qml (a manifest can't import this file).
+// The power panel's actions; power.actions picks them and their order. `asks`: power.confirm applies. A new
+// action also goes into power.actions' default in Module.qml (a manifest can't import this file).
 const all = [
     { id: "awake", label: "Awake", asks: false },
     { id: "lock", label: "Lock", asks: false },
@@ -12,8 +11,8 @@ const all = [
     { id: "logout", label: "Log out", asks: true }
 ];
 
-// The actions `ids` names, in order. Unknown and repeated ids are left out with a warning once
-// through `log` (qs.lib's Log, passed in: a .pragma library can't import it).
+// The actions `ids` names, in order; unknown and repeated ids are dropped with one warning through `log`
+// (a .pragma library can't import qs.lib's Log)
 function pick(ids, log) {
     const out = [];
     for (const id of ids) {

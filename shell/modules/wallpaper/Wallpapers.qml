@@ -10,25 +10,19 @@ import qs.services
 
 import "../../lib/Json.js" as Json
 
-// Wallpaper picks: the images in wallpaper.folder (FolderListModel, not recursive, watched) and the
-// path each output shows; WallpaperWindow draws them. A folder missing at start or on a
-// wallpaper.folder change lists nothing until restart or the next change.
-//
-// Picks are kept in $XDG_STATE_HOME/myelin/wallpaper.json (else ~/.local/state/myelin/):
-// { path, outputs: { <output>: path } }; folder 0700, file 600, nothing written before the read,
-// and a file in another format is never overwritten (picks then last until exit). A pick is decoded
-// small first and saved only if it loads. Rotation (wallpaper.rotate): "timed" every
-// wallpaper.interval minutes, "login" once per boot (boot id marker in $XDG_RUNTIME_DIR/myelin);
-// with perScreen each output gets its own image. Calls before `ready` wait for it. The singleton
-// outlives the module; rotation checks `moduleOn`.
+// Wallpaper picks: the images in wallpaper.folder (not recursive, watched) and the path each output shows.
+// A folder missing at start or on a change lists nothing until restart or the next change.
+// State: $XDG_STATE_HOME/myelin/wallpaper.json { path, outputs: { <output>: path } }, folder 0700, file 600;
+// nothing written before the read, a file in another format never overwritten. A pick is saved only once it
+// loads. Rotation: "timed" every wallpaper.interval minutes, "login" once per boot (marker in
+// $XDG_RUNTIME_DIR/myelin). Calls before `ready` wait. The singleton outlives the module; rotation checks moduleOn.
 Singleton {
     id: root
 
     readonly property var config: Settings.values.wallpaper
     readonly property bool moduleOn: Settings.moduleOn("wallpaper")
 
-    // What the package's Qt image plugins read (qtbase, qtsvg, qtimageformats, kimageformats);
-    // only these are listed and accepted
+    // What the package's Qt image plugins read; only these are listed and accepted
     readonly property list<string> formats: ["jpg", "jpeg", "png", "webp", "bmp", "gif", "tif", "tiff", "avif", "jxl", "heic", "heif", "svg"]
 
     readonly property string dir: Paths.expand(config.folder)
@@ -48,15 +42,13 @@ Singleton {
                 }));
     }
 
-    // Shared pick and per-output picks
     property string path: ""
     property var outputs: ({})
 
     // Picker preview, shown on previewOutput ("" = every output) while set
     property string previewPath: ""
     property string previewOutput: ""
-    // Preview ended while its pick was being checked: kept until then so the old image doesn't
-    // flash back
+    // Preview ended while its pick was checked: kept until then so the old image doesn't flash back
     property bool previewHeld: false
 
     readonly property string stateDir: Paths.state
@@ -108,8 +100,7 @@ Singleton {
         return pathFor(output);
     }
 
-    // Picks `p` for `output` (perScreen) or all. Returns "ok" or the path's problem; whether it
-    // loads is checked afterwards (a warning if not).
+    // `output` (perScreen) or all: "ok" or the path's problem; the load is checked afterwards (warns if not)
     function set(p: string, output: string): string {
         return put(p, output, false);
     }
@@ -130,8 +121,7 @@ Singleton {
         return "ok";
     }
 
-    // Next (1) or previous (-1) image after what `output` shows; from outside the folder the
-    // first or last
+    // Next (1) or previous (-1) image after what `output` shows; from outside the folder the first or last
     function step(delta: int, output: string): void {
         whenReady(() => {
             const n = items.length;

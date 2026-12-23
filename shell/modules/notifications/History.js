@@ -4,13 +4,13 @@
 // History rules shared by the notifications view, Notifications and the gallery fixture. An entry
 // is a NotificationEntry or any object with appKey, appName, appIcon, critical, time, body, progress.
 
-// A new array, newest first; with `criticalFirst` critical ones before all others
+// A new array, newest first; with `criticalFirst` critical ones first
 function order(list, criticalFirst) {
     const rank = e => criticalFirst && e.critical ? 1 : 0;
     return Array.from(list).sort((a, b) => rank(b) - rank(a) || b.time - a.time);
 }
 
-// The history by app: [{ key, appName, appIcon, entries }]; entries and groups both in order()
+// [{ key, appName, appIcon, entries }]; entries and groups both in order()
 function groups(history, criticalFirst) {
     const byKey = {};
     const out = [];
@@ -35,7 +35,7 @@ function shown(group, open) {
     return open[group.key] === true ? group.entries : group.entries.slice(0, 1);
 }
 
-// Entries the view shows, top to bottom: grouped, each group's shown(); else all in order()
+// Top to bottom: grouped, each group's shown(); else all in order()
 function visible(groups, open, grouped, criticalFirst) {
     if (!grouped)
         return order(groups.reduce((all, g) => all.concat(g.entries), []), criticalFirst);
@@ -60,7 +60,7 @@ function bodyLine(e) {
     return [e.body, percent].filter(s => s !== "").join(" · ");
 }
 
-// The action's text; "Open" for a default action without one
+// "Open" for a default action without text
 function actionLabel(a) {
     return a.identifier === "default" && a.text === "" ? "Open" : a.text;
 }
@@ -76,9 +76,9 @@ function actionKind(index) {
     return index === 0 ? "primary" : "secondary";
 }
 
-// { name, named, icon, image } of app key `key`: from its newest entry in `history`, else from
-// `lookup(key)` ({ name, icon } or null), else the key itself with `named` false. `icon` is a
-// themed name; a file icon comes as `image` (file:// URL).
+// { name, named, icon, image } of app `key`: from its newest entry in `history`, else `lookup(key)`
+// ({ name, icon } or null), else the key itself with `named` false. `icon` is a themed name; a file
+// icon comes as `image` (file:// URL).
 function appInfo(key, history, lookup) {
     let newest = null;
     for (const e of history) {
@@ -107,14 +107,13 @@ function clickTarget(rules, e) {
     return rule ? rule.open : "";
 }
 
-// Body markup for a StyledText label: line breaks kept, <img> removed (it could load any file or
-// URL)
+// Body markup for a StyledText label: line breaks kept, <img> removed (it could load any file or URL)
 function styledText(markup) {
     return markup.replace(/<img\b[^>]*>/gi, "").replace(/\n/g, "<br>");
 }
 
-// "Off", "On", "On until HH:mm" (today) or "On until ddd HH:mm". `until` in ms since the epoch
-// (0: no end), `now` a Date.
+// "Off", "On", "On until HH:mm" (today) or "On until ddd HH:mm"; `until` ms since the epoch (0: no
+// end), `now` a Date
 function dndText(dnd, until, now) {
     if (!dnd)
         return "Off";

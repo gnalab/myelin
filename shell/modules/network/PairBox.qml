@@ -11,19 +11,16 @@ import qs.widgets
 
 import "PairKinds.js" as PairKinds
 
-// The open Bluetooth pairing request as the lines of an open box: the head row
-// (who asks, the code or service), a Code line when a code is typed here, then
-// the answers (PairAnswers). `nested`: at its device's row in Pair new device.
+// The open pairing request as an open box: the head row (who asks, the code or service), a Code line
+// when a code is typed here, then the answers (PairAnswers). `nested`: at its device's row.
 ColumnLayout {
     id: root
 
     property string lead: "bluetooth"
     property bool nested: false
-    // A code is typed here
     readonly property bool codeOpen: PairKinds.entry.includes(Bluez.requestKind)
     readonly property alias code: field
 
-    // The request's title: who asks, and for what
     function title(): string {
         const name = Bluez.requestName;
         switch (Bluez.requestKind) {
@@ -42,8 +39,7 @@ ColumnLayout {
         return "";
     }
 
-    // The head's second line: the code to confirm, or to type on the device;
-    // a service's name when it is a known one
+    // The code to confirm or to type on the device; a known service's name
     readonly property string second: {
         const kind = Bluez.requestKind;
         if (kind === "service")
@@ -52,8 +48,7 @@ ColumnLayout {
             return "";
         return "Code " + PairKinds.code(Bluez.requestCode, 0, "", c => c);
     }
-    // The digits typed on the device so far, lit (as the row lights a
-    // search's letters: [start, end) in the second line)
+    // Digits typed on the device so far, lit: [start, end) in the second line
     readonly property var typedRange: {
         const lit = Bluez.requestKind === "displayPasskey" ? Bluez.requestEntered : 0;
         if (lit <= 0 || second === "")
@@ -72,13 +67,12 @@ ColumnLayout {
         return Bluez.requestKind === "pin" ? /^[\x20-\x7e]{1,16}$/.test(text) : /^[0-9]{1,6}$/.test(text);
     }
 
-    // The Code field's keys: a passkey refuses anything typed but digits
-    // (keys that edit or move, and shortcuts, go on)
+    // A passkey refuses anything typed but digits (keys that edit or move, and shortcuts, go on)
     function refuses(event: var): bool {
         return Bluez.requestKind === "passkey" && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier)) && /[^\x00-\x1f\x7f0-9]/.test(event.text);
     }
 
-    // The Code field empties (a new request, the panel closed)
+    // A new request, the panel closed
     function clear(): void {
         field.text = "";
     }
@@ -122,7 +116,6 @@ ColumnLayout {
         }
     }
 
-    // What is wrong with the code; then the answers
     RowLayout {
         Layout.fillWidth: true
         Layout.leftMargin: Theme.rowPadding

@@ -2,14 +2,13 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-// What one hoverable item puts in the caption slot (Caption): set `hovered`
-// from the item's hover and the texts from its state. Shows while hovered,
-// follows text changes at once, and gives the slot back when the item goes.
+// What one hoverable item puts in the caption slot: bind `hovered` and the texts. Follows text changes at
+// once and gives the slot back when the item goes.
 QtObject {
     id: root
 
     property bool hovered: false
-    // A Lucide name, an image URL, or "" for none
+    // A Lucide name, an image URL, or ""
     property string icon: ""
     property string name: ""
     property string detail: ""

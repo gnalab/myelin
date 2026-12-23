@@ -8,12 +8,11 @@ import qs.theme
 
 import "ListHeight.js" as ListHeight
 
-// A panel body that isn't a list of rows (a form, notification cards, a menu's rows): a column as tall as
-// its content up to `room`, then it scrolls with faded edges and a ScrollLane in the `lane` right of it.
-// Only while it scrolls does it clip and take drags and wheel, so otherwise they reach what is under it
-// and a focus ring past its edge shows whole. `grows`: a list in a panel's body, sized like a ListBox
-// (ListHeight.of, `rowHeight` the step of its cut, `room` from its PanelView), its lane inside its right
-// edge while the body (`scroller`) scrolls too.
+// A panel body that isn't a list of rows (a form, cards, a menu's rows): as tall as its content up to `room`,
+// then it scrolls with faded edges and a ScrollLane in the `lane`. Only while it scrolls does it clip and
+// take drags and wheel, so otherwise they reach what is under it and a focus ring past its edge shows whole.
+// `grows`: a list in a panel's body, sized like a ListBox, its lane inside its right edge while the body
+// scrolls too.
 Item {
     id: root
 
@@ -25,7 +24,6 @@ Item {
     property bool grows: false
     // One row's height, for a growable's cut; 0: rows of no one height
     property real rowHeight: 0
-    // Set by its PanelView, for a growable
     property ScrollBox scroller: null
     readonly property alias flick: view
     property alias contentY: view.contentY
@@ -34,19 +32,17 @@ Item {
     readonly property real taken: heightIn(room)
     readonly property bool nested: scroller !== null && scroller.scrolls
 
-    // The height in `space`
     function heightIn(space: real): real {
         return grows ? ListHeight.of(column.implicitHeight, space, rowHeight, spacing, Theme.rowHeightTall) : Math.min(column.implicitHeight, space);
     }
 
-    // `target`: an item of the content or a y; `ahead` (a move key): Theme.scrollAhead rows past it. An
-    // item: in the body's view next, while that scrolls too
+    // `target`: a content item or a y; `ahead` (a move key): Theme.scrollAhead rows past it. An item: then in
+    // the body's view while that scrolls too
     function reveal(target: var, ahead: bool): void {
         revealBy(target, ahead ? Theme.scrollAheadOneLine : 0, 0);
     }
 
-    // reveal() with `ahead` px past the target on each side and `below` px more under it (a box's
-    // padding)
+    // reveal() with `ahead` px past the target on each side and `below` px more under it (a box's padding)
     function revealBy(target: var, ahead: real, below: real): void {
         let top = target, bottom = target;
         if (typeof target !== "number") {

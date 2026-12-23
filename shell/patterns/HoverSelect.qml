@@ -2,11 +2,10 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-// Selects the row under the pointer once the pointer moves, or while the user scrolls the list (wheel,
-// drag, flick) under it; a list that re-sorts or scrolls by key under a still pointer keeps the
-// keyboard's choice. `picked` gives the index. The first position after
-// the pointer came in only starts: Qt also reports hover when the scene changes. Declare it inside the
-// ListView (`listView`): an item laid over the rows would take their hover.
+// Selects the row under the pointer once the pointer moves, or while the user scrolls the list under it; a
+// list that re-sorts or scrolls by key under a still pointer keeps the keyboard's choice. The first position
+// after the pointer came in only starts (Qt also reports hover when the scene changes). Declare it inside the
+// ListView: an item laid over the rows would take their hover.
 Item {
     id: root
 
@@ -18,7 +17,7 @@ Item {
 
     signal picked(int index)
 
-    // The row under scene point `at`, from the view's own frame plus its scroll
+    // The row under scene point `at`, from the view's frame plus its scroll
     function pickAt(at: point): void {
         const p = listView.mapFromItem(null, at.x, at.y);
         const index = listView.indexAt(p.x + listView.contentX, p.y + listView.contentY);

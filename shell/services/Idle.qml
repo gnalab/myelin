@@ -5,29 +5,22 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-// What happens after a while without input (ext-idle-notify), each stage a
-// time in seconds from the last input (0 = off): idle.lock locks,
-// idle.monitorsOff powers the monitors off (input powers them on again),
-// idle.suspend suspends, and idle.dim dims the screens that many seconds
-// before the lock stage (lock/IdleDim, while `dimmed`; the first input lifts
-// it). Every stage respects idle inhibitors (a playing video holds them all
-// off); with idle.inhibitWhenPlaying a playing media player does too, while
-// the media module is on. While locked the lock stage has nothing to do and
-// the others run as usual (only the lock surface shows, so apps' inhibitors
-// stop counting).
+// Stages after a while without input (ext-idle-notify), each in seconds from the last input (0 = off):
+// idle.lock, idle.monitorsOff (input powers them on), idle.suspend, and idle.dim that many seconds before
+// the lock stage (the first input lifts it). Every stage respects idle inhibitors; with
+// idle.inhibitWhenPlaying a playing player does too (media module on). While locked only the lock stage
+// idles; apps' inhibitors stop counting (only the lock surface shows).
 Singleton {
     id: root
 
-    // On (IPC idle keepAwake, the power panel's Awake): no stage runs; gone
-    // after a restart
+    // IPC idle keepAwake, the power panel's Awake: no stage runs; gone after a restart
     property bool keepAwake: false
 
     readonly property var config: Settings.values.idle
     readonly property bool playing: config.inhibitWhenPlaying && Bus.mediaPlaying
     readonly property bool running: !keepAwake && !playing
     readonly property bool dimmed: dimStage.isIdle && !Lock.active
-    // While dimmed: when the lock stage will lock (Date.now() ms; the dim
-    // stage's time came that much before it); 0 otherwise
+    // While dimmed: when the lock stage will lock (Date.now() ms); 0 otherwise
     property real lockAt: 0
     onDimmedChanged: lockAt = dimmed ? Date.now() + (config.lock - dimStage.timeout) * 1000 : 0
 
@@ -66,8 +59,7 @@ Singleton {
         onIsIdleChanged: root.monitorsIdle(monitorsStage.isIdle)
     }
 
-    // Before the lock stage; with the lock stage off there is nothing to
-    // warn about
+    // With the lock stage off there is nothing to warn about
     IdleMonitor {
         id: dimStage
 

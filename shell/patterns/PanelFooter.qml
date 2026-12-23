@@ -6,8 +6,8 @@ import QtQuick.Layouts
 import qs.theme
 import qs.widgets
 
-// A panel's last line: text buttons (`actions`) at the start, at most one named switch (`trailing`) or a
-// `count` at the end.
+// A panel's last line: text buttons (`actions`) at the start, one named switch (`trailing`) or a `count` at
+// the end
 RowLayout {
     id: root
 

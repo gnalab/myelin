@@ -5,7 +5,7 @@ import QtQuick.Layouts
 
 import qs.theme
 
-// The 1 px line under a search Field. Groups are parted by the Divider.
+// The 1 px line under a search Field
 Rectangle {
 
     Layout.fillWidth: true

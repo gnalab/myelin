@@ -9,12 +9,10 @@ import "../../lib/Exit.js" as Exit
 import "NmProfiles.js" as NmProfiles
 import "VpnModel.js" as VpnModel
 
-// VPN source "nm": NetworkManager VPN and WireGuard profiles, switched by uuid. While shown,
-// `nmcli monitor` triggers a relist 300 ms after its last line, plus a safety poll every 60 s (30 s
-// while viewing). Passwords without an agent are asked for (`asking`); typed values go to
-// `connection up` on stdin as a passwd-file, never on argv, and are kept nowhere. nmcli runs with
-// LC_ALL=C, all but `monitor` under `timeout`; its output is never logged, only failure kind and
-// exit code.
+// VPN source "nm": NetworkManager VPN and WireGuard profiles by uuid. While shown, `nmcli monitor` triggers a
+// relist 300 ms after its last line, plus a safety poll every 60 s (30 s while viewing). Passwords without an
+// agent are asked for; typed values go to `connection up` on stdin as a passwd-file, never on argv, kept
+// nowhere. nmcli runs with LC_ALL=C, all but `monitor` under `timeout`; its output is never logged.
 Scope {
     id: root
 
@@ -24,7 +22,6 @@ Scope {
     property bool listed: false
     property bool auto: false
 
-    // From the last good list
     property var profiles: []
     readonly property bool present: found
     property bool found: false

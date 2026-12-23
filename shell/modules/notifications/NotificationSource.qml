@@ -6,13 +6,11 @@ import Quickshell
 import qs.island
 import qs.services
 
-// Notifications.queue as a peek source for kinds "notification" and "summary". Entries rank and
-// pass the fullscreen check by their own kind (NotificationPeeks.kindOf), peek by priority, then in
-// order; a higher one pushes the showing one back into the queue with its time left.
-//
-// More waiting non-critical ones than notifications.collapse collapse into one summary peek
-// (decided at the next pick). It counts them live; when it ends (timeout, dismissed, clicked) they
-// leave the queue but stay in the history. Critical ones never collapse, nor under
+// Notifications.queue as a peek source for kinds "notification" and "summary". Entries rank and pass
+// the fullscreen check by their own kind (NotificationPeeks.kindOf), peek by priority, then in order;
+// a higher one pushes the showing one back into the queue with its time left. More waiting
+// non-critical ones than notifications.collapse collapse into one live-counting summary peek; when it
+// ends they leave the queue but stay in the history. Critical ones never collapse, nor under
 // notifications.popups "replace".
 PeekSource {
     id: root
@@ -33,12 +31,11 @@ PeekSource {
         return kind === "notification" && data.entry ? Peeks.priorities[NotificationPeeks.kindOf(data.entry)] : Peeks.specRank(kind);
     }
 
-    // best() takes only the ones that may peek now
     function mayShow(): bool {
         return true;
     }
 
-    // The first of the highest priority among those that may peek now, or null
+    // First of the highest priority among those that may peek now, or null
     function best(): NotificationEntry {
         let pick = null;
         for (const e of Notifications.queue) {
@@ -48,9 +45,8 @@ PeekSource {
         return pick;
     }
 
-    // Peeks best() from rest (or the summary when it collapses), over a lower-priority
-    // notification peek, over one "replace" mode preempts, and a critical one over the summary.
-    // Ends a summary with nothing left to stand for.
+    // Peeks best() (or the summary when it collapses) over a lower-priority notification peek, over one
+    // "replace" mode preempts, and a critical one over the summary. Ends a summary with nothing left.
     function turn(): void {
         const mode = IslandState.mode;
         const e = best();
@@ -100,8 +96,8 @@ PeekSource {
         summaryLeft = -1;
     }
 
-    // Pushed aside (or opened under whileOpen "after"): keeps its entries waiting and its time
-    // left. Otherwise they leave the queue.
+    // Pushed aside (or opened under whileOpen "after"): its entries keep waiting with its time left.
+    // Otherwise they leave the queue.
     function summaryDone(reason: string, remaining: int): void {
         if (reason === "replaced" || reason === "opened" && Settings.values.notifications.whileOpen === "after") {
             summaryLeft = remaining > 0 ? remaining : -1;

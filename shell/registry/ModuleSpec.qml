@@ -3,9 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 // A module's manifest (shell/modules/<name>/Module.qml): its settings, panels, shared-panel sections, bar
-// parts and peek kinds. A Module.qml imports only QtQuick, Quickshell and qs.registry, so the settings
-// check loads manifests without the module's services. Its runtime Scope is Main.qml beside it, created
-// while the module is on (modulelist/Mains.qml).
+// parts and peek kinds. Imports only QtQuick, Quickshell and qs.registry, so the settings check loads
+// manifests without the module's services. Its runtime Scope is Main.qml beside it, made while it is on.
 QtObject {
     // Its folder's name ([a-z][a-z0-9_]*)
     required property string name

@@ -4,11 +4,9 @@ import QtQuick
 
 import qs.theme
 
-// The island's outline as a function of its numbers, without drawing
-// anything: IslandShape's paths, and the idle dim's hole (lock/DimShade),
-// so the hole is the island's own outline. shape() gives the outline and
-// the frame as SVG paths in the coordinates of an IslandShape item (the
-// top edge at y = pad), the lip as drawn and the bar's bottom.
+// The island's outline as a function of its numbers, drawing nothing: IslandShape's paths and the idle
+// dim's hole (lock/DimShade). shape() gives the outline and frame as SVG paths in IslandShape coordinates
+// (top edge at y = pad), the lip as drawn and the bar's bottom.
 QtObject {
     readonly property int pad: 1
 
@@ -16,9 +14,8 @@ QtObject {
         return Math.max(lo, Math.min(hi, v));
     }
 
-    // An elliptic arc to (x, y), or a line where a radius is about 0 (an SVG
-    // arc divides by its radii). sweep 1 turns clockwise (a convex corner of
-    // this clockwise outline), 0 counter-clockwise (a concave fillet).
+    // A line where a radius is about 0 (an SVG arc divides by its radii). sweep 1: clockwise (a convex corner),
+    // 0: counter-clockwise (a concave fillet).
     function arc(rx: real, ry: real, sweep: int, x: real, y: real): string {
         if (rx < 0.01 || ry < 0.01)
             return ` L ${x} ${y}`;
@@ -30,27 +27,23 @@ QtObject {
         const ld = lw >= 1 ? depth : 0;
         // The stroke lies inside the outline: its edges are drawn half a px in
         const h = 0.5;
-        // The centre line (this item's, from the inputs alone: its width
-        // may not have caught up while they change)
+        // From the inputs alone: the item's width may not have caught up while they change
         const cx = pad + fr + hw / 2;
-        // 0 hanging from the edge .. 1 floating
+        // 0 hanging .. 1 floating
         const q = clamp(hy / Theme.floatGap, 0, 1);
         const yBo = pad + hy + hh;
         const yB = yBo - h;
         const L = cx - hw / 2 + h;
         const R = cx + hw / 2 - h;
-        // Hanging, the top runs one px above the edge, so its stroke is out
-        // of sight
+        // Hanging, the top runs one px above the edge, so its stroke is out of sight
         const y0 = pad + hy + h - (1 - q) * (1 + h);
         const side = Math.max(0, yB - y0);
 
-        // Top corners: the fillets give way to rounded corners as the header
-        // floats down; only one of the two is drawn at a time
+        // The fillets give way to rounded corners as the header floats; only one of the two is drawn
         const convex = clamp(q * cr - fr, 0, side / 2);
         const concave = Math.max(0, fr - q * cr);
 
-        // The lip sits on the header's flat bottom. Its shoulders take room
-        // from the bottom corners as it grows, never more than the header has.
+        // The lip's shoulders take room from the bottom corners as it grows, never more than the header has
         const attach = clamp(ld / Theme.lipShoulderHeight, 0, 1);
         const rFree = Math.min(cr, hw / 2, side / 2);
         const rLip = clamp((hw - lw) / 2 - Theme.lipShoulderWidth, 0, rFree);
@@ -80,8 +73,7 @@ QtObject {
         outline += ` L ${L + rc} ${yB}` + arc(rc, rc, 1, L, yB - rc);
         outline += ` L ${L} ${y0 + topV}` + arc(topR, topV, topSweep, xTL, y0) + " Z";
 
-        // The frame: inset in the lip, its tab rising towards the bar around
-        // the open icon, with concave fillets where tab and frame meet
+        // Inset in the lip, its tab rising around the open icon, concave fillets where tab and frame meet
         let frame = "";
         const fL = lipL - h + Theme.frameInset;
         const fR = lipR + h - Theme.frameInset;
@@ -94,9 +86,7 @@ QtObject {
             const tw = Theme.tabWidth;
             const lo = fL + rF + f0 + tw / 2;
             const hi = fR - rF - f0 - tw / 2;
-            // The tab sinks into the frame as a side of it comes within a
-            // tab's width (a closing lip narrowing past the open icon),
-            // instead of being pushed along by that side
+            // The tab sinks into the frame as a side comes within a tab's width, instead of being pushed along
             const room = Math.min(cx + tx - lo, hi - cx - tx);
             const up = lo <= hi ? r0 * clamp(room / tw, 0, 1) : 0;
             const f = Math.min(f0, up / 2);

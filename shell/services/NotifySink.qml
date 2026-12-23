@@ -2,11 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-// The notifications' provider for Bus (Bus.notifications): an instance
-// overrides post and registers itself (how: Bus).
+// The notifications' provider for Bus: overrides post, registers itself
 QtObject {
-    // Posts a notification from the shell itself (the fields: the
-    // notifications module's Notifications.post)
+    // Fields: Notifications.post's
     function post(d: var): void {
     }
 }

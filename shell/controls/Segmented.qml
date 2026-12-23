@@ -7,13 +7,11 @@ import QtQuick.Templates as T
 import qs.theme
 import qs.widgets
 
-// One of two to four values or views: a track with the chosen segment raised in the selection fill.
-// `model`: labels, or { label, icon }. A click emits `picked(index)`; the view sets `current`. Left and
-// Right pick the neighbour while it has the keyboard focus. `size`: "row" or "form" height. `stretch`:
-// fills the width, segments equal. `tabs`: a panel's views across its header (stretched, centred).
+// One of two to four values or views: a track with the chosen segment raised. `model`: labels, or
+// { label, icon }. A click emits `picked(index)`; the view sets `current`. Left and Right pick the neighbour
+// while focused. `stretch`: segments equal over the width. `tabs`: a panel's views across its header.
 // `fits`: false with more than four values or wider than the width given.
-// TODO: draw a Chip naming the current one with a Menu in place of the track when !fits; the track shows
-// (and may be cut) until then.
+// TODO: draw a Chip with a Menu in place of the track when !fits; the track shows (and may be cut) until then.
 T.Control {
     id: root
 
@@ -27,7 +25,6 @@ T.Control {
 
     signal picked(index: int)
 
-    // `steps` segments on from `current`, within the ends
     function stepBy(steps: int): void {
         const i = Math.max(0, Math.min(model.length - 1, current + steps));
         if (i !== current)

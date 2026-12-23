@@ -7,19 +7,15 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// The workspace dots of the bar's output; a dot focuses its workspace. The
-// caption names the dot nearest the pointer.
+// The bar output's workspace dots; a dot focuses its workspace, the caption names the one under the pointer
 BarPart {
     id: root
 
-    // The output the bar is on
     required property string output
 
-    // "Workspace 3": the number a compositor names it by (Hyprland's default
-    // names), else its place among the output's workspaces (also counting
-    // ones workspaces.empty hides), then a named workspace's name ("Workspace
-    // 2 · notes"); the detail, a value that stays whole while the name
-    // elides, is its windows: "2 windows", "1 window", "empty"
+    // "Workspace 3": the compositor's number (Hyprland's default names), else its place among the output's
+    // workspaces (counting hidden empty ones), then a name ("Workspace 2 · notes"); the detail is its
+    // windows: "2 windows", "1 window", "empty"
     function workspaceName(ws: var, index: int): string {
         const name = ws.name ?? "";
         const title = "Workspace " + (/^\d+$/.test(name) ? name : (ws.place ?? index + 1));

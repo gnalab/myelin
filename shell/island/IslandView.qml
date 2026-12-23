@@ -4,8 +4,7 @@ import QtQuick
 
 import qs.theme
 
-// Base for the island's states. A view says how big the island should be
-// (implicitWidth/implicitHeight) and fades in when it becomes the active one.
+// Base for the island's states: a view sets the island's size (implicitWidth/Height) and fades in when active
 Item {
     id: root
 
@@ -13,35 +12,25 @@ Item {
     // Hanging from the top edge (rest notch, peeks) or floating below it
     property bool attached: false
     property real radius: implicitHeight / 2
-    // Needs keyboard input while active (launcher, search, password fields)
     property bool wantsKeyboard: false
-    // A window it opened has the keyboard (the network view's file chooser):
-    // the island takes none, steps out of that window's way (nothing drawn,
-    // no input) and stays open as it is until this ends
+    // A window it opened has the keyboard (a file chooser): the island takes none, draws nothing, takes no
+    // input and stays open as it is until this ends
     property bool lendsKeyboard: false
 
     opacity: 0
     visible: opacity > 0
     enabled: active
 
-    // Where the content sits while it comes or goes: contentRise up, or on
-    // a panel switch contentSlide to one side (IslandState.motionDir: the
-    // old view moves away from the new dock icon's side, the new one comes
-    // from it)
+    // contentRise up, or on a panel switch contentSlide away from the new dock icon's side
     transform: Translate {
         id: shift
     }
 
     Component.onCompleted: opacity = active ? 1 : 0
 
-    // Content arrives during the morph: the view going away fades out
-    // linearly at once; the one coming in starts contentDelay later, while
-    // the shape is still landing. A peek swapping places with one of the
-    // same size (motion "swap") cross-fades instead: both at once, over
-    // crossFadeDuration, in place. Explicit animations, not a Behavior: a
-    // Behavior reads durations bound to `active` before they update, so each
-    // side would get the other's timing. IslandState sets the motion before
-    // the mode, so it is current here.
+    // The view going away fades out at once; the new one starts contentDelay later. A "swap" peek cross-fades
+    // both at once, in place. Explicit animations, not a Behavior: a Behavior reads durations bound to
+    // `active` before they update, so each side would get the other's timing.
     onActiveChanged: {
         crossFade = IslandState.motion === "swap";
         const sideways = IslandState.motion === "switch";
@@ -49,8 +38,7 @@ Item {
         const rise = sideways || crossFade ? 0 : -Theme.contentRise;
         if (active) {
             fadeOut.stop();
-            // A view that was gone starts from its side; one still fading
-            // out turns around where it is
+            // A view that was gone starts from its side; one still fading out turns around where it is
             if (opacity === 0) {
                 shift.x = slide;
                 shift.y = rise;
@@ -64,8 +52,7 @@ Item {
         }
     }
 
-    // The last change of `active` was a cross-fade (set before the
-    // animations start, which read it)
+    // Set before the animations start, which read it
     property bool crossFade: false
 
     SequentialAnimation {

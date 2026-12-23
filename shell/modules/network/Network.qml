@@ -11,11 +11,10 @@ import qs.services
 
 import "JoinRules.js" as JoinRules
 
-// NetworkManager through Quickshell.Networking (wired, Wi-Fi, saved, open and
-// Personal networks), and through the system's nmcli for what Quickshell can't
-// create (802.1X, hidden SSIDs; join()). Secrets never go on a command line. One
-// attempt at a time. Views must not import Quickshell.Networking: its type
-// Network would shadow this singleton.
+// NetworkManager through Quickshell.Networking (wired, Wi-Fi, saved, open and Personal networks), and
+// through nmcli for what Quickshell can't create (802.1X, hidden SSIDs; join()). Secrets never go on a
+// command line. One attempt at a time. Views must not import Quickshell.Networking: its type Network
+// would shadow this singleton.
 Singleton {
     id: root
 
@@ -32,9 +31,9 @@ Singleton {
 
     readonly property bool wifiEnabled: Networking.wifiEnabled
     readonly property bool wifiHardwareEnabled: Networking.wifiHardwareEnabled
-    // Set while the view is open: scanning (else only saved and active networks)
+    // While the view is open: scanning (else only saved and active networks)
     property bool scanWanted: false
-    // Sorted by keys that rarely change (signal in 4 steps), so rows don't jump; hidden SSIDs left out
+    // Sorted by rarely changing keys (signal in 4 steps) so rows don't jump; hidden SSIDs left out
     readonly property var networks: sortNetworks(wifiNetworks.filter(n => n.name !== ""))
     readonly property WifiNetwork activeWifi: networks.find(n => n.connected) ?? null
     readonly property string activeName: activeWifi ? activeWifi.name : ""
@@ -72,8 +71,8 @@ Singleton {
     property bool attemptCancelled: false
     property WifiDevice scanning: null
 
-    // The running join. pendingSecrets is kept only until written to stdin; joinId
-    // tells a queued step of an ended join from the current one.
+    // pendingSecrets is kept only until written to stdin; joinId tells a queued step of an ended join
+    // from the current one
     property string joinName: ""
     property string joinKind: ""
     property string joinUuid: ""
@@ -130,7 +129,7 @@ Singleton {
         return n.known || n.security === WifiSecurityType.Open || n.security === WifiSecurityType.Owe || takesKey(n) || joinable(n);
     }
 
-    // New Personal network, or the last attempt on it failed (key changed)
+    // New Personal network, or its last attempt failed (key changed)
     function asksPassword(n: var): bool {
         return takesKey(n) && (!n.known || failedName === n.name);
     }
@@ -230,7 +229,7 @@ Singleton {
         });
     }
 
-    // Cancel on a row: ends its join, else `nmcli connection down`; no failure either way
+    // Ends the row's join, else `nmcli connection down`; no failure either way
     function cancel(n: var): void {
         if (!n)
             return;
@@ -281,8 +280,8 @@ Singleton {
             n.forget();
     }
 
-    // A retry on the attempt's network goes on with it (a cancel would queue a
-    // `connection down` that stops the retry) and keeps its first profiles list
+    // A retry on the attempt's network goes on with it (a cancel would queue a `connection down` that
+    // stops the retry) and keeps its first profiles list
     function begin(n: var, withKey: bool): void {
         const again = attempt !== null && attempt === n;
         endAttempts(n);
@@ -314,7 +313,7 @@ Singleton {
         return JoinRules.joinMissing(o);
     }
 
-    // Only what NetworkManager itself needs: SSID of 1-32 bytes, a WPA key, an absolute CA path
+    // Only what NetworkManager needs: SSID of 1-32 bytes, a WPA key, an absolute CA path
     function joinProblem(o: var): string {
         if (byteLength(o.ssid) > 32)
             return "SSID over 32 bytes";
@@ -331,18 +330,15 @@ Singleton {
         return "";
     }
 
-    // A random UUID from the kernel, a new one each call
     function newUuid(): string {
         uuidFile.reload();
         return uuidFile.text().trim();
     }
 
-    // o: { ssid, hidden, security: "open" | "psk" | "eap", password, eap, phase2,
-    // identity, anonymousIdentity, ca: "system" | "file" | "none", caPath, domain }.
-    // False if it didn't start; the result comes as joinFinished(). The profile is
-    // added with autoconnect off (NetworkManager would race `connection up` without
-    // secrets), and deleted on failure or cancel: NetworkManager saves secrets before
-    // it checks them.
+    // o: { ssid, hidden, security: "open" | "psk" | "eap", password, eap, phase2, identity,
+    // anonymousIdentity, ca: "system" | "file" | "none", caPath, domain }. False if it didn't start;
+    // the result comes as joinFinished(). Autoconnect off (NetworkManager would race `connection up`
+    // without secrets); deleted on failure or cancel (NetworkManager saves secrets before checking them).
     function join(o: var): bool {
         if (!canJoin || joinMissing(o) || joinProblem(o) !== "")
             return false;
@@ -504,8 +500,8 @@ Singleton {
         remover.run();
     }
 
-    // When the view shows them, from the cached scan list; never the public
-    // address: nothing here asks the internet
+    // While the view shows them, from the cached scan list; never the public address (nothing asks
+    // the internet)
     function readDetails(): void {
         details = {};
         if (!nmcliAvailable || !wifiDevice || wifiDevice.name === "")
@@ -576,8 +572,8 @@ Singleton {
         }
     }
 
-    // A refused D-Bus call (polkit) only logs, and SAE can wait forever: give up
-    // after NM's DHCP timeout (45 s) plus association
+    // A refused D-Bus call (polkit) only logs and SAE can wait forever: give up after NM's DHCP
+    // timeout (45 s) plus association
     Timer {
         id: attemptTimeout
 

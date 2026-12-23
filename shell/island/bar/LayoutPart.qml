@@ -8,13 +8,11 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// The keyboard layout's short name ("EN"), with more than one layout
-// (bar.layout "auto"). A click: the next layout; the wheel: the next or
-// previous one.
+// The layout's short name ("EN"), with more than one layout under bar.layout "auto". A click: the next
+// layout; the wheel: next or previous.
 BarPart {
     id: root
 
-    // Up: the previous keyboard layout, down: the next
     function scrolled(event: WheelEvent): void {
         const step = notches.step(event);
         if (step !== 0)

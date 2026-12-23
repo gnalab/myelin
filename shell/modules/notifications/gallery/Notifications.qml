@@ -10,14 +10,11 @@ import qs.services
 import "History.js" as History
 
 // Gallery fixture for Notifications.qml: no server; the world's history as real NotificationEntry
-// objects (actions through the gallery copy's `fixtureActions`), muted apps from
-// notifications.muted, app names and icons from the world, never the machine. Nothing is sent or
-// saved.
-//
+// objects (actions through the gallery copy's `fixtureActions`), muted apps from notifications.muted,
+// names and icons from the world, never the machine. Nothing is sent or saved.
 // world.notifications: { dnd, dndMinutes (0: until turned off), history: [{ app, desktop, icon,
-// summary, body, urgency ("low", "normal", "critical"), age (minutes), image, progress,
-// actions: [{ id, text }], seen, copies (default 1) }] (newest first), waiting: [history index]
-// (the peek queue, in order) }
+// summary, body, urgency ("low", "normal", "critical"), age (minutes), image, progress, actions:
+// [{ id, text }], seen, copies (default 1) }] (newest first), waiting: [history index] (peek queue order) }
 Singleton {
     id: root
 
@@ -43,12 +40,10 @@ Singleton {
     signal withdrawn(NotificationEntry entry)
     signal repeated(NotificationEntry entry)
 
-    // New entries whenever the world changes
     onDataChanged: rebuild()
     Component.onCompleted: {
         rebuild();
-        // A gallery peek step of kind notification names its entry by its
-        // index in the history
+        // A gallery peek step of kind notification names its entry by history index
         Fixture.peekData = Object.assign({}, Fixture.peekData, {
             notification: d => ({
                         entry: root.history[d.entry ?? 0] ?? null
@@ -163,8 +158,7 @@ Singleton {
     function openLink(url: string): void {
     }
 
-    // A notification from the shell itself: kept in `posted` (newest last)
-    // for a test to read; it peeks nowhere
+    // The shell's own notifications, newest last, for a test to read; it peeks nowhere
     property var posted: []
 
     function post(d: var): void {

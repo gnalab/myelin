@@ -7,16 +7,13 @@ import Quickshell.Io
 
 import "../lib/Json.js" as Json
 
-// Short names of keyboard layouts, for the bar's layout part (through
-// Compositor) and the lock screen: "English (US)" -> "EN". The names come
-// from xkb-layouts.json next to this file, which the package builds from
-// xkeyboard-config's descriptions and their indicators (packaging/xkb-layouts.py);
-// a name it doesn't know, or every name when the file is missing (the shell
-// run from the repo), gets its first two letters.
+// Short layout names for the bar and the lock screen ("English (US)" -> "EN"), from xkb-layouts.json beside
+// this file (built from xkeyboard-config by packaging/xkb-layouts.py). An unknown name, or every name
+// without the file (the shell run from the repo), gets its first two letters.
 Singleton {
     id: root
 
-    // Layout description -> indicator ("German (no dead keys)" -> "de")
+    // Description -> indicator ("German (no dead keys)" -> "de")
     readonly property var names: parse(file.text())
 
     function parse(text: string): var {
@@ -24,7 +21,7 @@ Singleton {
         return v !== null && typeof v === "object" ? v : {};
     }
 
-    // The short name of a layout name, upper case
+    // Upper case
     function shortName(name: string): string {
         const known = root.names[name];
         return (typeof known === "string" && known !== "" ? known : name.trim().substring(0, 2)).toUpperCase();

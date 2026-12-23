@@ -1,18 +1,14 @@
-// The media module's runtime, while it is on: Bus's media provider and the
-// `media` IPC target
+// Media module runtime: Bus's media provider and the `media` IPC target
 pragma ComponentBehavior: Bound
 
 import Quickshell
 import Quickshell.Io
 
 Scope {
-    // Whether a player plays, for Bus (idle.inhibitWhenPlaying)
     MediaProvider {}
 
-    // myelin ipc call media toggle
-    // Acts on the current player (Media.player: the one last used or
-    // started), for media keys that should follow the media view; each call
-    // is a use. playerctl keeps its own choice.
+    // myelin ipc call media toggle: acts on Media.player (last used or started), so media keys follow the
+    // media view; each call is a use. playerctl keeps its own choice.
     IpcHandler {
         target: "media"
 

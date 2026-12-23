@@ -20,19 +20,14 @@ import qs.modules.tray as M_tray
 import qs.modules.vpn as M_vpn
 import qs.modules.wallpaper as M_wallpaper
 
-// Every module panel's view, by its registry id (PanelSpec.name), in
-// IslandBody's panel frame next to the core's views. A view exists only
-// while its module is on (<module>.enable): its Repeater creates it when
-// that turns true and destroys it when it turns false, so a module off
-// at start never creates the services its view reads. A shared panel
-// (SharedPanelView) holds the sections the modules bring for it, each
-// there while its module is on, and is there while any of them is. Not a
-// singleton: Settings imports this folder, and Qt compiles every singleton
-// of a folder it imports.
+// Every module panel's view by registry id, beside the core's. A view exists only while its module is on
+// (its Repeater creates and destroys it), so a module off at start never creates the services its view
+// reads. A shared panel holds its modules' sections and is there while any of them is. Not a singleton:
+// Settings imports this folder, and Qt compiles every singleton of a folder it imports.
 Item {
     id: root
 
-    // The open panel (IslandBody's): a view is active while it is that one
+    // A view is active while it is the open panel
     property Item current: null
 
     anchors.fill: parent

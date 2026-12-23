@@ -10,9 +10,8 @@ import qs.services
 import "../../lib/Hide.js" as Hide
 import "../../services/Match.js" as Match
 
-// The launcher's apps: desktop entries but those launcher.hide names, ordered by
-// match (Match.js) and frecency (AppUsage), started through Launch. Items are
-// made once per scan, so a list keeps its rows while the query changes.
+// The launcher's apps: desktop entries except launcher.hide, ordered by match (Match.js) and frecency
+// (AppUsage), started through Launch. Items are made once per scan, so a list keeps its rows.
 Singleton {
     id: root
 
@@ -62,8 +61,8 @@ Singleton {
         knownIds: root.entries.map(i => i.id)
     }
 
-    // At most 50, by Match.tier, then frecency, then how much of the name is typed,
-    // then name; an empty query lists all by frecency
+    // At most 50, by Match.tier, frecency, how much of the name is typed, then name; an empty query
+    // lists all by frecency
     function search(query: string): var {
         // Read here so a binding on search() follows new launches
         const launched = usage.apps;
@@ -136,16 +135,14 @@ Singleton {
         return terminalFor(text);
     }
 
-    // The argv start that runs a command inside `text`, a shell command line: `sh -c 'exec <text> "$@"' sh`,
-    // the command's words appended as they are. sh reads `text` (quotes, $variables, ~, globs), never the
-    // command.
+    // argv start that runs a command inside shell command line `text`: `sh -c 'exec <text> "$@"' sh`, the
+    // command's words appended as they are. sh reads `text` (quotes, $variables, ~, globs), never the command.
     function terminalFor(text: string): var {
         return ["sh", "-c", `exec ${text} "$@"`, "sh"];
     }
 
-    // With sh, in $HOME (`terminal`: inside launcher.terminal, else output to the
-    // journal). A leading space leaves no trace of the text: not kept for Recent,
-    // not logged, named "Command", its failure notice not saved.
+    // sh in $HOME (`terminal`: inside launcher.terminal, else output to the journal). A leading space
+    // leaves no trace of the text: not kept for Recent, not logged, named "Command", failure notice not saved.
     function runCommand(text: string, terminal: bool): void {
         const cmd = text.trim();
         if (cmd === "")

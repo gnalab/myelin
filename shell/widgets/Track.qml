@@ -4,8 +4,7 @@ import QtQuick
 
 import qs.theme
 
-// A pill-shaped track with its filled part, `value` 0..1 (clamped). `animated`: a new value glides over
-// Theme.quickDuration.
+// A pill-shaped track with its filled part, `value` 0..1 (clamped); `animated`: a new value glides
 Rectangle {
     id: root
 

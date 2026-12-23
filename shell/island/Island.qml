@@ -7,10 +7,8 @@ import Quickshell.Wayland
 import qs.services
 import qs.theme
 
-// The island's layer surface on the main monitor: the output's full width,
-// as tall as the island's largest state (Theme.surfaceHeight). Its size
-// changes only with the output or the settings; only the island inside it
-// moves, and only the island takes input.
+// The island's layer surface on the main monitor: full output width, as tall as the largest state. Its size
+// changes only with the output or the settings; only the island inside moves and takes input.
 // qmllint disable uncreatable-type
 PanelWindow {
     // qmllint enable uncreatable-type
@@ -22,8 +20,7 @@ PanelWindow {
     implicitHeight: Theme.surfaceHeight
     color: "transparent"
 
-    // The output's size, for the sizes Theme takes from it (bar and peek
-    // limits, the tallest panel, this surface's height)
+    // For the sizes Theme takes from the output
     Binding {
         target: Theme
         property: "outputWidth"
@@ -38,7 +35,7 @@ PanelWindow {
         value: root.screen ? root.screen.height : 0
         // qmllint enable missing-property
     }
-    // Its name: the wallpaper source's image is this output's wallpaper
+    // The wallpaper source's image is this output's wallpaper
     Binding {
         target: Matugen
         property: "outputName"
@@ -47,24 +44,18 @@ PanelWindow {
         // qmllint enable missing-property
     }
 
-    // Reserves nothing and always sits at the screen edge; everything hovers over windows
+    // Reserves nothing; everything hovers over windows
     exclusionMode: ExclusionMode.Ignore
 
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "myelin"
-    // A pinned state takes the keyboard (Escape, typing), and so does the
-    // island's menu (also over the hover-opened bar); niri and Hyprland
-    // binds still fire. Rest, a peek and the hover-opened bar leave it alone,
-    // and so does a panel while a window it opened has the keyboard
-    // (body.lendsKeyboard: a file chooser).
+    // A pinned state and the menu take the keyboard (niri and Hyprland binds still fire); not while a window
+    // the panel opened has it (body.lendsKeyboard: a file chooser)
     WlrLayershell.keyboardFocus: !body.lendsKeyboard && (IslandState.pinned || body.wantsKeyboard || IslandState.menuShown) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-    // Empty while hidden over a fullscreen window: no notch to hover or
-    // click; and while lending the keyboard (see hitArea). The island's
-    // menu, which may reach past the hit area (a submenu beside it, a menu
-    // under the panel), joins it: a rect on the surface (a nested Region
-    // adds to its parent), bound to its numbers, not to an item (a Region's
-    // item follows only that item's own geometry, not a parent's move)
+    // Empty while hidden over a fullscreen window or lending the keyboard. The menu (it may reach past the hit
+    // area) joins as a rect bound to its numbers, not to an item: a Region's item follows only that item's own
+    // geometry, not a parent's move.
     mask: Region {
         item: IslandState.hidden || body.lendsKeyboard ? null : hitArea
 
@@ -76,21 +67,14 @@ PanelWindow {
         }
     }
 
-    // A pinned state closes on its own once the pointer is off the island,
-    // unless something there still waits for the user: a text field, a peek
-    // source's request (Peeks.holdsIsland), an open menu (IslandState
-    // .menuShown), a window the panel opened (body.lendsKeyboard). Never with
-    // island.closeDelay 0.
+    // Off the island a pinned state closes on its own, unless something still waits for the user (a text
+    // field, a source's request, a menu, a window the panel opened). Never with island.closeDelay 0.
     readonly property bool autoClose: Settings.values.island.closeDelay > 0 && IslandState.pinned && !hover.hovered && !body.wantsKeyboard && !body.lendsKeyboard && !Peeks.holdsIsland && !IslandState.menuShown
 
-    // The island with its panel, plus the gap above it when it floats, so the
-    // pointer can come from the top edge without leaving it. While the panel
-    // lends the keyboard to a window it opened (body.lendsKeyboard: a file
-    // chooser, which may open under the island) the island is out of its
-    // way: not drawn (opacity 0, not `visible`, which would take the focus
-    // from a form's field), no input (mask) and no keyboard. The surface
-    // stays mapped and IslandState doesn't change: the panel stays open
-    // with its form and shows again as it was when the window closes.
+    // The island plus the gap above it when it floats, so the pointer can come from the top edge. While the
+    // panel lends the keyboard (a file chooser may open under the island) it is opacity 0 (not `visible`,
+    // which would take the focus from a form's field), masked out and without keyboard; the surface stays
+    // mapped and IslandState doesn't change, so the panel shows again as it was.
     Item {
         id: hitArea
 
@@ -113,10 +97,8 @@ PanelWindow {
         }
     }
 
-    // A click anywhere else on this monitor closes a pinned state; the hole
-    // keeps the island itself clickable. The surface spans the monitor's
-    // width from its top-left corner, so the hit area is at the same place
-    // in both.
+    // A click elsewhere on this monitor closes a pinned state; the hole keeps the island clickable. The
+    // surface starts at the monitor's top-left corner, so the hit area is at the same place in both.
     ClickCatcher {
         screen: root.screen
         holeX: IslandState.hitRect.x
@@ -126,28 +108,23 @@ PanelWindow {
         menuHole: IslandState.menuRect
     }
 
-    // The hit area on the monitor, for the click catcher's hole and the
-    // idle dim's (IdleCountdown)
+    // For the click catcher's hole and the idle dim's
     Binding {
         target: IslandState
         property: "hitRect"
         value: Qt.rect(Math.floor(hitArea.x), hitArea.y, hitArea.width, hitArea.height)
     }
 
-    // The island's menu on the monitor (body.menuBox is in the hit area's
-    // coordinates, hitRect is the hit area on the monitor), for the mask
-    // and the click catcher
+    // body.menuBox is in hit-area coordinates; hitRect places it on the monitor
     Binding {
         target: IslandState
         property: "menuRect"
         value: body.menuBox.width > 0 ? Qt.rect(IslandState.hitRect.x + body.menuBox.x, IslandState.hitRect.y + body.menuBox.y, body.menuBox.width, body.menuBox.height) : Qt.rect(0, 0, 0, 0)
     }
 
-    // Hovering the notch opens the bar (island.hover.open); leaving closes it
-    // if hover opened it. A peek under the pointer stays as it is (so a click
-    // on it lands) and waits until the pointer leaves. Not while hidden: a
-    // peek over a fullscreen window that ended under the pointer would open
-    // the bar.
+    // Hovering the notch opens the bar (island.hover.open); leaving closes it if hover opened it. A peek
+    // under the pointer stays (so a click lands) and waits. Not while hidden: a peek over a fullscreen window
+    // that ended under the pointer would open the bar.
     Timer {
         id: hoverOpen
         interval: Settings.values.island.hover.delay
@@ -187,15 +164,13 @@ PanelWindow {
     Connections {
         target: IslandState
 
-        // Another state opened while the timer runs (keybind sound, then
-        // keybind power): the new one gets the full delay
+        // Another state opened while the timer runs: the new one gets the full delay
         function onModeChanged(): void {
             if (autoCloseTimer.running)
                 autoCloseTimer.restart();
         }
 
-        // A menu closed with the pointer elsewhere: the hover-opened bar
-        // closes as if the pointer had just left
+        // A menu closed with the pointer elsewhere: the hover-opened bar closes as if just left
         function onMenuShownChanged(): void {
             if (!IslandState.menuShown && !hover.hovered)
                 hoverClose.restart();

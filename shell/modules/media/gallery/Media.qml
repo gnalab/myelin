@@ -9,17 +9,11 @@ import qs.services
 
 import "Players.js" as Players
 
-// Gallery fixture for modules/media/Media.qml: the world's players (Fixture,
-// in qs.services) as plain objects shaped like MprisPlayer, media.hide
-// applied; the current one by their stamps (Players.current).
-//
-// world.media: { players: [{ identity, desktopEntry, dbusName, title,
-// artist, album, art, playing, playbackState ("paused" or "stopped" while
-// not playing), length (0: none), position, canTogglePlaying, canSeek,
-// canGoNext, canGoPrevious, canRaise (each true when left out), stamp
-// (when it was last used or started; 0 or left out: never) }] }. The
-// buttons change nothing; they only add to `calls` (for tests: what the
-// view asked for).
+// Gallery fixture for Media.qml: the world's players as plain objects shaped like MprisPlayer, media.hide
+// applied, current by their stamps. Buttons only add to `calls`.
+// world.media: { players: [{ identity, desktopEntry, dbusName, title, artist, album, art, playing,
+// playbackState ("paused"/"stopped"), length (0: none), position, canTogglePlaying, canSeek, canGoNext,
+// canGoPrevious, canRaise (true when left out), stamp (0 or left out: never) }] }
 Singleton {
     id: root
 
@@ -53,7 +47,7 @@ Singleton {
     readonly property var windows: []
 
     property bool watchPosition: false
-    // The buttons pressed, oldest first: { fn (its name), args (an array) }
+    // Buttons pressed, oldest first: { fn, args }
     property var calls: []
 
     function called(fn: string, args: var): void {

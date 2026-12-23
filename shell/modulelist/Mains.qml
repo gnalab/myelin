@@ -13,10 +13,8 @@ import qs.modules.sound as M_sound
 import qs.modules.tray as M_tray
 import qs.modules.wallpaper as M_wallpaper
 
-// Every module's runtime Scope (its Main.qml: IPC handlers, Connections,
-// its own windows), created while <module>.enable is true and destroyed
-// when it turns false. Not a singleton: Settings imports this folder, and
-// Qt compiles every singleton of a folder it imports.
+// Every module's Main.qml, created while <module>.enable is true. Not a singleton: Settings imports this
+// folder, and Qt compiles every singleton of a folder it imports.
 Scope {
     LazyLoader {
         active: Settings.moduleOn("display")

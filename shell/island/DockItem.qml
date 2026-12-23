@@ -5,45 +5,36 @@ import QtQuick
 import qs.theme
 import qs.widgets
 
-// One icon in the dock: a dockItemSize square that is its hit target and
-// hover disc, the glyph in the middle; a left click opens or closes its
-// state, other buttons do nothing. The disc shows at once on hover and fades
-// out; the open one has no disc (the frame's tab around it is the highlight)
-// and an accent glyph. Held down, the press shade (Theme.pressShade) lies
-// over its disc, as on every button, for as long as it is held. Hovered, it
-// names its state in the caption slot.
+// One dock icon: a dockItemSize square (hit target and hover disc), the glyph in the middle. A left click
+// opens or closes its state, other buttons do nothing. The open one has no disc (the frame's tab is its
+// highlight) and an accent glyph. Hovered, it names its state in the caption slot.
 Item {
     id: root
 
-    // A Lucide name (Icon)
     required property string icon
     required property string mode
-    // Its view's registry title, for the caption
+    // For the caption
     property string title: ""
     property color color: Theme.inkDim
-    // Small count on the glyph, hidden at 0, 99+ at most
+    // Hidden at 0, 99+ at most
     property int count: 0
     // Counts up when the count should catch the eye: the badge pulses once
     property int pulses: 0
 
     readonly property bool open: IslandState.mode === mode
-    // Its glyph's centre in the dock, for the tab (set by Dock)
+    // Set by Dock, for the tab
     property real centreInDock: 0
-    // The glyph's centre in this item: centring rounds the glyph to whole
-    // px (anchors.alignWhenCentered), so it can sit half a px off the
-    // item's centre
+    // Centring rounds the glyph to whole px (alignWhenCentered), so it can sit half a px off the centre
     readonly property real glyphCentre: glyph.x + glyph.width / 2
 
-    // The hover disc; never on the open one
     readonly property bool discShown: !open && hover.hovered
-    // Held down: the press shade over the disc
     readonly property bool pressed: tap.pressed
 
     implicitWidth: Theme.dockItemSize
     implicitHeight: Theme.dockItemSize
 
-    // In at once, out over quickDuration: started here, since a Behavior
-    // would read a duration bound to discShown before it changes
+    // In at once, out over quickDuration: started here, since a Behavior would read a duration bound to
+    // discShown before it changes
     onDiscShownChanged: {
         discOut.stop();
         if (discShown)
@@ -90,8 +81,7 @@ Item {
         color: root.open ? Theme.accentInk : root.color
     }
 
-    // At the glyph's top right corner; its right edge stays put, so a wider
-    // count ("99+") grows over its own glyph instead of into the next icon
+    // Its right edge stays put, so a wider count ("99+") grows over its own glyph, not into the next icon
     Rectangle {
         id: badgeDot
 

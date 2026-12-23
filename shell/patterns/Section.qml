@@ -6,10 +6,8 @@ import QtQuick.Layouts
 import qs.theme
 import qs.widgets
 
-// A section: a header line (`title` per theme.labels, `status` under it in `statusTone`, `trailing` at
-// its end) and the content under it; no gap above, a Divider parts groups. `folds`: the header is a click
-// that opens and closes the content (`folded`, `toggled`; FoldHeader). Without content it is the header
-// alone.
+// A section: a header line (`title` per theme.labels, `status` in `statusTone`, `trailing`) and the content
+// under it; no gap above. `folds`: a header click opens and closes the content (`folded`, `toggled`).
 ColumnLayout {
     id: root
 

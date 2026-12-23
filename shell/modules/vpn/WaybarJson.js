@@ -2,9 +2,9 @@
 .pragma library
 .import "../../lib/Json.js" as Json
 
-// Waybar's { text, alt, tooltip, class, percentage } plus optional connected, location, server,
-// servers [{ name, latency }], killSwitch; null unless a JSON object. Without a `connected`
-// boolean, "connected" (or "connecting") as a class or the alt decides.
+// Waybar's { text, alt, tooltip, class, percentage } plus optional connected, location, server, servers
+// [{ name, latency }], killSwitch; null unless a JSON object. Without a `connected` boolean, "connected" (or
+// "connecting") as a class or the alt decides.
 function parse(line) {
     const o = Json.parse(line);
     if (o === null || typeof o !== "object" || Array.isArray(o))
@@ -39,8 +39,8 @@ function lastLine(out) {
     return lines.length > 0 ? lines[lines.length - 1] : "";
 }
 
-// Fills an argv template: an element exactly "{name}" becomes vars.name as one element (dropped
-// when null or undefined); placeholders inside longer elements stay literal
+// Fills an argv template: an element exactly "{name}" becomes vars.name as one element (dropped when null or
+// undefined); placeholders inside longer elements stay literal
 function argv(template, vars) {
     const out = [];
     for (const el of template) {

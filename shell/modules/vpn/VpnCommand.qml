@@ -10,17 +10,15 @@ import "../../lib/Exit.js" as Exit
 import "VpnModel.js" as VpnModel
 import "WaybarJson.js" as WaybarJson
 
-// VPN source "command" (vpn.command.*): the status command's last line as waybar JSON every
-// vpn.command.interval s (0: one continuous run, restarted after a crash); up, down and kill switch
-// commands. All but the continuous status run under `timeout`. Command output is never logged, only
-// the failure kind and exit code (a status may carry anything). A bad line, failure or time-out keeps
-// the last good status and shows "No status". Nothing runs unless `shown`.
+// VPN source "command": the status command's last line as waybar JSON every vpn.command.interval s (0: one
+// continuous run, restarted after a crash); up, down and kill switch commands. All but the continuous status
+// run under `timeout`. Command output is never logged, only failure kind and exit code. A bad line, failure
+// or time-out keeps the last good status and shows "No status". Nothing runs unless `shown`.
 Scope {
     id: root
 
     readonly property string kind: "command"
     property bool live: false
-    // vpn.sources names it
     property bool listed: false
     // vpn.sources is empty: shown when found
     property bool auto: false
@@ -123,8 +121,7 @@ Scope {
         act("killSwitch", killArgv, "", "", on ? "on" : "off");
     }
 
-    // One at a time (dropped while another runs); `server` and `turn` fill the server and state
-    // placeholders, "" leaves them out
+    // One at a time (dropped while another runs); `server` and `turn` fill the placeholders, "" drops them
     function act(name: string, template: var, server: string, row: string, turn: string): void {
         if (!shown || actionJob.busy || template.length === 0)
             return;

@@ -8,17 +8,14 @@ import qs.theme
 
 import "PairKinds.js" as PairKinds
 
-// The answers to the open Bluetooth pairing request (Bluez), as the network
-// view's prompt and the pairing peek show them: Reject / Pair for a code to
-// confirm, Reject / Allow for a device pairing from its side or asking for a
-// service, Cancel / Pair for a code typed here (`typed`, submitted), Cancel
-// alone for a code shown to type on the device (it stops the pairing).
+// Answers to the open pairing request, in the view's prompt and the peek: Reject / Pair for a code to
+// confirm, Reject / Allow for a device pairing from its side or asking for a service, Cancel / Pair for
+// a code typed here (`typed`), Cancel alone for a code shown to type on the device (stops the pairing).
 RowLayout {
     id: root
 
-    // The code typed for a passkey or PIN request
     property string typed: ""
-    // The buttons' size (Button.size): "form" on a box's action line
+    // Button.size: "form" on a box's action line
     property string size: "row"
 
     readonly property string request: Bluez.requestKind

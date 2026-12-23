@@ -9,13 +9,12 @@ import qs.services
 
 import "ServerModel.js" as ServerModel
 
-// Server panel state: a ServerSource per server.sources entry (recreated only when that key
-// changes), merged into `servers` by ServerModel.merge. Nothing runs while the module is off.
+// Server panel state: a ServerSource per server.sources entry (recreated only when that key changes),
+// merged into `servers`. Nothing runs while the module is off.
 Singleton {
     id: root
 
     readonly property bool live: Settings.moduleOn("server")
-    // Bound by ServerView
     property bool viewing: false
     readonly property int background: Settings.values.server.background
     readonly property var metrics: Settings.values.server.metrics

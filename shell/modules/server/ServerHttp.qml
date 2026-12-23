@@ -8,17 +8,15 @@ import qs.lib
 
 import "ServerModel.js" as ServerModel
 
-// HTTP client of one server source: get(path, done) fetches `src.url` + path and calls
-// done({ status, text }) or done({ state, note }) with state "unreachable" (no answer within
-// `timeout` ms), "error" (other status >= 400) or "auth": 401/403, an unreadable secret file, or an
-// answer from another host. Qt follows redirects and would carry the Authorization header along, so
-// after one the source stops asking until its settings change. The header is built per call from
-// the file the settings name (`passwordFile` with `user`: Basic; `tokenFile`: Bearer), read then
-// and kept nowhere. Bodies and headers are never logged.
+// HTTP client of one server source: get(path, done) fetches `src.url` + path and calls done({ status, text })
+// or done({ state, note }): "unreachable" (no answer in `timeout` ms), "error" (status >= 400) or "auth"
+// (401/403, an unreadable secret file, or an answer from another host). Qt follows redirects and would carry
+// the Authorization header along, so after one the source stops asking until its settings change. The header
+// is built per call from the secret file (`passwordFile` with `user`: Basic; `tokenFile`: Bearer) and kept
+// nowhere. Bodies and headers are never logged.
 Scope {
     id: root
 
-    // From ServerModel.normalize: url, user, passwordFile, tokenFile
     required property var src
     property int timeout: 10000
     // Set after a redirect to another host: no more requests

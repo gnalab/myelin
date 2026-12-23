@@ -6,8 +6,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 
-// niri backend of Compositor: niri's IPC socket, and the focused toplevel
-// (Quickshell.Wayland) for fullscreen. `raw`: niri's workspace objects.
+// niri backend of Compositor: niri's IPC socket, and the focused toplevel for fullscreen
 Singleton {
     id: root
 
@@ -31,7 +30,7 @@ Singleton {
     // Not when the layouts change or the event stream (re)connects
     signal layoutSwitched
 
-    // Window id -> workspace id; changed in place (only windowCounts notifies)
+    // Changed in place (only windowCounts notifies)
     property var windowSpaces: ({})
     property var windowCounts: ({})
 
@@ -39,11 +38,9 @@ Singleton {
 
     readonly property string socketPath: Quickshell.env("NIRI_SOCKET") ?? ""
 
-    // Fullscreen per output. niri's IPC has no fullscreen state, and the
-    // foreign-toplevel protocol lists hidden workspaces' windows too, so each
-    // output remembers the toplevel that last had the focus on it (the window in
-    // front). A null active toplevel (the island took the focus) leaves it; a
-    // workspace switch settles it anew.
+    // niri's IPC has no fullscreen state and foreign-toplevel lists hidden workspaces' windows too, so each
+    // output remembers the toplevel last focused on it. A null active toplevel (the island took the focus)
+    // leaves it; a workspace switch settles it anew.
     property var lastFocused: ({})
     property list<string> switched: []
 
@@ -56,8 +53,7 @@ Singleton {
         // qmllint enable missing-property
     }
 
-    // A window had the focus on `name` before the island took it (an output not
-    // focused since start counts as having one)
+    // Before the island took the focus (an output not focused since start counts as having one)
     function hasWindow(name: string): bool {
         return !(name in lastFocused) || front(name) !== null;
     }
@@ -75,8 +71,7 @@ Singleton {
         lastFocused = next;
     }
 
-    // Run a moment after the workspace event: the focus comes over Wayland, the
-    // workspace over IPC, in either order
+    // The focus comes over Wayland, the workspace over IPC, in either order
     function settleSwitched(): void {
         const t = ToplevelManager.activeToplevel;
         const next = Object.assign({}, lastFocused);
@@ -213,7 +208,6 @@ Singleton {
                     is_urgent: urgent
                 }) : ws);
         } else if (event.WorkspaceActiveWindowChanged) {
-            // Only whether a workspace has an active window matters
             const {
                 workspace_id,
                 active_window_id
@@ -316,7 +310,7 @@ Singleton {
         onTriggered: events.connected = true
     }
 
-    // Actions: one request and reply per line
+    // One request and reply per line
     Socket {
         id: requests
 

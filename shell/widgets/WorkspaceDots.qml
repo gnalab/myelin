@@ -6,13 +6,12 @@ import Quickshell
 import qs.services
 import qs.theme
 
-// One dot per workspace of Compositor.workspacesOn; the active one a wider accent pill. An urgent dot
-// turns ink and pulses once (full motion only). The `hovered` dot grows to `hoverScale`.
+// One dot per workspace of Compositor.workspacesOn; the active one a wider accent pill. An urgent dot turns
+// ink and pulses once (full motion only). The `hovered` dot grows to `hoverScale`.
 Row {
     id: root
 
     required property string output
-    // Clicking a dot focuses its workspace
     property bool interactive: false
     property int dotSize: Theme.barDotSize
     property int activeWidth: dotSize * 3
@@ -26,7 +25,6 @@ Row {
 
     spacing: Theme.barDotSpacing
 
-    // The dot nearest to x (in this row), -1 without dots
     function indexAt(x: real): int {
         let best = -1;
         let dist = Infinity;

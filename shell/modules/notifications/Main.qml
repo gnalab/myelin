@@ -42,8 +42,7 @@ Scope {
         Component.onCompleted: Bus.notifications = notifySink
     }
 
-    // myelin ipc call notifications <function>; dismiss and invoke act on the one on the peek, else
-    // the newest
+    // myelin ipc call notifications <function>; dismiss and invoke act on the peek's one, else the newest
     IpcHandler {
         target: "notifications"
 
@@ -58,8 +57,8 @@ Scope {
         function clear(): void {
             Notifications.clear();
         }
-        // Do not disturb: toggle (like the view's switch), on for `minutes` (0 = until turned
-        // off), off, get its state as text
+        // Do not disturb: toggle (like the view's switch), on for `minutes` (0 = until turned off), off,
+        // get as text
         function toggle(): void {
             Notifications.toggleDnd();
         }

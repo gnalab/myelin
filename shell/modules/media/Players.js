@@ -1,43 +1,34 @@
 .pragma library
 .import "../../lib/Hide.js" as Hide
 
-// Rules Media, the media view and the gallery's Media share. A player is
-// an MPRIS player: Quickshell's MprisPlayer, or the gallery's plain objects
-// of the same shape (identity, desktopEntry, dbusName, trackTitle,
-// isPlaying, length, position, the can* flags).
+// Rules Media, the media view and the gallery's Media share. A player is Quickshell's MprisPlayer or a
+// gallery plain object of the same shape.
 
-// Its bus name's own part: "kdeconnect" in
-// org.mpris.MediaPlayer2.kdeconnect.mpris_000001
+// Its bus name's own part: "kdeconnect" in org.mpris.MediaPlayer2.kdeconnect.mpris_000001
 function busName(p) {
     const prefix = "org.mpris.MediaPlayer2.";
     const name = p.dbusName ?? "";
     return (name.startsWith(prefix) ? name.slice(prefix.length) : name).split(".")[0];
 }
 
-// `hide` (media.hide) names it: its identity, desktop entry or bus
-// name's own part, in any case
+// `hide` (media.hide) names its identity, desktop entry or bus name's own part, any case
 function hidden(p, hide) {
     return Hide.named(hide, [p.identity, p.desktopEntry, busName(p)]);
 }
 
-// Bus names of players that only stand for another one (playerctld
-// forwards to the player it last saw active): never shown, the player they
-// stand for is
+// Players that only stand for another (playerctld forwards to the one last active): never shown
 const proxies = ["playerctld"];
 
-// The players to show: all but the proxies and those `hide` names
 function shown(players, hide) {
     return players.filter(p => !proxies.includes(busName(p)) && !hidden(p, hide));
 }
 
-// One of them that plays (for Bus: idle.inhibitWhenPlaying), else null
 function playing(players) {
     return players.find(p => p.isPlaying) ?? null;
 }
 
-// The current player: the one last used or started (the highest
-// stampOf(p); 0: never); none stamped yet, the one playing, else the first;
-// null without players
+// The one last used or started (highest stampOf(p); 0: never); none stamped: the one playing, else the
+// first; null without players
 function current(players, stampOf) {
     let best = null;
     let top = 0;
@@ -51,8 +42,7 @@ function current(players, stampOf) {
     return best ?? playing(players) ?? players[0] ?? null;
 }
 
-// The player `delta` steps after `cur` in `players`, round from the last to
-// the first; null without players
+// `delta` steps after `cur`, wrapping; null without players
 function step(players, cur, delta) {
     const n = players.length;
     if (n === 0)
@@ -61,9 +51,8 @@ function step(players, cur, delta) {
     return players[((i < 0 ? 0 : i + delta) % n + n) % n];
 }
 
-// The players as chips and the rest behind "+n": all of them while they
-// are at most `max` (media.players), else the first `max`, the current one
-// swapped into the last chip when it is not among them
+// Chips and the rest behind "+n": all while at most `max` (media.players), else the first `max` with the
+// current one swapped into the last chip when not among them
 function split(players, cur, max) {
     if (players.length <= max)
         return {
@@ -79,20 +68,17 @@ function split(players, cur, max) {
     };
 }
 
-// It plays while another one is current: a dot on its chip
+// Plays while another one is current: a dot on its chip
 function background(p, cur) {
     return p.isPlaying && p !== cur;
 }
 
-// It says where it is in a track of known length
 function timed(p) {
     return p !== null && p.positionSupported && p.lengthSupported && p.length > 0;
 }
 
-// Its window among `windows` (Wayland toplevels: appId, title): one whose
-// app id is its desktop entry, or that with a suffix ("zen" runs as
-// "zen-beta"), in any case; of several, the one whose title holds the
-// track's title, else the first; null without one
+// Its window among `windows` (appId, title): app id is its desktop entry, or that plus a suffix ("zen" runs
+// as "zen-beta"), any case; of several, the one whose title holds the track's title, else the first
 function windowOf(p, windows) {
     const entry = (p?.desktopEntry ?? "").toLowerCase();
     if (entry === "")
@@ -105,9 +91,7 @@ function windowOf(p, windows) {
     return own.find(w => title !== "" && (w.title ?? "").includes(title)) ?? own[0] ?? null;
 }
 
-// What it can do now: play/pause, the previous and next track, seek (only
-// in a track of known length) and bring its window up (it can raise itself,
-// or it has a window among `windows`)
+// Play/pause, previous, next, seek (only with a known length), raise (itself, or a window in `windows`)
 function can(p, windows) {
     return {
         toggle: p !== null && p.canTogglePlaying,
@@ -118,8 +102,7 @@ function can(p, windows) {
     };
 }
 
-// What it is doing, for its entry in the players' Menu: "playing", else
-// "paused" or (`stopped`) "stopped"
+// For its players' Menu entry: "playing", else "paused" or (`stopped`) "stopped"
 function detail(p, stopped) {
     if (p.isPlaying)
         return "playing";

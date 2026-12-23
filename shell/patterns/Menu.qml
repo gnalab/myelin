@@ -6,12 +6,11 @@ import QtQuick.Templates as T
 
 import qs.theme
 
-// The island's menu on T.Menu: a popup in its window's overlay drawn as a small island, as tall as its
-// rows up to `maxHeight` (then they scroll) and as wide as its widest row up to `maxWidth`. Keys, hover,
-// submenus, Esc and a press outside are T.Menu's. `entries` are duck-typed (MenuRow; a tray's
-// QsMenuEntry as is); `childrenOf(e)` gives a submenu's entries as it opens; a pick runs `trigger(e)`,
-// emits `picked(e)` and closes every level. A popup is no Item: `children` and mapToItem() stand in for
-// code that walks or maps items (tests, the gallery).
+// The island's menu on T.Menu: a popup in its window's overlay drawn as a small island, as tall as its rows
+// up to `maxHeight` (then they scroll), as wide as its widest row up to `maxWidth`. Keys, hover, submenus,
+// Esc and a press outside are T.Menu's. `entries` are duck-typed (MenuRow; a tray's QsMenuEntry as is);
+// `childrenOf(e)` gives a submenu's entries as it opens; a pick runs `trigger(e)`, emits `picked(e)` and
+// closes every level. A popup is no Item: `children` and mapToItem() stand in (tests, the gallery).
 T.Menu {
     id: root
 
@@ -164,7 +163,6 @@ T.Menu {
     padding: Theme.menuPadding
     implicitWidth: Math.min(maxWidth, contentWidth + leftPadding + rightPadding)
     implicitHeight: Math.min(maxHeight, contentHeight + topPadding + bottomPadding)
-    // A row made by insertMenu (an entry with a submenu)
     delegate: MenuRow {
         lead: root.hasIcons
         radius: Math.max(0, Theme.panelRadius - Theme.menuPadding)

@@ -8,16 +8,14 @@ import qs.services
 
 import "VpnModel.js" as VpnModel
 
-// VPN panel state: one source per backend (VpnNm, VpnTailscale, VpnCommand) in vpn.sources order,
-// or each one found when it is empty. A source is a backend's plain `source` object (see
-// VpnCommand.source for the fields); the view reads rows through row(kind, id) so lists keyed by
-// id keep their rows. Unshown backends probe when the panel opens (at most every 30 s), never on a
-// timer. Typed secrets go straight through answer() to the backend; none is kept here.
+// VPN panel state: one source per backend (VpnNm, VpnTailscale, VpnCommand) in vpn.sources order, or each
+// one found when it is empty. The view reads rows through row(kind, id) so id-keyed lists keep their rows.
+// Unshown backends probe when the panel opens (at most every 30 s), never on a timer. Typed secrets go
+// straight through answer() to the backend; none is kept here.
 Singleton {
     id: root
 
     readonly property bool live: Settings.moduleOn("vpn")
-    // Bound by VpnView
     property bool viewing: false
     readonly property var listed: Settings.values.vpn.sources
     readonly property bool auto: listed.length === 0
@@ -60,7 +58,6 @@ Singleton {
         backend(kind)?.pick(id);
     }
 
-    // Calls backend function `name` if that backend has it
     function call(kind: string, name: string, args: var): void {
         const b = backend(kind);
         if (b !== null && typeof b[name] === "function")

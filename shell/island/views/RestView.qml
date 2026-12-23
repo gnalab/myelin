@@ -6,8 +6,7 @@ import qs.island
 import qs.theme
 import qs.widgets
 
-// Rest: a thin notch at the top edge with the workspace dots (an empty notch
-// without workspaces). Hover shows the bar.
+// Rest: a thin notch at the top edge with the workspace dots; hover shows the bar
 IslandView {
     id: root
 

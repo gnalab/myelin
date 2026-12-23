@@ -12,8 +12,8 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// The launcher panel: one field in three modes, apps (search), calculator ("="
-// typed first) and command ("$" typed first). keyList says what every key does.
+// Launcher panel: one field in three modes, apps (search), calculator ("=" first) and command ("$"
+// first). keyList says what every key does.
 ListPanel {
     id: root
 
@@ -30,8 +30,8 @@ ListPanel {
 
     readonly property var modes: ["apps"].concat(config.calculator !== "off" ? ["calc"] : [], config.run ? ["run"] : [])
 
-    // The app whose actions are listed instead of the results; its action rows
-    // (made once, so filtering keeps them); the results to go back to
+    // The app whose actions replace the results; its action rows (made once, so filtering keeps them);
+    // the results to go back to
     property var actionsOf: null
     property var actionItems: []
     property var saved: null
@@ -70,8 +70,8 @@ ListPanel {
 
     property bool keepAfterFlash: false
 
-    // Per mode: apps, actions (missing: as in apps), calc, run ("": nothing there).
-    // Keep in step with the key handling (Field, ListPanel, this view's functions).
+    // Per mode: apps, actions (missing: as in apps), calc, run ("": nothing there). Keep in step with
+    // the key handling (Field, ListPanel, this view's functions).
     readonly property var keyList: {
         const modeTab = config.tab === "mode";
         const nextMode = modeTab && modes.length > 1 ? "The next or previous mode" : "";
@@ -206,8 +206,8 @@ ListPanel {
             mode = "apps";
     }
 
-    // A launch comes after close(): niri opens a new window on the focused
-    // monitor, and close() gives the focus back to the island's monitor.
+    // Launch after close(): niri opens a new window on the focused monitor, and close() gives the focus
+    // back to the island's monitor
     function activate(row: var, shift: bool): void {
         if (!row)
             return;
@@ -278,8 +278,8 @@ ListPanel {
         mode = modes[(modes.indexOf(current) + step + modes.length) % modes.length];
     }
 
-    // Runs via Qt.callLater: text set inside onQueryChanged never reaches `query`.
-    // The mode changes first, so a pasted "=$5" switches once.
+    // Via Qt.callLater: text set inside onQueryChanged never reaches `query`. The mode changes first, so
+    // a pasted "=$5" switches once.
     function switchOnText(): void {
         if (actionsOf || current !== "apps")
             return;

@@ -1,4 +1,4 @@
-// VPN panel state derived from its sources, shared by Vpn.qml and its gallery fixture.
+// VPN panel state derived from its sources, for Vpn.qml and its gallery fixture
 .pragma library
 
 // Empty state reason with vpn.sources empty
