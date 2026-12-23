@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtTest
 import Quickshell
+import Quickshell.Widgets
 
 import qs.patterns
 import qs.theme
@@ -203,6 +204,32 @@ ShellRoot {
                 }
             }
 
+            // Leads: a glyph at 14 in the 20 lead box, a picture filling it, a status dot
+            RowLayout {
+                width: 500
+
+                ItemRow {
+                    id: glyphRow
+
+                    title: "Glyph"
+                    glyph: "wifi"
+                }
+
+                ItemRow {
+                    id: pictureRow
+
+                    title: "Picture"
+                    picture: Qt.resolvedUrl("icons/wifi.svg")
+                }
+
+                ItemRow {
+                    id: dotRow
+
+                    title: "Dot"
+                    dot: Theme.good
+                }
+            }
+
             // A row takes its list's kind: two lines in a ListBox or a growable ScrollBox of two-line rows, one
             // in a ScrollBox that isn't a list
             RowLayout {
@@ -292,6 +319,12 @@ ShellRoot {
                 eq("empty: fills the parent's height", empty.height, emptyBox.height);
                 eq("empty: two of its list's rows tall", emptyOfList.implicitHeight, 2 * Theme.rowHeightTall + 6);
                 eq("empty: no list after it: two one-line rows tall", emptyAlone.implicitHeight, Theme.emptyHeight);
+                const leadOf = r => t.find(r, x => x instanceof Icon && x.visible || x instanceof IconImage && x.visible || x instanceof StatusDot && x.visible);
+                eq("lead: a glyph, a picture, a dot", [glyphRow, pictureRow, dotRow].map(r => {
+                    const l = leadOf(r);
+                    return l ? [l.width, l.height] : null;
+                }), [[Theme.iconMedium, Theme.iconMedium], [Theme.rowIconSize, Theme.rowIconSize], [Theme.statusDotSmall, Theme.statusDotSmall]]);
+                eq("lead: the text column after the lead box", [glyphRow, pictureRow, dotRow].map(r => Math.round(t.find(r, x => x instanceof Label && x.text === r.title).mapToItem(r, 0, 0).x)), Array(3).fill(Theme.rowPadding + Theme.rowIconSize + Theme.rowPadding));
                 eq("rows: two lines high in a ListBox and a growable ScrollBox of two-line rows, one elsewhere", [tallList.itemAtIndex(0)?.height, tallScrollRow.height, bodyRow.height], [Theme.rowHeightTall, Theme.rowHeightTall, Theme.rowHeight]);
                 const lines = t.findAll(empty, x => x instanceof Label && x.visible);
                 eq("empty: two lines", lines.length, 2);

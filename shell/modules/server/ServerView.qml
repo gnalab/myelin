@@ -116,14 +116,12 @@ PanelView {
         clickable: false
         title: service.name
 
-        lead: StatusDot {
-            color: ({
-                    up: Theme.good,
-                    down: Theme.bad,
-                    pending: Theme.warn,
-                    maintenance: Theme.inkMuted
-                })[row.service.state] ?? Theme.dotIdle
-        }
+        dot: ({
+                up: Theme.good,
+                down: Theme.bad,
+                pending: Theme.warn,
+                maintenance: Theme.inkMuted
+            })[row.service.state] ?? Theme.dotIdle
 
         trailing: Label {
             text: ServerModel.serviceText(row.service.state)

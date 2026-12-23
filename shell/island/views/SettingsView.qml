@@ -449,12 +449,7 @@ SettingsPanel {
         clickable: false
         title: root.notice.title
         subtitle: root.notice.detail
-        lead: Icon {
-            width: Theme.iconMedium
-            height: Theme.iconMedium
-            name: "lock"
-            color: Theme.inkDim
-        }
+        glyph: "lock"
     }
 
     Label {

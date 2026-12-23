@@ -176,10 +176,7 @@ PanelView {
             clickable: false
             title: "Kill switch"
 
-            lead: Icon {
-                name: "shield"
-                color: Theme.inkDim
-            }
+            glyph: "shield"
 
             trailing: Switch {
                 name: "Kill switch"
@@ -373,11 +370,7 @@ PanelView {
                 Vpn.pick(vitem.owner.kind, vitem.owner.modelData);
         }
 
-        lead: StatusDot {
-            implicitWidth: Theme.statusDotSmall
-            implicitHeight: Theme.statusDotSmall
-            color: vitem.owner.r.current ? Theme.accentInk : Theme.dotIdle
-        }
+        dot: vitem.owner.r.current ? Theme.accentInk : Theme.dotIdle
 
         trailing: [
             Label {

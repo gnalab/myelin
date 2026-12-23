@@ -356,22 +356,10 @@ ColumnLayout {
         }
 
         // Live strength over the unlit arcs (Lucide's partial Wi-Fi icons lie on the full one)
-        lead: Item {
-            implicitWidth: Theme.iconSize
-            implicitHeight: Theme.iconSize
-            // opacity, not visible: the row keeps its shape
-            opacity: net.iconsShown ? 1 : 0
-
-            Icon {
-                name: "wifi"
-                color: Theme.dotIdle
-            }
-
-            Icon {
-                name: root.barsIcon(Network.signalBars(net.modelData))
-                color: net.modelData.connected ? Theme.accentInk : Theme.ink
-            }
-        }
+        leadShown: net.iconsShown
+        glyphBase: "wifi"
+        glyph: root.barsIcon(Network.signalBars(net.modelData))
+        glyphColor: net.modelData.connected ? Theme.accentInk : Theme.ink
 
         tag: Icon {
             visible: Network.secured(net.modelData)

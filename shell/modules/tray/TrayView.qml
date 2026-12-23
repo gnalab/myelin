@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell.Widgets
 
 import qs.controls
 import qs.island
@@ -73,11 +72,7 @@ PanelView {
             onClicked: modelData.onlyMenu ? openMenu() : activate()
             onSecondaryClicked: button => button === Qt.MiddleButton ? secondaryActivate() : openMenu()
 
-            lead: IconImage {
-                implicitSize: Theme.trayIconSize
-                source: row.modelData.icon
-                asynchronous: true
-            }
+            picture: row.modelData.icon
 
             tag: Rectangle {
                 visible: Tray.needsAttention(row.modelData)

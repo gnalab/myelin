@@ -100,8 +100,8 @@
  "find-action-rows-lead": [
   [
    "modules/launcher/LauncherView.qml",
-   "implicitWidth: row.kind === \"action\" ? 0 : Theme.rowIconSize",
-   "implicitWidth: Theme.rowIconSize"
+   "glyph: row.kind === \"recent\" ? \"history\" : \"\"",
+   "glyph: row.kind === \"recent\" ? \"history\" : \"history\""
   ]
  ],
  "find-launcher-no-divider": [
@@ -135,8 +135,8 @@
  "find-open-image-loses-line": [
   [
    "modules/clipboard/ClipboardView.qml",
-   "visible: cell.kind === \"image\" && cell.thumbnail !== \"\"\n",
-   "visible: cell.kind === \"image\" && cell.thumbnail !== \"\" && !cell.expanded\n"
+   "cell.kind === \"image\" && cell.thumbnail !== \"\" ? thumbLead",
+   "cell.kind === \"image\" && cell.thumbnail !== \"\" && !cell.expanded ? thumbLead"
   ]
  ],
  "find-open-image-caption": [

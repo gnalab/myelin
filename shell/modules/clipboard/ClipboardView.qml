@@ -281,33 +281,11 @@ ListPanel {
                     media: cell.kind === "image" ? preview : null
                     onClicked: root.clicked(cell.index)
 
-                    lead: Item {
-                        implicitWidth: Theme.rowIconSize
-                        implicitHeight: Theme.rowIconSize
-
-                        Icon {
-                            anchors.centerIn: parent
-                            visible: cell.glyph !== ""
-                            width: Theme.iconMedium
-                            height: Theme.iconMedium
-                            name: cell.glyph !== "" ? cell.glyph : "text"
-                            color: Theme.inkMuted
-                        }
-
-                        Swatch {
-                            anchors.centerIn: parent
-                            visible: cell.kind === "colour"
-                            color: cell.modelData.swatch !== "" ? cell.modelData.swatch : "transparent"
-                        }
-
-                        Picture {
-                            anchors.centerIn: parent
-                            visible: cell.kind === "image" && cell.thumbnail !== ""
-                            width: Theme.thumbWidth
-                            height: Theme.thumbHeight
-                            size: "small"
-                            source: visible ? cell.thumbnailUrl : ""
-                        }
+                    glyph: cell.glyph
+                    glyphColor: Theme.inkMuted
+                    // A colour's swatch, an image's thumbnail
+                    lead: Loader {
+                        sourceComponent: cell.kind === "colour" ? swatchLead : cell.kind === "image" && cell.thumbnail !== "" ? thumbLead : null
                     }
 
                     actions: [
@@ -322,6 +300,25 @@ ListPanel {
                             onClicked: root.remove(cell.modelData)
                         }
                     ]
+                }
+            }
+
+            Component {
+                id: swatchLead
+
+                Swatch {
+                    color: cell.modelData.swatch !== "" ? cell.modelData.swatch : "transparent"
+                }
+            }
+
+            Component {
+                id: thumbLead
+
+                Picture {
+                    implicitWidth: Theme.thumbWidth
+                    implicitHeight: Theme.thumbHeight
+                    size: "small"
+                    source: cell.thumbnailUrl
                 }
             }
 

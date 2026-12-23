@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Widgets
 
 import qs.controls
 import qs.lib
@@ -9,7 +10,9 @@ import qs.theme
 import qs.widgets
 
 // A row in a panel list: `lead`, `title`, `subtitle` (two lines), `tag`, muted `detail`, `trailing` values and
-// `actions` (in the trailing place while hovered or `selected`). Short of room the detail shrinks to
+// `actions` (in the trailing place while hovered or `selected`). The lead: a `glyph` in `glyphColor` (over
+// `glyphBase` in dotIdle: a meter's unlit part), a `picture` filling the lead box or a status `dot`; `lead`
+// items for anything else; `leadShown` false keeps its room. Short of room the detail shrinks to
 // Theme.rowDetailShare, then the title elides. *Matches: [start, end) ranges lit in accentInk. `expanded`: the
 // title wraps and `media` shows under it. Hover lights it only when `clickable` or with actions. `action`: a
 // list's closing "+ ..." row. Named ItemRow: a `Row` in qs.patterns would shadow QtQuick's.
@@ -34,6 +37,12 @@ Rectangle {
     property bool subtitleMono: false
     property bool mark: false
     property alias lead: leadItems.data
+    property string glyph: ""
+    property string glyphBase: ""
+    property color glyphColor: Theme.inkDim
+    property string picture: ""
+    property color dot: "transparent"
+    property bool leadShown: true
     property Component media: null
     property alias tag: tagRow.data
     property alias trailing: trailingRow.data
@@ -181,7 +190,8 @@ Rectangle {
 
             Layout.alignment: root.tall ? Qt.AlignTop : 0
             Layout.topMargin: root.tall ? root.closedTop(implicitHeight) : 0
-            visible: root.action || leadItems.childrenRect.width > 0
+            visible: root.action || root.glyph !== "" || root.picture !== "" || root.dot.a > 0 || leadItems.childrenRect.width > 0
+            opacity: root.leadShown ? 1 : 0
             implicitWidth: Math.max(Theme.rowIconSize, leadItems.width)
             implicitHeight: Math.max(Theme.rowIconSize, leadItems.height)
 
@@ -195,11 +205,37 @@ Rectangle {
 
             Icon {
                 anchors.centerIn: parent
-                visible: root.action
+                visible: root.glyphBase !== ""
                 width: Theme.iconMedium
                 height: Theme.iconMedium
-                name: "plus"
-                color: Theme.inkDim
+                name: root.glyphBase
+                color: Theme.dotIdle
+            }
+
+            Icon {
+                objectName: "glyph"
+                anchors.centerIn: parent
+                visible: root.action || root.glyph !== ""
+                width: Theme.iconMedium
+                height: Theme.iconMedium
+                name: root.action ? "plus" : root.glyph
+                color: root.action ? Theme.inkDim : root.glyphColor
+            }
+
+            IconImage {
+                anchors.centerIn: parent
+                visible: root.picture !== ""
+                implicitSize: Theme.rowIconSize
+                source: root.picture
+                asynchronous: true
+            }
+
+            StatusDot {
+                anchors.centerIn: parent
+                visible: root.dot.a > 0
+                implicitWidth: Theme.statusDotSmall
+                implicitHeight: Theme.statusDotSmall
+                color: root.dot
             }
         }
 

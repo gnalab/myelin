@@ -162,10 +162,8 @@ PanelView {
             subtitle: Network.wiredConnected ? (Network.wiredSpeed > 0 ? "Connected · " + Format.bitrate(Network.wiredSpeed) : "Connected") : Network.wiredLink ? "Disconnected" : "No cable"
             muted: !Network.wiredLink
 
-            lead: Icon {
-                name: "ethernet-port"
-                color: Network.wiredConnected ? Theme.accentInk : Network.wiredLink ? Theme.inkDim : Theme.inkMuted
-            }
+            glyph: "ethernet-port"
+            glyphColor: Network.wiredConnected ? Theme.accentInk : Network.wiredLink ? Theme.inkDim : Theme.inkMuted
         }
 
         Divider {

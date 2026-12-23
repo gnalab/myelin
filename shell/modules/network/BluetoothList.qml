@@ -136,11 +136,9 @@ ColumnLayout {
         subtitle: Bluez.stateText(d) || type[1]
         onClicked: Bluez.toggle(d)
 
-        lead: Icon {
-            opacity: device.iconShown ? 1 : 0
-            name: device.type[0]
-            color: device.d.connected ? Theme.accentInk : Theme.inkDim
-        }
+        leadShown: device.iconShown
+        glyph: device.type[0]
+        glyphColor: device.d.connected ? Theme.accentInk : Theme.inkDim
 
         trailing: [
             Label {
@@ -288,10 +286,8 @@ ColumnLayout {
             title: "Pair new device"
             subtitle: Bluez.searching ? "Searching" : ""
 
-            lead: Icon {
-                name: Bluez.searching ? "bluetooth-searching" : "bluetooth"
-                color: Theme.accentInk
-            }
+            glyph: Bluez.searching ? "bluetooth-searching" : "bluetooth"
+            glyphColor: Theme.accentInk
 
             trailing: Button {
                 text: "Done"
@@ -304,10 +300,7 @@ ColumnLayout {
             title: "Visible to other devices"
             subtitle: "Other devices can find this computer"
 
-            lead: Icon {
-                name: "eye"
-                color: Theme.inkDim
-            }
+            glyph: "eye"
 
             trailing: Switch {
                 name: "Visible"

@@ -96,19 +96,7 @@ ItemRow {
             view.foldAdvanced(view.advancedOpen !== modelData.id);
     }
 
-    lead: Item {
-        implicitWidth: row.isGroup ? Theme.rowIconSize : 0
-        implicitHeight: Theme.rowIconSize
-
-        Icon {
-            anchors.centerIn: parent
-            visible: row.isGroup
-            width: Theme.iconMedium
-            height: Theme.iconMedium
-            name: row.isGroup ? row.modelData.icon : ""
-            color: Theme.inkDim
-        }
-    }
+    glyph: row.isGroup ? row.modelData.icon : ""
 
     trailing: [
         Label {

@@ -164,5 +164,26 @@
    "return scroll.grows ? scroll.lines : 1;",
    "return scroll.lines;"
   ]
+ ],
+ "widgets-lead-glyph-16": [
+  [
+   "patterns/ItemRow.qml",
+   "                visible: root.action || root.glyph !== \"\"\n                width: Theme.iconMedium",
+   "                visible: root.action || root.glyph !== \"\"\n                width: Theme.iconSize"
+  ]
+ ],
+ "widgets-lead-picture-small": [
+  [
+   "patterns/ItemRow.qml",
+   "implicitSize: Theme.rowIconSize",
+   "implicitSize: Theme.iconSize"
+  ]
+ ],
+ "widgets-lead-dot-large": [
+  [
+   "patterns/ItemRow.qml",
+   "implicitWidth: Theme.statusDotSmall",
+   "implicitWidth: Theme.statusDot"
+  ]
  ]
 }

@@ -94,10 +94,8 @@ ColumnLayout {
         subtitle: root.second !== "" || !root.nested ? root.second : root.codeOpen ? "Type the code it shows" : "Wants to pair"
         subtitleMatches: root.typedRange
 
-        lead: Icon {
-            name: root.lead
-            color: Theme.accentInk
-        }
+        glyph: root.lead
+        glyphColor: Theme.accentInk
     }
 
     FormRow {

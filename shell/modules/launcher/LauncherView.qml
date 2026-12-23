@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Quickshell.Widgets
 
 import qs.controls
 import qs.island
@@ -369,18 +368,8 @@ ListPanel {
         onFlashed: if (root.active && !root.keepAfterFlash)
             IslandState.close()
 
-        lead: Item {
-            implicitWidth: Theme.rowIconSize
-            implicitHeight: Theme.rowIconSize
-
-            Icon {
-                anchors.centerIn: parent
-                width: Theme.iconMedium
-                height: Theme.iconMedium
-                name: root.topKind === "run" ? "terminal" : "equal"
-                color: topRow.ink
-            }
-        }
+        glyph: root.topKind === "run" ? "terminal" : "equal"
+        glyphColor: topRow.ink
 
         actions: IconButton {
             visible: root.calcResult !== ""
@@ -442,26 +431,8 @@ ListPanel {
             onClicked: root.activate(modelData, false)
 
             // An action row has no lead: its text starts at the row's inset
-            lead: Item {
-                implicitWidth: row.kind === "action" ? 0 : Theme.rowIconSize
-                implicitHeight: row.kind === "action" ? 0 : Theme.rowIconSize
-
-                IconImage {
-                    anchors.fill: parent
-                    visible: row.isApp
-                    asynchronous: true
-                    source: row.isApp ? root.iconSource(row.modelData.icon) : ""
-                }
-
-                Icon {
-                    anchors.centerIn: parent
-                    visible: row.kind === "recent"
-                    width: Theme.iconMedium
-                    height: Theme.iconMedium
-                    name: "history"
-                    color: Theme.inkDim
-                }
-            }
+            picture: row.isApp ? root.iconSource(row.modelData.icon) : ""
+            glyph: row.kind === "recent" ? "history" : ""
 
             actions: IconButton {
                 visible: row.isApp && row.modelData.actions.length > 0
