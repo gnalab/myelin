@@ -58,7 +58,7 @@ in
     # DDC/CI brightness (ddcutil) needs /dev/i2c-*: loads i2c-dev, seat user access (uaccess); off: no DDC sliders
     hardware.i2c.enable = lib.mkDefault true;
 
-    # PAM service "myelin": pam_unix; fprintd stays out (password only, no fingerprint prompt)
+    # PAM service "myelin": pam_unix; fprintd off by default (password only, no fingerprint prompt)
     security.pam.services.myelin.fprintAuth = lib.mkDefault false;
 
     # A copy, not a store link: activation renames it over the old one, which the file watch sees as a save

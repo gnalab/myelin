@@ -10,7 +10,8 @@
 #   peek       a brightness peek click opens Look with the keys on the levels, its display's row first;
 #              a keyboard light's peek on its level, unfocused
 #   lead       opened otherwise, the lead takes the keys
-#   pick       wallpaper.pick: "move" sets after the pause, "preview" on Enter, "enter" only on Enter
+#   pick       wallpaper.pick: "move" sets after the pause, "preview" shows each move, Enter keeps it,
+#              "enter" sets only on Enter
 #   room       the frames size in the panel's room inside its padding
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)

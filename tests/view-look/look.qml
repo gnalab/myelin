@@ -274,7 +274,7 @@ GalleryRunner {
         }, () => {
             check("keyboard peek: Right moves the keyboard light", callsOf("setLevel").map(a => a[0]), ["Keyboard"]);
         },
-        // wallpaper.pick: "move" sets after the pause; "preview" shows, Enter keeps it; "enter" only selects
+        // wallpaper.pick: "move" sets after the pause; "preview" shows, Enter keeps it; "enter" sets only on Enter
         () => scene("wallpaper/default", {
                 settings: {
                     wallpaper: {

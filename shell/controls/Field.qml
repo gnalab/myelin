@@ -7,12 +7,12 @@ import QtQuick.Templates as T
 import qs.theme
 import qs.widgets
 
-// A text field: optional leading glyph, muted placeholder and `note`, with `password` an eye button, then
-// `trailing` items. `underline`: the search line over a list (`backTo`: a back button and "<name> /" before
-// the text); `boxed`: a form's field (`browse` adds a Browse button). Enter emits `accepted`, Esc
-// `cancelled`. With `listKeys` the list keys emit `moved`/`paged`/`forward`/`deleteItem`/`back` (Ctrl+K
-// does not delete to the end as TextInput's default does). `keyFilter` sees every key first. Ctrl+Tab and
-// Ctrl+Shift+Tab pass unhandled (the island's panel steps).
+// A text field: optional leading glyph, muted placeholder and `note`, with `password` an eye button (hidden again when
+// the field hides), then `trailing` items. `underline`: the search line over a list (`backTo`: a back button and
+// "<name> /" before the text); `boxed`: a form's field (`browse` adds a Browse button). Enter emits `accepted`, Esc
+// `cancelled`. With `listKeys` the list keys emit `moved`/`paged`/`forward`/`deleteItem`/`back` (Ctrl+K does not delete
+// to the end as TextInput's default does). `keyFilter` sees every key first. Ctrl+Tab and Ctrl+Shift+Tab pass unhandled
+// (the island's panel steps).
 FocusScope {
     id: root
 

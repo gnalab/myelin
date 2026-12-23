@@ -10,11 +10,11 @@ import qs.services
 
 import "../../lib/Json.js" as Json
 
-// Wallpaper picks: the images in wallpaper.folder (not recursive, watched) and the path each output shows.
-// A folder missing at start or on a change lists nothing until restart or the next change.
-// State: $XDG_STATE_HOME/myelin/wallpaper.json { path, outputs: { <output>: path } }, folder 0700, file 600;
-// nothing written before the read, a file in another format never overwritten. A pick is saved only once it
-// loads. Rotation: "timed" every wallpaper.interval minutes, "login" once per boot (marker in
+// Wallpaper picks: the images in wallpaper.folder (not recursive, watched) and the path each output shows. A folder
+// missing at start or on a change lists nothing until restart or the next change. State:
+// $XDG_STATE_HOME/myelin/wallpaper.json { path, outputs: { <output>: path } }, folder 0700, file 600; nothing written
+// before the read, a file in another format never overwritten (picks then last until exit). A pick is saved only once
+// it loads. Rotation: "timed" every wallpaper.interval minutes, "login" once per boot (marker in
 // $XDG_RUNTIME_DIR/myelin). Calls before `ready` wait. The singleton outlives the module; rotation checks moduleOn.
 Singleton {
     id: root

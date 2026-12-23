@@ -15,6 +15,7 @@ Rectangle {
     property string kind: "group"
     property bool opened: true
     property bool temporary: false
+    // The row it stands for; negative takes a gap away
     property real restRoom: 0
     property alias header: headerRow.data
     default property alias content: body.data

@@ -28,7 +28,8 @@ Singleton {
     // qmllint disable missing-property
     readonly property var nodes: Pipewire.nodes.values
     // qmllint enable missing-property
-    // Outputs (Audio/Sink, Audio/Duplex); names are real unbound, properties (Sinks.kind) only while `viewing`
+    // Outputs (Audio/Sink, Audio/Duplex); names are real unbound, properties (Sinks.kind) once bound: the default
+    // always, the others while `viewing`
     readonly property var sinks: nodes.filter(n => n.isSink && !n.isStream && n.audio !== null)
     // Apps playing (Stream/Output/Audio); volume and properties are real only once bound
     readonly property var streams: nodes.filter(n => n.isSink && n.isStream && n.audio !== null)
@@ -46,7 +47,8 @@ Singleton {
     readonly property bool micReady: source !== null && source.ready && source.audio !== null
     readonly property real micVolume: micReady ? source.audio.volume : 0
     readonly property bool micMuted: micReady ? source.audio.muted : false
-    // Mic (Audio/Source) -> capture stream links; always bound (a link's state is real only then)
+    // Mic (Audio/Source) -> capture stream links; always bound (a link's state is real only then). Monitor
+    // readers like cava read a sink: not included.
     readonly property var micLinks: links.filter(l => l.source && l.target && isMic(l.source) && l.target.isStream)
     // Their streams carrying sound (Active: not paused, not an idle filter), always bound
     readonly property var capturing: [...new Set(micLinks.filter(l => l.state === PwLinkState.Active).map(l => l.target))]
@@ -68,9 +70,9 @@ Singleton {
     // { sink, volume, muted } last seen while ready; null while not, so the next first value emits nothing
     property var last: null
 
-    // The default output changed to another device, after `settleTime` ms. Not sent at startup, after a
-    // PipeWire restart, when the previous output went away (a Bluetooth profile switch makes a new node; the
-    // settle time hides it), or for setDefaultSink().
+    // The default output changed to another device, after `settleTime` ms. Not sent at startup, after a PipeWire
+    // restart (Quickshell drops every node), when the previous output went away (a Bluetooth profile switch makes a new
+    // node; the settle time hides it), or for setDefaultSink().
     signal switched(name: string, headphones: bool)
 
     // Default output after settling, or null

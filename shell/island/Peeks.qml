@@ -71,7 +71,7 @@ Singleton {
         statusFor(kind, data, Settings.values.peek.hold.status);
     }
 
-    // `hold` 0: until ended or dismissed (the idle countdown ends itself)
+    // `hold` ms, 0: until ended or dismissed (the idle countdown ends itself)
     function statusFor(kind: string, data: var, hold: int): void {
         if (!Settings.values.peek.status || !allowed(PeekKinds.byKind(kind)?.fullscreen ?? ""))
             return;

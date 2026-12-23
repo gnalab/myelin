@@ -7,7 +7,6 @@
 #   expand.py <scenarios.json> <out.json>
 #   expand.py --check <scenarios.json> <coverage.json>   also: every `use` names a set, coverage.json and
 #                                                        scenarios.json match, `press` only in `late`
-#                                              in `late`
 import json
 import sys
 

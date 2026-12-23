@@ -39,7 +39,7 @@ Singleton {
     readonly property var widePeeks: PeekKinds.all.filter(p => p.shape === "wide").map(p => p.kind)
     // Which of IslandBody's two peek views shows the peek
     property int peekSlot: 0
-    // 0: until clicked or dismissed
+    // ms; 0: until clicked or dismissed
     property int peekDuration: 0
     readonly property int peekMinRemaining: 1000
 
@@ -220,7 +220,7 @@ Singleton {
             open(dockOrder[j], false);
     }
 
-    // Only over the rest notch or another peek. `duration` 0: until clicked or dismissed; `first` > 0: the
+    // Only over the rest notch or another peek. `duration` ms, 0: until clicked or dismissed; `first` > 0: the
     // first run's length (a peek coming back with what it had left). A repeat level key updates in place.
     function peek(kind: string, data: var, duration: int, first: int): void {
         if (mode !== "rest" && mode !== "peek")

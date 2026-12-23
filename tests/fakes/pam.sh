@@ -6,7 +6,8 @@
 #   slow  any password unlocks after 2 s
 #   hang  asks for the password, never answers (pam_exec of a script that waits for its PAM process:
 #         an abort ends it within a second)
-#   other denies. Without it libpam logs "no default config" via syslog, taking glibc's time zone lock;
+#   other denies; libpam reads it for a service it doesn't find. Without it libpam logs "no default
+#         config" via syslog, taking glibc's time zone lock;
 #         quickshell forks its PAM child (no exec) while its log thread may hold that lock, and the
 #         child waits on it forever
 pam_dir() {

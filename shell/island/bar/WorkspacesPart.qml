@@ -7,7 +7,7 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// The bar output's workspace dots; a dot focuses its workspace, the caption names the one under the pointer
+// The bar output's workspace dots; a dot focuses its workspace, the caption names the dot nearest the pointer
 BarPart {
     id: root
 

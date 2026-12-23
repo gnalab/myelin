@@ -1,8 +1,8 @@
 # Maintainer: gnalab <maintainer@example.invalid>
 # Dependencies stay in step with aur/myelin-git, nix/package.nix and, for a tool the shell runs,
 # shell/services/Tools.qml. After an edit: makepkg --printsrcinfo > .SRCINFO (build in a copy: makepkg
-# writes into its folder). A release: VERSION, pkgver, pkgrel=1; tag v<version>, then the tarball's sha256
-# (checked by release-versions).
+# writes into its folder). A release: VERSION, pkgver, pkgrel=1; tag v<version>, then the tarball's sha256;
+# release-versions checks pkgver against VERSION.
 pkgname=myelin
 pkgver=0.1.0
 pkgdesc='Dynamic-Island-style desktop shell for niri and Hyprland'

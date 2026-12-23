@@ -10,7 +10,8 @@ import "Oklab.js" as Oklab
 
 // Every colour, size and duration the views and controls use. Colours follow theme.source (GnomeTheme or
 // Matugen) and theme.mode. Sizes: font units (multiples of `unit`, for text), logical px (radii times
-// island.radius) and fractions of the output (limits only); px() applies island.scale to the first two.
+// island.radius) and fractions of the output (limits only); px() applies island.scale to the first two;
+// 1 px lines stay 1 px at any scale.
 Singleton {
     // No role name starts with "on": QML reads a property on<Name> beside <name> as a signal handler and it
     // stays black. GNOME's color-scheme "default" and "prefer-light" are light; "prefer-dark" and unset dark.

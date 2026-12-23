@@ -15,7 +15,8 @@ import qs.widgets
 // Wallpaper picker, the Look panel's first section: a strip over wallpaper.folder (selection large, neighbours
 // dimmed), a caption and, with perScreen and several outputs, a screen Chip ("All screens" or an output).
 // Keys: arrows/wheel by one, PageUp/PageDown by 5, Home/End, Tab between strip and Chip. wallpaper.pick:
-// "move" sets after a pause; "preview" and "enter" keep it only on Enter and restore on any other close.
+// "move" sets after a pause; "preview" shows it on the desktop after the pause, "enter" shows nothing; both
+// keep it only on Enter and restore on any other close.
 // "All screens" drops the outputs' own picks. Thumbnails load only within `near` frames.
 PanelSection {
     id: root

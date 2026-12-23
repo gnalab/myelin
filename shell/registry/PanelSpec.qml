@@ -10,5 +10,6 @@ QtObject {
     property string icon
     // One of Views.groups, or "" for none
     property string group
+    // Lowest first
     property int order
 }

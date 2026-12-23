@@ -10,16 +10,15 @@ import Myelin.Logind
 
 import qs.lib
 
-// The lock screen's logic; shell/lock/ draws it. Locks on lock() (IPC, power view, idle), logind's Lock,
-// before sleep, and at start when logind's LockedHint says the session was locked. Unlocks only when PAM
-// accepts or logind sends Unlock (lock.logindUnlock), and only once the compositor confirmed the lock
-// (earlier is a protocol error that kills the connection). Fails closed: nothing here unlocks on an error.
-// The wish (`wanted`) and the real lock (`active`, `secure`) are kept apart: a lock lost while wanted is
-// taken again after 1 s, then every 5 s, never given up (a second loss in a row posts a critical
-// notification); a retry never unlocks and never skips the password.
-// The password lives only in `buffer` and, between Enter and PAM's prompt, `answer`; never logged, only its
-// length leaves this file. A check PAM leaves silent for lock.checkTimeout s is given up, never unlocking:
-// PAM's child is a fork of Quickshell, and a log line in it can wait forever on a lock the fork took along.
+// The lock screen's logic; shell/lock/ draws it. Locks on lock() (IPC, power view, idle), logind's Lock, before sleep,
+// and at start when logind's LockedHint says the session was locked. Unlocks only when PAM accepts or logind sends
+// Unlock (lock.logindUnlock), and only once the compositor confirmed the lock (earlier is a protocol error that kills
+// the connection). Fails closed: nothing here unlocks on an error. The wish (`wanted`) and the real lock (`active`,
+// `secure`) are kept apart: a lock lost while wanted is taken again after 1 s, then every 5 s, never given up (a second
+// loss in a row posts a critical notification); a retry never unlocks and never skips the password. The password lives
+// only in `buffer` (mirrored by each surface's hidden TextInput) and, between Enter and PAM's prompt, `answer`; never
+// logged, only its length leaves this file. A check PAM leaves silent for lock.checkTimeout s is given up, never
+// unlocking: PAM's child is a fork of Quickshell, and a log line in it can wait forever on a lock the fork took along.
 Singleton {
     id: root
 

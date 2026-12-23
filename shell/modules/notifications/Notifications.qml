@@ -224,7 +224,8 @@ Singleton {
         dndUntilTime(on, on && minutes > 0 ? Date.now() + minutes * 60000 : 0);
     }
 
-    // Extends a timed end by `minutes` (from now if it passed), else on until now + `minutes`
+    // Extends a timed end by `minutes` (from now if it passed: the minute tick ends DnD up to a minute late),
+    // else on until now + `minutes`
     function addDnd(minutes: int): void {
         const from = dnd && dndUntil > 0 ? Math.max(dndUntil, Date.now()) : Date.now();
         dndUntilTime(true, from + minutes * 60000);

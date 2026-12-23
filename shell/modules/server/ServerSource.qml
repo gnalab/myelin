@@ -4,7 +4,8 @@ import QtQuick
 import Quickshell
 
 // One server.sources entry, read every `interval` s while the panel shows, else every server.background s
-// (0: never). A failed read keeps the last good numbers, marked `stale`. Only the kind's reader is created;
+// (0: never). `result` = { name, kind, state, note, uptime, cpu, mem, disk, load (-1: unknown), services,
+// stale }. A failed read keeps the last good numbers, marked `stale`. Only the kind's reader is created;
 // nothing runs while `live` is false, and turning it false drops requests under way.
 Scope {
     id: root

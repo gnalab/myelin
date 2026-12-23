@@ -12,8 +12,8 @@ import qs.theme
 import "History.js" as History
 
 // DnD header of the notifications view: a PanelHeader with the state ("On until 10:41") and a switch,
-// then a FoldRow of time buttons: "−1h" (first notifications.dnd.steps entry subtracted, only with an
-// end, never folds), a "+" per step, "Until HH:MM" (notifications.dnd.morning), then ∞, never folded.
+// then a FoldRow of time buttons: "−1h" (first notifications.dnd.steps entry subtracted, enabled only
+// with an end, never folds), a "+" per step, "Until HH:MM" (notifications.dnd.morning), then ∞, never folded.
 ColumnLayout {
     id: root
 
