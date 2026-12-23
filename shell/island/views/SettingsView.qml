@@ -463,6 +463,7 @@ SettingsPanel {
         }
 
         EmptyState {
+            standsFor: list
             visible: root.results.length === 0
             text: "No settings match"
         }

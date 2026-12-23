@@ -46,7 +46,7 @@ ShellRoot {
         id: win
 
         implicitWidth: 600
-        implicitHeight: 1100
+        implicitHeight: 1600
         visible: true
         color: "black"
 
@@ -207,8 +207,8 @@ ShellRoot {
                 }
             }
 
-            // An empty list's EmptyState: two of the list's rows and their gap; with no list after it two
-            // one-line rows
+            // An EmptyState: two of the list's rows it stands for and the row gap, another item's height; for
+            // nothing two one-line rows
             ColumnLayout {
                 width: 400
                 spacing: 0
@@ -216,19 +216,35 @@ ShellRoot {
                 EmptyState {
                     id: emptyOfList
 
+                    standsFor: hiddenList
                     text: "No rows"
                 }
 
                 ListBox {
+                    id: hiddenList
+
                     visible: false
                     lines: 2
-                    spacing: 6
                 }
 
                 EmptyState {
                     id: emptyAlone
 
                     text: "No rows"
+                }
+
+                EmptyState {
+                    id: emptyOfItem
+
+                    standsFor: hiddenItem
+                    text: "No rows"
+                }
+
+                Item {
+                    id: hiddenItem
+
+                    visible: false
+                    implicitHeight: 123
                 }
             }
 
@@ -350,8 +366,9 @@ ShellRoot {
                 eq("section: no title, no header", [plainSection.header.visible, root.top(plainContent, plainSection)], [false, 0]);
 
                 eq("empty: fills the parent's height", empty.height, emptyBox.height);
-                eq("empty: two of its list's rows tall", emptyOfList.implicitHeight, 2 * Theme.rowHeightTall + 6);
-                eq("empty: no list after it: two one-line rows tall", emptyAlone.implicitHeight, Theme.emptyHeight);
+                eq("empty: two of its list's rows tall", emptyOfList.implicitHeight, 2 * Theme.rowHeightTall + Theme.rowGap);
+                eq("empty: standing for nothing, two one-line rows tall", emptyAlone.implicitHeight, Theme.emptyHeight);
+                eq("empty: standing for an item, as tall", emptyOfItem.implicitHeight, 123);
                 const leadOf = r => t.find(r, x => x instanceof Icon && x.visible || x instanceof IconImage && x.visible || x instanceof StatusDot && x.visible);
                 eq("lead: a glyph, a picture, a dot", [glyphRow, pictureRow, dotRow].map(r => {
                     const l = leadOf(r);

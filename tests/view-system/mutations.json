@@ -278,5 +278,12 @@
    "            root.folded = !root.folded;\n            root.toggled();\n",
    "            root.toggled();\n"
   ]
+ ],
+ "system-empty-one-line": [
+  [
+   "modules/notifications/NotificationsView.qml",
+   "        standsFor: root.bodyScroll\n",
+   ""
+  ]
  ]
 }

@@ -328,7 +328,9 @@ PanelView {
     // Entries are two-line rows
     lines: 2
 
+    // Two of the body's entries tall
     EmptyState {
+        standsFor: root.bodyScroll
         visible: Notifications.history.length === 0
         text: "Nothing new"
     }

@@ -6,33 +6,28 @@ import QtQuick.Layouts
 import qs.theme
 import qs.widgets
 
-// What a list shows while empty: `text` and an optional muted `reason`, centred in at least the height of
-// two of that list's rows; `extra` (from its PanelView) is room it takes on top.
+// What a list shows while empty: `text` and an optional muted `reason`, centred in at least the room of what
+// it `standsFor`: two rows of a list (ListBox, ScrollBox) and the gap between, another item's height, nothing
+// set two one-line rows; `extra` (from its PanelView) is room it takes on top.
 Item {
     id: root
 
     property string text: ""
     property string reason: ""
     property real extra: 0
-    // Two rows and their gap of the list right after it among its siblings (a ListBox, or a ScrollBox of one
-    // row height); else two one-line rows
-    readonly property real twoRows: {
-        const c = parent?.children ?? [];
-        let next = null;
-        for (let i = 0; i + 1 < c.length; i++) {
-            if (c[i] === root)
-                next = c[i + 1];
-        }
-        const box = next as ListBox;
-        const scroll = next as ScrollBox;
-        const row = box?.rowHeight ?? scroll?.rowHeight ?? 0;
-        return row > 0 ? 2 * row + (box?.spacing ?? scroll.spacing) : Theme.emptyHeight;
+    property Item standsFor: null
+    readonly property real room: {
+        const box = standsFor as ListBox;
+        const scroll = standsFor as ScrollBox;
+        if (box !== null || scroll !== null)
+            return 2 * (box?.rowHeight ?? scroll.rowHeight) + Theme.rowGap;
+        return standsFor !== null ? standsFor.implicitHeight : Theme.emptyHeight;
     }
 
     Layout.fillWidth: true
     Layout.fillHeight: true
     implicitWidth: lines.implicitWidth
-    implicitHeight: Math.max(twoRows, lines.implicitHeight) + extra
+    implicitHeight: Math.max(room, lines.implicitHeight) + extra
 
     ColumnLayout {
         id: lines

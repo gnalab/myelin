@@ -384,7 +384,7 @@ PanelSection {
                 id: strip
 
                 Layout.fillWidth: true
-                Layout.preferredHeight: root.frameHeight + 2 * Theme.gapSmall
+                implicitHeight: root.frameHeight + 2 * Theme.gapSmall
                 visible: root.items.length > 0
                 clip: true
 
@@ -426,7 +426,7 @@ PanelSection {
             }
 
             EmptyState {
-                Layout.preferredHeight: strip.Layout.preferredHeight
+                standsFor: strip
                 visible: Wallpapers.dirExists && root.items.length === 0
                 text: `No images in ${root.config.folder}`
                 reason: "jpg, png, webp, avif or jxl"
@@ -434,7 +434,7 @@ PanelSection {
 
             // The folder elided in the middle, so its last component stays
             Missing {
-                Layout.preferredHeight: strip.Layout.preferredHeight
+                standsFor: strip
                 tool: Wallpapers.dirExists ? null : {
                     cmd: root.config.folder,
                     text: "Folder not found",

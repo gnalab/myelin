@@ -230,5 +230,19 @@
    "                spacing: Theme.rowGap\n",
    ""
   ]
+ ],
+ "look-empty-folder-own": [
+  [
+   "modules/wallpaper/WallpaperSection.qml",
+   "            EmptyState {\n                standsFor: strip\n",
+   "            EmptyState {\n"
+  ]
+ ],
+ "look-missing-folder-own": [
+  [
+   "modules/wallpaper/WallpaperSection.qml",
+   "            Missing {\n                standsFor: strip\n",
+   "            Missing {\n"
+  ]
  ]
 }

@@ -386,6 +386,7 @@ ListPanel {
     }
 
     EmptyState {
+        standsFor: list
         readonly property bool noApps: !root.actionsOf && Apps.entries.length === 0
 
         visible: root.listRows.length === 0 && root.topKind === "" && root.current === "apps" && (noApps || root.query.trim() !== "")

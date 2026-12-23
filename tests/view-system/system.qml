@@ -45,6 +45,11 @@ GalleryRunner {
     }
 
     steps: [
+        // An empty history: two of its two-line entries tall
+        () => scene("notifications/empty"), () => {
+            const e = pieces(panel("notifications"), EmptyState).find(x => x.visible) ?? null;
+            check("empty: two entries tall", e ? e.implicitHeight - e.extra : null, 2 * Theme.rowHeightTall + Theme.rowGap);
+        },
         // DND: thirteen steps and a morning fold into +n, the minus kept, ∞ beside them inside the panel
         () => scene("notifications/dnd-steps-many", {
                 settings: {

@@ -84,6 +84,12 @@ GalleryRunner {
     }
 
     steps: [
+        // A source with no rows: an EmptyState two of its rows tall
+        () => scene("vpn/nm-empty"), () => {
+            const e = pieces(panel("vpn"), EmptyState).find(x => x.visible) ?? null;
+            check("vpn empty: the source's empty text", e?.text, "No VPN profiles");
+            check("vpn empty: two of its rows tall", e ? e.implicitHeight - e.extra : null, 2 * Theme.rowHeight + Theme.rowGap);
+        },
         // An action row opens its Box under the list; the list keeps its room
         () => scene("network/default"), () => {
             const w = find(panel("network"), "wifi");

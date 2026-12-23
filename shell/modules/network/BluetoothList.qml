@@ -238,6 +238,7 @@ ColumnLayout {
     EmptyState {
         id: empty
 
+        standsFor: paired
         visible: root.emptyWanted
         text: Bluez.blocked ? "Bluetooth is blocked" : !Bluez.enabled ? "Bluetooth is off" : "No devices"
         reason: Bluez.blocked ? "A hardware switch or rfkill turned it off" : ""

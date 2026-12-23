@@ -155,12 +155,10 @@ PanelView {
             }
         }
 
-        Label {
-            Layout.fillWidth: true
-            Layout.leftMargin: Theme.rowPadding
+        EmptyState {
+            standsFor: rowList
             visible: block.src !== null && !block.hasRows && block.src.emptyText !== ""
             text: block.src?.emptyText ?? ""
-            role: "secondary"
         }
 
         // One source: its list a divided section of its own
@@ -170,6 +168,8 @@ PanelView {
             title: root.single ? block.src?.listTitle ?? "" : ""
 
             ListBox {
+                id: rowList
+
                 values: block.src !== null ? block.src.rows.map(r => r.id) : []
 
                 delegate: VpnRow {

@@ -38,6 +38,7 @@ PanelView {
     }
 
     EmptyState {
+        standsFor: list
         visible: root.items.length === 0
         text: "Nothing hidden in the tray"
     }

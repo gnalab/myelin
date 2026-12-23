@@ -67,6 +67,17 @@ GalleryRunner {
     }
 
     steps: [
+        // An empty or missing folder in the strip's place, as tall
+        () => scene("wallpaper/empty-folder"), () => {
+            const w = section("look.wallpaper");
+            const e = pieces(w, EmptyState).find(x => x.visible) ?? null;
+            check("empty folder: as tall as the strip", e ? e.implicitHeight - e.extra : null, w.frameHeight + 2 * Theme.gapSmall);
+            return scene("wallpaper/missing-folder");
+        }, () => {
+            const w = section("look.wallpaper");
+            const e = pieces(w, EmptyState).find(x => x.visible) ?? null;
+            check("missing folder: as tall as the strip", e ? e.implicitHeight - e.extra : null, w.frameHeight + 2 * Theme.gapSmall);
+        },
         // Both modules on: the wallpaper the pinned lead, the display under it
         () => scene("display/default"), () => {
             check("sections: both on", present(), ["look.wallpaper", "look.display"]);

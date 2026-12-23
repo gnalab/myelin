@@ -133,15 +133,15 @@
  "empty-no-listbox": [
   [
    "patterns/EmptyState.qml",
-   "const row = box?.rowHeight ?? scroll?.rowHeight ?? 0;",
-   "const row = scroll?.rowHeight ?? 0;"
+   "const box = standsFor as ListBox;",
+   "const box = null;"
   ]
  ],
  "empty-no-gap": [
   [
    "patterns/EmptyState.qml",
-   "2 * row + (box?.spacing ?? scroll.spacing)",
-   "2 * row"
+   "2 * (box?.rowHeight ?? scroll.rowHeight) + Theme.rowGap",
+   "2 * (box?.rowHeight ?? scroll.rowHeight)"
   ]
  ],
  "widgets-row-list-lines": [
@@ -198,6 +198,13 @@
    "patterns/Section.qml",
    "        visible: root.title !== \"\"",
    "        visible: true"
+  ]
+ ],
+ "empty-item-ignored": [
+  [
+   "patterns/EmptyState.qml",
+   "return standsFor !== null ? standsFor.implicitHeight : Theme.emptyHeight;",
+   "return Theme.emptyHeight;"
   ]
  ]
 }

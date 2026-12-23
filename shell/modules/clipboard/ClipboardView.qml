@@ -214,6 +214,7 @@ ListPanel {
     }
 
     EmptyState {
+        standsFor: list
         visible: root.results.length === 0
         text: root.query !== "" ? "No entries match" : root.config.watch ? "Nothing copied yet" : "Clipboard history is off"
         reason: root.query === "" && !root.config.watch ? "Copied text isn't kept" : ""

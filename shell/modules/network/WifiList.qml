@@ -393,6 +393,7 @@ ColumnLayout {
     EmptyState {
         id: empty
 
+        standsFor: list
         visible: root.emptyWanted
         text: root.wifiBlocked ? "Wi-Fi is blocked" : !Network.wifiEnabled ? "Wi-Fi is off" : "Scanning"
         reason: root.wifiBlocked ? "A hardware switch or rfkill turned it off" : ""

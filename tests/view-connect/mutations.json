@@ -206,15 +206,15 @@
  "connect-empty-one-line": [
   [
    "patterns/EmptyState.qml",
-   "return row > 0 ? 2 * row + (box?.spacing ?? scroll.spacing) : Theme.emptyHeight;",
+   "return 2 * (box?.rowHeight ?? scroll.rowHeight) + Theme.rowGap;",
    "return Theme.emptyHeight;"
   ]
  ],
  "connect-empty-no-scrollbox": [
   [
    "patterns/EmptyState.qml",
-   "const row = box?.rowHeight ?? scroll?.rowHeight ?? 0;",
-   "const row = box?.rowHeight ?? 0;"
+   "const scroll = standsFor as ScrollBox;",
+   "const scroll = null;"
   ]
  ],
  "connect-form-line-short": [
