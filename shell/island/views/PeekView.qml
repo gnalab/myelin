@@ -207,7 +207,7 @@ IslandView {
             Layout.row: 0
             Layout.column: 1
             Layout.fillWidth: true
-            spacing: 1
+            spacing: Theme.gapTight
 
             Label {
                 Layout.fillWidth: true

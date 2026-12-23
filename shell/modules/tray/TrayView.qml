@@ -6,6 +6,7 @@ import qs.controls
 import qs.island
 import qs.patterns
 import qs.theme
+import qs.widgets
 
 // Tray panel: the items the bar has no room for (all without a tray on the bar). Click activates (onlyMenu
 // items open their menu), middle click secondary-activates, right click or the menu button opens TrayMenu.
@@ -75,12 +76,8 @@ PanelView {
 
             picture: row.modelData.icon
 
-            tag: Rectangle {
+            tag: AttentionDot {
                 visible: Tray.needsAttention(row.modelData)
-                implicitWidth: Theme.attentionDot
-                implicitHeight: Theme.attentionDot
-                radius: Theme.attentionDot / 2
-                color: Theme.accentInk
             }
 
             actions: IconButton {

@@ -8,6 +8,7 @@ import Quickshell.Widgets
 import qs.island
 import qs.services
 import qs.theme
+import qs.widgets
 
 // Tray icon: left click activates, middle click secondary-activates, right click opens TrayMenu, the wheel
 // scrolls. Under tray.tint drawn in `tint`, except under the pointer and while it needs attention.
@@ -45,15 +46,9 @@ Item {
         colorizationColor: root.tint
     }
 
-    Rectangle {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: parent.bottom
-        anchors.topMargin: Theme.gapTight
+    AttentionDot {
+        under: root
         visible: root.attention
-        width: Theme.attentionDot
-        height: width
-        radius: width / 2
-        color: Theme.accentInk
     }
 
     MouseArea {

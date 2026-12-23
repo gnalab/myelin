@@ -105,15 +105,9 @@ BarPart {
             text: "+" + chip.more
             lit: chipHover.hovered
 
-            Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.top: parent.bottom
-                anchors.topMargin: 1
+            AttentionDot {
+                under: chip
                 visible: Tray.shown.slice(root.count).some(i => Tray.needsAttention(i))
-                width: Theme.attentionDot
-                height: width
-                radius: width / 2
-                color: Theme.accentInk
             }
 
             HoverHandler {
