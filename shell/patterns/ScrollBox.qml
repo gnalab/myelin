@@ -54,8 +54,13 @@ Item {
             scroller.revealBy(target, ahead, below);
     }
 
-    // Lays the content out now: a layout's sizes are only current after its polish
+    // Lays the content out now: a layout's sizes are only current after its polish. A Layout drops a hidden
+    // child's room only when that child's effective visibility changes, so one hidden while its panel was
+    // hidden keeps its room: uniformCellSizes there and back invalidates the column first (Layouts have no
+    // invalidate() for QML).
     function settle(): void {
+        column.uniformCellSizes = !column.uniformCellSizes;
+        column.uniformCellSizes = !column.uniformCellSizes;
         column.ensurePolished();
     }
 

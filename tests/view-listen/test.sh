@@ -13,6 +13,7 @@
 #   disc      the play button lights under the pointer, a click toggles, the keyboard stays with the panel
 #   seek      the pointer on the seek bar shows its time in the elapsed time's place, in the accent
 #   live      LIVE only while a track without a length plays (not idle, paused or untitled)
+#   room      "No output" hidden while the panel was closed leaves no room when it opens again
 #   help      with the sound panel's key help open, m only closes it
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)

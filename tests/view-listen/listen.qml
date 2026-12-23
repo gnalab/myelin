@@ -28,6 +28,9 @@ GalleryRunner {
         return null;
     }
 
+    // The sound panel's height with no apps
+    property real base: 0
+
     // The media panel shows its LIVE tag
     function live(): bool {
         return pieces(panel("media"), Pill).some(x => x.visible && x.text === "LIVE");
@@ -284,6 +287,26 @@ GalleryRunner {
                 }
             }), () => {
             check("live: playing without a title shows no LIVE", t.live(), false);
+        },
+        // "No output" hidden while the panel was closed leaves no room: the panel opens as tall as with no apps
+        () => scene("sound/apps-none"), () => hold(500), () => {
+            t.base = panel("sound").implicitHeight;
+            return scene("sound/no-output");
+        }, () => hold(500), () => {
+            IslandState.close();
+            return hold(700);
+        }, () => {
+            Fixture.apply({
+                audio: {
+                    streams: []
+                }
+            });
+            return hold(300);
+        }, () => {
+            IslandState.open("sound", false);
+            return hold(800);
+        }, () => {
+            check("room: No output hidden while closed leaves no room", panel("sound").implicitHeight, t.base);
         },
         // An app's level is its loudest stream's; muted only when all are (Sinks.js)
         () => scene("sound/default", {
