@@ -139,33 +139,11 @@ PanelView {
         }
 
         // The note (no status, a failed action) and a command that helps
-        ColumnLayout {
-            id: note
-
-            Layout.fillWidth: true
-            Layout.leftMargin: Theme.rowPadding
-            Layout.rightMargin: Theme.rowPadding
-            visible: block.missing === null && block.src !== null && !block.src.canLogin && (block.src.note !== "" || block.src.hint !== "")
-            spacing: Theme.gapTight
-
-            Label {
-                Layout.fillWidth: true
-                visible: text !== ""
-                text: block.src?.note ?? ""
-                textFormat: Text.PlainText
-                role: "secondary"
-                tone: block.src !== null && block.src.noteBad ? "bad" : ""
-                wrapMode: Text.Wrap
-            }
-
-            Label {
-                Layout.fillWidth: true
-                visible: text !== ""
-                text: block.src?.hint ?? ""
-                textFormat: Text.PlainText
-                role: "code"
-                wrapMode: Text.WrapAnywhere
-            }
+        Note {
+            visible: block.missing === null && block.src !== null && !block.src.canLogin && (text !== "" || code !== "")
+            text: block.src?.note ?? ""
+            tone: block.src !== null && block.src.noteBad ? "bad" : ""
+            code: block.src?.hint ?? ""
         }
 
         // Not clickable: the switch is the control
@@ -304,12 +282,7 @@ PanelView {
                 head: true
             }
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.topMargin: Theme.gapSmall
-                Layout.bottomMargin: Theme.gapSmall
-                spacing: Theme.gapMedium
-
+            Form {
                 Repeater {
                     model: ScriptModel {
                         values: vrow.asks.map(a => a.id)
@@ -322,12 +295,7 @@ PanelView {
                     }
                 }
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    Layout.leftMargin: Theme.rowPadding
-                    Layout.rightMargin: Theme.rowPadding
-                    spacing: Theme.gap
-
+                FormActions {
                     Label {
                         Layout.fillWidth: true
                         text: vrow.wrong ? "Wrong password?" : ""

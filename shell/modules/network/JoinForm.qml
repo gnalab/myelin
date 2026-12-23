@@ -16,7 +16,7 @@ import "../../lib/Exit.js" as Exit
 // Form lines of an open Wi-Fi box by `kind`: "" connected network's details, "password" a new network's
 // key, "enterprise" a new 802.1X network, "other" a hidden one (the last two through nmcli). What was
 // typed goes only to Network (the key on stdin), never into a log or a setting.
-ColumnLayout {
+Form {
     id: root
 
     property string kind: ""
@@ -193,9 +193,6 @@ ColumnLayout {
         Qt.callLater(caPathField.forceActiveFocus);
     }
 
-    Layout.fillWidth: true
-    spacing: Theme.gapMedium
-
     QtObject {
         id: joinForm
 
@@ -230,8 +227,6 @@ ColumnLayout {
 
             Label {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Theme.formHeight
-                verticalAlignment: Text.AlignVCenter
                 text: line.modelData.value
                 textFormat: Text.PlainText
                 fit: "value"
@@ -410,12 +405,7 @@ ColumnLayout {
         }
     }
 
-    RowLayout {
-        Layout.fillWidth: true
-        Layout.leftMargin: Theme.rowPadding
-        Layout.rightMargin: Theme.rowPadding
-        spacing: Theme.gap
-
+    FormActions {
         Label {
             Layout.fillWidth: true
             text: root.hint.text

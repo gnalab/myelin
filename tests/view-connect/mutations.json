@@ -216,5 +216,47 @@
    "const row = box?.rowHeight ?? scroll?.rowHeight ?? 0;",
    "const row = box?.rowHeight ?? 0;"
   ]
+ ],
+ "connect-form-line-short": [
+  [
+   "patterns/FormRow.qml",
+   "implicitHeight: Math.max(Theme.rowHeight, implicitContentHeight + topPadding + bottomPadding)",
+   "implicitHeight: implicitContentHeight + topPadding + bottomPadding"
+  ]
+ ],
+ "connect-form-gap": [
+  [
+   "patterns/Form.qml",
+   "spacing: Theme.rowGap",
+   "spacing: Theme.gapMedium"
+  ]
+ ],
+ "connect-actions-inset": [
+  [
+   "patterns/FormActions.qml",
+   "horizontalPadding: Theme.rowPadding",
+   "horizontalPadding: 0"
+  ]
+ ],
+ "connect-actions-short": [
+  [
+   "patterns/FormActions.qml",
+   "implicitHeight: Math.max(Theme.rowHeight, implicitContentHeight + topPadding + bottomPadding)",
+   "implicitHeight: implicitContentHeight + topPadding + bottomPadding"
+  ]
+ ],
+ "connect-note-no-inset": [
+  [
+   "patterns/Note.qml",
+   "horizontalPadding: Theme.rowPadding",
+   "horizontalPadding: 0"
+  ]
+ ],
+ "connect-form-line-no-inset": [
+  [
+   "patterns/FormRow.qml",
+   "horizontalPadding: Theme.rowPadding",
+   "horizontalPadding: 0"
+  ]
  ]
 }

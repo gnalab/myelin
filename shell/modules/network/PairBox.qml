@@ -13,7 +13,7 @@ import "PairKinds.js" as PairKinds
 
 // The open pairing request as an open box: the head row (who asks, the code or service), a Code line
 // when a code is typed here, then the answers (PairAnswers). `nested`: at its device's row.
-ColumnLayout {
+Form {
     id: root
 
     property string lead: "bluetooth"
@@ -77,9 +77,6 @@ ColumnLayout {
         field.text = "";
     }
 
-    Layout.fillWidth: true
-    spacing: Theme.gapMedium
-
     Connections {
         target: Bluez
 
@@ -114,13 +111,7 @@ ColumnLayout {
         }
     }
 
-    RowLayout {
-        Layout.fillWidth: true
-        Layout.leftMargin: Theme.rowPadding
-        Layout.rightMargin: Theme.rowPadding
-        Layout.bottomMargin: Theme.gapSmall
-        spacing: Theme.gap
-
+    FormActions {
         Label {
             Layout.fillWidth: true
             text: root.codeOpen && field.text !== "" && !root.valid(field.text) ? (Bluez.requestKind === "pin" ? "1–16 characters" : "Up to 6 digits") : ""

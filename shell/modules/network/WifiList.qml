@@ -447,7 +447,6 @@ ColumnLayout {
             JoinForm {
                 id: rowForm
 
-                Layout.bottomMargin: Theme.gapSmall
                 visible: root.rowBoxOpen
                 kind: root.form === "other" ? "" : root.form
                 ssid: root.openFor
@@ -498,7 +497,6 @@ ColumnLayout {
         JoinForm {
             id: otherForm
 
-            Layout.bottomMargin: Theme.gapSmall
             visible: root.otherOpen
             kind: "other"
             picker: root.picker

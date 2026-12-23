@@ -110,6 +110,19 @@ GalleryRunner {
             check("action: the list keeps its room", list.height, before.room);
             check("action: the list stays where it was", list.mapToItem(w, 0, 0).y, before.top);
             ok("action: the box is under the list", box.mapToItem(w, 0, 0).y >= list.mapToItem(w, 0, 0).y + list.height - 0.5, [box.mapToItem(w, 0, 0).y, list.mapToItem(w, 0, 0).y, list.height]);
+            // The box's form: its lines and action line are rows, rowGap apart and under the head row; the box's
+            // padding under the last; the buttons end at the row inset
+            const y = x => Math.round(x.mapToItem(box, 0, 0).y);
+            const head = pieces(box, ItemRow)[0];
+            const lines = [head].concat(pieces(box, FormRow), pieces(box, FormActions)).filter(l => l.visible).sort((a, b) => y(a) - y(b));
+            ok("form: a head, lines and an action line", lines.length >= 3 && lines[lines.length - 1] instanceof FormActions, lines.length);
+            check("form: each line a row", lines.slice(1).map(l => l.height).filter(h => h !== Theme.rowHeight), []);
+            check("form: labels at the row inset", pieces(box, FormRow).filter(l => l.visible).map(l => Math.round(pieces(l, Label)[0].mapToItem(l, 0, 0).x)).filter(x => x !== Theme.rowPadding), []);
+            check("form: rowGap apart", lines.slice(1).map((l, i) => y(l) - y(lines[i]) - Math.round(lines[i].height)).filter(g => g !== Theme.rowGap), []);
+            const last = lines[lines.length - 1];
+            check("form: the box's padding under the action line", Math.round(box.height) - y(last) - Math.round(last.height), Theme.groupPadding);
+            const buttons = pieces(last, Button).filter(b => b.visible);
+            ok("form: the buttons end at the row inset, centred in the line", buttons.length > 0 && Math.round(buttons[buttons.length - 1].mapToItem(last, 0, 0).x + buttons[buttons.length - 1].width) === Math.round(last.width) - Theme.rowPadding && Math.abs(buttons[0].mapToItem(last, 0, 0).y + buttons[0].height / 2 - last.height / 2) < 1, buttons.map(b => [b.mapToItem(last, 0, 0).x + b.width, b.mapToItem(last, 0, 0).y, b.height, last.width, last.height]));
         },
         // At the maximum the header, the Wi-Fi list and the rows above the box stay; the body scrolls
         () => scene("network/default"), () => {
@@ -419,6 +432,18 @@ GalleryRunner {
             const r = row(panel("network"), "Pixel 8 wants to pair");
             ok("read-only: a pairing request doesn't light", r.hovered && !r.hoverShown, [r.hovered, r.hoverShown]);
             check("pair: the code as its second line", r.subtitle, "Code 482 913");
+            // The request's form: its action line a row, the box's padding under it
+            const box = pieces(panel("network"), Box).find(b => b.visible && b.kind === "open") ?? null;
+            const actions = box ? pieces(box, FormActions).find(a => a.visible) ?? null : null;
+            check("pair: the answers a row, the box's padding under them", actions ? [actions.height, Math.round(box.height - actions.mapToItem(box, 0, 0).y - actions.height)] : null, [Theme.rowHeight, Theme.groupPadding]);
+        },
+        // A source's note and its command at the row inset
+        () => scene("vpn/tailscale-denied"), () => {
+            const p = panel("vpn");
+            const n = pieces(p, Note).find(x => x.visible) ?? null;
+            const texts = n ? pieces(n, Label).filter(l => l.visible) : [];
+            check("note: the note and the command", texts.map(l => l.text), ["Not allowed to change Tailscale", "sudo tailscale set --operator=alex"]);
+            check("note: at the row inset", texts.map(l => Math.round(l.mapToItem(n, 0, 0).x)), [Theme.rowPadding, Theme.rowPadding]);
         },
         // ... and a row with a click still does
         () => scene("network/default"), () => {
