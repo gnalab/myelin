@@ -1,5 +1,5 @@
 // Sound: volume, outputs, playing apps and the recording microphone over PipeWire as a panel with
-// a dock icon, the `volume` IPC target for the volume keys, and volume and output peeks.
+// a dock icon, the `sound` IPC target for the volume keys, and volume and output peeks.
 pragma ComponentBehavior: Bound
 
 import QtQuick

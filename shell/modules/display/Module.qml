@@ -1,7 +1,7 @@
 // Display: the brightness of the laptop's panel, external monitors (DDC/CI)
 // and the keyboard light (Brightness.qml) as two sections of the shared Look
 // panel (Keyboard, then Display, under the wallpaper), set by the brightness
-// keys (`brightness` IPC) with a level peek.
+// keys (`display` IPC) with a level peek.
 pragma ComponentBehavior: Bound
 
 import QtQuick

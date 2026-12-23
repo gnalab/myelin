@@ -413,7 +413,7 @@ import qs.widgets
                 const src = sourceMaker.createObject(t);
                 check("held: without the window it peeks", src.best()?.summary, "Alex");
                 src.destroy();
-                // Hidden by the user: at rest only, every output's side strip too
+                // Hidden by the user: at rest only
                 IslandState.userHidden = true;
                 check("user hidden: the notch hides at rest", IslandState.hidden, true);
                 IslandState.open("sound", false);

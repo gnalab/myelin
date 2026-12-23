@@ -1,4 +1,4 @@
-// Sound module runtime: volume and output peeks, the `volume` IPC target, Bus's mic provider
+// Sound module runtime: volume and output peeks, the `sound` IPC target, Bus's mic provider
 pragma ComponentBehavior: Bound
 
 import QtQuick

@@ -149,7 +149,7 @@ ModuleSpec {
             integer: true
             unit: "minutes"
             label: "Quiet for"
-            doc: "minutes Do not disturb stays on after the switch in the notifications view (or IPC `dnd`) turned it on, then it turns itself off; 0: until turned off."
+            doc: "minutes Do not disturb stays on after the switch in the notifications view (or IPC `notifications toggle`) turned it on, then it turns itself off; 0: until turned off."
             needs: ({
                     key: "notifications.peek",
                     value: true,

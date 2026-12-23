@@ -1,4 +1,4 @@
-// The display module's runtime, while it is on: the `brightness` IPC target
+// The display module's runtime, while it is on: the `display` IPC target
 // of the brightness keys and their peeks
 pragma ComponentBehavior: Bound
 

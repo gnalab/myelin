@@ -100,7 +100,7 @@ in
           ${pluginQml}
         touch $out
       '';
-  # Nix, Python and plugin/ are as `nix fmt` formats them (nix/treefmt.nix)
+  # Nix, Python, QML and plugin/ are as `nix fmt` formats them (nix/treefmt.nix)
   format = treefmt.check lintSrc;
   # Every shell script (*.sh, or a #!/bin/sh-style first line) passes
   # shellcheck at warning level; the PKGBUILDs have aur-shellcheck

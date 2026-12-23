@@ -100,7 +100,7 @@ Required:
 
 - Quickshell 0.3.2 or later, with Qt's `QtQuick.Layouts`, `QtQuick.Shapes`, `QtQuick.Effects`,
   `QtQuick.Controls`, `QtQuick.Templates` and `Qt.labs.folderlistmodel`
-- Adwaita Sans and Mono (the packages bundle them)
+- Adwaita Sans and Mono (`adwaita-fonts`; the Debian package bundles them)
 - coreutils, grep, findutils, getent (glibc), systemd
 - brightnessctl. Built with systemd (as nixpkgs' is), it sets the display and the keyboard light
   through logind, no group needed. Debian's is built without systemd: install `brightness-udev`

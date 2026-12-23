@@ -1,5 +1,5 @@
 // The network module's runtime, while it is on: the pairing request's peek
-// source (while bluetooth.enable) and the `bluetooth` IPC target
+// source (while bluetooth.enable) and the `network` IPC target's pairing functions
 pragma ComponentBehavior: Bound
 
 import Quickshell
