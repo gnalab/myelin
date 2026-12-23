@@ -1,0 +1,24 @@
+#!/bin/sh
+# The view-theme suite: the Theme panel (ThemeView, ThemeRow) in the gallery's offscreen config, theme.qml cut
+# into the gallery shell (GALLERY_HOLD: no walk; real keys and clicks, QtTest's):
+#   rows      the keys' rows (the accent's only for custom), labels, paths, one height; the dock's palette
+#   greyed    Scheme and Contrast on GNOME's colours: why in the path's place, no step, Enter or click
+#   keys      Up/Down and Ctrl+J/K go round, the key help (F1, ?), the pointer selecting a row
+#   live      each row's steps, Enter, clicks and the scheme's Menu write the override; Theme follows
+#   accent    the presets (the one in use ringed), the hex field, a refused text, Esc
+#   source    Wallpaper greyed without an image, Wallpaper and Custom without matugen: skipped, why shown
+#   settings  the keys stay on the settings page
+# needs: gallery
+T=$(cd "$(dirname "$0")/.." && pwd)
+export SUITE=view-theme
+. "$T/lib/suite.sh"
+
+theme() {
+  CFG=$W/cfg-theme
+  galleryqml "$CFG" "$S/theme.qml"
+  newhome "$W/h-theme"
+  galleryrun theme "$CFG" "$OUT/theme.log" 180
+}
+
+job theme theme
+summary

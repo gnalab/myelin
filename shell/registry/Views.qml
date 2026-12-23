@@ -31,6 +31,14 @@ Singleton {
             group: "look",
             order: 0,
             shared: true
+        },
+        {
+            id: "theme",
+            title: "Theme",
+            icon: "palette",
+            group: "look",
+            order: 1,
+            enable: ""
         }
     ]
 

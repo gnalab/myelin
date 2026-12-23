@@ -44,7 +44,7 @@ own lock screen and idle handling. Built with [Quickshell](https://quickshell.or
 - Battery, power profiles, lock, sleep, restart, shut down, log out
 - Lock screen and idle: dim, lock, monitors off, suspend
 - libadwaita colours with GNOME's accent, or Material You's from the wallpaper or a colour; GNOME's
-  light or dark style followed live
+  light or dark style followed live; a Theme panel to pick them, the island as the preview
 - VPN and Server panels, off by default
 
 Every module can be turned off with `<module>.enable: false`.
@@ -142,7 +142,7 @@ Key bindings stay in the compositor and call the shell over IPC:
 | Command | Does |
 |---|---|
 | `myelin ipc call island toggle` | Pin the bar open, or close what is open |
-| `myelin ipc call island open <panel>` | Open `launcher`, `clipboard`, `sound`, `settings`, ... |
+| `myelin ipc call island open <panel>` | Open `launcher`, `clipboard`, `sound`, `theme`, `settings`, ... (`island list` lists them) |
 | `myelin ipc call island toggleHidden` | Hide the notch to see the whole screen (`hide`, `show`); pop-ups still show |
 | `myelin ipc call sound up` | Also `down`, `toggle` (mute), `set <percent>` |
 | `myelin ipc call display up` | Also `down`, `set <percent>`, `keyboardUp`, `keyboardDown` |

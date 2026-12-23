@@ -92,7 +92,8 @@ Singleton {
             doc: "the colour `theme.source` `\"custom\"` makes its Material You colours of, as `#rrggbb`; the accent comes out near it, the grounds and text tinted by it."
             needs: ({
                     key: "theme.source",
-                    value: "custom"
+                    value: "custom",
+                    text: "Needs custom colours"
                 })
         },
         Key {
@@ -104,7 +105,8 @@ Singleton {
             doc: "the Material You scheme of `\"wallpaper\"` and `\"custom\"` (matugen's `--type`): `\"scheme-tonal-spot\"` (matugen's default: the colour's hue, softened), `\"scheme-content\"` and `\"scheme-fidelity\"` (the colour itself), `\"scheme-rainbow\"` (its hue, a little stronger), `\"scheme-vibrant\"` (its hue at full colour), `\"scheme-expressive\"` and `\"scheme-fruit-salad\"` (other hues), `\"scheme-neutral\"` (nearly grey) or `\"scheme-monochrome\"` (grey). Nothing with `\"gnome\"`."
             needs: ({
                     key: "theme.source",
-                    not: "gnome"
+                    not: "gnome",
+                    text: "Needs the wallpaper or custom colours"
                 })
         },
         Key {
@@ -122,7 +124,8 @@ Singleton {
                 })
             needs: ({
                     key: "theme.source",
-                    not: "gnome"
+                    not: "gnome",
+                    text: "Needs the wallpaper or custom colours"
                 })
         },
         Key {
@@ -415,7 +418,7 @@ Singleton {
                 return "";
             }
             label: "Sections"
-            doc: "the dock's icons in sections, in order, with a divider between two sections: a list of `{ \"name\": \"...\", \"items\": [...] }`. A name is a label only (never shown); items are view names (`island list` lists them, the core's views and the modules' panels), each in one section at most. A state that is off has no icon whatever this says, and a section left without icons drops with its divider. Empty (the default): the registry's groups, each view in its group at its `order`: find (`launcher`, `clipboard`), connect (`network`, `vpn`, `server`), listen (`sound`, `media`), look (`look`: the wallpaper's and the display's sections), system (`notifications`, `settings`, `power`). An unknown name is left out; an unknown key or a name listed twice drops the list to the layers below.\n```json\n\"dock\": { \"sections\": [\n  { \"name\": \"find\", \"items\": [\"launcher\", \"clipboard\"] },\n  { \"name\": \"listen\", \"items\": [\"sound\", \"media\"] },\n  { \"name\": \"system\", \"items\": [\"power\"] }\n] }\n```"
+            doc: "the dock's icons in sections, in order, with a divider between two sections: a list of `{ \"name\": \"...\", \"items\": [...] }`. A name is a label only (never shown); items are view names (`island list` lists them, the core's views and the modules' panels), each in one section at most. A state that is off has no icon whatever this says, and a section left without icons drops with its divider. Empty (the default): the registry's groups, each view in its group at its `order`: find (`launcher`, `clipboard`), connect (`network`, `vpn`, `server`), listen (`sound`, `media`), look (`look`: the wallpaper's and the display's sections; `theme`), system (`notifications`, `settings`, `power`). An unknown name is left out; an unknown key or a name listed twice drops the list to the layers below.\n```json\n\"dock\": { \"sections\": [\n  { \"name\": \"find\", \"items\": [\"launcher\", \"clipboard\"] },\n  { \"name\": \"listen\", \"items\": [\"sound\", \"media\"] },\n  { \"name\": \"system\", \"items\": [\"power\"] }\n] }\n```"
         },
         Key {
             key: "dock.badges"

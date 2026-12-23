@@ -1,0 +1,227 @@
+{
+ "theme-accent-always": [
+  [
+   "island/views/ThemeView.qml",
+   "all.filter(r => r.key !== \"theme.accent\" || theme.source === \"custom\")",
+   "all.filter(r => true)"
+  ]
+ ],
+ "theme-wallpaper-always": [
+  [
+   "island/views/ThemeView.qml",
+   "return missing === null && (v === \"custom\" || hasWallpaper);",
+   "return missing === null;"
+  ]
+ ],
+ "theme-matugen-ignored": [
+  [
+   "island/views/ThemeView.qml",
+   "return missing === null && (v === \"custom\" || hasWallpaper);",
+   "return v === \"custom\" || hasWallpaper;"
+  ]
+ ],
+ "theme-note-wallpaper-first": [
+  [
+   "island/views/ThemeView.qml",
+   "sourceNote: missing !== null ? missing.text : !hasWallpaper ? \"Wallpaper needs an image\" : \"\"",
+   "sourceNote: !hasWallpaper ? \"Wallpaper needs an image\" : missing !== null ? missing.text : \"\""
+  ]
+ ],
+ "theme-note-none": [
+  [
+   "island/views/ThemeView.qml",
+   "sourceNote: missing !== null ? missing.text : !hasWallpaper ? \"Wallpaper needs an image\" : \"\"",
+   "sourceNote: \"\""
+  ]
+ ],
+ "theme-gnome-name": [
+  [
+   "island/views/ThemeView.qml",
+   "            return \"GNOME\";\n",
+   "            return \"Gnome\";\n"
+  ]
+ ],
+ "theme-scheme-name": [
+  [
+   "island/views/ThemeView.qml",
+   "v.replace(/^scheme-/, \"\").replace(/-/g, \" \")",
+   "v.replace(/-/g, \" \")"
+  ]
+ ],
+ "theme-greyed-steps": [
+  [
+   "island/views/ThemeView.qml",
+   "return item !== null && !item.waiting ? item : null;",
+   "return item;"
+  ]
+ ],
+ "theme-enter-no-wrap": [
+  [
+   "island/views/ThemeView.qml",
+   "item.segments.stepBy(1, true);",
+   "item.segments.stepBy(1);"
+  ]
+ ],
+ "theme-scheme-no-clamp": [
+  [
+   "island/views/ThemeView.qml",
+   "all[Math.max(0, Math.min(all.length - 1, all.indexOf(theme.scheme) + steps))]",
+   "all[(all.indexOf(theme.scheme) + steps + all.length) % all.length]"
+  ]
+ ],
+ "theme-contrast-step": [
+  [
+   "island/views/ThemeView.qml",
+   "Steps.stepped(theme.contrast, steps, Settings.entryOf[key].step, rule.min, rule.max)",
+   "Steps.stepped(theme.contrast, steps, 0.1, rule.min, rule.max)"
+  ]
+ ],
+ "theme-accent-from-typed": [
+  [
+   "island/views/ThemeView.qml",
+   "presets[at < 0 ? (steps > 0 ? 0 : presets.length - 1) :",
+   "presets[at < 0 ? 0 :"
+  ]
+ ],
+ "theme-accent-no-clamp": [
+  [
+   "island/views/ThemeView.qml",
+   "Math.max(0, Math.min(presets.length - 1, at + steps))]",
+   "(at + steps + presets.length) % presets.length]"
+  ]
+ ],
+ "theme-no-ctrl-jk": [
+  [
+   "island/views/ThemeView.qml",
+   "|| ctrl && (event.key === Qt.Key_J || event.key === Qt.Key_K)",
+   ""
+  ]
+ ],
+ "theme-no-wrap": [
+  [
+   "island/views/ThemeView.qml",
+   "event.key === Qt.Key_J ? 1 : -1, true);",
+   "event.key === Qt.Key_J ? 1 : -1, false);"
+  ]
+ ],
+ "theme-no-clamp-on-count": [
+  [
+   "island/views/ThemeView.qml",
+   "    onCountChanged: selected = Math.min(selected, Math.max(0, count - 1))\n",
+   ""
+  ]
+ ],
+ "theme-no-reset-on-open": [
+  [
+   "island/views/ThemeView.qml",
+   "            refused = null;\n            selected = 0;\n",
+   "            refused = null;\n"
+  ]
+ ],
+ "theme-help-no-question": [
+  [
+   "island/views/ThemeView.qml",
+   "    helpQuestion: true\n",
+   "    helpQuestion: false\n"
+  ]
+ ],
+ "theme-refusal-raw": [
+  [
+   "island/views/ThemeView.qml",
+   "text: Settings.refusalShown(key, why)",
+   "text: why"
+  ]
+ ],
+ "theme-row-no-reason": [
+  [
+   "island/views/ThemeRow.qml",
+   "waiting ? Settings.needsText(entry.needs) : ",
+   ""
+  ]
+ ],
+ "theme-row-control-live": [
+  [
+   "island/views/ThemeRow.qml",
+   "        enabled: !row.waiting\n",
+   "        enabled: true\n"
+  ]
+ ],
+ "theme-row-refusal-plain": [
+  [
+   "island/views/ThemeRow.qml",
+   "subtitleColor: refusal !== \"\" ? Theme.warn : Theme.inkMuted",
+   "subtitleColor: Theme.inkMuted"
+  ]
+ ],
+ "theme-ring-always": [
+  [
+   "island/views/ThemeRow.qml",
+   "                        visible: preset.chosen\n",
+   "                        visible: true\n"
+  ]
+ ],
+ "theme-field-no-commit": [
+  [
+   "island/views/ThemeRow.qml",
+   "                    if (text !== accent.current)\n                        row.view.change(row.key, text);\n",
+   ""
+  ]
+ ],
+ "theme-field-esc-keeps": [
+  [
+   "island/views/ThemeRow.qml",
+   "                onCancelled: {\n                    setText(accent.current);\n",
+   "                onCancelled: {\n"
+  ]
+ ],
+ "theme-field-not-followed": [
+  [
+   "island/views/ThemeRow.qml",
+   "            onCurrentChanged: if (!field.activeFocus)\n                field.setText(current)\n",
+   ""
+  ]
+ ],
+ "theme-contrast-no-typing": [
+  [
+   "island/views/ThemeRow.qml",
+   "            typing: true\n",
+   "            typing: false\n"
+  ]
+ ],
+ "segmented-steps-greyed": [
+  [
+   "controls/Segmented.qml",
+   " && j !== i && !usable(j))",
+   " && j !== i && false)"
+  ]
+ ],
+ "segmented-greyed-clicks": [
+  [
+   "controls/Segmented.qml",
+   "        enabled: root.usable(index)\n",
+   "        enabled: true\n"
+  ]
+ ],
+ "segmented-greyed-drawn": [
+  [
+   "controls/Segmented.qml",
+   "            opacity: segment.enabled ? 1 : Theme.disabledOpacity\n",
+   "            opacity: 1\n"
+  ]
+ ],
+ "theme-dock-before-look": [
+  [
+   "registry/Views.qml",
+   "            order: 1,\n            enable: \"\"\n",
+   "            order: -1,\n            enable: \"\"\n"
+  ]
+ ],
+ "theme-needs-text-gone": [
+  [
+   "registry/CoreSettings.qml",
+   "                    text: \"Needs the wallpaper or custom colours\"\n",
+   "",
+   2
+  ]
+ ]
+}

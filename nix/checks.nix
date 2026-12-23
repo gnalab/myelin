@@ -34,7 +34,7 @@ let
     name: myelin: expect:
     import ./boot-check.nix ({ inherit pkgs name myelin; } // expect);
   # coreOnly's `island list` (tabs as "|"; the look panel has no section without modules) and IPC targets
-  coreViews = "settings|Settings|system|on";
+  coreViews = "theme|Theme|look|on\nsettings|Settings|system|on";
   coreTargets = [
     "idle"
     "island"
@@ -415,7 +415,7 @@ in
     };
     expectedBuilderLogEntries = [
       "programs.myelin.settings names what this myelin doesn't have (left out):"
-      ''unknown name "probe" in dock.sections, left out (known: settings)''
+      ''unknown name "probe" in dock.sections, left out (known: theme, settings)''
       "programs.myelin.settings has problems:"
       "unknown key probe"
     ];

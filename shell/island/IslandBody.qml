@@ -208,6 +208,12 @@ FocusScope {
                 active: root.panel === settingsView
             }
 
+            ThemeView {
+                id: themeView
+                viewId: "theme"
+                active: root.panel === themeView
+            }
+
             Panels {
                 id: modulePanels
                 current: root.panel
