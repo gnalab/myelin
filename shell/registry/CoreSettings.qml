@@ -101,7 +101,6 @@ Singleton {
             value: "scheme-tonal-spot"
             oneOf: ["scheme-tonal-spot", "scheme-content", "scheme-expressive", "scheme-fidelity", "scheme-fruit-salad", "scheme-monochrome", "scheme-neutral", "scheme-rainbow", "scheme-vibrant"]
             label: "Scheme"
-            advanced: true
             doc: "the Material You scheme of `\"wallpaper\"` and `\"custom\"` (matugen's `--type`): `\"scheme-tonal-spot\"` (matugen's default: the colour's hue, softened), `\"scheme-content\"` and `\"scheme-fidelity\"` (the colour itself), `\"scheme-rainbow\"` (its hue, a little stronger), `\"scheme-vibrant\"` (its hue at full colour), `\"scheme-expressive\"` and `\"scheme-fruit-salad\"` (other hues), `\"scheme-neutral\"` (nearly grey) or `\"scheme-monochrome\"` (grey). Nothing with `\"gnome\"`."
             needs: ({
                     key: "theme.source",

@@ -8,7 +8,7 @@
 #   accent    the presets (the one in use ringed), the hex field, a refused text, Esc; a move key or another row
 #             selected commits it; the keyboard held only while it types
 #   source    Wallpaper greyed without an image, Wallpaper and Custom without matugen: skipped, why shown
-#   settings  the keys stay on the settings page
+#   settings  the keys stay on the settings page, Scheme among the rows as a Chip
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)
 export SUITE=view-theme

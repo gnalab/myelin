@@ -43,6 +43,17 @@ GalleryRunner {
         return findAll(row(key)?.segments, i => i.label !== undefined && i.checked !== undefined);
     }
 
+    // The settings page's row of a key, or null
+    function settingsRow(key: string): var {
+        const l = body.item.panels.settings.listBox;
+        for (let i = 0; i < l.count; i++) {
+            const r = l.itemAtIndex(i);
+            if (r && r.key === key)
+                return r;
+        }
+        return null;
+    }
+
     function presets(): var {
         return findAll(row("theme.accent"), i => i.chosen !== undefined).sort((a, b) => a.mapToItem(null, 0, 0).x - b.mapToItem(null, 0, 0).x);
     }
@@ -300,5 +311,11 @@ GalleryRunner {
         () => fresh("settings/groups"), () => {
             const g = body.item.panels.settings.groups.find(x => x.id === "core:Look");
             check("settings: the theme keys still there", keys.filter(k => g.rows.concat(g.advanced).some(r => r.key === k)), keys);
+            check("settings: Scheme not under Advanced", g.rows.some(r => r.key === "theme.scheme"), true);
+            body.item.panels.settings.openGroup("core:Look");
+            return waitFor(() => settingsRow("theme.scheme") !== null, 3000, "Look's rows");
+        }, () => {
+            const r = settingsRow("theme.scheme");
+            check("settings: Scheme's nine choices as a Chip", [r.choiceChip?.visible, r.choiceChip?.text], [true, "Scheme-tonal-spot"]);
         }]
 }

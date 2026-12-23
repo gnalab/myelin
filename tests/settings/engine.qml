@@ -541,8 +541,6 @@ ShellRoot {
                     eq("every number whole or stepped", Settings.entries.filter(e => typeof defaultOf(e.key) === "number" && !e.integer && !(e.step > 0)).map(e => e.key), []);
                     eq("fileOnly", Settings.entries.filter(e => e.fileOnly).map(e => e.key), ["settings.enable", "settings.overrides"]);
                     eq("advanced", Settings.entries.find(e => e.key === "clipboard.pasteDelay").advanced, true);
-                    const big = Settings.entries.filter(e => !e.advanced && (Settings.rules[e.key].oneOf ?? []).length > 4).map(e => e.key);
-                    eq("no shown enum over 4 choices", big, []);
                     const words = CoreSettings.groups.filter(g => !g.modules).reduce((a, g) => a.concat(g.words), []);
                     eq("group words once", new Set(words).size, words.length);
                     const core = [...new Set(Settings.entries.filter(e => e.module === "").map(e => e.key.split(".")[0]))];
@@ -550,7 +548,7 @@ ShellRoot {
                     eq("no group word without keys", words.filter(w => !core.includes(w)), []);
                     eq("one modules slot", CoreSettings.groups.filter(g => g.modules).length, 1);
                     // advanced, needs, shownAs (Key) carried into the entries
-                    eq("advanced: 24 keys", Settings.entries.filter(e => e.advanced).length, 24);
+                    eq("advanced: 23 keys", Settings.entries.filter(e => e.advanced).length, 23);
                     eq("needs carried", Settings.entryOf["idle.dim"].needs, {
                         key: "idle.lock",
                         not: 0
