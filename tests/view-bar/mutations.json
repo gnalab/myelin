@@ -312,5 +312,19 @@
  ],
  "bar-user-hidden-not-rest-only": [
   ["island/IslandState.qml", "readonly property bool hidden: (fullscreen || userHidden) && mode === \"rest\"", "readonly property bool hidden: fullscreen && mode === \"rest\" || userHidden"]
+ ],
+ "bar-attention-dot-touches": [
+  [
+   "widgets/AttentionDot.qml",
+   "    anchors.topMargin: under !== null ? Theme.gapTight : 0",
+   "    anchors.topMargin: 0"
+  ]
+ ],
+ "bar-attention-chip-unmarked": [
+  [
+   "modules/tray/TrayPart.qml",
+   "            AttentionDot {\n                under: chip",
+   "            AttentionDot {\n                under: null"
+  ]
  ]
 }

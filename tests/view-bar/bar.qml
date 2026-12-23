@@ -116,6 +116,26 @@ import qs.widgets
         ]
 
         steps: [
+            // A tray item asking for attention: one dot, centred gapTight under it; behind +n the chip's
+            () => scene("bar/tray-attention"),
+            () => {
+                const dots = findAll(bar(), it => it instanceof AttentionDot && it.visible);
+                const d = dots[0] ?? null;
+                const mark = d?.under ?? null;
+                check("attention: one dot under an item", [dots.length, mark !== null], [1, true]);
+                if (d === null || mark === null)
+                    return;
+                const at = d.mapToItem(mark, 0, 0);
+                check("attention: centred gapTight under it, its size", [Math.round(at.x + d.width / 2 - mark.width / 2), Math.round(at.y - mark.height), d.width, d.height], [0, Theme.gapTight, Theme.attentionDot, Theme.attentionDot]);
+            },
+            () => scene("bar/tray-attention-hidden"),
+            () => {
+                const dots = findAll(bar(), it => it instanceof AttentionDot && it.visible);
+                const chip = dots[0]?.under ?? null;
+                check("attention hidden: the +n chip's dot", [dots.length, chip?.text ?? null], [1, "+6"]);
+                if (chip !== null)
+                    check("attention hidden: gapTight under the chip", Math.round(dots[0].mapToItem(chip, 0, 0).y - chip.height), Theme.gapTight);
+            },
             // At the bar's limit the tray folds first (bar/everything-max: then the clock fits)
             () => scene("bar/everything-max"),
             () => {
