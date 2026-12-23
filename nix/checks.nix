@@ -573,7 +573,7 @@ in
         P=${myelin} G=${packages.gallery.configOffscreen} \
           DBUS=${pkgs.dbus} NSSW=${pkgs.nss_wrapper} GLIB=${pkgs.glib.bin} TINI=${pkgs.tini} W=$TMPDIR/tests \
           sh ${src}/tests/run.sh frame menu view-find view-connect view-listen view-look view-system \
-          view-options view-surfaces view-bar services-real
+          view-options view-surfaces view-bar view-theme services-real
         touch $out
       '';
 }
