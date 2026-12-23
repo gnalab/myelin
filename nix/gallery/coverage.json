@@ -105,6 +105,7 @@
     { "view": "look", "branch": "GNOME's accent other than blue: fill and ink (purple, slate; purple on the light style)", "scenarios": ["bar/accent-purple", "network/accent-purple", "network/accent-slate", "network/light-purple"] },
     { "view": "look", "branch": "theme.mode light or dark over GNOME's style", "scenarios": ["bar/mode-light", "bar/mode-dark"] },
     { "view": "look", "branch": "GNOME's keys unset or an unknown accent: dark, blue", "scenarios": ["bar/gnome-unset"] },
+    { "view": "look", "branch": "theme.source \"wallpaper\" or \"custom\": Material You's colours (matugen) on the dark and the light style, and at theme.contrast 1", "scenarios": ["look/theme-wallpaper", "look/theme-custom", "look/theme-light", "look/theme-contrast"] },
     { "view": "look", "branch": "island.separator groove on the light style", "scenarios": ["bar/light-groove"] },
     { "view": "look", "branch": "island.radius at its ends (0, 1.5); island.opacity at its lowest (0.8); island.shadow off", "scenarios": ["sound/radius-0", "sound/radius-max", "sound/context-opacity-low", "sound/context-shadow-off"] },
     { "view": "look", "branch": "fonts.size 10 and 16", "scenarios": ["notifications/font-10", "notifications/font-16"] },
