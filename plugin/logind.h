@@ -7,35 +7,25 @@
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
-// The shell's own logind session (org.freedesktop.login1) as seen from the
-// lock screen: logind's requests to lock and unlock it, the sleep that is
-// about to start, the session's LockedHint, and a sleep delay lock.
+// The shell's own logind session (org.freedesktop.login1) for the lock screen: logind's lock and unlock
+// requests, the coming sleep, the session's LockedHint, and a sleep delay lock.
 //
-// The session is the one logind calls "auto" for this process (from a user
-// service: the user's display session), else $XDG_SESSION_ID. Lock and Unlock
-// are sent to the session's real object path; a match on .../session/auto
-// never fires, so the path is resolved first.
-//
-// Native code because Quickshell has no D-Bus API for logind: its Lock,
-// Unlock and PrepareForSleep signals need a match on the system bus, the
-// sleep delay inhibitor (a file descriptor) must be held before
-// PrepareForSleep comes, and `busctl monitor` needs root.
-//
-// Each Logind object talks to logind on its own: a hot reload builds a new one
-// (and takes a new sleep delay) before the old one goes away with its delay.
+// The session is logind's "auto" for this process, else $XDG_SESSION_ID; its real object path is resolved
+// first, since a match on .../session/auto never fires. Native because Quickshell has no logind API: the
+// signals need a system bus match, the delay inhibitor (an fd) must be held before PrepareForSleep, and
+// `busctl monitor` needs root. Each object talks to logind on its own: a hot reload takes a new delay
+// before the old object goes away with its own.
 class Logind: public QObject {
 	Q_OBJECT
 	QML_ELEMENT
 
-	// The session was found and its LockedHint read (lockedHint is valid)
+	// The session was found and its LockedHint read
 	Q_PROPERTY(bool available READ available NOTIFY availableChanged)
 	// The session's object path, "" until found
 	Q_PROPERTY(QString sessionPath READ sessionPath NOTIFY availableChanged)
-	// logind's LockedHint of the session: set by the locker (or the
-	// compositor) while the screen is locked; it outlives a crashed locker
+	// Set by the locker (or compositor) while locked; it outlives a crashed locker
 	Q_PROPERTY(bool lockedHint READ lockedHint NOTIFY lockedHintChanged)
-	// A sleep delay lock is held (logind waits for its release, at most
-	// InhibitDelayMaxSec, before the system sleeps)
+	// logind waits for its release, at most InhibitDelayMaxSec, before the system sleeps
 	Q_PROPERTY(bool sleepDelayHeld READ sleepDelayHeld NOTIFY sleepDelayHeldChanged)
 
 public:
@@ -46,23 +36,21 @@ public:
 	[[nodiscard]] bool lockedHint() const;
 	[[nodiscard]] bool sleepDelayHeld() const;
 
-	// Session.SetLockedHint (allowed for the session's own user)
+	// Allowed for the session's own user
 	Q_INVOKABLE void setLockedHint(bool locked);
 	// Takes a sleep delay lock unless one is held or on its way
 	Q_INVOKABLE void takeSleepDelay();
-	// Closes the delay lock (every copy of its file descriptor), so the
-	// sleep goes ahead; a lock still on its way is closed when it arrives
+	// Closes every copy of the delay fd, so the sleep goes ahead; a lock still on its way closes on arrival
 	Q_INVOKABLE void releaseSleepDelay();
 
 signals:
 	void availableChanged();
 	void lockedHintChanged();
 	void sleepDelayHeldChanged();
-	// logind asks the session's locker to lock (loginctl lock-session) or to
-	// unlock (loginctl unlock-session)
+	// loginctl lock-session / unlock-session
 	void lockRequested();
 	void unlockRequested();
-	// The system is about to sleep (start true) or woke up (start false)
+	// start true: about to sleep; false: woke up
 	void prepareForSleep(bool start);
 
 private slots:
@@ -81,13 +69,11 @@ private:
 	QString mPath;
 	bool mAvailable = false;
 	bool mLockedHint = false;
-	// The delay lock's file descriptor (a dup QtDBus keeps open until the
-	// last copy goes); invalid while none is held
+	// A dup QtDBus keeps open until the last copy goes; invalid while none is held
 	QDBusUnixFileDescriptor mDelay;
 	// An Inhibit call is out
 	bool mDelayPending = false;
-	// The caller wants the delay held (cleared by releaseSleepDelay, so a
-	// reply that arrives after it is dropped)
+	// Cleared by releaseSleepDelay, so a reply arriving after it is dropped
 	bool mDelayWanted = false;
 	QStringList mWarned;
 };

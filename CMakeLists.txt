@@ -1,23 +1,18 @@
 cmake_minimum_required(VERSION 3.21)
-# The release version: the one VERSION file every package reads
+# The release version, from the one VERSION file every package reads
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" myelin_version LIMIT_COUNT 1)
 project(myelin VERSION ${myelin_version} LANGUAGES NONE)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS VERSION)
 
-# myelin's install, for every distro and Nix (nix/package.nix builds through
-# it too):
+# myelin's install, for every distro and Nix (nix/package.nix builds through it too):
 #   bin/myelin                    the launcher (packaging/myelin.in)
-#   share/myelin/                 the shell (QS_CONFIG_PATH), with its
-#                                 generated file and fonts.conf
-#   share/myelin/fonts/           the bundled fonts, when
-#                                 MYELIN_FONTS_DIR names them (and
-#                                 MYELIN_FONTS_COPY is on)
+#   share/myelin/                 the shell (QS_CONFIG_PATH), its generated file and fonts.conf
+#   share/myelin/fonts/           the bundled fonts, when MYELIN_FONTS_DIR names them (MYELIN_FONTS_COPY on)
 #   <Qt's QML folder>/Myelin/...  the native QML modules (plugin/)
 #   lib/systemd/user/myelin.service
-#   share/licenses/myelin/        LICENSE, the icons' LUCIDE-LICENSE and,
-#                                 with the fonts copied, their OFL.txt
-# Every path written into an installed file is absolute and fixed here, at
-# configure time: set CMAKE_INSTALL_PREFIX when configuring.
+#   share/licenses/myelin/        LICENSE, LUCIDE-LICENSE and, with the fonts copied, their OFL.txt
+# Every path written into an installed file is absolute and fixed at configure time: set
+# CMAKE_INSTALL_PREFIX when configuring.
 
 option(MYELIN_PLUGIN "Build and install the native QML modules (plugin/)" ON)
 if(MYELIN_PLUGIN)
@@ -34,8 +29,7 @@ set(MYELIN_FONTS_DIR "" CACHE STRING "Folders (a CMake list) with the bundled fo
 option(MYELIN_FONTS_COPY "Copy the font files of MYELIN_FONTS_DIR into share/myelin/fonts (off: fonts.conf names the folders as they are)" ON)
 set(MYELIN_SYSTEMD_USER_UNIT_DIR "lib/systemd/user" CACHE STRING "Where myelin.service goes (relative: to the prefix)")
 
-# The keyboard layouts' rules (xkeyboard-config) the layouts' short names
-# come from
+# xkeyboard-config's rules, where the layouts' short names come from
 find_package(PkgConfig QUIET)
 if(PKG_CONFIG_FOUND)
     pkg_get_variable(xkb_base xkeyboard-config xkb_base)
@@ -64,14 +58,11 @@ elseif(NOT MYELIN_QML_DIR)
     message(FATAL_ERROR "MYELIN_PLUGIN is off: set MYELIN_QML_DIR to the QML folder that has Myelin/Bluez and Myelin/Logind")
 endif()
 
-# The paths the launcher, fonts.conf and the unit hold, absolute
 set(MYELIN_SHELL_DIR "${CMAKE_INSTALL_FULL_DATADIR}/myelin")
 set(MYELIN_LAUNCHER "${CMAKE_INSTALL_FULL_BINDIR}/myelin")
 
-# The shell, installed from the source tree, and its generated file, written
-# afresh at build time (a stale copy can't ship): the keyboard layouts' short
-# names ("English (US)" -> "en") for services/Xkb.qml (packaging/xkb-layouts.py).
-# Python runs only here, at build time.
+# The shell, and its generated file written afresh at build time (a stale copy can't ship): the layouts'
+# short names ("English (US)" -> "en") for services/Xkb.qml. Python runs only here, at build time.
 set(xkb_layouts "${CMAKE_CURRENT_BINARY_DIR}/xkb-layouts.json")
 add_custom_command(
     OUTPUT "${xkb_layouts}"
@@ -85,12 +76,10 @@ install(DIRECTORY shell/ DESTINATION "${CMAKE_INSTALL_DATADIR}/myelin"
     PATTERN xkb-layouts.json EXCLUDE)
 install(FILES "${xkb_layouts}" DESTINATION "${CMAKE_INSTALL_DATADIR}/myelin/services")
 
-# The island's default fonts (Adwaita Sans and Mono), for the shell only: the
-# launcher points FONTCONFIG_FILE at share/myelin/fonts.conf, which includes
-# the system's /etc/fonts/fonts.conf (the user's fonts and settings) and adds
-# the bundled fonts' folders. Not a QML FontLoader: that registers only the
-# first face of a font file, and Adwaita Sans is a variable font whose bold
-# and semibold are named instances in the same file.
+# The default fonts (Adwaita Sans and Mono), for the shell only: the launcher points FONTCONFIG_FILE at
+# share/myelin/fonts.conf, which includes /etc/fonts/fonts.conf and adds the bundled fonts' folders. Not a
+# QML FontLoader: it registers only a file's first face, and Adwaita Sans's bold and semibold are named
+# instances of one variable font.
 set(font_dirs "")
 if(MYELIN_FONTS_DIR)
     if(MYELIN_FONTS_COPY)

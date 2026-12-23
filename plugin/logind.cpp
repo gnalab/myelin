@@ -38,8 +38,8 @@ QString Logind::sessionPath() const { return this->mPath; }
 bool Logind::lockedHint() const { return this->mLockedHint; }
 bool Logind::sleepDelayHeld() const { return this->mDelay.isValid(); }
 
-// GetSession("auto"): the caller's session, else (a user service has none)
-// the user's display session. $XDG_SESSION_ID when that fails.
+// GetSession("auto"): the caller's session, else (a user service has none) the user's display session;
+// $XDG_SESSION_ID when that fails
 void Logind::resolve(const QString& name, bool fallback) {
 	auto call =
 	    bus().asyncCall(QDBusMessage::createMethodCall(login1, managerPath, managerInterface, "GetSession") << name);
@@ -146,8 +146,7 @@ void Logind::takeSleepDelay() {
 		{
 			const QDBusPendingReply<QDBusUnixFileDescriptor> reply = *w;
 			if (reply.isError()) {
-				// Refused while another delay is pending for this sleep: taken again
-				// after the wake-up (PrepareForSleep false)
+				// Refused while another delay is pending for this sleep: taken again after the wake-up
 				this->warnOnce("inhibit", "could not take a sleep delay: " + reply.error().message());
 			} else if (this->mDelayWanted) {
 				this->mDelay = reply.value();
@@ -155,8 +154,8 @@ void Logind::takeSleepDelay() {
 			}
 			// Not wanted any more: the reply's copy closes with it
 		}
-		// The watcher holds the reply message, which holds a copy of the
-		// descriptor: it has to go too, or the delay outlives a release
+		// The watcher holds the reply, which holds a copy of the fd: it must go too, or the delay outlives
+		// a release
 		w->deleteLater();
 	});
 }

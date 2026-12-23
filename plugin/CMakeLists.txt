@@ -1,25 +1,18 @@
 cmake_minimum_required(VERSION 3.21)
 project(myelin-plugin LANGUAGES CXX)
 
-# The shell's native QML modules, for what QML and Quickshell can't do:
-# - Myelin.Bluez: the BlueZ pairing agent (the network module's
-#   shell/modules/network/Bluez.qml is its only user)
-# - Myelin.Logind: the logind session's lock and unlock requests, sleep and
-#   LockedHint (shell/services/Lock.qml is its only user)
+# The shell's native QML modules, for what QML and Quickshell can't do: Myelin.Bluez (the pairing agent,
+# used by modules/network/Bluez.qml) and Myelin.Logind (lock requests, sleep, LockedHint; services/Lock.qml)
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core DBus Qml)
 qt_standard_project_setup(REQUIRES 6.5)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Where the modules land under the prefix: by default Qt's own QML folder
-# (relative to Qt's prefix, so the system's when both prefixes are the same,
-# e.g. lib/qt6/qml, lib/<triplet>/qt6/qml, lib64/qt6/qml). The launcher
-# (packaging/myelin.in) puts it on QML_IMPORT_PATH.
+# By default Qt's own QML folder, relative to Qt's prefix; the launcher puts it on QML_IMPORT_PATH
 set(INSTALL_QML_PREFIX "${QT6_INSTALL_QML}" CACHE STRING "QML import directory, relative to the prefix")
 
-# Each module's code lives in its plugin itself (PLUGIN_TARGET is the
-# target): one shared object, no second library of ours to find through an
-# RPATH. A static backing library would make Qt build a static plugin as well.
+# Each module's code lives in its plugin (PLUGIN_TARGET): one shared object, no library to find through an
+# RPATH; a static backing library would make Qt build a static plugin too
 function(myelin_module target uri dir)
     qt_add_qml_module(${target}
         URI ${uri}

@@ -1,13 +1,7 @@
-# The short names of keyboard layouts, for services/Xkb.qml: run by the
-# build (CMakeLists.txt) over xkeyboard-config's rules files.
-#
+# The short names of keyboard layouts for services/Xkb.qml, run by the build over xkeyboard-config's rules:
 #   python3 xkb-layouts.py <out.json> <evdev.xml> [<evdev.extras.xml> ...]
-#
-# Writes one JSON object: each layout's and variant's description (the name
-# niri reports, e.g. "English (US)", "German (no dead keys)") to its
-# shortDescription ("en", "de"), the indicator xkeyboard-config gives it. A
-# variant without its own shortDescription takes its layout's. The first
-# file wins where two describe the same name.
+# One JSON object: each layout's and variant's description (as niri reports it, "English (US)") to its
+# shortDescription ("en"); a variant without one takes its layout's; the first file wins.
 import json
 import sys
 import xml.etree.ElementTree as ET

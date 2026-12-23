@@ -40,8 +40,7 @@ struct Request {
 
 } // namespace
 
-// The one agent of the process. Never deleted: it outlives every handle and
-// every reload generation.
+// The one agent of the process; never deleted: it outlives every handle and reload
 class AgentCore: public QObject {
 	Q_OBJECT
 
@@ -77,8 +76,7 @@ public:
 		this->replace({.kind = kind, .device = device, .passkey = passkey, .uuid = uuid, .call = call});
 	}
 
-	// Display requests: nothing to answer. DisplayPasskey repeats as keys are
-	// typed on the device and updates the request in place.
+	// Display requests: nothing to answer; DisplayPasskey repeats per typed key and updates in place
 	void show(const QString& kind, const QString& device, quint32 passkey, quint32 entered, const QString& pin) {
 		if (this->mRequest.kind == kind && this->mRequest.device == device) {
 			this->mRequest.passkey = passkey;
@@ -102,9 +100,8 @@ public:
 		if (this->mRequest.call.type() == QDBusMessage::MethodCallMessage) {
 			bus().send(this->mRequest.call.createErrorReply(errorRejected, "Rejected by the user"));
 		} else {
-			// Display requests: stop the pairing itself. Quickshell's cancelPair()
-			// only works while its own Pair() call is pending, which times out
-			// before BlueZ gives up.
+			// Display requests: cancel the pairing itself. Quickshell's cancelPair() works only while its own
+			// Pair() call is pending, which times out before BlueZ gives up.
 			bus().asyncCall(
 			    QDBusMessage::createMethodCall(bluezService, this->mRequest.device, "org.bluez.Device1", "CancelPairing")
 			);
@@ -134,16 +131,14 @@ public:
 		this->end(!waiting);
 	}
 
-	// BlueZ gave up on the request (timeout, the device went away): the call
-	// is not answered any more
+	// BlueZ gave up on the request (timeout, device gone): no answer any more
 	void cancel() {
 		if (this->mRequest.kind.isEmpty()) return;
 		qCInfo(logAgent).noquote() << "BlueZ cancelled the" << this->mRequest.kind << "request";
 		this->end(false);
 	}
 
-	// BlueZ dropped the agent (bluetoothd exits). It comes back through the
-	// service watcher.
+	// BlueZ dropped the agent (bluetoothd exits); the service watcher brings it back
 	void release() {
 		qCInfo(logAgent) << "BlueZ released the pairing agent";
 		this->lost();
@@ -192,8 +187,7 @@ private:
 			// bluetoothd went away meanwhile; its return registers again
 			if (generation != this->mGeneration) return;
 			const QDBusPendingReply<> reply = *w;
-			// AlreadyExists: BlueZ still has this connection's agent, e.g. after
-			// an unregister that did not get through
+			// AlreadyExists: BlueZ still has this connection's agent (an unregister that didn't get through)
 			if (reply.isError() && reply.error().name() != errorAlreadyExists) {
 				this->mState = State::Idle;
 				this->warnOnce("could not register the pairing agent: " + reply.error().message());
@@ -244,12 +238,10 @@ private:
 		if (changed) emit this->registeredChanged();
 	}
 
-	// A new request replaces the open one, which is answered Canceled.
-	// BlueZ sends one request per agent at a time, so this is rare.
+	// A new request replaces the open one, answered Canceled (rare: BlueZ sends one per agent at a time)
 	void replace(Request request) {
 		if (!this->mRequest.kind.isEmpty()) this->dismiss();
-		// Which requests BlueZ sends is the first question when a pairing fails;
-		// the code itself stays out of the log
+		// The kind of request helps when a pairing fails; the code itself stays out of the log
 		qCInfo(logAgent).noquote() << "Request" << request.kind << "for" << request.device;
 		this->mRequest = std::move(request);
 		emit this->requestChanged();
@@ -279,9 +271,8 @@ private:
 	Request mRequest;
 };
 
-// org.bluez.Agent1 on the agent object. Calls that need an answer keep their
-// message (the QDBusMessage argument) and are answered later; their return
-// value here is not sent.
+// org.bluez.Agent1 on the agent object. Calls that need an answer keep their QDBusMessage and are answered
+// later; their return value here is not sent.
 class Agent1Adaptor: public QDBusAbstractAdaptor {
 	Q_OBJECT
 	Q_CLASSINFO("D-Bus Interface", "org.bluez.Agent1")

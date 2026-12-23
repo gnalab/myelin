@@ -1,5 +1,3 @@
-# Ruff's settings for the repo's Python, found by ruff's own config lookup:
-# the flake's ruff check, the formatter (`nix fmt`, nix/treefmt.nix) and
-# editors read this file
+# Ruff's settings for the repo's Python (the flake's ruff check, `nix fmt` and editors read it)
 [lint]
 select = ["E4", "E7", "E9", "F"]

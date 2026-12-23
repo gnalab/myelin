@@ -1,11 +1,8 @@
 # Maintainer: gnalab <maintainer@example.invalid>
-# Dependencies stay in step with aur/myelin-git,
-# nix/package.nix and, for a tool the shell runs, shell/services/Tools.qml.
-# After an edit: makepkg --printsrcinfo > .SRCINFO. Build in a copy (e.g. the
-# AUR clone): makepkg writes into its folder.
-# A release: VERSION, pkgver, pkgrel=1; tag v<version>, then the
-# tarball's sha256 in sha256sums.
-# The flake check release-versions compares them.
+# Dependencies stay in step with aur/myelin-git, nix/package.nix and, for a tool the shell runs,
+# shell/services/Tools.qml. After an edit: makepkg --printsrcinfo > .SRCINFO (build in a copy: makepkg
+# writes into its folder). A release: VERSION, pkgver, pkgrel=1; tag v<version>, then the tarball's sha256
+# (checked by release-versions).
 pkgname=myelin
 pkgver=0.1.0
 pkgdesc='Dynamic-Island-style desktop shell for niri and Hyprland'
@@ -48,8 +45,7 @@ source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
 sha256sums=('TODO-release-sha256')
 pkgrel=1
 
-# The release tarball; the shell's fonts (Adwaita Sans and Mono) come from
-# adwaita-fonts, installed system-wide
+# The release tarball; the fonts (Adwaita Sans and Mono) come from adwaita-fonts, installed system-wide
 build() {
   cmake -B build -S "$pkgname-$pkgver" -G Ninja \
     -DCMAKE_INSTALL_PREFIX=/usr \

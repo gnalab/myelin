@@ -1,6 +1,5 @@
 # Maintainer: gnalab <maintainer@example.invalid>
-# Dependencies as in aur/myelin/PKGBUILD (see there). Push to the
-# AUR only when this file changes.
+# Dependencies as in aur/myelin/PKGBUILD. Push to the AUR only when this file changes.
 pkgname=myelin-git
 pkgver=0.1.0
 pkgdesc='Dynamic-Island-style desktop shell for niri and Hyprland'
@@ -46,9 +45,8 @@ source=("myelin::git+https://github.com/gnalab/myelin.git")
 sha256sums=('SKIP')
 pkgrel=1
 
-# The latest commit: <tag>.r<commits since>.g<hash> from the newest v* tag,
-# else 0.r<commits>.g<hash>, which sorts below every tagged version (so the
-# first tag is an upgrade)
+# <tag>.r<commits since>.g<hash> from the newest v* tag, else 0.r<commits>.g<hash>, which sorts below every
+# tagged version (the first tag is an upgrade)
 pkgver() {
   local desc
   if desc=$(git -C myelin describe --long --tags --match 'v[0-9]*' --abbrev=7 2>/dev/null); then
@@ -58,8 +56,7 @@ pkgver() {
   fi
 }
 
-# The repository; the shell's fonts (Adwaita Sans and Mono) come from
-# adwaita-fonts, installed system-wide
+# The fonts (Adwaita Sans and Mono) come from adwaita-fonts, installed system-wide
 build() {
   cmake -B build -S myelin -G Ninja \
     -DCMAKE_INSTALL_PREFIX=/usr \
