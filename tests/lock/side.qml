@@ -8,7 +8,7 @@ import QtQuick
 import QtTest
 import Quickshell
 
-import qs.island
+import qs.island.surfaces
 import qs.services
 import qs.testlib
 import qs.theme

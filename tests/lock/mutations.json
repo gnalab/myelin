@@ -239,21 +239,21 @@
  ],
  "side-visible-screen": [
   [
-   "island/SideStrip.qml",
+   "island/surfaces/SideStrip.qml",
    "Compositor.fullscreenOn(root.output))",
    "root.screen && Compositor.fullscreenOn(root.screen.name))"
   ]
  ],
  "side-dots-screen": [
   [
-   "island/SideStrip.qml",
+   "island/surfaces/SideStrip.qml",
    "            output: root.output\n",
    "            output: root.screen ? root.screen.name : \"\"\n"
   ]
  ],
  "side-no-gap": [
   [
-   "island/SideStrip.qml",
+   "island/surfaces/SideStrip.qml",
    "            interval: Theme.workspaceScrollGap\n",
    "            interval: 0\n"
   ]
@@ -274,7 +274,7 @@
  ],
  "side-click-nearest": [
   [
-   "island/SideStrip.qml",
+   "island/surfaces/SideStrip.qml",
    "                    Compositor.focusWorkspace(dots.workspaces[i].id);",
    "                    Compositor.focusWorkspace(dots.workspaces[0].id);"
   ]
@@ -358,21 +358,21 @@
  ],
  "side-dots-bar-size": [
   [
-   "widgets/WorkspaceDots.qml",
+   "island/surfaces/WorkspaceDots.qml",
    "place === \"side\" ? Theme.sideDotSize :",
    "place === \"side\" ? Theme.barDotSize :"
   ]
  ],
  "side-dots-bar-spacing": [
   [
-   "widgets/WorkspaceDots.qml",
+   "island/surfaces/WorkspaceDots.qml",
    "place === \"side\" ? Theme.sideDotSpacing :",
    "place === \"side\" ? Theme.barDotSpacing :"
   ]
  ],
  "side-dots-accent": [
   [
-   "widgets/WorkspaceDots.qml",
+   "island/surfaces/WorkspaceDots.qml",
    "place === \"side\" ? Theme.sideDotActive :",
    "false ? Theme.sideDotActive :"
   ]

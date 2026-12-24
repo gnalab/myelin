@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 
 import qs.services
+import qs.settings
 
 import "LevelStep.js" as LevelStep
 import "Links.js" as Links

@@ -6,8 +6,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-import qs.controls
-import qs.services
+import qs.ui.controls
+import qs.services.bus
+import qs.settings
 import qs.theme
 import qs.testlib
 

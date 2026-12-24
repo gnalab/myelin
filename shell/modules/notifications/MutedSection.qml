@@ -2,9 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-import qs.controls
-import qs.patterns
-import qs.widgets
+import qs.ui.controls
+import qs.ui.patterns
+import qs.ui.widgets
 
 // Muted apps (notifications.muted) at the view's end: a folding Section (`view.mutedOpen`) with a
 // row per app and Unmute; an unnamed app shows its key in mono. The status line shows

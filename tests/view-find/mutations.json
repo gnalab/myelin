@@ -8,7 +8,7 @@
  ],
  "find-launcher-hoverselect-at-once": [
   [
-   "patterns/HoverSelect.qml",
+   "ui/patterns/HoverSelect.qml",
    "            if (!moved)\n                return;\n",
    ""
   ]
@@ -106,21 +106,21 @@
  ],
  "find-launcher-no-divider": [
   [
-   "patterns/ScrollBox.qml",
+   "ui/patterns/ScrollBox.qml",
    "model: root.groups.slice(1)",
    "model: []"
   ]
  ],
  "find-clipboard-no-divider": [
   [
-   "patterns/SectionRow.qml",
+   "ui/patterns/SectionRow.qml",
    "visible: root.starts && root.index > 0",
    "visible: false"
   ]
  ],
  "find-clipboard-divider-any-label": [
   [
-   "patterns/SectionRow.qml",
+   "ui/patterns/SectionRow.qml",
    "visible: root.starts && root.index > 0",
    "visible: root.starts"
   ]
@@ -178,13 +178,13 @@
   ["modules/launcher/LauncherView.qml", "            if (next !== \"\") {\n                mode = next;\n                return true;\n            }", "            if (next === \"-\") {\n                mode = next;\n                return true;\n            }"]
  ],
  "hover-wheel-kept": [
-  ["patterns/HoverSelect.qml", "if (!hover.hovered || !root.seen || !root.listView.moving)", "if (true)"]
+  ["ui/patterns/HoverSelect.qml", "if (!hover.hovered || !root.seen || !root.listView.moving)", "if (true)"]
  ],
  "hover-scroll-twice": [
-  ["patterns/HoverSelect.qml", "const index = listView.indexAt(p.x + listView.contentX, p.y + listView.contentY);", "const index = listView.indexAt(p.x + listView.contentX, p.y + 2 * listView.contentY);"]
+  ["ui/patterns/HoverSelect.qml", "const index = listView.indexAt(p.x + listView.contentX, p.y + listView.contentY);", "const index = listView.indexAt(p.x + listView.contentX, p.y + 2 * listView.contentY);"]
  ],
  "hover-fill-in-list": [
-  ["patterns/ItemRow.qml", "hover.hovered && !hoverSelects && !boxHead && (clickable || hasActions)", "hover.hovered && !boxHead && (clickable || hasActions)"]
+  ["ui/patterns/ItemRow.qml", "hover.hovered && !hoverSelects && !boxHead && (clickable || hasActions)", "hover.hovered && !boxHead && (clickable || hasActions)"]
  ],
  "find-clipboard-hover-opens": [
   [
@@ -216,14 +216,14 @@
  ],
  "find-clipboard-every-row-starts": [
   [
-   "patterns/ListBox.qml",
+   "ui/patterns/ListBox.qml",
    "return sectionOf !== null && (index === 0 || sectionOf(index) !== sectionOf(index - 1));",
    "return sectionOf !== null;"
   ]
  ],
  "find-clipboard-every-row-titled": [
   [
-   "patterns/SectionRow.qml",
+   "ui/patterns/SectionRow.qml",
    "title: root.starts ? root.list.sectionAt(root.index) : \"\"",
    "title: root.list.sectionAt(root.index)"
   ]

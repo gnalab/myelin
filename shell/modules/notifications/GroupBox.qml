@@ -2,9 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-import qs.controls
-import qs.patterns
-import qs.widgets
+import qs.ui.controls
+import qs.ui.patterns
+import qs.ui.widgets
 
 import "History.js" as History
 

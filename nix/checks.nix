@@ -53,6 +53,7 @@ let
       ../ruff.toml
       ../shell
       ../tests
+      ../tools
     ];
   };
 in
@@ -86,6 +87,31 @@ in
       "/SettingsRow.qml:2: Layout.maximumWidth: 40: layout in a view"
       "/EntryRow.qml:2: size: Theme.rowIconSize: layout in a view"
       "/Menu.qml:2: x: Theme.gapSmall: a step of the gap scale"
+    ];
+  };
+  # Who imports whom in shell/ (tools/layers.py): each folder imports only the layers below it
+  layers = pkgs.runCommand "myelin-layers" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+    python3 -I ${../tools/layers.py} ${../shell}
+    touch $out
+  '';
+  # ... and fails on a module importing another module, a piece importing a service and a folder outside
+  # the island importing island/surfaces
+  layers-bad = pkgs.testers.testBuildFailure' {
+    drv = pkgs.runCommand "myelin-layers-bad" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+      cp -r ${../shell} shell
+      chmod -R u+w shell
+      mkdir -p shell/island/surfaces
+      touch shell/island/surfaces/Probe.qml
+      sed -i '1a\import qs.modules.sound' shell/modules/media/Main.qml
+      sed -i '1a\import qs.services' "$(find shell -name Label.qml)"
+      sed -i '1a\import qs.island.surfaces' "$(find shell -name LockScreen.qml)"
+      python3 -I ${../tools/layers.py} shell
+      touch $out
+    '';
+    expectedBuilderLogEntries = [
+      "modules/media/Main.qml:2: modules imports modules; only modulelist/ imports a module"
+      "/Label.qml:2: ui/widgets imports services; a piece in ui/ shows what it is given"
+      "/LockScreen.qml:2: lock imports island/surfaces; only island/ and shell.qml import island/surfaces"
     ];
   };
   # The lock-only shell.qml of `nix run .#locktest`
@@ -139,8 +165,8 @@ in
   gallery-scenarios =
     pkgs.runCommand "myelin-gallery-scenarios" { nativeBuildInputs = [ pkgs.python3 ]; }
       ''
-        python3 ${./gallery/expand.py} --check ${./gallery/scenarios.json} \
-          ${./gallery/coverage.json}
+        python3 ${../tools/gallery/expand.py} --check ${../tools/gallery/scenarios.json} \
+          ${../tools/gallery/coverage.json}
         touch $out
       '';
   # shell/icons/*.svg and LUCIDE-LICENSE are the pinned Lucide version's (nix/icons.nix), and every icon is
@@ -171,6 +197,13 @@ in
       fi
       touch $out
     '';
+  # shell/modulelist/ is what tools/modulelist.py writes from the module manifests
+  modulelist-current =
+    pkgs.runCommand "myelin-modulelist-current" { nativeBuildInputs = [ pkgs.python3 ]; }
+      ''
+        python3 -I ${../tools/modulelist.py} --check ${../shell}
+        touch $out
+      '';
   # The core alone boots clean, with its views and IPC targets
   modules-none = bootCheck "myelin-modules-none" coreOnly {
     calls = [
@@ -236,6 +269,15 @@ in
       [ "$missing" = 0 ]
       touch $out
     '';
+  # The installed shell holds no test-only file: no module's gallery/ stand-ins, no .qmlls.ini
+  install-clean = pkgs.runCommand "myelin-install-clean" { } ''
+    found=$(find ${myelin}/share/myelin -name gallery -o -name .qmlls.ini)
+    if [ -n "$found" ]; then
+      echo "$found" | sed 's|$|: installed; CMakeLists.txt installs shell/ without it|' >&2
+      exit 1
+    fi
+    touch $out
+  '';
   # The committed .SRCINFO files are what makepkg --printsrcinfo makes of their PKGBUILDs
   aur-srcinfo-current =
     pkgs.runCommand "myelin-aur-srcinfo-current" { nativeBuildInputs = [ pkgs.pacman ]; }
@@ -511,7 +553,7 @@ in
         root = ../.;
         fileset = pkgs.lib.fileset.unions [
           ../tests
-          ./settings-check
+          ../tools/settings-check
         ];
       };
     in

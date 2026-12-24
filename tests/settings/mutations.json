@@ -1,159 +1,159 @@
 {
  "overrides-order": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "below = mergeLayer(v, file, path, under, true, found);",
    "below = mergeLayer(merge(v, overrides, \"\", []), file, path, under, true, found);"
   ],
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "const layer = withoutFileOnly(overrides, warn);",
    "const layer = {};"
   ]
  ],
  "overrides-fileonly": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "for (const key of schema.fileOnly) {",
    "for (const key of []) {"
   ]
  ],
  "overrides-onfromover": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "if (!below.settings.overrides) {",
    "if (!(overrides.settings?.overrides ?? below.settings.overrides)) {"
   ]
  ],
  "overrides-noblock": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "        path: root.overridesPath\n",
    "        path: root.overridesPath\n        blockLoading: false\n"
   ]
  ],
  "overrides-shadow": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "(holdsIn(file, k) || systemOf(k) !== \"\")",
    "holdsIn(file, k)"
   ]
  ],
  "overrides-missing": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "        knownTexts = [];\n        if (Object.keys(overrides).length > 0) {",
    "        knownTexts = [];\n        if (false) {"
   ]
  ],
  "overrides-broken": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "            overridesProblem = problem;\n            return false;",
    "            overridesProblem = problem;\n            overrides = {};\n            return false;"
   ]
  ],
  "overrides-reload": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "            v.reload();\n        overridesView.reload();",
    "            v.reload();"
   ]
  ],
  "overrides-offwarn": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "if (warn && Object.keys(overrides).length > 0)",
    "if (false)"
   ]
  ],
  "overrides-sysof": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "for (let i = paths.length - 1; i >= 0; i--) {",
    "for (let i = 0; i < 0; i++) {"
   ]
  ],
  "overrides-noprune": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "commit(edited(overrides, key, same ? undefined : value));",
    "commit(edited(overrides, key, value));"
   ]
  ],
  "overrides-nodebounce": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "        applyOverrides(false);\n        saveTimer.restart();",
    "        applyOverrides(false);\n        flush();"
   ]
  ],
  "overrides-noownskip": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "if (saving || knownTexts.includes(text))",
    "if (saving)"
   ]
  ],
  "overrides-nosavingskip": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "if (saving || knownTexts.includes(text))",
    "if (knownTexts.includes(text))"
   ]
  ],
  "overrides-nobroken": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "            return `${key} is a list: edit it in the settings file`;\n        if (overridesBroken)",
    "            return `${key} is a list: edit it in the settings file`;\n        if (false)"
   ]
  ],
  "overrides-novet": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "return p === undefined ? \"\" : `${key} ${p.text}`;",
    "return \"\";"
   ]
  ],
  "overrides-noatomic": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "        path: root.overridesPath\n",
    "        path: root.overridesPath\n        atomicWrites: false\n"
   ]
  ],
  "overrides-nowatch": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "            if (!root.watching) {",
    "            if (false) {"
   ]
  ],
  "overrides-nofolderwait": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "                root.flush();\n            });\n            return;\n        }",
    "                root.flush();\n            });\n        }"
   ]
  ],
  "overrides-nofileonly": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "        if (schema.fileOnly.includes(key))\n            return `${key} is read from the settings files only`;",
    ""
   ]
  ],
  "overrides-textstring": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "        if (kind(defaultAt(key)) === \"string\" && kind(v) !== \"string\")\n            v = text;",
    ""
   ]
  ],
  "overrides-saveerror": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "            root.saveError = `${root.overridesPath}: ${FileViewError.toString(error)}`;",
    ""
   ]
@@ -174,182 +174,182 @@
  ],
  "stepper-norelease": [
   [
-   "controls/Stepper.qml",
+   "ui/controls/Stepper.qml",
    "autoRepeat: true",
    "autoRepeat: false"
   ]
  ],
  "stepper-disable": [
   [
-   "controls/Stepper.qml",
+   "ui/controls/Stepper.qml",
    "enabled: steps < 0 ? !root.atMin : !root.atMax",
    "enabled: true"
   ]
  ],
  "stepper-keys": [
   [
-   "controls/Stepper.qml",
+   "ui/controls/Stepper.qml",
    "    Keys.onRightPressed: root.stepBy(1)\n",
    ""
   ]
  ],
  "stepper-ring": [
   [
-   "controls/Stepper.qml",
+   "ui/controls/Stepper.qml",
    "onPressed: ring.pointerUsed()",
    "onPressed: {}"
   ]
  ],
  "overrides-undo": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "        if (text === overridesView.text())\n            return;\n",
    ""
   ]
  ],
  "issues-noissues": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "            if (p.unknown)\n                continue;\n            if (p.name === undefined)",
    "            continue;\n            if (p.name === undefined)"
   ]
  ],
  "issues-noclear": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "delete into[key];",
    "{}"
   ]
  ],
  "issues-nonames": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "into[p.key].names.push(p.name);",
    "{}"
   ]
  ],
  "issues-fileissues": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "const found = Object.assign({}, fileIssues);",
    "const found = {};"
   ]
  ],
  "entries-label": [
   [
-   "services/Settings.qml",
+   "settings/Schema.js",
    "label: panel?.title || titleOf(m.name),",
    "label: \"\","
   ]
  ],
  "entries-step": [
   [
-   "services/Settings.qml",
+   "settings/Schema.js",
    "step: k.step ?? 0,",
    "step: 0,"
   ]
  ],
  "entries-module": [
   [
-   "services/Settings.qml",
-   "            module = m.name;\n",
+   "settings/Schema.js",
+   "        module = m.name;\n",
    ""
   ]
  ],
  "overrides-denied": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "error === FileViewError.PermissionDenied ? \"can't be read: permission denied\" : ",
    ""
   ]
  ],
  "overrides-notobject": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "                problem = \"doesn't hold a settings object\";\n",
    ""
   ]
  ],
  "schema-among-off": [
   [
-   "services/Settings.qml",
+   "settings/Schema.js",
    "if (typeof x !== \"string\" || set.includes(x))",
    "if (true)"
   ]
  ],
  "schema-dedupe-off": [
   [
-   "services/Settings.qml",
-   "if (!out.dropped.includes(x))\n                        out.dropped.push(x);",
+   "settings/Schema.js",
+   "if (!out.dropped.includes(x))\n                    out.dropped.push(x);",
    "out.dropped.push(x);"
   ]
  ],
  "schema-field-off": [
   [
-   "services/Settings.qml",
+   "settings/Schema.js",
    "const f = rule.field;",
    "const f = undefined;"
   ]
  ],
  "schema-soft-as-hard": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "return review(obj).filter(p => p.name === undefined)",
    "return review(obj).filter(p => true)"
   ]
  ],
  "schema-owner-off": [
   [
-   "services/Settings.qml",
+   "settings/Schema.js",
    "else if (!roots.includes(root))",
    "else if (false)"
   ]
  ],
  "schema-claim-core-off": [
   [
-   "services/Settings.qml",
+   "settings/Schema.js",
    "claim(p, coreWords.includes(p));",
    "claim(p, false);"
   ]
  ],
  "schema-claim-shared-off": [
   [
-   "services/Settings.qml",
+   "settings/Schema.js",
    "else if (owner[root] !== undefined)",
    "else if (false)"
   ]
  ],
  "schema-enable-off": [
   [
-   "services/Settings.qml",
-   "else if (!own || typeof own.value !== \"boolean\") {\n                const panel",
-   "else if (false) {\n                const panel"
+   "settings/Schema.js",
+   "else if (!own || typeof own.value !== \"boolean\") {\n            const panel",
+   "else if (false) {\n            const panel"
   ]
  ],
  "schema-default-vet-off": [
   [
-   "services/Settings.qml",
-   "if (r.problem !== \"\" || r.dropped.length > 0) {\n                say(",
-   "if (false) {\n                say("
+   "settings/Schema.js",
+   "if (r.problem !== \"\" || r.dropped.length > 0) {\n            say(",
+   "if (false) {\n            say("
   ]
  ],
  "schema-clash-off": [
   [
-   "services/Settings.qml",
+   "settings/Schema.js",
    "else if (kind(o[words[i]]) !== \"object\") {",
    "else if (false) {"
   ]
  ],
  "schema-drop-text-off": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "p.name !== undefined ? `settings: ${dropText(p)} (in ${name})` : ",
    ""
   ]
  ],
  "schema-problems-warn-off": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "console.warn(`settings: ${p}`);",
    "void (`settings: ${p}`);"
   ]
@@ -419,7 +419,7 @@
  ],
  "schema-nonempty-dropped": [
   [
-   "services/Settings.qml",
+   "settings/Schema.js",
    "if (out.problem === \"\" && rule.nonEmpty && items.length === 0)",
    "if (false)"
   ]
@@ -440,63 +440,63 @@
  ],
  "schema-core-bar-claim-off": [
   [
-   "services/Settings.qml",
+   "settings/Schema.js",
    "claim(\"bar.\" + part.name, coreBar.includes(part.name) || coreBarParts.includes(part.name));",
    "claim(\"bar.\" + part.name, false);"
   ]
  ],
  "schema-rule-among-off": [
   [
-   "services/Settings.qml",
+   "settings/Schema.js",
    "\"element\", \"hint\", \"among\", \"field\"]",
    "\"element\", \"hint\", \"field\"]"
   ]
  ],
  "schema-rule-field-off": [
   [
-   "services/Settings.qml",
+   "settings/Schema.js",
    "\"element\", \"hint\", \"among\", \"field\"]",
    "\"element\", \"hint\", \"among\"]"
   ]
  ],
  "schema-rule-oneof-off": [
   [
-   "services/Settings.qml",
+   "settings/Schema.js",
    "rule.oneOf = Array.from(k.oneOf);",
    "void 0;"
   ]
  ],
  "schema-module-rules-off": [
   [
-   "services/Settings.qml",
+   "settings/Schema.js",
    "rules[k.key] = rule;",
    "void 0;"
   ]
  ],
  "schema-among-string-off": [
   [
-   "services/Settings.qml",
+   "settings/Schema.js",
    "rule.among && !rule.field ? \"string\" : ",
    ""
   ]
  ],
  "schema-holds-refused": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "return x !== undefined && !review(",
    "return x !== undefined && true || !review("
   ]
  ],
  "schema-holds-missing": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "return x !== undefined && !review(",
    "return !review("
   ]
  ],
  "schema-holds-names-count": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "some(p => p.key === key && p.text !== undefined)",
    "some(p => p.key === key)"
   ]
@@ -510,119 +510,119 @@
  ],
  "recheck-gone": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "            recheck.restart();\n",
    ""
   ]
  ],
  "settings-needs-unknown-ok": [
   [
-   "services/Settings.qml",
-   "                if (!(n.key in rules)) {\n",
-   "                if (false) {\n"
+   "settings/Schema.js",
+   "            if (!(n.key in rules)) {\n",
+   "            if (false) {\n"
   ]
  ],
  "settings-needs-unknown-kept": [
   [
-   "services/Settings.qml",
-   "                    sayOf[i](`key ${e.key} needs ${n.key}, which is no key`);\n                    e.needs = null;\n",
-   "                    sayOf[i](`key ${e.key} needs ${n.key}, which is no key`);\n"
+   "settings/Schema.js",
+   "                sayOf[i](`key ${e.key} needs ${n.key}, which is no key`);\n                e.needs = null;\n",
+   "                sayOf[i](`key ${e.key} needs ${n.key}, which is no key`);\n"
   ]
  ],
  "settings-needs-ways-unchecked": [
   [
-   "services/Settings.qml",
-   "                } else if (how.length !== 1) {\n",
-   "                } else if (false) {\n"
+   "settings/Schema.js",
+   "            } else if (how.length !== 1) {\n",
+   "            } else if (false) {\n"
   ]
  ],
  "settings-shownas-unchecked": [
   [
-   "services/Settings.qml",
-   "            if (a && !(a.factor > 0 && a.step > 0 && typeof a.unit === \"string\")) {\n",
-   "            if (a && !(a.step > 0 && typeof a.unit === \"string\")) {\n"
+   "settings/Schema.js",
+   "        if (a && !(a.factor > 0 && a.step > 0 && typeof a.unit === \"string\")) {\n",
+   "        if (a && !(a.step > 0 && typeof a.unit === \"string\")) {\n"
   ]
  ],
  "settings-needs-not-carried": [
   [
-   "services/Settings.qml",
-   "                needs: k.needs ? Object.assign({}, k.needs) : null\n",
-   "                needs: null\n"
+   "settings/Schema.js",
+   "            needs: k.needs ? Object.assign({}, k.needs) : null\n",
+   "            needs: null\n"
   ]
  ],
  "settings-shownas-not-carried": [
   [
-   "services/Settings.qml",
-   "                shownAs: k.shownAs ? Object.assign({}, k.shownAs) : null,\n",
-   "                shownAs: null,\n"
+   "settings/Schema.js",
+   "            shownAs: k.shownAs ? Object.assign({}, k.shownAs) : null,\n",
+   "            shownAs: null,\n"
   ]
  ],
  "settings-module-needs-unchecked": [
   [
-   "services/Settings.qml",
-   "        entries.forEach((e, i) => {\n",
-   "        entries.filter(e => e.module === \"\").forEach((e, i) => {\n"
+   "settings/Schema.js",
+   "    entries.forEach((e, i) => {\n",
+   "    entries.filter(e => e.module === \"\").forEach((e, i) => {\n"
   ]
  ],
  "settings-needsmet-not-inverted": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "needs.not !== undefined ? !same(needs.not) : same(needs.value);",
    "needs.not !== undefined ? same(needs.not) : same(needs.value);"
   ]
  ],
  "settings-needsmet-value-ignored": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "needs.not !== undefined ? !same(needs.not) : same(needs.value);",
    "needs.not !== undefined ? !same(needs.not) : true;"
   ]
  ],
  "settings-needsmet-has-ignored": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "            return Array.isArray(v) && v.includes(needs.has);\n",
    "            return Array.isArray(v);\n"
   ]
  ],
  "settings-needstext-own-ignored": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "        return needs.text || `Needs ",
    "        return `Needs "
   ]
  ],
  "settings-needstext-key": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "`Needs ${entryOf[needs.key]?.label ?? needs.key}`",
    "`Needs ${needs.key}`"
   ]
  ],
  "settings-toshown-no-factor": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "        return a && typeof v === \"number\" ? Number((v * a.factor).toPrecision(12)) : v;\n",
    "        return v;\n"
   ]
  ],
  "settings-toshown-noise": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "Number((v * a.factor).toPrecision(12))",
    "v * a.factor"
   ]
  ],
  "settings-fromshown-times": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "        const out = Number((v / a.factor).toPrecision(12));\n",
    "        const out = Number((v * a.factor).toPrecision(12));\n"
   ]
  ],
  "settings-fromshown-not-whole": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "        return rules[key]?.integer ? Math.round(out) : out;\n",
    "        return out;\n"
   ]
@@ -664,14 +664,14 @@
  ],
  "settings-toshown-numbers-only": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "return a && typeof v === \"number\" ? ",
    "return a ? "
   ]
  ],
  "settings-statedir-open": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "Paths.prepare(stateDir, [], code => {",
    "Paths.prepare(stateDir + \"/x\", [], code => {"
   ]

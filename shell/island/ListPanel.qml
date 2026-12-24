@@ -2,9 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-import qs.controls
-import qs.patterns
-import qs.services
+import qs.ui.controls
+import qs.ui.patterns
+import qs.settings
 import qs.theme
 
 // A panel with a search field (`field`, its header's part) over one list (`listBox`): the move keys (the list

@@ -1,5 +1,5 @@
 .pragma library
-.import "../../services/Match.js" as Match
+.import "../../lib/Match.js" as Match
 .import "../../theme/Oklab.js" as Oklab
 
 // cliphist's list output parsed into entries, and the search over them. Entry: { key ("<db>-<id>"), id,

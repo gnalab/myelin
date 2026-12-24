@@ -1,6 +1,6 @@
-import qs.controls
-import qs.patterns
-import qs.widgets
+import qs.ui.controls
+import qs.ui.patterns
+import qs.ui.widgets
 import qs.modules.network
 
 // tests/view-connect, cut into the gallery shell (`root`, `body`, `pointer`, `screen` are the gallery's)

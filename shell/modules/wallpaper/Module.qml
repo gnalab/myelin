@@ -105,6 +105,7 @@ ModuleSpec {
     sections: [
         SectionSpec {
             panel: "look"
+            view: "WallpaperSection"
             order: 10
             title: "Wallpaper"
             icon: "image"

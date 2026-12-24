@@ -1,7 +1,5 @@
-.claude
-.idea
-design
-
 result
 result-*
 *.zip
+.qmlls.ini
+.direnv

@@ -4,7 +4,7 @@ import QtQuick
 
 import qs.services
 import qs.theme
-import qs.widgets
+import qs.ui.widgets
 
 import "../lib/LockUnit.js" as LockUnit
 

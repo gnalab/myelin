@@ -69,8 +69,10 @@
           ++ pkgs.lib.attrValues (myelinOf pkgs).tools;
           # nix/qmllint.sh shell $QML_DIRS
           QML_DIRS = "${pkgs.quickshell}/lib/qt-6/qml ${pkgs.kdePackages.qtdeclarative}/lib/qt-6/qml ${pluginQml pkgs}";
-          # `quickshell -p shell` finds the Myelin.* QML modules, as the launcher sets it
-          QML_IMPORT_PATH = pluginQml pkgs;
+          # `quickshell -p shell` finds the Myelin.* QML modules, as the launcher sets it. Quickshell's own
+          # modules first, so `qmlls -E` resolves `import Quickshell` before shell/.qmlls.ini exists (quickshell's
+          # wrapper adds them anyway)
+          QML_IMPORT_PATH = "${pkgs.quickshell}/lib/qt-6/qml:${pluginQml pkgs}";
           # The wallpaper's image formats, as the launcher sets them; quickshell's wrapper prefixes its own dirs
           QT_PLUGIN_PATH =
             pkgs.lib.concatMapStringsSep ":" (p: "${p}/lib/qt-6/plugins")

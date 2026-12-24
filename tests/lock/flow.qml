@@ -8,6 +8,7 @@ import Quickshell
 
 import qs.lock
 import qs.services
+import qs.settings
 import qs.testlib
 
 ShellRoot {

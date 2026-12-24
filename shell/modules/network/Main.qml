@@ -5,7 +5,7 @@ pragma ComponentBehavior: Bound
 import Quickshell
 import Quickshell.Io
 
-import qs.services
+import qs.settings
 
 Scope {
     // A pairing request shows where it can be answered: island closed, a pairing peek with its answers;

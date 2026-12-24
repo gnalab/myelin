@@ -15,11 +15,12 @@ mkdir -p "$OUT/logs"
 # Tools (GnomeTheme asks it for dconf) and cava.conf; for unit, unit.qml as shell.qml
 svccfg() {
   rm -rf "$1"
-  mkdir -p "$1/services"
+  mkdir -p "$1/services" "$1/theme"
   cp -r "$P/share/myelin/lib" "$1/lib"
   if [ "$2" = svc ]; then
     cp "$S/driver.qml" "$1/shell.qml"
-    for f in Spectrum.qml GnomeTheme.qml Tools.qml cava.conf; do cp "$P/share/myelin/services/$f" "$1/services/$f"; done
+    for f in Spectrum.qml Tools.qml cava.conf; do cp "$P/share/myelin/services/$f" "$1/services/$f"; done
+    cp "$P/share/myelin/theme/GnomeTheme.qml" "$1/theme/"
   else
     cp "$S/unit.qml" "$1/shell.qml"
   fi

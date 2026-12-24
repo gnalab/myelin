@@ -1,6 +1,6 @@
-import qs.controls
-import qs.patterns
-import qs.widgets
+import qs.ui.controls
+import qs.ui.patterns
+import qs.ui.widgets
 
 // tests/view-listen, cut into the gallery shell (`root`, `body`, `screen`, `pointer` are the gallery's).
 // Audio and Media are the gallery's fakes: `calls` lists what the views asked.

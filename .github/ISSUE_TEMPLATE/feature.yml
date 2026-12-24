@@ -1,0 +1,21 @@
+name: Idea
+description: Something myelin could do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you want to do
+      description: The task, not the button. What do you do today instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where it would live
+      options: [A new module, An existing module, Bar, Dock, Peek, Lock screen, Settings, Theme, Not sure]
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Another shell that does it, a sketch, the setting you would expect.

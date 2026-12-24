@@ -31,6 +31,7 @@ ModuleSpec {
     panels: [
         PanelSpec {
             name: "network"
+            view: "NetworkView"
             title: "Network"
             icon: "wifi"
             group: "connect"

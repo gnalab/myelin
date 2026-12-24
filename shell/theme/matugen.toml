@@ -1,4 +1,4 @@
-# matugen's config for services/Matugen.qml (--config): no templates, no wallpaper to set, so a run only
+# matugen's config for theme/Matugen.qml (--config): no templates, no wallpaper to set, so a run only
 # prints its scheme and ~/.config/matugen is never read
 [config]
 

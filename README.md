@@ -1,8 +1,10 @@
 # myelin
 
+[![check](https://github.com/gnalab/myelin/actions/workflows/check.yml/badge.svg)](https://github.com/gnalab/myelin/actions/workflows/check.yml)
+
 <!-- hero: replace with a desktop screenshot -->
 <p align="center">
-  <img src="assets/desktop.png" alt="myelin on a desktop: the island open with the sound panel" width="720">
+  <img src="docs/images/desktop.png" alt="myelin on a desktop: the island open with the sound panel" width="720">
 </p>
 
 <p align="center">A desktop shell for niri and Hyprland that lives in one notch at the top of the screen.</p>
@@ -15,16 +17,16 @@ own lock screen and idle handling. Built with [Quickshell](https://quickshell.or
 
 <table>
   <tr>
-    <td align="center"><img src="assets/launcher.png" alt="Launcher" width="380"><br>Launcher</td>
-    <td align="center"><img src="assets/media.png" alt="Media" width="380"><br>Media</td>
+    <td align="center"><img src="docs/images/launcher.png" alt="Launcher" width="380"><br>Launcher</td>
+    <td align="center"><img src="docs/images/media.png" alt="Media" width="380"><br>Media</td>
   </tr>
   <tr>
-    <td align="center"><img src="assets/clipboard.png" alt="Clipboard history" width="380"><br>Clipboard history</td>
-    <td align="center"><img src="assets/notifications.png" alt="Notifications" width="380"><br>Notifications</td>
+    <td align="center"><img src="docs/images/clipboard.png" alt="Clipboard history" width="380"><br>Clipboard history</td>
+    <td align="center"><img src="docs/images/notifications.png" alt="Notifications" width="380"><br>Notifications</td>
   </tr>
   <tr>
-    <td align="center"><img src="assets/bar.png" alt="The bar" width="380"><br>Bar</td>
-    <td align="center"><img src="assets/lock.png" alt="Lock screen" width="380"><br>Lock screen</td>
+    <td align="center"><img src="docs/images/bar.png" alt="The bar" width="380"><br>Bar</td>
+    <td align="center"><img src="docs/images/lock.png" alt="Lock screen" width="380"><br>Lock screen</td>
   </tr>
 </table>
 
@@ -231,8 +233,8 @@ niri's file sets only colours: the focus ring and borders stay on or off as `con
 
 ## Develop
 
-`nix develop`, then `quickshell -p shell` runs from source and reloads on save. `nix flake check`
-runs lint, evaluation and the tests; `sh tests/run.sh` runs the suites (options in its header).
+Running from source, the checks and where things go: [CONTRIBUTING.md](CONTRIBUTING.md); how it fits
+together: [docs/architecture.md](docs/architecture.md); security problems: [SECURITY.md](SECURITY.md).
 
 ## Credits
 

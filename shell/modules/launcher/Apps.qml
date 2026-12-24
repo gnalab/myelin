@@ -6,9 +6,10 @@ import Quickshell
 
 import qs.lib
 import qs.services
+import qs.settings
 
 import "../../lib/Hide.js" as Hide
-import "../../services/Match.js" as Match
+import "../../lib/Match.js" as Match
 
 // The launcher's apps: desktop entries except launcher.hide, ordered by match (Match.js) and frecency
 // (AppUsage), started through Launch. Items are made once per scan, so a list keeps its rows.

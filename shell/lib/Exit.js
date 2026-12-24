@@ -20,7 +20,7 @@ function failText(code, tool, label) {
     return k === "timeout" ? "Timed out" : `${label} failed (exit ${code})`;
 }
 
-// A missing command as patterns/Missing shows it: { cmd, text: "<cmd> not found", reason: what it costs }
+// A missing command as ui/patterns/Missing shows it: { cmd, text: "<cmd> not found", reason: what it costs }
 function notFound(cmd, reason) {
     return {
         cmd: cmd,

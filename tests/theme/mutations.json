@@ -71,196 +71,196 @@
  ],
  "switch-knob-white": [
   [
-   "controls/Switch.qml",
+   "ui/controls/Switch.qml",
    "color: root.checked ? Theme.inkOnAccent : Theme.knob",
    "color: Theme.knob"
   ]
  ],
  "matugen-no-color-index": [
   [
-   "services/Matugen.qml",
+   "theme/Matugen.qml",
    ", \"--source-color-index\", \"0\"]",
    "]"
   ]
  ],
  "matugen-no-config": [
   [
-   "services/Matugen.qml",
+   "theme/Matugen.qml",
    "\"--config\", Quickshell.shellPath(\"theme/matugen.toml\"), ",
    ""
   ]
  ],
  "matugen-style-reruns": [
   [
-   "services/Matugen.qml",
+   "theme/Matugen.qml",
    "} else if (!job.busy && !same(inputs, asked)) {",
    "} else if (!job.busy) {"
   ]
  ],
  "matugen-no-settle": [
   [
-   "services/Matugen.qml",
+   "theme/Matugen.qml",
    "    onInputsChanged: if (cache.ready)\n        settle.restart()",
    "    onInputsChanged: if (cache.ready)\n        root.apply()"
   ]
  ],
  "matugen-failure-keeps": [
   [
-   "services/Matugen.qml",
+   "theme/Matugen.qml",
    "        if (s === null) {\n            scheme = null;",
    "        if (s === null) {\n            scheme = scheme;"
   ]
  ],
  "matugen-colour-codes": [
   [
-   "services/Matugen.qml",
+   "theme/Matugen.qml",
    "err.replace(/\\x1b\\[[0-9;]*m/g, \"\")",
    "err"
   ]
  ],
  "matugen-error-header": [
   [
-   "services/Matugen.qml",
+   "theme/Matugen.qml",
    ".find(l => l !== \"\" && l !== \"Error:\")",
    ".find(l => l !== \"\")"
   ]
  ],
  "matugen-cache-unread": [
   [
-   "services/Matugen.qml",
+   "theme/Matugen.qml",
    "                root.scheme = value;\n",
    "                root.scheme = null;\n"
   ]
  ],
  "matugen-opens-on-gnome": [
   [
-   "services/Matugen.qml",
+   "theme/Matugen.qml",
    "if (!wanted || cache.path !== \"\" || opening)",
    "if (cache.path !== \"\" || opening)"
   ]
  ],
  "matugen-light-from-dark": [
   [
-   "services/Matugen.qml",
+   "theme/Matugen.qml",
    "const light = rolesOf(d?.colors, c => c?.light?.color);",
    "const light = rolesOf(d?.colors, c => c?.dark?.color);"
   ]
  ],
  "matugen-runs-without-image": [
   [
-   "services/Matugen.qml",
+   "theme/Matugen.qml",
    "theme.source === \"custom\" || image !== \"\" ?",
    "theme.source !== \"gnome\" ?"
   ]
  ],
  "matugen-no-scheme-gone": [
   [
-   "services/Matugen.qml",
+   "theme/Matugen.qml",
    "        if (inputs === null) {\n            scheme = null;",
    "        if (inputs === null) {\n            scheme = scheme;"
   ]
  ],
  "matugen-stale-result-kept": [
   [
-   "services/Matugen.qml",
+   "theme/Matugen.qml",
    "        if (!same(ran, inputs)) {\n",
    "        if (false) {\n"
   ]
  ],
  "theme-export-always": [
   [
-   "services/ThemeExport.qml",
+   "theme/ThemeExport.qml",
    "        active: Object.values(Settings.values.theme.export).some(v => v === true)\n",
    "        active: true\n"
   ]
  ],
  "theme-export-all-enabled": [
   [
-   "services/ThemeExport.qml",
+   "theme/ThemeExport.qml",
    "`enabled = ${on[t.id] === true}`",
    "`enabled = true`"
   ]
  ],
  "theme-export-no-hook": [
   [
-   "services/ThemeExport.qml",
+   "theme/ThemeExport.qml",
    "                if (t.hook !== \"\")\n                    lines.push(`post_hook = ${tomlString(t.hook)}`);\n",
    ""
   ]
  ],
  "theme-export-runs-unchanged": [
   [
-   "services/ThemeExport.qml",
+   "theme/ThemeExport.qml",
    "            } else if (stamp.text() !== s && failed !== s) {\n",
    "            } else if (failed !== s) {\n"
   ]
  ],
  "theme-export-failed-repeats": [
   [
-   "services/ThemeExport.qml",
+   "theme/ThemeExport.qml",
    "            } else if (stamp.text() !== s && failed !== s) {\n",
    "            } else if (stamp.text() !== s) {\n"
   ]
  ],
  "theme-export-stamp-on-failure": [
   [
-   "services/ThemeExport.qml",
+   "theme/ThemeExport.qml",
    "            if (code === 0)\n                write(stamp, ran);\n            else\n                failed = ran;\n",
    "            write(stamp, ran);\n"
   ]
  ],
  "theme-export-stamp-unwritten": [
   [
-   "services/ThemeExport.qml",
+   "theme/ThemeExport.qml",
    "            if (code === 0)\n                write(stamp, ran);\n            else\n                failed = ran;\n",
    "            if (code !== 0)\n                failed = ran;\n"
   ]
  ],
  "theme-export-stamp-no-templates": [
   [
-   "services/ThemeExport.qml",
+   "theme/ThemeExport.qml",
    "Qt.md5(Array.from(templates.instances, v => (v as FileView).text()).join(\"\") + configText",
    "Qt.md5(configText"
   ]
  ],
  "theme-export-user-shell": [
   [
-   "services/ThemeExport.qml",
+   "theme/ThemeExport.qml",
    "            environment: ({\n                    SHELL: \"sh\"\n                })\n",
    ""
   ]
  ],
  "theme-export-alpha-raw": [
   [
-   "services/ThemeExport.qml",
+   "theme/ThemeExport.qml",
    "(v * c.a + u * (1 - c.a))",
    "(v)"
   ]
  ],
  "theme-export-mode-fixed": [
   [
-   "services/ThemeExport.qml",
+   "theme/ThemeExport.qml",
    "                mode: theme.light ? \"light\" : \"dark\",\n",
    "                mode: \"dark\",\n"
   ]
  ],
  "theme-export-md3-primary": [
   [
-   "services/ThemeExport.qml",
+   "theme/ThemeExport.qml",
    "                primary: \"accent\",\n",
    "                primary: \"accentInk\",\n"
   ]
  ],
  "theme-export-config-unwatched": [
   [
-   "services/ThemeExport.qml",
+   "theme/ThemeExport.qml",
    "        onConfigTextChanged: settle.restart()\n",
    ""
   ]
  ],
  "theme-export-warn-raw": [
   [
-   "services/ThemeExport.qml",
+   "theme/ThemeExport.qml",
    "err.replace(/\\x1b\\[[0-9;]*m/g, \"\")",
    "err"
   ]

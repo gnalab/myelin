@@ -1,7 +1,7 @@
 import QtQuick
 
-import qs.island.bar
-import qs.services
+import qs.island
+import qs.settings
 
 // The probe's bar part (the flake check modules-probe): its key's text
 BarPart {

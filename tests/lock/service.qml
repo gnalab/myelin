@@ -8,6 +8,8 @@ import QtQuick
 import Quickshell
 
 import qs.services
+import qs.services.bus
+import qs.settings
 import qs.testlib
 
 ShellRoot {

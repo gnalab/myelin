@@ -4,8 +4,9 @@ import QtQuick
 
 import qs.lib
 import qs.services
+import qs.settings
 import qs.theme
-import qs.widgets
+import qs.ui.widgets
 
 // One monitor's lock screen: the background, a hidden field that takes the keyboard, and on the main
 // monitor the face (GDM's layout: clock and date at rest; a key or click brings up the prompt). Every

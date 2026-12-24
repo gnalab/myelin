@@ -2,13 +2,13 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-import qs.controls
+import qs.ui.controls
 import qs.island
 import qs.lib
-import qs.patterns
-import qs.services
+import qs.ui.patterns
+import qs.settings
 import qs.theme
-import qs.widgets
+import qs.ui.widgets
 
 // Clipboard panel: pinned entries, a Divider, the history; typing searches. The selected row shows Pin
 // and Remove and opens (whole text, image preview) when a key or click selected it, not the pointer

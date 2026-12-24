@@ -1,7 +1,7 @@
 # Maintainer: gnalab <maintainer@example.invalid>
 # Dependencies as in aur/myelin/PKGBUILD. Push to the AUR only when this file changes.
 pkgname=myelin-git
-pkgver=0.1.16
+pkgver=0.1.24
 pkgdesc='Dynamic-Island-style desktop shell for niri and Hyprland'
 arch=('x86_64' 'aarch64')
 url='https://github.com/gnalab/myelin'

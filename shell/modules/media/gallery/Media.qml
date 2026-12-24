@@ -6,6 +6,7 @@ import Quickshell
 
 import qs.lib
 import qs.services
+import qs.settings
 
 import "Players.js" as Players
 

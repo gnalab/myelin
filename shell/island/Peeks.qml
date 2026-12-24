@@ -5,7 +5,7 @@ import QtQuick
 import Quickshell
 
 import qs.registry
-import qs.services
+import qs.settings
 
 // The peek rules: which event peeks, and when. Events come in through level(), status() and pickLater();
 // sources (PeekSource) keep what they have waiting. One peek at a time:

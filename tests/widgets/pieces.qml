@@ -7,9 +7,9 @@ import QtTest
 import Quickshell
 import Quickshell.Widgets
 
-import qs.patterns
+import qs.ui.patterns
 import qs.theme
-import qs.widgets
+import qs.ui.widgets
 import qs.testlib
 
 ShellRoot {

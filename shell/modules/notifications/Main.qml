@@ -10,6 +10,7 @@ import Quickshell.Services.Notifications
 
 import qs.island
 import qs.services
+import qs.services.bus
 
 Scope {
     NotificationSource {}

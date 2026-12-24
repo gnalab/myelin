@@ -6,7 +6,7 @@ import Quickshell
 import Quickshell.Services.SystemTray
 
 import qs.lib
-import qs.services
+import qs.settings
 
 import "TrayItems.js" as TrayItems
 

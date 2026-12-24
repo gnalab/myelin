@@ -5,7 +5,7 @@ import QtQuick
 import Quickshell
 
 import qs.theme
-import qs.widgets
+import qs.ui.widgets
 import qs.testlib
 
 ShellRoot {

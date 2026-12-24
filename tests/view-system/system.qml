@@ -1,6 +1,6 @@
-import qs.controls
-import qs.patterns
-import qs.widgets
+import qs.ui.controls
+import qs.ui.patterns
+import qs.ui.widgets
 
 // tests/view-system, cut into the gallery shell (`root`, `body`, `screen`, `pointer` are the gallery's).
 // Notifications is the gallery's fixture; Settings the real one with a scenario's settings loaded.

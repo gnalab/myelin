@@ -7,7 +7,7 @@ import Quickshell.Bluetooth
 
 import Myelin.Bluez
 
-import qs.services
+import qs.settings
 
 import "BtState.js" as BtState
 import "PairKinds.js" as PairKinds

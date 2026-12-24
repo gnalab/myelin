@@ -88,6 +88,7 @@ ModuleSpec {
     panels: [
         PanelSpec {
             name: "clipboard"
+            view: "ClipboardView"
             title: "Clipboard"
             icon: "clipboard"
             group: "find"

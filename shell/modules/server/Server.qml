@@ -5,7 +5,7 @@ import QtQuick
 import Quickshell
 
 import qs.lib
-import qs.services
+import qs.settings
 
 import "ServerModel.js" as ServerModel
 

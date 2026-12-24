@@ -3,13 +3,14 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Services.UPower
 
-import qs.controls
+import qs.ui.controls
 import qs.island
 import qs.lib
-import qs.patterns
+import qs.ui.patterns
 import qs.services
+import qs.settings
 import qs.theme
-import qs.widgets
+import qs.ui.widgets
 
 // Power panel: battery header (with a battery), profile switcher (with power-profiles-daemon), a tile per
 // power.actions entry. Awake keeps the panel open; other tiles close the island and run. `asks` actions

@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-import qs.services
+import qs.settings
 import qs.theme
 
 // One monitor's idle dim: an overlay layer surface ("myelin-dim") that fades to idle.dimOpacity black while

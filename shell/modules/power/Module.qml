@@ -32,6 +32,7 @@ ModuleSpec {
     panels: [
         PanelSpec {
             name: "power"
+            view: "PowerView"
             title: "Power"
             icon: "power"
             group: "system"

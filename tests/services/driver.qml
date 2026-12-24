@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.services
+import qs.theme
 
 // Services suite driver: runs $TIMELINE ([[ms, action], ...]) against the real Spectrum or GnomeTheme
 // ($SVC), logs "EV <text>".

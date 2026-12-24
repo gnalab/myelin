@@ -159,7 +159,7 @@ def add(m, main=False, view=None, sections=()):
     list_edit("Modules.qml", "import qs.registry\n", "import qs.registry\n" + imp)
     list_edit("Modules.qml", "all: [\n", "all: [\n        M_%s.Module {},\n" % m)
     if main:
-        list_edit("Mains.qml", "import qs.services\n", "import qs.services\n" + imp)
+        list_edit("Mains.qml", "import qs.settings\n", "import qs.settings\n" + imp)
         list_edit(
             "Mains.qml",
             "Scope {\n",
@@ -167,9 +167,7 @@ def add(m, main=False, view=None, sections=()):
             "        M_%s.Main {}\n    }\n\n" % (m, m),
         )
     if view or sections:
-        list_edit(
-            "Panels.qml", "import qs.island.views\n", "import qs.island.views\n" + imp
-        )
+        list_edit("Panels.qml", "import qs.island\n", "import qs.island\n" + imp)
     if view:
         list_edit(
             "Panels.qml",

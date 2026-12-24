@@ -1,6 +1,6 @@
-import qs.controls
-import qs.patterns
-import qs.widgets
+import qs.ui.controls
+import qs.ui.patterns
+import qs.ui.widgets
 
 // tests/view-options, cut into the gallery shell (`root`, `body`, `screen`, `pointer` are the gallery's).
 // Settings is the real one with a scenario's settings loaded; a step resets what it overrides.

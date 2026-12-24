@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
 
-import qs.services
+import qs.settings
 import qs.theme
 
 // The island's outline: the header (rest notch, peek or bar) with the dock as a lip under the bar, an open

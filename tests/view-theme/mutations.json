@@ -1,63 +1,63 @@
 {
  "theme-accent-always": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "all.filter(r => r.key !== \"theme.accent\" || theme.source === \"custom\")",
    "all.filter(r => true)"
   ]
  ],
  "theme-wallpaper-always": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "return missing === null && (v === \"custom\" || hasWallpaper);",
    "return missing === null;"
   ]
  ],
  "theme-matugen-ignored": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "return missing === null && (v === \"custom\" || hasWallpaper);",
    "return v === \"custom\" || hasWallpaper;"
   ]
  ],
  "theme-note-wallpaper-first": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "sourceNote: missing !== null ? missing.text : !hasWallpaper ? \"Wallpaper needs an image\" : \"\"",
    "sourceNote: !hasWallpaper ? \"Wallpaper needs an image\" : missing !== null ? missing.text : \"\""
   ]
  ],
  "theme-note-none": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "sourceNote: missing !== null ? missing.text : !hasWallpaper ? \"Wallpaper needs an image\" : \"\"",
    "sourceNote: \"\""
   ]
  ],
  "theme-gnome-name": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "            return \"GNOME\";\n",
    "            return \"Gnome\";\n"
   ]
  ],
  "theme-scheme-name": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "v.replace(/^scheme-/, \"\").replace(/-/g, \" \")",
    "v.replace(/-/g, \" \")"
   ]
  ],
  "theme-greyed-steps": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "return item !== null && !item.waiting ? item : null;",
    "return item;"
   ]
  ],
  "theme-enter-no-wrap": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "item.segments.stepBy(1, true);",
    "item.segments.stepBy(1);"
   ]
@@ -71,56 +71,56 @@
  ],
  "theme-contrast-step": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "Steps.stepped(theme.contrast, steps, Settings.entryOf[key].step, rule.min, rule.max)",
    "Steps.stepped(theme.contrast, steps, 0.1, rule.min, rule.max)"
   ]
  ],
  "theme-accent-from-typed": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "presets[at < 0 ? (steps > 0 ? 0 : presets.length - 1) :",
    "presets[at < 0 ? 0 :"
   ]
  ],
  "theme-accent-no-clamp": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "Math.max(0, Math.min(presets.length - 1, at + steps))]",
    "(at + steps + presets.length) % presets.length]"
   ]
  ],
  "theme-no-ctrl-jk": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "|| ctrl && (event.key === Qt.Key_J || event.key === Qt.Key_K)",
    ""
   ]
  ],
  "theme-no-wrap": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "move(event.key === Qt.Key_Down || event.key === Qt.Key_J ? 1 : -1, true);",
    "move(event.key === Qt.Key_Down || event.key === Qt.Key_J ? 1 : -1, false);"
   ]
  ],
  "theme-no-clamp-on-count": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "    onCountChanged: selected = Math.min(selected, Math.max(0, count - 1))\n",
    "    onCountChanged: {}\n"
   ]
  ],
  "theme-no-reset-on-open": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "            refused = null;\n            selected = 0;\n",
    "            refused = null;\n"
   ]
  ],
  "theme-help-no-question": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "    helpQuestion: true\n",
    "    helpQuestion: false\n"
   ]
@@ -134,77 +134,77 @@
  ],
  "theme-row-no-reason": [
   [
-   "island/views/ThemeRow.qml",
+   "panels/ThemeRow.qml",
    "waiting ? Settings.needsText(entry.needs) : ",
    ""
   ]
  ],
  "theme-row-control-live": [
   [
-   "island/views/ThemeRow.qml",
+   "panels/ThemeRow.qml",
    "        enabled: !row.waiting\n",
    "        enabled: true\n"
   ]
  ],
  "theme-row-refusal-plain": [
   [
-   "island/views/ThemeRow.qml",
+   "panels/ThemeRow.qml",
    "subtitleColor: refusal !== \"\" ? Theme.warn : Theme.inkMuted",
    "subtitleColor: Theme.inkMuted"
   ]
  ],
  "theme-ring-always": [
   [
-   "widgets/Swatch.qml",
+   "ui/widgets/Swatch.qml",
    "        visible: root.selected\n",
    "        visible: true\n"
   ]
  ],
  "theme-field-no-commit": [
   [
-   "patterns/ValueField.qml",
+   "ui/patterns/ValueField.qml",
    "        if (text !== current)\n            committed(text);\n",
    ""
   ]
  ],
  "theme-field-esc-keeps": [
   [
-   "patterns/ValueField.qml",
+   "ui/patterns/ValueField.qml",
    "        else if (event.key === Qt.Key_Escape)\n            setText(current);\n",
    ""
   ]
  ],
  "theme-field-not-followed": [
   [
-   "patterns/ValueField.qml",
+   "ui/patterns/ValueField.qml",
    "    onCurrentChanged: if (!activeFocus)\n        setText(current)\n",
    ""
   ]
  ],
  "theme-contrast-no-typing": [
   [
-   "island/views/ThemeRow.qml",
+   "panels/ThemeRow.qml",
    "            typing: true\n",
    "            typing: false\n"
   ]
  ],
  "segmented-steps-greyed": [
   [
-   "controls/Segmented.qml",
+   "ui/controls/Segmented.qml",
    " && j !== i && !usable(j))",
    " && j !== i && false)"
   ]
  ],
  "segmented-greyed-clicks": [
   [
-   "controls/Segmented.qml",
+   "ui/controls/Segmented.qml",
    "        enabled: root.usable(index)\n",
    "        enabled: true\n"
   ]
  ],
  "segmented-greyed-drawn": [
   [
-   "controls/Segmented.qml",
+   "ui/controls/Segmented.qml",
    "            opacity: segment.enabled ? 1 : Theme.disabledOpacity\n",
    "            opacity: 1\n"
   ]
@@ -226,77 +226,77 @@
  ],
  "theme-field-hover-keeps": [
   [
-   "island/views/ThemeRow.qml",
+   "panels/ThemeRow.qml",
    "    onSelectedChanged: if (!selected && field?.activeFocus)\n        view.forceActiveFocus()\n",
    ""
   ]
  ],
  "theme-always-keyboard": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "    wantsKeyboard: typing\n",
    "    wantsKeyboard: true\n"
   ]
  ],
  "theme-typing-unset": [
   [
-   "island/views/ThemeRow.qml",
+   "panels/ThemeRow.qml",
    "                value: accent.field.activeFocus\n",
    "                value: false\n"
   ]
  ],
  "theme-typing-steps": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "        if (ctrl || typing)\n",
    "        if (ctrl)\n"
   ]
  ],
  "theme-export-enter-only-on": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "change(rows[index].key, !exportOn(target));",
    "change(rows[index].key, true);"
   ]
  ],
  "theme-export-enter-without-matugen": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "            if (missing === null)\n                change(rows[index].key",
    "            change(rows[index].key"
   ]
  ],
  "theme-export-no-ctrl-c": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "        if (ctrl && event.key === Qt.Key_C && rows[selected]?.target) {",
    "        if (false) {"
   ]
  ],
  "theme-export-no-note": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "missing !== null ? missing.text + \": nothing is exported\" : \"\"",
    "\"\""
   ]
  ],
  "theme-export-switch-live": [
   [
-   "island/views/ExportRow.qml",
+   "panels/ExportRow.qml",
    "            enabled: row.view.missing === null\n",
    ""
   ]
  ],
  "theme-export-not-muted": [
   [
-   "island/views/ExportRow.qml",
+   "panels/ExportRow.qml",
    "    muted: view.missing !== null\n",
    ""
   ]
  ],
  "theme-export-copy-always": [
   [
-   "island/views/ExportRow.qml",
+   "panels/ExportRow.qml",
    "            visible: row.hovered || row.selected\n",
    ""
   ]
@@ -310,42 +310,42 @@
  ],
  "theme-export-reveal-in-own-list": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "            exportList.reveal(index - keyRows.length, ahead);\n",
    "            list.reveal(index, ahead);\n"
   ]
  ],
  "theme-export-hover-index": [
   [
-   "island/views/ThemeView.qml",
+   "panels/ThemeView.qml",
    "onPicked: index => root.selected = root.keyRows.length + index",
    "onPicked: index => root.selected = index"
   ]
  ],
  "theme-level-padded-in-row": [
   [
-   "patterns/LevelRow.qml",
+   "ui/patterns/LevelRow.qml",
    "horizontalPadding: inRow ? 0 : Theme.rowPadding",
    "horizontalPadding: Theme.rowPadding"
   ]
  ],
  "theme-end-not-shared": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "    readonly property int endShare: Math.round(width * Theme.rowDetailShare)\n",
    "    readonly property int endShare: -1\n"
   ]
  ],
  "theme-swatch-no-ring-room": [
   [
-   "widgets/Swatch.qml",
+   "ui/widgets/Swatch.qml",
    "(selectable ? 2 * Theme.selectedBorder : 0)",
    "0"
   ]
  ],
  "theme-swatches-row-gap": [
   [
-   "patterns/ColourField.qml",
+   "ui/patterns/ColourField.qml",
    "    spacing: Theme.lineGap\n",
    "    spacing: Theme.rowPadding\n"
   ]

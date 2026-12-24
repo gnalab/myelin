@@ -72,8 +72,12 @@ add_custom_command(
     VERBATIM
 )
 add_custom_target(myelin-xkb-layouts ALL DEPENDS "${xkb_layouts}")
+# Not installed: the modules' gallery stand-ins (modules/*/gallery/, the gallery takes them from the
+# source) and quickshell's language server file (.qmlls.ini, written into a checkout's shell/)
 install(DIRECTORY shell/ DESTINATION "${CMAKE_INSTALL_DATADIR}/myelin"
-    PATTERN xkb-layouts.json EXCLUDE)
+    PATTERN xkb-layouts.json EXCLUDE
+    PATTERN gallery EXCLUDE
+    PATTERN .qmlls.ini EXCLUDE)
 install(FILES "${xkb_layouts}" DESTINATION "${CMAKE_INSTALL_DATADIR}/myelin/services")
 
 # The default fonts (Adwaita Sans and Mono), for the shell only: the launcher points FONTCONFIG_FILE at

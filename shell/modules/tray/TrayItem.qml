@@ -4,9 +4,8 @@ import QtQuick
 import Quickshell.Services.SystemTray
 
 import qs.island
-import qs.island.bar
-import qs.services
-import qs.widgets
+import qs.settings
+import qs.ui.widgets
 
 // A tray item's icon (TrayIcon): left click activates, middle click secondary-activates, right click opens
 // TrayMenu, the wheel scrolls (raw deltas, 120 per notch). Under tray.tint drawn in `tint`, except under the

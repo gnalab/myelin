@@ -1,0 +1,59 @@
+name: Bug
+description: Something in myelin does not work as described.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: One problem per issue. A security problem (getting past the lock screen, PAM, Bluetooth pairing) goes to SECURITY.md instead.
+  - type: input
+    id: version
+    attributes:
+      label: myelin version
+      description: The release (VERSION), or from a checkout `git rev-parse --short HEAD`.
+    validations:
+      required: true
+  - type: dropdown
+    id: compositor
+    attributes:
+      label: Compositor
+      options: [niri, Hyprland]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Compositor and Quickshell versions
+      description: "`niri --version` or `hyprctl version`, and `quickshell --version`."
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Installed with
+      options: [NixOS module, Nix package, AUR (myelin), AUR (myelin-git), CMake from source, quickshell -p shell from a checkout]
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options: [Bar, Dock, Peek, A panel, Side monitor strip, Lock screen, Idle, Settings, Theme, Install or start]
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      description: Steps to see it. A screenshot or a short recording helps with anything visual.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: "`journalctl --user -u myelin -b`, the lines around the problem."
+      render: text
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings
+      description: The part of `~/.config/myelin/settings.json` that touches it, if any.
+      render: json

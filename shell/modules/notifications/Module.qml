@@ -240,6 +240,7 @@ ModuleSpec {
     panels: [
         PanelSpec {
             name: "notifications"
+            view: "NotificationsView"
             title: "Notifications"
             icon: "bell"
             group: "system"

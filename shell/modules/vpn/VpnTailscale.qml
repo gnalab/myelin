@@ -5,6 +5,7 @@ import Quickshell
 
 import qs.lib
 import qs.services
+import qs.settings
 
 import "TailscaleStatus.js" as TailscaleStatus
 import "VpnModel.js" as VpnModel

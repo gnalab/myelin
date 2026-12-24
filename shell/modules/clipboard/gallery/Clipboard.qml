@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 
 import qs.services
+import qs.settings
 
 import "Clip.js" as Clip
 

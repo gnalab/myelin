@@ -8,7 +8,7 @@ import Quickshell
 
 import qs.island
 import qs.modules.display
-import qs.services
+import qs.settings
 import qs.testlib
 
 ShellRoot {

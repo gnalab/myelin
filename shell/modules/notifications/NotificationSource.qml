@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 
 import qs.island
-import qs.services
+import qs.settings
 
 // Notifications.queue as a peek source for kinds "notification" and "summary". Entries rank and pass
 // the fullscreen check by their own kind (NotificationPeeks.kindOf), peek by priority, then in order;

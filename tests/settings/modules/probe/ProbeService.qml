@@ -5,7 +5,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-import qs.services
+import qs.settings
 
 Singleton {
     readonly property int interval: Settings.values.probe.interval

@@ -11,21 +11,21 @@
 }:
 
 # `nix run .#gallery`: every view and state of the island, the side strip and the lock screen rendered to
-# PNGs, with index.html, tokens.md, coverage.md and a zip. The gallery shell (gallery/shell.qml) runs the
-# package's views over fixture services in a nested niri with its own XDG folders, its own session bus and
-# no system bus, so nothing of the real session is read or changed.
+# PNGs, with index.html, tokens.md, coverage.md and a zip. The gallery shell (tools/gallery/shell.qml) runs
+# the package's views over fixture services in a nested niri with its own XDG folders, its own session bus
+# and no system bus, so nothing of the real session is read or changed.
 # --offscreen renders without Wayland, with the software renderer (output stamped "draft", not zipped).
 let
   py = python3.withPackages (p: [ p.pillow ]);
 
   images = runCommand "myelin-gallery-images" { nativeBuildInputs = [ py ]; } ''
-    python3 ${./gallery/images.py} $out
+    python3 ${../tools/gallery/images.py} $out
   '';
 
   mkConfig =
     name: flags:
     runCommand name { nativeBuildInputs = [ python3 ]; } ''
-      python3 ${./gallery/patch.py} ${flags} ${myelin}/share/myelin $out ${./gallery} ${images}
+      python3 ${../tools/gallery/patch.py} ${flags} ${myelin}/share/myelin ${../shell} $out ${../tools/gallery} ${images}
     '';
 
   config = mkConfig "myelin-gallery-config" "";
@@ -184,8 +184,8 @@ writeShellApplication {
     flags=()
     if [ "$offscreen" = 1 ]; then name="$name-draft"; flags+=(--draft); fi
     if [ -n "$only" ]; then name="$name-partial"; flags+=(--partial); fi
-    python3 ${./gallery/finish.py} --run "$run" --out "$out/$name" \
-      --scenarios "$cfg/gallery/scenarios.json" --coverage ${./gallery/coverage.json} \
+    python3 ${../tools/gallery/finish.py} --run "$run" --out "$out/$name" \
+      --scenarios "$cfg/gallery/scenarios.json" --coverage ${../tools/gallery/coverage.json} \
       --zip "$out/$name.zip" "''${flags[@]}"
     rm -rf "''${run:?}/raw"
     echo "Folder: $out/$name (open index.html)"

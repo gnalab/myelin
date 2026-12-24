@@ -22,7 +22,7 @@ export SUITE=frame
 
 frame() {
   CFG=$W/cfg-frame
-  galleryqml "$CFG" "$S/frame.qml" qs.patterns qs.island.views
+  galleryqml "$CFG" "$S/frame.qml" qs.ui.patterns
   edit "$CFG/shell.qml" "import QtQuick
 " "import QtQuick
 import QtQuick.Layouts

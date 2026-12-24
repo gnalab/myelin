@@ -7,6 +7,7 @@ import Quickshell.Services.Notifications
 
 import qs.lib
 import qs.services
+import qs.settings
 
 import "History.js" as History
 

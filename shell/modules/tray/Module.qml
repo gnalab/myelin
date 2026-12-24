@@ -41,6 +41,7 @@ ModuleSpec {
     panels: [
         PanelSpec {
             name: "tray"
+            view: "TrayView"
             title: "Tray"
             icon: "inbox"
             group: ""
@@ -50,6 +51,7 @@ ModuleSpec {
     barParts: [
         BarPartSpec {
             name: "tray"
+            view: "TrayPart"
             zone: "right"
             order: 20
             folds: true

@@ -201,63 +201,63 @@
  ],
  "connect-empty-one-line": [
   [
-   "patterns/EmptyState.qml",
+   "ui/patterns/EmptyState.qml",
    "return 2 * box.rowHeight + Theme.rowGap;",
    "return Theme.emptyHeight;"
   ]
  ],
  "connect-form-line-short": [
   [
-   "patterns/FormRow.qml",
+   "ui/patterns/FormRow.qml",
    "implicitHeight: Math.max(Theme.rowHeight, implicitContentHeight + topPadding + bottomPadding)",
    "implicitHeight: implicitContentHeight + topPadding + bottomPadding"
   ]
  ],
  "connect-form-gap": [
   [
-   "patterns/Form.qml",
+   "ui/patterns/Form.qml",
    "spacing: Theme.rowGap",
    "spacing: Theme.groupGap"
   ]
  ],
  "connect-actions-inset": [
   [
-   "patterns/FormActions.qml",
+   "ui/patterns/FormActions.qml",
    "horizontalPadding: Theme.rowPadding",
    "horizontalPadding: 0"
   ]
  ],
  "connect-actions-short": [
   [
-   "patterns/FormActions.qml",
+   "ui/patterns/FormActions.qml",
    "implicitHeight: Math.max(Theme.rowHeight, implicitContentHeight + topPadding + bottomPadding)",
    "implicitHeight: implicitContentHeight + topPadding + bottomPadding"
   ]
  ],
  "connect-note-no-inset": [
   [
-   "patterns/Note.qml",
+   "ui/patterns/Note.qml",
    "horizontalPadding: Theme.rowPadding",
    "horizontalPadding: 0"
   ]
  ],
  "connect-form-line-no-inset": [
   [
-   "patterns/FormRow.qml",
+   "ui/patterns/FormRow.qml",
    "horizontalPadding: Theme.rowPadding",
    "horizontalPadding: 0"
   ]
  ],
  "connect-box-stands-for-nothing": [
   [
-   "patterns/Box.qml",
+   "ui/patterns/Box.qml",
    "readonly property real restRoom: standsFor !== null ? standsFor.implicitHeight : -((parent as ColumnLayout)?.spacing ?? 0)",
    "readonly property real restRoom: standsFor !== null ? 0 : -((parent as ColumnLayout)?.spacing ?? 0)"
   ]
  ],
  "connect-box-gap-kept": [
   [
-   "patterns/Box.qml",
+   "ui/patterns/Box.qml",
    "readonly property real restRoom: standsFor !== null ? standsFor.implicitHeight : -((parent as ColumnLayout)?.spacing ?? 0)",
    "readonly property real restRoom: standsFor !== null ? standsFor.implicitHeight : 0"
   ]
@@ -292,14 +292,14 @@
  ],
  "listbox-all-made-ignored": [
   [
-   "patterns/ListBox.qml",
+   "ui/patterns/ListBox.qml",
    "        when: root.allMade\n",
    "        when: false\n"
   ]
  ],
  "listbox-ground-ignored": [
   [
-   "patterns/ListBox.qml",
+   "ui/patterns/ListBox.qml",
    "        flick: root\n        ground: root.ground\n",
    "        flick: root\n"
   ]
@@ -327,7 +327,7 @@
  ],
  "box-height-by-shown": [
   [
-   "patterns/Box.qml",
+   "ui/patterns/Box.qml",
    "implicitHeight: column.implicitHeight + (body.shown ? Theme.rowInset : 0)",
    "implicitHeight: column.implicitHeight + (body.visible ? Theme.rowInset : 0)"
   ]
@@ -355,7 +355,7 @@
  ],
  "connect-state-word-body": [
   [
-   "widgets/StateWord.qml",
+   "ui/widgets/StateWord.qml",
    "    role: \"strong\"\n",
    "    role: \"body\"\n"
   ]
@@ -391,11 +391,11 @@
   ["modules/network/PairBox.qml", "            kind: \"primary\"\n", "            kind: \"secondary\"\n"]
  ],
  "connect-header-tabs-on-line": [
-  ["patterns/PanelHeader.qml", "line !== null && !line.hasTabs", "line !== null"]
+  ["ui/patterns/PanelHeader.qml", "line !== null && !line.hasTabs", "line !== null"]
  ],
  "connect-tab-list-a-part": [
   [
-   "patterns/Section.qml",
+   "ui/patterns/Section.qml",
    "section !== null && section.title !== \"\"",
    "section !== null"
   ]

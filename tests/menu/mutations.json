@@ -22,7 +22,7 @@
  ],
  "menu-submenu-never-left": [
   [
-   "patterns/Menu.qml",
+   "ui/patterns/Menu.qml",
    "    cascade: true\n",
    "    cascade: false\n"
   ]
@@ -50,14 +50,14 @@
  ],
  "menu-clicks-pass-on": [
   [
-   "patterns/Menu.qml",
+   "ui/patterns/Menu.qml",
    "    modal: true\n",
    "    modal: false\n"
   ]
  ],
  "menu-no-keyboard": [
   [
-   "patterns/Menu.qml",
+   "ui/patterns/Menu.qml",
    "    focus: true\n    cascade",
    "    focus: false\n    cascade"
   ]
@@ -71,7 +71,7 @@
  ],
  "menu-click-off-ignored": [
   [
-   "patterns/Menu.qml",
+   "ui/patterns/Menu.qml",
    "    dim: false\n",
    "    dim: false\n    closePolicy: T.Popup.CloseOnEscape\n"
   ]
@@ -99,7 +99,7 @@
  ],
  "menu-submenu-below-surface": [
   [
-   "patterns/Menu.qml",
+   "ui/patterns/Menu.qml",
    "    margins: 0\n",
    "    margins: -1\n"
   ]

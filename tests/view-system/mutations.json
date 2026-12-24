@@ -57,7 +57,7 @@
  ],
  "system-muteblock-ignores-off": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "!overridesOn ? \"Declared in settings.json\" : overridesBroken",
    "false ? \"Declared in settings.json\" : overridesBroken"
   ]
@@ -78,35 +78,35 @@
  ],
  "system-changed-count-text": [
   [
-   "island/views/SettingsRow.qml",
+   "panels/SettingsRow.qml",
    "            text: String(row.changedCount)\n",
    "            text: `${row.changedCount} changed`\n"
   ]
  ],
  "system-changed-count-hidden": [
   [
-   "island/views/SettingsRow.qml",
+   "panels/SettingsRow.qml",
    "            objectName: \"changedCount\"\n            visible: row.changedCount > 0\n",
    "            objectName: \"changedCount\"\n            visible: false\n"
   ]
  ],
  "system-copy-noop": [
   [
-   "island/views/SettingsRow.qml",
+   "panels/SettingsRow.qml",
    "            visible: row.asText && (row.hovered || row.selected)\n            icon.name: \"copy\"\n            name: \"Copy as JSON\"\n            onClicked: row.view.copy(row.modelData)\n",
    "            visible: row.asText && (row.hovered || row.selected)\n            icon.name: \"copy\"\n            name: \"Copy as JSON\"\n            onClicked: {}\n"
   ]
  ],
  "system-copy-hover-only": [
   [
-   "island/views/SettingsRow.qml",
+   "panels/SettingsRow.qml",
    "            visible: row.asText && (row.hovered || row.selected)\n",
    "            visible: row.asText && row.hovered\n"
   ]
  ],
  "system-choice-always-segmented": [
   [
-   "island/views/SettingsRow.qml",
+   "panels/SettingsRow.qml",
    "            readonly property bool segmented: choices.length <= segments.maxSegments && segments.implicitWidth <= row.width / 2\n",
    "            readonly property bool segmented: true\n"
   ]
@@ -127,42 +127,42 @@
  ],
  "system-choice-enter-cycles": [
   [
-   "island/views/SettingsView.qml",
+   "panels/SettingsView.qml",
    "        if ((row.kind === \"enum\" || row.kind === \"output\") && list.itemAtIndex(selected - topCount)?.openChoices())\n            return;\n",
    ""
   ]
  ],
  "system-output-unnamed": [
   [
-   "island/views/SettingsRow.qml",
+   "panels/SettingsRow.qml",
    "Quickshell.screens.filter(s => s.name !== \"\").map(",
    "Quickshell.screens.map("
   ]
  ],
  "system-sections-title": [
   [
-   "island/views/SettingsView.qml",
+   "panels/SettingsView.qml",
    "                    title: section?.title || Settings.titleOf(n),\n",
    "                    title: Settings.titleOf(n),\n"
   ]
  ],
  "system-sections-icon": [
   [
-   "island/views/SettingsView.qml",
+   "panels/SettingsView.qml",
    "                    icon: section?.icon || \"settings\"\n",
    "                    icon: \"settings\"\n"
   ]
  ],
  "system-enable-label-panel-only": [
   [
-   "services/Settings.qml",
+   "settings/Schema.js",
    " ?? titledSection(m.sections);",
    ";"
   ]
  ],
  "system-enable-label-unsorted": [
   [
-   "services/Settings.qml",
+   "settings/Schema.js",
    ".filter(s => s.title !== \"\").sort((a, b) => a.order - b.order)[0] ?? null;",
    ".filter(s => s.title !== \"\")[0] ?? null;"
   ]
@@ -211,14 +211,14 @@
  ],
  "system-header-glyph-colour-lost": [
   [
-   "patterns/HeaderLine.qml",
+   "ui/patterns/HeaderLine.qml",
    "    property alias glyphColor: glyphIcon.color\n",
    "    property color glyphColor\n"
   ]
  ],
  "system-notice-own-text": [
   [
-   "island/views/SettingsView.qml",
+   "panels/SettingsView.qml",
    "title: Settings.overridesBlocked || \"Declared in settings.json\",",
    "title: Settings.overridesOn ? \"Declared in settings.json\" : \"Read-only\","
   ]
@@ -239,14 +239,14 @@
  ],
  "system-fold-no-fill": [
   [
-   "patterns/FoldHeader.qml",
+   "ui/patterns/FoldHeader.qml",
    "shown: root.hovers && hover.hovered",
    "shown: false"
   ]
  ],
  "system-fold-chevron-swapped": [
   [
-   "patterns/FoldHeader.qml",
+   "ui/patterns/FoldHeader.qml",
    "open ? \"chevron-down\" : \"chevron-right\"",
    "open ? \"chevron-right\" : \"chevron-down\""
   ]
@@ -267,7 +267,7 @@
  ],
  "system-section-not-toggled": [
   [
-   "patterns/Section.qml",
+   "ui/patterns/Section.qml",
    "            root.folded = !root.folded;\n            root.toggled();\n",
    "            root.toggled();\n"
   ]
@@ -281,7 +281,7 @@
  ],
  "system-footer-no-inset": [
   [
-   "patterns/ButtonLine.qml",
+   "ui/patterns/ButtonLine.qml",
    "    leftPadding: Theme.rowPadding - Theme.buttonPadding",
    "    leftPadding: 0"
   ]
@@ -302,7 +302,7 @@
  ],
  "system-notif-reveal-top-only": [
   [
-   "patterns/ListBox.qml",
+   "ui/patterns/ListBox.qml",
    "top, top + item.height + below, ahead);",
    "top, top + below, ahead);"
   ]
@@ -323,28 +323,28 @@
  ],
  "system-tiles-gap": [
   [
-   "patterns/TileGrid.qml",
+   "ui/patterns/TileGrid.qml",
    "            spacing: Theme.lineGap\n",
    "            spacing: Theme.rowGap\n"
   ]
  ],
  "system-tiles-line-gap": [
   [
-   "patterns/TileGrid.qml",
+   "ui/patterns/TileGrid.qml",
    "tileLine.holds ? Theme.groupGap : 0",
    "tileLine.holds ? Theme.lineGap : 0"
   ]
  ],
  "system-tiles-line-narrow": [
   [
-   "patterns/TileGrid.qml",
+   "ui/patterns/TileGrid.qml",
    "                    c.Layout.fillWidth = true;\n",
    "                    c.Layout.fillWidth = false;\n"
   ]
  ],
  "system-read-only-value-hidden": [
   [
-   "island/views/SettingsRow.qml",
+   "panels/SettingsRow.qml",
    "            visible: row.asText && !row.summary\n",
    "            visible: false\n"
   ]

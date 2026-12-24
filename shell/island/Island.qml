@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-import qs.services
+import qs.settings
 import qs.theme
 
 // The island's layer surface on the main monitor: full output width, as tall as the largest state. Its size

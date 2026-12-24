@@ -3,10 +3,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Services.Notifications
 
-import qs.controls
+import qs.ui.controls
 import qs.island
-import qs.patterns
-import qs.services
+import qs.ui.patterns
+import qs.services.bus
 import qs.theme
 
 // Wi-Fi tab body: the networks (a ListBox), then "Other network". One box opens at a time where it was

@@ -5,7 +5,8 @@ import QtQuick
 import qs.modulelist
 import qs.registry
 import qs.theme
-import qs.island.views
+import qs.panels
+import qs.island.surfaces
 
 // The morphing island: header (rest notch, peek or bar) and the dock as a lip whose sunken frame holds the
 // open panel; IslandShape draws it from the animated numbers here. Every Behavior's duration comes from

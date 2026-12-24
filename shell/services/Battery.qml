@@ -7,6 +7,8 @@ import Quickshell.Services.Notifications
 import Quickshell.Services.UPower
 
 import qs.lib
+import qs.services.bus
+import qs.settings
 
 // UPower's battery for the bar part and the power panel, and the low-battery notice (created at start by
 // shell.qml, so the notice runs without either).

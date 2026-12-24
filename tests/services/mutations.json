@@ -134,7 +134,7 @@
  ],
  "gn-ask-tools": [
   [
-   "services/GnomeTheme.qml",
+   "theme/GnomeTheme.qml",
    "wanted: Tools.available(\"dconf\")",
    "wanted: true"
   ]

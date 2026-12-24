@@ -3,8 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Templates as T
 
-import qs.patterns
-import qs.services
+import qs.ui.patterns
+import qs.settings
 import qs.theme
 
 // The island's menu (T.Menu), a popup in the island window's overlay, in hit-area coordinates; `box` is

@@ -3,12 +3,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 
-import qs.controls
+import qs.ui.controls
 import qs.island
 import qs.lib
-import qs.patterns
+import qs.ui.patterns
 import qs.theme
-import qs.widgets
+import qs.ui.widgets
 
 // Bluetooth tab body: the paired devices (a ListBox), then "Pair new device", whose box searches with a
 // Visible switch and lists the devices found. A pairing request for one of those opens in its row's place as

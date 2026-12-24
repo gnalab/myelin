@@ -1,6 +1,7 @@
-import qs.controls
-import qs.patterns
-import qs.widgets
+import qs.ui.controls
+import qs.island.surfaces
+import qs.ui.patterns
+import qs.ui.widgets
 
     // tests/view-bar, cut into the gallery shell (`root`, `body`, `screen`, `pointer` are the gallery's).
     // Tray is the gallery's fake: `calls` lists what items and entries were asked.

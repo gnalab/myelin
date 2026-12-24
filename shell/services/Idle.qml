@@ -5,6 +5,9 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
+import qs.services.bus
+import qs.settings
+
 // Stages after a while without input (ext-idle-notify), each in seconds from the last input (0 = off):
 // idle.lock, idle.monitorsOff (input powers them on), idle.suspend, and idle.dim that many seconds before
 // the lock stage (the first input lifts it). Every stage respects idle inhibitors; with

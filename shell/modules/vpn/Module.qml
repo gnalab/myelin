@@ -114,6 +114,7 @@ ModuleSpec {
     panels: [
         PanelSpec {
             name: "vpn"
+            view: "VpnView"
             title: "VPN"
             icon: "shield"
             group: "connect"

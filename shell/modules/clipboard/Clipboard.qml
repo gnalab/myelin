@@ -8,6 +8,7 @@ import Quickshell.Wayland
 
 import qs.lib
 import qs.services
+import qs.settings
 
 import "../../lib/Exit.js" as Exit
 import "../../lib/Hide.js" as Hide

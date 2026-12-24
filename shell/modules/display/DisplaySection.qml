@@ -3,10 +3,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 
-import qs.controls
+import qs.ui.controls
 import qs.island
-import qs.patterns
-import qs.services
+import qs.ui.patterns
+import qs.settings
 
 import "Outputs.js" as Outputs
 

@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 
-import qs.patterns
+import qs.ui.patterns
 import qs.theme
 
 // Base for panel states: optional `header`, the body (each visible child a group: a Divider between two, a

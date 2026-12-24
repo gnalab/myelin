@@ -3,9 +3,9 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.island
-import qs.patterns
+import qs.ui.patterns
 import qs.theme
-import qs.widgets
+import qs.ui.widgets
 
 import "ServerModel.js" as ServerModel
 

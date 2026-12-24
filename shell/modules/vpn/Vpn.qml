@@ -4,7 +4,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-import qs.services
+import qs.settings
 
 import "VpnModel.js" as VpnModel
 

@@ -3,11 +3,11 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 
-import qs.controls
+import qs.ui.controls
 import qs.island
 import qs.lib
-import qs.patterns
-import qs.services
+import qs.ui.patterns
+import qs.settings
 import qs.theme
 
 import "PairKinds.js" as PairKinds

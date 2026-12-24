@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Wayland
 
 import qs.lib
-import qs.services
+import qs.settings
 
 // One output's wallpaper: a background layer surface, no input, wallpaper.color under the image. A new image
 // loads into the hidden one of two Images and crossfades in; the old one is then emptied (one full-size image

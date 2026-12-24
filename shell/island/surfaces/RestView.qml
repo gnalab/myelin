@@ -1,0 +1,26 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+
+import qs.island
+import qs.theme
+
+// Rest: a thin notch at the top edge with the workspace dots; hover shows the bar
+IslandView {
+    id: root
+
+    required property string output
+
+    attached: true
+    radius: Theme.restRadius
+    implicitWidth: dots.count > 0 ? dots.implicitWidth + 2 * Theme.restPadding : Theme.restEmptyWidth
+    implicitHeight: Theme.restHeight
+
+    WorkspaceDots {
+        id: dots
+
+        anchors.centerIn: parent
+        output: root.output
+        place: "rest"
+    }
+}

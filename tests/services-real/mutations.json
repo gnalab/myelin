@@ -71,14 +71,14 @@
  ],
  "real-matugen-no-color-index": [
   [
-   "services/Matugen.qml",
+   "theme/Matugen.qml",
    ", \"--source-color-index\", \"0\"]",
    "]"
   ]
  ],
  "real-matugen-hex-shape": [
   [
-   "services/Matugen.qml",
+   "theme/Matugen.qml",
    "const dark = rolesOf(d?.colors, c => c?.dark?.color);",
    "const dark = rolesOf(d?.colors, c => c?.dark);"
   ]

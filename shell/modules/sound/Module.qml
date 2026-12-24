@@ -52,6 +52,7 @@ ModuleSpec {
     panels: [
         PanelSpec {
             name: "sound"
+            view: "SoundView"
             title: "Sound"
             icon: "volume-2"
             group: "listen"

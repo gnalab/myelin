@@ -2,7 +2,8 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-import qs.services
+import qs.services.bus
+import qs.settings
 import qs.theme
 
 // lock.background: the theme's ground, or with "wallpaper" (and a Bus.wallpaper) the monitor's wallpaper

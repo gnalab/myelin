@@ -4,6 +4,8 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
+import qs.settings
+
 // Time and date in the clock.time and clock.date formats, and the bar's clock.bar text
 Singleton {
     id: root

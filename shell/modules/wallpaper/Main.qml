@@ -6,7 +6,7 @@ import Quickshell
 import Quickshell.Io
 
 import qs.island
-import qs.services
+import qs.settings
 
 Scope {
     Variants {

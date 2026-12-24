@@ -2,11 +2,11 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-import qs.controls
+import qs.ui.controls
 import qs.island
-import qs.patterns
+import qs.ui.patterns
 import qs.theme
-import qs.widgets
+import qs.ui.widgets
 
 // Tray panel: the items the bar has no room for (all without a tray on the bar). Click activates (onlyMenu
 // items open their menu), middle click secondary-activates, right click or the menu button opens TrayMenu.

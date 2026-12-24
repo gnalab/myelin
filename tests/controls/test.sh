@@ -1,5 +1,5 @@
 #!/bin/sh
-# The controls suite: shell/controls/ and widgets/Track in a copy of the installed shell, real pointer and
+# The controls suite: shell/ui/controls/ and ui/widgets/Track in a copy of the installed shell, real pointer and
 # key events (QtTest):
 #   pieces   controls.qml: NumberField typing (Enter, clamp, snap, focus loss; Esc keeps), Stepper, IconButton,
 #            Chip, Segmented, Slider steps and wheel, Button, Field, Track, HoverFill

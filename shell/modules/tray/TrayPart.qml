@@ -3,11 +3,11 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.island
-import qs.island.bar
 import qs.lib
-import qs.services
+import qs.services.bus
+import qs.settings
 import qs.theme
-import qs.widgets
+import qs.ui.widgets
 
 // Tray bar part. Where it folds (`room` >= 0) it draws the mic glyph, the icons that fit (at most tray.max)
 // and a +n chip opening TrayView; elsewhere all icons. One Repeater over Tray.shown hiding past `count`: a

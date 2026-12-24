@@ -106,14 +106,14 @@
  ],
  "listen-seek-no-pointer-time": [
   [
-   "patterns/MediaCard.qml",
+   "ui/patterns/MediaCard.qml",
    "                text: root.clock(pointed ? seekBar.pointerValue * root.length : root.elapsed)\n",
    "                text: root.clock(root.elapsed)\n"
   ]
  ],
  "listen-seek-no-accent": [
   [
-   "patterns/MediaCard.qml",
+   "ui/patterns/MediaCard.qml",
    "                tone: pointed ? \"accent\" : \"\"\n",
    "                tone: \"\"\n"
   ]
@@ -127,14 +127,14 @@
  ],
  "listen-typing-percent": [
   [
-   "patterns/LevelRow.qml",
+   "ui/patterns/LevelRow.qml",
    "            onTyped: value => root.typed(value / 100)\n",
    "            onTyped: value => root.typed(value)\n"
   ]
  ],
  "listen-typing-no-field": [
   [
-   "patterns/LevelRow.qml",
+   "ui/patterns/LevelRow.qml",
    "            visible: root.typing && !root.stepped",
    "            visible: false && !root.stepped"
   ]
@@ -188,7 +188,7 @@
  ],
  "listen-help-closes-always-types": [
   [
-   "patterns/KeyHelp.qml",
+   "ui/patterns/KeyHelp.qml",
    "            if (closesOnly)\n                return true;\n",
    ""
   ]
@@ -209,7 +209,7 @@
  ],
  "listen-disc-takes-focus": [
   [
-   "controls/PlayButton.qml",
+   "ui/controls/PlayButton.qml",
    "    focusPolicy: Qt.NoFocus\n",
    "    focusPolicy: Qt.StrongFocus\n"
   ]
@@ -223,7 +223,7 @@
  ],
  "listen-disc-no-hover": [
   [
-   "controls/PlayButton.qml",
+   "ui/controls/PlayButton.qml",
    "shown: root.hovered || root.pressed",
    "shown: root.pressed"
   ]
@@ -258,7 +258,7 @@
  ],
  "listen-settle-no-invalidate": [
   [
-   "patterns/ScrollBox.qml",
+   "ui/patterns/ScrollBox.qml",
    "        column.uniformCellSizes = !column.uniformCellSizes;\n        column.uniformCellSizes = !column.uniformCellSizes;\n",
    ""
   ]
@@ -286,49 +286,49 @@
  ],
  "listen-body-no-room": [
   [
-   "patterns/ScrollBox.qml",
+   "ui/patterns/ScrollBox.qml",
    "root.kind === \"body\" ? rule.implicitHeight : 0",
    "0"
   ]
  ],
  "listen-card-centred": [
   [
-   "patterns/MediaCard.qml",
+   "ui/patterns/MediaCard.qml",
    "        Layout.alignment: Qt.AlignTop\n        spacing: 0\n",
    "        Layout.alignment: Qt.AlignVCenter\n        spacing: 0\n"
   ]
  ],
  "listen-card-cover-gap": [
   [
-   "patterns/MediaCard.qml",
+   "ui/patterns/MediaCard.qml",
    "    spacing: Theme.coverGap\n",
    "    spacing: Theme.groupGap\n"
   ]
  ],
  "listen-card-detail-gap": [
   [
-   "patterns/MediaCard.qml",
+   "ui/patterns/MediaCard.qml",
    "            Layout.topMargin: Theme.rowGap\n            visible: text !== \"\"\n",
    "            visible: text !== \"\"\n"
   ]
  ],
  "listen-card-seek-gap": [
   [
-   "patterns/MediaCard.qml",
+   "ui/patterns/MediaCard.qml",
    "            Layout.topMargin: Theme.groupGap\n            visible: root.timed\n",
    "            Layout.topMargin: Theme.lineGap\n            visible: root.timed\n"
   ]
  ],
  "listen-card-times-gap": [
   [
-   "patterns/MediaCard.qml",
+   "ui/patterns/MediaCard.qml",
    "            Layout.topMargin: Theme.rowGap\n            visible: root.timed\n",
    "            visible: root.timed\n"
   ]
  ],
  "listen-card-live-gap": [
   [
-   "patterns/MediaCard.qml",
+   "ui/patterns/MediaCard.qml",
    "            Layout.topMargin: Theme.groupGap\n            visible: root.live\n",
    "            Layout.topMargin: Theme.lineGap\n            visible: root.live\n"
   ]

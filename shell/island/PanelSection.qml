@@ -2,9 +2,9 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-import qs.patterns
+import qs.ui.patterns
 
-// A module's part of a shared panel (views/SharedPanelView): a Section; the file a SectionSpec names extends
+// A module's part of a shared panel (SharedPanelView): a Section; the file a SectionSpec names extends
 // this. The lead (first present section) shows no title; the others show `title` over their content.
 Section {
     id: root

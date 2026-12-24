@@ -3,10 +3,11 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 
-import qs.controls
+import qs.ui.controls
 import qs.island
-import qs.patterns
+import qs.ui.patterns
 import qs.services
+import qs.settings
 import qs.theme
 
 import "History.js" as History

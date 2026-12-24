@@ -64,10 +64,12 @@ ModuleSpec {
     sections: [
         SectionSpec {
             panel: "look"
+            view: "KeyboardSection"
             order: 20
         },
         SectionSpec {
             panel: "look"
+            view: "DisplaySection"
             order: 30
             title: "Display"
             icon: "monitor"

@@ -10,9 +10,11 @@ import Quickshell.Io
 
 import qs.modulelist
 import qs.island
+import qs.island.surfaces
 import qs.lock
 import qs.registry
 import qs.services
+import qs.settings
 import qs.theme
 
 ShellRoot {

@@ -6,6 +6,7 @@ import Quickshell
 
 import qs.registry
 import qs.services
+import qs.settings
 import qs.theme
 
 // What the island shows; IPC, hover and events go through here. A pinned state takes the keyboard and closes

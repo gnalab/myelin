@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 // One settings key: its default (a value or a list; a tree of keys is several Keys, and the default passes
-// its own rule), its rule (Settings.vet) and its docs.
+// its own rule), its rule (Schema.vet) and its docs.
 QtObject {
     required property string key
     // The default (`default` is a QML keyword)

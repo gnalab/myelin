@@ -82,6 +82,7 @@ ModuleSpec {
     panels: [
         PanelSpec {
             name: "launcher"
+            view: "LauncherView"
             title: "Launcher"
             icon: "layout-grid"
             group: "find"

@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 
 import qs.island
-import qs.patterns
+import qs.ui.patterns
 
 // IPC "lookprobe": the shared panel look as the island has it
 Scope {

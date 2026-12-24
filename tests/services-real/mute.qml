@@ -6,7 +6,7 @@ import QtQuick
 import Quickshell
 
 import qs.modules.notifications
-import qs.services
+import qs.settings
 import qs.testlib
 
 ShellRoot {

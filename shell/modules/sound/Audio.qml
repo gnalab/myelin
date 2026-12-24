@@ -8,6 +8,7 @@ import Quickshell.Services.Pipewire
 
 import qs.lib
 import qs.services
+import qs.settings
 
 import "Sinks.js" as Sinks
 

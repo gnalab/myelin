@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-import qs.services
+import qs.services.bus
 
 // Gives Bus the microphone in use for the bar's mic glyph while the sound module is on
 MicSource {

@@ -7,6 +7,7 @@ import Quickshell.Io
 
 import qs.lib
 import qs.services
+import qs.settings
 
 import "LevelStep.js" as LevelStep
 import "Links.js" as Links

@@ -5,7 +5,7 @@ import QtQuick
 import QtTest
 import Quickshell
 
-import qs.controls
+import qs.ui.controls
 import qs.testlib
 
 ShellRoot {

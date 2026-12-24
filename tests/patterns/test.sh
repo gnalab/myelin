@@ -1,5 +1,5 @@
 #!/bin/sh
-# The patterns suite: shell/patterns/ in a copy of the installed shell, driven through their methods
+# The patterns suite: shell/ui/patterns/ in a copy of the installed shell, driven through their methods
 # (patterns.qml); also saves a Menu with its submenu open ($OUT/menu.png):
 #   Menu       keys skip separators and disabled entries, submenus, a pick closes it all, scrolling; a
 #              title entry is never current or picked

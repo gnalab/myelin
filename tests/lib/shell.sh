@@ -3,7 +3,7 @@
 #   launcher            $W/myelin: the package's launcher with the fakes first
 #   shellcopy <out>     the installed shell, offscreen (lib/offscreen.py)
 #   pkgcopy <out>       a writable copy of the installed shell (share/myelin)
-#   lightcopy <out> [shell dir]  the settings check's light config (nix/settings-check/config.sh)
+#   lightcopy <out> [shell dir]  the settings check's light config (tools/settings-check/config.sh)
 #   cfgcopy <out> <qml> [splice]  the gallery's offscreen config ($G) with <qml> as shell.qml, or
 #                       spliced into the gallery shell before its last brace (imports joined)
 #   testlib <cfg>       lib/Runner.qml and GalleryRunner.qml as qs.testlib
@@ -44,7 +44,7 @@ shellcopy() {
 # (a copy given as [shell dir] is mutated already)
 lightcopy() {
   rm -rf "${1:?}"
-  sh "$R/nix/settings-check/config.sh" "${2:-$P/share/myelin}" "$1" > /dev/null || exit 2
+  sh "$R/tools/settings-check/config.sh" "${2:-$P/share/myelin}" "$1" > /dev/null || exit 2
   chmod -R u+w "$1"
   [ -n "${2:-}" ] || mutate "$1"
 }
@@ -98,8 +98,8 @@ galleryqml() {
     gq_imports="${gq_imports}import $gq_mod
 "
   done
-  edit "$gq_cfg/shell.qml" "import qs.widgets
-" "import qs.widgets
+  edit "$gq_cfg/shell.qml" "import qs.ui.widgets
+" "import qs.ui.widgets
 $gq_imports"
 }
 

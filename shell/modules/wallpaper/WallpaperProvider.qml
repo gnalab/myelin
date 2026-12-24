@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.lib
-import qs.services
+import qs.services.bus
 
 // Gives Bus each output's wallpaper (lock.background "wallpaper") while the module is on
 WallpaperSource {

@@ -9,8 +9,8 @@ import QtQuick.Templates as T
 import QtTest
 import Quickshell
 
-import qs.controls
-import qs.patterns
+import qs.ui.controls
+import qs.ui.patterns
 import qs.testlib
 
 ShellRoot {

@@ -5,12 +5,12 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 
-import qs.controls
-import qs.patterns
+import qs.ui.controls
+import qs.ui.patterns
 import qs.services
 import qs.testlib
 import qs.theme
-import qs.widgets
+import qs.ui.widgets
 
 ShellRoot {
     id: root

@@ -5,10 +5,10 @@ import QtQuick.Layouts
 import Quickshell
 
 import qs.island
-import qs.controls
-import qs.patterns
+import qs.ui.controls
+import qs.ui.patterns
 import qs.theme
-import qs.widgets
+import qs.ui.widgets
 
 // VPN panel: a header with the state and a switch (one source's, or Vpn.toggleAll for several), then per
 // source: Missing, its note, a login, its kill switch row and its list. Several sources get a section each;

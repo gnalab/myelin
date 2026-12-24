@@ -18,9 +18,12 @@ chmod -R u+w "$tmp/qs"
 
 # Views and modules read a setting as Settings.values.<path>; Settings.valueAt is for the settings page,
 # IPC and the tests
-if [ -d "$src/modules" ] || [ -d "$src/island/views" ]; then
-  reads=$(find "$src/modules" "$src/island/views" -name '*.qml' -o -name '*.js' 2>/dev/null \
-    | grep -vE '/island/views/Settings(View|Row)\.qml$' | sort | xargs -r grep -nE '\bvalueAt\(' || true)
+if [ -d "$src/modules" ] || [ -d "$src/panels" ]; then
+  reads=$({
+    find "$src/modules" "$src/panels" -name '*.qml' -o -name '*.js'
+    ls "$src"/island/surfaces/{BarView,PeekView,RestView}.qml "$src/island/SharedPanelView.qml"
+  } 2>/dev/null \
+    | grep -vE '/panels/Settings(View|Row)\.qml$' | sort | xargs -r grep -nE '\bvalueAt\(' || true)
   if [ -n "$reads" ]; then
     echo "${reads//"$src/"/shell/}" | sed 's/$/: read Settings.values.<key path>, not valueAt()/'
     exit 1
@@ -36,22 +39,6 @@ fi
 
 # The files outside a module's gallery/ (fixtures, in the gallery's copy only)
 mapfile -t own < <(find "$src" -name '*.qml' -not -path '*/gallery/*' | sort)
-
-# Quickshell imports a folder only when a scanned file imports it: only modulelist/ imports the modules,
-# and every module folder is in modulelist/Modules.qml
-leaks=$(printf '%s\n' "${own[@]}" | grep -v "^$src/modulelist/" | xargs -r grep -lE '^\s*import qs\.modules\.' || true)
-if [ -n "$leaks" ]; then
-  echo "${leaks//"$src/"/shell/}" | sed 's/$/: imports a module; only modulelist\/ does/'
-  exit 1
-fi
-for m in "$src"/modules/*/Module.qml; do
-  [ -e "$m" ] || continue
-  name=$(basename "$(dirname "$m")")
-  if ! grep -q "^import qs\.modules\.$name as " "$src/modulelist/Modules.qml"; then
-    echo "shell/modules/$name: not in shell/modulelist/Modules.qml (add its import and its line)"
-    exit 1
-  fi
-done
 
 # One type per name: of two folders exporting one name the later import wins, silently (Module.qml and
 # Main.qml are only imported under the module's qualifier)
@@ -74,9 +61,10 @@ fi
 # a control's or piece's size.
 # The exceptions are pieces or surfaces of their own, one pattern each:
 mapfile -t views < <(cd "$src" && {
-  find modules island/views -name '*.qml' -not -path '*/gallery/*' 2> /dev/null
-  find island/bar -name '*Part.qml' 2> /dev/null
-  ls island/DockItem.qml lock/LockContent.qml 2> /dev/null
+  find modules panels -name '*.qml' -not -path '*/gallery/*' 2> /dev/null
+  find island/surfaces/bar -name '*Part.qml' 2> /dev/null
+  ls island/surfaces/{BarView,PeekView,RestView,DockItem}.qml island/{BarPart,SharedPanelView}.qml \
+    lock/LockContent.qml 2> /dev/null
 } | sort -u)
 if [ "${#views[@]}" -gt 0 ]; then
   layoutPattern='spacing:|Margin:|margins:|[Pp]adding:|(^|[^A-Za-z])(height|width|implicitWidth|implicitHeight): '
@@ -90,18 +78,18 @@ if [ "${#views[@]}" -gt 0 ]; then
     # the lock is one surface: its Columns, their gaps and line widths in its unit (Theme.lockPx)
     '^lock/LockContent\.qml:[0-9]+: *(Column \{|(spacing|topPadding): Theme\.lockPx\(.*|width: Math\.min\(implicitWidth, (field\.width|Theme\.lockPx\(.*)\))$'
     # the bar is one surface: its height, its width around the zones and the zones' inset (bar tokens)
-    '^island/views/BarView\.qml:[0-9]+: *(implicitWidth: Math\.max\(Theme\.barMinWidth, .*|implicitHeight: Theme\.barHeight|anchors\.(left|right)Margin: Theme\.barPadding)$'
+    '^island/surfaces/BarView\.qml:[0-9]+: *(implicitWidth: Math\.max\(Theme\.barMinWidth, .*|implicitHeight: Theme\.barHeight|anchors\.(left|right)Margin: Theme\.barPadding)$'
     # the rest notch is one surface: its height and its width around the dots
-    '^island/views/RestView\.qml:[0-9]+: *(implicitWidth: .*Theme\.restPadding : Theme\.restEmptyWidth|implicitHeight: Theme\.restHeight)$'
+    '^island/surfaces/RestView\.qml:[0-9]+: *(implicitWidth: .*Theme\.restPadding : Theme\.restEmptyWidth|implicitHeight: Theme\.restHeight)$'
     # a peek is a sheet as wide as its kind (its height its row's)
-    '^island/views/PeekView\.qml:[0-9]+: *implicitWidth: wide \? Theme\.notificationPeekWidth : Theme\.peekWidth$'
+    '^island/surfaces/PeekView\.qml:[0-9]+: *implicitWidth: wide \? Theme\.notificationPeekWidth : Theme\.peekWidth$'
     # one dock icon is a piece: its square, its glyph, its hover disc and press shade
-    '^island/DockItem\.qml:[0-9]+: *((implicitWidth|implicitHeight): Theme\.dockItemSize|(width|height): Theme\.iconMedium|Rectangle \{)$'
+    '^island/surfaces/DockItem\.qml:[0-9]+: *((implicitWidth|implicitHeight): Theme\.dockItemSize|(width|height): Theme\.iconMedium|Rectangle \{)$'
     # inside a bar part its own gap stays: the battery's glyph and level, the tray's icons
-    '^island/bar/BatteryPart\.qml:[0-9]+: *(Row \{|spacing: Theme\.lineGap)$'
+    '^island/surfaces/bar/BatteryPart\.qml:[0-9]+: *(Row \{|spacing: Theme\.lineGap)$'
     '^modules/tray/TrayPart\.qml:[0-9]+: *(Row \{|spacing: Theme\.trayGap)$'
     # the clock gives way: it elides to the room its zone leaves it (BarPart.maxWidth)
-    '^island/bar/ClockPart\.qml:[0-9]+: *(implicitWidth: Math\.max\(0, Math\.min\(naturalWidth, maxWidth\)\)|width: Math\.max\(0, Math\.min\(Math\.ceil\(implicitWidth\), root\.maxWidth\)\))$'
+    '^island/surfaces/bar/ClockPart\.qml:[0-9]+: *(implicitWidth: Math\.max\(0, Math\.min\(naturalWidth, maxWidth\)\)|width: Math\.max\(0, Math\.min\(Math\.ceil\(implicitWidth\), root\.maxWidth\)\))$'
   )
   layout=$(cd "$src" && grep -nHE "$layoutPattern" "${views[@]}" | LAYOUT_EXCEPTIONS=$(IFS='|'; echo "${exceptions[*]}") awk '
     { line = $0; sub(/^[^:]+:[0-9]+:/, "", line) }

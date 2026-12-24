@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A security problem (lock screen, idle lock, PAM, Bluetooth pairing)
+    url: https://github.com/gnalab/myelin/security/advisories/new
+    about: Report it privately, not as an issue. See SECURITY.md.

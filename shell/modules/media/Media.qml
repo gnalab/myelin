@@ -6,7 +6,7 @@ import Quickshell
 import Quickshell.Services.Mpris
 import Quickshell.Wayland
 
-import qs.services
+import qs.settings
 
 import "Players.js" as Players
 

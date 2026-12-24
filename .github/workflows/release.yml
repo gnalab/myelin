@@ -1,0 +1,38 @@
+# A pushed tag vX.Y.Z becomes a GitHub release: VERSION must match the tag, every check of the flake
+# passes, and the notes are git-cliff's section for the tag (cliff.toml).
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    # Only on GitHub: a mirror running the same workflow (Forgejo Actions) has no GitHub release to make.
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: cachix/install-nix-action@v31
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+      - name: VERSION matches the tag
+        run: |
+          version=$(cat VERSION)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::VERSION is $version, the tag $GITHUB_REF_NAME"
+            exit 1
+          fi
+      - run: nix flake check -L --keep-going
+      - name: Notes
+        run: nix run --inputs-from . nixpkgs#git-cliff -- --latest --strip header > notes.md
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag

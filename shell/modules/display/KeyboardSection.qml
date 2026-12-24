@@ -4,7 +4,7 @@ import QtQuick
 
 import qs.island
 import qs.lib
-import qs.patterns
+import qs.ui.patterns
 
 // Keyboard light in the Look panel, the only level of its kind: the main form. With at most 4 levels
 // above off it is a level of steps (ticks on the bar, snapping, the value naming the step; keys and

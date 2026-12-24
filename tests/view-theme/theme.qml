@@ -1,5 +1,5 @@
-import qs.controls
-import qs.patterns
+import qs.ui.controls
+import qs.ui.patterns
 
 // tests/view-theme, cut into the gallery shell (`root`, `body`, `screen`, `pointer` are the gallery's).
 // Settings is the real one; Matugen the gallery's fixture (a `use` set's scheme). Each scene starts with no

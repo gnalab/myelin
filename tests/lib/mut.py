@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Mutations of a suite: tests/<suite>/mutations.json, an object
   { "<name>": [[<file>, <old>, <new>, <count>], ...], ... }
-<file>: a path in the shell folder ("services/Settings.qml") or a repo path outside shell/
-("nix/settings-check/config.sh"); <old> must be in it exactly <count> times (default 1), each
+<file>: a path in the shell folder ("settings/Settings.qml") or a repo path outside shell/
+("tools/settings-check/config.sh"); <old> must be in it exactly <count> times (default 1), each
 replaced by <new>. A mutation is a bug the suite must catch: run with it, the suite must fail.
 
   mut.py list <mutations.json> [<repo path>...]
       the names, one per line; with paths (as `git diff --name-only` gives
-      them, e.g. shell/services/Settings.qml) only the mutations of those files
+      them, e.g. shell/settings/Settings.qml) only the mutations of those files
   mut.py apply <mutations.json> <name> <dir>
       applies the edits of <name> whose file is in <dir> (a suite's copy); prints
       "applied <name> <file>" per edit. An edit whose file is there but whose <old>

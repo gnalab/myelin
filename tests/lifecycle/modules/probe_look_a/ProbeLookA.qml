@@ -1,7 +1,7 @@
 import QtQuick
 
 import qs.island
-import qs.services
+import qs.settings
 
 PanelSection {
     id: root

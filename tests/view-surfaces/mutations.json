@@ -141,14 +141,14 @@
  ],
  "surfaces-label-no-lock-roles": [
   [
-   "widgets/Label.qml",
+   "ui/widgets/Label.qml",
    "readonly property var roleLook: lockRole ? ",
    "readonly property var roleLook: false ? "
   ]
  ],
  "surfaces-person-unsized": [
   [
-   "widgets/Picture.qml",
+   "ui/widgets/Picture.qml",
    "kind === \"person\" ? Theme.lockPx(Theme.lockAvatarSize, LockUnit.of(root)) : 0",
    "0"
   ]

@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-import qs.services
+import qs.settings
 import qs.modules.probe as M_probe
 
 Item {

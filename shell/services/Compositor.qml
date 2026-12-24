@@ -4,6 +4,8 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
+import qs.settings
+
 // The one place that knows which compositor runs (backends Niri, HyprlandIpc). Workspace: { id (what
 // focusWorkspace takes), index (order on its output), name, output, active, focused, urgent, empty }.
 Singleton {

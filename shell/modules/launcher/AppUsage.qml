@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 
 import qs.lib
-import qs.services
+import qs.settings
 
 import "../../lib/Json.js" as Json
 

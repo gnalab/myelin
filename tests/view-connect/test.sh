@@ -21,7 +21,7 @@ view() {
   # The gallery config has fixtures in place of the services: connect-svc-* mutations are the service phase's
   m=${MUT:-}
   case $m in connect-svc-*) MUT= ;; esac
-  galleryqml "$CFG" "$S/view.qml" qs.patterns
+  galleryqml "$CFG" "$S/view.qml" qs.ui.patterns
   MUT=$m
   newhome "$W/h-view"
   mkdir -p "$H/state/myelin"

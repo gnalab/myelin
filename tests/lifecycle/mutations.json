@@ -43,14 +43,14 @@
  ],
  "gen-nottrue": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "        return valueAt(key) === true;\n",
    "        return valueAt(key) !== false;\n"
   ]
  ],
  "moduleon-any": [
   [
-   "services/Settings.qml",
+   "settings/Settings.qml",
    "        return m !== undefined && isOn(m.enableKey);\n",
    "        return true;\n"
   ]
@@ -85,14 +85,14 @@
  ],
  "shared-order-unsorted": [
   [
-   "island/views/SharedPanelView.qml",
+   "island/SharedPanelView.qml",
    "keyed.sort((a, b) => a.s.order - b.s.order || a.i - b.i);",
    "keyed.sort((a, b) => a.i - b.i);"
   ]
  ],
  "shared-lead-unset": [
   [
-   "island/views/SharedPanelView.qml",
+   "island/SharedPanelView.qml",
    "            s.lead = at === 0;\n",
    "            s.lead = false;\n"
   ]
@@ -114,21 +114,21 @@
  ],
  "look-pinned-lead-in-body": [
   [
-   "island/views/SharedPanelView.qml",
+   "island/SharedPanelView.qml",
    "const pinned = leadPinned ? [leadSection] : [];",
    "const pinned = [];"
   ]
  ],
  "look-body-unordered": [
   [
-   "island/views/SharedPanelView.qml",
+   "island/SharedPanelView.qml",
    "        for (const s of inBody.slice(k)) {\n            s.parent = null;\n            s.parent = column;\n        }\n",
    ""
   ]
  ],
  "look-unpinned-stays-in-header": [
   [
-   "island/views/SharedPanelView.qml",
+   "island/SharedPanelView.qml",
    "            if (!pinned.includes(s) && s.parent !== column)\n                s.parent = column;\n",
    ""
   ]
@@ -166,7 +166,7 @@
  ],
  "look-lone-lead-pinned": [
   [
-   "island/views/SharedPanelView.qml",
+   "island/SharedPanelView.qml",
    "leadSection.pinned && shown.length > 1",
    "leadSection.pinned"
   ]

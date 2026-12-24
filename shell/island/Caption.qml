@@ -4,7 +4,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-import qs.services
+import qs.settings
 import qs.theme
 
 // The caption slot, the island's only tooltip: a hovered item names itself in the bar's centre in place of

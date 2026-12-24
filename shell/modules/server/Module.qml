@@ -108,6 +108,7 @@ ModuleSpec {
     panels: [
         PanelSpec {
             name: "server"
+            view: "ServerView"
             title: "Server"
             icon: "server"
             group: "connect"

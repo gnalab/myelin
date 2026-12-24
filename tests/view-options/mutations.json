@@ -1,238 +1,238 @@
 {
  "options-advanced-open-default": [
   [
-   "island/views/SettingsView.qml",
+   "panels/SettingsView.qml",
    "        advancedOpen = current?.advanced.some(r => r.key === pendingKey) ? id : \"\";\n",
    "        advancedOpen = id;\n"
   ]
  ],
  "options-advanced-never-opened": [
   [
-   "island/views/SettingsView.qml",
+   "panels/SettingsView.qml",
    "        advancedOpen = current?.advanced.some(r => r.key === pendingKey) ? id : \"\";\n",
    "        advancedOpen = \"\";\n"
   ]
  ],
  "options-advanced-in-rows": [
   [
-   "island/views/SettingsView.qml",
+   "panels/SettingsView.qml",
    "                    rows: rows.filter(r => !r.advanced),\n",
    "                    rows: rows,\n"
   ]
  ],
  "options-advanced-not-searched": [
   [
-   "island/views/SettingsView.qml",
+   "panels/SettingsView.qml",
    "        const pool = (current ? [current] : groups).reduce((all, g) => all.concat(g.rows, g.advanced), []);\n",
    "        const pool = (current ? [current] : groups).reduce((all, g) => all.concat(g.rows), []);\n"
   ]
  ],
  "options-advanced-enter-opens-only": [
   [
-   "island/views/SettingsView.qml",
+   "panels/SettingsView.qml",
    "            foldAdvanced(advancedOpen !== row.id);\n",
    "            foldAdvanced(true);\n"
   ]
  ],
  "options-advanced-right-toggles": [
   [
-   "island/views/SettingsView.qml",
+   "panels/SettingsView.qml",
    "        else if (row.kind === \"advanced\")\n            foldAdvanced(true);\n",
    "        else if (row.kind === \"advanced\")\n            foldAdvanced(advancedOpen !== row.id);\n"
   ]
  ],
  "options-advanced-click-ignored": [
   [
-   "island/views/SettingsRow.qml",
+   "panels/SettingsRow.qml",
    "        else if (isFold)\n            view.foldAdvanced(view.advancedOpen !== modelData.id);\n",
    "        else if (isFold) {}\n"
   ]
  ],
  "options-advanced-chevron-fixed": [
   [
-   "island/views/SettingsRow.qml",
+   "panels/SettingsRow.qml",
    "    chevron: !isHead ? \"\" : isFold && view.advancedOpen === modelData.id ? \"down\" : \"right\"\n",
    "    chevron: !isHead ? \"\" : \"right\"\n"
   ]
  ],
  "options-advanced-changed-uncounted": [
   [
-   "island/views/SettingsRow.qml",
+   "panels/SettingsRow.qml",
    "modelData.rows.concat(modelData.advanced).filter(",
    "modelData.rows.filter("
   ]
  ],
  "options-off-module-shown": [
   [
-   "island/views/SettingsView.qml",
+   "panels/SettingsView.qml",
    "e => e.module !== \"\" && e.key !== `${e.module}.enable` && !Settings.isOn(`${e.module}.enable`) || e.needs?.hide",
    "e => e.needs?.hide"
   ]
  ],
  "options-off-switch-hidden": [
   [
-   "island/views/SettingsView.qml",
+   "panels/SettingsView.qml",
    "e => e.module !== \"\" && e.key !== `${e.module}.enable` && !Settings.isOn(`${e.module}.enable`) || e.needs?.hide",
    "e => e.module !== \"\" && !Settings.isOn(`${e.module}.enable`) || e.needs?.hide"
   ]
  ],
  "options-hide-ignored": [
   [
-   "island/views/SettingsView.qml",
+   "panels/SettingsView.qml",
    " || e.needs?.hide && !Settings.needsMet(e.needs)).map(e => e.key)",
    ").map(e => e.key)"
   ]
  ],
  "options-rebuilt-on-every-value": [
   [
-   "island/views/SettingsView.qml",
+   "panels/SettingsView.qml",
    "buildGroups(Settings.entries, Views.all, hiddenKeys.split(\" \"))",
    "buildGroups(Settings.entries, Views.all, hiddenKeys.split(\" \").concat(Settings.values ? [] : []))"
   ]
  ],
  "options-needs-not-greyed": [
   [
-   "island/views/SettingsRow.qml",
+   "panels/SettingsRow.qml",
    "    readonly property bool waiting: !isHead && !Settings.needsMet(modelData.needs)\n",
    "    readonly property bool waiting: false\n"
   ]
  ],
  "options-needs-no-reason": [
   [
-   "island/views/SettingsRow.qml",
+   "panels/SettingsRow.qml",
    "waiting ? Settings.needsText(modelData.needs) : summary",
    "waiting ? key : summary"
   ]
  ],
  "options-needs-control-live": [
   [
-   "island/views/SettingsRow.qml",
+   "panels/SettingsRow.qml",
    "            enabled: !row.waiting\n",
    "            enabled: true\n"
   ]
  ],
  "options-needs-control-bright": [
   [
-   "island/views/SettingsRow.qml",
+   "panels/SettingsRow.qml",
    "            opacity: row.waiting ? Theme.disabledOpacity : 1\n",
    "            opacity: 1\n"
   ]
  ],
  "options-needs-steps": [
   [
-   "island/views/SettingsView.qml",
+   "panels/SettingsView.qml",
    "        if (!row?.key || readOnly || Settings.schema.fileOnly.includes(row.key) || !Settings.needsMet(row.needs))\n",
    "        if (!row?.key || readOnly || Settings.schema.fileOnly.includes(row.key))\n"
   ]
  ],
  "options-shown-unit": [
   [
-   "island/views/SettingsView.qml",
+   "panels/SettingsView.qml",
    "e.shownAs?.unit ?? e.unit",
    "e.unit"
   ]
  ],
  "options-shown-step": [
   [
-   "island/views/SettingsView.qml",
+   "panels/SettingsView.qml",
    "e.shownAs?.step ?? stepOf(e)",
    "stepOf(e)"
   ]
  ],
  "options-shown-stepper-value": [
   [
-   "island/views/SettingsRow.qml",
+   "panels/SettingsRow.qml",
    "            value: Settings.toShown(row.key, row.value ?? 0)\n",
    "            value: row.value ?? 0\n"
   ]
  ],
  "options-shown-stepper-max": [
   [
-   "island/views/SettingsRow.qml",
+   "panels/SettingsRow.qml",
    "            max: Settings.toShown(row.key, row.rule.max) ?? Infinity\n",
    "            max: row.rule.max ?? Infinity\n"
   ]
  ],
  "options-shown-stepper-min": [
   [
-   "island/views/SettingsRow.qml",
+   "panels/SettingsRow.qml",
    "            min: Settings.toShown(row.key, row.rule.min) ?? -Infinity\n",
    "            min: row.rule.min ?? -Infinity\n"
   ]
  ],
  "options-shown-written-raw": [
   [
-   "island/views/SettingsRow.qml",
+   "panels/SettingsRow.qml",
    "onMoved: value => row.view.change(row.key, Settings.fromShown(row.key, value))",
    "onMoved: value => row.view.change(row.key, value)"
   ]
  ],
  "options-shown-steprow-raw": [
   [
-   "island/views/SettingsView.qml",
+   "panels/SettingsView.qml",
    "        change(row.key, Settings.fromShown(row.key, Steps.stepped(Settings.toShown(row.key, v), steps, row.step, Settings.toShown(row.key, rule.min) ?? -Infinity, Settings.toShown(row.key, rule.max) ?? Infinity)));\n",
    "        change(row.key, Steps.stepped(v, steps, row.step, rule.min ?? -Infinity, rule.max ?? Infinity));\n"
   ]
  ],
  "options-shown-text-raw": [
   [
-   "island/views/SettingsView.qml",
+   "panels/SettingsView.qml",
    "Format.withUnit(Settings.toShown(row.key, v), row.unit)",
    "Format.withUnit(v, row.unit)"
   ]
  ],
  "options-settings-short-rows": [
   [
-   "island/views/SettingsView.qml",
+   "panels/SettingsView.qml",
    "lines: root.results.every(r => r.kind === \"group\") ? 1 : 2",
    "lines: 1"
   ]
  ],
  "options-advanced-count-at-end": [
   [
-   "island/views/SettingsRow.qml",
+   "panels/SettingsRow.qml",
    "            visible: row.isGroup\n            text: row.isGroup ?",
    "            visible: row.isHead\n            text: row.isHead ?"
   ]
  ],
  "options-advanced-no-count-line": [
   [
-   "island/views/SettingsRow.qml",
+   "panels/SettingsRow.qml",
    "    subtitle: isFold ? (modelData.rows.length === 1 ? \"1 setting\" : `${modelData.rows.length} settings`) : isGroup",
    "    subtitle: isFold ? \"\" : isGroup"
   ]
  ],
  "options-mark-not-accent": [
   [
-   "widgets/Mark.qml",
+   "ui/widgets/Mark.qml",
    "    color: Theme.accentInk\n",
    "    color: Theme.inkMuted\n"
   ]
  ],
  "options-chevron-hidden": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "                visible: root.chevron !== \"\"\n",
    "                visible: false\n"
   ]
  ],
  "options-number-digits-top": [
   [
-   "controls/NumberField.qml",
+   "ui/controls/NumberField.qml",
    "            y: Math.round((typingRow.height / 2 - digitInk.tightBoundingRect.y - digitInk.tightBoundingRect.height / 2 - baselineOffset) * dpr) / dpr\n",
    ""
   ]
  ],
  "options-colour-field-narrow": [
   [
-   "patterns/ColourField.qml",
+   "ui/patterns/ColourField.qml",
    "root.presets.length > 0 || root.endRow === null ? Theme.formLabelWidth : root.endRow.endShare",
    "Theme.formLabelWidth"
   ]
  ],
  "options-idle-control-gap": [
   [
-   "island/views/SettingsRow.qml",
+   "panels/SettingsRow.qml",
    "            visible: active\n            sourceComponent",
    "            sourceComponent"
   ]

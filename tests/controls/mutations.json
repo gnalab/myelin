@@ -1,163 +1,163 @@
 {
  "number-clamp": [
-  ["controls/NumberField.qml", "return Steps.stepped(Math.round(v / step) * step, 0, step, min, max);", "return Steps.stepped(Math.round(v / step) * step, 0, step, -Infinity, Infinity);"]
+  ["ui/controls/NumberField.qml", "return Steps.stepped(Math.round(v / step) * step, 0, step, min, max);", "return Steps.stepped(Math.round(v / step) * step, 0, step, -Infinity, Infinity);"]
  ],
  "number-snap": [
-  ["controls/NumberField.qml", "return Steps.stepped(Math.round(v / step) * step, 0, step, min, max);", "return Steps.stepped(v, 0, 0.001, min, max);"]
+  ["ui/controls/NumberField.qml", "return Steps.stepped(Math.round(v / step) * step, 0, step, min, max);", "return Steps.stepped(v, 0, 0.001, min, max);"]
  ],
  "number-esc": [
-  ["controls/NumberField.qml", "else if (event.key === Qt.Key_Escape)\n                    root.cancel();", "else if (event.key === Qt.Key_Escape)\n                    root.accept();"]
+  ["ui/controls/NumberField.qml", "else if (event.key === Qt.Key_Escape)\n                    root.cancel();", "else if (event.key === Qt.Key_Escape)\n                    root.accept();"]
  ],
  "number-enter": [
-  ["controls/NumberField.qml", "if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)\n                    root.accept();", "if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)\n                    root.cancel();"]
+  ["ui/controls/NumberField.qml", "if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)\n                    root.accept();", "if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)\n                    root.cancel();"]
  ],
  "number-focusloss": [
-  ["controls/NumberField.qml", "onActiveFocusChanged: if (!activeFocus && root.editing)", "onActiveFocusChanged: if (false)"]
+  ["ui/controls/NumberField.qml", "onActiveFocusChanged: if (!activeFocus && root.editing)", "onActiveFocusChanged: if (false)"]
  ],
  "number-nan": [
-  ["controls/NumberField.qml", "const number = input.text.trim() !== \"\" && isFinite(v);", "const number = true;"]
+  ["ui/controls/NumberField.qml", "const number = input.text.trim() !== \"\" && isFinite(v);", "const number = true;"]
  ],
  "number-typing": [
-  ["controls/NumberField.qml", "if (!typing || editState.on)", "if (editState.on)"]
+  ["ui/controls/NumberField.qml", "if (!typing || editState.on)", "if (editState.on)"]
  ],
  "number-focusback": [
-  ["controls/NumberField.qml", "if (input.activeFocus && back)", "if (false)"]
+  ["ui/controls/NumberField.qml", "if (input.activeFocus && back)", "if (false)"]
  ],
  "number-click": [
-  ["controls/NumberField.qml", "enabled: root.typing && !root.editing", "enabled: false"]
+  ["ui/controls/NumberField.qml", "enabled: root.typing && !root.editing", "enabled: false"]
  ],
  "number-keys": [
-  ["controls/NumberField.qml", "if (root.editing && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {", "if (false) {"],
-  ["controls/Stepper.qml", "if (steps < 0 && atMin || steps > 0 && atMax || editing)", "if (steps < 0 && atMin || steps > 0 && atMax)"]
+  ["ui/controls/NumberField.qml", "if (root.editing && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {", "if (false) {"],
+  ["ui/controls/Stepper.qml", "if (steps < 0 && atMin || steps > 0 && atMax || editing)", "if (steps < 0 && atMin || steps > 0 && atMax)"]
  ],
  "stepper-enter": [
-  ["controls/Stepper.qml", "Keys.onReturnPressed: valueField.edit()", "Keys.onReturnPressed: {}"]
+  ["ui/controls/Stepper.qml", "Keys.onReturnPressed: valueField.edit()", "Keys.onReturnPressed: {}"]
  ],
  "stepper-typed": [
-  ["controls/Stepper.qml", "onTyped: v => root.moved(v)", "onTyped: v => {}"]
+  ["ui/controls/Stepper.qml", "onTyped: v => root.moved(v)", "onTyped: v => {}"]
  ],
  "stepper-delay": [
-  ["controls/Stepper.qml", "autoRepeat: true", "autoRepeat: true\n        autoRepeatDelay: 100"]
+  ["ui/controls/Stepper.qml", "autoRepeat: true", "autoRepeat: true\n        autoRepeatDelay: 100"]
  ],
  "stepper-interval": [
-  ["controls/Stepper.qml", "autoRepeat: true", "autoRepeat: true\n        autoRepeatInterval: 50"]
+  ["ui/controls/Stepper.qml", "autoRepeat: true", "autoRepeat: true\n        autoRepeatInterval: 50"]
  ],
  "stepper-quiet": [
-  ["controls/Stepper.qml", "component StepButton: IconButton {", "component StepButton: IconButton {\n        active: true"]
+  ["ui/controls/Stepper.qml", "component StepButton: IconButton {", "component StepButton: IconButton {\n        active: true"]
  ],
  "iconbutton-quiet": [
-  ["controls/IconButton.qml", "color: root.lit && !root.armed ? Theme.accentSoft : \"transparent\"", "color: root.lit && !root.armed ? Theme.accentSoft : Theme.fillSubtle"]
+  ["ui/controls/IconButton.qml", "color: root.lit && !root.armed ? Theme.accentSoft : \"transparent\"", "color: root.lit && !root.armed ? Theme.accentSoft : Theme.fillSubtle"]
  ],
  "iconbutton-active": [
-  ["controls/IconButton.qml", "readonly property bool lit: active || kind === \"active\"", "readonly property bool lit: active"]
+  ["ui/controls/IconButton.qml", "readonly property bool lit: active || kind === \"active\"", "readonly property bool lit: active"]
  ],
  "iconbutton-hover": [
-  ["controls/IconButton.qml", "shown: (root.hovered || root.pressed) && !root.armed", "shown: root.pressed && !root.armed"]
+  ["ui/controls/IconButton.qml", "shown: (root.hovered || root.pressed) && !root.armed", "shown: root.pressed && !root.armed"]
  ],
  "iconbutton-confirm": [
-  ["controls/IconButton.qml", "onArmedChanged: if (confirmButton)", "onArmedChanged: if (false)"]
+  ["ui/controls/IconButton.qml", "onArmedChanged: if (confirmButton)", "onArmedChanged: if (false)"]
  ],
  "chip-height": [
-  ["controls/Chip.qml", "implicitHeight: Theme.controlHeight", "implicitHeight: Theme.chipPadding + Theme.controlHeight"]
+  ["ui/controls/Chip.qml", "implicitHeight: Theme.controlHeight", "implicitHeight: Theme.chipPadding + Theme.controlHeight"]
  ],
  "chip-opened": [
-  ["controls/Chip.qml", "onClicked: if (chevron)\n        opened()", "onClicked: if (false)\n        opened()"]
+  ["ui/controls/Chip.qml", "onClicked: if (chevron)\n        opened()", "onClicked: if (false)\n        opened()"]
  ],
  "chip-menuopen": [
-  ["controls/Chip.qml", "readonly property bool lit: active || menuOpen", "readonly property bool lit: active"]
+  ["ui/controls/Chip.qml", "readonly property bool lit: active || menuOpen", "readonly property bool lit: active"]
  ],
  "segmented-form": [
-  ["controls/Segmented.qml", "implicitHeight: place === \"row\" ? Theme.controlHeight : Theme.formHeight", "implicitHeight: Theme.controlHeight"]
+  ["ui/controls/Segmented.qml", "implicitHeight: place === \"row\" ? Theme.controlHeight : Theme.formHeight", "implicitHeight: Theme.controlHeight"]
  ],
  "segmented-fits": [
-  ["controls/Segmented.qml", "readonly property bool fits: model.length <= maxSegments &&", "readonly property bool fits: true &&"]
+  ["ui/controls/Segmented.qml", "readonly property bool fits: model.length <= maxSegments &&", "readonly property bool fits: true &&"]
  ],
  "slider-snap": [
-  ["controls/Slider.qml", "snapMode: stepped ? T.Slider.SnapAlways : T.Slider.NoSnap", "snapMode: T.Slider.NoSnap"]
+  ["ui/controls/Slider.qml", "snapMode: stepped ? T.Slider.SnapAlways : T.Slider.NoSnap", "snapMode: T.Slider.NoSnap"]
  ],
  "slider-ends": [
-  ["controls/Slider.qml", "if (value !== was)", "if (true)"]
+  ["ui/controls/Slider.qml", "if (value !== was)", "if (true)"]
  ],
  "slider-ticks": [
-  ["controls/Slider.qml", "model: root.stepped ? root.steps : 0", "model: 0"]
+  ["ui/controls/Slider.qml", "model: root.stepped ? root.steps : 0", "model: 0"]
  ],
  "button-form": [
-  ["controls/Button.qml", "implicitHeight: place === \"row\" ? Theme.controlHeight : Theme.formHeight", "implicitHeight: Theme.controlHeight"]
+  ["ui/controls/Button.qml", "implicitHeight: place === \"row\" ? Theme.controlHeight : Theme.formHeight", "implicitHeight: Theme.controlHeight"]
  ],
  "field-grid": [
-  ["controls/Field.qml", "anchors.leftMargin: root.boxed ? Theme.rowPadding : 0", "anchors.leftMargin: root.boxed ? Theme.lineGap : 0"]
+  ["ui/controls/Field.qml", "anchors.leftMargin: root.boxed ? Theme.rowPadding : 0", "anchors.leftMargin: root.boxed ? Theme.lineGap : 0"]
  ],
  "field-box": [
-  ["controls/Field.qml", "implicitHeight: !boxed ? row.implicitHeight : place === \"row\" ? Theme.controlHeight : Theme.formHeight", "implicitHeight: !boxed ? row.implicitHeight : Theme.controlHeight"]
+  ["ui/controls/Field.qml", "implicitHeight: !boxed ? row.implicitHeight : place === \"row\" ? Theme.controlHeight : Theme.formHeight", "implicitHeight: !boxed ? row.implicitHeight : Theme.controlHeight"]
  ],
  "field-back": [
-  ["controls/Field.qml", "onClicked: root.back()", "onClicked: {}"]
+  ["ui/controls/Field.qml", "onClicked: root.back()", "onClicked: {}"]
  ],
  "field-browse": [
-  ["controls/Field.qml", "anchors.right: root.browse ? browseButton.left : parent.right", "anchors.right: parent.right"]
+  ["ui/controls/Field.qml", "anchors.right: root.browse ? browseButton.left : parent.right", "anchors.right: parent.right"]
  ],
  "track-pill": [
-  ["widgets/Track.qml", "    radius: height / 2\n    color: Theme.track", "    radius: 0\n    color: Theme.track"]
+  ["ui/widgets/Track.qml", "    radius: height / 2\n    color: Theme.track", "    radius: 0\n    color: Theme.track"]
  ],
  "hoverfill-press": [
-  ["controls/HoverFill.qml", "color: pressed ? Theme.pressShade : Theme.hover", "color: Theme.hover"]
+  ["ui/controls/HoverFill.qml", "color: pressed ? Theme.pressShade : Theme.hover", "color: Theme.hover"]
  ],
  "chip-no-elide": [
-  ["controls/Chip.qml", "width: Math.max(0, Math.min(Math.ceil(implicitWidth), root.width - 2 * Theme.chipPadding - root.restWidth))", "width: Math.ceil(implicitWidth)"]
+  ["ui/controls/Chip.qml", "width: Math.max(0, Math.min(Math.ceil(implicitWidth), root.width - 2 * Theme.chipPadding - root.restWidth))", "width: Math.ceil(implicitWidth)"]
  ],
  "chip-no-hover-scroll": [
-  ["controls/Chip.qml", "                fit: \"name\"\n                hot: root.hovered\n", "                fit: \"path\"\n"]
+  ["ui/controls/Chip.qml", "                fit: \"name\"\n                hot: root.hovered\n", "                fit: \"path\"\n"]
  ],
  "button-border-faint": [
-  ["controls/Button.qml", ": Theme.fillStrong", ": Theme.fillSubtle"]
+  ["ui/controls/Button.qml", ": Theme.fillStrong", ": Theme.fillSubtle"]
  ],
  "field-text-height": [
-  ["controls/Field.qml", "            implicitHeight: contentHeight + topPadding + bottomPadding\n            background: null", "            background: null"]
+  ["ui/controls/Field.qml", "            implicitHeight: contentHeight + topPadding + bottomPadding\n            background: null", "            background: null"]
  ],
  "number-text-height": [
-  ["controls/NumberField.qml", "            implicitHeight: contentHeight + topPadding + bottomPadding\n            readOnly", "            readOnly"]
+  ["ui/controls/NumberField.qml", "            implicitHeight: contentHeight + topPadding + bottomPadding\n            readOnly", "            readOnly"]
  ],
  "segmented-click": [
-  ["controls/Segmented.qml", "onClicked: button => root.picked((button as Segment).index)", "onClicked: button => {}"]
+  ["ui/controls/Segmented.qml", "onClicked: button => root.picked((button as Segment).index)", "onClicked: button => {}"]
  ],
  "segmented-keys": [
-  ["controls/Segmented.qml", "Keys.onRightPressed: root.stepBy(1)", "Keys.onRightPressed: {}"]
+  ["ui/controls/Segmented.qml", "Keys.onRightPressed: root.stepBy(1)", "Keys.onRightPressed: {}"]
  ],
  "segmented-ends": [
-  ["controls/Segmented.qml", "if (j < 0 || j >= n || j === i)", "if (j === i)"]
+  ["ui/controls/Segmented.qml", "if (j < 0 || j >= n || j === i)", "if (j === i)"]
  ],
  "segmented-ring": [
-  ["controls/Segmented.qml", "onPressed: ring.pointerUsed()", "onPressed: {}"]
+  ["ui/controls/Segmented.qml", "onPressed: ring.pointerUsed()", "onPressed: {}"]
  ],
  "number-focus-reason": [
-  ["controls/NumberField.qml", "back.forceActiveFocus(editState.backReason)", "back.forceActiveFocus()"]
+  ["ui/controls/NumberField.qml", "back.forceActiveFocus(editState.backReason)", "back.forceActiveFocus()"]
  ],
  "number-tab-stops": [
-  ["controls/NumberField.qml", "activeFocusOnTab: false", "activeFocusOnTab: true"]
+  ["ui/controls/NumberField.qml", "activeFocusOnTab: false", "activeFocusOnTab: true"]
  ],
  "number-press-out-kept": [
-  ["controls/NumberField.qml", "        visible: root.editing\n\n        PointHandler {", "        visible: false\n\n        PointHandler {"]
+  ["ui/controls/NumberField.qml", "        visible: root.editing\n\n        PointHandler {", "        visible: false\n\n        PointHandler {"]
  ],
  "slider-wheel-not-inverted": [
-  ["controls/Slider.qml", "event.angleDelta.y / 120 * (event.inverted ? -1 : 1)", "event.angleDelta.y / 120"]
+  ["ui/controls/Slider.qml", "event.angleDelta.y / 120 * (event.inverted ? -1 : 1)", "event.angleDelta.y / 120"]
  ],
  "slider-wheel-no-handler": [
-  ["controls/Slider.qml", "onWheel: event => root.wheel(event)", "onWheel: event => {}"]
+  ["ui/controls/Slider.qml", "onWheel: event => root.wheel(event)", "onWheel: event => {}"]
  ],
  "number-width-padded": [
-  ["controls/NumberField.qml", "    implicitWidth: typingRow.implicitWidth\n", "    implicitWidth: typingRow.implicitWidth + 2 * Theme.typingInset\n"]
+  ["ui/controls/NumberField.qml", "    implicitWidth: typingRow.implicitWidth\n", "    implicitWidth: typingRow.implicitWidth + 2 * Theme.typingInset\n"]
  ],
  "number-body-look": [
-  ["controls/NumberField.qml", "font: Theme.roleFont(\"secondary\", true)", "font: Theme.roleFont(\"body\", true)"]
+  ["ui/controls/NumberField.qml", "font: Theme.roleFont(\"secondary\", true)", "font: Theme.roleFont(\"body\", true)"]
  ],
  "number-box-inside": [
-  ["controls/NumberField.qml", "        anchors.leftMargin: -Theme.typingInset\n        anchors.rightMargin: -Theme.typingInset\n", ""]
+  ["ui/controls/NumberField.qml", "        anchors.leftMargin: -Theme.typingInset\n        anchors.rightMargin: -Theme.typingInset\n", ""]
  ],
  "stepper-value-right": [
-  ["controls/Stepper.qml", "            horizontalAlignment: Qt.AlignHCenter\n", ""]
+  ["ui/controls/Stepper.qml", "            horizontalAlignment: Qt.AlignHCenter\n", ""]
  ],
  "header-field-low": [
-  ["patterns/PanelHeader.qml", "column.implicitHeight > 0 ? Math.max(Theme.rowHeight, column.implicitHeight) : 0", "column.implicitHeight"]
+  ["ui/patterns/PanelHeader.qml", "column.implicitHeight > 0 ? Math.max(Theme.rowHeight, column.implicitHeight) : 0", "column.implicitHeight"]
  ],
  "place-farthest": [
   ["lib/Ancestor.js", "    for (let p = item ? item.parent : null; p; p = p.parent) {\n        if (test(p))\n            return p;\n    }\n    return null;", "    let far = null;\n    for (let p = item ? item.parent : null; p; p = p.parent) {\n        if (test(p))\n            far = p;\n    }\n    return far;"]
@@ -166,50 +166,50 @@
   ["lib/Place.js", "return p ? p.place : \"row\";", "return p ? p.place : \"form\";"]
  ],
  "place-form-unmarked": [
-  ["patterns/Form.qml", "readonly property string place: \"form\"", "readonly property string place: \"\""]
+  ["ui/patterns/Form.qml", "readonly property string place: \"form\"", "readonly property string place: \"\""]
  ],
  "place-actions-unmarked": [
-  ["patterns/FormActions.qml", "readonly property string place: \"form\"", "readonly property string place: \"\""]
+  ["ui/patterns/FormActions.qml", "readonly property string place: \"form\"", "readonly property string place: \"\""]
  ],
  "place-header-unmarked": [
-  ["patterns/PanelHeader.qml", "readonly property string place: \"line\"", "readonly property string place: \"\""]
+  ["ui/patterns/PanelHeader.qml", "readonly property string place: \"line\"", "readonly property string place: \"\""]
  ],
  "place-row-unmarked": [
-  ["patterns/ItemRow.qml", "readonly property string place: \"row\"", "readonly property string place: \"\""]
+  ["ui/patterns/ItemRow.qml", "readonly property string place: \"row\"", "readonly property string place: \"\""]
  ],
  "place-level-unmarked": [
-  ["patterns/LevelRow.qml", "readonly property string place: \"row\"", "readonly property string place: \"\""]
+  ["ui/patterns/LevelRow.qml", "readonly property string place: \"row\"", "readonly property string place: \"\""]
  ],
  "place-fold-unmarked": [
-  ["patterns/FoldRow.qml", "readonly property string place: \"row\"", "readonly property string place: \"\""]
+  ["ui/patterns/FoldRow.qml", "readonly property string place: \"row\"", "readonly property string place: \"\""]
  ],
  "place-buttonline-unmarked": [
-  ["patterns/ButtonLine.qml", "readonly property string place: \"row\"", "readonly property string place: \"\""]
+  ["ui/patterns/ButtonLine.qml", "readonly property string place: \"row\"", "readonly property string place: \"\""]
  ],
  "place-headerline-end-unmarked": [
-  ["patterns/HeaderLine.qml", "readonly property string place: \"row\"", "readonly property string place: \"\""]
+  ["ui/patterns/HeaderLine.qml", "readonly property string place: \"row\"", "readonly property string place: \"\""]
  ],
  "place-section-end-unmarked": [
-  ["patterns/Section.qml", "readonly property string place: \"row\"", "readonly property string place: \"\""]
+  ["ui/patterns/Section.qml", "readonly property string place: \"row\"", "readonly property string place: \"\""]
  ],
  "place-iconbutton-unmarked": [
-  ["controls/IconButton.qml", "readonly property string place: \"row\"", "readonly property string place: \"\""]
+  ["ui/controls/IconButton.qml", "readonly property string place: \"row\"", "readonly property string place: \"\""]
  ],
  "place-number-fixed": [
-  ["controls/NumberField.qml", "implicitHeight: place === \"row\" ? Theme.controlHeight : Theme.formHeight", "implicitHeight: Theme.controlHeight"]
+  ["ui/controls/NumberField.qml", "implicitHeight: place === \"row\" ? Theme.controlHeight : Theme.formHeight", "implicitHeight: Theme.controlHeight"]
  ],
  "place-field-not-boxed": [
-  ["controls/Field.qml", "property bool boxed: place === \"form\"", "property bool boxed: false"]
+  ["ui/controls/Field.qml", "property bool boxed: place === \"form\"", "property bool boxed: false"]
  ],
  "place-field-boxed-row-form": [
-  ["controls/Field.qml", "implicitHeight: !boxed ? row.implicitHeight : place === \"row\" ? Theme.controlHeight : Theme.formHeight", "implicitHeight: !boxed ? row.implicitHeight : Theme.formHeight"]
+  ["ui/controls/Field.qml", "implicitHeight: !boxed ? row.implicitHeight : place === \"row\" ? Theme.controlHeight : Theme.formHeight", "implicitHeight: !boxed ? row.implicitHeight : Theme.formHeight"]
  ],
  "fold-control-high": [
-  ["patterns/FoldRow.qml", "    implicitHeight: Theme.rowHeight\n", "    implicitHeight: Math.max(Theme.controlHeight, ...slots.map(s => s?.implicitHeight ?? 0))\n"]
+  ["ui/patterns/FoldRow.qml", "    implicitHeight: Theme.rowHeight\n", "    implicitHeight: Math.max(Theme.controlHeight, ...slots.map(s => s?.implicitHeight ?? 0))\n"]
  ],
  "number-unit-centred": [
   [
-   "controls/NumberField.qml",
+   "ui/controls/NumberField.qml",
    "            anchors.baseline: input.baseline\n",
    "            anchors.verticalCenter: input.verticalCenter\n"
   ]

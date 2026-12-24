@@ -11,6 +11,7 @@ import qs.island
 import qs.lock
 import qs.registry
 import qs.services
+import qs.settings
 import qs.testlib
 import qs.theme
 

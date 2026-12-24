@@ -2,7 +2,7 @@
 import Quickshell
 import Quickshell.Io
 
-import qs.services
+import qs.settings
 
 Scope {
     IpcHandler {

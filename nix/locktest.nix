@@ -15,7 +15,7 @@ let
     mkdir -p $out
     cp -r ${myelin}/share/myelin/. $out/
     chmod -R u+w $out
-    cp ${./locktest/shell.qml} $out/shell.qml
+    cp ${../tools/locktest/shell.qml} $out/shell.qml
   '';
 in
 writeShellApplication {

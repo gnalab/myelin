@@ -1,0 +1,29 @@
+# What `nix fmt` writes (nix/treefmt.nix: qmlformat, ruff, nixfmt, clang-format) and the repo's other files
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.nix]
+indent_size = 2
+
+[*.{yml,yaml,json,sh}]
+indent_size = 2
+
+# The suites' JSON (mutations, cases, fixtures): one space a level
+[tests/**.json]
+indent_size = 1
+
+# clang-format with plugin/.clang-format: tabs for indentation
+[plugin/*.{cpp,h}]
+indent_style = tab
+indent_size = 2
+tab_width = 2
+
+[*.md]
+trim_trailing_whitespace = false

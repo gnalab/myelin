@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 
-import qs.services
+import qs.settings
 
 // A ListPanel whose rows change settings keys through the overrides: change() keeps a refusal in `refused`
 // for its row to show; openChoices() opens a key's choices as a Menu; copyText() puts a text on the

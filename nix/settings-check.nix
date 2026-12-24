@@ -1,7 +1,7 @@
 # The settings file the Nix modules write, checked at build time by myelin's own Settings.qml: quickshell
-# runs offscreen with only that singleton, its registry (settings-check/config.sh) and
-# settings-check/shell.qml. An unknown key, a bad value or a module key breaking the key rules fails the
-# build; a name in an id list nothing has is only printed. Output: the checked JSON. Build sandbox.
+# runs offscreen with only that singleton, its registry (tools/settings-check/config.sh) and
+# tools/settings-check/shell.qml. An unknown key, a bad value or a module key breaking the key rules fails
+# the build; a name in an id list nothing has is only printed. Output: the checked JSON. Build sandbox.
 {
   pkgs,
   # The package whose Settings.qml, registry and quickshell check the file
@@ -21,8 +21,8 @@ pkgs.runCommand "myelin-settings.json" { } ''
   mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$XDG_CONFIG_DIRS" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" \
     "$XDG_DATA_HOME" "$XDG_RUNTIME_DIR"
   chmod 700 "$XDG_RUNTIME_DIR"
-  sh ${./settings-check/config.sh} ${myelin}/share/myelin cfg
-  cp ${./settings-check/shell.qml} cfg/shell.qml
+  sh ${../tools/settings-check/config.sh} ${myelin}/share/myelin cfg
+  cp ${../tools/settings-check/shell.qml} cfg/shell.qml
 
   status=0
   timeout 60 ${pkgs.lib.getExe myelin} -p "$PWD/cfg" > check.log 2>&1 || status=$?

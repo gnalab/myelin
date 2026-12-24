@@ -8,7 +8,7 @@ import Quickshell
 import Quickshell.Io
 
 import qs.registry
-import qs.services
+import qs.settings
 import qs.testlib
 
 ShellRoot {

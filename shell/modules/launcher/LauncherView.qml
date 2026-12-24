@@ -3,11 +3,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 
-import qs.controls
+import qs.ui.controls
 import qs.island
 import qs.lib
-import qs.patterns
+import qs.ui.patterns
 import qs.services
+import qs.settings
 
 // Launcher panel: one field in three modes, apps (search), calculator ("=" first) and command ("$"
 // first). keyList says what every key does.

@@ -1,243 +1,243 @@
 {
  "label-value-elides": [
   [
-   "widgets/Label.qml",
+   "ui/widgets/Label.qml",
    "elide: whole ? Text.ElideNone :",
    "elide: false ? Text.ElideNone :"
   ]
  ],
  "label-value-squeezed": [
   [
-   "widgets/Label.qml",
+   "ui/widgets/Label.qml",
    "Layout.minimumWidth: whole ? Math.ceil(implicitWidth) : 0",
    "Layout.minimumWidth: 0"
   ]
  ],
  "itemrow-hover-always": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "hoverShown: hover.hovered && !hoverSelects && !boxHead && (clickable || hasActions)",
    "hoverShown: hover.hovered && !hoverSelects && !boxHead"
   ]
  ],
  "itemrow-hover-click-only": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "hoverShown: hover.hovered && !hoverSelects && !boxHead && (clickable || hasActions)",
    "hoverShown: hover.hovered && !hoverSelects && !boxHead && clickable"
   ]
  ],
  "itemrow-head-lights": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "hoverShown: hover.hovered && !hoverSelects && !boxHead && (clickable || hasActions)",
    "hoverShown: hover.hovered && !hoverSelects && (clickable || hasActions)"
   ]
  ],
  "itemrow-head-selected": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "selected: root.selected && !root.boxHead",
    "selected: root.selected"
   ]
  ],
  "itemrow-box-corners": [
   [
-   "patterns/SelectionFill.qml",
+   "ui/patterns/SelectionFill.qml",
    "return box !== null && box.opened ? box.radius : Theme.rowRadius;",
    "return Theme.rowRadius;"
   ]
  ],
  "itemrow-lines-from-subtitle": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "lines > 1 ? Theme.rowHeightTall : Theme.rowHeight, leadBox",
    "subtitle !== \"\" || lines > 1 ? Theme.rowHeightTall : Theme.rowHeight, leadBox"
   ]
  ],
  "itemrow-subtitle-not-at-end": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "readonly property bool subtitleAtEnd: lines < 2 && subtitle !== \"\"",
    "readonly property bool subtitleAtEnd: false"
   ]
  ],
  "itemrow-line-centred": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "        anchors.right: parent.right\n        anchors.top: parent.top\n",
    "        anchors.right: parent.right\n        anchors.verticalCenter: parent.verticalCenter\n"
   ]
  ],
  "itemrow-closed-parts-centred": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "            Layout.alignment: Qt.AlignTop\n            Layout.topMargin: root.closedTop(implicitHeight)\n            spacing: 0\n",
    "            spacing: 0\n"
   ]
  ],
  "section-header-taps-always": [
   [
-   "patterns/FoldHeader.qml",
+   "ui/patterns/FoldHeader.qml",
    "        enabled: root.folds\n        onTapped",
    "        enabled: true\n        onTapped"
   ]
  ],
  "itemrow-open-moves": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "return Math.round((closedHeight - height) / 2);",
    "return 0;"
   ]
  ],
  "itemrow-open-unrounded": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "return Math.round((closedHeight - height) / 2);",
    "return (closedHeight - height) / 2;"
   ]
  ],
  "itemrow-media-above": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "Layout.topMargin: Theme.lineGap - texts.spacing\n                active: root.expanded",
    "Layout.topMargin: -200\n                active: root.expanded"
   ]
  ],
  "section-height-text": [
   [
-   "patterns/Section.qml",
+   "ui/patterns/Section.qml",
    "implicitHeight: Math.max(Theme.headerHeight, line.implicitHeight)",
    "implicitHeight: line.implicitHeight"
   ]
  ],
  "section-gap-wide": [
   [
-   "patterns/Section.qml",
+   "ui/patterns/Section.qml",
    "Layout.bottomMargin: Theme.rowGap",
    "Layout.bottomMargin: Theme.groupGap"
   ]
  ],
  "empty-no-fill": [
   [
-   "patterns/EmptyState.qml",
+   "ui/patterns/EmptyState.qml",
    "    Layout.fillHeight: true\n",
    "    Layout.fillHeight: false\n"
   ]
  ],
  "empty-top": [
   [
-   "patterns/EmptyState.qml",
+   "ui/patterns/EmptyState.qml",
    "anchors.verticalCenter: parent.verticalCenter",
    "anchors.top: parent.top"
   ]
  ],
  "hoverselect-overlay": [
   [
-   "patterns/HoverSelect.qml",
+   "ui/patterns/HoverSelect.qml",
    "        parent: root.listView\n",
    ""
   ],
   [
-   "patterns/HoverSelect.qml",
+   "ui/patterns/HoverSelect.qml",
    "    signal picked(int index)\n",
    "    signal picked(int index)\n\n    parent: listView\n    anchors.fill: parent\n"
   ]
  ],
  "itemrow-muted-actions-full": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "opacity: root.showActions ? (root.muted ? Theme.disabledOpacity : 1) : 0",
    "opacity: root.showActions ? 1 : 0"
   ]
  ],
  "section-status-no-tone": [
   [
-   "patterns/Section.qml",
+   "ui/patterns/Section.qml",
    "                    role: \"secondary\"\n                    tone: root.statusTone\n",
    "                    role: \"secondary\"\n"
   ]
  ],
  "label-muted-tone-dim": [
   [
-   "widgets/Label.qml",
+   "ui/widgets/Label.qml",
    "tone === \"muted\" ? Theme.inkMuted : ",
    ""
   ]
  ],
  "icon-clear-draws": [
   [
-   "widgets/Icon.qml",
+   "ui/widgets/Icon.qml",
    "visible: root.name !== \"\" && root.color.a > 0",
    "visible: root.name !== \"\""
   ]
  ],
  "icon-no-warning": [
   [
-   "widgets/Icon.qml",
+   "ui/widgets/Icon.qml",
    "onStatusChanged: if (status === Image.Error)",
    "onStatusChanged: if (false)"
   ]
  ],
  "icon-warns-each": [
   [
-   "widgets/Icon.qml",
+   "ui/widgets/Icon.qml",
    "Log.warnOnce(\"island\", `icon ${root.name}`, ",
    "Log.warnOnce(\"island\", `icon ${root.name} ${Math.random()}`, "
   ]
  ],
  "empty-no-listbox": [
   [
-   "patterns/EmptyState.qml",
+   "ui/patterns/EmptyState.qml",
    "const box = standsFor as ListBox;",
    "const box = null;"
   ]
  ],
  "empty-no-gap": [
   [
-   "patterns/EmptyState.qml",
+   "ui/patterns/EmptyState.qml",
    "2 * box.rowHeight + Theme.rowGap",
    "2 * box.rowHeight"
   ]
  ],
  "widgets-row-list-lines": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "return box !== null ? box.lines : 1;",
    "return 1;"
   ]
  ],
  "widgets-lead-glyph-16": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "                visible: root.action || root.glyph !== \"\"\n                width: Theme.iconMedium",
    "                visible: root.action || root.glyph !== \"\"\n                width: Theme.iconSize"
   ]
  ],
  "widgets-lead-picture-small": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "implicitSize: Theme.rowIconSize",
    "implicitSize: Theme.iconSize"
   ]
  ],
  "widgets-lead-dot-large": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "implicitWidth: Theme.statusDotSmall",
    "implicitWidth: Theme.statusDot"
   ]
  ],
  "widgets-section-empty-header": [
   [
-   "patterns/Section.qml",
+   "ui/patterns/Section.qml",
    "        visible: root.title !== \"\"",
    "        visible: true"
   ]
  ],
  "empty-item-ignored": [
   [
-   "patterns/EmptyState.qml",
+   "ui/patterns/EmptyState.qml",
    "return standsFor !== null ? standsFor.implicitHeight : Theme.emptyHeight;",
    "return Theme.emptyHeight;"
   ]
@@ -265,138 +265,138 @@
  ],
  "label-no-line-box": [
   [
-   "widgets/Label.qml",
+   "ui/widgets/Label.qml",
    "lineHeightMode: lineStep > 0 ? Text.FixedHeight : Text.ProportionalHeight",
    "lineHeightMode: Text.ProportionalHeight"
   ]
  ],
  "label-wrap-at-line-box": [
   [
-   "widgets/Label.qml",
+   "ui/widgets/Label.qml",
    "wrapMode !== Text.NoWrap ? roleLook.wrapBox : roleLook.lineBox",
    "roleLook.lineBox"
   ]
  ],
  "section-parts-rowgap": [
   [
-   "patterns/Section.qml",
+   "ui/patterns/Section.qml",
    "isPart(above) || isPart(items[at]) ? Theme.groupGap - Theme.rowGap : 0",
    "0"
   ]
  ],
  "section-gap-above-first": [
   [
-   "patterns/Section.qml",
+   "ui/patterns/Section.qml",
    "        }\n        return 0;\n",
    "        }\n        return Theme.rowGap;\n"
   ]
  ],
  "section-no-row-spacing": [
   [
-   "patterns/Section.qml",
+   "ui/patterns/Section.qml",
    "        visible: children.length > 0 && !(root.folds && root.folded)\n        spacing: Theme.rowGap\n",
    "        visible: children.length > 0 && !(root.folds && root.folded)\n        spacing: 0\n"
   ]
  ],
  "section-gaps-read-shown": [
   [
-   "patterns/Section.qml",
+   "ui/patterns/Section.qml",
    "        visible: children.length > 0 && !(root.folds && root.folded)\n        spacing: Theme.rowGap\n",
    "        visible: children.length > 0 && !(root.folds && root.folded)\n        spacing: 0\n"
   ],
   [
-   "patterns/Section.qml",
+   "ui/patterns/Section.qml",
    "isPart(above) || isPart(items[at]) ? Theme.groupGap - Theme.rowGap : 0",
    "isPart(above) || isPart(items[at]) ? Theme.groupGap : Theme.rowGap"
   ]
  ],
  "section-untitled-is-part": [
   [
-   "patterns/Section.qml",
+   "ui/patterns/Section.qml",
    "section !== null && section.title !== \"\"",
    "section !== null"
   ]
  ],
  "section-hidden-counts": [
   [
-   "patterns/Section.qml",
+   "ui/patterns/Section.qml",
    "if (above.visible && (above as Repeater) === null)",
    "if ((above as Repeater) === null)"
   ]
  ],
  "itemrow-track-no-gap": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "                Layout.topMargin: Theme.lineGap - texts.spacing\n                visible: root.progress >= 0\n",
    "                visible: root.progress >= 0\n"
   ]
  ],
  "itemrow-action-line-gap": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "Layout.topMargin: Theme.groupGap - texts.spacing\n                active: root.actionLine",
    "Layout.topMargin: Theme.lineGap - texts.spacing\n                active: root.actionLine"
   ]
  ],
  "itemrow-action-line-row-high": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "                id: actionLineBox\n\n                Layout.fillWidth: true\n                Layout.preferredHeight: Theme.controlHeight\n",
    "                id: actionLineBox\n\n                Layout.fillWidth: true\n"
   ]
  ],
  "itemrow-tall-not-wrapped": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "titleWraps || subtitleWrapped || mediaBox.active",
    "titleWraps || mediaBox.active"
   ]
  ],
  "itemrow-subtitle-no-wrap": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "wrapMode: root.subtitleLines > 0 ? Text.Wrap : Text.NoWrap",
    "wrapMode: Text.NoWrap"
   ]
  ],
  "itemrow-title-tone-ignored": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "tone: root.muted ? \"muted\" : root.titleTone",
    "tone: root.muted ? \"muted\" : \"\""
   ]
  ],
  "itemrow-subtitle-styled-plain": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "textFormat: root.subtitleStyled || root.subtitleMatches.length > 0",
    "textFormat: root.subtitleMatches.length > 0"
   ]
  ],
  "itemrow-tag-glyph-always": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "                        visible: root.tagGlyph !== \"\"\n",
    "                        visible: true\n"
   ]
  ],
  "itemrow-tag-glyph-icon-size": [
   [
-   "patterns/ItemRow.qml",
+   "ui/patterns/ItemRow.qml",
    "                        implicitWidth: Theme.textRoles.secondary.size\n                        implicitHeight: Theme.textRoles.secondary.size\n                        name: root.tagGlyph\n",
    "                        name: root.tagGlyph\n"
   ]
  ],
  "picture-large-square": [
   [
-   "widgets/Picture.qml",
+   "ui/widgets/Picture.qml",
    "kind === \"large\" ? Math.round(Theme.previewHeight * aspect) : personSize",
    "kind === \"large\" ? Theme.previewHeight : personSize"
   ]
  ],
  "picture-small-as-large": [
   [
-   "widgets/Picture.qml",
+   "ui/widgets/Picture.qml",
    "implicitHeight: kind === \"small\" ? Theme.thumbHeight :",
    "implicitHeight: kind === \"small\" ? Theme.previewHeight :"
   ]

@@ -7,6 +7,7 @@ import Quickshell.Services.UPower
 
 import qs.lib
 import qs.services
+import qs.settings
 
 import "Actions.js" as Actions
 

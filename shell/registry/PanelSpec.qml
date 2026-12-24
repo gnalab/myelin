@@ -8,6 +8,8 @@ QtObject {
     required property string name
     property string title
     property string icon
+    // Its view's type, a .qml file in the module's folder (tools/modulelist.py lists it in modulelist/)
+    property string view
     // One of Views.groups, or "" for none
     property string group
     // Lowest first

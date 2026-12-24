@@ -42,6 +42,7 @@ ModuleSpec {
     panels: [
         PanelSpec {
             name: "media"
+            view: "MediaView"
             title: "Media"
             icon: "music"
             group: "listen"

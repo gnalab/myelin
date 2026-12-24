@@ -1,5 +1,5 @@
 #!/bin/sh
-# Settings suite: services/Settings.qml and its keys.
+# Settings suite: settings/Settings.qml, settings/Schema.js and the keys.
 #   engine   one shell per case (engine.qml) in the light config, home files laid out first: layers,
 #            overrides file (read, watched, written, refused), issues, entries; log lines wanted/unwanted
 #   ipc      the `settings` IPC target over a running shell

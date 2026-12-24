@@ -1,4 +1,4 @@
-import qs.patterns
+import qs.ui.patterns
 
     // tests/frame, cut into the gallery shell (`root`, `body` and `screen` are the gallery's)
     GalleryRunner {

@@ -1,5 +1,5 @@
-import qs.controls
-import qs.patterns
+import qs.ui.controls
+import qs.ui.patterns
 
 // tests/view-look, cut into the gallery shell (`root`, `body`, `screen`, `pointer` are the gallery's).
 // Brightness is the gallery's fake: `calls` lists what the sections asked.

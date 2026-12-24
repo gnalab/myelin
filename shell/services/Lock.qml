@@ -9,6 +9,8 @@ import Quickshell.Services.Pam
 import Myelin.Logind
 
 import qs.lib
+import qs.services.bus
+import qs.settings
 
 // The lock screen's logic; shell/lock/ draws it. Locks on lock() (IPC, power view, idle), logind's Lock, before sleep,
 // and at start when logind's LockedHint says the session was locked. Unlocks only when PAM accepts or logind sends
