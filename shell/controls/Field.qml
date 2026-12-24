@@ -7,12 +7,15 @@ import QtQuick.Templates as T
 import qs.theme
 import qs.widgets
 
+import "../lib/Place.js" as Place
+
 // A text field: optional leading glyph, muted placeholder and `note`, with `password` an eye button (hidden again when
-// the field hides), then `trailing` items. `underline`: the search line over a list (`backTo`: a back button and
-// "<name> /" before the text); `boxed`: a form's field (`browse` adds a Browse button). Enter emits `accepted`, Esc
-// `cancelled`. With `listKeys` the list keys emit `moved`/`paged`/`forward`/`deleteItem`/`back` (Ctrl+K does not delete
-// to the end as TextInput's default does). `keyFilter` sees every key first. Ctrl+Tab and Ctrl+Shift+Tab pass unhandled
-// (the island's panel steps).
+// the field hides), then `trailing` items. `backTo`: a back button and "<name> /" before the text (a search over a
+// list). Its look from its `place` (Place.js): the search line alone on a line, `boxed` in a form (Theme.formHeight;
+// `browse` adds a Browse button), inline in a row; a field `boxed` in a row is Theme.controlHeight. Enter emits
+// `accepted`, Esc `cancelled`. With `listKeys` the list keys emit `moved`/`paged`/`forward`/`deleteItem`/`back` (Ctrl+K
+// does not delete to the end as TextInput's default does). `keyFilter` sees every key first. Ctrl+Tab and
+// Ctrl+Shift+Tab pass unhandled (the island's panel steps).
 FocusScope {
     id: root
 
@@ -29,8 +32,8 @@ FocusScope {
     property string backTo: ""
     property bool browse: false
     property bool password: false
-    property bool underline: false
-    property bool boxed: false
+    readonly property string place: Place.of(root)
+    property bool boxed: place === "form"
     property bool listKeys: false
     property bool backOnLeft: false
     property bool backOnEmpty: false
@@ -105,7 +108,7 @@ FocusScope {
 
     Layout.fillWidth: true
     implicitWidth: row.implicitWidth
-    implicitHeight: underline ? Theme.rowHeight : boxed ? Theme.formHeight : row.implicitHeight
+    implicitHeight: !boxed ? row.implicitHeight : place === "row" ? Theme.controlHeight : Theme.formHeight
 
     onVisibleChanged: if (!visible)
         revealed = false
@@ -117,12 +120,12 @@ FocusScope {
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.right: root.browse ? browseButton.left : parent.right
-        anchors.rightMargin: root.browse ? Theme.gap : 0
+        anchors.rightMargin: root.browse ? Theme.lineGap : 0
         visible: root.boxed
         radius: Theme.controlRadius
         color: Theme.fillSubtle
         border.width: 1
-        border.color: input.activeFocus && !input.readOnly ? Theme.accent : Theme.border
+        border.color: input.activeFocus && !input.readOnly ? Theme.accent : Theme.hairline
     }
 
     Button {
@@ -131,7 +134,6 @@ FocusScope {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         visible: root.browse
-        size: "form"
         text: "Browse"
         onClicked: root.browseClicked()
     }
@@ -142,8 +144,8 @@ FocusScope {
         anchors.left: box.left
         anchors.right: box.right
         anchors.verticalCenter: parent.verticalCenter
-        anchors.leftMargin: root.underline || root.boxed ? Theme.rowPadding : 0
-        anchors.rightMargin: root.underline ? Theme.rowPadding : root.boxed ? Theme.gapTight : 0
+        anchors.leftMargin: root.boxed ? Theme.rowPadding : 0
+        anchors.rightMargin: root.boxed ? Theme.rowGap : 0
         spacing: Theme.rowPadding
 
         Item {
@@ -174,7 +176,6 @@ FocusScope {
             visible: root.backTo !== ""
             text: root.backTo
             role: "title"
-            font.weight: Font.Bold
         }
 
         Label {
@@ -203,8 +204,7 @@ FocusScope {
             color: Theme.ink
             selectionColor: Theme.selection
             selectedTextColor: Theme.ink
-            font.family: Theme.font
-            font.pixelSize: Theme.fontSize
+            font: Theme.roleFont("body", false)
             clip: true
 
             Keys.onPressed: event => root.press(event)
@@ -221,8 +221,8 @@ FocusScope {
         Label {
             visible: root.note !== ""
             text: root.note
-            color: Theme.inkMuted
-            font.pixelSize: Theme.smallFontSize
+            role: "secondary"
+            tone: "muted"
         }
 
         IconButton {
@@ -240,11 +240,5 @@ FocusScope {
             visible: children.length > 0
             spacing: Theme.rowPadding
         }
-    }
-
-    Hairline {
-        anchors.bottom: parent.bottom
-        width: parent.width
-        visible: root.underline
     }
 }

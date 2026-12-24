@@ -8,8 +8,6 @@ import qs.island
 import qs.lib
 import qs.patterns
 import qs.services
-import qs.theme
-import qs.widgets
 
 // Launcher panel: one field in three modes, apps (search), calculator ("=" first) and command ("$"
 // first). keyList says what every key does.
@@ -335,7 +333,6 @@ ListPanel {
     Field {
         id: search
 
-        underline: true
         listKeys: true
         placeholder: root.actionsOf ? "Filter actions" : root.current === "calc" ? "Calculate" : root.current === "run" ? "Run a command" : "Search apps"
         glyph: root.current === "calc" ? "equal" : root.current === "run" ? "terminal" : "search"
@@ -377,12 +374,57 @@ ListPanel {
         }
     }
 
+    // The list under its title (Recent, or Apps under an automatic calculation)
     Section {
         id: listLabel
 
-        visible: root.listRows.length > 0 && (root.topKind === "auto" || root.recentShown)
-        divided: root.topKind !== ""
-        title: root.recentShown ? "Recent" : "Apps"
+        visible: root.listRows.length > 0
+        title: root.recentShown ? "Recent" : root.topKind === "auto" ? "Apps" : ""
+
+        // Stable row objects: a row stays while the query changes and only moves
+        ListBox {
+            id: list
+
+            values: root.listRows
+            visible: count > 0
+
+            HoverSelect {
+                listView: list
+                onPicked: index => root.selected = index + root.topCount
+            }
+
+            delegate: ItemRow {
+                id: row
+
+                required property var modelData
+                required property int index
+
+                readonly property string kind: root.kindOf(modelData)
+                readonly property bool isApp: kind === "app"
+                readonly property var lit: isApp ? Apps.ranges(modelData.keys, root.query) : null
+
+                width: list.width
+                hoverSelects: true
+                selected: index + root.topCount === root.selected
+                title: kind === "action" ? modelData.action.name : kind === "recent" ? modelData.command : modelData.name
+                titleMatches: lit ? lit.name : []
+                detail: isApp ? modelData.generic : ""
+                detailMatches: lit ? lit.generic : []
+                mono: kind === "recent"
+                onClicked: root.activate(modelData, false)
+
+                // An action row has no lead: its text starts at the row's inset
+                picture: row.isApp ? root.iconSource(row.modelData.icon) : ""
+                glyph: row.kind === "recent" ? "history" : ""
+
+                actions: IconButton {
+                    visible: row.isApp && row.modelData.actions.length > 0
+                    icon.name: "chevron-right"
+                    name: "Actions"
+                    onClicked: root.openActions(row.modelData)
+                }
+            }
+        }
     }
 
     EmptyState {
@@ -392,50 +434,5 @@ ListPanel {
         visible: root.listRows.length === 0 && root.topKind === "" && root.current === "apps" && (noApps || root.query.trim() !== "")
         text: root.actionsOf ? "No actions match" : noApps ? "No apps found" : "No apps match"
         reason: noApps ? "Nothing in the applications folders" : ""
-    }
-
-    // Stable row objects: a row stays while the query changes and only moves
-    ListBox {
-        id: list
-
-        values: root.listRows
-        visible: count > 0
-
-        HoverSelect {
-            listView: list
-            onPicked: index => root.selected = index + root.topCount
-        }
-
-        delegate: ItemRow {
-            id: row
-
-            required property var modelData
-            required property int index
-
-            readonly property string kind: root.kindOf(modelData)
-            readonly property bool isApp: kind === "app"
-            readonly property var lit: isApp ? Apps.ranges(modelData.keys, root.query) : null
-
-            width: list.width
-            hoverSelects: true
-            selected: index + root.topCount === root.selected
-            title: kind === "action" ? modelData.action.name : kind === "recent" ? modelData.command : modelData.name
-            titleMatches: lit ? lit.name : []
-            detail: isApp ? modelData.generic : ""
-            detailMatches: lit ? lit.generic : []
-            mono: kind === "recent"
-            onClicked: root.activate(modelData, false)
-
-            // An action row has no lead: its text starts at the row's inset
-            picture: row.isApp ? root.iconSource(row.modelData.icon) : ""
-            glyph: row.kind === "recent" ? "history" : ""
-
-            actions: IconButton {
-                visible: row.isApp && row.modelData.actions.length > 0
-                icon.name: "chevron-right"
-                name: "Actions"
-                onClicked: root.openActions(row.modelData)
-            }
-        }
     }
 }

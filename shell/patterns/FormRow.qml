@@ -34,8 +34,8 @@ T.Control {
             Label {
                 Layout.preferredWidth: Theme.formLabelWidth
                 text: root.label
+                role: "control"
                 color: root.labelColor
-                font.pixelSize: Theme.smallFontSize
             }
         }
     }

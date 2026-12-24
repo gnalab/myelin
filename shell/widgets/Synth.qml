@@ -29,7 +29,7 @@ Canvas {
     // A lit dot's alpha
     readonly property real strength: 0.75
     // The mask: clear this close to a zone or the centre, then a ramp this long
-    readonly property real clearGap: Theme.barGroupGap
+    readonly property real clearGap: Theme.barGap
     readonly property real ramp: Theme.synthRamp
 
     opacity: 0

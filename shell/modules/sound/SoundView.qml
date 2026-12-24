@@ -1,14 +1,12 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 
 import qs.controls
 import qs.island
 import qs.lib
 import qs.patterns
 import qs.services
-import qs.theme
 
 import "Sinks.js" as Sinks
 
@@ -190,9 +188,7 @@ PanelView {
             focusAt(RowFocus.next(RowFocus.focused(controls()), delta, count));
     }
 
-    header: ColumnLayout {
-        spacing: Theme.panelGap
-
+    header: PanelHeader {
         LevelRow {
             id: volumeRow
 
@@ -220,9 +216,6 @@ PanelView {
             id: chip
 
             objectName: "outputs"
-            Layout.leftMargin: Theme.rowPadding
-            // A long name elides (and scrolls under the pointer) at the row inset
-            Layout.maximumWidth: parent.width - 2 * Theme.rowPadding
             visible: Audio.ready
             icon.name: Audio.ready ? root.kindIcons[Sinks.kind(Audio.sink)] : ""
             text: Audio.ready ? Sinks.name(Audio.sink) : ""
@@ -237,7 +230,6 @@ PanelView {
         id: micSection
 
         visible: root.showMic
-        divided: true
         title: "Microphone"
 
         LevelRow {
@@ -258,7 +250,6 @@ PanelView {
 
     Section {
         visible: root.showApps
-        divided: true
         title: "Apps"
 
         ListBox {
@@ -273,21 +264,8 @@ PanelView {
                 required property string modelData
                 readonly property LevelRow row: appRow
                 readonly property Item anchor: playOnAnchor
-                // Row middle within the list's and the body's view; icons hide past it (the software
-                // renderer draws them past a clip)
-                readonly property bool middleIn: {
-                    const b = root.bodyScroll.flick;
-                    // Dependencies: mapToItem() alone tracks no changes
-                    void [y, appList.contentY, appList.y, b.contentY, b.contentHeight];
-                    return middleWithin(appList) && middleWithin(b);
-                }
 
-                function middleWithin(f: Flickable): bool {
-                    const middle = mapToItem(f.contentItem, 0, height / 2).y;
-                    return middle >= f.contentY && middle <= f.contentY + f.height;
-                }
-
-                width: ListView.view ? ListView.view.width : implicitWidth
+                width: appList.width
                 implicitHeight: appRow.implicitHeight
 
                 // Takes back the focus from a removed row's slider, closes its Play on
@@ -321,7 +299,6 @@ PanelView {
                     icon: muted ? "volume-x" : "volume-2"
                     toggles: true
                     toggleName: muted ? "Unmute" : "Mute"
-                    iconsShown: app.middleIn
                     value: Audio.appVolume(app.modelData)
                     to: Audio.max
                     tick: true

@@ -22,6 +22,8 @@ T.Button {
     // Kept in step with the Button's own: its timer and its hiding disarm it
     property bool armed: false
     readonly property bool lit: active || kind === "active"
+    // Its confirm Button stands in its place: the row size wherever it stands (Place.js)
+    readonly property string place: "row"
     readonly property Button confirmButton: confirmLoader.item as Button
 
     signal confirmed
@@ -46,7 +48,7 @@ T.Button {
 
         HoverFill {
             radius: parent.radius
-            color: root.pressed ? Theme.pressShade : root.kind === "danger" ? Theme.badSoft : Theme.lift
+            color: root.pressed ? Theme.pressShade : root.kind === "danger" ? Theme.badSoft : Theme.hover
             shown: (root.hovered || root.pressed) && !root.armed
         }
     }

@@ -59,10 +59,10 @@ IslandView {
     // Both sides are as wide, so the centre stays centred
     readonly property real sideWidth: Math.max(leftZone.implicitWidth, rightZone.implicitWidth)
     // The bar's limit less both sides, their padding and the gaps around the centre
-    readonly property real centreRoom: Theme.barMaxWidth - 2 * (sideWidth + Theme.barPadding + Theme.barGroupGap)
+    readonly property real centreRoom: Theme.barMaxWidth - 2 * (sideWidth + Theme.barPadding + Theme.barGap)
     readonly property real centreWidth: Math.min(centerZone.implicitWidth, Math.max(0, centreRoom))
 
-    implicitWidth: Math.max(Theme.barMinWidth, Math.max(Theme.clockWidth, centreWidth + 2 * Theme.barGroupGap) + 2 * (sideWidth + Theme.barPadding))
+    implicitWidth: Math.max(Theme.barMinWidth, Math.max(Theme.clockWidth, centreWidth + 2 * Theme.barGap) + 2 * (sideWidth + Theme.barPadding))
     implicitHeight: Theme.barHeight
     radius: Theme.barRadius
 
@@ -83,7 +83,6 @@ IslandView {
         id: centerZone
 
         anchors.horizontalCenter: parent.horizontalCenter
-        spacing: Theme.barGroupGap
         names: Settings.values.bar.center
         parts: root.parts
         foldAt: root.foldZone === "center" ? root.foldIndex : -1
@@ -105,7 +104,6 @@ IslandView {
 
         anchors.left: parent.left
         anchors.leftMargin: Theme.barPadding
-        spacing: Theme.barLeftSpacing
         names: Settings.values.bar.left
         parts: root.parts
         foldAt: root.foldZone === "left" ? root.foldIndex : -1
@@ -118,7 +116,6 @@ IslandView {
 
         anchors.right: parent.right
         anchors.rightMargin: Theme.barPadding
-        spacing: Theme.barRightSpacing
         names: Settings.values.bar.right
         parts: root.parts
         foldAt: root.foldZone === "right" ? root.foldIndex : -1
@@ -128,12 +125,12 @@ IslandView {
 
     // Both sides as wide as the wider, around the centre's natural width (clock not elided) and its gaps,
     // at least clockWidth
-    readonly property real sideBudget: (Theme.barMaxWidth - Math.max(Theme.clockWidth, centerZone.naturalWidth + 2 * Theme.barGroupGap)) / 2 - Theme.barPadding
+    readonly property real sideBudget: (Theme.barMaxWidth - Math.max(Theme.clockWidth, centerZone.naturalWidth + 2 * Theme.barGap)) / 2 - Theme.barPadding
 
     BarCaption {
         anchors.centerIn: parent
         height: parent.height
-        room: Math.max(0, root.width - 2 * (root.sideWidth + Theme.barPadding + Theme.barGroupGap))
+        room: Math.max(0, root.width - 2 * (root.sideWidth + Theme.barPadding + Theme.barGap))
         shown: root.captioned
     }
 

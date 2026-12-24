@@ -9,7 +9,7 @@ import qs.theme
 
 // One monitor's idle dim: an overlay layer surface ("myelin-dim") that fades to idle.dimOpacity black while
 // `dimmed` and back on the first input, each from where it is; `hole` stays bright. Takes no input; IdleDim
-// creates one per monitor and removes it once the lift has run.
+// creates one per monitor and removes it once it has brightened.
 // qmllint disable uncreatable-type
 PanelWindow {
     // qmllint enable uncreatable-type
@@ -52,7 +52,7 @@ PanelWindow {
     }
 
     NumberAnimation {
-        id: lift
+        id: brighten
 
         target: shade
         property: "opacity"
@@ -63,11 +63,11 @@ PanelWindow {
 
     function follow(): void {
         if (dimmed) {
-            lift.stop();
+            brighten.stop();
             darken.restart();
         } else {
             darken.stop();
-            lift.restart();
+            brighten.restart();
         }
     }
 

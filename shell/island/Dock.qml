@@ -5,9 +5,10 @@ import QtQuick
 import qs.lib
 import qs.registry
 import qs.theme
+import qs.widgets
 
-// Icons in the lip under the bar, one per state, in the sections of dock.sections with a divider between
-// two. An off state has no icon, nor one whose view isn't docked (PanelView.docked); an empty section drops
+// Icons in the lip under the bar, one per state, in the sections of dock.sections with a VRule between two,
+// Theme.dockGroupGap on either side. An off state has no icon, nor one whose view isn't docked (PanelView.docked); an empty section drops
 // with its divider. An icon is its registry icon unless the view's dockLive says otherwise. With a panel
 // open, the wheel over the dock steps to the previous or next panel.
 Item {
@@ -30,6 +31,8 @@ Item {
 
     // A panel opened by keybind or IPC whose view isn't in dock.sections gets no tab (openCentre would be stale)
     readonly property bool openShown: sections.some(items => items.includes(IslandState.mode))
+    // Its VRules stand in the dock (Place.js)
+    readonly property string place: "dock"
 
     implicitWidth: row.implicitWidth + 2 * Theme.dockPadding
     implicitHeight: Theme.dockHeight
@@ -53,6 +56,7 @@ Item {
         id: row
 
         anchors.centerIn: parent
+        spacing: Theme.dockGroupGap
 
         Repeater {
             model: root.sections
@@ -63,17 +67,11 @@ Item {
                 required property var modelData
                 required property int index
 
-                Item {
-                    visible: section.index > 0
-                    width: 1 + 2 * Theme.dockGroupGap
-                    height: Theme.dockItemSize
+                spacing: Theme.dockGroupGap
 
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 1
-                        height: Theme.dockDividerHeight
-                        color: Theme.divider
-                    }
+                VRule {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: section.index > 0
                 }
 
                 Row {

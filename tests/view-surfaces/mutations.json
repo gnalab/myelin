@@ -2,64 +2,64 @@
  "surfaces-unit-scale": [
   [
    "lock/LockContent.qml",
-   "    readonly property real unit: height / 84 * Settings.values.lock.scale\n",
-   "    readonly property real unit: height / 84 * Settings.values.island.scale\n"
+   "    readonly property real lockUnit: height / 84 * Settings.values.lock.scale\n",
+   "    readonly property real lockUnit: height / 84 * Settings.values.island.scale\n"
   ]
  ],
  "surfaces-unit-fixed": [
   [
    "lock/LockContent.qml",
-   "    readonly property real unit: height / 84 * Settings.values.lock.scale\n",
-   "    readonly property real unit: 1080 / 84 * Settings.values.lock.scale\n"
+   "    readonly property real lockUnit: height / 84 * Settings.values.lock.scale\n",
+   "    readonly property real lockUnit: 1080 / 84 * Settings.values.lock.scale\n"
   ]
  ],
  "surfaces-unit-no-lock-scale": [
   [
    "lock/LockContent.qml",
-   "    readonly property real unit: height / 84 * Settings.values.lock.scale\n",
-   "    readonly property real unit: height / 84\n"
+   "    readonly property real lockUnit: height / 84 * Settings.values.lock.scale\n",
+   "    readonly property real lockUnit: height / 84\n"
   ]
  ],
  "surfaces-field-island-px": [
   [
    "lock/LockField.qml",
-   "    implicitHeight: l(Theme.lockFieldHeight)\n",
+   "    implicitHeight: Theme.lockPx(Theme.lockFieldHeight, unit)\n",
    "    implicitHeight: Theme.px(3 * Theme.unit)\n"
   ]
  ],
  "surfaces-no-line-room": [
   [
    "lock/LockContent.qml",
-   " + root.l(Theme.lockLineGap) + root.l(Theme.lockLineHeight)\n",
+   " + Theme.lockPx(Theme.lockLineGap, root.lockUnit) + Theme.lockPx(Theme.lockLineHeight, root.lockUnit)\n",
    "\n"
   ]
  ],
  "surfaces-line-natural-height": [
   [
-   "lock/LockContent.qml",
-   "                    lineHeightMode: Text.FixedHeight\n",
-   ""
+   "theme/Theme.qml",
+   "                ink: inkDim,\n                line: lockLineHeight\n",
+   "                ink: inkDim\n"
   ]
  ],
  "surfaces-centred": [
   [
    "lock/LockContent.qml",
-   "        readonly property real middle: height / 2 - root.l(Theme.lockRaise)\n",
+   "        readonly property real middle: height / 2 - Theme.lockPx(Theme.lockRaise, root.lockUnit)\n",
    "        readonly property real middle: height / 2\n"
   ]
  ],
  "surfaces-checking-dots": [
   [
    "lock/LockContent.qml",
-   "return [\"Checking\", Theme.inkDim];",
-   "return [\"Checking…\", Theme.inkDim];"
+   "return [\"Checking\", \"\"];",
+   "return [\"Checking…\", \"\"];"
   ]
  ],
  "surfaces-caps-in-line": [
   [
    "lock/LockContent.qml",
-   "        return [\"\", Theme.inkDim];\n",
-   "        if (source.capsLock)\n            return [\"Caps Lock is on\", Theme.warn];\n        return [\"\", Theme.inkDim];\n"
+   "        return [\"\", \"\"];\n",
+   "        if (source.capsLock)\n            return [\"Caps Lock is on\", \"warn\"];\n        return [\"\", \"\"];\n"
   ]
  ],
  "surfaces-no-caps-glyph": [
@@ -72,8 +72,8 @@
  "surfaces-wrap-wide": [
   [
    "lock/LockContent.qml",
-   "width: Math.min(implicitWidth, root.l(Theme.lockLineWidth), root.width - 2 * root.l(Theme.lockFieldPadding))",
-   "width: Math.min(implicitWidth, root.width - 2 * root.l(Theme.lockFieldPadding))"
+   "width: Math.min(implicitWidth, Theme.lockPx(Theme.lockLineWidth, root.lockUnit), root.width - 2 * Theme.lockPx(Theme.lockFieldPadding, root.lockUnit))",
+   "width: Math.min(implicitWidth, root.width - 2 * Theme.lockPx(Theme.lockFieldPadding, root.lockUnit))"
   ]
  ],
  "surfaces-hole-rect": [
@@ -102,6 +102,69 @@
    "lock/DimShade.qml",
    "    readonly property point origin: Qt.point(hole.x - filletR - outline.pad, -outline.pad)\n",
    "    readonly property point origin: Qt.point(hole.x - outline.pad, -outline.pad)\n"
+  ]
+ ],
+ "surfaces-rest-key-types": [
+  [
+   "lock/LockContent.qml",
+   "            if (resting) {\n                event.accepted = true;\n            } else if (event.key === Qt.Key_Return",
+   "            if (false) {\n                event.accepted = true;\n            } else if (event.key === Qt.Key_Return"
+  ]
+ ],
+ "surfaces-clock-not-scaled": [
+  [
+   "lock/LockContent.qml",
+   "            scale: face.clockScale\n",
+   "            scale: 1\n"
+  ]
+ ],
+ "surfaces-date-under-unscaled": [
+  [
+   "lock/LockContent.qml",
+   "            y: face.clockY + clockText.height * face.clockScale\n",
+   "            y: face.clockY + clockText.height\n"
+  ]
+ ],
+ "surfaces-prompt-unscaled-height": [
+  [
+   "lock/LockContent.qml",
+   "root.clock ? clockText.height * promptScale + date.height",
+   "root.clock ? clockText.height + date.height"
+  ]
+ ],
+ "surfaces-unit-walk-none": [
+  [
+   "lib/LockUnit.js",
+   "return p ? p.lockUnit : 0;",
+   "return 0;"
+  ]
+ ],
+ "surfaces-label-no-lock-roles": [
+  [
+   "widgets/Label.qml",
+   "readonly property var roleLook: lockRole ? ",
+   "readonly property var roleLook: false ? "
+  ]
+ ],
+ "surfaces-person-unsized": [
+  [
+   "widgets/Picture.qml",
+   "kind === \"person\" ? Theme.lockPx(Theme.lockAvatarSize, LockUnit.of(root)) : 0",
+   "0"
+  ]
+ ],
+ "surfaces-bullets-unspaced": [
+  [
+   "theme/Theme.qml",
+   "                ink: ink,\n                spacing: 0.15\n",
+   "                ink: ink\n"
+  ]
+ ],
+ "surfaces-clock-date-size": [
+  [
+   "theme/Theme.qml",
+   "            lockClock: {\n                size: 8,",
+   "            lockClock: {\n                size: 1.2,"
   ]
  ]
 }

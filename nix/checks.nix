@@ -66,6 +66,28 @@ in
           ${pluginQml}
         touch $out
       '';
+  # ... and fails on layout in a view, naming the file and line: a spacing, a margin, a Layout size and a
+  # size added to four views; and on a gap scale step read outside Theme
+  qmllint-layout-bad = pkgs.testers.testBuildFailure' {
+    drv = pkgs.runCommand "myelin-qmllint-layout-bad" { } ''
+      cp -r ${../shell} shell
+      chmod -R u+w shell
+      sed -i '1a\    spacing: 4' "$(find shell -name RestView.qml)"
+      sed -i '1a\    Layout.topMargin: 2' "$(find shell -name WifiList.qml)"
+      sed -i '1a\    Layout.maximumWidth: 40' "$(find shell -name SettingsRow.qml)"
+      sed -i '1a\    size: Theme.rowIconSize' "$(find shell -name EntryRow.qml)"
+      sed -i '1a\    x: Theme.gapSmall' "$(find shell -name Menu.qml)"
+      bash ${./qmllint.sh} shell
+      touch $out
+    '';
+    expectedBuilderLogEntries = [
+      "/RestView.qml:2: spacing: 4: layout in a view"
+      "/WifiList.qml:2: Layout.topMargin: 2: layout in a view"
+      "/SettingsRow.qml:2: Layout.maximumWidth: 40: layout in a view"
+      "/EntryRow.qml:2: size: Theme.rowIconSize: layout in a view"
+      "/Menu.qml:2: x: Theme.gapSmall: a step of the gap scale"
+    ];
+  };
   # The lock-only shell.qml of `nix run .#locktest`
   qmllint-locktest =
     pkgs.runCommand "myelin-qmllint-locktest"

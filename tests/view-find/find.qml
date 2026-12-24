@@ -38,7 +38,22 @@ GalleryRunner {
         return Math.round(item.mapToItem(top, 0, 0).y + item.height / 2);
     }
 
+    // The search field ending `id`'s header: how far its box stands above the header's line
+    function fieldGap(id: string): var {
+        const h = panel(id).header;
+        const f = pieces(h, Field).find(x => x.visible) ?? null;
+        return f ? Math.round(h.height - f.mapToItem(h, 0, f.height).y) : null;
+    }
+
     steps: [
+        // A search field ending a header keeps groupGap above the header's line
+        () => scene("launcher/empty"), () => {
+            check("header: groupGap under the launcher's field", fieldGap("launcher"), Theme.groupGap);
+        }, () => scene("clipboard/default"), () => {
+            check("header: groupGap under the clipboard's field", fieldGap("clipboard"), Theme.groupGap);
+        }, () => scene("settings/groups"), () => {
+            check("header: groupGap under the settings' field", fieldGap("settings"), Theme.groupGap);
+        },
         // A pointer moving onto an app with actions selects it, its › with it
         () => scene("launcher/empty"), () => {
             const p = panel("launcher");
@@ -239,6 +254,8 @@ GalleryRunner {
             const cell = p.listBox.itemAtIndex(firstHistory);
             const label = cell ? shownOf(pieces(cell, Section))[0] : null;
             ok("divider: over History", d.length === 1 && label?.title === "History" && d[0].mapToItem(p, 0, 0).y < label.header.mapToItem(p, 0, 0).y, [label?.title]);
+            // A section's title on its first entry only
+            check("titles: Pinned and History, once each", shownOf(pieces(p.listBox, Section)).filter(t => t.title !== "").map(t => t.title).sort(), ["History", "Pinned"]);
             // Every entry led in the lead column: the titles at one edge
             const xs = p.results.map((e, i) => clipRow(p, i)).filter(r => r !== null && r.visible).map(r => xIn(titleOf(r), r));
             ok("lead: rows to compare", xs.length >= 4, xs.length);
@@ -262,8 +279,8 @@ GalleryRunner {
             ok("open: the row opens", r.expanded);
             check("open: its text is the first line's title", [r.title, r.subtitle], [entry.text, ""]);
             const pics = shownOf(pieces(r, Picture));
-            const thumb = pics.find(x => x.size === "small") ?? null;
-            const preview = pics.find(x => x.size === "large") ?? null;
+            const thumb = pics.find(x => x.kind === "small") ?? null;
+            const preview = pics.find(x => x.kind === "large") ?? null;
             ok("open: the thumbnail stays in the lead", thumb !== null);
             ok("open: the preview shows", preview !== null);
             const title = titleOf(r);

@@ -9,6 +9,18 @@ var entry = ["passkey", "pin"];
 // A code shown to type on the device: nothing to answer but Cancel
 var display = ["displayPasskey", "displayPin"];
 
+// The answers to a request of `kind`, in the network view's form and on the peek: the first button ("Cancel"
+// for a code typed here or shown, which stops the pairing, else "Reject"); the primary one ("Pair" for a code
+// typed here or to confirm, "Allow" for a device pairing from its side or asking for a service), none for a
+// code shown
+function rejectLabel(kind) {
+    return entry.includes(kind) || display.includes(kind) ? "Cancel" : "Reject";
+}
+
+function acceptLabel(kind) {
+    return display.includes(kind) ? "" : entry.includes(kind) || kind === "confirm" ? "Pair" : "Allow";
+}
+
 // Styled text, a passkey (6 digits) spaced in threes ("482 913"); the first `lit` digits in `litColor`.
 // `escaped` is Markup.escaped (a library script can't reach qs.lib).
 function code(text, lit, litColor, escaped) {

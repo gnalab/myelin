@@ -7,7 +7,10 @@ import QtQuick.Templates as T
 import qs.theme
 import qs.widgets
 
-// One of two to four values or views: a track with the chosen segment raised. `model`: labels, or
+import "../lib/Place.js" as Place
+
+// One of two to four values or views: a track with the chosen segment raised, Theme.formHeight in a form or
+// alone on a line, Theme.controlHeight in a row (its `place`, Place.js). `model`: labels, or
 // { label, icon, enabled } (enabled false: greyed, takes no click and no step). A click emits
 // `picked(index)`; the view sets `current`. Left and Right pick the neighbour while focused. `stretch`: segments equal over the width. `tabs`: a panel's views across its header.
 // `fits`: false with more than four values or wider than the width given.
@@ -19,7 +22,7 @@ T.Control {
     property int current: 0
     property bool stretch: tabs
     property bool tabs: false
-    property string size: "row"
+    readonly property string place: Place.of(root)
     readonly property int maxSegments: 4
     readonly property bool fits: model.length <= maxSegments && (width <= 0 || implicitWidth <= width)
 
@@ -51,7 +54,7 @@ T.Control {
     hoverEnabled: true
     padding: Theme.segmentInset
     implicitWidth: segments.implicitWidth + 2 * Theme.segmentInset
-    implicitHeight: size === "form" ? Theme.formHeight : Theme.controlHeight
+    implicitHeight: place === "row" ? Theme.controlHeight : Theme.formHeight
     opacity: enabled ? 1 : Theme.disabledOpacity
 
     Accessible.role: tabs ? Accessible.PageTabList : Accessible.Grouping
@@ -69,7 +72,7 @@ T.Control {
         radius: Theme.segmentTrackRadius
         color: Theme.fillSubtle
         border.width: 1
-        border.color: Theme.fillBorder
+        border.color: Theme.fillSubtle
 
         FocusRing {
             id: ring
@@ -82,7 +85,7 @@ T.Control {
     contentItem: RowLayout {
         id: segments
 
-        spacing: Theme.gapTight
+        spacing: Theme.segmentInset
 
         Repeater {
             model: root.model
@@ -137,7 +140,7 @@ T.Control {
                 id: content
 
                 anchors.centerIn: parent
-                spacing: Theme.gap
+                spacing: Theme.lineGap
 
                 Icon {
                     anchors.verticalCenter: parent.verticalCenter
@@ -152,8 +155,8 @@ T.Control {
                     anchors.verticalCenter: parent.verticalCenter
                     text: segment.label
                     elide: Text.ElideNone
+                    role: "control"
                     color: segment.checked ? Theme.ink : Theme.inkDim
-                    font.pixelSize: Theme.smallFontSize
                 }
             }
         }

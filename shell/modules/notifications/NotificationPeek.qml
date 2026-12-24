@@ -28,7 +28,7 @@ PeekContent {
 
     present: entry !== null
     title: entry ? [entry.appName, entry.summary].filter(t => t !== "").join(" · ") : ""
-    titleColor: entry?.critical ? Theme.bad : Theme.ink
+    titleTone: entry?.critical ? "bad" : ""
     line: entry ? Markup.plain(entry.body) : ""
     leadImage: entry?.image ?? ""
     leadIcon: entry?.appIcon ?? ""
@@ -62,7 +62,6 @@ PeekContent {
 
     Track {
         visible: root.progressShown
-        implicitWidth: Theme.peekProgressWidth
         color: Theme.hover
         value: (root.entry?.progress ?? 0) / 100
     }

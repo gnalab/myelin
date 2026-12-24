@@ -15,7 +15,7 @@ Rectangle {
 
     anchors.fill: parent
     opacity: 0
-    color: pressed ? Theme.pressShade : Theme.lift
+    color: pressed ? Theme.pressShade : Theme.hover
 
     onShownChanged: {
         fade.stop();

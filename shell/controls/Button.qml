@@ -6,8 +6,11 @@ import QtQuick.Templates as T
 import qs.theme
 import qs.widgets
 
+import "../lib/Place.js" as Place
+
 // A button: `text`, optionally after an icon (`icon.name`, a Lucide name). `kind`: "secondary", "primary"
-// (the one action a view exists for) or "danger". `confirm`: a click only arms it (danger look, confirmText)
+// (the one action a view exists for) or "danger". Its height from its `place` (Place.js): Theme.formHeight
+// in a form or alone on a line, Theme.controlHeight in a row. `confirm`: a click only arms it (danger look, confirmText)
 // for Theme.confirmTimeout; a second click while armed emits `confirmed` (`clicked` comes with every click).
 // Hiding disarms it. The width fits the longer of text and confirmText, so arming never moves the layout.
 // A press takes no keyboard focus; the button takes the press, so a row under it doesn't see the click.
@@ -18,7 +21,7 @@ T.Button {
     property bool confirm: false
     property string confirmText: ""
     property bool armed: false
-    property string size: "row"
+    readonly property string place: Place.of(root)
 
     readonly property string look: armed ? "danger" : kind
     readonly property string shownText: armed && confirmText !== "" ? confirmText : text
@@ -29,7 +32,7 @@ T.Button {
     focusPolicy: Qt.NoFocus
     hoverEnabled: true
     padding: 0
-    implicitHeight: size === "form" ? Theme.formHeight : Theme.controlHeight
+    implicitHeight: place === "row" ? Theme.controlHeight : Theme.formHeight
     implicitWidth: 2 * Theme.buttonPadding + (icon.name !== "" ? iconSize + Theme.buttonIconGap : 0) + Math.ceil(Math.max(textSize.advanceWidth, confirmSize.advanceWidth))
     opacity: enabled ? 1 : Theme.disabledOpacity
 
@@ -101,8 +104,8 @@ T.Button {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.shownText
                 elide: Text.ElideNone
+                role: "control"
                 color: root.look === "primary" ? Theme.inkOnAccent : root.look === "danger" ? Theme.bad : Theme.ink
-                font.pixelSize: Theme.smallFontSize
             }
         }
     }

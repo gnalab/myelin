@@ -5,12 +5,14 @@
 #              title entry is never current or picked
 #   FoldRow    the fewest last items fold into "+n" (the kept one stays), `max`, a host's menu; the menu
 #              closes when the row hides, unfolds or goes
-#   Divider    sectionLabelGap, a hairline, sectionLabelGap
-#   Box        padding above and below, none at the sides; folded, the header alone
+#   Divider    groupGap, a hairline, groupGap
+#   Box        its head at its top edge, a row's inset under the body, none at the sides; folded, the
+#              head alone
 #   ScrollBox  stops at its room; reveal() of an item or a y
 #   Missing    Tools.missing() of a missing and a present command
 #   FormField, Choice   submit, cancel, busy
-#   PanelHeader   title and status, tabs in place
+#   PanelHeader   title and status, tabs in place; parts groupGap apart, a chip on the row inset, a control
+#              line groupGap above the line; one line on the bottom pixel row; no part, no height
 T=$(cd "$(dirname "$0")/.." && pwd)
 export SUITE=patterns
 . "$T/lib/suite.sh"

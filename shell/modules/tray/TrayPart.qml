@@ -17,14 +17,14 @@ BarPart {
 
     // Widest +n chip: tabular digits, as many as the tray has items
     readonly property real chipReserve: Math.ceil(chipMetrics.advanceWidth) + 2 * Theme.pillPadding
-    readonly property real step: Theme.trayIconSize + Theme.traySpacing
+    readonly property real step: Theme.trayIconSize + Theme.trayGap
     readonly property real micStep: Bus.micShown ? step : 0
     // tray.tint colour; under "color" only the mic glyph uses it
     readonly property color tint: Settings.values.tray.tint === "accent" ? Theme.accentInk : Settings.values.tray.tint === "mono" ? Theme.inkDim : Theme.ink
 
     // Icons of `total` that fit in `room` px, at most `max` (0: no limit), keeping room for the chip
     function fitCount(total: int, room: real, max: int): int {
-        if (total * step - Theme.traySpacing <= room && (max === 0 || total <= max))
+        if (total * step - Theme.trayGap <= room && (max === 0 || total <= max))
             return total;
         const fit = Math.max(0, Math.floor((room - chipReserve) / step));
         return Math.min(total, fit, max > 0 ? max : total);
@@ -38,9 +38,7 @@ BarPart {
     TextMetrics {
         id: chipMetrics
 
-        font.family: Theme.font
-        font.pixelSize: Theme.tinyFontSize
-        font.features: Theme.tabularDigits
+        font: Theme.roleFont("caption", true)
         text: "+" + Tray.shown.length
     }
 
@@ -49,31 +47,24 @@ BarPart {
 
         readonly property bool mic: root.room >= 0 && Bus.micShown
 
-        spacing: Theme.traySpacing
+        spacing: Theme.trayGap
 
         // Microphone in use; a click opens Sound
-        Icon {
+        TrayIcon {
             anchors.verticalCenter: parent.verticalCenter
             visible: tray.mic
-            implicitWidth: Theme.trayIconSize
-            implicitHeight: Theme.trayIconSize
-            name: "mic"
-            color: root.tint
+            glyph: "mic"
+            tint: root.tint
 
-            HoverHandler {
-                id: micHover
+            BarHit {
+                id: micHit
 
-                margin: Theme.hitMargin
-            }
-
-            TapHandler {
-                margin: Theme.hitMargin
-                enabled: IslandState.enabled("sound")
+                tappable: IslandState.enabled("sound")
                 onTapped: IslandState.togglePanel("sound")
             }
 
             CaptionSource {
-                hovered: micHover.hovered
+                hovered: micHit.hovered
                 icon: "mic"
                 name: "Microphone"
                 detail: Format.inUseBy(Bus.micApps)
@@ -103,23 +94,22 @@ BarPart {
             anchors.verticalCenter: parent.verticalCenter
             visible: more > 0
             text: "+" + chip.more
-            lit: chipHover.hovered
+            lit: chipHit.hovered
 
             AttentionDot {
                 under: chip
                 visible: Tray.shown.slice(root.count).some(i => Tray.needsAttention(i))
             }
 
-            HoverHandler {
-                id: chipHover
-            }
+            BarHit {
+                id: chipHit
 
-            TapHandler {
+                tappable: true
                 onTapped: IslandState.togglePanel("tray")
             }
 
             CaptionSource {
-                hovered: chipHover.hovered
+                hovered: chipHit.hovered
                 name: chip.more + " more"
             }
         }

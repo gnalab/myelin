@@ -1,16 +1,16 @@
 {
  "system-dnd-forever-hidden": [
   [
-   "modules/notifications/DndHeader.qml",
-   "            id: foreverButton\n",
-   "            id: foreverButton\n\n            visible: false\n"
+   "modules/notifications/NotificationsView.qml",
+   "                objectName: \"dnd-forever\"\n",
+   "                objectName: \"dnd-forever\"\n                visible: false\n"
   ]
  ],
  "system-dnd-steps-unfolded": [
   [
-   "modules/notifications/DndHeader.qml",
-   "            keep: root.entries.filter(e => e.kind === \"less\")\n",
-   "            keep: root.entries\n"
+   "modules/notifications/NotificationsView.qml",
+   "                keep: root.dndEntries.filter(e => e.kind === \"less\")\n",
+   "                keep: root.dndEntries\n"
   ]
  ],
  "system-footer-no-count": [
@@ -51,7 +51,7 @@
  "system-mute-no-reason": [
   [
    "modules/notifications/GroupBox.qml",
-   "(enabled ? \"\" : \" \u00b7 \" + Notifications.muteBlocked)",
+   "(Notifications.muteBlocked === \"\" ? \"\" : \" · \" + Notifications.muteBlocked)",
    "\"\""
   ]
  ],
@@ -169,23 +169,23 @@
  ],
  "system-dnd-own-menu": [
   [
-   "modules/notifications/DndHeader.qml",
-   "            menuHost: IslandState\n",
-   ""
+   "modules/notifications/NotificationsView.qml",
+   "                Layout.fillWidth: true\n                menuHost: IslandState\n                items: root.dndEntries\n",
+   "                Layout.fillWidth: true\n                items: root.dndEntries\n"
   ]
  ],
  "system-actions-own-menu": [
   [
    "modules/notifications/EntryRow.qml",
-   "                menuHost: IslandState\n",
+   "            menuHost: IslandState\n",
    ""
   ]
  ],
  "system-actions-app-order": [
   [
    "modules/notifications/EntryRow.qml",
-   "readonly property var actions: History.actionOrder(entry.actions)",
-   "readonly property var actions: Array.from(entry.actions)"
+   "readonly property var entryActions: History.actionOrder(entry.actions)",
+   "readonly property var entryActions: Array.from(entry.actions)"
   ]
  ],
  "system-actions-default-only-primary": [
@@ -211,7 +211,7 @@
  ],
  "system-header-glyph-colour-lost": [
   [
-   "patterns/PanelHeader.qml",
+   "patterns/HeaderLine.qml",
    "    property alias glyphColor: glyphIcon.color\n",
    "    property color glyphColor\n"
   ]
@@ -223,32 +223,18 @@
    "title: Settings.overridesOn ? \"Declared in settings.json\" : \"Read-only\","
   ]
  ],
- "system-notif-reveal-no-inset": [
-  [
-   "patterns/ScrollBox.qml",
-   "top, bottom + below, ahead);",
-   "top, bottom, ahead);"
-  ]
- ],
  "system-notif-reveal-no-ahead": [
   [
    "modules/notifications/NotificationsView.qml",
-   "revealAhead ? bodyScroll.ahead : 0, boxInset",
+   "revealAhead ? list.ahead : 0, boxInset",
    "0, boxInset"
   ]
  ],
  "system-notif-first-not-top": [
   [
    "modules/notifications/NotificationsView.qml",
-   "        if (selectedIndex <= 0)\n            bodyScroll.flick.contentY = 0;\n        else\n",
-   "        if (false)\n            bodyScroll.flick.contentY = 0;\n        else\n"
-  ]
- ],
- "system-fold-taps-always": [
-  [
-   "patterns/FoldHeader.qml",
-   "        enabled: root.folds\n        onTapped",
-   "        enabled: true\n        onTapped"
+   "        if (selectedIndex === 0) {\n            list.positionViewAtBeginning();",
+   "        if (false) {\n            list.positionViewAtBeginning();"
   ]
  ],
  "system-fold-no-fill": [
@@ -265,11 +251,18 @@
    "open ? \"chevron-right\" : \"chevron-down\""
   ]
  ],
- "system-group-hovers-only-folding": [
+ "system-group-head-clicks-always": [
   [
    "modules/notifications/GroupBox.qml",
-   "        hovers: true\n",
-   ""
+   "        clickable: box.count > 1\n",
+   "        clickable: true\n"
+  ]
+ ],
+ "system-group-chevron-swapped": [
+  [
+   "modules/notifications/GroupBox.qml",
+   "box.open ? \"down\" : \"right\"",
+   "box.open ? \"right\" : \"down\""
   ]
  ],
  "system-section-not-toggled": [
@@ -282,7 +275,7 @@
  "system-empty-one-line": [
   [
    "modules/notifications/NotificationsView.qml",
-   "        standsFor: root.bodyScroll\n",
+   "        standsFor: root.list\n",
    ""
   ]
  ],
@@ -291,6 +284,90 @@
    "patterns/ButtonLine.qml",
    "    leftPadding: Theme.rowPadding - Theme.buttonPadding",
    "    leftPadding: 0"
+  ]
+ ],
+ "place-body-unmarked": [
+  [
+   "island/PanelView.qml",
+   "readonly property string place: \"line\"",
+   "readonly property string place: \"\""
+  ]
+ ],
+ "system-notif-cards-rows": [
+  [
+   "modules/notifications/NotificationsView.qml",
+   "        kind: \"boxes\"\n",
+   ""
+  ]
+ ],
+ "system-notif-reveal-top-only": [
+  [
+   "patterns/ListBox.qml",
+   "top, top + item.height + below, ahead);",
+   "top, top + below, ahead);"
+  ]
+ ],
+ "system-notif-group-head-two-lines": [
+  [
+   "modules/notifications/GroupBox.qml",
+   "        lines: 1\n",
+   ""
+  ]
+ ],
+ "system-notif-far-entry-no-row": [
+  [
+   "modules/notifications/NotificationsView.qml",
+   "                list.positionViewAtIndex(at, ListView.Contain);\n",
+   ""
+  ]
+ ],
+ "system-tiles-gap": [
+  [
+   "patterns/TileGrid.qml",
+   "            spacing: Theme.lineGap\n",
+   "            spacing: Theme.rowGap\n"
+  ]
+ ],
+ "system-tiles-line-gap": [
+  [
+   "patterns/TileGrid.qml",
+   "tileLine.holds ? Theme.groupGap : 0",
+   "tileLine.holds ? Theme.lineGap : 0"
+  ]
+ ],
+ "system-tiles-line-narrow": [
+  [
+   "patterns/TileGrid.qml",
+   "                    c.Layout.fillWidth = true;\n",
+   "                    c.Layout.fillWidth = false;\n"
+  ]
+ ],
+ "system-read-only-value-hidden": [
+  [
+   "island/views/SettingsRow.qml",
+   "            visible: row.asText && !row.summary\n",
+   "            visible: false\n"
+  ]
+ ],
+ "system-entry-x-on-select": [
+  [
+   "modules/notifications/EntryRow.qml",
+   "    actionsOnSelect: false\n",
+   ""
+  ]
+ ],
+ "system-entry-line-always": [
+  [
+   "modules/notifications/EntryRow.qml",
+   "actionLine: open && entryActions.length > 0 ? actionsLine : null",
+   "actionLine: entryActions.length > 0 ? actionsLine : null"
+  ]
+ ],
+ "system-entry-open-unseen": [
+  [
+   "modules/notifications/EntryRow.qml",
+   "readonly property bool open: current && view?.fillShown === true",
+   "readonly property bool open: current"
   ]
  ]
 }

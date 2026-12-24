@@ -2,7 +2,7 @@
  "bar-centre-room-no-gap": [
   [
    "island/views/BarView.qml",
-   "readonly property real centreRoom: Theme.barMaxWidth - 2 * (sideWidth + Theme.barPadding + Theme.barGroupGap)",
+   "readonly property real centreRoom: Theme.barMaxWidth - 2 * (sideWidth + Theme.barPadding + Theme.barGap)",
    "readonly property real centreRoom: Theme.barMaxWidth - 2 * (sideWidth + Theme.barPadding)"
   ]
  ],
@@ -16,8 +16,8 @@
  "bar-tray-folds-after-clock": [
   [
    "island/views/BarView.qml",
-   "Math.max(Theme.clockWidth, centerZone.naturalWidth + 2 * Theme.barGroupGap)) / 2",
-   "Math.max(Theme.clockWidth, Math.min(Theme.clockWidth, centerZone.naturalWidth) + 2 * Theme.barGroupGap)) / 2"
+   "Math.max(Theme.clockWidth, centerZone.naturalWidth + 2 * Theme.barGap)) / 2",
+   "Math.max(Theme.clockWidth, Math.min(Theme.clockWidth, centerZone.naturalWidth) + 2 * Theme.barGap)) / 2"
   ]
  ],
  "bar-zone-room-unbounded": [
@@ -90,13 +90,6 @@
    "return all;"
   ]
  ],
- "peek-actions-never-below": [
-  [
-   "island/views/PeekView.qml",
-   "< Math.ceil(threeWords.advanceWidth)",
-   "< 0"
-  ]
- ],
  "peek-actions-not-wrapping": [
   [
    "modules/notifications/NotificationPeek.qml",
@@ -116,20 +109,6 @@
    "modules/notifications/NotificationPeek.qml",
    "LayoutMirroring.enabled: actions.length > 0 && !below",
    "LayoutMirroring.enabled: actions.length > 0"
-  ]
- ],
- "peek-below-same-row": [
-  [
-   "island/views/PeekView.qml",
-   "Layout.row: root.slotBelow ? 1 : 0",
-   "Layout.row: 0"
-  ]
- ],
- "peek-below-no-height": [
-  [
-   "island/views/PeekView.qml",
-   "Theme.notificationPeekHeight + (slotBelow ? contentLoader.implicitHeight + wideRow.rowSpacing : 0)",
-   "Theme.notificationPeekHeight"
   ]
  ],
  "peek-primary-kind-last": [
@@ -316,7 +295,7 @@
  "bar-attention-dot-touches": [
   [
    "widgets/AttentionDot.qml",
-   "    anchors.topMargin: under !== null ? Theme.gapTight : 0",
+   "    anchors.topMargin: under !== null ? Theme.rowGap : 0",
    "    anchors.topMargin: 0"
   ]
  ],
@@ -326,5 +305,101 @@
    "            AttentionDot {\n                under: chip",
    "            AttentionDot {\n                under: null"
   ]
+ ],
+ "bar-zone-gap-own": [
+  ["island/bar/Zone.qml", "        spacing: Theme.barGap\n", "        spacing: Theme.barGap + 2\n"]
+ ],
+ "bar-slot-gap-own": [
+  ["island/bar/Slot.qml", "    spacing: Theme.barGap\n", "    spacing: Theme.barGap + 2\n"]
+ ],
+ "bar-rule-dock-height": [
+  ["widgets/VRule.qml", "standsIn === \"dock\" ? Theme.dockDividerHeight : Theme.statusDividerHeight", "Theme.dockDividerHeight"]
+ ],
+ "bar-hit-hover-no-margin": [
+  ["island/bar/BarHit.qml", "        id: hover\n\n        margin: Theme.hitMargin\n", "        id: hover\n"]
+ ],
+ "bar-hit-tap-no-margin": [
+  ["island/bar/BarHit.qml", "        enabled: root.tappable\n        margin: Theme.hitMargin\n", "        enabled: root.tappable\n"]
+ ],
+ "bar-battery-gap-small": [
+  ["island/bar/BatteryPart.qml", "spacing: Theme.lineGap", "spacing: Theme.rowGap"]
+ ],
+ "peek-actions-never-below": [
+  ["patterns/ItemRow.qml", "< Math.ceil(threeWords.advanceWidth)", "< 0"]
+ ],
+ "peek-below-beside": [
+  ["patterns/ItemRow.qml", "value: root.endBelow ? endLine : trailingRow", "value: trailingRow"]
+ ],
+ "peek-below-no-height": [
+  ["patterns/ItemRow.qml", "actionLineBox.active || endBelow", "actionLineBox.active"]
+ ],
+ "peek-end-line-gap": [
+  ["patterns/ItemRow.qml", "                id: endLine\n\n                Layout.fillWidth: true\n                Layout.preferredHeight: Theme.controlHeight\n                Layout.topMargin: Theme.groupGap - texts.spacing\n", "                id: endLine\n\n                Layout.fillWidth: true\n                Layout.preferredHeight: Theme.controlHeight\n                Layout.topMargin: Theme.lineGap - texts.spacing\n"]
+ ],
+ "peek-sheet-own-height": [
+  ["island/views/PeekView.qml", "implicitHeight: row.implicitHeight", "implicitHeight: Theme.rowHeight"]
+ ],
+ "peek-sheet-radius": [
+  ["island/views/PeekView.qml", "radius: Theme.panelRadius", "radius: Theme.boxRadius"]
+ ],
+ "peek-row-lights": [
+  ["island/views/PeekView.qml", "        clickable: false\n", "        clickable: true\n"]
+ ],
+ "peek-row-one-line": [
+  ["island/views/PeekView.qml", "        lines: 2\n", "        lines: 1\n"]
+ ],
+ "peek-level-padded": [
+  ["island/views/PeekView.qml", "        anchors.top: parent.top\n        visible: root.isLevel || root.isStatus\n", "        anchors.top: parent.top\n        horizontalPadding: Theme.rowPadding + 4\n        visible: root.isLevel || root.isStatus\n"]
+ ],
+ "peek-picture-own-size": [
+  ["widgets/NotificationIcon.qml", "property int size: Theme.rowIconSize", "property int size: Theme.iconSize"]
+ ],
+ "peek-track-no-width": [
+  ["widgets/Track.qml", "    implicitWidth: Theme.trackWidth\n", ""]
+ ],
+ "peek-title-not-tabular": [
+  ["patterns/ItemRow.qml", "tabular: root.titleTabular", "tabular: false"]
+ ],
+ "peek-line-not-tabular": [
+  ["patterns/ItemRow.qml", "tabular: root.subtitleTabular", "tabular: false"]
+ ],
+ "peek-pairing-primary-plain": [
+  ["modules/network/PairingPeek.qml", "        kind: \"primary\"\n", "        kind: \"secondary\"\n"]
+ ],
+ "peek-pairing-display-pair": [
+  ["modules/network/PairKinds.js", "return display.includes(kind) ? \"\" :", "return false ? \"\" :"]
+ ],
+ "dock-badge-flush": [
+  ["widgets/Badge.qml", "anchors.rightMargin: over !== null ? -Theme.lineGap : 0", "anchors.rightMargin: 0"]
+ ],
+ "dock-badge-level": [
+  ["widgets/Badge.qml", "anchors.topMargin: over !== null ? -Theme.badgeRise : 0", "anchors.topMargin: 0"]
+ ],
+ "dock-badge-caption": [
+  ["widgets/Badge.qml", "role: \"badge\"", "role: \"caption\""]
+ ],
+ "dock-glyph-icon-size": [
+  ["island/DockItem.qml", "        width: Theme.iconMedium\n        height: Theme.iconMedium\n", "        width: Theme.iconSize\n        height: Theme.iconSize\n"]
+ ],
+ "dock-sections-touch": [
+  ["island/Dock.qml", "        anchors.centerIn: parent\n        spacing: Theme.dockGroupGap\n", "        anchors.centerIn: parent\n"]
+ ],
+ "dock-rule-touches-icons": [
+  ["island/Dock.qml", "                spacing: Theme.dockGroupGap\n", ""]
+ ],
+ "dock-rule-bar-height": [
+  ["widgets/VRule.qml", "standsIn === \"dock\" ?", "standsIn === \"none\" ?"]
+ ],
+ "dots-bar-active-default": [
+  ["widgets/WorkspaceDots.qml", ": Theme.barDotActiveWidth", ": Theme.restDotActiveWidth"]
+ ],
+ "dots-rest-bar-size": [
+  ["widgets/WorkspaceDots.qml", "place === \"rest\" ? Theme.restDotSize :", "place === \"rest\" ? Theme.barDotSize :"]
+ ],
+ "dots-rest-bar-spacing": [
+  ["widgets/WorkspaceDots.qml", "place === \"rest\" ? Theme.restDotSpacing :", "place === \"rest\" ? Theme.barDotSpacing :"]
+ ],
+ "dots-pointer-no-margin": [
+  ["widgets/WorkspaceDots.qml", "        enabled: root.interactive\n        margin: Theme.dotHitMargin\n", "        enabled: root.interactive\n"]
  ]
 }

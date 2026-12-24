@@ -14,10 +14,12 @@
 #             a good run's stamp; a target or style change runs again, a burst once; a failed run warns once,
 #             without colour codes, and runs again only on again (files that match, no stamp of theirs); a
 #             template edited in place runs again
+#   sizes     island.scale 0.8 to 1.5 at several fonts.size: rows, tall rows, controls, switches and the form
+#             line are what they centre plus twice a whole inset; rows within a pixel of 2.85 and 3.85 units
 T=$(cd "$(dirname "$0")/.." && pwd)
 export SUITE=theme
 . "$T/lib/suite.sh"
-PHASES=${PHASES:-gnome material cache export}
+PHASES=${PHASES:-gnome material cache export sizes}
 
 CFG=$W/cfg
 shellcopy "$CFG"
@@ -113,7 +115,7 @@ gnome() {
 for ph in $PHASES; do
   case $ph in
   gnome) job gnome gnome ;;
-  material | cache | export) job "$ph" phase "$ph" ;;
+  material | cache | export | sizes) job "$ph" phase "$ph" ;;
   *) fail "theme: phase $ph" "no such phase" ;;
   esac
 done

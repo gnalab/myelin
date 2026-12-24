@@ -95,7 +95,7 @@ lines = [
     "|---|---|---|",
     f"| `mono` | `{tokens['fonts']['mono']}` | {tokens['resolvedFonts']['mono']} |",
     f"| `ui` | `{tokens['fonts']['ui']}` | {tokens['resolvedFonts']['ui']} |",
-    f"| `size` | {tokens['fonts']['size']} | (the island's unit, Theme.unit; its text is this times island.scale, Theme.fontSize) |",
+    f"| `size` | {tokens['fonts']['size']} | (the island's unit, Theme.unit; its body text is this times island.scale) |",
     "",
     "The island draws its text in `fonts.ui` (Theme.font) and code, commands and keys in `fonts.mono` (Theme.monoFont).",
     "",

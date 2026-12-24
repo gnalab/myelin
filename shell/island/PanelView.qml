@@ -6,11 +6,12 @@ import QtQuick.Layouts
 import qs.patterns
 import qs.theme
 
-// Base for panel states: optional `header`, the body (children, no gap between them: a Divider or a Section
-// parts groups, a Section's rows are rowGap apart), optional `footer`, between
-// Theme.panelMinHeight and panelMaxHeight. The body's lists (ListBox, growable ScrollBox) share the room left
-// at rest: each gets `listRoom`, where short ones take their rows and the rest share evenly. While a
-// temporary Box shows the rooms stay: the panel grows, then the body scrolls. Every key goes to helpKey()
+// Base for panel states: optional `header`, the body (each visible child a group: a Divider between two, a
+// Section's rows rowGap apart), optional `footer`, between
+// Theme.panelMinHeight and panelMaxHeight. The body's lists (ListBox) share the room left
+// at rest, each its own `room` (level()): short ones take their items, the rest share what is left in whole
+// pixels, the last of them the remainder, so a full panel is exactly panelMaxHeight. While a temporary Box
+// shows the rooms stay: the panel grows, then the body scrolls. Every key goes to helpKey()
 // first (F1, `?`). measure() runs once the layout settles, also while hidden; the height never depends on
 // the frame.
 IslandView {
@@ -25,10 +26,6 @@ IslandView {
     property Item footer: null
     default property alias content: body.content
     property int padding: Theme.panelPadding
-    property alias spacing: body.spacing
-    // The body's rows' kind (ScrollBox.lines): the step a move key's reveal keeps past the selection
-    property alias lines: body.lines
-    property real headerGap: Theme.bodyGap
     // KeyHelp's rows: { keys, text } or { title }
     property var keys: []
     // `?` opens the key help too (where the view types nothing)
@@ -53,8 +50,10 @@ IslandView {
     readonly property bool helpShown: help.open
 
     // 0 while hidden by the view. Not item.visible: that reads false while the panel is hidden.
-    readonly property real headerRoom: headerSlot.implicitHeight > 0 ? headerSlot.implicitHeight + headerGap : 0
-    readonly property real footerRoom: footerSlot.implicitHeight > 0 ? footerSlot.implicitHeight + Theme.bodyGap : 0
+    // The body (or the key help) shows something: the header's line and groupGap under it
+    readonly property bool bodyShown: help.open || body.contentHeight > 0
+    readonly property real headerRoom: headerSlot.implicitHeight > 0 ? headerSlot.implicitHeight + (bodyShown ? Theme.groupGap : 0) : 0
+    readonly property real footerRoom: footerSlot.implicitHeight > 0 ? footerSlot.implicitHeight + Theme.groupGap : 0
     readonly property real bodyRoom: Theme.panelMaxHeight - 2 * padding - headerRoom - footerRoom
     // At the maximum (a pinned lead section sizes itself in it)
     readonly property real innerMaxHeight: Theme.panelMaxHeight - 2 * padding
@@ -62,8 +61,11 @@ IslandView {
     readonly property bool atMax: naturalHeight > Theme.panelMaxHeight + 0.5
     readonly property ScrollBox bodyScroll: body
 
-    // Infinity: not measured yet
+    // The room of the last list that scrolls, the most any list got (a list shown inside an open temporary
+    // Box takes it); Infinity: not measured yet
     property real listRoom: Infinity
+    // The lists measured at rest, whose rooms stay while a temporary Box shows
+    property var restLists: []
     // measure() reads visibility; an item of a hidden view reads hidden
     property bool measuring: false
     // The next measure() sets listRoom even while a temporary Box shows
@@ -87,11 +89,12 @@ IslandView {
     }
 
     function isList(item: Item): bool {
-        return (item as ListBox) !== null || ((item as ScrollBox)?.grows ?? false);
+        return (item as ListBox) !== null;
     }
 
     function isOpenBox(item: Item): bool {
-        return ((item as Box)?.temporary ?? false) && item.visible;
+        const box = item as Box;
+        return box !== null && box.temporary && box.opened && item.visible;
     }
 
     // Depth first into `out`: lists (`boxed` ones inside an open temporary Box), open temporary Boxes,
@@ -126,18 +129,27 @@ IslandView {
         return false;
     }
 
-    // Where lists of `contents` fill `free`: lists under it take their content, the others share the rest;
-    // with room to spare, the most the longest may grow to (no list: all of it)
-    function level(contents: var, free: real): real {
-        const c = contents.slice().sort((a, b) => a - b);
+    // Each list's room in `free`, in the order of `contents`: a list under an even share of what is left
+    // takes its content, the others share the rest in whole pixels and the last of them the remainder, so the
+    // rooms of the lists that scroll and the content of the others add up to `free`. A list that fits may
+    // grow to the share of those that scroll; with every list fitting, each may grow by what is left.
+    function level(contents: var, free: real): var {
+        const order = contents.map((c, i) => i).sort((a, b) => contents[a] - contents[b]);
         let left = Math.max(0, free);
-        for (let i = 0; i < c.length - 1; i++) {
-            const even = left / (c.length - i);
-            if (c[i] > even)
-                return even;
-            left -= c[i];
+        let fits = 0;
+        while (fits < order.length && contents[order[fits]] <= left / (order.length - fits) + 0.5) {
+            left -= contents[order[fits]];
+            fits++;
         }
-        return left;
+        if (fits === order.length)
+            return contents.map(c => c + left);
+        const long = order.slice(fits).sort((a, b) => a - b);
+        const share = Math.floor(left / long.length);
+        const rooms = contents.map(c => Math.max(c, share));
+        for (const i of long)
+            rooms[i] = share;
+        rooms[long[long.length - 1]] = left - share * (long.length - 1);
+        return rooms;
     }
 
     function measure(): void {
@@ -165,18 +177,23 @@ IslandView {
             atRest -= b.implicitHeight - b.restRoom;
         // While a temporary Box shows the rooms are kept, the EmptyStates' too
         const atRestNow = !parts.open || remeasureRooms || !isFinite(listRoom);
-        if (atRestNow)
-            listRoom = level(parts.lists.map(l => l.contentHeight), bodyRoom - atRest);
+        const rooms = atRestNow ? level(parts.lists.map(l => l.contentHeight), bodyRoom - atRest) : parts.lists.map(l => restLists.includes(l) ? l.room : listRoom);
+        if (atRestNow) {
+            listRoom = rooms.length > 0 ? Math.max(...rooms) : bodyRoom - atRest;
+            restLists = parts.lists;
+        }
         remeasureRooms = false;
         let natural = 2 * padding + headerRoom + footerRoom + rest;
-        for (const l of parts.lists)
-            natural += l.heightIn(listRoom);
+        for (let i = 0; i < parts.lists.length; i++)
+            natural += parts.lists[i].heightIn(rooms[i]);
         const free = parts.empties.length > 0 ? Math.max(0, Theme.panelMinHeight - natural) : 0;
-        for (const l of parts.lists.concat(parts.boxed)) {
+        for (let i = 0; i < parts.lists.length; i++)
+            parts.lists[i].room = rooms[i];
+        for (const l of parts.boxed)
             l.room = listRoom;
+        for (const l of parts.lists.concat(parts.boxed)) {
             l.scroller = body;
-            if ((l as ListBox) !== null)
-                (l as ListBox).laneHost = root;
+            l.laneHost = root;
         }
         if (atRestNow)
             for (const e of parts.empties)
@@ -226,6 +243,12 @@ IslandView {
         }
     }
 
+    Binding {
+        target: root.header as PanelHeader
+        property: "ruled"
+        value: root.bodyShown
+    }
+
     ColumnLayout {
         id: headerSlot
 
@@ -239,9 +262,13 @@ IslandView {
     ScrollBox {
         id: body
 
+        // A control standing alone on a body's line takes the form size (Place.js)
+        readonly property string place: "line"
+
         x: root.padding
         y: root.padding + root.headerRoom
         width: root.width - 2 * root.padding
+        kind: "body"
         room: root.bodyRoom
         lane: root.padding
         visible: !help.open
@@ -253,7 +280,7 @@ IslandView {
         id: footerSlot
 
         x: root.padding
-        y: body.y + body.height + Theme.bodyGap
+        y: body.y + body.height + Theme.groupGap
         width: root.width - 2 * root.padding
         spacing: 0
         visible: !help.open

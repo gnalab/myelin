@@ -7,13 +7,15 @@ import qs.patterns
 import qs.services
 import qs.theme
 
-// A panel with a search field (`field`, its header) over one list (`listBox`): the move keys (the list
+// A panel with a search field (`field`, its header's part) over one list (`listBox`): the move keys (the list
 // scrolls ahead of the selection) and Esc on the field. The view sets `count` and reads `selected`;
 // `topCount` rows shown over the list come first in `selected`.
 PanelView {
     id: root
 
-    header: field
+    header: PanelHeader {
+        parts: root.field !== null ? [root.field] : []
+    }
 
     property Field field: null
     property ListBox listBox: null

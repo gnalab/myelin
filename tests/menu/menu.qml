@@ -132,7 +132,7 @@
                 const a = win(anchor);
                 check("place: the menu's start on the anchor's start", r.x, a.x);
                 t.wide = r.width;
-                ok("place: under the anchor", Math.abs(r.y - (a.y + a.height + Theme.gapSmall)) <= 1, [r.y, a.y + a.height + Theme.gapSmall]);
+                ok("place: under the anchor", Math.abs(r.y - (a.y + a.height + Theme.menuGap)) <= 1, [r.y, a.y + a.height + Theme.menuGap]);
                 ok("place: as tall as its rows", r.height < Theme.panelMaxHeight, r.height);
                 ok("input: menuShown", IslandState.menuShown);
                 ok("input: the mask's rect holds the menu", inside(IslandState.menuRect, r), [IslandState.menuRect, r]);
@@ -272,11 +272,11 @@
                 return open(6, true, 5);
             },
             // (the height read at once is the old one)
-            () => waitFor(() => menu().height === 6 * Theme.menuRowHeight + 2 * Theme.menuPadding, 3000, "the menu's six rows"),
+            () => waitFor(() => menu().height === 6 * Theme.menuRowHeight + 2 * Theme.lineGap, 3000, "the menu's six rows"),
             () => {
                 t.tall = menu().height;
                 IslandState.closeMenu();
-                anchorAt(200, Theme.surfaceHeight - t.tall - Theme.gapSmall - 22 - 2, 80, 22);
+                anchorAt(200, Theme.surfaceHeight - t.tall - Theme.menuGap - 22 - 2, 80, 22);
                 return open(6, true, 5);
             },
             () => {
@@ -291,7 +291,7 @@
                 const s = win(m.submenu);
                 ok("place: a low submenu stays on the surface", s.y + s.height <= Theme.surfaceHeight + 1, [s, Theme.surfaceHeight]);
                 ok("place: ... moved up to end at the surface's bottom", Math.abs(s.y + s.height - Theme.surfaceHeight) <= 1, [s, Theme.surfaceHeight]);
-                check("place: ... whole, not cut to fit", s.height, 3 * Theme.menuRowHeight + 2 * Theme.menuPadding);
+                check("place: ... whole, not cut to fit", s.height, 3 * Theme.menuRowHeight + 2 * Theme.lineGap);
                 ok("input: the mask's rect holds it", inside(IslandState.menuRect, s), [IslandState.menuRect, s]);
                 IslandState.closeMenu();
                 // A rebuilt island's old MenuLayer goes and the menu closes with it (in a window of its own:

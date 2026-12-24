@@ -9,13 +9,12 @@ import qs.lib
 import qs.patterns
 import qs.services
 import qs.theme
-import qs.widgets
 
 import "PairKinds.js" as PairKinds
 
 // Network panel: the wired row, Wi-Fi and Bluetooth tabs (each only with its device), and the tab's
-// WifiList or BluetoothList. A pairing request nobody pressed for opens as a PairBox at the panel's end,
-// so nothing about to be clicked moves. The CA file chooser has the keyboard while open.
+// WifiList or BluetoothList. A pairing request nobody pressed for opens in a box at the panel's end
+// (PairRequest, PairBox), so nothing about to be clicked moves. The CA file chooser has the keyboard while open.
 PanelView {
     id: root
 
@@ -124,7 +123,7 @@ PanelView {
     helpQuestion: true
     wantsKeyboard: wifi.formOpen || codeOpen
     lendsKeyboard: caPicker.running
-    // Opening with a pairing request open shows the request's tab
+    // Opening with a pairing request open shows the request's tab, a request in the found list in view
     onActiveChanged: {
         if (!active) {
             caPicker.stop();
@@ -133,6 +132,7 @@ PanelView {
             forceActiveFocus();
             wifi.opened();
             showRequest();
+            Qt.callLater(bluetooth.showRequest);
             Qt.callLater(focusCode);
         }
     }
@@ -150,12 +150,10 @@ PanelView {
         event.accepted = root.helpKey(event);
     }
 
-    header: ColumnLayout {
-        Layout.fillWidth: true
-        spacing: 0
-
+    header: PanelHeader {
         ItemRow {
             visible: Network.hasWired
+            lines: 2
             clickable: false
             title: "Wired"
             subtitle: Network.wiredConnected ? (Network.wiredSpeed > 0 ? "Connected · " + Format.bitrate(Network.wiredSpeed) : "Connected") : Network.wiredLink ? "Disconnected" : "No cable"
@@ -165,11 +163,7 @@ PanelView {
             glyphColor: Network.wiredConnected ? Theme.accentInk : Network.wiredLink ? Theme.inkDim : Theme.inkMuted
         }
 
-        Divider {
-            visible: Network.hasWired && root.tab !== ""
-        }
-
-        PanelHeader {
+        HeaderLine {
             id: head
 
             readonly property bool wifi: root.tab === "wifi"
@@ -179,7 +173,6 @@ PanelView {
             tabs: Segmented {
                 Layout.fillWidth: true
                 tabs: true
-                size: "form"
                 model: root.tabs.map(t => ({
                             label: t.label,
                             icon: t.icon
@@ -250,6 +243,8 @@ PanelView {
             kind: "open"
             temporary: true
             visible: root.pairAtEnd
+
+            head: PairRequest {}
 
             PairBox {
                 id: endPair

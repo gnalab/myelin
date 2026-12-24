@@ -1,94 +1,44 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Effects
 import Quickshell.Services.SystemTray
-import Quickshell.Widgets
 
 import qs.island
+import qs.island.bar
 import qs.services
-import qs.theme
 import qs.widgets
 
-// Tray icon: left click activates, middle click secondary-activates, right click opens TrayMenu, the wheel
-// scrolls. Under tray.tint drawn in `tint`, except under the pointer and while it needs attention.
-Item {
+// A tray item's icon (TrayIcon): left click activates, middle click secondary-activates, right click opens
+// TrayMenu, the wheel scrolls (raw deltas, 120 per notch). Under tray.tint drawn in `tint`, except under the
+// pointer and while it needs attention.
+TrayIcon {
     id: root
 
     required property SystemTrayItem item
-    required property color tint
 
-    readonly property bool attention: Tray.needsAttention(item)
-    // Never under the software renderer: it draws no shaders and the effect would leave the icon blank
-    readonly property bool tinted: Settings.values.tray.tint !== "color" && !hover.hovered && !attention && GraphicsInfo.api !== GraphicsInfo.Software
+    source: item.icon
+    attention: Tray.needsAttention(item)
+    tinted: Settings.values.tray.tint !== "color" && !hit.hovered && !attention
 
-    implicitWidth: Theme.trayIconSize
-    implicitHeight: Theme.trayIconSize
+    BarHit {
+        id: hit
 
-    IconImage {
-        id: icon
-
-        anchors.fill: parent
-        source: root.item.icon
-        asynchronous: true
-        // While tinted only the effect's source
-        visible: !root.tinted
-    }
-
-    // Colorization alone: MultiEffect applies saturation after it, so saturation -1 would turn every tint
-    // grey. A sibling of the hidden icon, not a layer.effect.
-    MultiEffect {
-        anchors.fill: icon
-        source: icon
-        visible: root.tinted
-        saturation: 0
-        colorization: 1
-        colorizationColor: root.tint
-    }
-
-    AttentionDot {
-        under: root
-        visible: root.attention
-    }
-
-    MouseArea {
-        anchors.fill: parent
-        anchors.margins: -Theme.hitMargin
-        acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
-        onClicked: mouse => {
-            if (mouse.button === Qt.LeftButton && !root.item.onlyMenu)
+        tappable: true
+        buttons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+        wheels: true
+        onTapped: button => {
+            if (button === Qt.LeftButton && !root.item.onlyMenu)
                 root.item.activate();
-            else if (mouse.button === Qt.MiddleButton)
+            else if (button === Qt.MiddleButton)
                 root.item.secondaryActivate();
             else
                 menu.open();
         }
-    }
-
-    // Raw deltas (120 per notch); a WheelHandler takes one orientation, so one each
-    WheelHandler {
-        target: null
-        margin: Theme.hitMargin
-        orientation: Qt.Vertical
-        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-        onWheel: event => root.item.scroll(event.angleDelta.y, false)
-    }
-    WheelHandler {
-        target: null
-        margin: Theme.hitMargin
-        orientation: Qt.Horizontal
-        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-        onWheel: event => root.item.scroll(event.angleDelta.x, true)
-    }
-
-    HoverHandler {
-        id: hover
-
-        margin: Theme.hitMargin
+        onWheeled: (event, horizontal) => root.item.scroll(horizontal ? event.angleDelta.x : event.angleDelta.y, horizontal)
     }
 
     CaptionSource {
-        hovered: hover.hovered
+        hovered: hit.hovered
         icon: root.item.icon
         name: Tray.nameOf(root.item)
         detail: Tray.detailOf(root.item)

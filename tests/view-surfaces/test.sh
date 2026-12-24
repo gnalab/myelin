@@ -6,6 +6,7 @@
 #   line     the line under the field keeps its room empty, with a message, checking; long ones wrap down
 #   caps     Caps Lock: the field's glyph, the line empty
 #   ring     no ring item, no lock.input key
+#   keys     at rest the first key (Space, Enter) types nothing, once prompted a key types
 #   hole     the idle dim's hole during the countdown peek is the island's own outline
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)

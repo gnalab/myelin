@@ -20,8 +20,16 @@ BarPart {
     }
 
     shown: Settings.values.bar.layout === "auto" && Compositor.layoutCount > 1
+    clickable: true
+    wheels: true
     implicitWidth: layout.implicitWidth
     implicitHeight: layout.implicitHeight
+
+    onClicked: Compositor.switchLayout(1)
+    onWheeled: (event, horizontal) => {
+        if (!horizontal)
+            root.scrolled(event);
+    }
 
     WheelSteps {
         id: notches
@@ -33,29 +41,11 @@ BarPart {
         id: layout
 
         text: Compositor.layoutShort
-        color: layoutHover.hovered ? Theme.ink : Theme.inkDim
-        font.pixelSize: Theme.smallFontSize
-        font.weight: Font.DemiBold
-
-        HoverHandler {
-            id: layoutHover
-
-            margin: Theme.hitMargin
-        }
-
-        TapHandler {
-            margin: Theme.hitMargin
-            onTapped: Compositor.switchLayout(1)
-        }
-
-        WheelHandler {
-            target: null
-            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-            onWheel: event => root.scrolled(event)
-        }
+        role: "strong"
+        color: root.hovered ? Theme.ink : Theme.inkDim
 
         CaptionSource {
-            hovered: layoutHover.hovered
+            hovered: root.hovered
             icon: "keyboard"
             name: "Keyboard layout"
             detail: Compositor.layoutName

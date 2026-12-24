@@ -4,16 +4,16 @@ import QtQuick
 import QtQuick.Layouts
 
 import qs.lib
-import qs.services
 
-// A section's level keys, as its focusTarget: Up/Down move between levels, Left/Right step the focused
+// A section's level keys, as its focusTarget, around its levels (a LevelRow, a ListBox of them and the
+// EmptyState in its place), stacked with no gap: Up/Down move between levels, Left/Right step the focused
 // one (none: the first), Enter types its value. take() holds the keys with no level focused.
 FocusScope {
     id: root
 
+    default property alias content: column.data
     // Top to bottom, a function: a list's rows are made as it lays them out
     property var rows: () => []
-    readonly property real step: Settings.values.display.step / 100
     // take() gave it the keys: the scope's focus is no Tab coming in until the keys go elsewhere in the
     // window (a window refocus gives the scope its focus again)
     property bool quiet: false
@@ -21,6 +21,7 @@ FocusScope {
     property Item home: null
 
     Layout.fillWidth: true
+    implicitHeight: column.implicitHeight
 
     function stops(): var {
         return rows().filter(r => r !== null && r.visible && r.control !== null && r.control.visible);
@@ -93,4 +94,11 @@ FocusScope {
     Keys.onRightPressed: stepFirst(1)
     Keys.onReturnPressed: edit()
     Keys.onEnterPressed: edit()
+
+    ColumnLayout {
+        id: column
+
+        width: root.width
+        spacing: 0
+    }
 }

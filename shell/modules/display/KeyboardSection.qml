@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 
 import qs.island
 import qs.lib
@@ -52,15 +51,13 @@ PanelSection {
     LevelKeys {
         id: levelKeys
 
-        implicitHeight: row.implicitHeight
         rows: () => [row]
 
         LevelRow {
             id: row
 
-            width: parent.width
             icon: "keyboard"
-            step: levelKeys.step
+            step: Brightness.levelStep
             value: root.light?.level ?? 0
             valueText: root.stepped ? root.stepNames[Math.round(Math.max(0, Math.min(1, value)) * (root.stepNames.length - 1))] : Format.percent(value)
             // A value naming a step has no field (LevelRow types percents)

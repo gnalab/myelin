@@ -7,11 +7,16 @@ import qs.lib
 import qs.theme
 import qs.widgets
 
-// A number that takes typing: `value` with its dimmer `unit`, from `min` to `max` by `step`. With `typing`, a
-// click or Enter (or edit()) selects the number in a box; `editing` is true then, and the control around it
-// leaves its keys and wheel alone. Enter or the focus leaving takes the number, clamped (out of range shows
-// the limit, never an error) and rounded to `step`, as `typed(v)`; the view sets `value`. Esc, or a text
-// that is no number, keeps the value. Afterwards the focus goes back where it was. type(text): tests.
+import "../lib/Place.js" as Place
+
+// A number that takes typing: `value` with its `unit`, from `min` to `max` by `step`, read as a row's end value
+// (secondary, tabular digits, dim), as high as a control at its `place` (Place.js), the digits' ink centred in
+// it and the unit on their baseline; as wide as its text, which sits on its right edge (`horizontalAlignment`
+// Qt.AlignHCenter: in the middle). With `typing`, a click or Enter (or edit()) selects the number in a box drawn
+// Theme.typingInset past the text at the sides, the text staying where it is; `editing` is true then, and the
+// control around it leaves its keys and wheel alone. Enter or the focus leaving takes the number, clamped (out of
+// range shows the limit, never an error) and rounded to `step`, as `typed(v)`; the view sets `value`. Esc, or a
+// text that is no number, keeps the value. Afterwards the focus goes back where it was. type(text): tests.
 Item {
     id: root
 
@@ -21,7 +26,9 @@ Item {
     property real step: 1
     property string unit: ""
     property bool typing: true
+    property int horizontalAlignment: Qt.AlignRight
     readonly property bool editing: editState.on
+    readonly property string place: Place.of(root)
     // The value as shown: no float noise (0.30000000000000004)
     readonly property string valueText: String(Number(value.toFixed(6)))
 
@@ -76,8 +83,8 @@ Item {
             back.forceActiveFocus(editState.backReason);
     }
 
-    implicitWidth: typingRow.implicitWidth + 2 * Theme.gapSmall
-    implicitHeight: Theme.controlHeight
+    implicitWidth: typingRow.implicitWidth
+    implicitHeight: place === "row" ? Theme.controlHeight : Theme.formHeight
 
     Accessible.role: Accessible.EditableText
     Accessible.name: valueText + Format.unitText(unit)
@@ -102,8 +109,20 @@ Item {
         property int backReason: Qt.OtherFocusReason
     }
 
+    // The typing box, and where a click starts typing
+    Item {
+        id: box
+
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.left: typingRow.left
+        anchors.right: typingRow.right
+        anchors.leftMargin: -Theme.typingInset
+        anchors.rightMargin: -Theme.typingInset
+    }
+
     Rectangle {
-        anchors.fill: parent
+        anchors.fill: box
         visible: root.editing
         radius: Theme.controlRadius
         color: Theme.fillSubtle
@@ -114,11 +133,24 @@ Item {
     Row {
         id: typingRow
 
-        anchors.centerIn: parent
+        x: root.horizontalAlignment === Qt.AlignHCenter ? Math.round((root.width - width) / 2) : root.width - width
+        height: parent.height
 
+        // A digit's ink from the baseline: 1, flat at both ends (0 overshoots them)
+        TextMetrics {
+            id: digitInk
+
+            font: input.font
+            text: "1"
+        }
+
+        // The digits' ink centred in the control, to the device pixel; the unit on their baseline
         T.TextField {
             id: input
 
+            readonly property real dpr: Window.window?.devicePixelRatio ?? 1
+
+            y: Math.round((typingRow.height / 2 - digitInk.tightBoundingRect.y - digitInk.tightBoundingRect.height / 2 - baselineOffset) * dpr) / dpr
             padding: 0
             // T.TextField takes no size from its text: without these it is 0 tall and draws nothing
             implicitWidth: contentWidth + leftPadding + rightPadding
@@ -132,12 +164,10 @@ Item {
             validator: RegularExpressionValidator {
                 regularExpression: /-?[0-9]*[.,]?[0-9]*/
             }
-            color: Theme.ink
+            color: root.editing ? Theme.ink : Theme.textRoles.secondary.ink
             selectionColor: Theme.selection
             selectedTextColor: Theme.ink
-            font.family: Theme.font
-            font.pixelSize: Theme.fontSize
-            font.features: Theme.tabularDigits
+            font: Theme.roleFont("secondary", true)
 
             Keys.onPressed: event => {
                 if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
@@ -154,10 +184,11 @@ Item {
         }
 
         Label {
-            anchors.verticalCenter: input.verticalCenter
+            anchors.baseline: input.baseline
             visible: root.unit !== ""
             text: Format.unitText(root.unit)
-            color: Theme.inkMuted
+            role: "secondary"
+            tabular: true
         }
     }
 
@@ -170,7 +201,7 @@ Item {
         visible: root.editing
 
         PointHandler {
-            onActiveChanged: if (active && !root.contains(root.mapFromItem(null, point.scenePosition)))
+            onActiveChanged: if (active && !box.contains(box.mapFromItem(null, point.scenePosition)))
                 root.accept()
         }
     }
@@ -178,7 +209,7 @@ Item {
     // A click starts typing (the field takes no focus from a press, so the focus before is kept to go back
     // to); while typing, presses go to the field
     Item {
-        anchors.fill: parent
+        anchors.fill: box
 
         TapHandler {
             enabled: root.typing && !root.editing

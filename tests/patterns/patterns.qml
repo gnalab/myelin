@@ -301,11 +301,12 @@ ShellRoot {
 
                 width: parent.width
                 kind: "open"
-                header: [
-                    Chip {
-                        text: "Head"
-                    }
-                ]
+
+                head: ItemRow {
+                    id: headRow
+
+                    title: "Head"
+                }
 
                 Rectangle {
                     id: headedRow
@@ -347,6 +348,146 @@ ShellRoot {
                         model: ["One", "Two"]
                     }
                 ]
+            }
+
+            // What ends a header on its controls keeps groupGap from the line: tabs as a part under a row (the
+            // network panel's), a search field alone (Settings, Clipboard, Launcher)
+            PanelHeader {
+                id: tabsPart
+
+                width: parent.width
+
+                ItemRow {
+                    lines: 2
+                    title: "Wired"
+                    subtitle: "Connected"
+                }
+
+                HeaderLine {
+                    tabs: Segmented {
+                        id: partTabs
+
+                        Layout.fillWidth: true
+                        tabs: true
+                        model: ["Wi-Fi", "Bluetooth"]
+                    }
+                }
+            }
+
+            PanelHeader {
+                id: searchHeader
+
+                width: parent.width
+
+                Field {
+                    id: searchField
+
+                    Layout.fillWidth: true
+                }
+            }
+
+            // Parts: a row, then a chip; then a title line over a button line; then nothing
+            PanelHeader {
+                id: parted
+
+                width: parent.width
+
+                ItemRow {
+                    id: partRow
+
+                    title: "Wired"
+                }
+
+                Chip {
+                    id: partChip
+
+                    text: "A chip whose name is long enough to need more room than the line has to give it, so it elides"
+                }
+            }
+
+            // Over a body that shows nothing (PanelView sets `ruled`): no line, no gap kept from it
+            PanelHeader {
+                id: unruled
+
+                width: parent.width
+                ruled: false
+
+                ItemRow {
+                    title: "Volume"
+                }
+
+                Chip {
+                    id: unruledChip
+
+                    text: "Output"
+                }
+            }
+
+            PanelHeader {
+                id: buttoned
+
+                width: parent.width
+                title: "Do not disturb"
+
+                ButtonLine {
+                    id: partButtons
+
+                    Button {
+                        text: "+1h"
+                    }
+                }
+            }
+
+            // A part that is neither a row nor a control (a pinned section), alone; a row alone
+            PanelHeader {
+                id: contentHeader
+
+                width: parent.width
+
+                Item {
+                    id: contentPart
+
+                    Layout.fillWidth: true
+                    implicitHeight: 50
+                }
+            }
+
+            PanelHeader {
+                id: rowHeader
+
+                width: parent.width
+
+                ItemRow {
+                    title: "Wired"
+                }
+            }
+
+            // The end slot keeps a text that elides to the end share, a whole value at its width
+            ItemRow {
+                id: endTexts
+
+                width: parent.width
+                title: "Path"
+
+                trailing: [
+                    Label {
+                        id: longEnd
+
+                        text: "/a/path/long/enough/to/need/more/than/the/end/share/of/the/row/gives/it/so/it/elides"
+                    },
+                    Label {
+                        id: wholeEnd
+
+                        text: "12"
+                        fit: "value"
+                    }
+                ]
+            }
+
+            PanelHeader {
+                id: emptyHeader
+
+                width: parent.width
             }
 
             FormField {
@@ -488,7 +629,7 @@ ShellRoot {
                 menu.press(Qt.Key_Right);
                 eq("menu: Right opens the submenu", [menu.submenu?.shown, (menu.submenu?.entries ?? []).map(root.textOf)], [true, ["Sub one", "Sub two", "Sub three"]]);
                 eq("menu: the submenu starts on its first entry", menu.submenu?.current, 0);
-                eq("menu: the submenu stands beside the menu", menu.submenu ? Math.round(menu.submenu.mapToItem(menu, 0, 0).x) : -1, Math.round(menu.width + Theme.gapSmall));
+                eq("menu: the submenu stands beside the menu", menu.submenu ? Math.round(menu.submenu.mapToItem(menu, 0, 0).x) : -1, Math.round(menu.width + Theme.menuGap));
                 menu.press(Qt.Key_Down);
                 eq("menu: keys move in the submenu", [menu.submenu?.current, menu.current], [1, 4]);
                 return t.waitFor(() => menu.submenu?.height > 0, 3000, "the submenu laid out");
@@ -565,18 +706,24 @@ ShellRoot {
                 eq("fold: nothing folds at exactly its width", fold.folded.length, 0);
                 fold.width = fold.implicitWidth - 1;
                 eq("fold: a px less folds", fold.folded.length > 0, true);
-                eq("divider: 8, a hairline, 8", divider.height, 2 * Theme.sectionLabelGap + 1);
-                eq("divider: its line between the gaps", t.piece(divider, Hairline)?.y, Theme.sectionLabelGap);
-                eq("box: padding above and below its rows", box.height, 60 + Theme.rowGap + 2 * Theme.groupPadding);
+                eq("divider: 8, a hairline, 8", divider.height, 2 * Theme.groupGap + 1);
+                eq("divider: its line between the gaps", t.piece(divider, Hairline)?.y, Theme.groupGap);
+                eq("box: nothing above its rows, a row's inset under them", box.height, 60 + Theme.rowGap + Theme.rowInset);
                 const at = boxRow1.mapToItem(box, 0, 0);
-                eq("box: the first row under the top padding, at the side", [at.x, at.y, boxRow1.width], [0, Theme.groupPadding, box.width]);
+                eq("box: the first row at its top edge, at the side", [at.x, at.y, boxRow1.width], [0, 0, box.width]);
                 eq("box: a group's fill", box.color, Theme.fillSubtle);
-                eq("box: rows under a header of groupHeaderHeight", headedRow.mapToItem(headed, 0, 0).y, Theme.groupHeaderHeight);
+                const head = headRow.mapToItem(headed, 0, 0);
+                eq("box: its head at its top edge, as wide as the box, marked", [head.x, head.y, headRow.width, headRow.boxHead], [0, 0, headed.width, true]);
+                eq("box: rows rowGap under its head", headedRow.mapToItem(headed, 0, 0).y, headRow.height + Theme.rowGap);
                 eq("box: an open box is lit", headed.color, Theme.selection);
+                const headFill = t.find(headRow, x => x instanceof SelectionFill);
+                eq("box: its head's fill takes the box's corners", headFill?.radius, headed.radius);
                 headed.opened = false;
-                return t.waitFor(() => headed.height === Theme.groupHeaderHeight, 2000, "the header alone");
+                return t.waitFor(() => headed.height === headRow.height, 2000, "the head alone");
             }, () => {
-                eq("box: folded, the header alone", headed.height, Theme.groupHeaderHeight);
+                eq("box: folded, the head alone", headed.height, headRow.height);
+                eq("box: closed, a plain row: no fill, its head not marked", [headed.color.a, headRow.boxHead], [0, false]);
+                eq("box: closed, its head's fill a row's corners", t.find(headRow, x => x instanceof SelectionFill)?.radius, Theme.rowRadius);
                 eq("scroll: stops at its room", [scroll.height, scroll.scrolls, scroll.contentY], [100, true, 0]);
                 const row8 = blocks.itemAt(8);
                 scroll.reveal(row8, false);
@@ -584,6 +731,10 @@ ShellRoot {
                 eq("scroll: as little as it takes", scroll.contentY, row8.y + row8.height - 100);
                 scroll.reveal(0, false);
                 eq("scroll: reveal of a y", scroll.contentY, 0);
+                const row5 = blocks.itemAt(5);
+                scroll.revealBy(row5, 0, 7);
+                eq("scroll: revealBy keeps `below` px more under the item (a box's inset)", scroll.contentY, row5.y + row5.height + 7 - 100);
+                scroll.reveal(0, false);
                 const row3 = blocks.itemAt(3);
                 scroll.reveal(row3, true);
                 eq("scroll: a move key reveals room past it", scroll.contentY, Math.min(row3.y + row3.height + Math.min(scroll.ahead, (100 - 40) / 2) - 100, scroll.contentHeight - 100));
@@ -616,7 +767,24 @@ ShellRoot {
                 eq("form: read-only while busy", field.readOnly, true);
                 const titles = t.pieces(header, Label).map(l => [l.text, l.visible]);
                 eq("header: title and status", titles, [["VPN", true], ["Connected", true]]);
-                eq("header: at least a row high", header.height >= Theme.rowHeight, true);
+                eq("header: a title with a status two lines high, a title alone one", [header.height, Math.round(partButtons.mapToItem(buttoned, 0, 0).y - Theme.groupGap)], [Theme.rowHeightTall, Theme.rowHeight]);
+                const tabsBox = t.piece(tabbed, Segmented);
+                const gapUnder = (item, h) => Math.round(h.height - item.mapToItem(h, 0, item.height).y);
+                eq("header: tabs, as a title line or a part, and a search field alone keep groupGap from the line", [gapUnder(tabsBox, tabbed), gapUnder(partTabs, tabsPart), gapUnder(searchField, searchHeader)], [Theme.groupGap, Theme.groupGap, Theme.groupGap]);
+                eq("header: a line of tabs as high as its tabs, groupGap under the row above", [Math.round(tabsBox.mapToItem(tabbed, 0, 0).y), Math.round(partTabs.mapToItem(tabsPart, 0, 0).y)], [Math.max(0, Math.round((Theme.rowHeight - tabsBox.height - Theme.groupGap) / 2)), Theme.rowHeightTall + Theme.groupGap]);
+                const labels = t.pieces(header, Label);
+                const top = Math.round(labels[0].mapToItem(header, 0, 0).y), bottom = Math.round(labels[1].mapToItem(header, 0, labels[1].height).y);
+                t.ok("header: the title and status centred in it", Math.abs(top - (header.height - bottom)) <= 1, [top, bottom, header.height]);
+                const at = (item, h) => Math.round(item.mapToItem(h, 0, 0).y);
+                const lineAt = h => t.pieces(h, Hairline).filter(l => l.visible).map(l => [Math.round(l.mapToItem(h, 0, 0).y), Math.round(l.width)]);
+                eq("header: parts groupGap apart, the chip on the row inset, groupGap above the line", [at(partRow, parted), at(partChip, parted) - Math.round(partRow.height), Math.round(partChip.mapToItem(parted, 0, 0).x), Math.round(parted.height - at(partChip, parted) - partChip.height)], [0, Theme.groupGap, Theme.rowPadding, Theme.groupGap]);
+                eq("header: a long chip ends at the row inset", Math.round(partChip.width), Math.round(parted.width - 2 * Theme.rowPadding));
+                eq("header: one line on the bottom pixel row, the full width", lineAt(parted), [[Math.round(parted.height) - 1, Math.round(parted.width)]]);
+                eq("header: the button line groupGap under the title, groupGap above the line", [at(partButtons, buttoned) - Theme.rowHeight, Math.round(buttoned.height - at(partButtons, buttoned) - partButtons.height)], [Theme.groupGap, Theme.groupGap]);
+                eq("header: a content part ending it keeps groupGap from the line, a row ends on it", [Math.round(contentHeader.height - at(contentPart, contentHeader) - contentPart.height), rowHeader.height], [Theme.groupGap, Theme.rowHeight]);
+                eq("header: unruled, no line and the last part at its bottom", [lineAt(unruled).length, Math.round(unruled.height - at(unruledChip, unruled) - unruledChip.height)], [0, 0]);
+                eq("row: an eliding end text the end share wide, a whole value its own width", [Math.round(longEnd.width), Math.round(wholeEnd.width)], [endTexts.endShare, Math.ceil(wholeEnd.implicitWidth)]);
+                eq("header: no part, no height and no line", [emptyHeader.height, lineAt(emptyHeader).length], [0, 0]);
                 eq("header: tabs take the title's place", [t.pieces(tabbed, Label)[0]?.parent.visible, t.piece(tabbed, Segmented)?.visible], [false, true]);
             }]
     }

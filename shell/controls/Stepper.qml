@@ -75,7 +75,7 @@ T.Control {
     contentItem: Row {
         id: line
 
-        spacing: Theme.gap
+        spacing: Theme.lineGap
 
         StepButton {
             id: less
@@ -87,6 +87,7 @@ T.Control {
             id: valueField
 
             width: Math.max(Theme.stepperValueWidth, implicitWidth)
+            horizontalAlignment: Qt.AlignHCenter
             value: root.value
             min: root.min
             max: root.max

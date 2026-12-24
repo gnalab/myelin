@@ -50,10 +50,7 @@ PanelWindow {
 
             anchors.centerIn: parent
             output: root.output
-            dotSize: Theme.sideDotSize
-            spacing: Theme.sideDotSpacing
-            activeColor: Theme.sideDotActive
-            hoverScale: Theme.sideDotHoverScale
+            place: "side"
             hovered: hover.hovered ? dots.indexAt(hover.point.position.x - dots.x) : -1
         }
 

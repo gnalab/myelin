@@ -200,8 +200,8 @@ for m in mods:
 # look: display and wallpaper left out, the look probes alone in display's two section Repeaters;
 # bare: no section for look at all
 if variant == "look":
-    add("probe_look_b", sections=[("display", "KeyboardSection", 0, "ProbeLookB", 0)])
-    add("probe_look_a", sections=[("display", "DisplaySection", 1, "ProbeLookA", 0)])
+    add("probe_look_b", sections=[("display", "DisplaySection", 1, "ProbeLookB", 0)])
+    add("probe_look_a", sections=[("display", "KeyboardSection", 0, "ProbeLookA", 0)])
     add("probe_look", main=True)
     list_edit(
         "Panels.qml",

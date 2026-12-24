@@ -4,7 +4,6 @@ import QtQuick
 
 import qs.island
 import qs.services
-import qs.theme
 import qs.widgets
 
 // The bar output's workspace dots; a dot focuses its workspace, the caption names the dot nearest the pointer
@@ -33,17 +32,10 @@ BarPart {
         id: dots
 
         output: root.output
-        interactive: true
-        activeWidth: Theme.barDotActiveWidth
-
-        HoverHandler {
-            id: dotsHover
-
-            margin: Theme.dotHitMargin
-        }
+        place: "bar"
 
         CaptionSource {
-            readonly property int index: dotsHover.hovered ? dots.indexAt(dotsHover.point.position.x) : -1
+            readonly property int index: dots.pointed
             readonly property var workspace: index >= 0 ? dots.workspaces[index] ?? null : null
 
             hovered: workspace !== null

@@ -4,8 +4,9 @@ import QtQuick
 
 import qs.registry
 import qs.theme
+import qs.widgets
 
-// One part of a zone, after its divider when it has one
+// One part of a zone, after its divider (a VRule, Theme.barGap before the part) when it has one
 Row {
     id: slot
 
@@ -17,22 +18,21 @@ Row {
     readonly property BarPart part: loader.item as BarPart
     readonly property bool shown: part !== null && part.shown
     readonly property bool status: BarParts.isStatus(modelData)
-    readonly property bool divided: shown && owner.dividedAt(index)
+    readonly property bool ruled: shown && owner.ruledAt(index)
     // Its divider and its part's naturalWidth
-    readonly property real naturalWidth: shown ? (divided ? 1 + spacing : 0) + part.naturalWidth : 0
+    readonly property real naturalWidth: shown ? (ruled ? rule.implicitWidth + spacing : 0) + part.naturalWidth : 0
     // Also checks the name: while the settings change, foldAt may point at a slot about to go
     readonly property bool folds: owner.foldAt === index && modelData === BarParts.folding
 
     anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-    spacing: owner.spacing
+    spacing: Theme.barGap
     visible: shown
 
-    Rectangle {
+    VRule {
+        id: rule
+
         anchors.verticalCenter: parent.verticalCenter
-        visible: slot.divided
-        width: 1
-        height: Theme.statusDividerHeight
-        color: Theme.divider
+        visible: slot.ruled
     }
 
     Loader {

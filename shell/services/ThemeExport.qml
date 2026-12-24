@@ -61,7 +61,7 @@ Scope {
                 surface: t.surfaceSolid,
                 ground: g,
                 selection: t.selection,
-                border: t.border,
+                border: t.hairline,
                 ink: t.ink,
                 inkDim: t.inkDim,
                 inkMuted: t.inkMuted,

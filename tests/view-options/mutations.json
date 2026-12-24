@@ -51,8 +51,8 @@
  "options-advanced-chevron-fixed": [
   [
    "island/views/SettingsRow.qml",
-   "name: row.isFold && row.view.advancedOpen === row.modelData.id ? \"chevron-down\" : \"chevron-right\"",
-   "name: \"chevron-right\""
+   "    chevron: !isHead ? \"\" : isFold && view.advancedOpen === modelData.id ? \"down\" : \"right\"\n",
+   "    chevron: !isHead ? \"\" : \"right\"\n"
   ]
  ],
  "options-advanced-changed-uncounted": [
@@ -60,13 +60,6 @@
    "island/views/SettingsRow.qml",
    "modelData.rows.concat(modelData.advanced).filter(",
    "modelData.rows.filter("
-  ]
- ],
- "options-advanced-row-short": [
-  [
-   "patterns/ItemRow.qml",
-   "subtitle !== \"\" || listLines > 1 ? Theme.rowHeightTall",
-   "subtitle !== \"\" ? Theme.rowHeightTall"
   ]
  ],
  "options-off-module-shown": [
@@ -193,6 +186,55 @@
    "island/views/SettingsView.qml",
    "lines: root.results.every(r => r.kind === \"group\") ? 1 : 2",
    "lines: 1"
+  ]
+ ],
+ "options-advanced-count-at-end": [
+  [
+   "island/views/SettingsRow.qml",
+   "            visible: row.isGroup\n            text: row.isGroup ?",
+   "            visible: row.isHead\n            text: row.isHead ?"
+  ]
+ ],
+ "options-advanced-no-count-line": [
+  [
+   "island/views/SettingsRow.qml",
+   "    subtitle: isFold ? (modelData.rows.length === 1 ? \"1 setting\" : `${modelData.rows.length} settings`) : isGroup",
+   "    subtitle: isFold ? \"\" : isGroup"
+  ]
+ ],
+ "options-mark-not-accent": [
+  [
+   "widgets/Mark.qml",
+   "    color: Theme.accentInk\n",
+   "    color: Theme.inkMuted\n"
+  ]
+ ],
+ "options-chevron-hidden": [
+  [
+   "patterns/ItemRow.qml",
+   "                visible: root.chevron !== \"\"\n",
+   "                visible: false\n"
+  ]
+ ],
+ "options-number-digits-top": [
+  [
+   "controls/NumberField.qml",
+   "            y: Math.round((typingRow.height / 2 - digitInk.tightBoundingRect.y - digitInk.tightBoundingRect.height / 2 - baselineOffset) * dpr) / dpr\n",
+   ""
+  ]
+ ],
+ "options-colour-field-narrow": [
+  [
+   "patterns/ColourField.qml",
+   "root.presets.length > 0 || root.endRow === null ? Theme.formLabelWidth : root.endRow.endShare",
+   "Theme.formLabelWidth"
+  ]
+ ],
+ "options-idle-control-gap": [
+  [
+   "island/views/SettingsRow.qml",
+   "            visible: active\n            sourceComponent",
+   "            sourceComponent"
   ]
  ]
 }

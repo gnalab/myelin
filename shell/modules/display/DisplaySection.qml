@@ -1,14 +1,12 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 
 import qs.controls
 import qs.island
 import qs.patterns
 import qs.services
-import qs.theme
 
 import "Outputs.js" as Outputs
 
@@ -97,97 +95,89 @@ PanelSection {
     LevelKeys {
         id: levelKeys
 
-        implicitHeight: column.implicitHeight
         rows: () => Array.from({
                 length: list.count
             }, (_, i) => list.itemAtIndex(i)?.row ?? null)
 
-        ColumnLayout {
-            id: column
+        ListBox {
+            id: list
 
-            width: parent.width
-            spacing: 0
+            values: root.ordered
+            animated: true
 
-            ListBox {
-                id: list
+            delegate: Item {
+                id: entry
 
-                values: root.ordered
-                animated: true
+                required property var modelData
+                required property int index
+                readonly property LevelRow row: level
+                // A display that went away keeps it while its row fades out
+                property var shown: ({
+                        name: "",
+                        level: 0,
+                        linked: false
+                    })
+                property IconButton link: null
 
-                delegate: Item {
-                    id: entry
+                width: list.width
+                implicitHeight: level.implicitHeight
+                Component.onCompleted: link = root.buttonIn(level)
 
-                    required property var modelData
-                    required property int index
-                    readonly property LevelRow row: level
-                    // A display that went away keeps it while its row fades out
-                    property var shown: ({
-                            name: "",
-                            level: 0,
-                            linked: false
-                        })
-                    property IconButton link: null
+                // The focused level in the list's view (a key moved to it)
+                Connections {
+                    target: level.control
 
-                    width: ListView.view ? ListView.view.width : implicitWidth
-                    implicitHeight: level.implicitHeight
-                    Component.onCompleted: link = root.buttonIn(level)
-
-                    // The focused level in the list's view (a key moved to it)
-                    Connections {
-                        target: level.control
-
-                        function onActiveFocusChanged(): void {
-                            if (level.control?.activeFocus)
-                                list.reveal(entry.index, true);
-                        }
-                    }
-
-                    Binding {
-                        target: entry
-                        property: "shown"
-                        when: !!entry.modelData
-                        value: entry.modelData ? {
-                            name: root.nameOf(entry.modelData),
-                            level: entry.modelData.level,
-                            linked: entry.modelData.linked
-                        } : null
-                        restoreMode: Binding.RestoreNone
-                    }
-
-                    // LevelRow's toggle has no state of its own
-                    Binding {
-                        target: entry.link
-                        property: "active"
-                        value: entry.shown.linked
-                        when: entry.link !== null
-                    }
-
-                    LevelRow {
-                        id: level
-
-                        width: parent.width
-                        form: root.many ? "list" : "main"
-                        glyph: root.many ? "monitor" : ""
-                        icon: root.many ? "link" : "sun"
-                        toggles: root.many
-                        toggleName: "Link"
-                        title: root.many ? entry.shown.name : ""
-                        step: levelKeys.step
-                        typing: true
-                        value: entry.shown.level
-                        onMoved: value => Brightness.lead(entry.modelData, value)
-                        onTyped: value => Brightness.lead(entry.modelData, value)
-                        onToggled: Brightness.setLinked(entry.modelData, !entry.modelData.linked)
+                    function onActiveFocusChanged(): void {
+                        if (level.control?.activeFocus)
+                            list.reveal(entry.index, true);
                     }
                 }
-            }
 
-            EmptyState {
-                standsFor: list
-                visible: root.none
-                text: "No adjustable displays"
-                reason: "Needs a backlight or a DDC/CI monitor"
+                Binding {
+                    target: entry
+                    property: "shown"
+                    when: !!entry.modelData
+                    value: entry.modelData ? {
+                        name: root.nameOf(entry.modelData),
+                        level: entry.modelData.level,
+                        linked: entry.modelData.linked
+                    } : null
+                    restoreMode: Binding.RestoreNone
+                }
+
+                // LevelRow's toggle has no state of its own
+                Binding {
+                    target: entry.link
+                    property: "active"
+                    value: entry.shown.linked
+                    when: entry.link !== null
+                }
+
+                LevelRow {
+                    id: level
+
+                    width: parent.width
+                    form: root.many ? "list" : "main"
+                    glyph: root.many ? "monitor" : ""
+                    icon: root.many ? "link" : "sun"
+                    toggles: root.many
+                    toggleName: "Link"
+                    title: root.many ? entry.shown.name : ""
+                    step: Brightness.levelStep
+                    typing: true
+                    value: entry.shown.level
+                    onMoved: value => Brightness.lead(entry.modelData, value)
+                    onTyped: value => Brightness.lead(entry.modelData, value)
+                    onToggled: Brightness.setLinked(entry.modelData, !entry.modelData.linked)
+                }
             }
+        }
+
+        EmptyState {
+            standsFor: list
+            visible: root.none
+            text: "No adjustable displays"
+            reason: "Needs a backlight or a DDC/CI monitor"
         }
     }
 }

@@ -1,8 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
-import Quickshell
 import Quickshell.Services.Notifications
 
 import qs.controls
@@ -10,12 +8,13 @@ import qs.island
 import qs.patterns
 import qs.services
 import qs.theme
-import qs.widgets
 
-// Wi-Fi tab body: the networks, then "Other network". One box opens at a time where it was pressed
-// (a row's details or JoinForm inside the list, or the hidden network's join under it). The box
-// lives outside the rows, so a scan that re-sorts or drops its network keeps what is typed.
-ColumnLayout {
+// Wi-Fi tab body: the networks (a ListBox), then "Other network". One box opens at a time where it was
+// pressed (a row's details or JoinForm in its row's place in the list, or the hidden network's join under
+// it). The row's box is one item of this list's, shown in the open row's delegate, so a scan that re-sorts or
+// drops its network, or its delegate going, keeps what is typed. A Section without a title: its rows rowGap
+// apart.
+Section {
     id: root
 
     // Its body scrolls past the panel's maximum
@@ -28,6 +27,14 @@ ColumnLayout {
     property string form: ""
     // Keeps the open row while a scan has dropped its network
     property var openSnapshot: null
+    readonly property var noNetwork: ({
+            name: "",
+            signalStrength: 0,
+            security: 0,
+            known: false,
+            connected: false,
+            stateChanging: false
+        })
     // For the gallery's steps
     property alias otherSecurity: otherForm.security
     property alias rowCa: rowForm.ca
@@ -97,7 +104,7 @@ ColumnLayout {
     }
 
     // Opens a box ("" with "other": the hidden network's); another box's attempt ends
-    function openRow(name: string, kind: string): void {
+    function openBox(name: string, kind: string): void {
         if (openFor !== "" && openFor !== name || form !== kind)
             endAttempt();
         // Another network: the last result goes (its own refused key stays for retyping)
@@ -146,7 +153,7 @@ ColumnLayout {
 
     function dropBox(): void {
         closeRow();
-        list.contentY = 0;
+        list.positionViewAtBeginning();
     }
 
     function locked(): bool {
@@ -157,7 +164,7 @@ ColumnLayout {
         if (openFor === name && form === "") {
             closeRow();
         } else {
-            openRow(name, "");
+            openBox(name, "");
             Network.readDetails();
         }
     }
@@ -177,12 +184,12 @@ ColumnLayout {
     }
 
     function openPassword(name: string): void {
-        openRow(name, "password");
+        openBox(name, "password");
     }
 
     // name: a scanned 802.1X network, or "" for "Other network"
     function openJoin(name: string): void {
-        openRow(name, name === "" ? "other" : "enterprise");
+        openBox(name, name === "" ? "other" : "enterprise");
     }
 
     function focusForm(): void {
@@ -205,15 +212,22 @@ ColumnLayout {
         boxAsked = false;
         if (!boxOpen)
             return;
+        // Asked for the box: its row's delegate made, so the box shows in it. The list laid out first, then
+        // the body it grows.
+        list.forceLayout();
+        if (withBox && rowBoxOpen && list.itemAtIndex(openIndex) === null)
+            list.positionViewAtIndex(openIndex, ListView.Visible);
         panel.bodyScroll.settle();
-        list.settle();
-        const scroller = rowBoxOpen ? list : panel.bodyScroll;
         const head = otherOpen ? otherHead : rowHead;
-        if (withBox)
-            scroller.reveal(head, false);
         const line = activeForm.focusedLine();
-        if (line)
-            scroller.reveal(line, false);
+        for (const target of [withBox ? head : null, line]) {
+            if (target === null)
+                continue;
+            if (rowBoxOpen)
+                list.revealItem(target);
+            else
+                panel.bodyScroll.reveal(target, false);
+        }
     }
 
     // With the panel closed: a low notification, and the box closes
@@ -252,13 +266,11 @@ ColumnLayout {
 
     function opened(): void {
         if (openFor === "" && form === "")
-            list.contentY = 0;
+            list.positionViewAtBeginning();
         Qt.callLater(focusForm);
     }
 
-    Layout.fillWidth: true
     visible: shown
-    spacing: Theme.rowGap
 
     onFormOpenChanged: {
         if (formOpen)
@@ -305,28 +317,48 @@ ColumnLayout {
         }
     }
 
-    // Drawn only while in the list's view, icons only while its middle is: the software renderer
-    // draws Shapes past the list's clip. Keeps its height.
-    component InView: Item {
+    // A network's row; at openIndex the open row's box in its place, as tall as the box. The box stays this
+    // list's: the delegate going (its network dropped, or past the cache buffer) leaves the box and what is
+    // typed, without a parent until a delegate at openIndex takes it again.
+    component WifiSlot: Item {
         id: slot
 
-        readonly property Flickable flick: list.flick
-        readonly property bool inView: y + height > flick.contentY && y < flick.contentY + flick.height
-        readonly property bool middleIn: y + height / 2 >= flick.contentY && y + height / 2 < flick.contentY + flick.height
-
-        Layout.fillWidth: true
-        implicitHeight: item.implicitHeight
-
-        property alias item: net
         required property var modelData
+        required property int index
+        readonly property bool opens: root.rowBoxOpen && index === root.openIndex
+        readonly property Item shown: opens ? rowBox : row
+
+        // Closed, the box leaves the row: the list reveals it no more
+        onOpensChanged: {
+            if (!opens && rowBox.parent === slot)
+                rowBox.parent = null;
+        }
+
+        implicitWidth: ListView.view.width
+        implicitHeight: shown.implicitHeight
 
         WifiItem {
-            id: net
+            id: row
 
             width: parent.width
+            visible: !slot.opens
             modelData: slot.modelData
-            visible: slot.inView
-            iconsShown: slot.middleIn
+        }
+
+        Binding {
+            when: slot.opens
+            target: rowBox
+            property: "parent"
+            value: slot
+            restoreMode: Binding.RestoreNone
+        }
+
+        Binding {
+            when: slot.opens
+            target: rowBox
+            property: "width"
+            value: slot.width
+            restoreMode: Binding.RestoreNone
         }
     }
 
@@ -334,58 +366,53 @@ ColumnLayout {
         id: net
 
         property var modelData
-        property bool head: false
-        property bool iconsShown: true
-        readonly property bool busy: Network.busyWith(modelData)
+        // A vanished network is deleted before its row goes (a var property isn't told): read a blank one
+        // meanwhile, on every read
+        function nw(): var {
+            return modelData ?? root.noNetwork;
+        }
+        readonly property bool busy: Network.busyWith(nw())
 
-        enabled: Network.supported(modelData)
-        selected: !head && modelData.connected && root.openFor === ""
-        title: modelData.name
-        subtitle: root.openSubtitle(modelData)
-        subtitleColor: Network.failed(modelData) ? Theme.bad : Theme.inkMuted
+        enabled: Network.supported(nw())
+        selected: nw().connected && root.openFor === ""
+        title: nw().name
+        subtitle: root.openSubtitle(nw())
+        subtitleColor: Network.failed(nw()) ? Theme.bad : Theme.inkMuted
         // A click on the open row closes its details; a form closes with Cancel or Esc
         onClicked: {
-            if (head) {
+            if (boxHead) {
                 if (root.form === "")
                     root.closeRow();
-            } else if (modelData.connected) {
-                root.toggleDetails(modelData.name);
+            } else if (nw().connected) {
+                root.toggleDetails(nw().name);
             } else {
-                root.activate(modelData);
+                root.activate(nw());
             }
         }
 
         // Live strength over the unlit arcs (Lucide's partial Wi-Fi icons lie on the full one)
-        leadShown: net.iconsShown
         glyphBase: "wifi"
-        glyph: root.barsIcon(Network.signalBars(net.modelData))
-        glyphColor: net.modelData.connected ? Theme.accentInk : Theme.ink
+        glyph: root.barsIcon(Network.signalBars(net.nw()))
+        glyphColor: net.nw().connected ? Theme.accentInk : Theme.ink
 
-        tag: Icon {
-            visible: Network.secured(net.modelData)
-            opacity: net.iconsShown ? 1 : 0
-            implicitWidth: Theme.smallFontSize
-            implicitHeight: Theme.smallFontSize
-            name: "lock"
-            color: Theme.inkMuted
-        }
+        tagGlyph: Network.secured(net.nw()) ? "lock" : ""
 
         trailing: Button {
-            visible: net.busy && !net.head
+            visible: net.busy && !net.boxHead
             text: "Cancel"
-            onClicked: Network.cancel(net.modelData)
+            onClicked: Network.cancel(net.nw())
         }
 
         actions: [
             Button {
-                visible: net.modelData.known && !net.modelData.connected && !net.busy && !net.head
+                visible: net.nw().known && !net.nw().connected && !net.busy && !net.boxHead
                 text: "Forget"
-                onClicked: Network.forget(net.modelData)
+                onClicked: Network.forget(net.nw())
             },
             Button {
-                visible: !net.modelData.connected && !net.busy && !net.head
+                visible: !net.nw().connected && !net.busy && !net.boxHead
                 text: "Connect"
-                onClicked: root.activate(net.modelData)
+                onClicked: root.activate(net.nw())
             }
         ]
     }
@@ -399,72 +426,21 @@ ColumnLayout {
         reason: root.wifiBlocked ? "A hardware switch or rfkill turned it off" : ""
     }
 
-    // The rows up to the open one, its box, the rest; every row made (a short list)
-    ScrollBox {
+    // Every row made: the list's height and scroll are exact with the open row's box in it
+    ListBox {
         id: list
 
-        grows: true
         lines: 2
+        allMade: true
         visible: root.listShown
+        values: root.shownNetworks
         onHeightChanged: root.showOpen(false)
 
-        // On the rows' column, so the rows' own hover still works
+        delegate: WifiSlot {}
+
+        // In the list, so the rows' own hover still works
         HoverHandler {
             onHoveredChanged: root.holdOrder(hovered)
-        }
-
-        Repeater {
-            model: ScriptModel {
-                values: root.shownNetworks.slice(0, root.rowBoxOpen ? root.openIndex : root.shownNetworks.length)
-            }
-
-            delegate: InView {}
-        }
-
-        // In a row's place
-        Box {
-            id: rowBox
-
-            kind: "open"
-            temporary: true
-            visible: root.rowBoxOpen
-            onImplicitHeightChanged: root.showOpen(true)
-
-            WifiItem {
-                id: rowHead
-
-                Layout.fillWidth: true
-                head: true
-                modelData: root.openNetwork ?? {
-                    name: "",
-                    signalStrength: 0,
-                    security: 0,
-                    known: false,
-                    connected: false,
-                    stateChanging: false
-                }
-            }
-
-            JoinForm {
-                id: rowForm
-
-                visible: root.rowBoxOpen
-                kind: root.form === "other" ? "" : root.form
-                ssid: root.openFor
-                scanned: root.scannedNetwork
-                network: root.openNetwork
-                picker: root.picker
-                onClosed: root.closeRow()
-                onRevealAsked: root.showOpen(false)
-            }
-        }
-
-        Repeater {
-            model: ScriptModel {
-                values: root.rowBoxOpen ? root.shownNetworks.slice(root.openIndex + 1) : []
-            }
-
-            delegate: InView {}
         }
     }
 
@@ -487,7 +463,7 @@ ColumnLayout {
         visible: root.otherOpen
         onImplicitHeightChanged: root.showOpen(false)
 
-        ItemRow {
+        head: ItemRow {
             id: otherHead
 
             action: true
@@ -500,6 +476,37 @@ ColumnLayout {
 
             visible: root.otherOpen
             kind: "other"
+            picker: root.picker
+            onClosed: root.closeRow()
+            onRevealAsked: root.showOpen(false)
+        }
+    }
+
+    // In the open row's place (WifiSlot)
+    readonly property Box openRowBox: Box {
+        id: rowBox
+
+        kind: "open"
+        temporary: true
+        visible: root.rowBoxOpen
+        onImplicitHeightChanged: root.showOpen(true)
+
+        head: WifiItem {
+            id: rowHead
+
+            // The list's kind also while no delegate holds the box, so its height stays
+            lines: list.lines
+            modelData: root.openNetwork ?? root.noNetwork
+        }
+
+        JoinForm {
+            id: rowForm
+
+            visible: root.rowBoxOpen
+            kind: root.form === "other" ? "" : root.form
+            ssid: root.openFor
+            scanned: root.scannedNetwork
+            network: root.openNetwork
             picker: root.picker
             onClosed: root.closeRow()
             onRevealAsked: root.showOpen(false)

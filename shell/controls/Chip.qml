@@ -21,7 +21,7 @@ T.Button {
     property bool menuOpen: false
     readonly property bool lit: active || menuOpen
     // Everything but the text, with the gaps around it
-    readonly property real restWidth: (dot ? Theme.statusDotSmall + Theme.chipGap : 0) + (icon.name !== "" ? Theme.iconSmall + Theme.chipGap : 0) + (detail !== "" ? detailLabel.implicitWidth + Theme.chipGap : 0) + (chevron ? Theme.iconSmall + Theme.chipGap : 0)
+    readonly property real restWidth: (dot ? Theme.statusDotSmall + Theme.lineGap : 0) + (icon.name !== "" ? Theme.iconSmall + Theme.lineGap : 0) + (detail !== "" ? detailLabel.implicitWidth + Theme.lineGap : 0) + (chevron ? Theme.iconSmall + Theme.lineGap : 0)
 
     signal opened
 
@@ -83,7 +83,7 @@ T.Button {
             id: content
 
             anchors.centerIn: parent
-            spacing: Theme.chipGap
+            spacing: Theme.lineGap
 
             StatusDot {
                 anchors.verticalCenter: parent.verticalCenter
@@ -110,8 +110,8 @@ T.Button {
                 fit: "name"
                 hot: root.hovered
                 text: root.text
+                role: "control"
                 color: root.lit ? Theme.accentInk : Theme.inkDim
-                font.pixelSize: Theme.smallFontSize
             }
 
             Label {
@@ -121,9 +121,9 @@ T.Button {
                 visible: root.detail !== ""
                 text: root.detail
                 elide: Text.ElideNone
+                role: "control"
                 color: root.lit ? Theme.accentInk : Theme.inkMuted
                 tabular: true
-                font.pixelSize: Theme.smallFontSize
             }
 
             Icon {

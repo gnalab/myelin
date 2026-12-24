@@ -2,15 +2,15 @@
  "menu-never-turns-up": [
   [
    "island/MenuLayer.qml",
-   "readonly property bool turnedUp: anchorRect.y + anchorRect.height + Theme.gapSmall + menu.height > Theme.surfaceHeight",
+   "readonly property bool turnedUp: anchorRect.y + anchorRect.height + Theme.menuGap + menu.height > Theme.surfaceHeight",
    "readonly property bool turnedUp: false"
   ]
  ],
  "menu-over-anchor": [
   [
    "island/MenuLayer.qml",
-   ": root.anchorRect.y + root.anchorRect.height + Theme.gapSmall",
-   ": root.anchorRect.y + Theme.gapSmall"
+   ": root.anchorRect.y + root.anchorRect.height + Theme.menuGap",
+   ": root.anchorRect.y + Theme.menuGap"
   ]
  ],
  "menu-no-max-height": [

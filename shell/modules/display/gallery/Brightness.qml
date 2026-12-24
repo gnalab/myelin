@@ -6,6 +6,7 @@ import Quickshell
 
 import qs.services
 
+import "LevelStep.js" as LevelStep
 import "Links.js" as Links
 
 // Gallery fixture for Brightness.qml: the world's displays and keyboard light (Fixture) as plain objects
@@ -23,6 +24,7 @@ Singleton {
 
     property bool viewing: false
     property real linkShift: 0
+    readonly property real levelStep: LevelStep.of(Settings)
 
     // Oldest first: { fn, args (an array; a display by its label) }
     property var calls: []

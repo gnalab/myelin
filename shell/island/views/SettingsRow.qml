@@ -12,8 +12,9 @@ import qs.theme
 import qs.widgets
 import "../../services/Match.js" as Match
 
-// One settings-page row: a group, a group's Advanced row, or a key (label, path or warn line, Reset while
-// overridden, a control for its kind, or its value as text with a copy button when read-only)
+// One settings-page row: a group (its row count), a group's Advanced row (its count on the second line), or a
+// key (label, path or warn line, a Mark and Reset while overridden, a control for its kind, or its value as
+// body text with a copy button when read-only), all in the row's end slot
 ItemRow {
     id: row
 
@@ -38,7 +39,9 @@ ItemRow {
     readonly property bool summary: modelData.kind === "list"
     readonly property string backTo: isHead ? "" : Settings.holdsIn(Settings.file, key) ? "settings.json's value" : Settings.systemOf(key) !== "" ? "the system settings' value" : "the default"
 
-    readonly property var editor: asText ? null : modelData.kind === "text" ? control.item : modelData.kind === "number" ? numberField(control.item) : null
+    // A text row's field (a colour's in its ColourField)
+    readonly property ValueField textField: (control.item as ColourField)?.field ?? (control.item as ValueField)
+    readonly property var editor: asText ? null : modelData.kind === "text" ? textField : modelData.kind === "number" ? numberField(control.item) : null
 
     function numberField(item: var): var {
         for (const c of item?.children ?? []) {
@@ -51,13 +54,23 @@ ItemRow {
 
     // A text row's field or a number row's value (Enter, the gallery)
     function edit(): void {
-        if (editor && !waiting)
+        if (!editor || waiting)
+            return;
+        if (editor === textField)
+            textField.selectAll();
+        else
             editor.edit();
     }
 
     function accept(): void {
-        if (editor)
+        if (!editor)
+            return;
+        if (editor === textField) {
+            textField.commit();
+            view.focusSearch();
+        } else {
             editor.accept();
+        }
     }
 
     property Chip choiceChip: null
@@ -77,17 +90,13 @@ ItemRow {
     title: titleText
     titleMatches: view.words.length > 0 ? Match.wordRanges(Match.foldMap(titleText), view.words) : []
     muted: waiting
-    subtitle: isHead ? "" : refusal !== "" ? refusal : issue ? view.issueText(key, issue) : waiting ? Settings.needsText(modelData.needs) : summary ? view.valueText(modelData) : key
+    subtitle: isFold ? (modelData.rows.length === 1 ? "1 setting" : `${modelData.rows.length} settings`) : isGroup ? "" : refusal !== "" ? refusal : issue ? view.issueText(key, issue) : waiting ? Settings.needsText(modelData.needs) : summary ? view.valueText(modelData) : key
     subtitleMono: !isHead && refusal === "" && !issue && !waiting && !summary
     subtitleColor: refusal !== "" || issue ? Theme.warn : summary && !waiting ? Theme.inkDim : Theme.inkMuted
     subtitleMatches: subtitleMono && view.words.length > 0 ? Match.wordRanges(Match.foldMap(key), view.words) : []
-    tag: Rectangle {
+    tag: Mark {
         objectName: "changedDot"
         visible: row.changedRow
-        implicitWidth: Theme.markSize
-        implicitHeight: Theme.markSize
-        radius: width / 2
-        color: Theme.accentInk
     }
     onClicked: {
         if (isGroup)
@@ -97,6 +106,7 @@ ItemRow {
     }
 
     glyph: row.isGroup ? row.modelData.icon : ""
+    chevron: !isHead ? "" : isFold && view.advancedOpen === modelData.id ? "down" : "right"
 
     trailing: [
         Label {
@@ -110,20 +120,12 @@ ItemRow {
         },
         Label {
             objectName: "rowCount"
-            visible: row.isHead
-            text: row.isHead ? String(row.modelData.rows.length) : ""
+            visible: row.isGroup
+            text: row.isGroup ? String(row.modelData.rows.length) : ""
             role: "secondary"
-            color: Theme.inkMuted
+            tone: "muted"
             fit: "value"
             tabular: true
-        },
-        Icon {
-            objectName: "chevron"
-            visible: row.isHead
-            width: Theme.iconSmall
-            height: Theme.iconSmall
-            name: row.isFold && row.view.advancedOpen === row.modelData.id ? "chevron-down" : "chevron-right"
-            color: Theme.inkMuted
         },
         IconButton {
             visible: row.changedRow && !Settings.overridesBroken
@@ -131,13 +133,22 @@ ItemRow {
             name: `Back to ${row.backTo}`
             onClicked: row.view.reset(row.modelData)
         },
+        // A read-only value, as the control would show it (the end slot keeps it to the end share)
+        Label {
+            objectName: "readOnlyValue"
+            visible: row.asText && !row.summary
+            text: visible ? row.view.valueText(row.modelData) : ""
+            horizontalAlignment: Text.AlignRight
+        },
         Loader {
             id: control
 
             enabled: !row.waiting
             opacity: row.waiting ? Theme.disabledOpacity : 1
-            active: !row.isHead
-            sourceComponent: row.asText ? asTextView : row.modelData.kind === "bool" ? switchView : row.modelData.kind === "enum" ? choiceView : row.modelData.kind === "output" ? outputView : row.modelData.kind === "number" ? stepperView : row.modelData.kind === "text" ? fieldView : summaryView
+            active: !row.isHead && !row.asText
+            // An inactive Loader still takes a place, and a gap, in the end slot
+            visible: active
+            sourceComponent: row.modelData.kind === "bool" ? switchView : row.modelData.kind === "enum" ? choiceView : row.modelData.kind === "output" ? outputView : row.modelData.kind === "number" ? stepperView : row.modelData.kind === "text" ? (row.rule.color === true ? colourView : fieldView) : row.view.canOpen ? openFileView : copyView
         },
         IconButton {
             visible: row.asText && (row.hovered || row.selected)
@@ -146,25 +157,6 @@ ItemRow {
             onClicked: row.view.copy(row.modelData)
         }
     ]
-
-    Component {
-        id: asTextView
-
-        Item {
-            implicitWidth: Math.min(valueLabel.implicitWidth, Math.round(row.width * Theme.rowDetailShare))
-            implicitHeight: valueLabel.implicitHeight
-
-            Label {
-                id: valueLabel
-
-                width: parent.width
-                visible: !row.summary
-                text: row.view.valueText(row.modelData)
-                horizontalAlignment: Text.AlignRight
-                elide: Text.ElideRight
-            }
-        }
-    }
 
     Component {
         id: switchView
@@ -183,10 +175,11 @@ ItemRow {
         Item {
             readonly property var choices: row.rule.oneOf ?? []
             readonly property bool segmented: choices.length <= segments.maxSegments && segments.implicitWidth <= row.width / 2
+            readonly property Item shown: segmented ? segments : choiceChip
             Component.onCompleted: row.choiceChip = choiceChip
 
-            implicitWidth: segmented ? segments.implicitWidth : choiceChip.implicitWidth
-            implicitHeight: segmented ? segments.implicitHeight : choiceChip.implicitHeight
+            implicitWidth: shown.implicitWidth
+            implicitHeight: shown.implicitHeight
 
             Segmented {
                 id: segments
@@ -218,31 +211,26 @@ ItemRow {
     Component {
         id: outputView
 
-        Item {
-            Component.onCompleted: row.choiceChip = outputChip
+        Chip {
+            id: outputChip
+
             readonly property var screen: Quickshell.screens.find(s => s.name === row.value) ?? null
 
-            implicitWidth: outputChip.implicitWidth
-            implicitHeight: outputChip.implicitHeight
-
-            Chip {
-                id: outputChip
-
-                icon.name: "monitor"
-                text: row.value === "" ? "Largest monitor" : parent.screen?.model || String(row.value)
-                chevron: true
-                menuOpen: IslandState.menuAt(outputChip)
-                onOpened: row.openMenu(outputChip, [
-                    {
-                        text: "Largest monitor",
-                        value: ""
-                    }
-                ].concat(Quickshell.screens.filter(s => s.name !== "").map(s => ({
-                            text: s.model || s.name,
-                            detail: s.model ? s.name : "",
-                            value: s.name
-                        }))))
-            }
+            Component.onCompleted: row.choiceChip = outputChip
+            icon.name: "monitor"
+            text: row.value === "" ? "Largest monitor" : outputChip.screen?.model || String(row.value)
+            chevron: true
+            menuOpen: IslandState.menuAt(outputChip)
+            onOpened: row.openMenu(outputChip, [
+                {
+                    text: "Largest monitor",
+                    value: ""
+                }
+            ].concat(Quickshell.screens.filter(s => s.name !== "").map(s => ({
+                        text: s.model || s.name,
+                        detail: s.model ? s.name : "",
+                        value: s.name
+                    }))))
         }
     }
 
@@ -263,62 +251,52 @@ ItemRow {
     Component {
         id: fieldView
 
-        RowLayout {
-            id: editor
-
-            readonly property string current: String(row.value ?? "")
-
-            function edit(): void {
-                field.selectAll();
-            }
-
-            function accept(): void {
-                field.commit();
+        ValueField {
+            current: String(row.value ?? "")
+            onCommitted: text => row.view.change(row.key, text)
+            onAccepted: row.view.focusSearch()
+            onCancelled: {
+                row.view.refused = null;
                 row.view.focusSearch();
             }
+        }
+    }
 
-            spacing: Theme.gap
+    // A colour: its swatch before the field
+    Component {
+        id: colourView
 
-            Swatch {
-                visible: row.rule.color === true
-                color: Settings.isColor(editor.current) ? editor.current : "transparent"
-            }
+        ColourField {
+            id: colour
 
-            ValueField {
-                id: field
-
-                Layout.fillWidth: false
-                Layout.preferredWidth: Math.round(row.width * Theme.rowDetailShare)
-                current: editor.current
-                onCommitted: text => row.view.change(row.key, text)
-                onAccepted: row.view.focusSearch()
-                onCancelled: {
-                    row.view.refused = null;
-                    row.view.focusSearch();
-                }
+            current: String(row.value ?? "")
+            sample: Settings.isColor(colour.current) ? colour.current : "transparent"
+            onCommitted: text => row.view.change(row.key, text)
+            onAccepted: row.view.focusSearch()
+            onCancelled: {
+                row.view.refused = null;
+                row.view.focusSearch();
             }
         }
     }
 
     // A list or a map: Open file, or Copy
     Component {
-        id: summaryView
+        id: openFileView
 
-        RowLayout {
-            spacing: Theme.gap
+        Button {
+            text: "Open file"
+            onClicked: row.view.openFile()
+        }
+    }
 
-            Button {
-                visible: row.view.canOpen
-                text: "Open file"
-                onClicked: row.view.openFile()
-            }
+    Component {
+        id: copyView
 
-            IconButton {
-                visible: !row.view.canOpen
-                icon.name: "copy"
-                name: "Copy as JSON"
-                onClicked: row.view.copy(row.modelData)
-            }
+        IconButton {
+            icon.name: "copy"
+            name: "Copy as JSON"
+            onClicked: row.view.copy(row.modelData)
         }
     }
 }

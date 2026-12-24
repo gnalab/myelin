@@ -30,15 +30,21 @@ GalleryRunner {
         return panel().keyRows.map(r => r.key);
     }
 
-    // The row of a key (a theme.export.* key: its target's), or null
+    // The row of a key (a theme.export.* key: its target's, in the Export section's list), or null
     function row(key: string): var {
-        const p = panel();
-        for (let i = 0; i < p.listBox.count; i++) {
-            const r = p.listBox.itemAtIndex(i)?.row;
-            if (r && r.key === key)
-                return r;
+        for (const l of pieces(panel(), ListBox)) {
+            for (let i = 0; i < l.count; i++) {
+                const r = l.itemAtIndex(i);
+                if (r && r.key === key)
+                    return r;
+            }
         }
         return null;
+    }
+
+    // The Export section
+    function exportSection(): var {
+        return pieces(panel(), Section).find(x => x.title === "Export") ?? null;
     }
 
     // A Segmented row's segments, left to right
@@ -63,7 +69,7 @@ GalleryRunner {
     }
 
     function presets(): var {
-        return findAll(row("theme.accent"), i => i.chosen !== undefined).sort((a, b) => a.mapToItem(null, 0, 0).x - b.mapToItem(null, 0, 0).x);
+        return findAll(row("theme.accent"), "preset").sort((a, b) => a.mapToItem(null, 0, 0).x - b.mapToItem(null, 0, 0).x);
     }
 
     function value(key: string): var {
@@ -204,13 +210,18 @@ GalleryRunner {
             key(Qt.Key_Return);
             check("contrast: the typed percent", value("theme.contrast"), 0.4);
             check("contrast: the keys back with the panel", p.activeFocus, true);
+            const r = row("theme.contrast");
+            const lv = r.level;
+            check("contrast: the level in the end slot, the end share wide, on the row's inset", [lv.width, lv.leftPadding, lv.rightPadding, Math.round(lv.mapToItem(r, 0, 0).x + lv.width)], [Math.round(r.width * Theme.rowDetailShare), 0, 0, Math.round(r.width - Theme.rowPadding)]);
             // Accent: the presets, purple ringed; Left/Right through them, from a typed one to an end
             Settings.setOverride("theme.accent", "#9141ac");
             p.selected = 4;
         }, () => {
             const p = panel();
             check("accent: GNOME's nine", presets().map(s => s.modelData), Object.values(Theme.gnomeAccents));
-            check("accent: the one in use ringed", presets().map(s => find(s, "chosen").visible), [false, false, false, false, false, false, false, true, false]);
+            check("accent: the one in use ringed", presets().map(s => find(s, "ring").visible), [false, false, false, false, false, false, false, true, false]);
+            const ps = presets();
+            check("accent: each swatch keeps its ring's room, lineGap apart", [ps[0].width, Math.round(ps[1].mapToItem(null, 0, 0).x - ps[0].mapToItem(null, 0, 0).x - ps[0].width)], [Theme.swatchSize + 2 * Theme.selectedBorder, Theme.lineGap]);
             key(Qt.Key_Right);
             check("accent: Right", value("theme.accent"), Theme.gnomeAccents.slate);
             check("accent: the field follows", row("theme.accent").field.text, Theme.gnomeAccents.slate);
@@ -228,7 +239,7 @@ GalleryRunner {
             f.setText("#123456");
             key(Qt.Key_Return);
             check("accent: a typed colour", value("theme.accent"), "#123456");
-            check("accent: none ringed", presets().map(s => find(s, "chosen").visible).includes(true), false);
+            check("accent: none ringed", presets().map(s => find(s, "ring").visible).includes(true), false);
             check("accent: the keys back with the panel", p.activeFocus, true);
             key(Qt.Key_Left);
             check("accent: Left from a typed one: the last", value("theme.accent"), Theme.gnomeAccents.slate);
@@ -258,7 +269,7 @@ GalleryRunner {
             f.selectAll();
             f.setText("#335577");
             key(Qt.Key_J, Qt.ControlModifier);
-            check("move: Ctrl+J commits, past the Export header", [value("theme.accent"), p.selected, p.activeFocus], ["#335577", 6, true]);
+            check("move: Ctrl+J commits, into the Export list", [value("theme.accent"), p.selected, p.activeFocus], ["#335577", 5, true]);
             // The pointer selecting another row: committed, the keys with the panel
             p.selected = 4;
             f.selectAll();
@@ -273,7 +284,7 @@ GalleryRunner {
             Settings.setOverride("theme.source", "gnome");
             return waitFor(() => shown().length === 4, 3000, "the Accent row gone");
         }, () => {
-            check("rows: the selection kept off the Export header", panel().selected, 3);
+            check("rows: the selection keeps its place, now the first target", [panel().selected, panel().rows[panel().selected].key], [4, "theme.export.gtk4"]);
             // The last row selected while the accent row leaves: the new last
             Settings.setOverride("theme.source", "custom");
             return waitFor(() => shown().length === 5, 3000, "the Accent row back");
@@ -325,31 +336,34 @@ GalleryRunner {
             check("matugen: with a wallpaper only Wallpaper and Custom greyed", segs("theme.source").map(s => s.enabled), [true, false, false]);
             panel().missing = null;
         },
-        // The Export section: a header after the keys, a row per target with its line; the switches show
-        // the keys
+        // The Export section after the keys' list: its title, its own list a row per target with its line; the
+        // switches show the keys
         () => fresh("theme/export"), () => focused(), () => {
             const p = panel();
             const d = "/home/you/.local/state/myelin/theme";
             check("export: a target per theme.export.* key", Object.keys(Settings.values.theme.export), targets);
-            check("export: the header after the keys, then the targets", p.rows.map(r => r.head ? "head" : r.key), keys.slice(0, 4).concat(["head"], targets.map(i => "theme.export." + i)));
-            check("export: the header", [findAll(p.listBox.itemAtIndex(4), i => i.title === "Export").length, p.listBox.itemAtIndex(4).row], [1, null]);
+            const sec = exportSection();
+            check("export: the keys, then the targets", p.rows.map(r => r.key), keys.slice(0, 4).concat(targets.map(i => "theme.export." + i)));
+            ok("export: its own section after the keys' list", sec !== null && sec.mapToItem(p, 0, 0).y >= p.listBox.mapToItem(p, 0, 0).y + p.listBox.height, [sec?.mapToItem(p, 0, 0).y, p.listBox.height]);
+            check("export: the keys' list holds only the keys", p.listBox.count, 4);
+            check("export: the targets in the section's list", pieces(sec, ListBox).map(l => l.count), [targets.length]);
             check("export: titled by the keys' labels", targets.map(i => row("theme.export." + i)?.title), targets.map(i => Settings.entryOf["theme.export." + i].label));
             check("export: each app's line under it", targets.map(i => [row("theme.export." + i)?.subtitle, row("theme.export." + i)?.subtitleMono]), [`@import url("file://${d}/gtk4.css");`, `@import url("file://${d}/gtk3.css");`, `color_scheme_path=${d}/qt6ct-colors.conf`, `include optional=true "${d}/niri.kdl"`, `pcall(require, "${d}/hyprland.lua")`, `include ${d}/kitty.conf`, `include=${d}/foot.ini`, `import = ["${d}/alacritty.toml"]`, `config-file = ?${d}/ghostty.conf`].map(l => [l, true]));
             check("export: the switches show the keys", targets.map(i => exportSwitch(i).checked), targets.map(i => i === "niri" || i === "kitty"));
-            // Down from the last key skips the header; Up back
+            // Down from the last key into the targets' list; Up back
             p.selected = 3;
             key(Qt.Key_Down);
-            check("export: Down past the header", p.selected, 5);
+            check("export: Down into the targets", p.selected, 4);
             key(Qt.Key_Up);
-            check("export: Up past the header", p.selected, 3);
-            // The pointer over the header selects nothing
-            const h = p.listBox.itemAtIndex(4);
+            check("export: Up back to the keys", p.selected, 3);
+            // The pointer over the section's title selects nothing
+            const h = sec.header;
             pointer.mouseMove(h, 40, h.height / 2);
             pointer.mouseMove(h, 41, h.height / 2);
-            check("export: the header takes no hover", p.selected, 3);
+            check("export: the title takes no hover", p.selected, 3);
             pointer.mouseMove(screen, -40, -40);
             // Enter switches the selected target; its Switch too
-            p.selected = 5;
+            p.selected = 4;
             key(Qt.Key_Return);
             check("export: Enter switches it on", value("theme.export.gtk4"), true);
             key(Qt.Key_Return);
@@ -368,7 +382,20 @@ GalleryRunner {
             check("export: the copy button copies it", p.lastCopy, `include optional=true "${d}/niri.kdl"`);
             p.selected = 3;
             check("export: no copy button off the selection", copy.visible, false);
-            // matugen missing: why in the header, the switches greyed, Enter does nothing
+            // A move into the targets' list shows the row in that list
+            const targetsList = pieces(sec, ListBox)[0];
+            targetsList.positionViewAtBeginning();
+            p.selected = p.count - 2;
+            key(Qt.Key_Down);
+            const last = row("theme.export." + targets[targets.length - 1]);
+            ok("export: a move shows the last target in its list", targetsList.scrolls && p.selected === p.count - 1 && last !== null && inView(targetsList, last), [targetsList.scrolls, p.selected, targetsList.contentY]);
+            // The pointer on a target selects it
+            const foot = row("theme.export.foot");
+            pointer.mouseMove(foot, 40, foot.height / 2);
+            pointer.mouseMove(foot, 41, foot.height / 2);
+            check("export: the pointer selects a target", p.rows[p.selected].key, "theme.export.foot");
+            pointer.mouseMove(screen, -40, -40);
+            // matugen missing: why under the title, the switches greyed, Enter does nothing
             p.missing = {
                 cmd: "matugen",
                 text: "matugen not found",
@@ -376,7 +403,7 @@ GalleryRunner {
             };
         }, () => {
             const p = panel();
-            check("export: without matugen, why in the header", findAll(p.listBox.itemAtIndex(4), i => i.text === "matugen not found: nothing is exported").length, 1);
+            check("export: without matugen, why under the title", exportSection().status, "matugen not found: nothing is exported");
             check("export: without matugen, rows muted, switches off", [row("theme.export.foot").muted, exportSwitch("foot").enabled], [true, false]);
             p.selected = p.rows.findIndex(r => r.key === "theme.export.foot");
             key(Qt.Key_Return);

@@ -6,24 +6,30 @@ import Quickshell
 import qs.services
 import qs.theme
 
-// One dot per workspace of Compositor.workspacesOn; the active one a wider accent pill. An urgent dot turns
-// ink and pulses once (full motion only). The `hovered` dot grows to `hoverScale`.
+// One dot per workspace of Compositor.workspacesOn; the active one a wider pill. An urgent dot turns ink and
+// pulses once (full motion only). Its look from its `place`: "rest" (the rest notch) and "side" (a side
+// monitor's strip, its active pill muted, its `hovered` dot growing by half) are unscaled by design; "bar" is
+// scaled and takes the pointer: a click focuses a dot's workspace, `pointed` is the dot nearest the pointer
+// while it is within Theme.dotHitMargin of the dots.
 Row {
     id: root
 
     required property string output
-    property bool interactive: false
-    property int dotSize: Theme.barDotSize
-    property int activeWidth: dotSize * 3
-    property color activeColor: Theme.accent
-    // The index of the dot under the pointer (-1: none) and how much it grows
+    required property string place
+    // The index of the dot under the pointer (-1: none), set by the side strip
     property int hovered: -1
-    property real hoverScale: 1
+
+    readonly property bool interactive: place === "bar"
+    readonly property int dotSize: place === "rest" ? Theme.restDotSize : place === "side" ? Theme.sideDotSize : Theme.barDotSize
+    readonly property int activeWidth: place === "rest" ? Theme.restDotActiveWidth : place === "side" ? 3 * dotSize : Theme.barDotActiveWidth
+    readonly property color activeColor: place === "side" ? Theme.sideDotActive : Theme.accent
+    readonly property real hoverScale: place === "side" ? Theme.sideDotHoverScale : 1
+    readonly property int pointed: pointer.hovered ? indexAt(pointer.point.position.x) : -1
 
     readonly property var workspaces: Compositor.workspacesOn(output)
     readonly property int count: workspaces.length
 
-    spacing: Theme.barDotSpacing
+    spacing: place === "rest" ? Theme.restDotSpacing : place === "side" ? Theme.sideDotSpacing : Theme.barDotSpacing
 
     function indexAt(x: real): int {
         let best = -1;
@@ -37,6 +43,13 @@ Row {
             }
         }
         return best;
+    }
+
+    HoverHandler {
+        id: pointer
+
+        enabled: root.interactive
+        margin: Theme.dotHitMargin
     }
 
     Repeater {

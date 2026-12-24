@@ -16,8 +16,8 @@
  "look-link-unlit": [
   [
    "modules/display/DisplaySection.qml",
-   "                        value: entry.shown.linked\n",
-   "                        value: false\n"
+   "                    value: entry.shown.linked\n",
+   "                    value: false\n"
   ]
  ],
  "look-link-delta-lost": [
@@ -30,8 +30,8 @@
  "look-lead-alone": [
   [
    "modules/display/DisplaySection.qml",
-   "                        onMoved: value => Brightness.lead(entry.modelData, value)\n",
-   "                        onMoved: value => Brightness.setLevel(entry.modelData, value)\n"
+   "                    onMoved: value => Brightness.lead(entry.modelData, value)\n",
+   "                    onMoved: value => Brightness.setLevel(entry.modelData, value)\n"
   ]
  ],
  "look-link-toggle-same": [
@@ -51,8 +51,8 @@
  "look-screens-chip-unlit": [
   [
    "modules/wallpaper/WallpaperSection.qml",
-   "                menuOpen: root.screensOpen\n",
-   "                menuOpen: false\n"
+   "            menuOpen: root.screensOpen\n",
+   "            menuOpen: false\n"
   ]
  ],
  "look-tab-skips-chip": [
@@ -64,14 +64,14 @@
  ],
  "look-levels-tab-in-unfocused": [
   [
-   "modules/display/LevelKeys.qml",
+   "patterns/LevelKeys.qml",
    "            if (list.length > 0)\n                list[0].forceActiveFocus(Qt.TabFocusReason);\n        });",
    "        });"
   ]
  ],
  "look-levels-steal-field": [
   [
-   "modules/display/LevelKeys.qml",
+   "patterns/LevelKeys.qml",
    "if (!root.activeFocus || root.Window.activeFocusItem !== root)",
    "if (!root.activeFocus)"
   ]
@@ -79,15 +79,15 @@
  "look-display-no-typing": [
   [
    "modules/display/DisplaySection.qml",
-   "                        typing: true\n",
-   "                        typing: false\n"
+   "                    typing: true\n",
+   "                    typing: false\n"
   ]
  ],
  "look-display-typed-ignored": [
   [
    "modules/display/DisplaySection.qml",
-   "                        onTyped: value => Brightness.lead(entry.modelData, value)\n",
-   "                        onTyped: value => {}\n"
+   "                    onTyped: value => Brightness.lead(entry.modelData, value)\n",
+   "                    onTyped: value => {}\n"
   ]
  ],
  "look-keyboard-typed-ignored": [
@@ -142,7 +142,7 @@
  ],
  "look-peek-home-ignored": [
   [
-   "modules/display/LevelKeys.qml",
+   "patterns/LevelKeys.qml",
    "return Math.max(0, list.indexOf(home));",
    "return 0;"
   ]
@@ -163,7 +163,7 @@
  ],
  "look-levels-quiet-once": [
   [
-   "modules/display/LevelKeys.qml",
+   "patterns/LevelKeys.qml",
    "        quiet = true;\n        forceActiveFocus();\n    }\n",
    "        quiet = true;\n        forceActiveFocus();\n        quiet = false;\n    }\n"
   ]
@@ -192,8 +192,8 @@
  "look-frames-theme-room": [
   [
    "modules/wallpaper/WallpaperSection.qml",
-   "(panel()?.innerMaxHeight ?? 0)",
-   "(Theme.panelMaxHeight - 2 * Theme.panelPadding)"
+   "room: root.panel()?.innerMaxHeight ?? 0",
+   "room: Theme.panelMaxHeight - 2 * Theme.panelPadding"
   ]
  ],
  "look-panel-inner-no-padding": [
@@ -206,8 +206,8 @@
  "look-ddc-value-waits": [
   [
    "modules/display/DisplaySection.qml",
-   "                        value: entry.shown.level\n",
-   "                        value: entry.shown.level\n                        valueText: \"…\"\n"
+   "                    value: entry.shown.level\n",
+   "                    value: entry.shown.level\n                    valueText: \"…\"\n"
   ]
  ],
  "look-level-row-short": [
@@ -220,36 +220,99 @@
  "look-level-no-inset": [
   [
    "patterns/LevelRow.qml",
-   "horizontalPadding: Theme.rowPadding",
+   "horizontalPadding: inRow ? 0 : Theme.rowPadding",
    "horizontalPadding: 0"
   ]
  ],
  "look-display-rows-touch": [
   [
    "patterns/ListBox.qml",
-   "    spacing: Theme.rowGap\n",
+   "    spacing: kind === \"boxes\" ? Theme.groupGap : Theme.rowGap\n",
    ""
   ]
  ],
  "look-empty-folder-own": [
   [
    "modules/wallpaper/WallpaperSection.qml",
-   "            EmptyState {\n                standsFor: strip\n",
+   "            EmptyState {\n                standsFor: strip.frames\n",
    "            EmptyState {\n"
   ]
  ],
  "look-missing-folder-own": [
   [
    "modules/wallpaper/WallpaperSection.qml",
-   "            Missing {\n                standsFor: strip\n",
+   "            Missing {\n                standsFor: strip.frames\n",
    "            Missing {\n"
   ]
  ],
  "look-display-no-reveal": [
   [
    "modules/display/DisplaySection.qml",
-   "                                list.reveal(entry.index, true);",
-   "                                {}"
+   "                            list.reveal(entry.index, true);",
+   "                            {}"
+  ]
+ ],
+ "look-lead-titled": [
+  [
+   "island/PanelSection.qml",
+   "    header.visible: !lead && title !== \"\"\n",
+   ""
+  ]
+ ],
+ "look-strip-ring-room": [
+  [
+   "patterns/Strip.qml",
+   "            implicitHeight: root.frameHeight + 2 * Theme.ringRoom\n",
+   "            implicitHeight: root.frameHeight + 2 * Theme.groupGap\n"
+  ]
+ ],
+ "look-strip-caption-gap": [
+  [
+   "patterns/Strip.qml",
+   "            Layout.topMargin: Theme.groupGap\n            Layout.leftMargin: Theme.rowPadding\n",
+   "            Layout.topMargin: Theme.ringRoom\n            Layout.leftMargin: Theme.rowPadding\n"
+  ]
+ ],
+ "look-strip-caption-inset": [
+  [
+   "patterns/Strip.qml",
+   "            Layout.leftMargin: Theme.rowPadding\n",
+   "            Layout.leftMargin: Theme.groupGap\n"
+  ]
+ ],
+ "look-strip-line-gap": [
+  [
+   "patterns/Strip.qml",
+   "            Layout.topMargin: root.lineShown ? Theme.groupGap : 0\n            implicitHeight",
+   "            Layout.topMargin: root.lineShown ? Theme.ringRoom : 0\n            implicitHeight"
+  ]
+ ],
+ "look-strip-line-left": [
+  [
+   "patterns/Strip.qml",
+   "            Layout.alignment: Qt.AlignHCenter\n",
+   "            Layout.alignment: Qt.AlignLeft\n"
+  ]
+ ],
+ "look-strip-line-fills": [
+  [
+   "patterns/Strip.qml",
+   "            Layout.fillWidth: false\n",
+   "            Layout.fillWidth: true\n"
+  ]
+ ],
+ "levelkeys-no-height": [
+  [
+   "patterns/LevelKeys.qml",
+   "    implicitHeight: column.implicitHeight\n",
+   "    implicitHeight: 0\n"
+  ]
+ ],
+ "levelkeys-column-gap": [
+  [
+   "patterns/LevelKeys.qml",
+   "        width: root.width\n        spacing: 0\n",
+   "        width: root.width\n        spacing: 8\n"
   ]
  ]
 }

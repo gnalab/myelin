@@ -88,17 +88,22 @@ GalleryRunner {
             const at = x => Math.round(x.mapToItem(p, 0, 0).x);
             check("rows: the volume and an app one row high", [volume.height, app.height], [Theme.rowHeight, Theme.rowHeight]);
             check("rows: the volume's and an app's slider at the row inset", [at(piece(volume, Slider)) - at(volume) >= Theme.rowPadding, at(app.contentItem) - at(app)], [true, Theme.rowPadding]);
+            // A level's value ends on the end column, as an ItemRow's end does
+            const right = x => Math.round(x.mapToItem(p, x.width, 0).x);
+            check("rows: the values' text on the end column", [volume, app].map(r => right(piece(r.field, Label)) - (right(r) - Theme.rowPadding)), [0, 0]);
             app.field.type("20");
             app.field.accept();
             check("typing: an app's level", last(Audio), ["setAppVolume", "Firefox", 0.2]);
         },
-        // Groups part by their Divider alone: no gap above or between the body's sections
+        // The body's groups: the first at its top, a Divider between two and nothing else
         () => scene("sound/everything-mic"), () => {
             const p = panel("sound");
             const top = x => Math.round(x.mapToItem(p.bodyScroll.flick.contentItem, 0, 0).y);
-            const groups = pieces(p, Section).filter(s => s.visible && s.divided).sort((a, b) => top(a) - top(b));
+            const groups = p.bodyScroll.groups;
+            const rules = pieces(p.bodyScroll, Divider).filter(d => d.visible);
             check("groups: microphone and apps", groups.map(s => s.title), ["Microphone", "Apps"]);
-            check("groups: no gap above or between", groups.map((s, i) => top(s) - (i === 0 ? 0 : top(groups[i - 1]) + Math.round(groups[i - 1].height))), [0, 0]);
+            check("groups: one Divider, between them", rules.map(d => [top(d), top(d) + Math.round(d.height)]), [[top(groups[0]) + Math.round(groups[0].height), top(groups[1])]]);
+            check("groups: the first at the top", top(groups[0]), 0);
         },
         // sound.hide by node or shown name, any case; the one in use stays
         () => scene("sound/bluetooth", {
@@ -235,14 +240,14 @@ GalleryRunner {
             const bar = piece(p, SeekBar);
             // The transport is the panel's footer, the body's gap above it
             ok("footer: the transport is the footer", p.footer !== null && pieces(p.footer, IconButton).some(b => b.name === "Next"), String(p.footer));
-            check("footer: the body's gap above it", Math.round(p.footer.mapToItem(p, 0, 0).y - p.bodyScroll.mapToItem(p, 0, 0).y - p.bodyScroll.height), Theme.bodyGap);
+            check("footer: the body's gap above it", Math.round(p.footer.mapToItem(p, 0, 0).y - p.bodyScroll.mapToItem(p, 0, 0).y - p.bodyScroll.height), Theme.groupGap);
             pointer.mouseMove(bar, bar.width * 0.2, bar.height / 2);
             return waitFor(() => bar.pointerValue >= 0, 3000, "the pointer on the seek bar");
         }, () => {
             const p = panel("media");
             const bar = piece(p, SeekBar);
             const length = Media.player.length;
-            const want = p.clock(bar.pointerValue * length);
+            const want = piece(p, MediaCard).clock(bar.pointerValue * length);
             const elapsed = pieces(p, Label).find(l => l.text === want && l.tone === "accent") ?? null;
             ok("seek: the pointer's time in the elapsed slot, in the accent", elapsed !== null, want);
             ok("seek: left of the total", elapsed !== null && elapsed.mapToItem(null, 0, 0).x < bar.mapToItem(null, bar.width / 2, 0).x);
@@ -251,7 +256,7 @@ GalleryRunner {
             return waitFor(() => bar.pointerValue < 0, 3000, "the pointer gone");
         }, () => {
             const p = panel("media");
-            ok("seek: the elapsed time back in the plain ink", pieces(p, Label).some(l => l.text === p.clock(p.elapsed) && l.tone === ""));
+            ok("seek: the elapsed time back in the plain ink", pieces(p, Label).some(l => l.text === piece(p, MediaCard).clock(p.elapsed) && l.tone === ""));
         },
         // The play button lights under the pointer, a click toggles, the keyboard stays with the panel
         () => scene("media/playing"), () => {
@@ -269,9 +274,30 @@ GalleryRunner {
             check("disc: the keyboard stays with the panel", [disc.activeFocus, p.activeFocus], [false, true]);
             pointer.mouseMove(screen, -40, -40);
         },
+        // MediaCard: the text column top-aligned coverGap beside the art, its lines rowGap apart, the seek
+        // groupGap under them, the times rowGap under the bar
+        () => scene("media/playing"), () => {
+            const card = piece(panel("media"), MediaCard);
+            const art = piece(card, Picture);
+            const title = piece(card, ScrollingLabel);
+            const detail = pieces(card, Label).find(l => l.visible && l.text === card.detail) ?? null;
+            const bar = piece(card, SeekBar);
+            const total = pieces(card, Label).find(l => l.visible && l.text === card.clock(card.length)) ?? null;
+            const top = x => Math.round(x.mapToItem(card, 0, 0).y);
+            const bottom = x => Math.round(x.mapToItem(card, 0, x.height).y);
+            check("card: the title top-aligned with the art", top(title), top(art));
+            check("card: the text coverGap beside the art", Math.round(title.mapToItem(card, 0, 0).x - art.mapToItem(card, art.width, 0).x), Theme.coverGap);
+            check("card: the detail rowGap under the title", detail ? top(detail) - bottom(title) : null, Theme.rowGap);
+            check("card: the seek groupGap under the detail", detail ? top(bar) - bottom(detail) : null, Theme.groupGap);
+            check("card: the times rowGap under the seek", total ? top(total) - bottom(bar) : null, Theme.rowGap);
+        },
         // LIVE only while a track without a length plays: not for an idle player, a paused stream, no title
         () => scene("media/live"), () => {
             check("live: a playing stream without a length shows LIVE", t.live(), true);
+            const card = piece(panel("media"), MediaCard);
+            const pill = pieces(card, Pill).find(x => x.visible) ?? null;
+            const detail = pieces(card, Label).find(l => l.visible && l.text === card.detail) ?? null;
+            check("live: the tag groupGap under the detail", pill && detail ? Math.round(pill.mapToItem(card, 0, 0).y - detail.mapToItem(card, 0, detail.height).y) : null, Theme.groupGap);
         }, () => scene("media/idle-player"), () => {
             check("live: an idle player shows no LIVE", t.live(), false);
         }, () => scene("media/live", {

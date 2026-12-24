@@ -8,9 +8,10 @@
 #   accent    the presets (the one in use ringed), the hex field, a refused text, Esc; a move key or another row
 #             selected commits it; the keyboard held only while it types
 #   source    Wallpaper greyed without an image, Wallpaper and Custom without matugen: skipped, why shown
-#   export    the Export header after the keys, a row per target (label, its app's line, the key's Switch);
-#             moves and the pointer skip the header; Enter and the Switch set the key; Ctrl+C and the copy
-#             button copy the line; without matugen: why in the header, switches greyed, Enter does nothing
+#   export    the Export section after the keys' list, its own list a row per target (label, its app's line,
+#             the key's Switch); moves go from list to list, its title takes no hover; Enter and the Switch set
+#             the key; Ctrl+C and the copy
+#             button copy the line; without matugen: why under the title, switches greyed, Enter does nothing
 #   settings  the keys stay on the settings page, Scheme among the rows as a Chip
 # needs: gallery
 T=$(cd "$(dirname "$0")/.." && pwd)

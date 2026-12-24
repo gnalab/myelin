@@ -1,7 +1,8 @@
 #!/bin/sh
 # The bar suite: the bar, the dock, the peeks and the tray in the gallery's offscreen config with its fake
 # Tray (`calls`: what items and entries were asked), bar.qml cut into the gallery shell (GALLERY_HOLD: no walk):
-#   zones    barGroupGap both sides of the clock; narrower: the tray folds first, then the clock elides
+#   zones    barGap between parts, a status divider in it, and both sides of the clock; narrower: the tray
+#            folds first, then the clock elides; a part's hit area reaches hitMargin around it
 #   caption  a caption's value keeps its width; the name gives way
 #   pressed  a held dock icon has the press shade, only while held
 #   dnd      the moon in the bell's place, the count kept

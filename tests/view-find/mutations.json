@@ -30,8 +30,8 @@
  "find-clipboard-actions-pointer-only": [
   [
    "modules/clipboard/ClipboardView.qml",
-   "                    selected: cell.selected\n",
-   "                    selected: cell.selected\n                    actionsOnSelect: false\n"
+   "                selected: cell.selected\n",
+   "                selected: cell.selected\n                actionsOnSelect: false\n"
   ]
  ],
  "find-no-apps-hidden": [
@@ -106,23 +106,23 @@
  ],
  "find-launcher-no-divider": [
   [
-   "modules/launcher/LauncherView.qml",
-   "divided: root.topKind !== \"\"",
-   "divided: false"
+   "patterns/ScrollBox.qml",
+   "model: root.groups.slice(1)",
+   "model: []"
   ]
  ],
  "find-clipboard-no-divider": [
   [
-   "modules/clipboard/ClipboardView.qml",
-   "divided: cell.section === \"History\"",
-   "divided: false"
+   "patterns/SectionRow.qml",
+   "visible: root.starts && root.index > 0",
+   "visible: false"
   ]
  ],
  "find-clipboard-divider-any-label": [
   [
-   "modules/clipboard/ClipboardView.qml",
-   "divided: cell.section === \"History\"",
-   "divided: cell.section !== \"\""
+   "patterns/SectionRow.qml",
+   "visible: root.starts && root.index > 0",
+   "visible: root.starts"
   ]
  ],
  "find-clipboard-no-text-glyph": [
@@ -142,15 +142,15 @@
  "find-open-image-caption": [
   [
    "modules/clipboard/ClipboardView.qml",
-   "                    title: cell.modelData.text\n",
-   "                    title: cell.expanded && cell.kind === \"image\" ? \"\" : cell.modelData.text\n                    subtitle: cell.expanded && cell.kind === \"image\" ? cell.modelData.text : \"\"\n"
+   "                title: cell.modelData.text\n",
+   "                title: cell.expanded && cell.kind === \"image\" ? \"\" : cell.modelData.text\n                subtitle: cell.expanded && cell.kind === \"image\" ? cell.modelData.text : \"\"\n"
   ]
  ],
  "find-preview-small-corners": [
   [
    "modules/clipboard/ClipboardView.qml",
-   "                    size: \"large\"\n",
-   "                    size: \"large\"\n                    radius: Theme.smallRadius\n"
+   "                    kind: \"large\"\n",
+   "                    kind: \"large\"\n                    radius: Theme.smallRadius\n"
   ]
  ],
  "launcher-hide-ignored": [
@@ -184,7 +184,7 @@
   ["patterns/HoverSelect.qml", "const index = listView.indexAt(p.x + listView.contentX, p.y + listView.contentY);", "const index = listView.indexAt(p.x + listView.contentX, p.y + 2 * listView.contentY);"]
  ],
  "hover-fill-in-list": [
-  ["patterns/ItemRow.qml", "hover.hovered && !hoverSelects && (clickable || hasActions)", "hover.hovered && (clickable || hasActions)"]
+  ["patterns/ItemRow.qml", "hover.hovered && !hoverSelects && !boxHead && (clickable || hasActions)", "hover.hovered && !boxHead && (clickable || hasActions)"]
  ],
  "find-clipboard-hover-opens": [
   [
@@ -212,6 +212,20 @@
    "modules/clipboard/ClipboardView.qml",
    "        pointed = false;\n        pick(results[index], paste);\n",
    "        pick(results[index], paste);\n"
+  ]
+ ],
+ "find-clipboard-every-row-starts": [
+  [
+   "patterns/ListBox.qml",
+   "return sectionOf !== null && (index === 0 || sectionOf(index) !== sectionOf(index - 1));",
+   "return sectionOf !== null;"
+  ]
+ ],
+ "find-clipboard-every-row-titled": [
+  [
+   "patterns/SectionRow.qml",
+   "title: root.starts ? root.list.sectionAt(root.index) : \"\"",
+   "title: root.list.sectionAt(root.index)"
   ]
  ]
 }

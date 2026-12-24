@@ -6,11 +6,12 @@ import QtQuick.Layouts
 import qs.controls
 import qs.theme
 
-// A line of chips that doesn't fit folds its last ones into a "+n" chip opening a Menu with the rest; `keep`
-// ones never fold, and no more than `max` show. `items` are Menu entries; `delegate` draws one inline (a
-// plain `property var modelData`), by default a Chip lit while checked. A click or pick emits `picked`. The
-// Menu is the island's through `menuHost` (patterns don't import the island), else its own `menu` (tests).
-// It closes when nothing folds, when the row hides and when it goes, so it never stays open over a gone row.
+// A line of chips, a row high with its controls at the row size (Place.js), that doesn't fit folds its last
+// ones into a "+n" chip opening a Menu with the rest; `keep` ones never fold, and no more than `max` show.
+// `items` are Menu entries; `delegate` draws one inline (a plain `property var modelData`), by default a Chip
+// lit while checked. A click or pick emits `picked`. The Menu is the island's through `menuHost` (patterns
+// don't import the island), else its own `menu` (tests). It closes when nothing folds, when the row hides
+// and when it goes, so it never stays open over a gone row.
 Item {
     id: root
 
@@ -18,7 +19,8 @@ Item {
     property var keep: []
     property real max: Infinity
     property var menuHost: null
-    property real spacing: Theme.gap
+    property real spacing: Theme.lineGap
+    readonly property string place: "row"
     property Component delegate: Chip {
         property var modelData
 
@@ -121,7 +123,7 @@ Item {
 
     Layout.fillWidth: true
     implicitWidth: slots.reduce((w, s) => w + (s?.implicitWidth ?? 0), 0) + Math.max(0, slots.length - 1) * spacing
-    implicitHeight: Math.max(Theme.controlHeight, ...slots.map(s => s?.implicitHeight ?? 0))
+    implicitHeight: Theme.rowHeight
 
     Repeater {
         id: repeater
@@ -185,7 +187,7 @@ Item {
         id: menu
 
         x: more.x
-        y: root.height + Theme.gapSmall
+        y: root.height + Theme.menuGap
         z: 1
         entries: root.folded
         onPicked: entry => root.picked(entry)

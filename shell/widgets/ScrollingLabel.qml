@@ -13,7 +13,6 @@ Item {
 
     property alias text: label.text
     property alias color: label.color
-    property alias font: label.font
     property alias role: label.role
     property alias tone: label.tone
     property alias fit: label.fit

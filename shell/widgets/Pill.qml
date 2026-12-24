@@ -5,7 +5,7 @@ import QtQuick
 import qs.theme
 
 // A label in a pill, never a button: "+3", LIVE. `kind`: "plain", "accent" or "live" (the bad fill,
-// white bold capitals). `lit`: brighter (the tray's +n under the pointer).
+// white capitals). `lit`: brighter (the tray's +n under the pointer).
 Rectangle {
     id: root
 
@@ -29,7 +29,5 @@ Rectangle {
         role: "caption"
         color: root.kind === "live" ? Theme.inkOnBad : root.kind === "accent" ? Theme.accentInk : root.lit ? Theme.ink : Theme.inkDim
         tabular: true
-        font.weight: root.kind === "live" ? Font.Bold : Font.Normal
-        font.letterSpacing: root.kind === "live" ? 0.08 * Theme.tinyFontSize : 0
     }
 }

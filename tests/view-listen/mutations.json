@@ -72,8 +72,8 @@
  "listen-chips-no-fold": [
   [
    "modules/media/MediaView.qml",
-   "            visible: Media.players.length > 1\n            items: root.playerEntries\n",
-   "            Layout.minimumWidth: implicitWidth\n            visible: Media.players.length > 1\n            items: root.playerEntries\n"
+   "                visible: Media.players.length > 1\n                items: root.playerEntries\n",
+   "                Layout.minimumWidth: implicitWidth\n                visible: Media.players.length > 1\n                items: root.playerEntries\n"
   ]
  ],
  "listen-chips-no-cap": [
@@ -106,16 +106,16 @@
  ],
  "listen-seek-no-pointer-time": [
   [
-   "modules/media/MediaView.qml",
-   "                    text: root.clock(pointed ? seekBar.pointerValue * root.length : root.elapsed)\n",
-   "                    text: root.clock(root.elapsed)\n"
+   "patterns/MediaCard.qml",
+   "                text: root.clock(pointed ? seekBar.pointerValue * root.length : root.elapsed)\n",
+   "                text: root.clock(root.elapsed)\n"
   ]
  ],
  "listen-seek-no-accent": [
   [
-   "modules/media/MediaView.qml",
-   "                    tone: pointed ? \"accent\" : \"\"\n",
-   "                    tone: \"\"\n"
+   "patterns/MediaCard.qml",
+   "                tone: pointed ? \"accent\" : \"\"\n",
+   "                tone: \"\"\n"
   ]
  ],
  "listen-typing-ignored": [
@@ -163,8 +163,13 @@
  "listen-apps-unfolded": [
   [
    "modules/sound/SoundView.qml",
+   "import QtQuick\n",
+   "import QtQuick\nimport QtQuick.Layouts\n"
+  ],
+  [
+   "modules/sound/SoundView.qml",
    "        values: Audio.apps\n",
-   "        values: Audio.apps\n        Layout.preferredHeight: contentHeight\n"
+   "        values: Audio.apps\n            Layout.preferredHeight: contentHeight\n"
   ]
  ],
  "listen-apps-reveal-body-only": [
@@ -204,9 +209,9 @@
  ],
  "listen-disc-takes-focus": [
   [
-   "modules/media/MediaView.qml",
-   "        focusPolicy: Qt.NoFocus\n",
-   "        focusPolicy: Qt.StrongFocus\n"
+   "controls/PlayButton.qml",
+   "    focusPolicy: Qt.NoFocus\n",
+   "    focusPolicy: Qt.StrongFocus\n"
   ]
  ],
  "listen-disc-no-click": [
@@ -218,9 +223,9 @@
  ],
  "listen-disc-no-hover": [
   [
-   "modules/media/MediaView.qml",
-   "shown: disc.hovered || disc.pressed",
-   "shown: disc.pressed"
+   "controls/PlayButton.qml",
+   "shown: root.hovered || root.pressed",
+   "shown: root.pressed"
   ]
  ],
  "listen-app-muted-any": [
@@ -269,14 +274,63 @@
   [
    "island/PanelView.qml",
    "        lane: root.padding\n        visible: !help.open\n",
-   "        lane: root.padding\n        spacing: Theme.panelGap\n        visible: !help.open\n"
+   "        lane: root.padding\n        spacing: Theme.groupGap\n        visible: !help.open\n"
   ]
  ],
  "listen-media-footer-in-body": [
   [
    "modules/media/MediaView.qml",
-   "    footer: RowLayout {",
-   "    RowLayout {"
+   "    footer: PanelFooter {",
+   "    PanelFooter {"
+  ]
+ ],
+ "listen-body-no-room": [
+  [
+   "patterns/ScrollBox.qml",
+   "root.kind === \"body\" ? rule.implicitHeight : 0",
+   "0"
+  ]
+ ],
+ "listen-card-centred": [
+  [
+   "patterns/MediaCard.qml",
+   "        Layout.alignment: Qt.AlignTop\n        spacing: 0\n",
+   "        Layout.alignment: Qt.AlignVCenter\n        spacing: 0\n"
+  ]
+ ],
+ "listen-card-cover-gap": [
+  [
+   "patterns/MediaCard.qml",
+   "    spacing: Theme.coverGap\n",
+   "    spacing: Theme.groupGap\n"
+  ]
+ ],
+ "listen-card-detail-gap": [
+  [
+   "patterns/MediaCard.qml",
+   "            Layout.topMargin: Theme.rowGap\n            visible: text !== \"\"\n",
+   "            visible: text !== \"\"\n"
+  ]
+ ],
+ "listen-card-seek-gap": [
+  [
+   "patterns/MediaCard.qml",
+   "            Layout.topMargin: Theme.groupGap\n            visible: root.timed\n",
+   "            Layout.topMargin: Theme.lineGap\n            visible: root.timed\n"
+  ]
+ ],
+ "listen-card-times-gap": [
+  [
+   "patterns/MediaCard.qml",
+   "            Layout.topMargin: Theme.rowGap\n            visible: root.timed\n",
+   "            visible: root.timed\n"
+  ]
+ ],
+ "listen-card-live-gap": [
+  [
+   "patterns/MediaCard.qml",
+   "            Layout.topMargin: Theme.groupGap\n            visible: root.live\n",
+   "            Layout.topMargin: Theme.lineGap\n            visible: root.live\n"
   ]
  ]
 }

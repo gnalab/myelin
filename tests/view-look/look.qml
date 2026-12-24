@@ -89,17 +89,18 @@ GalleryRunner {
         () => scene("wallpaper/empty-folder"), () => {
             const w = section("look.wallpaper");
             const e = pieces(w, EmptyState).find(x => x.visible) ?? null;
-            check("empty folder: as tall as the strip", e ? e.implicitHeight - e.extra : null, w.frameHeight + 2 * Theme.gapSmall);
+            check("empty folder: as tall as the strip", e ? e.implicitHeight - e.extra : null, piece(w, Strip).frameHeight + 2 * Theme.ringRoom);
             return scene("wallpaper/missing-folder");
         }, () => {
             const w = section("look.wallpaper");
             const e = pieces(w, EmptyState).find(x => x.visible) ?? null;
-            check("missing folder: as tall as the strip", e ? e.implicitHeight - e.extra : null, w.frameHeight + 2 * Theme.gapSmall);
+            check("missing folder: as tall as the strip", e ? e.implicitHeight - e.extra : null, piece(w, Strip).frameHeight + 2 * Theme.ringRoom);
         },
         // Both modules on: the wallpaper the pinned lead, the display under it
         () => scene("display/default"), () => {
             check("sections: both on", present(), ["look.wallpaper", "look.display"]);
             check("sections: the wallpaper leads", lead(), "look.wallpaper");
+            check("sections: the lead untitled, the others titled", present().map(n => section(n).header.visible), [false, true]);
             check("sections: a laptop's keyboard not present without a keyboard light", section("look.keyboard")?.present ?? false, false);
             check("sections: the look panel on", IslandState.enabled("look"), true);
             return scene("display/laptop");
@@ -125,6 +126,8 @@ GalleryRunner {
         }, () => {
             check("wallpaper off, nothing to adjust: the display section stays", present(), ["look.display"]);
             check("wallpaper off, nothing to adjust: why", piece(section("look.display"), EmptyState)?.visible, true);
+            const none = piece(section("look.display"), EmptyState);
+            check("wallpaper off, nothing to adjust: the empty state in the empty list's place, no gap above", none ? Math.round(none.mapToItem(section("look.display").focusTarget, 0, 0).y) : null, 0);
             return scene("look/display-off", {
                 settings: {
                     display: {
@@ -163,6 +166,11 @@ GalleryRunner {
         }, () => {
             const w = section("look.wallpaper");
             check("screens: on the island's monitor", w.target, "GALLERY-1");
+            // The chip a centred line groupGap above the frames
+            const s = piece(w, Strip);
+            const chip = find(w, "screens");
+            check("screens: the chip centred over the strip", Math.round(2 * chip.mapToItem(s, 0, 0).x + chip.width), Math.round(s.width));
+            check("screens: the chip groupGap above the frames", Math.round(s.frames.mapToItem(s, 0, 0).y - chip.mapToItem(s, 0, chip.height).y), Theme.groupGap);
             w.openScreens();
             return waitFor(() => menu().shown, 3000, "the screens' Menu");
         }, () => {
@@ -360,9 +368,17 @@ GalleryRunner {
         },
         // The frames take the panel's room inside its padding (PanelView.innerMaxHeight)
         () => scene("wallpaper/default"), () => {
-            const s = section("look.wallpaper");
+            const s = piece(section("look.wallpaper"), Strip);
             const p = panel("look");
             check("room: the panel's room inside its padding", p.innerMaxHeight, Theme.panelMaxHeight - 2 * p.padding);
+            // Strip: ringRoom above and below the frames, the caption line groupGap under them, rowPadding at its sides
+            const middle = find(s.frames, x => x.middle === true);
+            check("strip: ringRoom above and below the frames", [s.frames.height, middle ? Math.round(middle.y) : null], [s.frameHeight + 2 * Theme.ringRoom, Theme.ringRoom]);
+            const name = find(s, x => x.text === s.items[s.selected].name);
+            const count = find(s, x => x.text === `${s.selected + 1} / ${s.items.length}`);
+            check("strip: the caption groupGap under the frames", name ? Math.round(name.parent.mapToItem(s, 0, 0).y - s.frames.mapToItem(s, 0, s.frames.height).y) : null, Theme.groupGap);
+            check("strip: the caption rowPadding from the sides", name && count ? [Math.round(name.mapToItem(s, 0, 0).x), Math.round(s.width - count.mapToItem(s, count.width, 0).x)] : null, [Theme.rowPadding, Theme.rowPadding]);
+            check("strip: no line, the frames at its top", Math.round(s.frames.mapToItem(s, 0, 0).y), 0);
             t.roomBefore = s.frameRoom;
             ok("room: the frames have room", s.frameRoom > 0, s.frameRoom);
             p.padding += 10;

@@ -18,10 +18,10 @@ Singleton {
     // ascii_max_range in cava.conf
     readonly property int range: 100
     // A band at 1% of the range shows at about 15% height, 10% at about 52%, 50% at about 85%
-    readonly property real lift: 100
+    readonly property real boost: 100
 
     function curve(v: real): real {
-        return Math.log(1 + lift * Math.min(1, v / range)) / Math.log(1 + lift);
+        return Math.log(1 + boost * Math.min(1, v / range)) / Math.log(1 + boost);
     }
 
     function parse(line: string): void {

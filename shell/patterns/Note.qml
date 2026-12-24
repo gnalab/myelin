@@ -22,7 +22,7 @@ T.Control {
     horizontalPadding: Theme.rowPadding
 
     contentItem: ColumnLayout {
-        spacing: Theme.gapTight
+        spacing: Theme.rowGap
 
         Label {
             Layout.fillWidth: true

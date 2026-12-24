@@ -157,15 +157,15 @@ T.Menu {
     dim: false
     focus: true
     cascade: true
-    overlap: -Theme.gapSmall
+    overlap: -Theme.menuGap
     // Qt keeps the menu whole inside its window: never past an edge, never cut to fit
     margins: 0
-    padding: Theme.menuPadding
+    padding: Theme.lineGap
     implicitWidth: Math.min(maxWidth, contentWidth + leftPadding + rightPadding)
     implicitHeight: Math.min(maxHeight, contentHeight + topPadding + bottomPadding)
     delegate: MenuRow {
         lead: root.hasIcons
-        radius: Math.max(0, Theme.panelRadius - Theme.menuPadding)
+        radius: Math.max(0, Theme.panelRadius - Theme.lineGap)
     }
 
     QtObject {
@@ -179,7 +179,7 @@ T.Menu {
 
         MenuRow {
             lead: root.hasIcons
-            radius: Math.max(0, Theme.panelRadius - Theme.menuPadding)
+            radius: Math.max(0, Theme.panelRadius - Theme.lineGap)
             onTriggered: root.pickEntry(entry)
         }
     }
@@ -224,7 +224,7 @@ T.Menu {
             anchors.fill: parent
             radius: Theme.panelRadius
             color: Theme.surface
-            border.color: Theme.border
+            border.color: Theme.hairline
             border.width: 1
         }
 
@@ -251,7 +251,7 @@ T.Menu {
 
                 flick: list
                 edge: parent.width
-                lane: Theme.menuPadding
+                lane: Theme.lineGap
                 height: parent.height
             }
         }

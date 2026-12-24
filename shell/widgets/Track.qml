@@ -12,6 +12,9 @@ Rectangle {
     property color fillColor: Theme.accent
     property bool animated: false
 
+    // Standing alone (a progress in a row's end slot) trackWidth long; a slider, a seek bar or a row's track
+    // under its texts give it their width
+    implicitWidth: Theme.trackWidth
     implicitHeight: Theme.trackHeight
     radius: height / 2
     color: Theme.track

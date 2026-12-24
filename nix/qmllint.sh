@@ -68,6 +68,62 @@ if [ -n "$dups" ]; then
   exit 1
 fi
 
+# No layout in a view: views only place pieces, a shared piece gives sizes and gaps. A line fails for
+# spacing, a margin or padding; a height or width that isn't a child's size, ListView.view.width or
+# parent.width; a Layout's preferred, maximum or minimum size; a layout, Rectangle or Text; a font property,
+# a control's or piece's size.
+# The exceptions are pieces or surfaces of their own, one pattern each:
+mapfile -t views < <(cd "$src" && {
+  find modules island/views -name '*.qml' -not -path '*/gallery/*' 2> /dev/null
+  find island/bar -name '*Part.qml' 2> /dev/null
+  ls island/DockItem.qml lock/LockContent.qml 2> /dev/null
+} | sort -u)
+if [ "${#views[@]}" -gt 0 ]; then
+  layoutPattern='spacing:|Margin:|margins:|[Pp]adding:|(^|[^A-Za-z])(height|width|implicitWidth|implicitHeight): '
+  layoutPattern+='|Layout\.(preferred|maximum|minimum)(Width|Height):'
+  layoutPattern+='|(^|[^A-Za-z.])(RowLayout|ColumnLayout|GridLayout|Row|Column|Rectangle|Text) *\{|font\.|(^|[^A-Za-z])size:'
+  exceptions=(
+    # the notification image grab: a 1 px item holding the image at its size
+    '^modules/notifications/NotificationStore\.qml:[0-9]+: *((implicitWidth|implicitHeight): 1|(width|height): root\.imageSize)$'
+    # the wallpaper thumbnails' decode size
+    '^modules/wallpaper/Wallpapers\.qml:[0-9]+: *sourceSize\.(width|height): [0-9]+$'
+    # the lock is one surface: its Columns, their gaps and line widths in its unit (Theme.lockPx)
+    '^lock/LockContent\.qml:[0-9]+: *(Column \{|(spacing|topPadding): Theme\.lockPx\(.*|width: Math\.min\(implicitWidth, (field\.width|Theme\.lockPx\(.*)\))$'
+    # the bar is one surface: its height, its width around the zones and the zones' inset (bar tokens)
+    '^island/views/BarView\.qml:[0-9]+: *(implicitWidth: Math\.max\(Theme\.barMinWidth, .*|implicitHeight: Theme\.barHeight|anchors\.(left|right)Margin: Theme\.barPadding)$'
+    # the rest notch is one surface: its height and its width around the dots
+    '^island/views/RestView\.qml:[0-9]+: *(implicitWidth: .*Theme\.restPadding : Theme\.restEmptyWidth|implicitHeight: Theme\.restHeight)$'
+    # a peek is a sheet as wide as its kind (its height its row's)
+    '^island/views/PeekView\.qml:[0-9]+: *implicitWidth: wide \? Theme\.notificationPeekWidth : Theme\.peekWidth$'
+    # one dock icon is a piece: its square, its glyph, its hover disc and press shade
+    '^island/DockItem\.qml:[0-9]+: *((implicitWidth|implicitHeight): Theme\.dockItemSize|(width|height): Theme\.iconMedium|Rectangle \{)$'
+    # inside a bar part its own gap stays: the battery's glyph and level, the tray's icons
+    '^island/bar/BatteryPart\.qml:[0-9]+: *(Row \{|spacing: Theme\.lineGap)$'
+    '^modules/tray/TrayPart\.qml:[0-9]+: *(Row \{|spacing: Theme\.trayGap)$'
+    # the clock gives way: it elides to the room its zone leaves it (BarPart.maxWidth)
+    '^island/bar/ClockPart\.qml:[0-9]+: *(implicitWidth: Math\.max\(0, Math\.min\(naturalWidth, maxWidth\)\)|width: Math\.max\(0, Math\.min\(Math\.ceil\(implicitWidth\), root\.maxWidth\)\))$'
+  )
+  layout=$(cd "$src" && grep -nHE "$layoutPattern" "${views[@]}" | LAYOUT_EXCEPTIONS=$(IFS='|'; echo "${exceptions[*]}") awk '
+    { line = $0; sub(/^[^:]+:[0-9]+:/, "", line) }
+    line ~ /^ *\/\// { next }
+    line ~ /(^|[^A-Za-z])(height|width|implicitWidth|implicitHeight): *(ListView\.view\.width|parent\.width|[a-z][A-Za-z0-9_]*\.(implicitWidth|implicitHeight|width|height)) *$/ && line !~ /: *root\./ { next }
+    $0 ~ ENVIRON["LAYOUT_EXCEPTIONS"] { next }
+    { print }' || true)
+  if [ -n "$layout" ]; then
+    printf '%s\n' "$layout" | sed -E 's|^([^:]+:[0-9]+): *|shell/\1: |; s|$|: layout in a view; a shared piece places it (a piece of its own: an exception in nix/qmllint.sh)|'
+    failed=1
+  fi
+fi
+
+# The gap scale (Theme.gapTight ... gapLarge) is Theme's own, to build the role gaps from: nothing else reads it
+scale=$(cd "$src" && find . \( -name '*.qml' -o -name '*.js' \) -not -path './theme/*' | sort \
+  | xargs -r grep -nHE 'Theme\.(gapTight|gapSmall|gap|gapMedium|gapLarge)\b' || true)
+if [ -n "$scale" ]; then
+  printf '%s\n' "$scale" | sed -E 's|^\./([^:]+:[0-9]+): *|shell/\1: |; s|$|: a step of the gap scale; read a role gap (Theme.rowGap, lineGap, ...)|'
+  failed=1
+fi
+[ -z "${failed:-}" ] || exit 1
+
 find "$tmp/qs" -type d | while read -r dir; do
   rel=${dir#"$tmp/"}
   {

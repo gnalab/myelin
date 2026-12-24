@@ -1,8 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
-import Quickshell.Widgets
 
 import qs.controls
 import qs.island
@@ -17,7 +15,7 @@ import qs.widgets
 // Keys: arrows/wheel by one, PageUp/PageDown by 5, Home/End, Tab between strip and Chip. wallpaper.pick:
 // "move" sets after a pause; "preview" shows it on the desktop after the pause, "enter" shows nothing; both
 // keep it only on Enter and restore on any other close.
-// "All screens" drops the outputs' own picks. Thumbnails load only within `near` frames.
+// "All screens" drops the outputs' own picks.
 PanelSection {
     id: root
 
@@ -45,24 +43,10 @@ PanelSection {
     }
     readonly property real aspect: target === "" ? 16 / 9 : 16 / 9 * aspectOf(target) / aspectOf(IslandState.output)
 
-    readonly property real frameRoom: Math.max(0, (panel()?.innerMaxHeight ?? 0) - caption.implicitHeight - column.spacing - 2 * Theme.gapSmall - (screenControl ? chip.implicitHeight + column.spacing : 0))
-    readonly property real frameMaxWidth: Math.max(0, column.width - 6 * Theme.wallpaperGap)
-    // Landscape: the standard height; portrait: as high as a landscape frame is wide
-    readonly property real naturalWidth: aspect >= 1 ? Theme.wallpaperFrameWidth * 9 / 16 * aspect : Theme.wallpaperFrameWidth * aspect
-    readonly property real frameScale: Math.min(1, frameMaxWidth / naturalWidth, frameRoom * aspect / naturalWidth)
-    // All frames decode at twice the middle frame's size, so moving finds them in Qt's cache
-    readonly property int frameWidth: Math.round(naturalWidth * frameScale)
-    readonly property int frameHeight: Math.min(Math.round(frameWidth / aspect), Math.floor(frameRoom))
-    readonly property int sideWidth: Math.round(frameWidth * Theme.wallpaperSideWidth / Theme.wallpaperFrameWidth)
-    // Centre distances: middle to neighbour, then between neighbours
-    readonly property real firstStep: (frameWidth + sideWidth) / 2 + Theme.wallpaperGap
-    readonly property real step: sideWidth + Theme.wallpaperGap
-    readonly property int near: 3
-
     objectName: "look.wallpaper"
     pinned: true
     title: "Wallpaper"
-    focusTarget: keyScope
+    focusTarget: strip
     keys: (screenControl ? [
             {
                 keys: "Tab, then Enter",
@@ -214,7 +198,7 @@ PanelSection {
     function tab(back: bool): bool {
         if (chip.activeFocus) {
             chip.focus = false;
-            keyScope.forceActiveFocus(Qt.TabFocusReason);
+            strip.forceActiveFocus(Qt.TabFocusReason);
             return back;
         }
         if (back || !screenControl)
@@ -253,11 +237,6 @@ PanelSection {
         const step = wheelSteps.step(event);
         if (step !== 0)
             move(step);
-    }
-
-    function offsetAt(t: real): real {
-        const a = Math.abs(t);
-        return Math.sign(t) * (a <= 1 ? a * firstStep : firstStep + (a - 1) * step);
     }
 
     // Starts on "All screens" (openOn "island": the island's output if listed); without the Chip
@@ -315,126 +294,42 @@ PanelSection {
         easing.type: Theme.morphEasing
     }
 
-    component Frame: ClippingRectangle {
-        id: frame
+    Strip {
+        id: strip
 
-        required property int index
-        readonly property var image: root.items[index] ?? null
-        // Frames from the middle (fractional while sliding); `side` 0 middle to 1 neighbour
-        readonly property real t: index - root.position
-        readonly property real side: Math.min(1, Math.abs(t))
-        readonly property bool middle: index === root.selected
-
-        x: (strip.width - width) / 2 + root.offsetAt(t)
-        y: (strip.height - height) / 2
-        width: root.frameWidth + (root.sideWidth - root.frameWidth) * side
-        height: Math.round(width / root.aspect)
-        // Past the neighbours a frame fades out (gone at two), so none shows cut at the edges
-        visible: Math.abs(t) < 2
-        opacity: (1 + (Theme.wallpaperSideOpacity - 1) * side) * Math.min(1, 2 - Math.abs(t))
-        radius: Theme.pictureRadius
-        color: Theme.hover
-        border.width: middle ? Theme.selectedBorder : 1
-        border.color: middle ? Theme.accentInk : Theme.fillBorder
-
-        Image {
-            anchors.fill: parent
-            visible: status === Image.Ready
-            source: frame.image && Math.abs(frame.index - root.selected) <= root.near ? Paths.url(frame.image.path) : ""
-            sourceSize: Qt.size(2 * root.frameWidth, 2 * root.frameHeight)
-            asynchronous: true
-            fillMode: Image.PreserveAspectCrop
-        }
-
-        TapHandler {
-            onTapped: frame.middle ? root.pick() : root.select(frame.index)
-        }
-    }
-
-    FocusScope {
-        id: keyScope
-
-        Layout.fillWidth: true
-        implicitHeight: column.implicitHeight
+        items: root.items
+        selected: root.selected
+        position: root.position
+        aspect: root.aspect
+        room: root.panel()?.innerMaxHeight ?? 0
         Keys.onPressed: event => {
             event.accepted = root.press(event);
         }
+        onTapped: index => index === root.selected ? root.pick() : root.select(index)
+        onWheeled: event => root.scrolled(event)
 
-        ColumnLayout {
-            id: column
+        line: Chip {
+            id: chip
 
-            width: parent.width
-            spacing: Theme.gapSmall
+            objectName: "screens"
+            visible: root.screenControl
+            icon.name: root.target === "" ? "" : "monitor"
+            text: root.screenLabel(root.target)
+            chevron: true
+            menuOpen: root.screensOpen
+            onOpened: root.openScreens()
+        }
 
-            Chip {
-                id: chip
-
-                objectName: "screens"
-                Layout.alignment: Qt.AlignHCenter
-                Layout.maximumWidth: column.width
-                visible: root.screenControl
-                icon.name: root.target === "" ? "" : "monitor"
-                text: root.screenLabel(root.target)
-                chevron: true
-                menuOpen: root.screensOpen
-                onOpened: root.openScreens()
-            }
-
-            Item {
-                id: strip
-
-                Layout.fillWidth: true
-                implicitHeight: root.frameHeight + 2 * Theme.gapSmall
-                visible: root.items.length > 0
-                clip: true
-
-                Repeater {
-                    model: root.items.length
-
-                    Frame {}
-                }
-
-                WheelHandler {
-                    target: null
-                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                    onWheel: event => root.scrolled(event)
-                }
-            }
-
-            RowLayout {
-                id: caption
-
-                Layout.fillWidth: true
-                Layout.leftMargin: Theme.rowPadding
-                Layout.rightMargin: Theme.rowPadding
-                visible: root.items.length > 0
-                spacing: Theme.gapMedium
-
-                Label {
-                    Layout.fillWidth: true
-                    textFormat: Text.PlainText
-                    fit: "path"
-                    text: root.items[root.selected]?.name ?? ""
-                }
-
-                Label {
-                    role: "secondary"
-                    fit: "value"
-                    tabular: true
-                    text: `${root.selected + 1} / ${root.items.length}`
-                }
-            }
-
+        empty: [
             EmptyState {
-                standsFor: strip
+                standsFor: strip.frames
                 visible: Wallpapers.dirExists && root.items.length === 0
                 text: `No images in ${root.config.folder}`
                 reason: "jpg, png, webp, avif or jxl"
-            }
-
+            },
             // The folder elided in the middle, so its last component stays
             Missing {
-                standsFor: strip
+                standsFor: strip.frames
                 tool: Wallpapers.dirExists ? null : {
                     cmd: root.config.folder,
                     text: "Folder not found",
@@ -444,13 +339,12 @@ PanelSection {
                 TextMetrics {
                     id: folderFit
 
-                    font.family: Theme.font
-                    font.pixelSize: Theme.smallFontSize
+                    font: Theme.roleFont("secondary", false)
                     elide: Text.ElideMiddle
-                    elideWidth: column.width
+                    elideWidth: strip.width
                     text: root.config.folder
                 }
             }
-        }
+        ]
     }
 }

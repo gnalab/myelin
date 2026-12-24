@@ -52,9 +52,38 @@ import qs.widgets
             const s = sides();
             const c = drawn(s.centre);
             const l = drawn(s.left), r = drawn(s.right);
-            ok(`${what}: barGroupGap before the centre`, c[0] - l[1] >= Theme.barGroupGap - 0.5, [c[0] - l[1], Theme.barGroupGap]);
-            ok(`${what}: barGroupGap after the centre`, r[0] - c[1] >= Theme.barGroupGap - 0.5, [r[0] - c[1], Theme.barGroupGap]);
+            ok(`${what}: barGap before the centre`, c[0] - l[1] >= Theme.barGap - 0.5, [c[0] - l[1], Theme.barGap]);
+            ok(`${what}: barGap after the centre`, r[0] - c[1] >= Theme.barGap - 0.5, [r[0] - c[1], Theme.barGap]);
             ok(`${what}: the bar within its limit`, bar().width <= Theme.barMaxWidth + 0.5, [bar().width, Theme.barMaxWidth]);
+        }
+
+        // Every gap between two shown parts of a zone: barGap, and barGap on either side of a status divider
+        // between them (a VRule). Returns how many dividers it measured.
+        function partGapsOk(what: string): int {
+            let rules = 0;
+            for (const z of zones()) {
+                const slots = z.slotList.filter(s => s.shown).sort((a, b) => span(a)[0] - span(b)[0]);
+                for (let i = 1; i < slots.length; i++) {
+                    const before = span(slots[i - 1].part), after = span(slots[i].part);
+                    const rule = find(slots[i], it => it instanceof VRule && it.visible);
+                    const name = `${what}: ${slots[i - 1].modelData} to ${slots[i].modelData}`;
+                    if (rule === null) {
+                        check(`${name}: barGap`, Math.round(after[0] - before[1]), Theme.barGap);
+                        continue;
+                    }
+                    rules++;
+                    const line = span(rule);
+                    check(`${name}: barGap, the divider, barGap`, [Math.round(line[0] - before[1]), line[1] - line[0], Math.round(after[0] - line[1])], [Theme.barGap, 1, Theme.barGap]);
+                    check(`${name}: the divider statusDividerHeight tall`, rule.height, Theme.statusDividerHeight);
+                }
+            }
+            return rules;
+        }
+
+        // A bar part's hit area: Theme.hitMargin past its right edge counts, beyond it doesn't
+        function hitAt(part: var, dx: real): var {
+            pointer.mouseMove(part, part.width + dx, part.height / 2);
+            return hold(100);
         }
 
         function dockItem(mode: string): var {
@@ -116,7 +145,7 @@ import qs.widgets
         ]
 
         steps: [
-            // A tray item asking for attention: one dot, centred gapTight under it; behind +n the chip's
+            // A tray item asking for attention: one dot, centred rowGap under it; behind +n the chip's
             () => scene("bar/tray-attention"),
             () => {
                 const dots = findAll(bar(), it => it instanceof AttentionDot && it.visible);
@@ -126,7 +155,7 @@ import qs.widgets
                 if (d === null || mark === null)
                     return;
                 const at = d.mapToItem(mark, 0, 0);
-                check("attention: centred gapTight under it, its size", [Math.round(at.x + d.width / 2 - mark.width / 2), Math.round(at.y - mark.height), d.width, d.height], [0, Theme.gapTight, Theme.attentionDot, Theme.attentionDot]);
+                check("attention: centred rowGap under it, its size", [Math.round(at.x + d.width / 2 - mark.width / 2), Math.round(at.y - mark.height), d.width, d.height], [0, Theme.rowGap, Theme.attentionDot, Theme.attentionDot]);
             },
             () => scene("bar/tray-attention-hidden"),
             () => {
@@ -134,11 +163,32 @@ import qs.widgets
                 const chip = dots[0]?.under ?? null;
                 check("attention hidden: the +n chip's dot", [dots.length, chip?.text ?? null], [1, "+6"]);
                 if (chip !== null)
-                    check("attention hidden: gapTight under the chip", Math.round(dots[0].mapToItem(chip, 0, 0).y - chip.height), Theme.gapTight);
+                    check("attention hidden: rowGap under the chip", Math.round(dots[0].mapToItem(chip, 0, 0).y - chip.height), Theme.rowGap);
+            },
+            // One gap between parts in every zone, the status divider standing in it
+            () => scene("bar/everything"),
+            () => {
+                ok("everything: the battery's divider measured", partGapsOk("everything") > 0, null);
+            },
+            // A bar part's hover and tap reach Theme.hitMargin around it (BarPart's BarHit)
+            () => scene("bar/battery"),
+            () => hitAt(find(bar(), it => typeof it.fact === "function"), Theme.hitMargin - 1),
+            () => {
+                const part = find(bar(), it => typeof it.fact === "function");
+                check("hit area: hovered hitMargin past the part", part.hovered, true);
+                return hitAt(part, Theme.hitMargin + 2);
+            },
+            () => {
+                const part = find(bar(), it => typeof it.fact === "function");
+                check("hit area: not beyond it", part.hovered, false);
+                const glyph = find(part, it => it instanceof Icon && it.visible);
+                const level = find(part, it => it instanceof Text && it.visible);
+                check("battery: lineGap between the glyph and its level", Math.round(span(level)[0] - span(glyph)[1]), Theme.lineGap);
             },
             // At the bar's limit the tray folds first (bar/everything-max: then the clock fits)
             () => scene("bar/everything-max"),
             () => {
+                partGapsOk("everything-max");
                 gapsOk("everything-max");
                 ok("everything-max: the clock whole", clockLabel()?.truncated === false, clockLabel()?.truncated);
             },
@@ -155,7 +205,7 @@ import qs.widgets
                 gapsOk("1300");
                 ok("1300: the tray folds before the clock elides", clockLabel()?.truncated === false, [clockLabel()?.width, clockLabel()?.implicitWidth, IslandState.barFoldCount]);
                 const centre = sides().centre;
-                const need = 2 * (bar().sideBudget + Theme.barPadding) + centre.implicitWidth + 2 * Theme.barGroupGap;
+                const need = 2 * (bar().sideBudget + Theme.barPadding) + centre.implicitWidth + 2 * Theme.barGap;
                 ok("1300: the tray's room leaves the centre whole", need <= Theme.barMaxWidth + 0.5, [need, Theme.barMaxWidth]);
             },
             // The tray in the centre zone folds to what the sides leave it
@@ -246,30 +296,78 @@ import qs.widgets
             () => {
                 const it = dockItem("notifications");
                 ok("dnd off: the bell", it?.icon !== "moon", it?.icon);
+                // The glyph iconMedium; the count a Badge: lineGap past the glyph's right edge, badgeRise over its
+                // top, badgeSize high, its text in the badge role
+                const glyph = find(it, c => c instanceof Icon);
+                const badge = find(it, c => c instanceof Badge);
+                const g = glyph.mapToItem(it, 0, 0), b = badge.mapToItem(it, 0, 0);
+                const label = find(badge, c => c instanceof Text);
+                check("dock: the glyph iconMedium", [glyph.width, glyph.height], [Theme.iconMedium, Theme.iconMedium]);
+                check("badge: lineGap past the glyph, badgeRise over it, badgeSize high", [Math.round(b.x + badge.width - g.x - glyph.width), Math.round(g.y - b.y), badge.height], [Theme.lineGap, Theme.badgeRise, Theme.badgeSize]);
+                check("badge: the badge role", [label?.role, label?.font.pixelSize, label?.text], ["badge", Theme.textRoles.badge.size, String(Notifications.unread)]);
+                // Between two sections a VRule, dockGroupGap on either side, dockDividerHeight tall
+                const rules = findAll(body.item, c => c instanceof VRule && c.visible && c.standsIn === "dock");
+                ok("dock: a VRule between sections", rules.length > 0, rules.length);
+                const r = rules[0];
+                const icons = findAll(body.item, c => c.discShown !== undefined && c.visible).map(c => [c.mapToItem(null, 0, 0).x, c.mapToItem(null, c.width, 0).x]);
+                const rx = r.mapToItem(null, 0, 0).x;
+                const before = Math.max(...icons.filter(x => x[1] <= rx + 0.5).map(x => x[1]));
+                const after = Math.min(...icons.filter(x => x[0] >= rx + 0.5).map(x => x[0]));
+                check("dock: dockGroupGap, the rule, dockGroupGap", [Math.round(rx - before), r.width, Math.round(after - rx - r.width), r.height], [Theme.dockGroupGap, 1, Theme.dockGroupGap, Theme.dockDividerHeight]);
+                // The bar's dots by their place: bar sizes
+                const dots = find(bar(), c => c instanceof WorkspaceDots);
+                const drawn = findAll(dots, c => c.modelData !== undefined && c.width !== undefined && c.visible);
+                const active = drawn.find(c => c.modelData.active), idle = drawn.find(c => !c.modelData.active);
+                check("bar dots: their place's sizes", [dots.place, idle?.height, idle?.width, active?.width, dots.spacing], ["bar", Theme.barDotSize, Theme.barDotSize, Theme.barDotActiveWidth, Theme.barDotSpacing]);
+                // The pointer within dotHitMargin of the dots points at the nearest
+                pointer.mouseMove(dots, 1 - Theme.dotHitMargin, dots.height / 2);
+                return hold(100);
             },
-            // Long actions: their own line at the text column, primary first; the peek grows by it
+            () => {
+                const dots = find(bar(), c => c instanceof WorkspaceDots);
+                check("bar dots: dotHitMargin before the first still points at it", dots.pointed, 0);
+                pointer.mouseMove(dots, -Theme.dotHitMargin - 2, dots.height / 2);
+                return hold(100);
+            },
+            () => {
+                check("bar dots: beyond it at none", find(bar(), c => c instanceof WorkspaceDots).pointed, -1);
+            },
+            // The rest notch's dots by their place: rest sizes, unscaled
+            () => scene("rest/default"),
+            () => {
+                const dots = find(body.item, c => c instanceof WorkspaceDots && c.visible && c.place === "rest");
+                const drawn = findAll(dots, c => c.modelData !== undefined && c.width !== undefined && c.visible);
+                const active = drawn.find(c => c.modelData.active), idle = drawn.find(c => !c.modelData.active);
+                check("rest dots: their place's sizes", [idle?.height, idle?.width, active?.width, dots?.spacing], [Theme.restDotSize, Theme.restDotSize, Theme.restDotActiveWidth, Theme.restDotSpacing]);
+            },
+            // Long actions: the row's own line under the texts (where an action line stands), at the text column,
+            // primary first; the sheet grows with its row
             () => scene("peek/notification-hover-long-actions"),
             () => {
                 const p = peek();
                 const b = buttons();
                 check("long actions: below the lines", p.slotBelow, true);
                 check("long actions: the buttons", b.map(x => [x.text, x.kind]), [["Mark as read", "primary"], ["Remind me in an hour", "secondary"]]);
-                const title = find(p, it => it instanceof Text && it.text.startsWith("Thunderbird"));
+                const title = find(p, it => it instanceof Text && it.text.startsWith("Thunderbird") && it.visible);
+                const line = find(p, it => it instanceof Text && it.visible && it !== title && it.text !== "" && it.mapToItem(p, 0, 0).y > title.mapToItem(p, 0, 0).y);
                 const tx = title.mapToItem(null, 0, 0);
                 const bx = b[0].mapToItem(null, 0, 0);
                 ok("long actions: at the text column", Math.abs(bx.x - tx.x) <= 0.5, [bx.x, tx.x]);
-                ok("long actions: under the lines", bx.y >= tx.y + title.height, [bx.y, tx.y + title.height]);
+                check("long actions: groupGap under the second line", Math.round(bx.y - line.mapToItem(null, 0, line.height).y), Theme.groupGap);
                 ok("long actions: the title whole again", title.truncated === false, title.text);
-                check("long actions: the peek one line taller", p.implicitHeight, Theme.notificationPeekHeight + b[0].height + Theme.gap);
+                const row = piece(p, ItemRow);
+                check("long actions: the sheet as high as its grown row", [p.implicitHeight, row.implicitHeight > Theme.rowHeightTall], [row.implicitHeight, true]);
             },
-            // Short ones beside the lines, primary last
+            // Short ones in the row's end slot, primary last (nearest the edge, the row inset from it)
             () => scene("peek/notification-hover"),
             () => {
                 const p = peek();
                 const b = buttons();
                 check("short actions: beside the lines", p.slotBelow, false);
                 check("short actions: the primary last", b.map(x => [x.text, x.kind]), [["Reply", "secondary"], ["Open", "primary"]]);
-                check("short actions: the peek keeps its height", p.implicitHeight, Theme.notificationPeekHeight);
+                check("short actions: the last at the row inset", Math.round(p.width - b[1].mapToItem(p, b[1].width, 0).x), Theme.rowPadding);
+                check("short actions: the sheet keeps the row's height", p.implicitHeight, Theme.rowHeightTall);
+                check("short actions: the row doesn't light under the pointer", piece(p, ItemRow).hoverShown, false);
             },
             // The default action is the primary wherever the app lists it
             () => scene("peek/notification-hover", {
@@ -299,6 +397,64 @@ import qs.widgets
                 }),
             () => {
                 check("default listed last: still the primary, last", buttons().map(x => [x.text, x.kind]), [["Reply", "secondary"], ["Open", "primary"]]);
+            },
+            // A notification peek is a sheet holding a two-line row: the row's height, its lead box on the row
+            // inset, the picture the row's lead, the row's text roles, the panel's radius
+            () => scene("peek/notification"),
+            () => {
+                const p = peek();
+                const row = piece(p, ItemRow);
+                const icon = piece(row, NotificationIcon);
+                const lead = icon.mapToItem(p, 0, 0);
+                check("notification: a two-line row, the sheet as high", [row?.lines, p.height, row?.height], [2, Theme.rowHeightTall, Theme.rowHeightTall]);
+                check("notification: the lead box on the row inset, rowIconSize", [Math.round(lead.x), icon.width, icon.height], [Theme.rowPadding, Theme.rowIconSize, Theme.rowIconSize]);
+                const texts = findAll(row, it => it instanceof Text && it.visible && it.text !== "");
+                check("notification: the row's roles, plain text", texts.map(l => [l.role, l.textFormat]), [["body", Text.PlainText], ["secondary", Text.PlainText]]);
+                check("notification: the panel's radius", p.radius, Theme.panelRadius);
+            },
+            // The row takes no click: a click opens the entry in the notifications panel, a right click dismisses
+            () => scene("peek/notification"),
+            () => {
+                const row = piece(peek(), ItemRow);
+                pointer.mouseClick(row, row.width / 2, row.height / 2);
+                return waitFor(() => IslandState.mode === "notifications", 3000, "the click opening the notifications");
+            },
+            () => scene("peek/notification"),
+            () => {
+                const row = piece(peek(), ItemRow);
+                pointer.mouseClick(row, row.width / 2, row.height / 2, Qt.RightButton);
+                return waitFor(() => IslandState.mode !== "peek", 3000, "the right click dismissing");
+            },
+            () => {
+                check("right click: dismissed, not opened", IslandState.mode, "rest");
+            },
+            // A progress in the end slot: a Track trackWidth long
+            () => scene("peek/notification-progress"),
+            () => {
+                const track = pieces(peek(), Track).find(x => x.visible) ?? null;
+                check("progress: in the end slot, trackWidth", [track !== null, track?.width, Math.round(peek().width - track?.mapToItem(peek(), track.width, 0).x)], [true, Theme.trackWidth, Theme.rowPadding]);
+            },
+            // The summary's title and the pairing code in tabular digits
+            () => scene("peek/summary"),
+            () => {
+                const title = find(piece(peek(), ItemRow), it => it instanceof Text && it.visible && it.role === "body");
+                check("summary: the title tabular", title?.tabular, true);
+            },
+            // The pairing answers in the end slot, the primary last; a code shown: Cancel alone
+            () => scene("peek/pairing-confirm"),
+            () => hold(700),
+            () => {
+                const sub = find(piece(peek(), ItemRow), it => it instanceof Text && it.visible && it.role === "secondary");
+                check("pairing: the code line tabular, styled", [sub?.tabular, sub?.textFormat], [true, Text.StyledText]);
+                check("pairing confirm: Reject, Pair", buttons().map(x => [x.text, x.kind]), [["Reject", "secondary"], ["Pair", "primary"]]);
+            },
+            () => scene("peek/pairing-authorize"),
+            () => {
+                check("pairing authorize: Reject, Allow", buttons().map(x => [x.text, x.kind]), [["Reject", "secondary"], ["Allow", "primary"]]);
+            },
+            () => scene("peek/pairing-display"),
+            () => {
+                check("pairing display: Cancel alone", buttons().map(x => x.text), ["Cancel"]);
             },
             // A notch up ends a peek (touchpad steps add up, natural scrolling too), a notch down doesn't
             () => scene("peek/notification"),
@@ -342,11 +498,16 @@ import qs.widgets
                 const shownText = findAll(lr, it => it instanceof Text && it.visible).map(x => x.text);
                 ok("output-long: \"now playing here\" gone", !shownText.includes("now playing here"), shownText);
             },
-            // A level peek's row shows the level, it takes no typing
+            // A level peek's row shows the level, it takes no typing; the sheet is its height, its lead box on the
+            // row inset
             () => scene("peek/volume"),
             () => {
                 const lr = piece(peek(), LevelRow);
                 check("volume: a level row without typing", [lr !== null, lr?.typing], [true, false]);
+                const glyph = findAll(lr, it => it instanceof Icon && it.visible)[0] ?? null;
+                const box = glyph?.parent ?? null;
+                check("volume: the sheet a row high, the lead box on the row inset", [peek().height, Math.round(box?.mapToItem(peek(), 0, 0).x ?? -1), box?.width], [Theme.rowHeight, Theme.rowPadding, Theme.rowIconSize]);
+                check("volume: the panel's radius", peek().radius, Theme.panelRadius);
             },
             () => scene("peek/output"),
             () => {
@@ -570,7 +731,8 @@ import qs.widgets
                 check("bar: nothing to give back yet", Focus.focusReturn, "");
                 const icon = find(bar(), it => it.item?.id === "udiskie" && it.tint !== undefined);
                 ok("bar: the icon", icon !== null);
-                pointer.mouseClick(icon, icon.width / 2, icon.height / 2, Qt.RightButton);
+                // Inside its hit margin (BarHit), left of the icon
+                pointer.mouseClick(icon, 1 - Theme.hitMargin, icon.height / 2, Qt.RightButton);
                 return waitFor(() => menu().shown, 3000, "the icon's menu");
             },
             () => {

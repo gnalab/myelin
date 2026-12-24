@@ -18,7 +18,7 @@ Item {
     readonly property Menu menu: islandMenu
     // Taken when the menu opened
     property rect anchorRect: Qt.rect(0, 0, 0, 0)
-    readonly property bool turnedUp: anchorRect.y + anchorRect.height + Theme.gapSmall + menu.height > Theme.surfaceHeight
+    readonly property bool turnedUp: anchorRect.y + anchorRect.height + Theme.menuGap + menu.height > Theme.surfaceHeight
     // The menu and its open submenus as one rect; none while no menu shows
     readonly property rect box: {
         let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -91,7 +91,7 @@ Item {
         id: islandMenu
 
         x: own.alignEnd ? root.anchorRect.x + root.anchorRect.width - width : root.anchorRect.x
-        y: root.turnedUp ? Math.max(0, root.anchorRect.y - Theme.gapSmall - height) : root.anchorRect.y + root.anchorRect.height + Theme.gapSmall
+        y: root.turnedUp ? Math.max(0, root.anchorRect.y - Theme.menuGap - height) : root.anchorRect.y + root.anchorRect.height + Theme.menuGap
         maxHeight: Theme.panelMaxHeight
         maxWidth: Theme.panelWidth
         shadow: Settings.values.island.shadow

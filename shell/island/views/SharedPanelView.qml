@@ -1,25 +1,23 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 
 import qs.island
 import qs.patterns
 
 // A shared panel (registry/Views.qml `shared: true`) the modules fill with sections (PanelSection files,
-// held by modulelist/Panels.qml's Repeaters). It stacks the present sections by `order` with a Divider
-// between two; the first is the lead, and a pinned lead is the header (the rest scroll under it). It tells
-// each section whether the panel is open (panelActive). Keys are the sections' (PanelSection.keys); Tab
-// and Shift+Tab move between sections' `focusTarget` (wrapping), F1 shows the key help. It takes the
-// keyboard on open, then hands it to the section a peek's click opened it on (IslandState.opening), else
-// the lead.
+// held by modulelist/Panels.qml's Repeaters, in the body). The body holds the present sections by `order`,
+// its Dividers between them; the first is the lead, and a pinned lead is the header's part (the rest scroll
+// under it). It tells each section whether the panel is open (panelActive). Keys are the sections'
+// (PanelSection.keys); Tab and Shift+Tab move between sections' `focusTarget` (wrapping), F1 shows the key
+// help. It takes the keyboard on open, then hands it to the section a peek's click opened it on
+// (IslandState.opening), else the lead.
 PanelView {
     id: root
 
-    // Panels.qml's Repeaters go here; children declared below go to PanelView's own body
-    default property alias sections: body.data
-
-    readonly property var all: Array.from(head.children).concat(Array.from(body.children)).filter(c => (c as PanelSection) !== null)
+    // Panels.qml's Repeaters go to the body's column
+    readonly property Item column: bodyScroll.contentColumn
+    readonly property var all: Array.from(head.parts).concat(Array.from(column.children)).filter(c => (c as PanelSection) !== null)
     // By order (on a tie the one listed first)
     readonly property var shown: {
         const keyed = all.filter(s => s.present).map((s, i) => ({
@@ -30,33 +28,10 @@ PanelView {
         return keyed.map(k => k.s);
     }
     readonly property PanelSection leadSection: shown.length > 0 ? shown[0] : null
-    readonly property bool leadPinned: leadSection !== null && leadSection.pinned
-    readonly property Item headArea: head
-    readonly property Item bodyArea: body
+    // Pinned while other sections scroll under it
+    readonly property bool leadPinned: leadSection !== null && leadSection.pinned && shown.length > 1
     // Tab stops, in order
     readonly property var stops: shown.filter(s => s.focusTarget !== null)
-    // A Divider's height, for the layout: never shown, in no layout (so not in the body)
-    readonly property Divider rule: Divider {}
-    // Each shown section's start (the pinned lead in the header, the rest in the body after their Divider)
-    // and the body's height
-    readonly property var layout: {
-        const tops = [];
-        let y = 0;
-        for (let k = 0; k < shown.length; k++) {
-            if (k === 0 && leadPinned) {
-                tops.push(0);
-                continue;
-            }
-            if (k > (leadPinned ? 1 : 0))
-                y += rule.implicitHeight;
-            tops.push(y);
-            y += shown[k].implicitHeight;
-        }
-        return {
-            tops: tops,
-            height: y
-        };
-    }
 
     // -1: none
     function stopAt(): int {
@@ -103,17 +78,30 @@ PanelView {
         event.accepted = root.press(event);
     }
 
-    // The lead marked, the absent ones hidden
+    // The pinned lead in the header, the others in the body in order (from the first out of place on, each
+    // goes to the body's end), the absent ones hidden there; the lead marked
     function arrange(): void {
-        for (const s of all) {
+        const sections = all;
+        const pinned = leadPinned ? [leadSection] : [];
+        if (Array.from(head.parts).join() !== pinned.join())
+            head.parts = pinned;
+        for (const s of sections) {
+            if (!pinned.includes(s) && s.parent !== column)
+                s.parent = column;
+        }
+        const inBody = shown.filter(s => !pinned.includes(s));
+        const placed = Array.from(column.children).filter(c => inBody.includes(c));
+        let k = 0;
+        while (k < inBody.length && placed[k] === inBody[k])
+            k++;
+        for (const s of inBody.slice(k)) {
+            s.parent = null;
+            s.parent = column;
+        }
+        for (const s of sections) {
             const at = shown.indexOf(s);
-            const inHead = at === 0 && leadPinned;
-            if (s.parent !== (inHead ? head : body))
-                s.parent = inHead ? head : body;
             s.lead = at === 0;
             s.visible = at >= 0;
-            s.width = Qt.binding(() => s.parent ? s.parent.width : 0);
-            s.y = Qt.binding(() => root.layout.tops[root.shown.indexOf(s)] ?? 0);
             s.panelActive = Qt.binding(() => root.active);
         }
     }
@@ -144,57 +132,8 @@ PanelView {
             leadSection?.takeKeys(null);
     }
 
-    // The pinned lead and, with more sections, the Divider under it; nothing without a pinned lead
-    header: Item {
-        Layout.fillWidth: true
-        implicitHeight: root.leadPinned ? root.leadSection.implicitHeight + (root.shown.length > 1 ? root.rule.implicitHeight : 0) : 0
-
-        Item {
-            id: head
-
-            width: parent.width
-            height: root.leadPinned ? root.leadSection.implicitHeight : 0
-        }
-
-        Repeater {
-            model: root.leadPinned && root.shown.length > 1 ? 1 : 0
-
-            Divider {
-                width: head.width
-                y: head.height
-            }
-        }
-    }
-    headerGap: 0
-
-    Item {
-        Layout.fillWidth: true
-        implicitHeight: root.layout.height
-
-        Item {
-            id: body
-
-            anchors.fill: parent
-        }
-
-        // Apart from the sections: a Divider made while `all` is evaluated would change it again
-        Item {
-            id: rules
-
-            readonly property int first: root.leadPinned ? 1 : 0
-
-            anchors.fill: parent
-
-            Repeater {
-                model: Math.max(0, root.shown.length - 1 - rules.first)
-
-                Divider {
-                    required property int index
-
-                    width: rules.width
-                    y: (root.layout.tops[index + 1 + rules.first] ?? 0) - implicitHeight
-                }
-            }
-        }
+    // The pinned lead: the header's part (the header's line under it), set by arrange()
+    header: PanelHeader {
+        id: head
     }
 }

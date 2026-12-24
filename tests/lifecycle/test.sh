@@ -5,7 +5,7 @@
 #            singleton, state, state file or tray target; on at run time each created once and opens; off
 #            again the singletons stay, the targets and the clipboard watcher go
 #   notify   notifications on a private D-Bus: server, bus name and peek follow the switch; the dnd IPC
-#   look     shared panel look with two probe sections: listed while either is on, order, lead, Divider,
+#   look     shared panel look with two probe sections: listed while either is on, order, lead, the header's line,
 #            open/close per section, body scrolling under a pinned lead
 #   none, on, off, flip, dup   the probe modules: IPC targets, Main.qml created once and gone when off,
 #            hot reload, view listed; flip: off and on in one turn; dup: a target declared twice warns
@@ -249,7 +249,7 @@ look() {
   lookview() { ipc call island list | grep "^look$(printf '\t')" | tr '\t' ' '; }
   check "both on: look listed, on" "$(lookview)" "look Look look on"
   poll 5 layout_is 'b*^ | a'
-  check "both on: by order, a Divider between, b the lead in the header area" "$(layout)" 'b*^ | a'
+  check "both on: by order, the header's line between, b the lead in the header area" "$(layout)" 'b*^ | a'
   opens look "both on"
   check "open and close reach each section" "$(ipc call lookprobe sections)" \
     "a:active=false,opened=1,closed=1 b:active=false,opened=1,closed=1"
@@ -260,8 +260,8 @@ look() {
   ipc call island close > /dev/null
   poll 5 mode_not look
   setsettings '{ "probe_look_a": { "present": false } }'
-  poll 5 layout_is 'b*^'
-  check "a absent: b alone, no Divider" "$(layout)" 'b*^'
+  poll 5 layout_is 'b*'
+  check "a absent: b alone, in the body (nothing pinned under no header), no Divider" "$(layout)" 'b*'
   setsettings '{ "probe_look_b": { "enable": false } }'
   poll 5 layout_is 'a*'
   check "b off: a the lead, in the body" "$(layout)" 'a*'
@@ -277,11 +277,22 @@ look() {
   check "both off: look listed, off" "$(lookview)" "look Look look off"
   open_refused look "both off"
   setsettings '{ "probe_look_a": { "enable": false } }'
-  poll 5 layout_is 'b*^'
-  check "a off: b alone" "$(layout)" 'b*^'
+  poll 5 layout_is 'b*'
+  check "a off: b alone, in the body" "$(layout)" 'b*'
   setsettings '{}'
   poll 5 layout_is 'b*^ | a'
   check "both on again" "$(layout)" 'b*^ | a'
+  # b not pinned, made in the Repeater after a's: both in the body by order, its Divider between (drawn while
+  # the panel shows)
+  setsettings '{ "probe_look_b": { "pinned": false } }'
+  ipc call island open look > /dev/null
+  poll 5 mode_is look
+  poll 5 layout_is 'b* | a'
+  check "b unpinned: both in the body by order, a Divider between" "$(layout)" 'b* | a'
+  ipc call island close > /dev/null
+  poll 5 mode_not look
+  setsettings '{}'
+  poll 5 layout_is 'b*^ | a'
   # a taller than the panel: the body scrolls under the pinned lead
   setsettings '{ "probe_look_a": { "tall": true } }'
   ipc call island open look > /dev/null

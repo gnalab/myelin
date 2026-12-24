@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
+import qs.controls
 import qs.island
 import qs.lib
 import qs.theme
@@ -9,8 +10,8 @@ import qs.theme
 import "PairKinds.js" as PairKinds
 
 // The pairing peek, live from Bluez: "Bluetooth · Pixel 8 wants to pair" for a code to confirm, else
-// "Bluetooth · Pixel 8"; the code (digits typed on the device lit) or what the device wants; answers
-// (PairAnswers) in the right slot. Empty once the request ended while the peek fades out.
+// "Bluetooth · Pixel 8"; the code (digits typed on the device lit) or what the device wants; the answers
+// (PairKinds labels) in the row's end slot. Empty once the request ended while the peek fades out.
 PeekContent {
     id: root
 
@@ -42,5 +43,15 @@ PeekContent {
     // and island.speed don't change it.
     armDelay: 500
 
-    PairAnswers {}
+    Button {
+        text: PairKinds.rejectLabel(root.request)
+        onClicked: Bluez.reject()
+    }
+
+    Button {
+        visible: text !== ""
+        kind: "primary"
+        text: PairKinds.acceptLabel(root.request)
+        onClicked: PairKinds.entry.includes(root.request) ? Bluez.submit("") : Bluez.accept()
+    }
 }

@@ -86,8 +86,8 @@
  "menu-sub-same-side": [
   [
    "patterns/Menu.qml",
-   "    overlap: -Theme.gapSmall\n",
-   "    overlap: Theme.gapSmall\n"
+   "    overlap: -Theme.menuGap\n",
+   "    overlap: Theme.menuGap\n"
   ]
  ],
  "fold-keep-folds": [
@@ -142,43 +142,50 @@
  "divider-one-gap": [
   [
    "patterns/Divider.qml",
-   "implicitHeight: 2 * Theme.sectionLabelGap + line.implicitHeight",
-   "implicitHeight: Theme.sectionLabelGap + line.implicitHeight"
+   "implicitHeight: 2 * Theme.groupGap + line.implicitHeight",
+   "implicitHeight: Theme.groupGap + line.implicitHeight"
   ]
  ],
- "box-one-padding": [
+ "box-top-padding": [
   [
    "patterns/Box.qml",
-   "implicitHeight: column.implicitHeight + 2 * Theme.groupPadding",
-   "implicitHeight: column.implicitHeight + Theme.groupPadding"
+   "        width: root.width\n        spacing: Theme.rowGap\n",
+   "        y: Theme.rowInset\n        width: root.width\n        spacing: Theme.rowGap\n"
   ]
  ],
- "box-no-top": [
+ "box-no-bottom": [
   [
    "patterns/Box.qml",
-   "        y: Theme.groupPadding\n",
-   "        y: 0\n"
+   "implicitHeight: column.implicitHeight + (body.shown ? Theme.rowInset : 0)",
+   "implicitHeight: column.implicitHeight"
   ]
  ],
  "box-side-padding": [
   [
    "patterns/Box.qml",
-   "        width: root.width\n        spacing: 0\n",
-   "        x: Theme.groupPadding\n        width: root.width - 2 * Theme.groupPadding\n        spacing: 0\n"
+   "        width: root.width\n        spacing: Theme.rowGap\n",
+   "        x: Theme.rowPadding\n        width: root.width - 2 * Theme.rowPadding\n        spacing: Theme.rowGap\n"
   ]
  ],
- "box-header-tight": [
+ "box-head-tight": [
   [
    "patterns/Box.qml",
-   "Layout.bottomMargin: body.visible ? Theme.groupPadding : 0",
-   "Layout.bottomMargin: 0"
+   "        width: root.width\n        spacing: Theme.rowGap\n",
+   "        width: root.width\n        spacing: 0\n"
+  ]
+ ],
+ "box-head-unmarked": [
+  [
+   "patterns/Box.qml",
+   "        property: \"boxHead\"\n        value: root.opened\n",
+   "        property: \"boxHead\"\n        value: false\n"
   ]
  ],
  "box-folded-shows": [
   [
    "patterns/Box.qml",
-   "visible: root.opened && children.length > 0",
-   "visible: children.length > 0"
+   "readonly property bool shown: root.opened && children.length > 0",
+   "readonly property bool shown: children.length > 0"
   ]
  ],
  "scroll-no-reveal": [
@@ -198,14 +205,14 @@
  "scroll-no-room": [
   [
    "patterns/ScrollBox.qml",
-   "rowHeight, spacing) : Math.min(column.implicitHeight, space);",
-   "rowHeight, spacing) : column.implicitHeight;"
+   "return Math.min(column.implicitHeight, space);",
+   "return column.implicitHeight;"
   ]
  ],
  "scroll-bar-inside": [
   [
    "patterns/ScrollBox.qml",
-   "edge: root.width\n        lane: root.nested ? 0 : root.lane\n",
+   "edge: root.width\n        lane: root.lane\n",
    "edge: root.width\n        lane: 0\n"
   ]
  ],
@@ -246,15 +253,15 @@
  ],
  "header-low": [
   [
-   "patterns/PanelHeader.qml",
-   "implicitHeight: Math.max(Theme.rowHeight, line.implicitHeight)",
+   "patterns/HeaderLine.qml",
+   "implicitHeight: hasTabs ? line.implicitHeight : Math.max(status !== \"\" ? Theme.rowHeightTall : Theme.rowHeight, line.implicitHeight)",
    "implicitHeight: line.implicitHeight"
   ]
  ],
  "header-tabs-and-title": [
   [
-   "patterns/PanelHeader.qml",
-   "visible: tabsSlot.children.length === 0",
+   "patterns/HeaderLine.qml",
+   "visible: !root.hasTabs",
    "visible: true"
   ]
  ],
@@ -333,6 +340,146 @@
    "patterns/FoldRow.qml",
    "    function closeMore(): void {\n        if (!moreOpen)\n            return;\n",
    "    function closeMore(): void {\n"
+  ]
+ ],
+ "header-parts-rowgap": [
+  [
+   "patterns/PanelHeader.qml",
+   "        spacing: Theme.groupGap\n",
+   "        spacing: Theme.rowGap\n"
+  ]
+ ],
+ "header-chip-not-inset": [
+  [
+   "patterns/PanelHeader.qml",
+   "return (p as Chip) !== null || (p as Field) !== null;",
+   "return (p as Field) !== null;"
+  ]
+ ],
+ "header-no-end-gap": [
+  [
+   "patterns/PanelHeader.qml",
+   "ends && root.ruled && !root.isTextRow(p) ? Theme.groupGap : 0",
+   "0"
+  ]
+ ],
+ "header-line-on-top": [
+  [
+   "patterns/PanelHeader.qml",
+   "    Hairline {\n        anchors.bottom: parent.bottom\n",
+   "    Hairline {\n        anchors.top: parent.top\n"
+  ]
+ ],
+ "header-empty-row-high": [
+  [
+   "patterns/PanelHeader.qml",
+   "implicitHeight: column.implicitHeight > 0 ? Math.max(Theme.rowHeight, column.implicitHeight) : 0",
+   "implicitHeight: Math.max(Theme.rowHeight, column.implicitHeight)"
+  ]
+ ],
+ "box-closed-head-marked": [
+  [
+   "patterns/Box.qml",
+   "        property: \"boxHead\"\n        value: root.opened\n",
+   "        property: \"boxHead\"\n        value: true\n"
+  ]
+ ],
+ "box-closed-filled": [
+  [
+   "patterns/Box.qml",
+   "color: !opened ? \"transparent\" : kind",
+   "color: kind"
+  ]
+ ],
+ "box-closed-head-corners": [
+  [
+   "patterns/SelectionFill.qml",
+   "return box !== null && box.opened ? box.radius : Theme.rowRadius;",
+   "return box !== null ? box.radius : Theme.rowRadius;"
+  ]
+ ],
+ "header-end-gap-controls-only": [
+  [
+   "patterns/PanelHeader.qml",
+   "ends && root.ruled && !root.isTextRow(p) ? Theme.groupGap",
+   "ends && root.ruled && (root.onInset(p) || (p as ButtonLine) !== null) ? Theme.groupGap"
+  ]
+ ],
+ "header-end-gap-under-row": [
+  [
+   "patterns/PanelHeader.qml",
+   "ends && root.ruled && !root.isTextRow(p) ? Theme.groupGap",
+   "ends && root.ruled ? Theme.groupGap"
+  ]
+ ],
+ "header-unruled-line": [
+  [
+   "patterns/PanelHeader.qml",
+   "visible: root.implicitHeight > 0 && root.ruled",
+   "visible: root.implicitHeight > 0"
+  ]
+ ],
+ "header-unruled-gap": [
+  [
+   "patterns/PanelHeader.qml",
+   "ends && root.ruled && !root.isTextRow(p) ? Theme.groupGap",
+   "ends && !root.isTextRow(p) ? Theme.groupGap"
+  ]
+ ],
+ "headerline-status-one-row": [
+  [
+   "patterns/HeaderLine.qml",
+   "Math.max(status !== \"\" ? Theme.rowHeightTall : Theme.rowHeight, line.implicitHeight)",
+   "Math.max(Theme.rowHeight, line.implicitHeight)"
+  ]
+ ],
+ "headerline-tabs-tall": [
+  [
+   "patterns/HeaderLine.qml",
+   "hasTabs ? line.implicitHeight :",
+   "hasTabs ? Math.max(Theme.rowHeight, line.implicitHeight) :"
+  ]
+ ],
+ "header-tabs-line-ends-on-line": [
+  [
+   "patterns/PanelHeader.qml",
+   "line !== null && !line.hasTabs",
+   "line !== null"
+  ]
+ ],
+ "header-title-tabs-no-gap": [
+  [
+   "patterns/PanelHeader.qml",
+   "root.parts.length === 0 && root.ruled && !root.isTextRow(titleLine) ? Theme.groupGap : 0",
+   "0"
+  ]
+ ],
+ "header-control-alone-no-gap": [
+  [
+   "patterns/PanelHeader.qml",
+   "ends && root.ruled && !root.isTextRow(p) ? Theme.groupGap",
+   "ends && root.ruled && !root.isTextRow(p) && (!root.onInset(p) || root.titled || i > 0) ? Theme.groupGap"
+  ]
+ ],
+ "header-parts-centred": [
+  [
+   "patterns/PanelHeader.qml",
+   "y: root.ruled ? root.height - height : Math.round((root.height - height) / 2)",
+   "y: Math.round((root.height - height) / 2)"
+  ]
+ ],
+ "patterns-end-text-unbounded": [
+  [
+   "patterns/ItemRow.qml",
+   "else if ((end as Label) !== null && !(end as Label).whole)",
+   "else if (false)"
+  ]
+ ],
+ "scroll-reveal-no-below": [
+  [
+   "patterns/ScrollBox.qml",
+   "top, bottom + below, ahead);",
+   "top, bottom, ahead);"
   ]
  ]
 }

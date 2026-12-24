@@ -1,20 +1,20 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 
 import qs.controls
 import qs.island
 import qs.lib
 import qs.patterns
-import qs.services
 import qs.theme
 import qs.widgets
 
-// Bluetooth tab body: the paired devices, then "Pair new device", whose box searches with a Visible
-// switch and lists the devices found. A pairing request for one of those opens at its row (PairBox).
-ColumnLayout {
+// Bluetooth tab body: the paired devices (a ListBox), then "Pair new device", whose box searches with a
+// Visible switch and lists the devices found. A pairing request for one of those opens in its row's place as
+// an open Box (PairRequest its head, PairBox): one item of this list's, shown in the pairing device's delegate,
+// so a typed code stays while the delegate goes. A Section without a title: its rows rowGap apart.
+Section {
     id: root
 
     required property PanelView panel
@@ -66,45 +66,41 @@ ColumnLayout {
         panel.bodyScroll.reveal(boxHead, false);
     }
 
+    // The device a nested request is for (-1: none)
+    function requestIndex(): int {
+        return requestNested ? nearbyDevices.findIndex(d => Bluez.isPairing(d)) : -1;
+    }
+
     function showRequest(): void {
-        if (!requestNested)
+        const i = requestIndex();
+        if (i < 0)
             return;
-        let slot = null;
-        for (let i = 0; i < nearbyRows.count; i++) {
-            const s = nearbyRows.itemAt(i) as InView;
-            if (s && s.nests)
-                slot = s;
-        }
-        if (slot === null)
-            return;
+        // Its delegate made, so the box shows in it; the list laid out first, then the body it grows
+        nearby.forceLayout();
+        if (nearby.itemAtIndex(i) === null)
+            nearby.positionViewAtIndex(i, ListView.Visible);
         panel.bodyScroll.settle();
-        nearby.settle();
         // In the list's view, then the body's while that scrolls too
-        nearby.reveal(slot, false);
+        nearby.revealItem(requestBox);
     }
 
     function forget(): void {
-        paired.contentY = 0;
-        nearby.contentY = 0;
-        for (let i = 0; i < nearbyRows.count; i++)
-            (nearbyRows.itemAt(i) as InView)?.clear();
+        paired.positionViewAtBeginning();
+        nearby.positionViewAtBeginning();
+        requestForm.clear();
     }
 
     function codeField(): Item {
-        for (let i = 0; i < nearbyRows.count; i++) {
-            const f = (nearbyRows.itemAt(i) as InView)?.codeField() ?? null;
-            if (f)
-                return f;
-        }
-        return null;
+        return requestNested && requestForm.codeOpen ? requestForm.code : null;
     }
 
-    Layout.fillWidth: true
     visible: shown
-    spacing: Theme.rowGap
 
+    // Shown: a nested request in view
     onShownChanged: {
-        if (!shown)
+        if (shown)
+            Qt.callLater(showRequest);
+        else
             pressed = false;
     }
     onRequestNestedChanged: {
@@ -112,21 +108,11 @@ ColumnLayout {
             Qt.callLater(showRequest);
     }
 
-    // The body starts scrolling: the request in its view
-    Connections {
-        target: root.panel.bodyScroll
-
-        function onScrollsChanged(): void {
-            Qt.callLater(root.showRequest);
-        }
-    }
-
     // Buttons only under the pointer, so the battery shows
     component BtRow: ItemRow {
         id: device
 
         required property var d
-        property bool iconShown: true
         readonly property bool busy: Bluez.busy(d)
         readonly property var type: root.deviceTypes[d.icon] ?? ["bluetooth", ""]
 
@@ -136,7 +122,6 @@ ColumnLayout {
         subtitle: Bluez.stateText(d) || type[1]
         onClicked: Bluez.toggle(d)
 
-        leadShown: device.iconShown
         glyph: device.type[0]
         glyphColor: device.d.connected ? Theme.accentInk : Theme.inkDim
 
@@ -174,65 +159,48 @@ ColumnLayout {
         ]
     }
 
-    // Drawn only while in view (the software renderer draws icons past a clip); keeps its height
-    component InView: Item {
+    // A device found; while a request for it is nested the request's box in its place, as tall as the box.
+    // The box stays this list's: the delegate going leaves the box and a typed code, without a parent until
+    // the device's delegate takes it again.
+    component NearbySlot: Item {
         id: slot
 
         required property var modelData
-        property Flickable flick
-        readonly property bool inView: y + height > flick.contentY && y < flick.contentY + flick.height
-        readonly property bool middleIn: y + height / 2 >= flick.contentY && y + height / 2 < flick.contentY + flick.height
         readonly property bool nests: root.requestNested && Bluez.isPairing(modelData)
+        readonly property Item shown: nests ? requestBox : row
 
-        function clear(): void {
-            (request.item as NestedRequest)?.box.clear();
+        // Answered, the box leaves the row: the list reveals it no more
+        onNestsChanged: {
+            if (!nests && requestBox.parent === slot)
+                requestBox.parent = null;
         }
 
-        function codeField(): Item {
-            const p = (request.item as NestedRequest)?.box ?? null;
-            return p && p.codeOpen ? p.code : null;
-        }
-
-        Layout.fillWidth: true
-        implicitHeight: nests ? request.implicitHeight : row.implicitHeight
+        implicitWidth: ListView.view.width
+        implicitHeight: shown.implicitHeight
 
         BtRow {
             id: row
 
             width: parent.width
-            visible: slot.inView && !slot.nests
+            visible: !slot.nests
             d: slot.modelData
-            iconShown: slot.middleIn
         }
 
-        Loader {
-            id: request
-
-            width: parent.width
-            active: slot.nests
-            visible: active && slot.inView
-
-            sourceComponent: NestedRequest {
-                lead: (root.deviceTypes[slot.modelData.icon] ?? ["bluetooth"])[0]
-            }
-        }
-    }
-
-    component NestedRequest: ColumnLayout {
-        property alias lead: pairBox.lead
-        readonly property alias box: pairBox
-
-        spacing: 0
-
-        Divider {}
-
-        PairBox {
-            id: pairBox
-
-            nested: true
+        Binding {
+            when: slot.nests
+            target: requestBox
+            property: "parent"
+            value: slot
+            restoreMode: Binding.RestoreNone
         }
 
-        Divider {}
+        Binding {
+            when: slot.nests
+            target: requestBox
+            property: "width"
+            value: slot.width
+            restoreMode: Binding.RestoreNone
+        }
     }
 
     EmptyState {
@@ -244,21 +212,18 @@ ColumnLayout {
         reason: Bluez.blocked ? "A hardware switch or rfkill turned it off" : ""
     }
 
-    ScrollBox {
+    ListBox {
         id: paired
 
-        grows: true
         lines: 2
         visible: root.listOpen && root.pairedDevices.length > 0
+        values: root.pairedDevices
 
-        Repeater {
-            model: ScriptModel {
-                values: root.pairedDevices
-            }
+        delegate: BtRow {
+            required property var modelData
 
-            delegate: InView {
-                flick: paired.flick
-            }
+            width: ListView.view.width
+            d: modelData
         }
     }
 
@@ -280,24 +245,32 @@ ColumnLayout {
         standsFor: pairRow
         visible: root.boxOpen
 
-        ItemRow {
+        // An action row: one line, its state in the end slot
+        head: ItemRow {
             id: boxHead
 
             clickable: false
             title: "Pair new device"
-            subtitle: Bluez.searching ? "Searching" : ""
 
             glyph: Bluez.searching ? "bluetooth-searching" : "bluetooth"
             glyphColor: Theme.accentInk
 
-            trailing: Button {
-                text: "Done"
-                onClicked: root.finish()
-            }
+            trailing: [
+                Label {
+                    visible: Bluez.searching
+                    text: "Searching"
+                    role: "secondary"
+                },
+                Button {
+                    text: "Done"
+                    onClicked: root.finish()
+                }
+            ]
         }
 
         ItemRow {
             clickable: false
+            lines: 2
             title: "Visible to other devices"
             subtitle: "Other devices can find this computer"
 
@@ -314,25 +287,35 @@ ColumnLayout {
             visible: root.nearbyDevices.length > 0
         }
 
-        ScrollBox {
+        // Every row made: the list's height and scroll are exact with the request's box in it
+        ListBox {
             id: nearby
 
-            grows: true
             lines: 2
+            allMade: true
             visible: root.nearbyDevices.length > 0
             ground: Theme.selection
+            values: root.nearbyDevices
 
-            Repeater {
-                id: nearbyRows
+            delegate: NearbySlot {}
+        }
+    }
 
-                model: ScriptModel {
-                    values: root.nearbyDevices
-                }
+    // In the pairing device's row's place (NearbySlot)
+    readonly property Box nestedRequestBox: Box {
+        id: requestBox
 
-                delegate: InView {
-                    flick: nearby.flick
-                }
-            }
+        kind: "open"
+        temporary: true
+        visible: root.requestNested
+
+        head: PairRequest {
+            nested: true
+            glyph: (root.deviceTypes[root.nearbyDevices[root.requestIndex()]?.icon] ?? ["bluetooth"])[0]
+        }
+
+        PairBox {
+            id: requestForm
         }
     }
 }

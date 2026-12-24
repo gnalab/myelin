@@ -6,8 +6,8 @@ import QtQuick.Layouts
 import qs.theme
 import qs.widgets
 
-// A panel's last line: text buttons (`actions`) at the start, one named switch (`trailing`) or a `count` at
-// the end
+// A panel's last line: one hairline on its top pixel row, then groupGap, then text buttons or other items
+// (`actions`, at most as wide as they need) at the start, controls (`trailing`) or a `count` at the end
 ButtonLine {
     id: root
 
@@ -16,12 +16,21 @@ ButtonLine {
     property alias trailing: trailingRow.data
 
     spacing: Theme.rowPadding
+    topPadding: Theme.groupGap
+
+    background: Item {
+        Hairline {
+            width: parent.width
+        }
+    }
 
     RowLayout {
         id: actionsRow
 
-        Layout.fillWidth: false
-        spacing: Theme.gap
+        // Shrinks below its items' width only when the line has no room (a long name elides)
+        Layout.fillWidth: true
+        Layout.maximumWidth: implicitWidth
+        spacing: Theme.lineGap
     }
 
     Item {
@@ -41,6 +50,6 @@ ButtonLine {
 
         Layout.fillWidth: false
         visible: children.length > 0
-        spacing: Theme.gap
+        spacing: Theme.lineGap
     }
 }

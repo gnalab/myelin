@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Templates as T
 
 import qs.controls
 import qs.island
@@ -93,14 +92,6 @@ PanelView {
         interval: root.lengthHold
     }
 
-    function clock(seconds: real): string {
-        const s = Math.floor(seconds);
-        const h = Math.floor(s / 3600);
-        const m = Math.floor(s / 60) % 60;
-        const ss = String(s % 60).padStart(2, "0");
-        return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
-    }
-
     Binding {
         target: Media
         property: "watchPosition"
@@ -163,210 +154,87 @@ PanelView {
         players.openMore();
     }
 
-    // Play or pause disc; a press takes no keyboard focus
-    component PlayDisc: T.Button {
-        id: disc
-
-        property string name: ""
-
-        implicitWidth: Theme.playButtonSize
-        implicitHeight: implicitWidth
-        padding: 0
-        focusPolicy: Qt.NoFocus
-        hoverEnabled: true
-        opacity: enabled ? 1 : Theme.disabledOpacity
-
-        Accessible.name: name
-
-        background: Rectangle {
-            radius: width / 2
-            color: Theme.accent
-
-            HoverFill {
-                radius: parent.radius
-                color: disc.pressed ? Theme.pressShade : Theme.lift
-                shown: disc.hovered || disc.pressed
-            }
-        }
-
-        // The same box for either icon, so the glyph doesn't shift
-        contentItem: Item {
-            Icon {
-                anchors.centerIn: parent
-                width: Theme.iconMedium
-                height: Theme.iconMedium
-                name: disc.icon.name
-                color: Theme.inkOnAccent
-            }
-        }
-    }
-
-    RowLayout {
+    MediaCard {
         id: card
 
-        Layout.fillWidth: true
-        spacing: Theme.gapLarge
-
-        Picture {
-            id: cover
-
-            implicitWidth: Theme.coverSize
-            implicitHeight: Theme.coverSize
-            size: "large"
-            source: root.player ? root.player.trackArtUrl : ""
-
-            // Focus goes to the raised window, not back where it came from
-            TapHandler {
-                enabled: root.can.raise
-                onTapped: {
-                    Media.raise();
-                    Focus.focusReturn = "";
-                    IslandState.close();
-                }
-            }
-
-            Icon {
-                anchors.centerIn: parent
-                visible: !cover.loaded
-                name: "music"
-                color: Theme.inkMuted
-            }
+        art: root.player ? root.player.trackArtUrl : ""
+        artTaps: root.can.raise
+        title: root.player ? root.player.trackTitle : "Nothing playing"
+        detail: root.player ? [root.player.trackArtist, root.player.trackAlbum].filter(t => t).join(" · ") : ""
+        timed: root.timed
+        length: root.length
+        elapsed: root.elapsed
+        seekable: root.can.seek
+        // Only while a track plays: an idle player (nothing loaded) has no title and no length either
+        live: root.player !== null && root.player.isPlaying && root.player.trackTitle !== "" && !root.timed
+        onSeeked: seconds => Media.seek(seconds)
+        // Focus goes to the raised window, not back where it came from
+        onArtTapped: {
+            Media.raise();
+            Focus.focusReturn = "";
+            IslandState.close();
         }
 
-        ColumnLayout {
-            Layout.fillWidth: true
-            Layout.alignment: Qt.AlignVCenter
-            spacing: Theme.gapTight
-
-            ScrollingLabel {
-                id: title
-
-                Layout.fillWidth: true
-                text: root.player ? root.player.trackTitle : "Nothing playing"
-                font.pixelSize: Theme.titleFontSize
-                font.weight: root.player ? Font.Medium : Font.Normal
-
-                HoverHandler {
-                    id: titleHover
-                }
-
-                // Cut short where it can't scroll: the whole title in the caption slot
-                CaptionSource {
-                    hovered: titleHover.hovered && title.truncated && !Theme.textScroll
-                    name: title.text
-                }
-            }
-
-            Label {
-                Layout.fillWidth: true
-                visible: text !== ""
-                text: root.player ? [root.player.trackArtist, root.player.trackAlbum].filter(t => t).join(" · ") : ""
-                role: "secondary"
-            }
-
-            SeekBar {
-                id: seekBar
-
-                Layout.fillWidth: true
-                Layout.topMargin: Theme.gap
-                visible: root.timed
-                value: root.timed ? root.elapsed / root.length : 0
-                seekable: root.can.seek
-                onSeeked: value => Media.seek(value * root.length)
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
-                visible: root.timed
-
-                Label {
-                    readonly property bool pointed: seekBar.pointerValue >= 0
-
-                    Layout.fillWidth: true
-                    text: root.clock(pointed ? seekBar.pointerValue * root.length : root.elapsed)
-                    role: "caption"
-                    tone: pointed ? "accent" : ""
-                    tabular: true
-                }
-
-                Label {
-                    text: root.clock(root.length)
-                    role: "caption"
-                    tabular: true
-                }
-            }
-
-            // Only while a track plays: an idle player (nothing loaded) has no title and no length either
-            Pill {
-                Layout.topMargin: Theme.gap
-                visible: root.player !== null && root.player.isPlaying && root.player.trackTitle !== "" && !root.timed
-                kind: "live"
-                text: "LIVE"
-            }
+        // Cut short where it can't scroll: the whole title in the caption slot
+        CaptionSource {
+            hovered: card.titleHovered && card.titleCut && !Theme.textScroll
+            name: card.title
         }
     }
 
     // The player's name or chips, then the transport: the panel's last line
-    footer: RowLayout {
-        id: footerRow
-
-        Layout.fillWidth: true
+    footer: PanelFooter {
         visible: root.player !== null
-        spacing: Theme.gap
 
-        Label {
-            Layout.fillWidth: true
-            visible: Media.players.length === 1
-            text: root.player ? root.player.identity : ""
-            role: "secondary"
-        }
+        actions: [
+            Label {
+                Layout.fillWidth: true
+                visible: Media.players.length === 1
+                text: root.player ? root.player.identity : ""
+                role: "secondary"
+            },
+            FoldRow {
+                id: players
 
-        FoldRow {
-            id: players
+                objectName: "players"
+                max: Settings.values.media.players
+                menuHost: IslandState
+                visible: Media.players.length > 1
+                items: root.playerEntries
+                keep: root.playerEntries.filter(e => e.player === root.player)
 
-            objectName: "players"
-            max: Settings.values.media.players
-            menuHost: IslandState
-            visible: Media.players.length > 1
-            items: root.playerEntries
-            keep: root.playerEntries.filter(e => e.player === root.player)
+                delegate: Chip {
+                    property var modelData
 
-            delegate: Chip {
-                property var modelData
+                    text: modelData?.text ?? ""
+                    active: modelData?.checkState === Qt.Checked
+                    dot: modelData?.dot ?? false
+                    onClicked: Media.select(modelData.player)
+                }
 
-                text: modelData?.text ?? ""
-                active: modelData?.checkState === Qt.Checked
-                dot: modelData?.dot ?? false
-                onClicked: Media.select(modelData.player)
+                onPicked: e => Media.select(e.player)
             }
+        ]
 
-            onPicked: e => Media.select(e.player)
-        }
-
-        Item {
-            Layout.fillWidth: true
-            visible: Media.players.length > 1
-        }
-
-        IconButton {
-            enabled: root.can.previous
-            icon.name: "skip-back"
-            name: "Previous"
-            onClicked: Media.previous()
-        }
-
-        PlayDisc {
-            icon.name: root.player?.isPlaying ? "pause" : "play"
-            name: root.player?.isPlaying ? "Pause" : "Play"
-            enabled: root.can.toggle
-            onClicked: Media.togglePlaying()
-        }
-
-        IconButton {
-            enabled: root.can.next
-            icon.name: "skip-forward"
-            name: "Next"
-            onClicked: Media.next()
-        }
+        trailing: [
+            IconButton {
+                enabled: root.can.previous
+                icon.name: "skip-back"
+                name: "Previous"
+                onClicked: Media.previous()
+            },
+            PlayButton {
+                icon.name: root.player?.isPlaying ? "pause" : "play"
+                name: root.player?.isPlaying ? "Pause" : "Play"
+                enabled: root.can.toggle
+                onClicked: Media.togglePlaying()
+            },
+            IconButton {
+                enabled: root.can.next
+                icon.name: "skip-forward"
+                name: "Next"
+                onClicked: Media.next()
+            }
+        ]
     }
 }

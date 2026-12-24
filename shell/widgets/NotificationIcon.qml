@@ -6,8 +6,9 @@ import Quickshell.Widgets
 
 import qs.theme
 
-// A notification's picture: its image, else its app's themed icon, else a kind glyph (battery for power
-// daemons, Bluetooth's, else a bell). `fallback` false: the image or nothing, the room kept.
+// A notification's picture, a row's lead (Theme.rowIconSize, rounded smallRadius) wherever it shows: its image,
+// else its app's themed icon, else a kind glyph (battery for power daemons, Bluetooth's, else a bell).
+// `fallback` false: the image or nothing, the room kept.
 Item {
     id: root
 
@@ -16,8 +17,8 @@ Item {
     property string icon: ""
     property string app: ""
     property bool fallback: true
-    property int size: Theme.notificationPictureSize
-    property int radius: 0
+    property int size: Theme.rowIconSize
+    property int radius: Theme.smallRadius
 
     readonly property string iconSource: icon !== "" ? Quickshell.iconPath(icon, true) : ""
     readonly property bool pictureShown: image !== "" && picture.status === Image.Ready

@@ -4,7 +4,7 @@
 # writes into its folder). A release: VERSION, pkgver, pkgrel=1; tag v<version>, then the tarball's sha256;
 # release-versions checks pkgver against VERSION.
 pkgname=myelin
-pkgver=0.1.0
+pkgver=0.1.16
 pkgdesc='Dynamic-Island-style desktop shell for niri and Hyprland'
 arch=('x86_64' 'aarch64')
 url='https://github.com/gnalab/myelin'

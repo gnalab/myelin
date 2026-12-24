@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 
 import qs.controls
 import qs.island
@@ -192,7 +191,6 @@ ListPanel {
         id: search
 
         glyph: "search"
-        underline: true
         listKeys: true
         placeholder: "Search clipboard"
         note: !root.config.watch && Clipboard.entries.length + Clipboard.pinned.length > 0 ? "Not recording" : ""
@@ -232,69 +230,57 @@ ListPanel {
             onPicked: index => root.point(index)
         }
 
-        delegate: Item {
+        // Pinned over the pinned rows, History over the rest when pinned rows are above; none while searching
+        sectionOf: index => root.query !== "" ? "" : root.results[index]?.db === "pinned" ? "Pinned" : root.results[0]?.db === "pinned" ? "History" : ""
+
+        delegate: SectionRow {
             id: cell
 
             required property var modelData
-            required property int index
 
             readonly property bool pinned: modelData.db === "pinned"
             readonly property string kind: Clipboard.kindOf(modelData)
             readonly property bool selected: index === root.selected
             readonly property bool expanded: selected && !root.pointed && kind !== "large"
-            // Labels: Pinned over the first row, History when pinned rows are above; none while searching
-            readonly property string section: root.query !== "" ? "" : index === 0 ? (pinned ? "Pinned" : "") : root.results[index - 1]?.db !== modelData.db ? "History" : ""
             readonly property string thumbnail: Clipboard.thumbnails[modelData.key] ?? ""
             readonly property string thumbnailUrl: Paths.url(thumbnail)
             readonly property var lit: root.query !== "" ? Clipboard.ranges(modelData, root.query) : []
             readonly property string glyph: kind === "link" ? "link" : kind === "file" ? "file" : kind === "large" ? "image-off" : kind === "image" ? (thumbnail === "" ? "image" : "") : kind === "colour" ? "" : "text"
 
-            width: list.width
-            implicitHeight: column.implicitHeight
-
             Component.onCompleted: if (modelData.kind === "image")
                 Clipboard.requestThumbnail(modelData)
 
-            // Its label over it, the Divider above History
-            Section {
-                id: column
+            ItemRow {
+                hoverSelects: true
+                selected: cell.selected
+                expanded: cell.expanded
+                title: cell.modelData.text
+                titleMatches: cell.lit
+                // A path keeps its start and its file name
+                titleElide: cell.kind === "file" ? Text.ElideMiddle : Text.ElideRight
+                muted: cell.kind === "large"
+                media: cell.kind === "image" ? preview : null
+                onClicked: root.clicked(cell.index)
 
-                width: parent.width
-                divided: cell.section === "History"
-                title: cell.section
-
-                ItemRow {
-                    hoverSelects: true
-                    selected: cell.selected
-                    expanded: cell.expanded
-                    title: cell.modelData.text
-                    titleMatches: cell.lit
-                    // A path keeps its start and its file name
-                    titleElide: cell.kind === "file" ? Text.ElideMiddle : Text.ElideRight
-                    muted: cell.kind === "large"
-                    media: cell.kind === "image" ? preview : null
-                    onClicked: root.clicked(cell.index)
-
-                    glyph: cell.glyph
-                    glyphColor: Theme.inkMuted
-                    // A colour's swatch, an image's thumbnail
-                    lead: Loader {
-                        sourceComponent: cell.kind === "colour" ? swatchLead : cell.kind === "image" && cell.thumbnail !== "" ? thumbLead : null
-                    }
-
-                    actions: [
-                        Button {
-                            icon.name: cell.pinned ? "pin-off" : "pin"
-                            text: cell.pinned ? "Unpin" : "Pin"
-                            onClicked: root.togglePin(cell.modelData)
-                        },
-                        IconButton {
-                            icon.name: "x"
-                            name: "Remove"
-                            onClicked: root.remove(cell.modelData)
-                        }
-                    ]
+                glyph: cell.glyph
+                glyphColor: Theme.inkMuted
+                // A colour's swatch, an image's thumbnail
+                lead: Loader {
+                    sourceComponent: cell.kind === "colour" ? swatchLead : cell.kind === "image" && cell.thumbnail !== "" ? thumbLead : null
                 }
+
+                actions: [
+                    Button {
+                        icon.name: cell.pinned ? "pin-off" : "pin"
+                        text: cell.pinned ? "Unpin" : "Pin"
+                        onClicked: root.togglePin(cell.modelData)
+                    },
+                    IconButton {
+                        icon.name: "x"
+                        name: "Remove"
+                        onClicked: root.remove(cell.modelData)
+                    }
+                ]
             }
 
             Component {
@@ -309,9 +295,7 @@ ListPanel {
                 id: thumbLead
 
                 Picture {
-                    implicitWidth: Theme.thumbWidth
-                    implicitHeight: Theme.thumbHeight
-                    size: "small"
+                    kind: "small"
                     source: cell.thumbnailUrl
                 }
             }
@@ -320,9 +304,8 @@ ListPanel {
                 id: preview
 
                 Picture {
-                    implicitWidth: Math.round(Theme.previewHeight * cell.modelData.w / Math.max(1, cell.modelData.h))
-                    implicitHeight: Theme.previewHeight
-                    size: "large"
+                    kind: "large"
+                    aspect: cell.modelData.w / Math.max(1, cell.modelData.h)
                     source: cell.thumbnailUrl
                 }
             }

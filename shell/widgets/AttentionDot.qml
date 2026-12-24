@@ -4,7 +4,7 @@ import QtQuick
 
 import qs.theme
 
-// The mark of a tray item that needs attention: an accent dot, centred Theme.gapTight below `under` (its
+// The mark of a tray item that needs attention: an accent dot, centred Theme.rowGap below `under` (its
 // parent or a sibling) when set
 Rectangle {
     id: root
@@ -13,7 +13,7 @@ Rectangle {
 
     anchors.horizontalCenter: under?.horizontalCenter
     anchors.top: under?.bottom
-    anchors.topMargin: under !== null ? Theme.gapTight : 0
+    anchors.topMargin: under !== null ? Theme.rowGap : 0
     implicitWidth: Theme.attentionDot
     implicitHeight: Theme.attentionDot
     radius: width / 2

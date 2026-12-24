@@ -1,14 +1,12 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 
 import qs.controls
 import qs.island
 import qs.patterns
 import qs.services
 import qs.theme
-import qs.widgets
 
 // One theme panel row: the key's label over its path (or why it is greyed, or a refusal), and its control:
 // a Segmented (source, mode), a Chip with a Menu (scheme), a level (contrast) or the preset swatches and a
@@ -105,10 +103,6 @@ ItemRow {
             id: level
 
             Component.onCompleted: row.level = level
-            Layout.fillWidth: false
-            Layout.preferredWidth: Math.round(row.width * Theme.rowDetailShare)
-            // Inside the row's own padding
-            horizontalPadding: 0
             form: "list"
             step: row.entry.step
             typing: true
@@ -123,65 +117,24 @@ ItemRow {
     Component {
         id: accentView
 
-        RowLayout {
+        ColourField {
             id: accent
 
-            readonly property string current: String(row.value ?? "")
-
-            spacing: Theme.gap
-
-            Repeater {
-                model: row.view.presets
-
-                Item {
-                    id: preset
-
-                    required property string modelData
-                    readonly property bool chosen: modelData.toLowerCase() === accent.current.toLowerCase()
-
-                    implicitWidth: Theme.swatchSize + 2 * Theme.gapTight
-                    implicitHeight: implicitWidth
-
-                    // The colour in use
-                    Rectangle {
-                        objectName: "chosen"
-                        anchors.fill: parent
-                        visible: preset.chosen
-                        radius: Theme.swatchRadius + Theme.gapTight
-                        color: "transparent"
-                        border.width: Theme.gapTight
-                        border.color: Theme.ink
-                    }
-
-                    Swatch {
-                        anchors.centerIn: parent
-                        color: preset.modelData
-                    }
-
-                    TapHandler {
-                        onTapped: row.view.change(row.key, preset.modelData)
-                    }
-                }
-            }
-
-            ValueField {
-                id: field
-
-                Component.onCompleted: row.field = field
-                Layout.preferredWidth: Theme.formLabelWidth
-                current: accent.current
-                onCommitted: text => row.view.change(row.key, text)
-                onAccepted: row.view.forceActiveFocus()
-                onCancelled: {
-                    row.view.refused = null;
-                    row.view.forceActiveFocus();
-                }
+            Component.onCompleted: row.field = accent.field
+            current: String(row.value ?? "")
+            presets: row.view.presets
+            onPicked: colour => row.view.change(row.key, colour)
+            onCommitted: text => row.view.change(row.key, text)
+            onAccepted: row.view.forceActiveFocus()
+            onCancelled: {
+                row.view.refused = null;
+                row.view.forceActiveFocus();
             }
 
             Binding {
                 target: row.view
                 property: "typing"
-                value: field.activeFocus
+                value: accent.field.activeFocus
             }
         }
     }

@@ -286,13 +286,13 @@ Singleton {
         },
         Key {
             key: "island.minHeight"
-            value: 88
+            value: 0
             step: 4
             min: 0
             integer: true
             unit: "px"
             label: "Smallest panel"
-            doc: "the height a panel never goes under, in px (whole) before `island.scale`. Raise it for roomier small panels (the content stays at the top). Never past a panel's 55 % of the output's height."
+            doc: "the height a panel never goes under, in px (whole) before `island.scale`. 0: a row of tiles in the panel's padding (the power panel with its tiles alone). Raise it for roomier small panels (the content stays at the top). Never past a panel's 55 % of the output's height."
         },
         Key {
             key: "island.scale"

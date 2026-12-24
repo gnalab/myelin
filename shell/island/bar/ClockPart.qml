@@ -21,15 +21,11 @@ BarPart {
         anchors.horizontalCenter: parent.horizontalCenter
         width: Math.max(0, Math.min(Math.ceil(implicitWidth), root.maxWidth))
         text: Clock.bar
+        role: "strong"
         tabular: true
-        font.weight: Font.DemiBold
-
-        HoverHandler {
-            id: clockHover
-        }
 
         CaptionSource {
-            hovered: clockHover.hovered
+            hovered: root.hovered
             name: Clock.longDate
             detail: "week " + Clock.week
         }

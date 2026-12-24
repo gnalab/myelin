@@ -1,4 +1,6 @@
 import qs.controls
+import qs.patterns
+import qs.widgets
 
 // tests/view-options, cut into the gallery shell (`root`, `body`, `screen`, `pointer` are the gallery's).
 // Settings is the real one with a scenario's settings loaded; a step resets what it overrides.
@@ -42,9 +44,24 @@ GalleryRunner {
     }
 
     steps: [
+        // A group row: its count, then the chevron a row's padding after it
+        () => scene("settings/groups"), () => {
+            const row = rowOf(m => m.kind === "group");
+            const count = find(row, "rowCount");
+            const chevron = find(row, "chevron");
+            check("group: the chevron rowPadding after the count", count && chevron ? chevron.mapToItem(row, 0, 0).x - count.mapToItem(row, 0, 0).x - count.width : null, Theme.rowPadding);
+            return scene("settings/colour");
+        },
+        // A colour key without presets: one swatch, the field as wide as the row's other fields
+        () => {
+            const row = keyRow("wallpaper.color");
+            const colour = piece(row, ColourField);
+            check("colour: one swatch, the field end-share wide", colour ? [pieces(colour, Swatch).length, colour.field.width] : null, [1, row.endShare]);
+            return scene("settings/lock");
+        },
         // The Advanced row: closed at the group's end; Enter opens and closes, Right only opens; closed on
         // each group opening
-        () => scene("settings/lock"), () => {
+        () => {
             const p = page();
             const lock = ["lock.scale", "lock.logindUnlock", "lock.checkTimeout", "lock.pam.directory", "lock.pam.service"];
             const f = fold();
@@ -55,9 +72,8 @@ GalleryRunner {
             const g = p.groups.find(x => x.id === t.lockGroup);
             check("advanced: the group's count leaves them out", g.rows.length, 9);
             const row = rowOf(m => m.kind === "advanced");
-            check("advanced: the row", [row?.title, find(row, "rowCount")?.text, find(row, "chevron")?.name === "chevron-right"], ["Advanced", "5", true]);
-            ok("advanced: no key path under it", row.subtitle === "");
-            check("advanced: as tall as a key's row", row.height, keyRow("lock.clock")?.height);
+            check("advanced: the row, its count on the second line, only the chevron at its end", [row?.title, row?.subtitle, row?.subtitleMono, find(row, "rowCount")?.visible, find(row, "chevron")?.visible, find(row, "chevron")?.name === "chevron-right"], ["Advanced", "5 settings", false, false, true, true]);
+            check("advanced: two lines tall, as a key's row", [row.height, keyRow("lock.clock")?.height], [Theme.rowHeightTall, Theme.rowHeightTall]);
             p.activate(f);
             return waitFor(() => keysShown().includes("lock.pam.service"), 3000, "the advanced keys");
         }, () => {
@@ -104,6 +120,13 @@ GalleryRunner {
             check("changed: the group counts an advanced key", find(rowOf(m => m.id === t.lockGroup), "changedCount")?.text, "1");
             p.openGroup(t.lockGroup);
             check("changed: so does the Advanced row", find(rowOf(m => m.kind === "advanced"), "changedCount")?.text, "1");
+            p.foldAdvanced(true);
+            return waitFor(() => keyRow("lock.checkTimeout") !== null, 3000, "the changed advanced key");
+        }, () => {
+            const r = keyRow("lock.checkTimeout");
+            const dot = find(r, "changedDot");
+            const title = pieces(r, Label).find(l => l.visible && l.text === r.title) ?? null;
+            ok("changed: the key's Mark after its label, in the accent", dot instanceof Mark && dot.visible && String(dot.color) === String(Theme.accentInk) && title !== null && dot.mapToItem(r, 0, 0).x > title.mapToItem(r, 0, 0).x + title.width, dot ? [dot.visible, String(dot.color)] : null);
             Settings.resetOverride("lock.checkTimeout");
         },
         // A module that is off: its switch alone, keys found by no search; vpn.command.* hidden until
@@ -178,6 +201,19 @@ GalleryRunner {
             Settings.resetOverride("idle.lock");
             const dim = piece(keyRow("idle.dimOpacity"), Stepper);
             check("percent: dim", [dim.value, dim.unit, dim.step, dim.max], [60, "%", 5, 100]);
+            // At a large scale the unit's line box is taller than the digits' field: their ink stays centred
+            Settings.setOverride("island.scale", 1.5);
+            return hold(300);
+        }, () => {
+            const s = piece(keyRow("idle.lock"), Stepper);
+            const digits = pieces(piece(s, NumberField), TextInput)[0] ?? null;
+            const less = pieces(s, IconButton)[0] ?? null;
+            const ink = Qt.createQmlObject("import QtQuick\nTextMetrics { text: \"1\" }", t);
+            ink.font = digits?.font ?? ink.font;
+            const inkMid = digits ? digits.mapToItem(s, 0, 0).y + digits.baselineOffset + ink.tightBoundingRect.y + ink.tightBoundingRect.height / 2 : NaN;
+            ok("minutes: the digits' ink centred on the - button", digits !== null && less !== null && Math.abs(inkMid - (less.mapToItem(s, 0, 0).y + less.height / 2)) <= 0.5, [inkMid, less?.mapToItem(s, 0, 0).y, less?.height]);
+            ink.destroy();
+            Settings.resetOverride("island.scale");
             return scene("settings/choices");
         }, () => {
             const p = page();

@@ -70,7 +70,7 @@ T.AbstractButton {
             id: column
 
             anchors.centerIn: parent
-            spacing: Theme.gap
+            spacing: Theme.lineGap
 
             Icon {
                 Layout.alignment: Qt.AlignHCenter
@@ -121,8 +121,8 @@ T.AbstractButton {
                 Layout.alignment: Qt.AlignHCenter
                 text: root.text
                 elide: Text.ElideNone
+                role: "control"
                 color: root.ink
-                font.pixelSize: Theme.smallFontSize
             }
         }
     }

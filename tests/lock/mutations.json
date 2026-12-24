@@ -191,7 +191,7 @@
  "idle-redim-nostop": [
   [
    "lock/IdleDim.qml",
-   "                lift.stop();\n",
+   "                brighten.stop();\n",
    ""
   ]
  ],
@@ -354,6 +354,27 @@
    "modules/sound/Main.qml",
    "        function toggle(): void {\n            Audio.toggleMute();",
    "        function mute(): void {\n            Audio.toggleMute();"
+  ]
+ ],
+ "side-dots-bar-size": [
+  [
+   "widgets/WorkspaceDots.qml",
+   "place === \"side\" ? Theme.sideDotSize :",
+   "place === \"side\" ? Theme.barDotSize :"
+  ]
+ ],
+ "side-dots-bar-spacing": [
+  [
+   "widgets/WorkspaceDots.qml",
+   "place === \"side\" ? Theme.sideDotSpacing :",
+   "place === \"side\" ? Theme.barDotSpacing :"
+  ]
+ ],
+ "side-dots-accent": [
+  [
+   "widgets/WorkspaceDots.qml",
+   "place === \"side\" ? Theme.sideDotActive :",
+   "false ? Theme.sideDotActive :"
   ]
  ]
 }

@@ -11,11 +11,15 @@ import qs.theme
 
 import "History.js" as History
 
-// Notifications panel: DndHeader, the history (History.js order; per-app GroupBoxes under
-// notifications.history.group, else EntryRows), MutedSection, Clear all. Opening marks all as seen.
+// Notifications panel: the DnD header (its state, "On until 10:41", and a switch; under it a FoldRow of time
+// buttons: "−1h" (the first notifications.dnd.steps entry subtracted, enabled only with an end, never folds),
+// a "+" per step, "Until HH:MM" (notifications.dnd.morning), then ∞, never folded), the history (History.js
+// order; a ListBox of per-app GroupBoxes under notifications.history.group, else a ListBox of EntryRows),
+// MutedSection, Clear all. Opening marks all as seen.
 // One entry is selected: the first on opening, or the one whose peek was clicked (focusId; its group
-// opens). Hover selects nothing; the fill shows after a key or click (`fillShown`). The selection stays
-// on its entry while the list changes (follow()); only a key, a click or a peek click scrolls to it.
+// opens). Hover selects nothing; the fill shows after a key or click (`fillShown`), and only then the
+// selected entry opens (EntryRow). The selection stays on its entry while the list changes (follow()); only a
+// key, a click or a peek click scrolls to it.
 PanelView {
     id: root
 
@@ -26,6 +30,42 @@ PanelView {
             pulses: root.pulses
         })
     property int pulses: 0
+
+    readonly property var dndSteps: Settings.values.notifications.dnd.steps
+    readonly property string dndMorning: Settings.values.notifications.dnd.morning
+    // The DnD FoldRow's items: { text, kind ("less", "step", "morning"), minutes, enabled }
+    readonly property var dndEntries: {
+        const first = dndSteps[0] ?? 0;
+        const out = [];
+        if (first > 0)
+            out.push({
+                text: "−" + History.stepLabel(first).slice(1),
+                kind: "less",
+                minutes: first,
+                enabled: Notifications.dnd && Notifications.dndUntil > 0
+            });
+        for (const m of dndSteps)
+            out.push({
+                text: History.stepLabel(m),
+                kind: "step",
+                minutes: m
+            });
+        if (dndMorning !== "")
+            out.push({
+                text: "Until " + dndMorning,
+                kind: "morning"
+            });
+        return out;
+    }
+
+    function useDnd(e: var): void {
+        if (e.kind === "less")
+            Notifications.subtractDnd(e.minutes);
+        else if (e.kind === "step")
+            Notifications.addDnd(e.minutes);
+        else
+            Notifications.setDndUntilMorning();
+    }
 
     Connections {
         target: Notifications
@@ -42,15 +82,15 @@ PanelView {
     property bool mutedOpen: false
     readonly property bool grouped: Settings.values.notifications.history.group
     readonly property bool criticalFirst: Settings.values.notifications.history.criticalFirst
-    // Padding under the last row of a box
-    readonly property int boxInset: grouped ? Theme.groupPadding : 0
+    // A Box's room under its last row
+    readonly property int boxInset: grouped ? Theme.rowInset : 0
     readonly property var groups: History.groups(Notifications.history, criticalFirst)
     // Shown entries, top to bottom: what Up and Down walk
     readonly property var shownEntries: History.visible(groups, openGroups, grouped, criticalFirst)
     // By id (stable across arrivals), with its index in shownEntries (follow()); "" and -1 while none
     property string selectedId: ""
     property int selectedIndex: -1
-    property Item selectedRow: null
+    property EntryRow selectedRow: null
     // reveal() scrolls the selected row into view until a list change or a user scroll clears this,
     // so rebuilt rows never scroll the list
     property bool revealPending: false
@@ -194,19 +234,32 @@ PanelView {
         Qt.callLater(reveal);
     }
 
-    // While revealPending (the first row: to the top; grouped: with the box padding below; revealAhead:
-    // plus Theme.scrollAhead rows). Called again when the row moves or grows.
+    // The list shown: GroupBoxes or EntryRows
+    readonly property ListBox list: grouped ? cards : entries
+
+    // While revealPending, the whole entry in the list's view, then the body's (the first: both at their
+    // top; grouped: with the box padding below; revealAhead: plus Theme.scrollAhead rows). An entry the list
+    // made no row for yet: the list goes to its item first, and the row, once made, reports itself
+    // (rowSelected). Called again when the row moves or grows.
     function reveal(): void {
-        const r = selectedRow;
-        if (!revealPending || r === null || !active)
+        if (!revealPending || !active || selectedIndex < 0)
             return;
-        if (selectedIndex <= 0)
+        if (selectedIndex === 0) {
+            list.positionViewAtBeginning();
             bodyScroll.flick.contentY = 0;
-        else
-            bodyScroll.revealBy(r, revealAhead ? bodyScroll.ahead : 0, boxInset);
+            return;
+        }
+        const r = selectedRow;
+        if (r === null || r.entry.entryId !== selectedId) {
+            const at = grouped ? groups.findIndex(g => g.entries.some(e => e.entryId === selectedId)) : selectedIndex;
+            if (at >= 0)
+                list.positionViewAtIndex(at, ListView.Contain);
+            return;
+        }
+        list.revealItem(r, revealAhead ? list.ahead : 0, boxInset);
     }
 
-    function rowSelected(r: Item): void {
+    function rowSelected(r: EntryRow): void {
         selectedRow = r;
         Qt.callLater(reveal);
     }
@@ -313,7 +366,53 @@ PanelView {
         }
     }
 
-    header: DndHeader {}
+    Connections {
+        target: root.list
+
+        function onMovementStarted(): void {
+            root.revealPending = false;
+        }
+    }
+
+    header: PanelHeader {
+        objectName: "dnd"
+        title: "Do not disturb"
+        status: History.dndText(Notifications.dnd, Notifications.dndUntil, Clock.now)
+
+        trailing: Switch {
+            name: "Do not disturb"
+            checked: Notifications.dnd
+            onClicked: Notifications.toggleDnd()
+        }
+
+        // ∞ ends where the switch ends
+        ButtonLine {
+            FoldRow {
+                id: dndStepRow
+
+                objectName: "dnd-steps"
+                Layout.fillWidth: true
+                menuHost: IslandState
+                items: root.dndEntries
+                keep: root.dndEntries.filter(e => e.kind === "less")
+                delegate: Button {
+                    property var modelData
+
+                    enabled: modelData?.enabled !== false
+                    text: modelData?.text ?? ""
+                    onClicked: dndStepRow.picked(modelData)
+                }
+                onPicked: e => root.useDnd(e)
+            }
+
+            Button {
+                objectName: "dnd-forever"
+                kind: Notifications.dnd && Notifications.dndUntil <= 0 ? "primary" : "secondary"
+                text: "∞"
+                onClicked: Notifications.setDnd(true, 0)
+            }
+        }
+    }
 
     footer: PanelFooter {
         visible: Notifications.history.length > 0
@@ -325,48 +424,50 @@ PanelView {
         }
     }
 
-    // Entries are two-line rows
-    lines: 2
-
-    // Two of the body's entries tall
+    // Two of the list's entries tall
     EmptyState {
-        standsFor: root.bodyScroll
+        standsFor: root.list
         visible: Notifications.history.length === 0
         text: "Nothing new"
     }
 
-    ColumnLayout {
-        Layout.fillWidth: true
-        visible: !root.grouped
-        spacing: Theme.rowGap
+    ListBox {
+        id: entries
 
-        Repeater {
-            model: root.grouped ? [] : root.shownEntries
+        visible: !root.grouped && Notifications.history.length > 0
+        lines: 2
+        values: root.grouped ? [] : root.shownEntries
 
-            EntryRow {
-                required property NotificationEntry modelData
+        delegate: EntryRow {
+            required property NotificationEntry modelData
 
-                entry: modelData
-                view: root
-                showApp: true
-            }
+            width: entries.width
+            entry: modelData
+            view: root
+            showApp: true
         }
     }
 
-    ColumnLayout {
-        Layout.fillWidth: true
-        visible: root.grouped
-        spacing: Theme.groupGap
+    // A group by its app key: the delegate stays while the group's entries change
+    ListBox {
+        id: cards
 
-        Repeater {
-            model: root.grouped ? root.groups : []
+        visible: root.grouped && Notifications.history.length > 0
+        kind: "boxes"
+        lines: 2
+        values: root.grouped ? root.groups.map(g => g.key) : []
 
-            GroupBox {
-                required property var modelData
+        delegate: GroupBox {
+            required property string modelData
 
-                group: modelData
-                view: root
+            width: cards.width
+            group: root.groups.find(g => g.key === modelData) ?? {
+                key: modelData,
+                appName: "",
+                appIcon: "",
+                entries: []
             }
+            view: root
         }
     }
 

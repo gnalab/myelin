@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 
 import qs.island
 import qs.patterns
@@ -11,8 +10,8 @@ import qs.widgets
 import "ServerModel.js" as ServerModel
 
 // Server panel, read-only: per server its name, a line (server.metrics and note, dimmed when stale; only the
-// failure after a failed read), a state word and its services. One server fills the header; several get a
-// section each.
+// failure after a failed read), a state word and its services. One server fills the header; several are a
+// list of Boxes, each headed by its server.
 PanelView {
     id: root
 
@@ -40,8 +39,17 @@ PanelView {
         return s.stale ? "muted" : "";
     }
 
-    function stateColor(state: string): color {
-        return state === "ok" ? Theme.good : state === "loading" || state === "nodata" ? Theme.inkMuted : Theme.bad;
+    function stateTone(state: string): string {
+        return state === "ok" ? "good" : state === "loading" || state === "nodata" ? "muted" : "bad";
+    }
+
+    function serviceDot(state: string): color {
+        return ({
+                up: Theme.good,
+                down: Theme.bad,
+                pending: Theme.warn,
+                maintenance: Theme.inkMuted
+            })[state] ?? Theme.dotIdle;
     }
 
     Binding {
@@ -67,7 +75,8 @@ PanelView {
         statusTone: root.only !== null ? root.lineTone(root.only) : ""
 
         trailing: StateWord {
-            serverState: root.only?.state ?? ""
+            text: ServerModel.stateText(root.only?.state ?? "")
+            tone: root.stateTone(root.only?.state ?? "")
         }
     }
 
@@ -81,86 +90,79 @@ PanelView {
         visible: root.single && (root.only?.services ?? []).length > 0
         values: root.single ? root.only.services.map(v => v.name) : []
 
-        delegate: ServiceRow {
-            required property string modelData
+        delegate: ItemRow {
+            id: service
 
-            width: ListView.view ? ListView.view.width : implicitWidth
-            service: root.only?.services.find(v => v.name === modelData) ?? {
-                name: modelData,
-                state: "unknown"
+            required property string modelData
+            readonly property string serviceState: root.only?.services.find(v => v.name === modelData)?.state ?? "unknown"
+
+            width: ListView.view.width
+            clickable: false
+            title: modelData
+            dot: root.serviceDot(serviceState)
+
+            trailing: Label {
+                text: ServerModel.serviceText(service.serviceState)
+                role: "secondary"
+                tone: "muted"
             }
         }
     }
 
+    // A Box per server: its name over its line, its services under it
     ListBox {
+        id: serverList
+
         visible: root.servers.length > 1
+        kind: "boxes"
         values: root.servers.length > 1 ? root.servers.map(s => s.name) : []
 
-        delegate: ServerBlock {}
-    }
+        delegate: Box {
+            id: block
 
-    component StateWord: Label {
-        property string serverState
+            required property string modelData
+            readonly property var s: root.servers.find(x => x.name === modelData) ?? {
+                name: modelData,
+                state: "loading",
+                note: "",
+                services: [],
+                stale: false
+            }
+            readonly property string tone: root.lineTone(s)
 
-        text: ServerModel.stateText(serverState)
-        role: "secondary"
-        color: root.stateColor(serverState)
-        font.weight: Font.DemiBold
-    }
+            width: ListView.view.width
 
-    component ServiceRow: ItemRow {
-        id: row
+            head: ItemRow {
+                lines: 2
+                clickable: false
+                title: block.s.name
+                subtitle: root.line(block.s)
+                subtitleColor: block.tone === "bad" ? Theme.bad : block.tone === "muted" ? Theme.inkMuted : Theme.inkDim
 
-        property var service
+                trailing: StateWord {
+                    text: ServerModel.stateText(block.s.state)
+                    tone: root.stateTone(block.s.state)
+                }
+            }
 
-        clickable: false
-        title: service.name
+            Repeater {
+                model: block.s.services
 
-        dot: ({
-                up: Theme.good,
-                down: Theme.bad,
-                pending: Theme.warn,
-                maintenance: Theme.inkMuted
-            })[row.service.state] ?? Theme.dotIdle
+                ItemRow {
+                    id: boxService
 
-        trailing: Label {
-            text: ServerModel.serviceText(row.service.state)
-            role: "secondary"
-            color: Theme.inkMuted
-        }
-    }
+                    required property var modelData
 
-    component ServerBlock: Section {
-        id: block
+                    clickable: false
+                    title: modelData.name
+                    dot: root.serviceDot(modelData.state)
 
-        required property string modelData
-        required property int index
-        readonly property var s: root.servers.find(x => x.name === modelData) ?? {
-            name: modelData,
-            state: "loading",
-            note: "",
-            services: [],
-            stale: false
-        }
-
-        width: ListView.view ? ListView.view.width : implicitWidth
-        divided: block.index > 0
-        title: block.s.name
-        status: root.line(block.s)
-        statusTone: root.lineTone(block.s)
-
-        trailing: StateWord {
-            serverState: block.s.state
-        }
-
-        Repeater {
-            model: block.s.services
-
-            ServiceRow {
-                required property var modelData
-
-                Layout.fillWidth: true
-                service: modelData
+                    trailing: Label {
+                        text: ServerModel.serviceText(boxService.modelData.state)
+                        role: "secondary"
+                        tone: "muted"
+                    }
+                }
             }
         }
     }

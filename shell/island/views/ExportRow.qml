@@ -21,6 +21,7 @@ ItemRow {
     readonly property string line: view.lineOf(target)
     readonly property string refusal: view.refused?.key === key ? view.refused.text : ""
 
+    lines: 2
     clickable: false
     title: Settings.entryOf[key].label
     muted: view.missing !== null

@@ -20,13 +20,6 @@
    "        visible: root.otherRowWanted\n"
   ]
  ],
- "connect-row-box-not-temporary": [
-  [
-   "modules/network/WifiList.qml",
-   "            kind: \"open\"\n            temporary: true\n",
-   "            kind: \"open\"\n"
-  ]
- ],
  "connect-pair-box-not-temporary": [
   [
    "modules/network/BluetoothList.qml",
@@ -34,25 +27,25 @@
    "        kind: \"open\"\n"
   ]
  ],
- "connect-list-not-growable": [
+ "connect-list-one-line": [
   [
    "modules/network/WifiList.qml",
-   "        grows: true\n        lines: 2\n        visible: root.listShown\n",
-   "        visible: root.listShown\n"
+   "        lines: 2\n        allMade: true\n        visible: root.listShown\n",
+   "        allMade: true\n        visible: root.listShown\n"
   ]
  ],
  "connect-no-reveal": [
   [
    "modules/network/WifiList.qml",
-   "        if (withBox)\n            scroller.reveal(head, false);\n        const line = activeForm.focusedLine();\n        if (line)\n            scroller.reveal(line, false);\n",
+   "            if (rowBoxOpen)\n                list.revealItem(target);\n            else\n                panel.bodyScroll.reveal(target, false);\n",
    ""
   ]
  ],
  "connect-vpn-no-missing": [
   [
    "modules/vpn/VpnView.qml",
-   "        Missing {\n            tool: block.missing\n        }",
-   "        Missing {\n            tool: null\n        }"
+   "            Missing {\n                tool: block.missing\n            }",
+   "            Missing {\n                tool: null\n            }"
   ]
  ],
  "connect-vpn-missing-text": [
@@ -65,8 +58,13 @@
  "connect-service-lights": [
   [
    "modules/server/ServerView.qml",
-   "        clickable: false\n        title: service.name\n",
-   "        title: service.name\n"
+   "            width: ListView.view.width\n            clickable: false\n            title: modelData\n",
+   "            width: ListView.view.width\n            title: modelData\n"
+  ],
+  [
+   "modules/server/ServerView.qml",
+   "                    clickable: false\n                    title: modelData.name\n",
+   "                    title: modelData.name\n"
   ]
  ],
  "connect-wired-lights": [
@@ -79,20 +77,18 @@
  "connect-kill-lights": [
   [
    "modules/vpn/VpnView.qml",
-   "            clickable: false\n            title: \"Kill switch\"\n",
-   "            title: \"Kill switch\"\n"
-  ]
- ],
- "connect-request-lights": [
+   "            visible: root.single && root.only.killSwitch !== null\n            clickable: false\n",
+   "            visible: root.single && root.only.killSwitch !== null\n"
+  ],
   [
-   "modules/network/PairBox.qml",
-   "    ItemRow {\n        clickable: false\n",
-   "    ItemRow {\n"
+   "modules/vpn/VpnView.qml",
+   "                visible: !root.single && block.src !== null && block.src.killSwitch !== null\n                clickable: false\n",
+   "                visible: !root.single && block.src !== null && block.src.killSwitch !== null\n"
   ]
  ],
  "connect-pair-code-line": [
   [
-   "modules/network/PairBox.qml",
+   "modules/network/PairRequest.qml",
    "return \"Code \" + PairKinds.code(",
    "return PairKinds.code("
   ]
@@ -182,8 +178,8 @@
  "connect-vpn-box-not-temporary": [
   [
    "modules/vpn/VpnView.qml",
-   "            temporary: true\n            visible: vrow.asking\n",
-   "            visible: vrow.asking\n"
+   "                        kind: \"open\"\n                        temporary: true\n",
+   "                        kind: \"open\"\n"
   ]
  ],
  "connect-vpn-box-no-reveal": [
@@ -206,15 +202,8 @@
  "connect-empty-one-line": [
   [
    "patterns/EmptyState.qml",
-   "return 2 * (box?.rowHeight ?? scroll.rowHeight) + Theme.rowGap;",
+   "return 2 * box.rowHeight + Theme.rowGap;",
    "return Theme.emptyHeight;"
-  ]
- ],
- "connect-empty-no-scrollbox": [
-  [
-   "patterns/EmptyState.qml",
-   "const scroll = standsFor as ScrollBox;",
-   "const scroll = null;"
   ]
  ],
  "connect-form-line-short": [
@@ -228,7 +217,7 @@
   [
    "patterns/Form.qml",
    "spacing: Theme.rowGap",
-   "spacing: Theme.gapMedium"
+   "spacing: Theme.groupGap"
   ]
  ],
  "connect-actions-inset": [
@@ -271,6 +260,144 @@
    "patterns/Box.qml",
    "readonly property real restRoom: standsFor !== null ? standsFor.implicitHeight : -((parent as ColumnLayout)?.spacing ?? 0)",
    "readonly property real restRoom: standsFor !== null ? standsFor.implicitHeight : 0"
+  ]
+ ],
+ "connect-wifi-row-reads-null": [
+  [
+   "modules/network/WifiList.qml",
+   "            return modelData ?? root.noNetwork;\n",
+   "            return modelData;\n"
+  ]
+ ],
+ "connect-kill-in-body": [
+  [
+   "modules/vpn/VpnView.qml",
+   "            visible: root.single && root.only.killSwitch !== null\n",
+   "            visible: false\n"
+  ]
+ ],
+ "connect-kill-twice": [
+  [
+   "modules/vpn/VpnView.qml",
+   "                visible: !root.single && block.src !== null && block.src.killSwitch !== null\n",
+   "                visible: block.src !== null && block.src.killSwitch !== null\n"
+  ]
+ ],
+ "connect-list-not-all-made": [
+  [
+   "modules/network/WifiList.qml",
+   "        allMade: true\n        visible: root.listShown\n",
+   "        visible: root.listShown\n"
+  ]
+ ],
+ "listbox-all-made-ignored": [
+  [
+   "patterns/ListBox.qml",
+   "        when: root.allMade\n",
+   "        when: false\n"
+  ]
+ ],
+ "listbox-ground-ignored": [
+  [
+   "patterns/ListBox.qml",
+   "        flick: root\n        ground: root.ground\n",
+   "        flick: root\n"
+  ]
+ ],
+ "wifi-slot-row-height": [
+  [
+   "modules/network/WifiList.qml",
+   "readonly property Item shown: opens ? rowBox : row",
+   "readonly property Item shown: row"
+  ]
+ ],
+ "wifi-far-row-unmade": [
+  [
+   "modules/network/WifiList.qml",
+   "            list.positionViewAtIndex(openIndex, ListView.Visible);\n",
+   "            {}\n"
+  ]
+ ],
+ "wifi-head-lines-by-place": [
+  [
+   "modules/network/WifiList.qml",
+   "            lines: list.lines\n",
+   ""
+  ]
+ ],
+ "box-height-by-shown": [
+  [
+   "patterns/Box.qml",
+   "implicitHeight: column.implicitHeight + (body.shown ? Theme.rowInset : 0)",
+   "implicitHeight: column.implicitHeight + (body.visible ? Theme.rowInset : 0)"
+  ]
+ ],
+ "bt-slot-row-height": [
+  [
+   "modules/network/BluetoothList.qml",
+   "readonly property Item shown: nests ? requestBox : row",
+   "readonly property Item shown: row"
+  ]
+ ],
+ "bt-nearby-not-all-made": [
+  [
+   "modules/network/BluetoothList.qml",
+   "            lines: 2\n            allMade: true\n",
+   "            lines: 2\n"
+  ]
+ ],
+ "bt-request-box-not-temporary": [
+  [
+   "modules/network/BluetoothList.qml",
+   "        id: requestBox\n\n        kind: \"open\"\n        temporary: true\n",
+   "        id: requestBox\n\n        kind: \"open\"\n"
+  ]
+ ],
+ "connect-state-word-body": [
+  [
+   "widgets/StateWord.qml",
+   "    role: \"strong\"\n",
+   "    role: \"body\"\n"
+  ]
+ ],
+ "connect-state-word-no-tone": [
+  [
+   "modules/server/ServerView.qml",
+   "return state === \"ok\" ? \"good\" :",
+   "return state === \"ok\" ? \"\" :"
+  ]
+ ],
+ "connect-closed-box-open": [
+  [
+   "island/PanelView.qml",
+   "box.temporary && box.opened && item.visible",
+   "box.temporary && item.visible"
+  ]
+ ],
+ "connect-wifi-lock-dropped": [
+  [
+   "modules/network/WifiList.qml",
+   "tagGlyph: Network.secured(net.nw()) ? \"lock\" : \"\"",
+   "tagGlyph: \"\""
+  ]
+ ],
+ "connect-pair-reject-always": [
+  ["modules/network/PairKinds.js", "? \"Cancel\" : \"Reject\"", "? \"Reject\" : \"Reject\""]
+ ],
+ "connect-pair-allow-always": [
+  ["modules/network/PairKinds.js", "kind === \"confirm\" ? \"Pair\" : \"Allow\"", "kind === \"confirm\" ? \"Allow\" : \"Allow\""]
+ ],
+ "connect-pair-form-primary-plain": [
+  ["modules/network/PairBox.qml", "            kind: \"primary\"\n", "            kind: \"secondary\"\n"]
+ ],
+ "connect-header-tabs-on-line": [
+  ["patterns/PanelHeader.qml", "line !== null && !line.hasTabs", "line !== null"]
+ ],
+ "connect-tab-list-a-part": [
+  [
+   "patterns/Section.qml",
+   "section !== null && section.title !== \"\"",
+   "section !== null"
   ]
  ]
 }

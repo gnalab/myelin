@@ -8,8 +8,8 @@ import qs.services
 import qs.theme
 import qs.widgets
 
-// A green bolt on AC, a red warning below battery.low on battery, else a battery with three, two or one bars.
-// A click opens Power (while the power module is on).
+// A green bolt on AC, a red warning below battery.low on battery, else a battery with three, two or one bars,
+// Theme.lineGap before its level. A click opens Power (while the power module is on).
 BarPart {
     id: root
 
@@ -25,25 +25,19 @@ BarPart {
     }
 
     shown: Battery.hasBattery
+    clickable: IslandState.enabled("power")
     implicitWidth: battery.implicitWidth
     implicitHeight: battery.implicitHeight
+
+    onClicked: IslandState.togglePanel("power")
 
     Row {
         id: battery
 
-        spacing: Theme.gapSmall
-
-        HoverHandler {
-            id: batteryHover
-        }
-
-        TapHandler {
-            enabled: IslandState.enabled("power")
-            onTapped: IslandState.togglePanel("power")
-        }
+        spacing: Theme.lineGap
 
         CaptionSource {
-            hovered: batteryHover.hovered
+            hovered: root.hovered
             icon: root.glyph
             name: "Battery"
             detail: root.fact(Battery.batteryLevel, Battery.charging, Battery.timeToEmpty, Battery.timeToFull)
@@ -58,9 +52,9 @@ BarPart {
         Label {
             anchors.verticalCenter: parent.verticalCenter
             text: Format.percent(Battery.batteryLevel)
+            role: "secondary"
             color: root.tint
             tabular: true
-            font.pixelSize: Theme.smallFontSize
         }
     }
 }

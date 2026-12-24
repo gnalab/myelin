@@ -11,12 +11,12 @@ import qs.theme
 import "../../theme/export/Targets.js" as Targets
 
 // The theme panel: theme.source, theme.mode, theme.scheme, theme.contrast and, for custom colours,
-// theme.accent, one row each (ThemeRow); then the Export section, a row per theme.export.* target with the
-// line its app's config takes (ExportRow). A change applies at once (the island shows it) and goes to
-// overrides.json. Wallpaper is greyed without a wallpaper image or matugen, Custom without matugen; rows
-// whose needs aren't met are greyed with the reason. Keys: Up/Down (Ctrl+J/K) select a row (past the
-// section's header), Left/Right step its value, Enter the next choice, the scheme's Menu, typing or the
-// export's switch, Ctrl+C copies an export's line.
+// theme.accent, one row each (ThemeRow) in a list; then the Export section, its list a row per
+// theme.export.* target with the line its app's config takes (ExportRow). A change applies at once (the
+// island shows it) and goes to overrides.json. Wallpaper is greyed without a wallpaper image or matugen,
+// Custom without matugen; rows whose needs aren't met are greyed with the reason. Keys: Up/Down (Ctrl+J/K)
+// select a row, from one list into the other, Left/Right step its value, Enter the next choice, the scheme's
+// Menu, typing or the export's switch, Ctrl+C copies an export's line.
 SettingsPanel {
     id: root
 
@@ -40,15 +40,12 @@ SettingsPanel {
     ]
     readonly property var theme: Settings.values.theme
     readonly property var keyRows: all.filter(r => r.key !== "theme.accent" || theme.source === "custom")
-    readonly property var exportHead: ({
-            head: true
-        })
     readonly property var exports: Targets.all.map(t => ({
                 key: "theme.export." + t.id,
                 target: t
             }))
-    // Every item of the list: the keys' rows, the Export header, the targets
-    readonly property var rows: keyRows.concat([exportHead], exports)
+    // Every row, in the order the selection walks: the keys' rows, then the targets
+    readonly property var rows: keyRows.concat(exports)
     // Where the export writes
     readonly property string exportDir: Paths.theme
     // Tools.missing's { cmd, text, reason } while matugen is missing (tests set it)
@@ -56,7 +53,7 @@ SettingsPanel {
     readonly property bool hasWallpaper: Bus.wallpaperPathFor(Matugen.outputName) !== ""
     // Why a source is greyed, or ""
     readonly property string sourceNote: missing !== null ? missing.text : !hasWallpaper ? "Wallpaper needs an image" : ""
-    // The Export header's status line
+    // The Export section's status line
     readonly property string exportNote: missing !== null ? missing.text + ": nothing is exported" : ""
     // GNOME's accents, as the preset swatches
     readonly property var presets: Object.values(Theme.gnomeAccents)
@@ -99,8 +96,16 @@ SettingsPanel {
 
     // Key row `index` while its control takes input, else null
     function rowAt(index: int): ThemeRow {
-        const item = (list.itemAtIndex(index) as ThemeItem)?.row as ThemeRow;
+        const item = list.itemAtIndex(index) as ThemeRow;
         return item !== null && !item.waiting ? item : null;
+    }
+
+    // Row `index` of rows in view, in the list that holds it; `ahead`: with the rows past it a move key shows
+    function revealRow(index: int, ahead: bool): void {
+        if (index < keyRows.length)
+            list.reveal(index, ahead);
+        else
+            exportList.reveal(index - keyRows.length, ahead);
     }
 
     // Whether target `t` is exported
@@ -111,13 +116,6 @@ SettingsPanel {
     // The line target `t`'s app takes
     function lineOf(t: var): string {
         return t.line(exportDir + "/" + t.file);
-    }
-
-    // Up/Down: past the Export header
-    function moveRow(delta: int): void {
-        move(delta, true);
-        if (rows[selected]?.head)
-            move(delta, true);
     }
 
     // Left/Right: the neighbouring choice, a contrast step, the neighbouring preset
@@ -163,7 +161,7 @@ SettingsPanel {
             return false;
         const ctrl = (event.modifiers & Qt.ControlModifier) !== 0;
         if (!ctrl && (event.key === Qt.Key_Up || event.key === Qt.Key_Down) || ctrl && (event.key === Qt.Key_J || event.key === Qt.Key_K)) {
-            moveRow(event.key === Qt.Key_Down || event.key === Qt.Key_J ? 1 : -1);
+            move(event.key === Qt.Key_Down || event.key === Qt.Key_J ? 1 : -1, true);
             return true;
         }
         if (ctrl && event.key === Qt.Key_C && rows[selected]?.target) {
@@ -186,18 +184,18 @@ SettingsPanel {
 
     listBox: list
     count: rows.length
+    // The selection is in one of two lists: revealRow() shows it
+    revealLater: true
+    onSelectedByKeys: index => revealRow(index, true)
     wantsKeyboard: typing
-    // The selection stays in the list and off the header
-    onCountChanged: {
-        selected = Math.min(selected, Math.max(0, count - 1));
-        if (rows[selected]?.head)
-            selected -= 1;
-    }
+    // The selection stays in the lists
+    onCountChanged: selected = Math.min(selected, Math.max(0, count - 1))
     onActiveChanged: {
         if (active) {
             refused = null;
             selected = 0;
             list.positionViewAtBeginning();
+            exportList.positionViewAtBeginning();
             forceActiveFocus();
         } else {
             Settings.flush();
@@ -210,20 +208,50 @@ SettingsPanel {
     ListBox {
         id: list
 
-        values: root.rows
+        values: root.keyRows
         lines: 2
 
         HoverSelect {
             listView: list
-            onPicked: index => {
-                if (!root.rows[index]?.head)
-                    root.selected = index;
-            }
+            onPicked: index => root.selected = index
         }
 
-        delegate: ThemeItem {
+        delegate: ThemeRow {
             width: list.width
             view: root
+            hoverSelects: true
+            selected: index === root.selected
+        }
+    }
+
+    Section {
+        title: "Export"
+        status: root.exportNote
+        statusTone: "warn"
+
+        ListBox {
+            id: exportList
+
+            values: root.exports
+            lines: 2
+
+            HoverSelect {
+                listView: exportList
+                onPicked: index => root.selected = root.keyRows.length + index
+            }
+
+            delegate: ExportRow {
+                required property var modelData
+                required property int index
+
+                width: exportList.width
+                target: modelData.target
+                view: root
+                key: modelData.key
+                on: root.exportOn(modelData.target)
+                hoverSelects: true
+                selected: root.keyRows.length + index === root.selected
+            }
         }
     }
 }

@@ -9,6 +9,7 @@ import QtTest
 import Quickshell
 
 import qs.controls
+import qs.patterns
 import qs.testlib
 import qs.theme
 import qs.widgets
@@ -173,26 +174,187 @@ ShellRoot {
             text: "Join"
         }
 
-        Field {
-            id: search
+        // A search line: the field a header's part
+        PanelHeader {
+            id: searchLine
 
             x: 20
             y: 240
             width: 400
-            underline: true
-            glyph: "search"
-            placeholder: "Search"
-            onBack: root.backs++
+
+            Field {
+                id: search
+
+                glyph: "search"
+                placeholder: "Search"
+                onBack: root.backs++
+            }
         }
 
-        Field {
-            id: boxed
-
+        // A form's field: boxed by its place
+        Form {
             x: 20
             y: 290
             width: 400
-            boxed: true
-            onBrowseClicked: root.browses++
+
+            Field {
+                id: boxed
+
+                onBrowseClicked: root.browses++
+            }
+        }
+
+        // Places (Place.js), outside the window, in a line as a panel's body is: a form, a form's actions, a
+        // row's end slot, a section title's end slot, a level row, a fold row
+        Column {
+            readonly property string place: "line"
+
+            x: 700
+
+            Form {
+                id: formPlace
+
+                width: 400
+
+                FormRow {
+                    label: "Pick"
+
+                    Segmented {
+                        id: formSeg
+
+                        model: ["One", "Two"]
+                    }
+
+                    NumberField {
+                        id: formNumber
+                    }
+                }
+
+                FormActions {
+                    id: actionsPlace
+
+                    Button {
+                        id: formButton
+
+                        text: "Join"
+                    }
+                }
+            }
+
+            ItemRow {
+                id: rowPlace
+
+                width: 400
+                lines: 1
+                title: "Row"
+                trailing: [
+                    Button {
+                        id: rowButton
+
+                        text: "Cancel"
+                    },
+                    Segmented {
+                        id: rowSeg
+
+                        model: ["One", "Two"]
+                    },
+                    Field {
+                        id: rowField
+                    }
+                ]
+            }
+
+            Section {
+                width: 400
+                title: "Section"
+                trailing: Button {
+                    id: sectionButton
+
+                    text: "Add"
+                }
+            }
+
+            LevelRow {
+                id: levelPlace
+
+                width: 400
+                steps: ["Low", "High"]
+                typing: true
+            }
+
+            FoldRow {
+                id: foldPlace
+
+                width: 400
+                items: [
+                    {
+                        text: "Later"
+                    }
+                ]
+                delegate: Button {
+                    property var modelData
+
+                    text: modelData?.text ?? ""
+                }
+            }
+        }
+
+        // A header outside any line (its own place)
+        PanelHeader {
+            id: headerPlace
+
+            x: 700
+            y: 300
+            width: 400
+            title: "Header"
+            trailing: Button {
+                id: titleButton
+
+                text: "Edit"
+            }
+
+            Segmented {
+                id: headerSeg
+
+                model: ["One", "Two"]
+            }
+
+            ButtonLine {
+                Button {
+                    id: lineButton
+
+                    text: "Clear"
+                }
+            }
+
+            IconButton {
+                id: headerConfirmer
+
+                icon.name: "trash-2"
+                confirm: true
+                confirmText: "Clear?"
+            }
+        }
+
+        // A form's actions outside a form
+        FormActions {
+            x: 700
+            y: 440
+            width: 400
+
+            Button {
+                id: looseActionsButton
+
+                text: "Send"
+            }
+        }
+
+        Button {
+            id: loneButton
+
+            x: 700
+            y: 400
+            text: "Alone"
         }
 
         Track {
@@ -228,8 +390,20 @@ ShellRoot {
                 // (it has the focus already: the reason is set, as a Tab gives it)
                 holder.focusReason = Qt.TabFocusReason;
                 eq("number: Tab passes the shown number by", t.piece(nf, T.TextField)?.activeFocusOnTab, false);
+                const nrow = t.find(nf, x => x instanceof Row);
+                const ntext = t.piece(nf, T.TextField);
+                const nunit = t.find(nf, x => x instanceof Label && x.visible);
+                eq("number: as wide as its text, the text on its right edge", [nf.implicitWidth, nrow.x + nrow.width], [nrow.implicitWidth, nf.width]);
+                eq("number: an end value's look, the unit's too (secondary, tabular, dim)", [ntext.font.pixelSize, String(ntext.color), nunit?.role, nunit?.tabular, String(nunit?.color)], [Theme.textRoles.secondary.size, String(Theme.textRoles.secondary.ink), "secondary", true, String(Theme.textRoles.secondary.ink)]);
+                // (The digits' middle on the control's: view-options, where the unit's line box is taller)
+                eq("number: the unit on the digits' baseline", Math.round(nunit.mapToItem(nf, 0, nunit.baselineOffset).y), Math.round(ntext.mapToItem(nf, 0, ntext.baselineOffset).y));
+                const sf = t.piece(st, NumberField);
+                const srow = t.find(sf, x => x instanceof Row);
+                t.ok("stepper: its value centred between - and +", Math.abs(srow.x + srow.width / 2 - sf.width / 2) <= 0.5, [srow.x, srow.width, sf.width]);
                 nf.type("35");
                 eq("number: typing", nf.editing, true);
+                const box = t.find(nf, x => x instanceof Rectangle && x.visible && x.border.width > 0);
+                eq("number: the typing box typingInset past the text at the sides, the text where it was, its size kept", box ? [box.x, box.width, nrow.x + nrow.width, ntext.font.pixelSize] : null, [nrow.x - Theme.typingInset, nrow.width + 2 * Theme.typingInset, nf.width, Theme.textRoles.secondary.size]);
                 tc.keyClick(Qt.Key_Return);
                 eq("number: Enter takes 35", typedValues, [35]);
                 eq("number: the value", nf.value, 35);
@@ -374,8 +548,6 @@ ShellRoot {
                 tc.mouseClick(segs[0], segs[0].width / 2, segs[0].height / 2);
                 eq("segmented: the pointer hides it", [segRing?.shown, segPicks], [false, [1, 2, 1, 0]]);
                 eq("segmented: row height", seg.height, Theme.controlHeight);
-                seg.size = "form";
-                eq("segmented: form height", seg.height, Theme.formHeight);
                 eq("segmented: three fit", seg.fits, true);
                 seg.model = ["1", "2", "3", "4", "5"];
                 eq("segmented: five don't fit", seg.fits, false);
@@ -427,15 +599,40 @@ ShellRoot {
                 tc.mouseWheel(sl, sl.width / 2, sl.height / 2, 0, -120);
                 eq("slider: a wheel event down lowers it", Math.round(sl.level * 100), 55);
                 eq("button: row height", btn.height, Theme.controlHeight);
-                btn.size = "form";
-                eq("button: form height", btn.height, Theme.formHeight);
+                // Place.js: the container gives the size, the control only reads it
+                const heights = list => list.map(c => c.implicitHeight);
+                eq("place: in a form and its actions the form size", heights([formSeg, formNumber, formButton]), [Theme.formHeight, Theme.formHeight, Theme.formHeight]);
+                eq("place: a form's actions on their own the form size", looseActionsButton.implicitHeight, Theme.formHeight);
+                eq("place: in a row's end slot the row size", heights([rowButton, rowSeg]), [Theme.controlHeight, Theme.controlHeight]);
+                eq("place: a level row's controls the row size", heights([t.piece(levelPlace, Segmented), levelPlace.field]), [Theme.controlHeight, Theme.controlHeight]);
+                eq("place: a fold row a row high, its buttons the row size", [foldPlace.implicitHeight, t.piece(foldPlace, Button)?.implicitHeight], [Theme.rowHeight, Theme.controlHeight]);
+                eq("place: a header's part the form size", headerSeg.implicitHeight, Theme.formHeight);
+                eq("place: a header's title line end, a line of buttons and a section title's end the row size", heights([titleButton, lineButton, sectionButton]), [Theme.controlHeight, Theme.controlHeight, Theme.controlHeight]);
+                eq("place: an IconButton's confirm button at the IconButton's size in a header", headerConfirmer.confirmButton?.implicitHeight, Theme.controlHeight);
+                eq("place: nothing above, the row size", loneButton.implicitHeight, Theme.controlHeight);
+                eq("place: a field in a form boxed, in a row inline", [boxed.boxed, rowField.boxed], [true, false]);
+                t.ok("place: an inline field its text's height", rowField.implicitHeight < Theme.controlHeight && rowField.implicitHeight > 0, rowField.implicitHeight);
+                rowField.boxed = true;
+                eq("place: a field boxed in a row the row size", rowField.implicitHeight, Theme.controlHeight);
+                rowField.boxed = false;
+                // Re-parented: the size follows, and back
+                rowButton.parent = actionsPlace;
+                eq("place: a row's button moved into a form's actions takes the form size", [rowButton.place, rowButton.implicitHeight], ["form", Theme.formHeight]);
+                formButton.parent = rowPlace;
+                eq("place: a form's button moved into a row takes the row size", [formButton.place, formButton.implicitHeight], ["row", Theme.controlHeight]);
+                headerSeg.parent = rowPlace;
+                eq("place: a header's part moved into a row takes the row size", headerSeg.implicitHeight, Theme.controlHeight);
+                headerSeg.parent = formPlace;
+                eq("place: ... and into a form the form size", headerSeg.implicitHeight, Theme.formHeight);
+                loneButton.parent = headerPlace;
+                eq("place: a lone button moved into a header takes the form size", loneButton.implicitHeight, Theme.formHeight);
                 const input = t.find(search, x => x.cursorPosition !== undefined);
-                eq("field: the search line's height", search.height, Theme.rowHeight);
+                eq("field: the search line's height", searchLine.height, Theme.rowHeight);
                 t.ok("field: the text a line tall", input.height >= input.contentHeight && input.contentHeight > 0, [input.height, input.contentHeight]);
                 t.ok("number: its text a line tall", t.find(nf, x => x instanceof TextInput).height > 0);
-                eq("field: the text on the text column", Math.round(input.mapToItem(search, 0, 0).x), Theme.rowPadding + Theme.rowIconSize + Theme.rowPadding);
+                eq("field: the text on the text column", Math.round(input.mapToItem(searchLine, 0, 0).x), Theme.rowPadding + Theme.rowIconSize + Theme.rowPadding);
                 const glyph = t.find(search, x => x instanceof Icon && x.visible);
-                const mid = glyph.mapToItem(search, glyph.width / 2, 0).x;
+                const mid = glyph.mapToItem(searchLine, glyph.width / 2, 0).x;
                 t.ok("field: the glyph centred in the lead column (to a pixel)", Math.abs(mid - (Theme.rowPadding + Theme.rowIconSize / 2)) <= 1, mid);
                 eq("field: no back button", t.pieces(search, IconButton).filter(b => b.visible).length, 0);
                 search.backTo = "Firefox";
@@ -446,6 +643,7 @@ ShellRoot {
                 eq("field: the boxed height", boxed.height, Theme.formHeight);
                 const box = t.find(boxed, x => x.border !== undefined && x.radius === Theme.controlRadius);
                 eq("field: the box's corners", box?.radius, Theme.controlRadius);
+                eq("field: boxed, its text on the row inset", Math.round(t.piece(boxed, T.TextField)?.mapToItem(box, 0, 0).x ?? -1), Theme.rowPadding);
                 eq("field: no Browse", t.pieces(boxed, Button).filter(b => b.visible).length, 0);
                 boxed.browse = true;
                 const browse = t.pieces(boxed, Button).find(b => b.visible);
@@ -456,7 +654,7 @@ ShellRoot {
                 tc.mouseClick(browse, browse.width / 2, browse.height / 2);
                 eq("field: Browse clicked", browses, 1);
                 eq("track: a pill", track.radius, track.height / 2);
-                eq("hoverfill: the hover level", hex(hf.color), hex(Theme.lift));
+                eq("hoverfill: the hover level", hex(hf.color), hex(Theme.hover));
                 hf.pressed = true;
                 eq("hoverfill: the press shade", hex(hf.color), hex(Theme.pressShade));
             }]

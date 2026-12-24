@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 
 import qs.island
 import qs.lib
@@ -10,10 +9,13 @@ import qs.registry
 import qs.theme
 import qs.widgets
 
-// Peek: one row with only what changed, shown for a moment in place of the bar. A level or status peek shows
-// its PeekSpec.present; a wide peek its content (PeekContent). The pointer holds it; a click goes to the
-// content, else opens what the PeekSpec opens; scroll up or middle click dismisses. IslandBody has two, so
-// one fades out while the other comes in.
+// Peek: a sheet holding one row with only what changed, shown for a moment in place of the bar. A level or
+// status peek is a LevelRow showing its PeekSpec.present; a wide peek a two-line ItemRow from its content
+// (PeekContent): the lead, the two lines, the content's controls in the row's end slot, on the row's own line
+// under the texts when beside them the title would keep fewer than three words (`slotWraps`). The sheet is as
+// high as its row and adds no padding; its radius is the panel's. The row neither lights nor takes a click: the
+// pointer holds the peek, a click goes to the content, else opens what the PeekSpec opens; scroll up or middle
+// click dismisses. IslandBody has two, so one fades out while the other comes in.
 IslandView {
     id: root
 
@@ -44,9 +46,10 @@ IslandView {
     readonly property bool isStatus: spec?.shape === "status"
     readonly property bool wide: IslandState.widePeeks.includes(kind)
     readonly property var look: isLevel || isStatus ? PeekKinds.look(kind, info) : ({})
-    readonly property int padding: wide ? Theme.notificationPeekPadding : Theme.peekPadding
-    // Beside the two lines the first line would keep fewer than three words
-    readonly property bool slotBelow: wide && (content?.slotWraps ?? false) && content.present && content.slotShown && implicitWidth - 2 * padding - Theme.peekIconSize - 2 * wideRow.columnSpacing - Math.ceil(contentLoader.implicitWidth) < Math.ceil(threeWords.advanceWidth)
+    // The row it holds
+    readonly property Item row: wide ? wideRow : levelRow
+    // The content on its own line under the texts
+    readonly property bool slotBelow: wideRow.endBelow
 
     readonly property PeekContent content: contentLoader.item as PeekContent
     // Until then the controls show disabled
@@ -71,18 +74,6 @@ IslandView {
 
     function iconName(): string {
         return isLevel || isStatus ? String(look.icon ?? "") : "";
-    }
-
-    function title(): string {
-        return content ? content.title : "";
-    }
-
-    function line(): string {
-        return content ? content.line : "";
-    }
-
-    function firstWords(text: string, n: int): string {
-        return text.trim().split(/\s+/).slice(0, n).join(" ");
     }
 
     // A click before the controls are armed was meant for what was there before
@@ -119,8 +110,8 @@ IslandView {
     }
 
     implicitWidth: wide ? Theme.notificationPeekWidth : Theme.peekWidth
-    implicitHeight: wide ? Theme.notificationPeekHeight + (slotBelow ? contentLoader.implicitHeight + wideRow.rowSpacing : 0) : Theme.peekHeight
-    radius: wide ? Theme.notificationPeekRadius : Theme.peekRadius
+    implicitHeight: row.implicitHeight
+    radius: Theme.panelRadius
 
     HoverHandler {
         id: hover
@@ -150,8 +141,7 @@ IslandView {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        horizontalPadding: root.padding
+        anchors.top: parent.top
         visible: root.isLevel || root.isStatus
         enabled: false
         icon: root.iconName()
@@ -170,77 +160,41 @@ IslandView {
         when: root.isStatus
     }
 
-    TextMetrics {
-        id: threeWords
-
-        font.family: Theme.font
-        font.pixelSize: Theme.smallFontSize
-        font.weight: Font.DemiBold
-        text: root.firstWords(root.title(), 3)
-    }
-
-    GridLayout {
+    ItemRow {
         id: wideRow
 
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.leftMargin: root.padding
-        anchors.rightMargin: root.padding
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.top: parent.top
         visible: root.wide
-        columns: 3
-        columnSpacing: Theme.rowPadding
-        rowSpacing: Theme.gap
+        lines: 2
+        clickable: false
+        title: root.content?.title ?? ""
+        titleTone: root.content?.titleTone ?? ""
+        titleTabular: root.content?.tabularTitle ?? false
+        subtitle: root.content?.line ?? ""
+        subtitleColor: Theme.inkDim
+        subtitleStyled: root.content?.richLine ?? false
+        subtitleTabular: root.content?.tabular ?? false
+        end: contentLoader
+        endWraps: root.content?.slotWraps ?? false
 
-        NotificationIcon {
-            Layout.row: 0
-            Layout.column: 0
+        lead: NotificationIcon {
             opacity: root.content?.present ?? false ? 1 : 0
-            size: Theme.peekIconSize
-            radius: Theme.peekPictureRadius
             image: root.content?.leadImage ?? ""
             icon: root.content?.leadIcon ?? ""
             app: root.content?.leadApp ?? ""
         }
+    }
 
-        ColumnLayout {
-            Layout.row: 0
-            Layout.column: 1
-            Layout.fillWidth: true
-            spacing: Theme.gapTight
+    // Left out while it has nothing to show (the row places it). Synchronous: the content is there as soon as
+    // the kind is.
+    Loader {
+        id: contentLoader
 
-            Label {
-                Layout.fillWidth: true
-                text: root.title()
-                color: root.content?.titleColor ?? Theme.ink
-                tabular: root.content?.tabularTitle ?? false
-                font.pixelSize: Theme.smallFontSize
-                font.weight: Font.DemiBold
-                textFormat: Text.PlainText
-            }
-
-            Label {
-                Layout.fillWidth: true
-                visible: text !== ""
-                text: root.line()
-                color: Theme.inkDim
-                tabular: root.content?.tabular ?? false
-                font.pixelSize: Theme.tinyFontSize
-                textFormat: root.content?.richLine ? Text.StyledText : Text.PlainText
-            }
-        }
-
-        // Left out while it has nothing to show. Synchronous: the content is there as soon as the kind is.
-        Loader {
-            id: contentLoader
-
-            Layout.row: root.slotBelow ? 1 : 0
-            Layout.column: root.slotBelow ? 1 : 2
-            Layout.alignment: root.slotBelow ? Qt.AlignLeft | Qt.AlignVCenter : Qt.AlignVCenter
-            source: root.spec?.content ?? ""
-            visible: (root.content?.present ?? false) && root.content.slotShown
-            enabled: !(root.content?.takesClicks ?? false) || root.armed
-        }
+        source: root.spec?.content ?? ""
+        visible: (root.content?.present ?? false) && root.content.slotShown
+        enabled: !(root.content?.takesClicks ?? false) || root.armed
     }
 
     Binding {

@@ -252,7 +252,6 @@ Form {
 
         Choice {
             form: joinForm
-            size: "form"
             options: [
                 {
                     value: "open",
@@ -278,7 +277,6 @@ Form {
 
         Choice {
             form: joinForm
-            size: "form"
             options: [
                 {
                     value: "peap",
@@ -300,7 +298,6 @@ Form {
 
         Choice {
             form: joinForm
-            size: "form"
             options: Network.phase2Methods[root.eap].map(m => ({
                         value: m,
                         label: root.phase2Labels[m]
@@ -341,7 +338,6 @@ Form {
 
         Choice {
             form: joinForm
-            size: "form"
             options: [
                 {
                     value: "system",
@@ -418,28 +414,24 @@ Form {
 
         Button {
             visible: root.kind === "" && root.network !== null && root.network.known
-            size: "form"
             text: "Forget"
             onClicked: Network.forget(root.network)
         }
 
         Button {
             visible: root.kind === ""
-            size: "form"
             text: "Disconnect"
             onClicked: Network.disconnect(root.network)
         }
 
         Button {
             visible: root.kind !== ""
-            size: "form"
             text: "Cancel"
             onClicked: root.cancel()
         }
 
         Button {
             visible: root.showFields && !root.busy
-            size: "form"
             kind: "primary"
             text: "Join"
             enabled: root.ready

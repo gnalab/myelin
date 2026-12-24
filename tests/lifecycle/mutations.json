@@ -115,8 +115,22 @@
  "look-pinned-lead-in-body": [
   [
    "island/views/SharedPanelView.qml",
-   "    header: Item {\n",
-   "    Item {\n"
+   "const pinned = leadPinned ? [leadSection] : [];",
+   "const pinned = [];"
+  ]
+ ],
+ "look-body-unordered": [
+  [
+   "island/views/SharedPanelView.qml",
+   "        for (const s of inBody.slice(k)) {\n            s.parent = null;\n            s.parent = column;\n        }\n",
+   ""
+  ]
+ ],
+ "look-unpinned-stays-in-header": [
+  [
+   "island/views/SharedPanelView.qml",
+   "            if (!pinned.includes(s) && s.parent !== column)\n                s.parent = column;\n",
+   ""
   ]
  ],
  "look-switch-unnamed": [
@@ -149,5 +163,12 @@
  ],
  "notif-broken-history-sweeps": [
   ["modules/notifications/Notifications.qml", "        if (list !== null)\n            store.sweepImages(", "        store.sweepImages("]
+ ],
+ "look-lone-lead-pinned": [
+  [
+   "island/views/SharedPanelView.qml",
+   "leadSection.pinned && shown.length > 1",
+   "leadSection.pinned"
+  ]
  ]
 }

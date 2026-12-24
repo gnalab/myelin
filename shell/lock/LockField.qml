@@ -6,17 +6,19 @@ import qs.services
 import qs.theme
 import qs.widgets
 
+import "../lib/LockUnit.js" as LockUnit
+
 // The lock's password field: a bullet per typed character and a caret ("Password" while empty), the Caps
 // Lock glyph while on, the layout's short name with more than one layout. Checking: dimmed, the submitted
 // length's bullets, no ring or caret, kept until the unlock once PAM accepted. Wrong: a bad ring and tint,
-// two shakes. It shows what Lock holds; keys go to LockContent's hidden field.
+// two shakes. It shows what Lock holds; keys go to LockContent's hidden field. Sized in the lock surface's L.
 Item {
     id: root
 
     // The Lock service, or LeaveCurtain's still copy of it
     property var source: Lock
-    // LockContent's L in px
-    property real unit: 18
+    // L in px, the lock surface's
+    readonly property real unit: LockUnit.of(root)
 
     readonly property string mode: source.state
     readonly property bool checking: mode === "verifying"
@@ -29,25 +31,20 @@ Item {
     // The caret blinks only then
     property bool shown: true
 
-    // `n` L in whole px
-    function l(n: real): int {
-        return Math.round(n * unit);
-    }
-
     // The gallery calls it before a grab
     function restartBlink(): void {
         caret.on = true;
         blink.restart();
     }
 
-    implicitWidth: l(Theme.lockFieldWidth)
-    implicitHeight: l(Theme.lockFieldHeight)
+    implicitWidth: Theme.lockPx(Theme.lockFieldWidth, unit)
+    implicitHeight: Theme.lockPx(Theme.lockFieldHeight, unit)
     opacity: checking ? Theme.disabledOpacity : 1
 
     transform: Shake {
         id: shake
 
-        distance: root.l(Theme.lockShake)
+        distance: Theme.lockPx(Theme.lockShake, root.unit)
     }
 
     Connections {
@@ -66,7 +63,7 @@ Item {
         anchors.fill: parent
         radius: height / 2
         color: root.wrong ? Theme.badSoft : Theme.track
-        border.width: root.checking ? 0 : Math.max(1, root.l(Theme.lockFieldBorder))
+        border.width: root.checking ? 0 : Math.max(1, Theme.lockPx(Theme.lockFieldBorder, root.unit))
         border.color: root.wrong ? Theme.bad : Theme.accent
     }
 
@@ -74,13 +71,12 @@ Item {
         id: text
 
         anchors.verticalCenter: parent.verticalCenter
-        x: root.l(Theme.lockFieldPadding)
-        width: Math.min(implicitWidth, side.x - x - root.l(Theme.lockFieldPadding))
+        x: Theme.lockPx(Theme.lockFieldPadding, root.unit)
+        width: Math.min(implicitWidth, side.x - x - Theme.lockPx(Theme.lockFieldPadding, root.unit))
         text: root.bullets > 0 ? "•".repeat(root.bullets) : "Password"
-        color: root.bullets === 0 ? Theme.inkMuted : Theme.ink
+        role: root.bullets > 0 ? "lockBullets" : "lockBody"
+        tone: root.bullets > 0 ? "" : "muted"
         elide: Text.ElideLeft
-        font.pixelSize: root.l(Theme.lockTextSize)
-        font.letterSpacing: root.bullets > 0 ? root.l(Theme.lockBulletSpacing) : 0
     }
 
     Rectangle {
@@ -91,7 +87,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         x: root.bullets > 0 ? text.x + text.width + Theme.lockCaretWidth : text.x
         width: Theme.lockCaretWidth
-        height: root.l(Theme.lockTextSize)
+        height: text.font.pixelSize
         color: Theme.ink
         visible: on && !root.checking
     }
@@ -112,14 +108,14 @@ Item {
         id: side
 
         anchors.verticalCenter: parent.verticalCenter
-        x: parent.width - root.l(Theme.lockFieldPadding) - width
-        spacing: root.l(Theme.lockFieldPadding) / 2
+        x: parent.width - Theme.lockPx(Theme.lockFieldPadding, root.unit) - width
+        spacing: Theme.lockPx(Theme.lockFieldPadding, root.unit) / 2
 
         Icon {
             objectName: "lockCaps"
             anchors.verticalCenter: parent.verticalCenter
-            width: root.l(Theme.lockGlyphSize)
-            height: root.l(Theme.lockGlyphSize)
+            width: Theme.lockPx(Theme.lockGlyphSize, root.unit)
+            height: Theme.lockPx(Theme.lockGlyphSize, root.unit)
             visible: root.caps
             name: "keyboard"
             color: Theme.warn
@@ -129,9 +125,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             visible: root.layouts
             text: Compositor.layoutShort
-            color: Theme.inkDim
-            font.pixelSize: root.l(Theme.lockLayoutSize)
-            font.weight: Font.Bold
+            role: "lockCaption"
         }
     }
 }

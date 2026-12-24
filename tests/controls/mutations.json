@@ -67,7 +67,7 @@
   ["controls/Chip.qml", "readonly property bool lit: active || menuOpen", "readonly property bool lit: active"]
  ],
  "segmented-form": [
-  ["controls/Segmented.qml", "implicitHeight: size === \"form\" ? Theme.formHeight : Theme.controlHeight", "implicitHeight: Theme.controlHeight"]
+  ["controls/Segmented.qml", "implicitHeight: place === \"row\" ? Theme.controlHeight : Theme.formHeight", "implicitHeight: Theme.controlHeight"]
  ],
  "segmented-fits": [
   ["controls/Segmented.qml", "readonly property bool fits: model.length <= maxSegments &&", "readonly property bool fits: true &&"]
@@ -82,13 +82,13 @@
   ["controls/Slider.qml", "model: root.stepped ? root.steps : 0", "model: 0"]
  ],
  "button-form": [
-  ["controls/Button.qml", "implicitHeight: size === \"form\" ? Theme.formHeight : Theme.controlHeight", "implicitHeight: Theme.controlHeight"]
+  ["controls/Button.qml", "implicitHeight: place === \"row\" ? Theme.controlHeight : Theme.formHeight", "implicitHeight: Theme.controlHeight"]
  ],
  "field-grid": [
-  ["controls/Field.qml", "anchors.leftMargin: root.underline || root.boxed ? Theme.rowPadding : 0", "anchors.leftMargin: root.underline || root.boxed ? Theme.gap : 0"]
+  ["controls/Field.qml", "anchors.leftMargin: root.boxed ? Theme.rowPadding : 0", "anchors.leftMargin: root.boxed ? Theme.lineGap : 0"]
  ],
  "field-box": [
-  ["controls/Field.qml", "implicitHeight: underline ? Theme.rowHeight : boxed ? Theme.formHeight : row.implicitHeight", "implicitHeight: underline ? Theme.rowHeight : boxed ? Theme.controlHeight : row.implicitHeight"]
+  ["controls/Field.qml", "implicitHeight: !boxed ? row.implicitHeight : place === \"row\" ? Theme.controlHeight : Theme.formHeight", "implicitHeight: !boxed ? row.implicitHeight : Theme.controlHeight"]
  ],
  "field-back": [
   ["controls/Field.qml", "onClicked: root.back()", "onClicked: {}"]
@@ -100,7 +100,7 @@
   ["widgets/Track.qml", "    radius: height / 2\n    color: Theme.track", "    radius: 0\n    color: Theme.track"]
  ],
  "hoverfill-press": [
-  ["controls/HoverFill.qml", "color: pressed ? Theme.pressShade : Theme.lift", "color: Theme.lift"]
+  ["controls/HoverFill.qml", "color: pressed ? Theme.pressShade : Theme.hover", "color: Theme.hover"]
  ],
  "chip-no-elide": [
   ["controls/Chip.qml", "width: Math.max(0, Math.min(Math.ceil(implicitWidth), root.width - 2 * Theme.chipPadding - root.restWidth))", "width: Math.ceil(implicitWidth)"]
@@ -143,5 +143,75 @@
  ],
  "slider-wheel-no-handler": [
   ["controls/Slider.qml", "onWheel: event => root.wheel(event)", "onWheel: event => {}"]
+ ],
+ "number-width-padded": [
+  ["controls/NumberField.qml", "    implicitWidth: typingRow.implicitWidth\n", "    implicitWidth: typingRow.implicitWidth + 2 * Theme.typingInset\n"]
+ ],
+ "number-body-look": [
+  ["controls/NumberField.qml", "font: Theme.roleFont(\"secondary\", true)", "font: Theme.roleFont(\"body\", true)"]
+ ],
+ "number-box-inside": [
+  ["controls/NumberField.qml", "        anchors.leftMargin: -Theme.typingInset\n        anchors.rightMargin: -Theme.typingInset\n", ""]
+ ],
+ "stepper-value-right": [
+  ["controls/Stepper.qml", "            horizontalAlignment: Qt.AlignHCenter\n", ""]
+ ],
+ "header-field-low": [
+  ["patterns/PanelHeader.qml", "column.implicitHeight > 0 ? Math.max(Theme.rowHeight, column.implicitHeight) : 0", "column.implicitHeight"]
+ ],
+ "place-farthest": [
+  ["lib/Ancestor.js", "    for (let p = item ? item.parent : null; p; p = p.parent) {\n        if (test(p))\n            return p;\n    }\n    return null;", "    let far = null;\n    for (let p = item ? item.parent : null; p; p = p.parent) {\n        if (test(p))\n            far = p;\n    }\n    return far;"]
+ ],
+ "place-default-form": [
+  ["lib/Place.js", "return p ? p.place : \"row\";", "return p ? p.place : \"form\";"]
+ ],
+ "place-form-unmarked": [
+  ["patterns/Form.qml", "readonly property string place: \"form\"", "readonly property string place: \"\""]
+ ],
+ "place-actions-unmarked": [
+  ["patterns/FormActions.qml", "readonly property string place: \"form\"", "readonly property string place: \"\""]
+ ],
+ "place-header-unmarked": [
+  ["patterns/PanelHeader.qml", "readonly property string place: \"line\"", "readonly property string place: \"\""]
+ ],
+ "place-row-unmarked": [
+  ["patterns/ItemRow.qml", "readonly property string place: \"row\"", "readonly property string place: \"\""]
+ ],
+ "place-level-unmarked": [
+  ["patterns/LevelRow.qml", "readonly property string place: \"row\"", "readonly property string place: \"\""]
+ ],
+ "place-fold-unmarked": [
+  ["patterns/FoldRow.qml", "readonly property string place: \"row\"", "readonly property string place: \"\""]
+ ],
+ "place-buttonline-unmarked": [
+  ["patterns/ButtonLine.qml", "readonly property string place: \"row\"", "readonly property string place: \"\""]
+ ],
+ "place-headerline-end-unmarked": [
+  ["patterns/HeaderLine.qml", "readonly property string place: \"row\"", "readonly property string place: \"\""]
+ ],
+ "place-section-end-unmarked": [
+  ["patterns/Section.qml", "readonly property string place: \"row\"", "readonly property string place: \"\""]
+ ],
+ "place-iconbutton-unmarked": [
+  ["controls/IconButton.qml", "readonly property string place: \"row\"", "readonly property string place: \"\""]
+ ],
+ "place-number-fixed": [
+  ["controls/NumberField.qml", "implicitHeight: place === \"row\" ? Theme.controlHeight : Theme.formHeight", "implicitHeight: Theme.controlHeight"]
+ ],
+ "place-field-not-boxed": [
+  ["controls/Field.qml", "property bool boxed: place === \"form\"", "property bool boxed: false"]
+ ],
+ "place-field-boxed-row-form": [
+  ["controls/Field.qml", "implicitHeight: !boxed ? row.implicitHeight : place === \"row\" ? Theme.controlHeight : Theme.formHeight", "implicitHeight: !boxed ? row.implicitHeight : Theme.formHeight"]
+ ],
+ "fold-control-high": [
+  ["patterns/FoldRow.qml", "    implicitHeight: Theme.rowHeight\n", "    implicitHeight: Math.max(Theme.controlHeight, ...slots.map(s => s?.implicitHeight ?? 0))\n"]
+ ],
+ "number-unit-centred": [
+  [
+   "controls/NumberField.qml",
+   "            anchors.baseline: input.baseline\n",
+   "            anchors.verticalCenter: input.verticalCenter\n"
+  ]
  ]
 }

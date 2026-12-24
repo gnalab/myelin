@@ -1,6 +1,7 @@
 import QtQuick
 
 import qs.island
+import qs.services
 
 PanelSection {
     id: root
@@ -10,7 +11,7 @@ PanelSection {
 
     objectName: "b"
     title: "Probe B"
-    pinned: true
+    pinned: Settings.values.probe_look_b?.pinned ?? true
 
     onOpened: opens++
     onClosed: closes++

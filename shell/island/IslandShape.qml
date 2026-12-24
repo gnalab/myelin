@@ -96,7 +96,7 @@ Item {
 
         ShapePath {
             fillColor: Theme.surface
-            strokeColor: Theme.border
+            strokeColor: Theme.hairline
             strokeWidth: 1
 
             PathSvg {
@@ -124,7 +124,7 @@ Item {
         opacity: Math.min(1, root.lipDepth / Theme.lipShoulderHeight)
 
         Repeater {
-            model: Theme.separator === "groove" ? [Theme.grooveDark, Theme.grooveLight] : [Theme.separatorHairline]
+            model: Theme.separator === "groove" ? [Theme.grooveDark, Theme.grooveLight] : [Theme.divider]
 
             Rectangle {
                 id: line

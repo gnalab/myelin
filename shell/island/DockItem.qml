@@ -5,7 +5,8 @@ import QtQuick
 import qs.theme
 import qs.widgets
 
-// One dock icon: a dockItemSize square (hit target and hover disc), the glyph in the middle. A left click
+// One dock icon: a dockItemSize square (hit target and hover disc), the glyph (iconMedium) in the middle, its
+// count a Badge. A left click
 // opens or closes its state, other buttons do nothing. The open one has no disc (the frame's tab is its
 // highlight) and an accent glyph. Hovered, it names its state in the caption slot.
 Item {
@@ -43,9 +44,6 @@ Item {
             discOut.start();
     }
 
-    onPulsesChanged: if (Theme.pulseDuration > 0)
-        pulse.restart()
-
     Rectangle {
         id: disc
 
@@ -75,54 +73,16 @@ Item {
         id: glyph
 
         anchors.centerIn: parent
-        width: Theme.dockIconSize
-        height: Theme.dockIconSize
+        width: Theme.iconMedium
+        height: Theme.iconMedium
         name: root.icon
         color: root.open ? Theme.accentInk : root.color
     }
 
-    // Its right edge stays put, so a wider count ("99+") grows over its own glyph, not into the next icon
-    Rectangle {
-        id: badgeDot
-
-        visible: root.count > 0
-        x: glyph.x + glyph.width + Theme.gap - width
-        y: glyph.y - Theme.gapSmall
-        width: Math.max(Theme.badgeSize, badge.implicitWidth + Theme.gapSmall)
-        height: Theme.badgeSize
-        radius: height / 2
-        color: Theme.accent
-
-        Label {
-            id: badge
-
-            anchors.centerIn: parent
-            text: root.count > 99 ? "99+" : root.count
-            color: Theme.inkOnAccent
-            tabular: true
-            font.pixelSize: Theme.badgeFontSize
-            font.weight: Font.Bold
-        }
-    }
-
-    // 1 -> 1.3 -> 1 over pulseDuration
-    SequentialAnimation {
-        id: pulse
-
-        NumberAnimation {
-            target: badgeDot
-            property: "scale"
-            to: 1.3
-            duration: Theme.pulseDuration / 2
-            easing.type: Easing.OutCubic
-        }
-        NumberAnimation {
-            target: badgeDot
-            property: "scale"
-            to: 1
-            duration: Theme.pulseDuration / 2
-            easing.type: Easing.InOutCubic
-        }
+    Badge {
+        over: glyph
+        count: root.count
+        pulses: root.pulses
     }
 
     HoverHandler {

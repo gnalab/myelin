@@ -6,7 +6,7 @@ import Quickshell
 import qs.services
 import qs.theme
 
-// A DimWindow on every monitor while Idle.dimmed and during the lift (the first input fades it out over
+// A DimWindow on every monitor while Idle.dimmed and while it brightens (the first input fades it out over
 // idleLiftDuration; dimmed again, it turns back from where it is). On `mainOutput` it leaves `hole` out.
 Scope {
     id: root
@@ -14,7 +14,7 @@ Scope {
     property string mainOutput: ""
     property rect hole: Qt.rect(0, 0, 0, 0)
 
-    // While dimmed and until the lift has run
+    // While dimmed and until it has brightened
     property bool shown: Idle.dimmed
 
     Connections {
@@ -22,16 +22,16 @@ Scope {
 
         function onDimmedChanged(): void {
             if (Idle.dimmed) {
-                lift.stop();
+                brighten.stop();
                 root.shown = true;
             } else {
-                lift.restart();
+                brighten.restart();
             }
         }
     }
 
     Timer {
-        id: lift
+        id: brighten
 
         interval: Theme.idleLiftDuration
         onTriggered: root.shown = false

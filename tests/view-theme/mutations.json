@@ -100,15 +100,15 @@
  "theme-no-wrap": [
   [
    "island/views/ThemeView.qml",
-   "        move(delta, true);\n        if (rows[selected]?.head)\n            move(delta, true);\n",
-   "        move(delta, false);\n        if (rows[selected]?.head)\n            move(delta, false);\n"
+   "move(event.key === Qt.Key_Down || event.key === Qt.Key_J ? 1 : -1, true);",
+   "move(event.key === Qt.Key_Down || event.key === Qt.Key_J ? 1 : -1, false);"
   ]
  ],
  "theme-no-clamp-on-count": [
   [
    "island/views/ThemeView.qml",
-   "        selected = Math.min(selected, Math.max(0, count - 1));\n",
-   ""
+   "    onCountChanged: selected = Math.min(selected, Math.max(0, count - 1))\n",
+   "    onCountChanged: {}\n"
   ]
  ],
  "theme-no-reset-on-open": [
@@ -155,9 +155,9 @@
  ],
  "theme-ring-always": [
   [
-   "island/views/ThemeRow.qml",
-   "                        visible: preset.chosen\n",
-   "                        visible: true\n"
+   "widgets/Swatch.qml",
+   "        visible: root.selected\n",
+   "        visible: true\n"
   ]
  ],
  "theme-field-no-commit": [
@@ -241,7 +241,7 @@
  "theme-typing-unset": [
   [
    "island/views/ThemeRow.qml",
-   "                value: field.activeFocus\n",
+   "                value: accent.field.activeFocus\n",
    "                value: false\n"
   ]
  ],
@@ -250,20 +250,6 @@
    "island/views/ThemeView.qml",
    "        if (ctrl || typing)\n",
    "        if (ctrl)\n"
-  ]
- ],
- "theme-export-move-onto-head": [
-  [
-   "island/views/ThemeView.qml",
-   "        move(delta, true);\n        if (rows[selected]?.head)\n            move(delta, true);\n",
-   "        move(delta, true);\n"
-  ]
- ],
- "theme-export-hover-head": [
-  [
-   "island/views/ThemeView.qml",
-   "                if (!root.rows[index]?.head)\n                    root.selected = index;\n",
-   "                root.selected = index;\n"
   ]
  ],
  "theme-export-enter-only-on": [
@@ -285,13 +271,6 @@
    "island/views/ThemeView.qml",
    "        if (ctrl && event.key === Qt.Key_C && rows[selected]?.target) {",
    "        if (false) {"
-  ]
- ],
- "theme-export-selection-on-head": [
-  [
-   "island/views/ThemeView.qml",
-   "        if (rows[selected]?.head)\n            selected -= 1;\n",
-   ""
   ]
  ],
  "theme-export-no-note": [
@@ -329,11 +308,46 @@
    ""
   ]
  ],
- "theme-export-head-row": [
+ "theme-export-reveal-in-own-list": [
   [
-   "island/views/ThemeItem.qml",
-   "    readonly property var row: modelData.head ? null : loader.item\n",
-   "    readonly property var row: loader.item\n"
+   "island/views/ThemeView.qml",
+   "            exportList.reveal(index - keyRows.length, ahead);\n",
+   "            list.reveal(index, ahead);\n"
+  ]
+ ],
+ "theme-export-hover-index": [
+  [
+   "island/views/ThemeView.qml",
+   "onPicked: index => root.selected = root.keyRows.length + index",
+   "onPicked: index => root.selected = index"
+  ]
+ ],
+ "theme-level-padded-in-row": [
+  [
+   "patterns/LevelRow.qml",
+   "horizontalPadding: inRow ? 0 : Theme.rowPadding",
+   "horizontalPadding: Theme.rowPadding"
+  ]
+ ],
+ "theme-end-not-shared": [
+  [
+   "patterns/ItemRow.qml",
+   "    readonly property int endShare: Math.round(width * Theme.rowDetailShare)\n",
+   "    readonly property int endShare: -1\n"
+  ]
+ ],
+ "theme-swatch-no-ring-room": [
+  [
+   "widgets/Swatch.qml",
+   "(selectable ? 2 * Theme.selectedBorder : 0)",
+   "0"
+  ]
+ ],
+ "theme-swatches-row-gap": [
+  [
+   "patterns/ColourField.qml",
+   "    spacing: Theme.lineGap\n",
+   "    spacing: Theme.rowPadding\n"
   ]
  ]
 }

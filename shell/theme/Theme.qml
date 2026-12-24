@@ -13,6 +13,8 @@ import "Oklab.js" as Oklab
 // island.radius) and fractions of the output (limits only); px() applies island.scale to the first two;
 // 1 px lines stay 1 px at any scale.
 Singleton {
+    id: theme
+
     // No role name starts with "on": QML reads a property on<Name> beside <name> as a signal handler and it
     // stays black. GNOME's color-scheme "default" and "prefer-light" are light; "prefer-dark" and unset dark.
     readonly property bool gnomeLight: GnomeTheme.colorScheme === "default" || GnomeTheme.colorScheme === "prefer-light"
@@ -107,8 +109,6 @@ Singleton {
     // A selected row or raised segment; a hovered row or dock icon
     readonly property color selection: Qt.alpha(roles.text, alphaMedium)
     readonly property color hover: Qt.alpha(roles.text, alphaFaint)
-    readonly property color openRow: Qt.alpha(roles.text, alphaMedium)
-    readonly property color border: Qt.alpha(roles.text, alphaSoft)
     // Text and icons: primary; secondary; hints and labels
     readonly property color ink: roles.ink
     readonly property color inkDim: roles.inkDim
@@ -138,16 +138,12 @@ Singleton {
     readonly property color divider: Qt.alpha(ink, alphaMedium)
     readonly property color hairline: Qt.alpha(ink, alphaSoft)
     readonly property color dotIdle: Qt.alpha(ink, 0.36)
-    // island.separator: the hairline, or the groove's dark line and the lighter one under it
-    readonly property color separatorHairline: Qt.alpha(ink, alphaMedium)
+    // island.separator: "hairline" draws in divider; "groove" in its dark line and the lighter one under it
     readonly property color grooveDark: light ? Qt.rgba(0, 0, 0, 0.15) : Qt.rgba(0, 0, 0, 0.5)
     readonly property color grooveLight: light ? Qt.rgba(1, 1, 1, 0.9) : Qt.alpha(ink, 0.07)
     // "auto": the groove on a dark surface, the hairline on a light one
     readonly property string separator: Settings.values.island.separator !== "auto" ? Settings.values.island.separator : surfaceSolid.hslLightness > ink.hslLightness ? "hairline" : "groove"
-    // A segmented track's border; the hover fill of every control and row and the press shade over it;
-    // a danger button's fill and border
-    readonly property color fillBorder: Qt.alpha(ink, alphaFaint)
-    readonly property color lift: Qt.alpha(ink, alphaFaint)
+    // The press shade over a hover fill; a danger button's fill and border
     readonly property color pressShade: Qt.rgba(0, 0, 0, 0.15)
     readonly property color badSoft: Qt.alpha(bad, 0.12)
     readonly property color badBorder: Qt.alpha(bad, 0.30)
@@ -159,15 +155,144 @@ Singleton {
     readonly property var tabularDigits: ({
             "tnum": 1
         })
-    readonly property int fontSize: px(unit)
-    readonly property int smallFontSize: px(unit - 1)
-    readonly property int tinyFontSize: px(unit - 2)
-    readonly property int titleFontSize: px(unit + 1)
-    readonly property int badgeFontSize: px(7)
     // A size of k units is px(k * unit)
     readonly property int unit: Settings.values.fonts.size
     // "caps": section labels in small letter-spaced capitals, else sentence-case bold
     readonly property bool capsLabels: Settings.values.theme.labels === "caps"
+
+    // Text roles (Label.role), one look each: size, weight, ink, family, letterSpacing, lineBox, wrapBox.
+    // title (a panel's name), body (a row's title), strong (body in DemiBold: the clock, a bar part's word),
+    // code (body in the mono font: a command, keys), secondary (a row's second line), secondaryCode (the mono
+    // font at caption size on a second line: a key, a path), control (a control's words, in full ink),
+    // caption (a pill's word), heading (a section title, per theme.labels), badge (a dock icon's count, on the
+    // accent; its line the ui font's alone: digits only). lineBox, a line's height
+    // (Text.FixedHeight): the taller of the ui and the mono font's line at the role's size, so a line is as
+    // tall whichever font draws it; a code role takes the box of the role it stands in for. wrapBox, the step
+    // between wrapped lines: 1.5 lines for title and body text (an open entry), else 1.3 times the size (a
+    // notification's body, a note).
+    readonly property var textRoles: {
+        const title = textRole(px(unit + 1), Font.Bold, ink, font, titleSans, titleMono, true);
+        const body = textRole(px(unit), Font.Normal, ink, font, bodySans, bodyMono, true);
+        const secondary = textRole(px(unit - 1), Font.Normal, inkDim, font, smallSans, smallMono, false);
+        const caption = textRole(px(unit - 2), Font.Normal, inkMuted, font, tinySans, tinyMono, false);
+        return {
+            title: title,
+            body: body,
+            strong: textRole(body.size, Font.DemiBold, ink, font, bodySans, bodyMono, true),
+            code: textRole(body.size, Font.Normal, ink, monoFont, bodySans, bodyMono, false),
+            secondary: secondary,
+            secondaryCode: textRole(caption.size, Font.Normal, inkDim, monoFont, smallSans, smallMono, false),
+            control: textRole(secondary.size, Font.Normal, ink, font, smallSans, smallMono, false),
+            caption: caption,
+            heading: capsLabels ? Object.assign(textRole(caption.size, Font.DemiBold, inkMuted, font, tinySans, tinyMono, false), {
+                spacing: 0.12 * caption.size
+            }) : textRole(body.size, Font.Bold, inkDim, font, bodySans, bodyMono, false),
+            badge: textRole(px(7), Font.Bold, inkOnAccent, font, badgeSans, badgeSans, false)
+        };
+    }
+
+    // A role at `size`, its boxes from the ui (`sans`) and mono metrics of the role it stands in for
+    function textRole(size: int, weight: int, ink: color, family: string, sans: FontMetrics, mono: FontMetrics, loose: bool): var {
+        const box = Math.ceil(Math.max(sans.height, mono.height));
+        // The whole ui line, as Text lays it out (FontMetrics is fractional at a device pixel ratio other than 1)
+        const wrap = loose ? Math.round(1.5 * Math.ceil(sans.height)) : Math.round(1.3 * size);
+        return {
+            size: size,
+            weight: weight,
+            ink: ink,
+            family: family,
+            spacing: 0,
+            lineBox: box,
+            wrapBox: Math.max(box, wrap)
+        };
+    }
+
+    // A role's font, for a field's text or a measure of it (TextMetrics, FontMetrics)
+    function roleFont(role: string, tabular: bool): font {
+        const r = textRoles[role];
+        return Qt.font({
+            family: r.family,
+            pixelSize: r.size,
+            weight: r.weight,
+            letterSpacing: r.spacing,
+            features: tabular ? tabularDigits : {}
+        });
+    }
+
+    // The ui and mono fonts' lines at the title, body, secondary and caption sizes; the ui font's at the badge's
+    FontMetrics {
+        id: titleSans
+
+        font: Qt.font({
+            family: theme.font,
+            pixelSize: theme.px(theme.unit + 1)
+        })
+    }
+    FontMetrics {
+        id: titleMono
+
+        font: Qt.font({
+            family: theme.monoFont,
+            pixelSize: theme.px(theme.unit + 1)
+        })
+    }
+    FontMetrics {
+        id: bodySans
+
+        font: Qt.font({
+            family: theme.font,
+            pixelSize: theme.px(theme.unit)
+        })
+    }
+    FontMetrics {
+        id: bodyMono
+
+        font: Qt.font({
+            family: theme.monoFont,
+            pixelSize: theme.px(theme.unit)
+        })
+    }
+    FontMetrics {
+        id: smallSans
+
+        font: Qt.font({
+            family: theme.font,
+            pixelSize: theme.px(theme.unit - 1)
+        })
+    }
+    FontMetrics {
+        id: smallMono
+
+        font: Qt.font({
+            family: theme.monoFont,
+            pixelSize: theme.px(theme.unit - 1)
+        })
+    }
+    FontMetrics {
+        id: tinySans
+
+        font: Qt.font({
+            family: theme.font,
+            pixelSize: theme.px(theme.unit - 2)
+        })
+    }
+    FontMetrics {
+        id: tinyMono
+
+        font: Qt.font({
+            family: theme.monoFont,
+            pixelSize: theme.px(theme.unit - 2)
+        })
+    }
+    FontMetrics {
+        id: badgeSans
+
+        font: Qt.font({
+            family: theme.font,
+            pixelSize: theme.px(7),
+            weight: Font.Bold
+        })
+    }
 
     // Every corner radius is its px value times this
     readonly property real radiusScale: Settings.values.island.radius
@@ -224,19 +349,20 @@ Singleton {
     // The tray folds icons into a +n chip before this; other parts too wide still widen the bar
     readonly property int barMaxWidth: Math.max(barMinWidth, Math.round(0.6 * screenWidth))
     readonly property int barPadding: px(16)
-    readonly property int barGroupGap: px(12)
-    readonly property int barLeftSpacing: px(14)
-    readonly property int barRightSpacing: px(10)
+    // Between the bar's parts in every zone (a status divider standing between two of them too) and around the
+    // centre
+    readonly property int barGap: px(12)
     readonly property int barDotSize: px(5)
     readonly property int barDotSpacing: px(5)
     readonly property int barDotActiveWidth: px(16)
     readonly property int trayIconSize: iconSize
-    readonly property int traySpacing: barRightSpacing
+    // Between the tray's icons, inside its part
+    readonly property int trayGap: px(10)
     readonly property int attentionDot: 2 * px(2)
     readonly property int pillHeight: px(18)
     readonly property int pillPadding: px(6)
     readonly property int statusDividerHeight: px(14)
-    // How far around a small target a pointer still counts
+    // How far around a bar target (BarHit) and around the bar's workspace dots a pointer still counts
     readonly property int hitMargin: px(4)
     readonly property int dotHitMargin: px(6)
     // The synth's dot grid; a dot's radius is not rounded (the canvas draws fractions)
@@ -246,18 +372,10 @@ Singleton {
     readonly property real synthDotRadius: 1.1 * sizeScale
     readonly property int synthRamp: px(36)
 
+    // A peek is as high as the row it holds: its widths (level and status, wide) and their limit
     readonly property int peekMaxWidth: Math.round(0.4 * screenWidth)
     readonly property int peekWidth: Math.min(px(22 * unit), peekMaxWidth)
-    readonly property int peekHeight: px(2.5 * unit)
-    readonly property int peekRadius: px(13 * radiusScale)
-    readonly property int peekPadding: px(14)
     readonly property int notificationPeekWidth: Math.min(px(28.3 * unit), peekMaxWidth)
-    readonly property int notificationPeekHeight: px(3.7 * unit)
-    readonly property int notificationPeekRadius: px(16 * radiusScale)
-    readonly property int notificationPeekPadding: px(12)
-    readonly property int peekIconSize: px(24)
-    readonly property int peekPictureRadius: smallRadius
-    readonly property int peekProgressWidth: px(56)
     // Concave fillets where a peek or the rest notch meets the top edge, shrinking as the bar floats down.
     // One scaled value, so nothing jumps when a peek grows out of the rest notch.
     readonly property int edgeFillet: px(10)
@@ -270,12 +388,14 @@ Singleton {
     readonly property int dockHeight: dockItemSize + px(4)
     readonly property int dockMargin: px(2)
     readonly property int dockPadding: px(16)
-    readonly property int dockIconSize: px(13)
     readonly property int dockIconSpacing: px(3)
     readonly property int dockGroupGap: px(5)
     readonly property int dockDividerHeight: px(10)
-    // A dock icon's count badge: height and least width
+    // A dock icon's count (Badge): its height and least width, how far it rises over its icon, the room beside
+    // its text (both sides together)
     readonly property int badgeSize: px(10)
+    readonly property int badgeRise: gapSmall
+    readonly property int badgeRoom: gapSmall
 
     // The outline (IslandShape): the dock is a lip of the bar with soft shoulders; an open panel sits in a
     // sunken frame that rises into a tab around its dock icon
@@ -284,7 +404,6 @@ Singleton {
     readonly property int lipRadius: px(14 * radiusScale)
     readonly property int frameInset: px(6)
     readonly property int frameRadius: px(9 * radiusScale)
-    readonly property int framePadding: px(10)
     readonly property int tabWidth: px(28)
     readonly property int tabRadius: px(7 * radiusScale)
     readonly property int tabFillet: px(6)
@@ -293,17 +412,16 @@ Singleton {
     // 552 px at 1.15
     readonly property int panelWidth: px(40 * unit)
     readonly property int panelRadius: px(9 * radiusScale)
-    readonly property int panelPadding: framePadding
-    readonly property int panelGap: sectionLabelGap
-    readonly property int bodyGap: gapMedium
-    readonly property int menuPadding: gap
+    readonly property int panelPadding: px(10)
     readonly property int menuRowHeight: px(30)
 
-    // Rows (ItemRow): a lead of rowIconSize with rowInset above and below keeps a row one line high
-    readonly property int rowHeight: px(2.85 * unit)
-    readonly property int rowHeightTall: px(3.85 * unit)
+    // Rows (ItemRow): a lead of rowIconSize with rowInset above and below keeps a row one line high. Each size
+    // is what it centres plus twice a whole inset, so a lead or control sits on a whole pixel: rows near
+    // 2.85 units (tall: 3.85), controls and switches inside a row, the form line around a control.
     readonly property int rowIconSize: px(20)
-    readonly property int rowInset: Math.floor((rowHeight - rowIconSize) / 2)
+    readonly property int rowInset: Math.round((px(2.85 * unit) - rowIconSize) / 2)
+    readonly property int rowHeight: rowIconSize + 2 * rowInset
+    readonly property int rowHeightTall: rowHeight + 2 * Math.round((px(3.85 * unit) - rowHeight) / 2)
     // A row's detail shrinks before the title, down to this share
     readonly property real rowDetailShare: 0.4
     // LevelRow's inline title share of the room beside the slider, so a list's sliders align
@@ -311,13 +429,8 @@ Singleton {
     readonly property int rowRadius: px(10 * radiusScale)
     readonly property int boxRadius: px(12 * radiusScale)
     readonly property int rowPadding: px(10)
-    readonly property int rowGap: gapTight
-    // At wrapLineHeight times the font's line height
+    // An open row's title, in lines
     readonly property int rowExpandedLines: 3
-    readonly property real wrapLineHeight: 1.5
-    readonly property int sectionGapAbove: sectionLabelGap
-    readonly property int sectionGapBelow: gapTight
-    readonly property int sectionLabelGap: gapMedium
     readonly property int scrollFade: px(16)
     // ScrollLane: width, thumb, thumb hovered or dragged
     readonly property int scrollBarWidth: px(3)
@@ -325,36 +438,37 @@ Singleton {
     readonly property color scrollThumbHover: Qt.alpha(ink, 0.5)
     // Rows kept in view past the selected one when keys move it
     readonly property real scrollAhead: 1.5
-    // A notifications app card: corners, padding, gap, inner corners, header height
-    readonly property int groupRadius: boxRadius
-    readonly property int groupPadding: gapSmall
-    readonly property int groupGap: gap
-    readonly property int groupInnerRadius: Math.max(0, groupRadius - groupPadding)
-    readonly property int groupHeaderHeight: controlHeight + 2 * groupPadding
     readonly property int headerHeight: px(24)
     readonly property int emptyHeight: 2 * rowHeight + rowGap
-    // In px (Text.FixedHeight), 1.3 times the font size: Qt's proportional lineHeight would multiply the
-    // font's own line height (about 1.2 times) instead
-    readonly property int bodyLineHeight: Math.round(1.3 * smallFontSize)
 
-    // Gaps, smallest first; the named spaces elsewhere point at these
+    // The gap scale, smallest first: only Theme reads it, to build the role gaps and spaces from
     readonly property int gapTight: px(2)
     readonly property int gapSmall: px(4)
     readonly property int gap: px(6)
     readonly property int gapMedium: px(8)
     readonly property int gapLarge: px(12)
+    // Between lines of one thing (a title and its second line, rows of a list); between controls in one line
+    // (buttons, chips, tiles, swatches, a menu's rows and its edge); between things (a header and what
+    // follows, sections, a Divider above and below, the body and the footer)
+    readonly property int rowGap: gapTight
+    readonly property int lineGap: gap
+    readonly property int groupGap: gapMedium
+    // Between a menu and its anchor, a submenu and its menu; between the key help's keys and what they do
+    readonly property int menuGap: gapSmall
+    readonly property int keyGap: gapLarge
 
     // Icons: alone (tray, tile); in a control; a field's, level row's or lead's glyph
     readonly property int iconSize: px(16)
     readonly property int iconSmall: px(12)
     readonly property int iconMedium: px(14)
-    readonly property int notificationPictureSize: px(26)
     // A status dot; the smaller one (a list's current item, a chip's dot)
     readonly property int statusDot: px(7)
     readonly property int statusDotSmall: px(6)
     readonly property int markSize: px(5)
     // Pictures: album art, a lead thumbnail, an expanded row's picture, a swatch, the wallpaper strip
     readonly property int coverSize: px(72)
+    // Between album art and the text beside it (MediaCard)
+    readonly property int coverGap: gapLarge
     readonly property int thumbWidth: px(20)
     readonly property int thumbHeight: px(14)
     readonly property int smallRadius: px(4 * radiusScale)
@@ -369,10 +483,12 @@ Singleton {
     readonly property int formLabelWidth: px(96)
 
     // Buttons, icon buttons and segments
-    readonly property int controlHeight: px(22)
+    readonly property int controlHeight: rowHeight - 2 * px(6)
     readonly property int controlRadius: px(6 * radiusScale)
     // The least room for a stepper's value and unit
     readonly property int stepperValueWidth: px(56)
+    // How far a typed number's box reaches past its text at the sides (into the row's padding)
+    readonly property int typingInset: gapSmall
     readonly property int buttonPadding: gapMedium
     readonly property int buttonIconGap: gapSmall
     // Concentric with the segment
@@ -387,7 +503,7 @@ Singleton {
     readonly property int holdRingSize: px(30)
     readonly property real holdRingWidth: 2.5 * sizeScale
     readonly property int switchWidth: px(34)
-    readonly property int switchHeight: pillHeight
+    readonly property int switchHeight: rowHeight - 2 * px(8)
     readonly property int switchKnob: switchHeight - 2 * px(2)
     // The whole slider height is the drag target; its mark at 100 %
     readonly property int sliderWidth: px(120)
@@ -396,54 +512,121 @@ Singleton {
     readonly property int sliderTickHeight: px(10)
     readonly property int seekHeight: px(14)
     readonly property int seekCursorWidth: px(2)
+    // Track: its length standing alone (a progress in a row's end slot), its height, the thin one (a seek bar not
+    // seekable)
+    readonly property int trackWidth: px(56)
     readonly property int trackHeight: px(4)
     readonly property int trackHeightThin: px(3)
     // A boxed field and the controls beside it
-    readonly property int formHeight: px(28)
+    readonly property int formHeight: controlHeight + 2 * px(3)
     readonly property int pictureRadius: rowRadius
     readonly property int iconButtonSize: controlHeight
     readonly property int playButtonSize: px(34)
     readonly property int chipPadding: px(10)
-    readonly property int chipGap: gap
     readonly property int focusRingWidth: px(2)
     readonly property int focusRingGap: gapTight
+    // The room a focus ring takes past its item: the Strip keeps it above and below its frames
+    readonly property int ringRoom: focusRingWidth + focusRingGap
     readonly property real disabledOpacity: 0.4
-    // Panel height, padding included: at most 55 % of the output, at least island.minHeight
+    // Panel height, padding included: at most 55 % of the output; at least a row of tiles in the padding
+    // (power with its tiles alone), or island.minHeight where that is more
     readonly property int panelMaxHeight: Math.round(0.55 * screenHeight)
-    readonly property int panelMinHeight: Math.min(px(Settings.values.island.minHeight), panelMaxHeight)
+    readonly property int panelMinHeight: Math.min(Math.max(2 * panelPadding + tileHeight, px(Settings.values.island.minHeight)), panelMaxHeight)
 
     // Lock screen, in L = screen height / 84 x lock.scale (at 1: about 12.9 at 1080, 17.1 at 1440): neither
-    // island.scale nor fonts.size reaches it; LockContent turns L into px. lockRaise lifts the column above the
-    // screen's middle.
-    readonly property real lockClockSize: 8
+    // island.scale nor fonts.size reaches it; lockPx() turns L into px with the unit of the lock surface
+    // (LockContent.lockUnit). lockRaise lifts the column above the screen's middle; lockPromptClockSize is the
+    // clock's size once prompted (lockClock scaled down to it).
     readonly property real lockPromptClockSize: 5
-    readonly property real lockDateSize: 1.2
     readonly property real lockAvatarGap: 4
     readonly property real lockAvatarSize: 5
-    readonly property real lockInitialSize: 2
     readonly property real lockNameGap: 1
-    readonly property real lockNameSize: 1
     readonly property real lockFieldGap: 2
     readonly property real lockFieldWidth: 22
     readonly property real lockFieldHeight: 2.5
     readonly property real lockFieldPadding: 1
-    readonly property real lockTextSize: 1
-    readonly property real lockLayoutSize: 0.8
     readonly property real lockGlyphSize: 1
     readonly property real lockLineGap: 1
-    readonly property real lockLineSize: 0.9
     readonly property real lockLineHeight: 1.3
     readonly property real lockLineWidth: 33
     readonly property real lockRaise: 3
-    // The field's ring, the bullets' spacing; the caret's width in px
+    // The field's ring; the caret's width in px
     readonly property real lockFieldBorder: 0.12
-    readonly property real lockBulletSpacing: 0.15
     readonly property int lockCaretWidth: 1
+    // The lock's text roles (Label.role), sizes in L: lockClock (the clock at rest), lockDate, lockInitial (the
+    // picture's initial, on the accent), lockName, lockBody (the field's text), lockBullets (its bullets, spaced
+    // apart), lockSecondary (the line under the field, lockLineHeight a line), lockCaption (the layout's short
+    // name). The lock draws only the ui font, whose own line is what lineBox measures: a role without `line`
+    // keeps it.
+    readonly property var lockRoles: ({
+            lockClock: {
+                size: 8,
+                weight: Font.Bold,
+                ink: ink
+            },
+            lockDate: {
+                size: 1.2,
+                weight: Font.DemiBold,
+                ink: ink
+            },
+            lockInitial: {
+                size: 2,
+                weight: Font.Bold,
+                ink: inkOnAccent
+            },
+            lockName: {
+                size: 1,
+                weight: Font.Bold,
+                ink: ink
+            },
+            lockBody: {
+                size: 1,
+                weight: Font.Normal,
+                ink: ink
+            },
+            lockBullets: {
+                size: 1,
+                weight: Font.Normal,
+                ink: ink,
+                spacing: 0.15
+            },
+            lockSecondary: {
+                size: 0.9,
+                weight: Font.Normal,
+                ink: inkDim,
+                line: lockLineHeight
+            },
+            lockCaption: {
+                size: 0.8,
+                weight: Font.Bold,
+                ink: inkDim
+            }
+        })
+
+    // `n` L in whole px, at the lock surface's `unit`
+    function lockPx(n: real, unit: real): int {
+        return Math.round(n * unit);
+    }
+
+    // A lock role's look at `unit`, in px, with the same fields as textRoles' (lineBox 0: the font's own line)
+    function lockRole(role: string, unit: real): var {
+        const r = lockRoles[role];
+        const line = r.line ? lockPx(r.line, unit) : 0;
+        return {
+            size: lockPx(r.size, unit),
+            weight: r.weight,
+            ink: r.ink,
+            family: font,
+            spacing: lockPx(r.spacing ?? 0, unit),
+            lineBox: line,
+            wrapBox: line
+        };
+    }
     // A wrong password shakes the field this far either way
     readonly property real lockShake: motion === "full" ? 0.25 : 0
     // Over the wallpaper: black 50 %; on the light style the ground at 60 % for its dark text
     readonly property color lockDim: light ? Qt.alpha(ground, 0.6) : Qt.rgba(0, 0, 0, 0.5)
-    // Idle dim fade (linear), lift on input (OutCubic). Not changed by island.speed or island.motion: the
+    // Idle dim fade (linear), brightening on input (OutCubic). Not changed by island.speed or island.motion: the
     // slow fade is the warning before the lock.
     readonly property int idleDimDuration: 1000
     readonly property int idleLiftDuration: 150

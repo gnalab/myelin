@@ -41,17 +41,10 @@ Section {
     visible: open
     title: "Keys"
 
-    Label {
-        id: codeFont
-
-        visible: false
-        role: "code"
-    }
-
     FontMetrics {
         id: metrics
 
-        font: codeFont.font
+        font: Theme.roleFont("code", false)
     }
 
     Repeater {
@@ -77,7 +70,7 @@ Section {
                 Layout.leftMargin: Theme.rowPadding
                 Layout.rightMargin: Theme.rowPadding
                 visible: !line.heading
-                spacing: Theme.gapLarge
+                spacing: Theme.keyGap
 
                 Label {
                     Layout.preferredWidth: root.keysWidth

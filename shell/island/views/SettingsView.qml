@@ -430,7 +430,6 @@ SettingsPanel {
 
         glyph: root.groupId === "" ? "search" : ""
         backTo: root.current ? root.current.title : ""
-        underline: true
         listKeys: true
         backOnLeft: root.groupId !== ""
         backOnEmpty: root.groupId !== ""
@@ -448,6 +447,7 @@ SettingsPanel {
 
             objectName: "notice"
             visible: root.readOnly
+            lines: 2
             clickable: false
             title: root.notice.title
             subtitle: root.notice.detail

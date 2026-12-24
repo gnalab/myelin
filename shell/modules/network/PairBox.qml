@@ -5,62 +5,17 @@ import QtQuick.Layouts
 
 import qs.controls
 import qs.patterns
-import qs.services
-import qs.theme
 import qs.widgets
 
 import "PairKinds.js" as PairKinds
 
-// The open pairing request as an open box: the head row (who asks, the code or service), a Code line
-// when a code is typed here, then the answers (PairAnswers). `nested`: at its device's row.
+// The open pairing request's form under its row (PairRequest): a Code line when a code is typed here, then
+// the answers (PairKinds labels). In an open box at the panel's end, or under the request's row at its device.
 Form {
     id: root
 
-    property string lead: "bluetooth"
-    property bool nested: false
     readonly property bool codeOpen: PairKinds.entry.includes(Bluez.requestKind)
     readonly property alias code: field
-
-    function title(): string {
-        const name = Bluez.requestName;
-        switch (Bluez.requestKind) {
-        case "confirm":
-        case "authorize":
-            return `${name} wants to pair`;
-        case "displayPasskey":
-        case "displayPin":
-            return `Type on ${name}`;
-        case "passkey":
-        case "pin":
-            return `Code for ${name}`;
-        case "service":
-            return `${name} wants to connect`;
-        }
-        return "";
-    }
-
-    // The code to confirm or to type on the device; a known service's name
-    readonly property string second: {
-        const kind = Bluez.requestKind;
-        if (kind === "service")
-            return PairKinds.serviceName(Bluez.requestUuid);
-        if (kind !== "confirm" && !PairKinds.display.includes(kind))
-            return "";
-        return "Code " + PairKinds.code(Bluez.requestCode, 0, "", c => c);
-    }
-    // Digits typed on the device so far, lit: [start, end) in the second line
-    readonly property var typedRange: {
-        const lit = Bluez.requestKind === "displayPasskey" ? Bluez.requestEntered : 0;
-        if (lit <= 0 || second === "")
-            return [];
-        let end = "Code ".length, digits = 0;
-        while (end < second.length && digits < lit) {
-            if (second[end] !== " ")
-                digits++;
-            end++;
-        }
-        return [["Code ".length, end]];
-    }
 
     function valid(text: string): bool {
         // PIN: BlueZ counts bytes; printable ASCII keeps characters = bytes
@@ -85,16 +40,6 @@ Form {
         }
     }
 
-    ItemRow {
-        clickable: false
-        title: root.nested ? Bluez.requestName : root.title()
-        subtitle: root.second !== "" || !root.nested ? root.second : root.codeOpen ? "Type the code it shows" : "Wants to pair"
-        subtitleMatches: root.typedRange
-
-        glyph: root.lead
-        glyphColor: Theme.accentInk
-    }
-
     FormRow {
         label: "Code"
         visible: root.codeOpen
@@ -103,7 +48,6 @@ Form {
             id: field
 
             Layout.fillWidth: true
-            boxed: true
             maximumLength: Bluez.requestKind === "passkey" ? 6 : 16
             keyFilter: event => root.refuses(event)
             onAccepted: Bluez.submit(field.text)
@@ -119,9 +63,16 @@ Form {
             tone: "warn"
         }
 
-        PairAnswers {
-            size: "form"
-            typed: field.text
+        Button {
+            text: PairKinds.rejectLabel(Bluez.requestKind)
+            onClicked: Bluez.reject()
+        }
+
+        Button {
+            visible: text !== ""
+            kind: "primary"
+            text: PairKinds.acceptLabel(Bluez.requestKind)
+            onClicked: root.codeOpen ? Bluez.submit(field.text) : Bluez.accept()
         }
     }
 }

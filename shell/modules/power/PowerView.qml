@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 import Quickshell.Services.UPower
 
 import qs.controls
@@ -308,67 +307,50 @@ PanelView {
         statusTone: Battery.batteryLow ? "bad" : ""
     }
 
-    FocusScope {
-        Layout.fillWidth: true
-        implicitHeight: content.implicitHeight
+    TileGrid {
+        // The panel stays open: the raised segment confirms the switch
+        line: Segmented {
+            id: switcher
 
-        ColumnLayout {
-            id: content
+            visible: Power.profilesAvailable
+            stretch: true
+            model: root.profiles
+            current: root.profiles.findIndex(p => p.value === Power.profile)
+            onPicked: index => Power.setProfile(root.profiles[index].value)
+        }
 
-            width: parent.width
-            spacing: Theme.panelGap
+        Repeater {
+            id: tileRepeater
 
-            // The panel stays open: the raised segment confirms the switch
-            Segmented {
-                id: switcher
+            model: Power.actions
 
-                Layout.fillWidth: true
-                visible: Power.profilesAvailable
-                stretch: true
-                model: root.profiles
-                current: root.profiles.findIndex(p => p.value === Power.profile)
-                onPicked: index => Power.setProfile(root.profiles[index].value)
-            }
+            Tile {
+                id: tile
 
-            RowLayout {
-                Layout.fillWidth: true
-                visible: Power.actions.length > 0
-                spacing: Theme.gap
+                required property var modelData
+                readonly property bool awake: modelData.id === "awake"
 
-                Repeater {
-                    id: tileRepeater
+                holding: root.holdId === modelData.id
+                progress: holding ? root.holdProgress : 0
+                armed: root.armedId === modelData.id
+                text: holding ? "Hold" : armed ? "Again" : modelData.label
+                icon.name: root.icons[modelData.id] ?? "power"
+                toggles: awake
+                lit: awake && Idle.keepAwake
+                onClicked: root.use(tile.modelData)
+                // Releasing or leaving the tile before the hold ran cancels it
+                onPressedChanged: {
+                    if (tile.pressed && root.holds(tile.modelData))
+                        root.startHold(tile.modelData.id, "pointer");
+                    else if (!tile.pressed && root.holdBy === "pointer" && root.holdId === tile.modelData.id)
+                        root.cancelHold();
+                }
 
-                    model: Power.actions
-
-                    Tile {
-                        id: tile
-
-                        required property var modelData
-                        readonly property bool awake: modelData.id === "awake"
-
-                        holding: root.holdId === modelData.id
-                        progress: holding ? root.holdProgress : 0
-                        armed: root.armedId === modelData.id
-                        text: holding ? "Hold" : armed ? "Again" : modelData.label
-                        icon.name: root.icons[modelData.id] ?? "power"
-                        toggles: awake
-                        lit: awake && Idle.keepAwake
-                        onClicked: root.use(tile.modelData)
-                        // Releasing or leaving the tile before the hold ran cancels it
-                        onPressedChanged: {
-                            if (tile.pressed && root.holds(tile.modelData))
-                                root.startHold(tile.modelData.id, "pointer");
-                            else if (!tile.pressed && root.holdBy === "pointer" && root.holdId === tile.modelData.id)
-                                root.cancelHold();
-                        }
-
-                        CaptionSource {
-                            hovered: tile.awake && tile.hovered
-                            icon: "coffee"
-                            name: "Keep awake"
-                            detail: Idle.keepAwake ? "on" : "off"
-                        }
-                    }
+                CaptionSource {
+                    hovered: tile.awake && tile.hovered
+                    icon: "coffee"
+                    name: "Keep awake"
+                    detail: Idle.keepAwake ? "on" : "off"
                 }
             }
         }

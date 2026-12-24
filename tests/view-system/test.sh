@@ -3,7 +3,8 @@
 # system.qml cut into the gallery shell (GALLERY_HOLD: no walk):
 #   dnd       thirteen time steps: the ones that don't fit fold into "+n", which opens the island's menu
 #   footer    Clear all with "n notifications", none while empty; entry actions fold into the menu
-#   reveal    the selected entry scrolls into view with its padding, Theme.scrollAhead rows past it
+#   cards     the groups a ListBox of GroupBoxes, groupGap apart, scrolling in the body's room
+#   reveal    the selected entry scrolls into view whole with its padding, Theme.scrollAhead rows past it
 #   fold      muted apps' Section and a group's FoldHeader: hover lights, click opens; one-entry groups don't
 #   muted     a muted app without a name shows its key in the code role
 #   declared  settings.overrides false: Mute/Unmute greyed out, "Declared in settings.json"

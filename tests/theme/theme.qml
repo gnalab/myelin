@@ -1,7 +1,7 @@
 //@ pragma StateDir $BASE/myelin
 // The theme suite's shell: THEME_PHASE "gnome" prints every Theme colour per case ("COLOUR <case> <name>
 // <#rrrrggggbbbbaaaa>"); "material" and "cache" drive Matugen, "export" ThemeExport, over the fake matugen
-// ($FAKEDIR).
+// ($FAKEDIR); "sizes" steps island.scale and fonts.size and prints the row sizes ("SIZE <scale>/<font> ...").
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -66,6 +66,8 @@ ShellRoot {
         property var gnomeLight: null
         // A run() of the state folder's check
         property var stateSeen: null
+        // The export's stamp before a run (stamped())
+        property string stampBefore: ""
         // The fake's schemes, by name
         property var fixtures: ({})
 
@@ -177,8 +179,7 @@ ShellRoot {
                 inkMuted: h(m.on_surface_variant, 0.85),
                 selection: h(m.on_surface, 0.12),
                 hover: h(m.on_surface, 0.06),
-                openRow: h(m.on_surface, 0.12),
-                border: h(m.on_surface, 0.08),
+                hairline: h(m.on_surface, 0.08),
                 accent: h(m.primary),
                 accentInk: h(m.primary),
                 inkOnAccent: h(m.on_primary),
@@ -316,6 +317,12 @@ ShellRoot {
             return runs() >= n && args(n).length > 0;
         }
 
+        // The stamp file holds a whole stamp (an md5 and a newline) other than `before`: a good run ended
+        function stamped(path: string, before: string): bool {
+            const now = readNow(path);
+            return now.length === 33 && now !== before;
+        }
+
         function exportSteps(): var {
             const files = [`${root.stateDir}/colors.json`, `${root.stateDir}/matugen.toml`];
             const stamp = `${root.stateDir}/export.stamp`;
@@ -332,7 +339,7 @@ ShellRoot {
                     check("on: hooks under sh", readNow(`${root.fakeDir}/matugen.shell.1`).trim(), "sh");
                     const e = exported();
                     check("on: the style", [e.colors?.mode, e.colors?.is_dark_mode], ["dark", true]);
-                    check("on: the roles, opaque", [e.colors?.myelin.accent.color, e.colors?.myelin.ground.color, e.colors?.myelin.border.color], [hex(Theme.accent), hex(Theme.ground), hex(Qt.tint(Theme.ground, Theme.border))]);
+                    check("on: the roles, opaque", [e.colors?.myelin.accent.color, e.colors?.myelin.ground.color, e.colors?.myelin.border.color], [hex(Theme.accent), hex(Theme.ground), hex(Qt.tint(Theme.ground, Theme.hairline))]);
                     check("on: every role", Object.keys(e.colors?.myelin ?? {}).sort(), ["accent", "accentInk", "accentSoft", "bad", "badFill", "border", "good", "ground", "ink", "inkDim", "inkMuted", "inkOnAccent", "inkOnBad", "selection", "surface", "warn"]);
                     check("on: MD3 names as roles", [e.colors?.colors.primary.default.color, e.colors?.colors.on_surface.default.color, e.colors?.colors.surface_container.default.color], [hex(Theme.accent), hex(Theme.ink), hex(Theme.surfaceSolid)]);
                     check("on: only kitty's template", enabled(e.toml), ["kitty"]);
@@ -370,10 +377,15 @@ ShellRoot {
                     check("on again over files that match, no good run of them: one run", [runs(), enabled(exported().toml), readNow(stamp).length], [6, ["niri", "foot"], 33]);
                     Settings.setOverride("theme.export.niri", false);
                     return set("theme.export.foot", false);
-                }, () => hold(600), () => set("theme.export.foot", true), () => waitFor(() => ran(7), 5000, "the run on again"), () => {
+                }, () => hold(600), () => {
+                    stampBefore = readNow(stamp);
+                    return set("theme.export.foot", true);
+                }, () => waitFor(() => ran(7), 5000, "the run on again"), () => {
                     check("on again: the toml's change alone, run", enabled(exported().toml), ["foot"]);
-                    return set("theme.export.foot", false);
-                }, () => hold(600), () => set("theme.export.foot", true), () => hold(1200), () => {
+                    // Off only once the run ended: a writer gone before its stamp is written counts the run as
+                    // cut short, and the next one runs again
+                    return waitFor(() => stamped(stamp, stampBefore), 5000, "the run's stamp");
+                }, () => set("theme.export.foot", false), () => hold(600), () => set("theme.export.foot", true), () => hold(1200), () => {
                     check("on again over files that match a good run: no run", runs(), 7);
                     return set("theme.export.foot", false);
                 }, () => hold(600), () => {
@@ -386,6 +398,41 @@ ShellRoot {
                 }, () => waitFor(() => ran(9), 5000, "niri's run"), () => hold(600), () => check("niri on: one run", [runs(), enabled(exported().toml)], [9, ["niri", "foot"]])];
         }
 
-        steps: root.phase === "gnome" ? gnomeSteps() : root.phase === "material" ? materialSteps() : root.phase === "cache" ? cacheSteps() : root.phase === "export" ? exportSteps() : [() => ok("THEME_PHASE known", false, root.phase)]
+        // Each size around a lead or control is it plus twice a whole inset, at every scale and font size
+        function sizesSteps(): var {
+            const odd = [];
+            const far = [];
+            const steps = [() => waitFor(() => Settings.valueAt("theme.source") === "gnome", 5000, "the settings")];
+            for (const f of [8, 11, 12, 13, 16, 24])
+                for (let i = 0; i <= 14; i++) {
+                    const s = Math.round(80 + 5 * i) / 100;
+                    steps.push(() => set("fonts.size", f), () => set("island.scale", s), () => {
+                        const at = `${s}/${f}`;
+                        if (Theme.sizeScale !== s || Theme.unit !== f)
+                            odd.push(`${at}: Theme at ${Theme.sizeScale}/${Theme.unit}`);
+                        const insets = {
+                            row: Theme.rowHeight - Theme.rowIconSize,
+                            tall: Theme.rowHeightTall - Theme.rowHeight,
+                            control: Theme.rowHeight - Theme.controlHeight,
+                            switch: Theme.rowHeight - Theme.switchHeight,
+                            form: Theme.formHeight - Theme.controlHeight
+                        };
+                        for (const [k, d] of Object.entries(insets))
+                            if (d <= 0 || d % 2 !== 0)
+                                odd.push(`${at} ${k}: ${d}`);
+                        if (Math.abs(Theme.rowHeight - Theme.px(2.85 * f)) > 1 || Math.abs(Theme.rowHeightTall - Theme.px(3.85 * f)) > 1)
+                            far.push(`${at}: ${Theme.rowHeight}, ${Theme.rowHeightTall}`);
+                        if (f === 12)
+                            console.log(`SIZE ${at} row ${Theme.rowHeight} tall ${Theme.rowHeightTall} inset ${Theme.rowInset} control ${Theme.controlHeight} switch ${Theme.switchHeight} form ${Theme.formHeight}`);
+                    });
+                }
+            steps.push(() => {
+                check("sizes: each is what it centres plus twice a whole inset", odd, []);
+                check("sizes: rows within a pixel of 2.85 and 3.85 units", far, []);
+            });
+            return steps;
+        }
+
+        steps: root.phase === "gnome" ? gnomeSteps() : root.phase === "sizes" ? sizesSteps() : root.phase === "material" ? materialSteps() : root.phase === "cache" ? cacheSteps() : root.phase === "export" ? exportSteps() : [() => ok("THEME_PHASE known", false, root.phase)]
     }
 }

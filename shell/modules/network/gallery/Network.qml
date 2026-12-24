@@ -30,7 +30,7 @@ Singleton {
 
     property bool scanWanted: false
 
-    readonly property var networks: sortNetworks((data.networks ?? []).map(n => ({
+    readonly property var plainNetworks: (data.networks ?? []).map(n => ({
                 name: n.name,
                 signalStrength: n.signal ?? 0.5,
                 security: n.security ?? "wpa2",
@@ -38,7 +38,35 @@ Singleton {
                 connected: n.connected ?? false,
                 state: n.state ?? "",
                 stateChanging: (n.state ?? "") !== ""
-            })))
+            }))
+    // Tests only: the networks as objects that can be deleted, like Quickshell's (null: plain objects)
+    property var liveNetworks: null
+
+    onDataChanged: liveNetworks = null
+    readonly property var networks: sortNetworks(liveNetworks ?? plainNetworks)
+
+    readonly property Component liveNetwork: Component {
+        QtObject {
+            property string name
+            property real signalStrength
+            property string security
+            property bool known
+            property bool connected
+            property string state
+            property bool stateChanging
+        }
+    }
+
+    function makeLive(): void {
+        liveNetworks = plainNetworks.map(n => liveNetwork.createObject(root, n));
+    }
+
+    // As Quickshell removes a network: deleted, then out of the list
+    function vanish(name: string): void {
+        const gone = liveNetworks.find(n => n.name === name);
+        gone.destroy();
+        liveNetworks = liveNetworks.filter(n => n !== gone);
+    }
     readonly property var activeWifi: networks.find(n => n.connected) ?? null
     readonly property string activeName: activeWifi ? activeWifi.name : ""
 

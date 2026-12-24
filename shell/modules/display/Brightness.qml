@@ -8,6 +8,7 @@ import Quickshell.Io
 import qs.lib
 import qs.services
 
+import "LevelStep.js" as LevelStep
 import "Links.js" as Links
 import "Outputs.js" as Outputs
 
@@ -31,6 +32,8 @@ Singleton {
 
     // DisplaySection sets it: DDC monitors (not polled) are read on opening
     property bool viewing: false
+    // One key step of a level (display.step), 0..1
+    readonly property real levelStep: LevelStep.of(Settings)
 
     // Least time between two DDC writes' starts: the monitor follows a drag, at most ~7 writes a second
     readonly property int ddcGap: 150
@@ -163,7 +166,7 @@ Singleton {
         const cur = d.target;
         let mod = dir;
         if (!(d.kind === "leds" && d.max <= 10)) {
-            mod = curveRaw(d, levelOf(d, cur) + dir * Settings.values.display.step / 100) - cur;
+            mod = curveRaw(d, levelOf(d, cur) + dir * levelStep) - cur;
             if (mod === 0)
                 mod = dir;
         }

@@ -10,12 +10,13 @@ import qs.lib
 import qs.theme
 import qs.widgets
 
+import "../lib/Ancestor.js" as Ancestor
+
 // A level: icon, slider and value. `form` "main" (icon on the lead column, optional title) or "list" (title
-// at Theme.levelTitleShare so sliders line up). `toggles`: the icon mutes. `iconsShown` false hides icons
-// (the software renderer draws them past a clip). `steps`: a Segmented of level names; a pick emits
-// index / (count - 1). `text`: a status line in the slider's place; `textFit`/`valueFit` pick which half
-// drops when both don't fit. `typing`: the percent takes typing, Enter emits `typed`. A row: one row high,
-// content inset by rowPadding, the width from its parent.
+// at Theme.levelTitleShare so sliders line up). `toggles`: the icon mutes. `steps`: a Segmented of level
+// names; a pick emits index / (count - 1). `text`: a status line in the slider's place; `textFit`/`valueFit`
+// pick which half drops when both don't fit. `typing`: the percent takes typing, Enter emits `typed`. A row: one row high,
+// content inset by rowPadding (none in an ItemRow's end slot), the width from its parent.
 T.Control {
     id: root
 
@@ -25,7 +26,6 @@ T.Control {
     property string icon: ""
     property string picture: ""
     property string glyph: ""
-    property bool iconsShown: true
     property bool toggles: false
     property string toggleName: ""
     property real value: 0
@@ -41,8 +41,12 @@ T.Control {
     property alias step: slider.step
     property bool typing: false
     readonly property NumberField field: valueField
+    // Its controls take the row size (Place.js)
+    readonly property string place: "row"
 
     readonly property bool listForm: form === "list"
+    // In an ItemRow (its end slot)
+    readonly property bool inRow: Ancestor.nearest(root, p => (p as ItemRow) !== null) !== null
     readonly property bool stepped: steps.length > 1
     readonly property Item control: text !== "" ? null : stepped ? segmented : slider
     readonly property bool hasLead: picture !== "" || glyph !== ""
@@ -62,27 +66,27 @@ T.Control {
     component Line: Label {
         Layout.fillWidth: true
         textFormat: Text.PlainText
-        font.pixelSize: Theme.smallFontSize
+        role: "secondary"
     }
 
     Layout.fillWidth: true
     implicitWidth: implicitContentWidth + leftPadding + rightPadding
     implicitHeight: Math.max(Theme.rowHeight, implicitContentHeight + topPadding + bottomPadding)
-    horizontalPadding: Theme.rowPadding
+    // In a row's end slot the row's inset is its own
+    horizontalPadding: inRow ? 0 : Theme.rowPadding
 
     contentItem: ColumnLayout {
-        spacing: Theme.gapTight
+        spacing: Theme.rowGap
 
         Line {
             visible: root.title !== "" && !root.listForm
             text: root.title
-            color: Theme.inkDim
         }
 
         Line {
             visible: root.subtitle !== "" && !root.listForm
             text: root.subtitle
-            color: Theme.inkMuted
+            tone: "muted"
         }
 
         RowLayout {
@@ -95,7 +99,6 @@ T.Control {
                 id: iconBox
 
                 visible: root.hasLead || root.icon !== "" && !root.toggles
-                opacity: root.iconsShown ? 1 : 0
                 implicitWidth: Theme.rowIconSize
                 implicitHeight: Theme.iconButtonSize
 
@@ -139,7 +142,6 @@ T.Control {
                 Layout.leftMargin: leads ? -Math.floor(overhang / 2) : 0
                 Layout.rightMargin: leads ? -Math.ceil(overhang / 2) : 0
                 visible: root.toggles
-                opacity: root.iconsShown ? 1 : 0
                 icon.name: root.icon
                 name: root.toggleName
                 onClicked: root.toggled()
@@ -153,7 +155,7 @@ T.Control {
                 text: root.text
                 textFormat: Text.PlainText
                 fit: root.textFit
-                font.pixelSize: Theme.smallFontSize
+                role: "control"
             }
 
             Slider {
@@ -198,9 +200,7 @@ T.Control {
                 TextMetrics {
                     id: widest
 
-                    font.family: Theme.font
-                    font.pixelSize: Theme.smallFontSize
-                    font.features: Theme.tabularDigits
+                    font: Theme.roleFont("secondary", true)
                     text: "Muted"
                 }
             }
@@ -222,7 +222,7 @@ T.Control {
             Layout.leftMargin: iconBox.visible ? iconBox.implicitWidth + row.spacing : 0
             visible: root.subtitle !== "" && root.listForm
             text: root.subtitle
-            color: Theme.inkMuted
+            tone: "muted"
         }
     }
 }

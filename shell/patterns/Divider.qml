@@ -11,12 +11,12 @@ Item {
     id: root
 
     Layout.fillWidth: true
-    implicitHeight: 2 * Theme.sectionLabelGap + line.implicitHeight
+    implicitHeight: 2 * Theme.groupGap + line.implicitHeight
 
     Hairline {
         id: line
 
-        y: Theme.sectionLabelGap
+        y: Theme.groupGap
         width: root.width
         height: implicitHeight
     }

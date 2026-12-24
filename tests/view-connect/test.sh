@@ -3,7 +3,10 @@
 #   view     gallery offscreen config, view.qml cut into the gallery shell (GALLERY_HOLD: no walk): a box
 #            opening moves no row above it and changes no list's height; at the panel's maximum the body
 #            scrolls; Missing tools; read-only rows don't light; a VPN password field scrolls into view;
-#            an empty list as tall as two of its rows (No devices, two networks, two devices)
+#            an empty list as tall as two of its rows (No devices, two networks, two devices); a row's box
+#            in its row's place, every height exact with thirty networks, what is typed kept while the box
+#            is scrolled out and back, its delegate gone or its network vanished; a pairing request for a
+#            device found as an open box in that device's row's place
 #   service  the services under the fake nmcli, service.qml as shell.qml of an installed-shell copy: one
 #            attempt at a time, Cancel runs `connection down`; the typed key in no log, argv or file;
 #            nmcli's stderr in no log line

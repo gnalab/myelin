@@ -264,5 +264,19 @@
    "err.replace(/\\x1b\\[[0-9;]*m/g, \"\")",
    "err"
   ]
+ ],
+ "theme-row-rounded-alone": [
+  [
+   "theme/Theme.qml",
+   "readonly property int rowHeight: rowIconSize + 2 * rowInset",
+   "readonly property int rowHeight: px(2.85 * unit)"
+  ]
+ ],
+ "theme-form-rounded-alone": [
+  [
+   "theme/Theme.qml",
+   "readonly property int formHeight: controlHeight + 2 * px(3)",
+   "readonly property int formHeight: px(28)"
+  ]
  ]
 }

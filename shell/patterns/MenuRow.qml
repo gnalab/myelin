@@ -27,7 +27,7 @@ T.MenuItem {
     hoverEnabled: true
     padding: 0
     text: entry?.text ?? ""
-    implicitHeight: separator ? divider.implicitHeight : title ? titleLabel.implicitHeight + Theme.gapTight : Theme.menuRowHeight
+    implicitHeight: separator ? divider.implicitHeight : title ? titleLabel.implicitHeight + Theme.rowGap : Theme.menuRowHeight
     implicitWidth: separator ? 0 : (title ? titleLabel.implicitWidth : line.implicitWidth) + 2 * Theme.rowPadding
 
     background: Rectangle {

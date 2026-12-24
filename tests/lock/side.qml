@@ -11,6 +11,7 @@ import Quickshell
 import qs.island
 import qs.services
 import qs.testlib
+import qs.theme
 
 ShellRoot {
     id: root
@@ -116,6 +117,10 @@ ShellRoot {
                 return t.waitFor(() => root.focused().length > 0, 2000, "the click's focus");
             }, () => {
                 t.check("click on dot 13: focuses it", root.focused(), [13]);
+                // The side strip's dots by their place: side sizes, unscaled; the active one muted
+                const idle = t.find(strip.contentItem, it => it.modelData?.active === false), active = t.find(strip.contentItem, it => it.modelData?.active === true);
+                const dots = idle?.parent ?? null;
+                t.check("dots: the side's sizes", [idle?.height, idle?.width, active?.width, dots?.spacing, String(active?.color)], [Theme.sideDotSize, Theme.sideDotSize, 3 * Theme.sideDotSize, Theme.sideDotSpacing, String(Theme.sideDotActive)]);
                 Niri.fullscreenOutputs = ["X"];
                 t.ok("fullscreen on X: hidden", strip.visible === false, strip.visible);
                 Niri.fullscreenOutputs = ["Y"];

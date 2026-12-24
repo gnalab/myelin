@@ -18,7 +18,7 @@ Item {
 
     // Tray icons are images; everything else is a Lucide name
     readonly property bool image: /^(image|file|qrc|https?):|^\//.test(Caption.icon)
-    readonly property real iconRoom: Caption.icon === "" ? 0 : Theme.iconSize + Theme.gap
+    readonly property real iconRoom: Caption.icon === "" ? 0 : Theme.iconSize + Theme.lineGap
 
     width: room
     opacity: shown ? 1 : 0
@@ -59,7 +59,7 @@ Item {
 
         Item {
             visible: Caption.icon !== ""
-            width: Theme.gap
+            width: Theme.lineGap
             height: 1
         }
 
